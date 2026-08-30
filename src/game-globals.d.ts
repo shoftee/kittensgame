@@ -115,6 +115,8 @@ interface GameOptions {
   usePercentageConsumptionValues: boolean;
   usePerSecondValues: boolean;
   usePercentageResourceValues: boolean;
+  /** Hides the pollution toolbar icon (setting: "This one is a lie"). */
+  disablePollution: boolean;
 }
 
 interface WorkshopManager {
