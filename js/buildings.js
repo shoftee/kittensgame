@@ -3829,126 +3829,124 @@ dojo.declare(
     },
   },
 );
+class BuildingBtnModernController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  getMetadata(model) {
+    model.metaAccessor = this.game.bld.getBuildingExt(model.options.building);
 
-dojo.declare(
-  "classes.ui.btn.BuildingBtnModernController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    getMetadata: function (model) {
-      model.metaAccessor = this.game.bld.getBuildingExt(model.options.building);
+    if (!model.metaAccessor) {
+      console.warn(
+        "Unable to get building metadata, invalid id or options:",
+        model.options.building,
+      );
+      return null;
+    }
 
-      if (!model.metaAccessor) {
-        console.warn(
-          "Unable to get building metadata, invalid id or options:",
-          model.options.building,
+    //let's not mess with meta accessor, it is a pain to deal with it
+    const meta = model.metaAccessor.getMeta(),
+      bld = this.game.bld.get(model.options.building);
+
+    meta.unlockable = bld.unlockable;
+    meta.unlocked = bld.unlocked;
+
+    meta.on = bld.on;
+    meta.val = bld.val || bld.on;
+
+    //TODO: this becomes problematic
+
+    return meta;
+  }
+
+  getName(model) {
+    const meta = model.metadata;
+    if (meta.name == "magneto") {
+      const phantoms = meta.getPhantomMagnetos(meta, this.game);
+      if (phantoms) {
+        return (
+          meta.label + " (" + meta.on + "+" + phantoms + "/" + meta.val + ")"
         );
-        return null;
       }
+    }
 
-      //let's not mess with meta accessor, it is a pain to deal with it
-      var meta = model.metaAccessor.getMeta(),
-        bld = this.game.bld.get(model.options.building);
+    let name = super.getName(model);
 
-      meta.unlockable = bld.unlockable;
-      meta.unlocked = bld.unlocked;
+    const sim = this.game.village.sim;
+    if (meta.name == "hut" && sim.nextKittenProgress && sim.maxKittens <= 10) {
+      name += " [" + (sim.nextKittenProgress * 100).toFixed() + "%]";
+    }
+    if (meta.almostLimited) {
+      name = "* " + name + " *";
+    }
+    return name;
+  }
 
-      meta.on = bld.on;
-      meta.val = bld.val || bld.on;
+  getPrices(model) {
+    const prices = this.game.bld.getPricesWithAccessor(model.metaAccessor);
+    return prices;
+  }
 
-      //TODO: this becomes problematic
+  hasSellLink(model) {
+    return !this.game.opts.hideSell;
+  }
 
-      return meta;
-    },
+  build(model, opts) {
+    const counter = super.build(model, opts);
+    if (!counter) {
+      return; //Skip stats & undo if nothing was built
+    }
 
-    getName: function (model) {
-      var meta = model.metadata;
-      if (meta.name == "magneto") {
-        var phantoms = meta.getPhantomMagnetos(meta, this.game);
-        if (phantoms) {
-          return (
-            meta.label + " (" + meta.on + "+" + phantoms + "/" + meta.val + ")"
-          );
-        }
-      }
-
-      var name = this.inherited("getName", arguments);
-
-      var sim = this.game.village.sim;
-      if (
-        meta.name == "hut" &&
-        sim.nextKittenProgress &&
-        sim.maxKittens <= 10
-      ) {
-        name += " [" + (sim.nextKittenProgress * 100).toFixed() + "%]";
-      }
-      if (meta.almostLimited) {
-        name = "* " + name + " *";
-      }
-      return name;
-    },
-
-    getPrices: function (model) {
-      var prices = this.game.bld.getPricesWithAccessor(model.metaAccessor);
-      return prices;
-    },
-
-    hasSellLink: function (model) {
-      return !this.game.opts.hideSell;
-    },
-
-    build: function (model, opts) {
-      var counter = this.inherited("build", arguments);
-      if (!counter) {
-        return; //Skip stats & undo if nothing was built
-      }
-
-      //update stats
-      this.game.stats.getStat("buildingsConstructed").val += counter;
-      this.game.telemetry.logEvent("building", {
-        name: model.options.building,
+    //update stats
+    this.game.stats.getStat("buildingsConstructed").val += counter;
+    this.game.telemetry.logEvent("building", {
+      name: model.options.building,
+      val: counter,
+    });
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.bld.id,
+      {
+        action: "build",
+        metaId: model.options.building,
         val: counter,
-      });
-      var undo = this.game.registerUndoChange();
+      },
+      $I("ui.undo.bld.build", [counter, model.metadata.label]),
+    );
+  }
+
+  sell(event, model) {
+    const amtSold = super.sell(event, model);
+
+    if (amtSold > 0) {
+      const undo = this.game.registerUndoChange();
       undo.addEvent(
         this.game.bld.id,
         {
-          action: "build",
-          metaId: model.options.building,
-          val: counter,
+          action: "sell",
+          metaId: model.metadata.name,
+          val: amtSold,
         },
-        $I("ui.undo.bld.build", [counter, model.metadata.label]),
+        $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
       );
-    },
+    }
+  }
 
-    sell: function (event, model) {
-      var amtSold = this.inherited("sell", arguments);
+  decrementValue(model) {
+    super.decrementValue(model);
+    model.metaAccessor.set("val", model.metadata.val);
+    model.metaAccessor.set("on", model.metadata.on);
+  }
 
-      if (amtSold > 0) {
-        var undo = this.game.registerUndoChange();
-        undo.addEvent(
-          this.game.bld.id,
-          {
-            action: "sell",
-            metaId: model.metadata.name,
-            val: amtSold,
-          },
-          $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
-        );
-      }
-    },
+  incrementValue(model) {
+    super.incrementValue(model);
+    model.metaAccessor.set("val", model.metadata.val);
+    model.metaAccessor.set("on", model.metadata.on);
+  }
+}
 
-    decrementValue: function (model) {
-      this.inherited(arguments);
-      model.metaAccessor.set("val", model.metadata.val);
-      model.metaAccessor.set("on", model.metadata.on);
-    },
-
-    incrementValue: function (model) {
-      this.inherited(arguments);
-      model.metaAccessor.set("val", model.metadata.val);
-      model.metaAccessor.set("on", model.metadata.on);
-    },
-  },
+registerClass(
+  "classes.ui.btn.BuildingBtnModernController",
+  BuildingBtnModernController,
 );
 
 //-------------------    special stagable bld exclusive button ------------------------------------------------
