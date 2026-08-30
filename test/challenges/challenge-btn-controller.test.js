@@ -1,28 +1,35 @@
 // Unit tests for classes.ui.ChallengeBtnController.
 import { classes, com } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoClasses,
-} from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 describe("classes.ui.ChallengeBtnController", () => {
-  let restoreDojoCreate;
-  let restoreDojoClasses;
+  let restoreDojo;
   let game;
   let controller;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoClasses = stubDojoClasses();
+    restoreDojo = installDojoStubs("create", "classes");
 
-    game = createFakeGame();
+    game = createFakeGame({
+      challenges: {
+        getChallenge: jest.fn(() => ({
+          name: "test",
+          label: "Test",
+          effectDesc: "Desc",
+        })),
+        applyPending: jest.fn(),
+        active: null,
+      },
+      bld: { get: jest.fn(() => ({ val: 0 })) },
+      getEffectDisplayParams: jest.fn(),
+      opts: {},
+    });
     controller = new classes.ui.ChallengeBtnController(game);
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoClasses();
+    restoreDojo();
   });
 
   test("is registered under its dotted path", () => {
@@ -241,25 +248,3 @@ describe("classes.ui.ChallengeBtnController", () => {
     });
   });
 });
-
-function createFakeGame() {
-  return {
-    challenges: {
-      getChallenge: jest.fn(() => ({
-        name: "test",
-        label: "Test",
-        effectDesc: "Desc",
-      })),
-      applyPending: jest.fn(),
-      active: null,
-    },
-    bld: {
-      get: jest.fn(() => ({ val: 0 })),
-    },
-    getEffectDisplayParams: jest.fn(),
-    opts: {},
-    workshop: {
-      get: jest.fn(),
-    },
-  };
-}

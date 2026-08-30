@@ -1,16 +1,16 @@
 // Unit tests for classes.managers.VoidManager and classes.ui.RorshachWgt.
 import { classes } from "../helpers/namespaces";
-import { expectRegistered, stubDojoCreate } from "../helpers/dojo";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 describe("classes.managers.VoidManager", () => {
-  let restoreDojoCreate;
+  let restoreDojo;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
+    restoreDojo = installDojoStubs("create");
   });
 
   afterEach(() => {
-    restoreDojoCreate();
+    restoreDojo();
   });
 
   const newGame = () => ({
@@ -96,14 +96,14 @@ describe("classes.managers.VoidManager", () => {
 });
 
 describe("classes.ui.RorshachWgt", () => {
-  let restoreDojoCreate;
+  let restoreDojo;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
+    restoreDojo = installDojoStubs("create");
   });
 
   afterEach(() => {
-    restoreDojoCreate();
+    restoreDojo();
   });
 
   const newGame = () => ({

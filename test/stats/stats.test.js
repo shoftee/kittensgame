@@ -1,20 +1,16 @@
 // Unit tests for classes.managers.StatsManager and classes.tab.StatsTab.
 import { classes } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoEmpty,
-} from "../helpers/dojo";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 describe("classes.managers.StatsManager", () => {
-  let restoreDojoCreate;
+  let restoreDojo;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
+    restoreDojo = installDojoStubs("create");
   });
 
   afterEach(() => {
-    restoreDojoCreate();
+    restoreDojo();
   });
 
   const newGame = () => ({
@@ -182,17 +178,14 @@ describe("classes.managers.StatsManager", () => {
 });
 
 describe("classes.tab.StatsTab", () => {
-  let restoreDojoCreate;
-  let restoreDojoEmpty;
+  let restoreDojo;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoEmpty = stubDojoEmpty();
+    restoreDojo = installDojoStubs("create", "empty");
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoEmpty();
+    restoreDojo();
   });
 
   const newGame = () => ({

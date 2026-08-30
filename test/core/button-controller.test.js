@@ -1,6 +1,7 @@
 // Unit tests for com.nuclearunicorn.game.ui.ButtonController.
 import { com } from "../helpers/namespaces";
 import { expectRegistered } from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
 
 describe("com.nuclearunicorn.game.ui.ButtonController", () => {
   let game;
@@ -240,7 +241,7 @@ describe("com.nuclearunicorn.game.ui.ButtonModernController", () => {
       expect(model.effectModels).toEqual([]);
     });
 
-    test("builds effectModels from getEffects entries", () => {
+    it("builds effectModels from getEffects entries", () => {
       jest.spyOn(controller, "getEffects").mockReturnValue({
         productionRatio: 0.05,
       });
@@ -256,46 +257,3 @@ describe("com.nuclearunicorn.game.ui.ButtonModernController", () => {
     });
   });
 });
-
-function createFakeGame() {
-  return {
-    resPool: {
-      get: jest.fn((_name) => ({ value: 100, maxValue: 1000, unlocked: true })),
-      hasRes: jest.fn(),
-      isStorageLimited: jest.fn(),
-    },
-    opts: { highlightUnavailable: false },
-    getEffect: jest.fn(),
-    getEffectMeta: jest.fn(),
-    getEffectDisplayParams: jest.fn(),
-    getLimitedDR: jest.fn((effect) => effect),
-    calendar: {
-      cycleEffectsBasics: jest.fn(),
-    },
-    getDisplayValueExt: jest.fn((val) => String(val)),
-    getResourcePerTick: jest.fn(),
-    getTicksPerSecondUI: jest.fn(() => 1),
-    toDisplaySeconds: jest.fn(),
-    getResCraftRatio: jest.fn(),
-    village: { getKittens: jest.fn() },
-    workshop: { getCraft: jest.fn(), getCraftPrice: jest.fn() },
-    science: { get: jest.fn(), getPolicy: jest.fn() },
-    religion: { getHasUnlockedUnicornSacrifice: jest.fn() },
-    bld: { get: jest.fn(), refineCatnip: jest.fn() },
-    msg: jest.fn(),
-    ui: {
-      render: jest.fn(),
-      isEffectMultiplierEnabled: jest.fn(() => false),
-      confirm: jest.fn(),
-      unlockScheme: jest.fn(),
-    },
-    upgrade: jest.fn(),
-    unlock: jest.fn(),
-    onLeavingIW: jest.fn(),
-    setUI: jest.fn(),
-    resetState: jest.fn(),
-    calculateAllEffects: jest.fn(),
-    updateOptionsUI: jest.fn(),
-    render: jest.fn(),
-  };
-}

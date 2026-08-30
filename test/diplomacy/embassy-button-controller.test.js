@@ -1,28 +1,22 @@
 // Unit tests for classes.diplomacy.ui.EmbassyButtonController and EmbassyButton.
 import { com, classes } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoClasses,
-} from "../helpers/dojo";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
 
 describe("classes.diplomacy.ui.EmbassyButtonController", () => {
-  let restoreDojoCreate;
-  let restoreDojoClasses;
+  let restoreDojo;
   let game;
   let controller;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoClasses = stubDojoClasses();
+    restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
     controller = new classes.diplomacy.ui.EmbassyButtonController(game);
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoClasses();
+    restoreDojo();
   });
 
   it("is registered under its dotted path", () => {
@@ -293,7 +287,7 @@ describe("classes.diplomacy.ui.EmbassyButton", () => {
   });
 
   it("stores the race from options", () => {
-    const restore = stubDojoCreate();
+    const restore = installDojoStubs("create");
     try {
       const game = createFakeGame();
       const button = new classes.diplomacy.ui.EmbassyButton(
@@ -309,59 +303,3 @@ describe("classes.diplomacy.ui.EmbassyButton", () => {
     }
   });
 });
-
-function createFakeGame() {
-  return {
-    msg: jest.fn(),
-    resPool: {
-      get: jest.fn((_name) => ({
-        value: 100,
-        maxValue: 1000,
-        unlocked: true,
-        title: "Resource",
-      })),
-      hasRes: jest.fn(() => true),
-      isStorageLimited: jest.fn(() => false),
-      addResEvent: jest.fn(),
-    },
-    opts: { batchSize: 10, noConfirm: true, highlightUnavailable: false },
-    devMode: false,
-    science: {
-      get: jest.fn(() => ({ researched: true })),
-      getPolicy: jest.fn(() => ({ researched: false, effects: {} })),
-    },
-    getEffect: jest.fn(() => 0),
-    getEffectMeta: jest.fn(() => ({ calculation: "linear" })),
-    getEffectDisplayParams: jest.fn((name) => ({ name })),
-    getLimitedDR: jest.fn((effect) => effect),
-    getDisplayValueExt: jest.fn((val) => String(val)),
-    getResourcePerTick: jest.fn(),
-    getTicksPerSecondUI: jest.fn(() => 1),
-    toDisplaySeconds: jest.fn(),
-    getResCraftRatio: jest.fn(),
-    calendar: { cycleEffectsBasics: jest.fn() },
-    village: { getKittens: jest.fn() },
-    workshop: { getCraft: jest.fn(), getCraftPrice: jest.fn() },
-    religion: { getHasUnlockedUnicornSacrifice: jest.fn() },
-    bld: { get: jest.fn(), refineCatnip: jest.fn() },
-    upgrade: jest.fn(),
-    unlock: jest.fn(),
-    onLeavingIW: jest.fn(),
-    registerUndoChange: jest.fn(() => ({ addEvent: jest.fn() })),
-    render: jest.fn(),
-    diplomacy: {
-      triggerOnEmbassyCountChanged: jest.fn(),
-      getResourceTradeChance: jest.fn(() => 0.5),
-      getSpiceTradeChance: jest.fn(() => 0.5),
-      getAmbassadorEffect: jest.fn(() => 0),
-      id: 1,
-    },
-    stats: { getStatCurrent: jest.fn(() => ({ val: 0 })) },
-    ui: {
-      render: jest.fn(),
-      isEffectMultiplierEnabled: jest.fn(() => false),
-      confirm: jest.fn(),
-      unlockScheme: jest.fn(),
-    },
-  };
-}

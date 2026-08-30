@@ -1,28 +1,22 @@
 // Unit tests for classes.diplomacy.ui.AutoPinnedButtonController.
 import { classes, com } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoClasses,
-} from "../helpers/dojo";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
 
 describe("classes.diplomacy.ui.AutoPinnedButtonController", () => {
-  let restoreDojoCreate;
-  let restoreDojoClasses;
+  let restoreDojo;
   let game;
   let controller;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoClasses = stubDojoClasses();
+    restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
     controller = new classes.diplomacy.ui.AutoPinnedButtonController(game);
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoClasses();
+    restoreDojo();
   });
 
   it("is registered under its dotted path", () => {
@@ -102,21 +96,3 @@ describe("classes.diplomacy.ui.AutoPinnedButtonController", () => {
     });
   });
 });
-
-function createFakeGame() {
-  return {
-    msg: jest.fn(),
-    resPool: {
-      get: jest.fn((_name) => ({ value: 100, maxValue: 1000, unlocked: true })),
-    },
-    opts: { batchSize: 10 },
-    workshop: { get: jest.fn() },
-    diplomacy: {
-      get: jest.fn((name) => ({
-        name: name,
-        autoPinned: false,
-        pinned: false,
-      })),
-    },
-  };
-}

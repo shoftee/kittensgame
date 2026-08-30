@@ -1,28 +1,22 @@
 // Unit tests for com.nuclearunicorn.game.ui.TradeButtonController.
 import { com } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoClasses,
-} from "../helpers/dojo";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
 
 describe("com.nuclearunicorn.game.ui.TradeButtonController", () => {
-  let restoreDojoCreate;
-  let restoreDojoClasses;
+  let restoreDojo;
   let game;
   let controller;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoClasses = stubDojoClasses();
+    restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
     controller = new com.nuclearunicorn.game.ui.TradeButtonController(game);
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoClasses();
+    restoreDojo();
   });
 
   it("is registered under its dotted path", () => {
@@ -47,21 +41,3 @@ describe("com.nuclearunicorn.game.ui.TradeButtonController", () => {
     });
   });
 });
-
-function createFakeGame() {
-  return {
-    msg: jest.fn(),
-    resPool: {
-      get: jest.fn((_name) => ({ value: 100, maxValue: 1000, unlocked: true })),
-    },
-    opts: { batchSize: 10 },
-    workshop: { get: jest.fn() },
-    diplomacy: {
-      get: jest.fn((name) => ({
-        name: name,
-        autoPinned: false,
-        pinned: false,
-      })),
-    },
-  };
-}

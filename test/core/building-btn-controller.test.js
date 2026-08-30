@@ -1,6 +1,16 @@
 // Unit tests for com.nuclearunicorn.game.ui.BuildingBtnController.
 import { com } from "../helpers/namespaces";
 import { expectRegistered } from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
+
+// Build a controller model for a building. Used by both controller suites.
+function modelFor(metadata, metaAccessor) {
+  return {
+    options: { building: metadata.name },
+    metadata,
+    metaAccessor: metaAccessor || { meta: {} },
+  };
+}
 
 describe("com.nuclearunicorn.game.ui.BuildingBtnController", () => {
   let game;
@@ -18,14 +28,6 @@ describe("com.nuclearunicorn.game.ui.BuildingBtnController", () => {
   it("is registered under its dotted path", () => {
     expectRegistered("com.nuclearunicorn.game.ui.BuildingBtnController");
   });
-
-  function modelFor(metadata, metaAccessor) {
-    return {
-      options: { building: metadata.name },
-      metadata,
-      metaAccessor: metaAccessor || { meta: {} },
-    };
-  }
 
   describe("getMetadata", () => {
     it("returns the building meta from game.bld", () => {
@@ -216,14 +218,6 @@ describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
     );
   });
 
-  function modelFor(metadata) {
-    return {
-      options: { building: metadata.name },
-      metadata,
-      metaAccessor: { meta: {} },
-    };
-  }
-
   describe("defaults", () => {
     it("sets simplePrices to false", () => {
       expect(controller.defaults().simplePrices).toBe(false);
@@ -341,46 +335,3 @@ describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
     });
   });
 });
-
-function createFakeGame() {
-  return {
-    resPool: {
-      get: jest.fn((_name) => ({
-        value: 100,
-        maxValue: 1000,
-        unlocked: true,
-      })),
-      hasRes: jest.fn(),
-      isStorageLimited: jest.fn(),
-      addResEvent: jest.fn(),
-    },
-    opts: { highlightUnavailable: false, noConfirm: true, batchSize: 10 },
-    devMode: false,
-    getEffect: jest.fn(() => 0),
-    getEffectMeta: jest.fn(() => ({ calculation: "linear" })),
-    getEffectDisplayParams: jest.fn(),
-    getLimitedDR: jest.fn((effect) => effect),
-    calendar: { cycleEffectsBasics: jest.fn() },
-    getDisplayValueExt: jest.fn((val) => String(val)),
-    getResourcePerTick: jest.fn(),
-    getTicksPerSecondUI: jest.fn(() => 1),
-    toDisplaySeconds: jest.fn(),
-    getResCraftRatio: jest.fn(),
-    village: { getKittens: jest.fn() },
-    workshop: { getCraft: jest.fn(), getCraftPrice: jest.fn() },
-    science: { get: jest.fn(), getPolicy: jest.fn() },
-    religion: { getHasUnlockedUnicornSacrifice: jest.fn() },
-    bld: { get: jest.fn(), refineCatnip: jest.fn() },
-    msg: jest.fn(),
-    upgrade: jest.fn(),
-    unlock: jest.fn(),
-    onLeavingIW: jest.fn(),
-    render: jest.fn(),
-    ui: {
-      render: jest.fn(),
-      isEffectMultiplierEnabled: jest.fn(() => false),
-      confirm: jest.fn(),
-      unlockScheme: jest.fn(),
-    },
-  };
-}

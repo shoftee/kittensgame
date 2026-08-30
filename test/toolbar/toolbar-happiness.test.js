@@ -1,26 +1,44 @@
 // Unit tests for classes.ui.toolbar.ToolbarHappiness.
 import { classes } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoStyle,
-} from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 describe("classes.ui.toolbar.ToolbarHappiness", () => {
-  let restoreDojoCreate;
-  let restoreDojoStyle;
+  let restoreDojo;
   let game;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoStyle = stubDojoStyle();
+    restoreDojo = installDojoStubs("create", "style");
 
-    game = createFakeGame();
+    game = createFakeGame({
+      resPool: {
+        resources: [
+          { type: "common", name: "catnip", value: 100 },
+          { type: "luxury", name: "ivory", value: 10 },
+        ],
+        get: jest.fn((name) => {
+          if (name === "karma") {
+            return { value: 0 };
+          }
+          if (name === "wrappingPaper") {
+            return { value: 0 };
+          }
+          return { value: 0 };
+        }),
+      },
+      village: {
+        getKittens: jest.fn(() => 10),
+        happiness: 0.5,
+        getUnhappiness: jest.fn(() => 0),
+        maxKittens: 25,
+        getEnvironmentEffect: jest.fn(() => 0),
+      },
+      calendar: { festivalDays: 0, season: 0 },
+    });
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoStyle();
+    restoreDojo();
   });
 
   test("is registered under its dotted path", () => {
@@ -142,42 +160,3 @@ describe("classes.ui.toolbar.ToolbarHappiness", () => {
     });
   });
 });
-
-function createFakeGame() {
-  const village = {
-    getKittens: jest.fn(() => 10),
-    happiness: 0.5,
-    getUnhappiness: jest.fn(() => 0),
-    maxKittens: 25,
-    getEnvironmentEffect: jest.fn(() => 0),
-  };
-
-  const resPool = {
-    resources: [
-      { type: "common", name: "catnip", value: 100 },
-      { type: "luxury", name: "ivory", value: 10 },
-    ],
-    get: jest.fn((name) => {
-      if (name === "karma") {
-        return { value: 0 };
-      }
-      if (name === "wrappingPaper") {
-        return { value: 0 };
-      }
-      return { value: 0 };
-    }),
-  };
-
-  const calendar = {
-    festivalDays: 0,
-    season: 0,
-  };
-
-  return {
-    village,
-    resPool,
-    calendar,
-    getEffect: jest.fn(() => 0),
-    getDisplayValueExt: jest.fn((val) => String(val)),
-  };
-}

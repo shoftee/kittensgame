@@ -1,30 +1,20 @@
 // Unit tests for classes.ui.toolbar.ToolbarMOTD.
 import { classes } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoStyle,
-  stubDojoClasses,
-} from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 describe("classes.ui.toolbar.ToolbarMOTD", () => {
-  let restoreDojoCreate;
-  let restoreDojoStyle;
-  let restoreDojoClasses;
+  let restoreDojo;
   let game;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoStyle = stubDojoStyle();
-    restoreDojoClasses = stubDojoClasses();
+    restoreDojo = installDojoStubs("create", "style", "classes");
 
     game = createFakeGame();
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoStyle();
-    restoreDojoClasses();
+    restoreDojo();
   });
 
   test("is registered under its dotted path", () => {
@@ -116,14 +106,3 @@ describe("classes.ui.toolbar.ToolbarMOTD", () => {
     });
   });
 });
-
-function createFakeGame() {
-  return {
-    server: {
-      showMotd: false,
-      motdTitle: "",
-      motdContent: "",
-      motdFreshMessage: false,
-    },
-  };
-}

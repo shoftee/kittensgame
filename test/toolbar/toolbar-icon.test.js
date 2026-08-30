@@ -1,16 +1,16 @@
 // Unit tests for classes.ui.ToolbarIcon.
 import { classes } from "../helpers/namespaces";
-import { expectRegistered, stubDojoCreate } from "../helpers/dojo";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 describe("classes.ui.ToolbarIcon", () => {
-  let restoreDojoCreate;
+  let restoreDojo;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
+    restoreDojo = installDojoStubs("create");
   });
 
   afterEach(() => {
-    restoreDojoCreate();
+    restoreDojo();
   });
 
   const newGame = () => ({ id: "fake-game" });

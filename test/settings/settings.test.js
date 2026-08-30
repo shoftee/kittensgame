@@ -1,12 +1,6 @@
 // Unit tests for classes.managers.SettingsManager and com.nuclearunicorn.game.ui.tab.SettingsTab.
 import { classes, com } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoEmpty,
-  stubDojoConnect,
-  stubDojoAttr,
-} from "../helpers/dojo";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 // Mock UIUtils which is used by SettingsTab for tooltips
 global.UIUtils = {
@@ -25,14 +19,14 @@ global.$ = (selector) => {
 };
 
 describe("classes.managers.SettingsManager", () => {
-  let restoreDojoCreate;
+  let restoreDojo;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
+    restoreDojo = installDojoStubs("create");
   });
 
   afterEach(() => {
-    restoreDojoCreate();
+    restoreDojo();
   });
 
   const newGame = () => ({
@@ -264,23 +258,14 @@ describe("classes.managers.SettingsManager", () => {
 });
 
 describe("com.nuclearunicorn.game.ui.tab.SettingsTab", () => {
-  let restoreDojoCreate;
-  let restoreDojoEmpty;
-  let restoreDojoConnect;
-  let restoreDojoAttr;
+  let restoreDojo;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoEmpty = stubDojoEmpty();
-    restoreDojoConnect = stubDojoConnect();
-    restoreDojoAttr = stubDojoAttr();
+    restoreDojo = installDojoStubs("create", "empty", "connect", "attr");
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoEmpty();
-    restoreDojoConnect();
-    restoreDojoAttr();
+    restoreDojo();
   });
 
   const newGame = () => ({

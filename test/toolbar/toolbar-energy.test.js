@@ -1,26 +1,28 @@
 // Unit tests for classes.ui.toolbar.ToolbarEnergy.
 import { classes } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoStyle,
-} from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 describe("classes.ui.toolbar.ToolbarEnergy", () => {
-  let restoreDojoCreate;
-  let restoreDojoStyle;
+  let restoreDojo;
   let game;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoStyle = stubDojoStyle();
+    restoreDojo = installDojoStubs("create", "style");
 
-    game = createFakeGame();
+    game = createFakeGame({
+      resPool: {
+        energyProd: 100,
+        energyCons: 50,
+        energyWinterProd: 80,
+        getEnergyDelta: jest.fn(() => 1),
+        get: jest.fn(() => ({ value: 0 })),
+      },
+    });
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoStyle();
+    restoreDojo();
   });
 
   test("is registered under its dotted path", () => {
@@ -140,19 +142,3 @@ describe("classes.ui.toolbar.ToolbarEnergy", () => {
     });
   });
 });
-
-function createFakeGame() {
-  return {
-    science: {
-      get: jest.fn(() => ({ researched: true })),
-    },
-    resPool: {
-      energyProd: 100,
-      energyCons: 50,
-      energyWinterProd: 80,
-      getEnergyDelta: jest.fn(() => 1),
-      get: jest.fn(() => ({ value: 0 })),
-    },
-    getDisplayValueExt: jest.fn((val) => String(val)),
-  };
-}

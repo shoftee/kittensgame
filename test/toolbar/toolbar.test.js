@@ -1,38 +1,58 @@
 // Unit tests for classes.ui.Toolbar (deprecated).
 import { classes } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoEmpty,
-  stubDojoConnect,
-  stubDojoClasses,
-  stubDojoStyle,
-} from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 describe("classes.ui.Toolbar", () => {
-  let restoreDojoCreate;
-  let restoreDojoEmpty;
-  let restoreDojoConnect;
-  let restoreDojoClasses;
-  let restoreDojoStyle;
+  let restoreDojo;
   let game;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoEmpty = stubDojoEmpty();
-    restoreDojoConnect = stubDojoConnect();
-    restoreDojoClasses = stubDojoClasses();
-    restoreDojoStyle = stubDojoStyle();
+    restoreDojo = installDojoStubs(
+      "create",
+      "empty",
+      "connect",
+      "classes",
+      "style",
+    );
 
-    game = createFakeGame();
+    game = createFakeGame({
+      resPool: {
+        get: jest.fn((name) => {
+          if (name === "sorrow") {
+            return { value: 0, maxValue: 100 };
+          }
+          if (name === "karma") {
+            return { value: 0 };
+          }
+          if (name === "wrappingPaper") {
+            return { value: 0 };
+          }
+          return { value: 0 };
+        }),
+        energyProd: 100,
+        energyCons: 50,
+        energyWinterProd: 80,
+        getEnergyDelta: jest.fn(() => 1),
+        resources: [
+          { type: "common", name: "catnip", value: 100 },
+          { type: "luxury", name: "ivory", value: 10 },
+        ],
+      },
+      village: {
+        getKittens: jest.fn(() => 10),
+        happiness: 0.5,
+        getUnhappiness: jest.fn(() => 0),
+        maxKittens: 25,
+        getEnvironmentEffect: jest.fn(() => 0),
+      },
+      calendar: { festivalDays: 0, season: 0 },
+      science: { get: jest.fn(() => ({ researched: true })) },
+    });
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoEmpty();
-    restoreDojoConnect();
-    restoreDojoClasses();
-    restoreDojoStyle();
+    restoreDojo();
   });
 
   test("is registered under its dotted path", () => {
@@ -200,52 +220,3 @@ describe("classes.ui.Toolbar", () => {
     global.$ = original$;
   });
 });
-
-function createFakeGame() {
-  return {
-    resPool: {
-      get: jest.fn((name) => {
-        if (name === "sorrow") {
-          return { value: 0, maxValue: 100 };
-        }
-        if (name === "karma") {
-          return { value: 0 };
-        }
-        if (name === "wrappingPaper") {
-          return { value: 0 };
-        }
-        return { value: 0 };
-      }),
-      energyProd: 100,
-      energyCons: 50,
-      energyWinterProd: 80,
-      getEnergyDelta: jest.fn(() => 1),
-      resources: [
-        { type: "common", name: "catnip", value: 100 },
-        { type: "luxury", name: "ivory", value: 10 },
-      ],
-    },
-    server: {
-      showMotd: false,
-      motdTitle: "",
-      motdContent: "",
-      motdFreshMessage: false,
-    },
-    village: {
-      getKittens: jest.fn(() => 10),
-      happiness: 0.5,
-      getUnhappiness: jest.fn(() => 0),
-      maxKittens: 25,
-      getEnvironmentEffect: jest.fn(() => 0),
-    },
-    calendar: {
-      festivalDays: 0,
-      season: 0,
-    },
-    science: {
-      get: jest.fn(() => ({ researched: true })),
-    },
-    getEffect: jest.fn(() => 0),
-    getDisplayValueExt: jest.fn((val) => String(val)),
-  };
-}

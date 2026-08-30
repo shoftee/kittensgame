@@ -1,0 +1,85 @@
+// Shared jest.fn-based fake game for unit tests. Consolidates the common game
+// surface tests need. Tests that need specialized behavior pass overrides,
+// which shallow-replace any top-level field (sub-objects like resPool/village
+// are replaced wholesale, not deep-merged).
+
+export function createFakeGame(overrides = {}) {
+  return {
+    msg: jest.fn(),
+    resPool: {
+      get: jest.fn((name) => ({
+        value: 100,
+        maxValue: 1000,
+        unlocked: true,
+        name: name,
+        title: name,
+      })),
+      hasRes: jest.fn(() => true),
+      isStorageLimited: jest.fn(() => false),
+      addResEvent: jest.fn(),
+      resources: [],
+    },
+    opts: { batchSize: 10, noConfirm: true, highlightUnavailable: false },
+    devMode: false,
+    science: {
+      get: jest.fn(() => ({ researched: true })),
+      getPolicy: jest.fn(() => ({ researched: false, effects: {} })),
+    },
+    workshop: {
+      get: jest.fn(),
+      getCraft: jest.fn(),
+      getCraftPrice: jest.fn(),
+    },
+    religion: {
+      getHasUnlockedUnicornSacrifice: jest.fn(),
+      getPact: jest.fn(() => ({ val: false })),
+    },
+    bld: { get: jest.fn(), refineCatnip: jest.fn() },
+    village: { getKittens: jest.fn(), getStyledName: jest.fn((k) => k.name) },
+    calendar: { cycleEffectsBasics: jest.fn(), festivalDays: 0, season: 0 },
+    diplomacy: {
+      get: jest.fn((name) => ({
+        name: name,
+        autoPinned: false,
+        pinned: false,
+      })),
+      id: 1,
+      triggerOnEmbassyCountChanged: jest.fn(),
+      getResourceTradeChance: jest.fn(() => 0.5),
+      getSpiceTradeChance: jest.fn(() => 0.5),
+      getAmbassadorEffect: jest.fn(() => 0),
+    },
+    prestige: { getPerk: jest.fn(() => ({ researched: false })) },
+    stats: { getStatCurrent: jest.fn(() => ({ val: 0 })) },
+    server: {
+      showMotd: false,
+      motdTitle: "",
+      motdContent: "",
+      motdFreshMessage: false,
+    },
+    ui: {
+      render: jest.fn(),
+      isEffectMultiplierEnabled: jest.fn(() => false),
+      confirm: jest.fn(),
+      unlockScheme: jest.fn(),
+    },
+    getEffect: jest.fn(() => 0),
+    getEffectMeta: jest.fn(() => ({ calculation: "linear" })),
+    getEffectDisplayParams: jest.fn((name) => (name ? { name } : null)),
+    getLimitedDR: jest.fn((effect) => effect),
+    getDisplayValueExt: jest.fn((val) => String(val)),
+    getResourcePerTick: jest.fn(),
+    getTicksPerSecondUI: jest.fn(() => 1),
+    toDisplaySeconds: jest.fn(),
+    getResCraftRatio: jest.fn(),
+    upgrade: jest.fn(),
+    unlock: jest.fn(),
+    onLeavingIW: jest.fn(),
+    registerUndoChange: jest.fn(() => ({ addEvent: jest.fn() })),
+    render: jest.fn(),
+    ironWill: false,
+    rand: jest.fn(() => 0),
+    getFeatureFlag: jest.fn(() => false),
+    ...overrides,
+  };
+}
