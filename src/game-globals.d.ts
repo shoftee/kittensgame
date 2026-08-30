@@ -159,6 +159,12 @@ interface CalendarManager {
 }
 
 interface UIManager {
+  confirm(
+    title: string,
+    message: string,
+    callbackOk: () => void,
+    callbackCancel?: () => void,
+  ): unknown;
   zoomUp(): void;
   zoomDown(): void;
 }
@@ -196,6 +202,11 @@ interface VillageTab {
 }
 
 interface Game {
+  /** Append a message to the game log. */
+  msg(message: string, type?: string, tag?: string, noBullet?: boolean): void;
+  server: Server;
+  telemetry: Telemetry;
+  lastBackup: number;
   villageTab: VillageTab;
   isLocalhost: boolean;
   fps: {

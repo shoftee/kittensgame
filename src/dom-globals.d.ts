@@ -43,4 +43,40 @@ declare global {
 
   /** React.createElement, re-exposed by src/react.ts for classic call sites. */
   const $r: typeof React.createElement;
+
+  /** Settings accepted by $.ajax at the call sites the port uses. */
+  interface JQueryAjaxSettings {
+    cache?: boolean;
+    type?: string;
+    dataType?: string;
+    data?: unknown;
+    xhrFields?: { withCredentials?: boolean };
+    url: string;
+  }
+
+  /** Error response payload: fail() receives the jqXHR plus a status string. */
+  interface JQueryErrorResponse {
+    responseText?: string;
+  }
+
+  /**
+   * jqXHR-compatible promise as returned by $.ajax and the server module's
+   * request methods (jQuery 3.6). Every callback slot returns the same
+   * object, so done/fail/always/then can chain in any order — modelled as
+   * a recursive self-reference. `T` is the payload the done()/then()
+   * handlers receive.
+   */
+  interface JqXhrLike<T = never> {
+    done(handler: (value: T) => void): JqXhrLike<T>;
+    fail(
+      handler: (resp: JQueryErrorResponse, status: string) => void,
+    ): JqXhrLike<T>;
+    always(handler: () => void): JqXhrLike<T>;
+    then(onFulfilled: (value: T) => void): JqXhrLike<T>;
+  }
+
+  /** jQuery 3.6 (lib/jQuery.js), typed at the call sites the port uses. */
+  const $: {
+    ajax<T = never>(settings: JQueryAjaxSettings): JqXhrLike<T>;
+  };
 }
