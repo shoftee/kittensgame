@@ -2476,7 +2476,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 		this.math = new com.nuclearunicorn.game.Math();
 
 		this.resPool = new classes.managers.ResourceManager(this);
-		this.calendar = new com.nuclearunicorn.game.Calendar(this, dojo.byId("calendarDiv"));
+		this.calendar = new com.nuclearunicorn.game.Calendar(this, document.getElementById("calendarDiv"));
 
 		this.village = new classes.managers.VillageManager(this);
 		this.resPool.setVillage(this.village);
@@ -2758,7 +2758,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 	},
 
 	clearLog: function(){
-		dojo.empty("gameLog");
+		document.getElementById("gameLog").innerHTML = "";
 		this.console.clear();
 		this.lastDateMessage = null;
 	},
@@ -2769,7 +2769,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 		}
 		this.save();
 
-		dojo.style(dojo.byId("saveTooltip"), "opacity", "1");
+		document.getElementById("saveTooltip").style.opacity = "1";
 		dojo.animateProperty({
 			node:"saveTooltip",
 			properties: {
@@ -2997,7 +2997,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 		if (this.isReadOnly()){
 			return;
 		}
-		var pauseBtn = dojo.byId("pauseBtn");
+		var pauseBtn = document.getElementById("pauseBtn");
 		this.isPaused = !this.isPaused;
 		pauseBtn.innerHTML = this.isPaused ? $I("ui.unpause") : $I("ui.pause");
 

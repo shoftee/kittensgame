@@ -241,7 +241,9 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
 	observeBtn: null,
 	observeRemainingTime: 0,
 	observeClear: function(){
-		dojo.destroy(this.observeBtn);
+		if (this.observeBtn && this.observeBtn.remove) {
+			this.observeBtn.remove();
+		}
 		this.observeBtn = null;
 		this.observeRemainingTime = 0;
 
@@ -540,13 +542,12 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
 				} else {
 					this.observeClear();
 					this.game.msg($I("calendar.msg.event"), "", "astronomicalEvent");
-					var node = dojo.byId("observeButton");
-
-					this.observeBtn = dojo.create("input", {
-						id: "observeBtn",
-						type: "button",
-						value: $I("navbar.observe")
-					}, node);
+					var node = document.getElementById("observeButton");
+					this.observeBtn = document.createElement("input");
+					this.observeBtn.id = "observeBtn";
+					this.observeBtn.type = "button";
+					this.observeBtn.value = $I("navbar.observe");
+					node.appendChild(this.observeBtn);
 
 					dojo.connect(this.observeBtn, "onclick", this, this.observeHandler);
 
