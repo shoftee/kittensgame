@@ -55,9 +55,6 @@
  * it is what every manager in js/ wants (see the TODO on TabManager#game in
  * core.js) - so GamePage's handles to those components stay loose instead.
  *
- * @typedef {InstanceType<typeof Telemetry>} Telemetry
- * @typedef {InstanceType<typeof Server>} Server
- * @typedef {InstanceType<typeof UndoChange>} UndoChange
  * @typedef {InstanceType<typeof EffectsManager>} EffectsManager
  * @typedef {InstanceType<typeof GamePage>} GamePage
  */
