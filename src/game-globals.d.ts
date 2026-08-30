@@ -112,6 +112,7 @@ interface ReligionManager {
 }
 
 interface GameOptions {
+  highlightUnavailable: boolean;
   usePercentageConsumptionValues: boolean;
   usePerSecondValues: boolean;
   usePercentageResourceValues: boolean;
@@ -176,6 +177,7 @@ interface ResourcePool {
   energyCons: number;
   energyWinterProd: number;
   getEnergyDelta(): number;
+  showHiddenResources: boolean;
   resources: GameResource[];
   getPseudoResources(): GameResource[];
   get(name: string): GameResource;
@@ -183,7 +185,7 @@ interface ResourcePool {
   hasRes(prices: ResourcePrice[], amount?: number): boolean;
   isNormalCraftableResource(resource: GameResource): boolean;
   setResourceIsHidden(resName: string, hide: boolean): void;
-  showHiddenResources: boolean;
+  isStorageLimited(prices: ResourcePrice[]): boolean;
 }
 
 interface BuildingManager {
@@ -199,11 +201,61 @@ interface SpaceManager {
   getBuilding(name: string): Building;
 }
 
+interface QueueOptions {
+  name: string;
+  label: string;
+}
+
+interface QueueSource {
+  name: string;
+  label: string;
+}
+
+interface QueueItem {
+  name: name;
+  type: type;
+  label: label;
+  value: amtToQueue;
+}
+
+interface QueueItemModel {
+  prices: ResourcePrice[];
+}
+
+interface QueueManager {
+  remove(index: number, amount: number): boolean;
+  pushBack(index: number): void;
+  pushFront(index: number): void;
+  getQueueElementControllerAndModel(item: QueueItem): {
+    controller: unknown;
+    model: QueueItemModel;
+  };
+  getQueueElementModel(item: QueueItem): QueueItemModel;
+  getQueueOptions(typeIdState: string): QueueOptions[];
+  queueLength(): number;
+  cap: number;
+  queueSourcesArr: QueueSource[];
+  toggleAlphabeticalSort(): void;
+  queueItems: QueueItem[];
+  addToQueue(
+    name: string,
+    typeIdState: string,
+    label: string,
+    e: React.MouseEvent<Element, MouseEvent>,
+  ): void;
+  alphabeticalSort: boolean | undefined;
+}
+
+interface TimeManager {
+  queue: QueueManager;
+}
+
 interface VillageTab {
   getVillageTitle(): string;
 }
 
 interface Game {
+  devMode: boolean;
   /** Append a message to the game log. */
   msg(message: string, type?: string, tag?: string, noBullet?: boolean): void;
   server: Server;
@@ -251,6 +303,7 @@ interface Game {
   resPool: ResourcePool;
   bld: BuildingManager;
   space: SpaceManager;
+  time: TimeManager;
 
   /** Attach the shared per-tick resource tooltip to a rendered row cell. */
   attachResourceTooltip(container: HTMLElement, resRef: GameResource): void;
