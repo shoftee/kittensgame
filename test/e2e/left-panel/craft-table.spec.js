@@ -3,29 +3,7 @@
 // once a craftable resource and its recipe are unlocked. Tests set up that
 // state via the game API first.
 const { test, expect } = require("@playwright/test");
-const { waitForGamePage } = require("../helpers");
-
-// Build a workshop so the craft table renders (its gate).
-async function buildWorkshop(page) {
-  await page.evaluate(() => {
-    const ws = window.gamePage.bld.get("workshop");
-    if (ws) {
-      ws.on = 1;
-      window.gamePage.render();
-    }
-  });
-}
-
-// Unlock wood and its craft recipe so a craft row renders.
-async function unlockWood(page) {
-  await page.evaluate(() => {
-    const wood = game.resPool.get("wood");
-    wood.unlocked = true;
-    const recipe = game.workshop.getCraft("wood");
-    recipe.unlocked = true;
-    window.gamePage.render();
-  });
-}
+const { loadGame, setupCraft } = require("../helpers");
 
 // The craft table's collapse toggle is the second .res-toolbar.left; the
 // resource table's is first.
@@ -36,10 +14,8 @@ const craftGear = (page) => page.locator(".res-toolbar.right .link").nth(1);
 test("craft table renders craft rows once a resource is unlocked", async ({
   page,
 }) => {
-  await page.goto("/");
-  await waitForGamePage(page);
-  await buildWorkshop(page);
-  await unlockWood(page);
+  await loadGame(page);
+  await setupCraft(page, "wood");
 
   const woodRow = page
     .locator(".res-table.craftTable .res-row.craft", { hasText: "wood" })
@@ -54,10 +30,8 @@ test("craft table renders craft rows once a resource is unlocked", async ({
 });
 
 test("craft table collapse toggle hides the craft rows", async ({ page }) => {
-  await page.goto("/");
-  await waitForGamePage(page);
-  await buildWorkshop(page);
-  await unlockWood(page);
+  await loadGame(page);
+  await setupCraft(page, "wood");
 
   const toggle = craftToggle(page);
   await expect(toggle.locator(".svg-icon.down")).toHaveCount(1);
@@ -77,10 +51,8 @@ test("craft table collapse toggle hides the craft rows", async ({ page }) => {
 test("craft edit toggle reveals per-row visibility checkboxes", async ({
   page,
 }) => {
-  await page.goto("/");
-  await waitForGamePage(page);
-  await buildWorkshop(page);
-  await unlockWood(page);
+  await loadGame(page);
+  await setupCraft(page, "wood");
 
   const gear = craftGear(page);
   await expect(gear).not.toHaveClass(/toggled/);

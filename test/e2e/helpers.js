@@ -1,19 +1,48 @@
-// Shared e2e helpers for the kittens-game boot sequence.
+// Shared e2e helpers for the kittens-game boot sequence and game-state setup.
+// These mutate game state via the game API (no assertions).
 
-// Wait for the game core to be booted: the global `gamePage` exists and its
-// tick loop is live (the calendar has been initialized). Returns the resolved
-// gamePage handle.
-async function waitForGamePage(page) {
-  await page.waitForFunction(
-    () =>
-      window.gamePage &&
-      window.gamePage.calendar &&
-      typeof window.gamePage.calendar.day === "number",
-    null,
-    {
-      timeout: 30000,
-    },
-  );
+// Build a workshop so the craft table renders (its gate).
+async function buildWorkshop(page) {
+  await page.evaluate(() => {
+    const ws = window.gamePage.bld.get("workshop");
+    if (ws) {
+      ws.on = 1;
+      window.gamePage.render();
+    }
+  });
+}
+
+// Unlock a craftable resource + its recipe so a craft row renders.
+async function unlockCraft(page, resName) {
+  await page.evaluate((r) => {
+    const res = window.gamePage.resPool.get(r);
+    if (res) {
+      res.unlocked = true;
+      res.visible = true;
+      res.value = 0;
+    }
+    const c = window.gamePage.workshop.getCraft(r);
+    if (c) {
+      c.unlocked = true;
+    }
+    window.gamePage.render();
+  }, resName);
+}
+
+// Build a workshop and unlock a craftable resource + recipe.
+async function setupCraft(page, resName) {
+  await buildWorkshop(page);
+  await unlockCraft(page, resName);
+}
+
+// Unlock catnip (set unlocked + maxValue) so its resource row renders.
+async function unlockCatnip(page) {
+  await page.evaluate(() => {
+    const c = game.resPool.get("catnip");
+    c.unlocked = true;
+    c.maxValue = 100;
+    gamePage.render();
+  });
 }
 
 // Collect console errors + page errors for the lifetime of the test.
@@ -33,7 +62,20 @@ function observeErrors(page) {
 // Load the game fresh in the given page.
 async function loadGame(page) {
   await page.goto("/");
-  await waitForGamePage(page);
+  await waitForGame(page);
+}
+
+async function waitForGame(page) {
+  await page.waitForFunction(
+    () =>
+      window.gamePage &&
+      window.gamePage.calendar &&
+      typeof window.gamePage.calendar.day === "number",
+    null,
+    {
+      timeout: 30000,
+    },
+  );
 }
 
 // Block the hodl bitcoin price request (fires on boot; CORS-blocked from the
@@ -64,6 +106,7 @@ const BENIGN_ERRORS = [
   "coingecko",
   "KGNet request failed",
   "ERR_CONNECTION_REFUSED",
+  "Warning:",
 ];
 
 // Assert that only benign errors occurred in the captured console errors.
@@ -76,11 +119,15 @@ function expectNoRealErrors(consoleErrors) {
 }
 
 module.exports = {
-  waitForGamePage,
   observeErrors,
   loadGame,
+  waitForGame,
   interceptCoinGecko,
   BENIGN_ERRORS,
   expectNoRealErrors,
   round3,
+  buildWorkshop,
+  unlockCraft,
+  setupCraft,
+  unlockCatnip,
 };

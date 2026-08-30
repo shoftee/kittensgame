@@ -2,25 +2,14 @@
 // The table only renders rows for unlocked, visible resources, so each test
 // unlocks a resource via the game API first.
 const { test, expect } = require("@playwright/test");
-const { waitForGamePage } = require("../helpers");
-
-// Unlock catnip (set unlocked + maxValue) and re-render so its row shows.
-async function unlockCatnip(page) {
-  await page.evaluate(() => {
-    const c = game.resPool.get("catnip");
-    c.unlocked = true;
-    c.maxValue = 100;
-    gamePage.render();
-  });
-}
+const { loadGame, unlockCatnip } = require("../helpers");
 
 const resToggle = (page) =>
   page.locator(".res-toolbar.left .link.collapse").first();
 const gearToggle = (page) => page.locator(".res-toolbar.right .link").first();
 
 test("resource table renders unlocked resource rows", async ({ page }) => {
-  await page.goto("/");
-  await waitForGamePage(page);
+  await loadGame(page);
   await unlockCatnip(page);
 
   const catnipRow = page
@@ -31,8 +20,7 @@ test("resource table renders unlocked resource rows", async ({ page }) => {
 });
 
 test("collapse toggle hides the resource rows", async ({ page }) => {
-  await page.goto("/");
-  await waitForGamePage(page);
+  await loadGame(page);
   await unlockCatnip(page);
 
   const toggle = resToggle(page);
@@ -50,8 +38,7 @@ test("collapse toggle hides the resource rows", async ({ page }) => {
 });
 
 test("edit toggle reveals the resource settings", async ({ page }) => {
-  await page.goto("/");
-  await waitForGamePage(page);
+  await loadGame(page);
 
   const gear = gearToggle(page);
   await expect(gear).not.toHaveClass(/toggled/);
@@ -66,8 +53,7 @@ test("edit toggle reveals the resource settings", async ({ page }) => {
 });
 
 test("hidden-resources checkbox toggles the game flag", async ({ page }) => {
-  await page.goto("/");
-  await waitForGamePage(page);
+  await loadGame(page);
 
   await gearToggle(page).click();
   const checkbox = page.locator(".res-toggle-hidden input[type='checkbox']");
@@ -80,8 +66,7 @@ test("hidden-resources checkbox toggles the game flag", async ({ page }) => {
 });
 
 test("font size zoom buttons change the ui font size", async ({ page }) => {
-  await page.goto("/");
-  await waitForGamePage(page);
+  await loadGame(page);
 
   await gearToggle(page).click();
   const fontSize = () => page.evaluate(() => game.ui.fontSize);

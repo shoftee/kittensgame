@@ -2,7 +2,7 @@
 // WPins renders a Trade collapsible panel whose pin-links appear when a race
 // is pinned. Tests pin/unpin a race via the game API first.
 const { test, expect } = require("@playwright/test");
-const { waitForGamePage } = require("../helpers");
+const { loadGame } = require("../helpers");
 
 const tradeCollapse = (page) =>
   page.locator(".left .link.collapse[title='Trade']").first();
@@ -65,8 +65,7 @@ async function setPinnedLoadout(page, title) {
 
 test.describe("pinned races", () => {
   test("pinned race renders a trade pin-link", async ({ page }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
 
     const title = await setPinnedRace(page, 0, true);
     expect(title).not.toBeNull();
@@ -96,8 +95,7 @@ test.describe("pinned races", () => {
   });
 
   test("no pinned races renders no trade pin-links", async ({ page }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
     await setPinnedRace(page, 0, false);
 
     await expect(
@@ -106,8 +104,7 @@ test.describe("pinned races", () => {
   });
 
   test("collapse toggle hides the trade pins", async ({ page }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
     const title = await setPinnedRace(page, 0, true);
 
     const collapse = tradeCollapse(page);
@@ -121,8 +118,7 @@ test.describe("pinned races", () => {
   test("clicking a pinned race trades: pays costs and gains sell resources", async ({
     page,
   }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
 
     // Fund the trade costs and capture the buy/sell pools before the trade.
     // Caps are raised naturally (barns) first: game ticks clamp values to cap.
@@ -165,8 +161,7 @@ test.describe("pinned races and loadouts together", () => {
   test("mixed pins render in one panel without interacting", async ({
     page,
   }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
     const raceTitle = await setPinnedRace(page, 0, true);
     expect(raceTitle).not.toBeNull();
     await setPinnedLoadout(page, "Mixed Loadout");
@@ -189,8 +184,7 @@ test.describe("pinned races and loadouts together", () => {
 
 test.describe("pinned loadouts", () => {
   test("pinned loadout renders a loadout pin-link", async ({ page }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
     await setPinnedLoadout(page, "Test Loadout");
 
     // left.loadout.do renders as "Set loadout <title>".
@@ -202,8 +196,7 @@ test.describe("pinned loadouts", () => {
   test("clicking a pinned loadout applies it: clears leader and jobs", async ({
     page,
   }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
 
     // Give the village a leader and a job assignment to observe being cleared.
     await page.evaluate(() => {

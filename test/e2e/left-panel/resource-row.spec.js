@@ -3,7 +3,7 @@
 // here (real clicks, the table's gear toggle, live game data); all pure
 // rendering branches are unit-tested in test/w-resource-row.test.js.
 const { test, expect } = require("@playwright/test");
-const { waitForGamePage } = require("../helpers");
+const { loadGame } = require("../helpers");
 
 const row = (page, name) => page.locator(".res-row.resource_" + name).first();
 
@@ -27,16 +27,14 @@ async function showResource(page, name) {
 
 test.describe("row visibility", () => {
   test("a fresh game starts with an empty resource list", async ({ page }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
 
     // No resource rows render at the start (nothing is unlocked/visible yet).
     await expect(page.locator(".res-table [role='row']")).toHaveCount(0);
   });
 
   test("gathering catnip makes the catnip row appear", async ({ page }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
 
     // Click Gather catnip; catnip reaches >= 1 and unlocks the resource.
     await page
@@ -61,8 +59,7 @@ test.describe("row visibility", () => {
   test("invisible resource renders no row even when unlocked", async ({
     page,
   }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
 
     await page.evaluate(() => {
       const res = game.resPool.get("catnip");
@@ -77,8 +74,7 @@ test.describe("row visibility", () => {
   test("craftable resource with unlocked recipe migrates to the lower table", async ({
     page,
   }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
 
     // blueprint is the classic case: a craftable resource that starts in the
     // resource table and migrates to the craft table once its recipe unlocks.
@@ -98,8 +94,7 @@ test.describe("row cells", () => {
   test("amount cell shows the value and max cell shows the real cap", async ({
     page,
   }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
     await showResource(page, "catnip");
     await page.evaluate(() => {
       game.resPool.get("catnip").value = 123;
@@ -116,8 +111,7 @@ test.describe("row cells", () => {
 
 test.describe("edit mode", () => {
   test("edit mode renders a visibility checkbox per row", async ({ page }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
     await showResource(page, "catnip");
 
     await expect(
@@ -134,8 +128,7 @@ test.describe("edit mode", () => {
   test("checkbox click hides the resource (edit mode toggleView)", async ({
     page,
   }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
     await showResource(page, "catnip");
     await page.locator(".res-toolbar.right .link").first().click();
 
@@ -158,8 +151,7 @@ test.describe("edit mode", () => {
   test("ctrl-click on the name hides the resource outside edit mode", async ({
     page,
   }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
     await showResource(page, "catnip");
 
     await row(page, "catnip")
@@ -176,8 +168,7 @@ test.describe("edit mode", () => {
 
 test.describe("weather modifier", () => {
   test("catnip row shows the live weather percentage", async ({ page }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
     await showResource(page, "catnip");
 
     // Catnip has season modifiers, so the weather cell renders a value.
@@ -193,8 +184,7 @@ test.describe("weather modifier", () => {
   test("resource without season modifiers renders an empty weather cell", async ({
     page,
   }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
     await showResource(page, "wood");
 
     const cell = row(page, "wood").locator(".res-cell").last();
@@ -209,8 +199,7 @@ test.describe("per-tick production wiring", () => {
   test("a satellite gives the starchart row a per-second value", async ({
     page,
   }) => {
-    await page.goto("/");
-    await waitForGamePage(page);
+    await loadGame(page);
     await showResource(page, "starchart");
 
     await page.evaluate(() => {

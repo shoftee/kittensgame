@@ -3,29 +3,7 @@
 // test/w-craft-shortcut.test.js; what needs a real browser here is the
 // shared #tooltip hover wiring and the end-to-end craft transaction.
 const { test, expect } = require("@playwright/test");
-const { waitForGamePage } = require("../helpers");
-
-// Build a workshop and unlock/recipe-unlock the given craftable resource so
-// its craft row renders with its four shortcut cells.
-async function setupCraft(page, resName) {
-  await page.evaluate((r) => {
-    const ws = window.gamePage.bld.get("workshop");
-    if (ws) {
-      ws.on = 1;
-    }
-    const res = window.gamePage.resPool.get(r);
-    if (res) {
-      res.unlocked = true;
-      res.visible = true;
-      res.value = 0;
-    }
-    const c = window.gamePage.workshop.getCraft(r);
-    if (c) {
-      c.unlocked = true;
-    }
-    window.gamePage.render();
-  }, resName);
-}
+const { loadGame, setupCraft } = require("../helpers");
 
 // Grant catnip so the craft shortcuts are affordable (wood costs 100 catnip).
 async function grantCatnip(page) {
@@ -48,8 +26,7 @@ async function tooltipHtml(page) {
 test("clicking the 1% craft shortcut crafts a fraction of all", async ({
   page,
 }) => {
-  await page.goto("/");
-  await waitForGamePage(page);
+  await loadGame(page);
   await setupCraft(page, "wood");
   await grantCatnip(page);
   const woodRow = page.locator(".res-row.craft.resource_wood").first();
@@ -78,11 +55,8 @@ test("clicking the 1% craft shortcut crafts a fraction of all", async ({
   expect(after.catnip).toBe(before.catnip - 1000);
 });
 
-test("hovering a percent shortcut fills the shared tooltip with prices", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await waitForGamePage(page);
+test("craft shortcut tooltip shows the recipe price rows", async ({ page }) => {
+  await loadGame(page);
 
   // Steel needs coal + iron: hovering its shortcut lists both prices.
   await setupCraft(page, "steel");
@@ -93,9 +67,9 @@ test("hovering a percent shortcut fills the shared tooltip with prices", async (
   await expect.poll(() => tooltipHtml(page)).toContain("iron");
 });
 
-test("the craftAll shortcut attaches no price tooltip", async ({ page }) => {
-  await page.goto("/");
-  await waitForGamePage(page);
+test("craftAll shortcut has no price tooltip", async ({ page }) => {
+  await loadGame(page);
+
   await setupCraft(page, "wood");
   await grantCatnip(page);
   const woodRow = page.locator(".res-row.craft.resource_wood").first();
@@ -105,4 +79,26 @@ test("the craftAll shortcut attaches no price tooltip", async ({ page }) => {
   // not attach one of its own: hover it and the tooltip stays empty.
   await woodRow.locator(".craft-link.all").hover();
   await expect.poll(() => tooltipHtml(page)).not.toContain("catnip");
+});
+
+test("craft shortcut tooltip changes when switching resource", async ({
+  page,
+}) => {
+  await loadGame(page);
+
+  // Steel tooltip: coal + iron rows.
+  await setupCraft(page, "steel");
+  const steelRow = page.locator(".res-row.craft.resource_steel").first();
+  await expect(steelRow).toBeVisible({ timeout: 15000 });
+  await steelRow.locator(".craft-link.craft-1pc").hover();
+  await expect.poll(() => tooltipHtml(page)).toContain("coal");
+
+  // Wood tooltip: only a catnip row.
+  await setupCraft(page, "wood");
+  await grantCatnip(page);
+  const woodRow = page.locator(".res-row.craft.resource_wood").first();
+  await expect(woodRow).toBeVisible({ timeout: 15000 });
+  await woodRow.locator(".craft-link.craft-1pc").hover();
+  await expect.poll(() => tooltipHtml(page)).toContain("catnip");
+  await expect.poll(() => tooltipHtml(page)).not.toContain("coal");
 });

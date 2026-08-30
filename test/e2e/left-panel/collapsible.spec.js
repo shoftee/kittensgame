@@ -2,11 +2,10 @@
 // WCollapsiblePanel shows a .svg-icon.down collapse toggle while expanded;
 // clicking it collapses the panel body and the toggle flips to ">(title)".
 const { test, expect } = require("@playwright/test");
-const { waitForGamePage } = require("./helpers");
+const { loadGame } = require("../helpers");
 
 test("left column collapsible panel toggles collapse", async ({ page }) => {
-  await page.goto("/");
-  await waitForGamePage(page);
+  await loadGame(page);
 
   // The Trade collapsible panel lives in the left column.
   const collapse = page.locator(".left .link.collapse").first();
