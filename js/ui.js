@@ -752,7 +752,7 @@ class DesktopUI extends UISystem {
     /*React.render($r(WLeftPanel, {
             game: this.game
         }), document.getElementById("leftColumnViewport")); */
-    this.game._publish("ui/update", this.game);
+    publish("ui/update", this.game);
   }
 
   updateTabs() {

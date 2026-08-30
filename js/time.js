@@ -3208,7 +3208,7 @@ dojo.declare("classes.queue.manager", null, {
       item.value -= 1;
     } else {
       this.queueItems.shift();
-      this.game._publish("ui/update", this.game);
+      publish("ui/update", this.game);
     }
   },
   listDrop: function (event) {
@@ -3367,7 +3367,7 @@ dojo.declare("classes.queue.manager", null, {
     if (!el) {
       console.warn("null queue item, skipping");
       this.queueItems.shift();
-      this.game._publish("ui/update", this.game);
+      publish("ui/update", this.game);
       return;
     }
 
@@ -3379,7 +3379,7 @@ dojo.declare("classes.queue.manager", null, {
     ) {
       console.error(el.name + " of " + el.type + " queing is not supported!");
       this.queueItems.shift();
-      this.game._publish("ui/update", this.game);
+      publish("ui/update", this.game);
       return;
     }
 
@@ -3407,12 +3407,12 @@ dojo.declare("classes.queue.manager", null, {
     if (wasItemBought) {
       //Item successfully purchased!  Remove it from the queue because we did it :D
       this.dropLastItem();
-      this.game._publish("ui/update", this.game);
+      publish("ui/update", this.game);
       //console.log("Successfully built " + el.name + " using the queue because " + reason);
     } else {
       if (this._isReasonToSkipItem(reason)) {
         this.dropLastItem();
-        this.game._publish("ui/update", this.game);
+        publish("ui/update", this.game);
         //console.log("Dropped " + el.name + " from the queue because " + reason);
       } else {
         //console.log("Tried to build " + el.name + " using the queue, but failed because " + reason);

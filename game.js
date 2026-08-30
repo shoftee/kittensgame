@@ -2933,7 +2933,7 @@ class GamePage {
     this.globalEffectsCached = {};
 
     this.undoChange = null;
-    this._publish("server/undoStateChanged");
+    publish("server/undoStateChanged");
   }
 
   /**
@@ -2941,10 +2941,6 @@ class GamePage {
    * @param {string} topic
    * @param {any} [arg]
    */
-  _publish(topic, arg) {
-    publish(topic, arg);
-  }
-
   /**
    * Gate for every mutating entry point: save, load, reset, wipe, cloud sync, buttons.
    * Callers short-circuit silently - a preview refusing to do things is the
@@ -3048,7 +3044,7 @@ class GamePage {
     // Allow external scripts to consume the `game/beforesave` event to manipulate
     // this save data state.
     // This event is currently entirely for external consumers.
-    this._publish("game/beforesave", saveData);
+    publish("game/beforesave", saveData);
 
     return saveData;
   }
@@ -3127,7 +3123,7 @@ class GamePage {
 
   updateOptionsUI() {
     this.ui.updateOptions();
-    this._publish("game/options", this);
+    publish("game/options", this);
   }
 
   /**
@@ -3233,7 +3229,7 @@ class GamePage {
           }
         });
 
-        this._publish("server/load", saveData);
+        publish("server/load", saveData);
       }
     } catch (ex) {
       console.error("Unable to load game data: ", ex);
@@ -5737,7 +5733,7 @@ class GamePage {
     // Ensure free kitten markers are up-to-date.
     this.villageTab.updateTab();
     this.workshopTab.updateTab();
-    this._publish("game/start");
+    publish("game/start");
   }
 
   /**
@@ -5766,7 +5762,7 @@ class GamePage {
       this.undoChange.ttl--;
       if (this.undoChange.ttl <= 0) {
         this.undoChange = null;
-        this._publish("server/undoStateChanged");
+        publish("server/undoStateChanged");
       }
     }
     if (this.isPaused) {
@@ -6707,7 +6703,7 @@ class GamePage {
 
     this.undoChange = undoChange;
 
-    this._publish("server/undoStateChanged");
+    publish("server/undoStateChanged");
     return undoChange;
   }
 
@@ -6748,7 +6744,7 @@ class GamePage {
     }
 
     this.undoChange = null;
-    this._publish("server/undoStateChanged");
+    publish("server/undoStateChanged");
   }
 
   //-----------------------------------------------------------------
