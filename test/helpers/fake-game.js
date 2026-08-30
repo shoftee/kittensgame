@@ -6,6 +6,7 @@
 export function createFakeGame(overrides = {}) {
   return {
     msg: jest.fn(),
+    toDisplayPercentage: jest.fn(() => "50"),
     resPool: {
       get: jest.fn((name) => ({
         value: 100,
