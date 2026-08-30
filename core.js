@@ -15,6 +15,25 @@ if (document.all && !window.localStorage) {
 
 var buyType = "";
 
+// Tiny pub/sub bus backed by mitt (lib/mitt.js). Mirrors the subscribe/
+// publish/unsubscribe API: subscribe returns a handle for unsubscribe.
+const bus = mitt();
+const subscribe = (topic, fn) => {
+  const handler = (payload) => fn(payload);
+  bus.on(topic, handler);
+  return { topic, handler };
+};
+const unsubscribe = (handle) => {
+  if (handle) {
+    bus.off(handle.topic, handle.handler);
+  }
+};
+const publish = (topic, arg) => bus.emit(topic, arg);
+window.bus = bus;
+window.subscribe = subscribe;
+window.unsubscribe = unsubscribe;
+window.publish = publish;
+
 /**
  * The result of dojo.declare is captured in a plain global var so the type
  * checker can infer the class shape from the object literal and follow the

@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 /**
  * Loose declarations for KG's shared globals, so checked files don't error on
  * names defined elsewhere. Everything starts as `any` and can be tightened
@@ -35,6 +37,15 @@ declare var LZString: {
   decompressFromUTF16(input: string): string;
 };
 
+/** mitt (vendored, lib/mitt.js) — tiny pub/sub bus */
+declare var mitt: <T = any>(
+  all?: Map<string, any>,
+) => {
+  on(type: string, handler: (event: T) => void): void;
+  off(type: string, handler?: (event: T) => void): void;
+  emit(type: string, event?: T): void;
+};
+
 interface Window {
   /** New Relic browser agent; absent unless the page was served with it */
   newrelic: any;
@@ -46,6 +57,12 @@ interface Window {
     versionCode: number;
     platform: "web" | "mobile" | "steam";
   };
+
+  /** pub/sub bus (lib/mitt.js) — see core.js */
+  bus: any;
+  subscribe(topic: string, fn: (payload: any) => void): any;
+  unsubscribe(handle: any): void;
+  publish(topic: string, arg?: any): void;
 }
 
 interface Performance {

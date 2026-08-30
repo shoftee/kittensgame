@@ -15,13 +15,13 @@
     
     componentDidMount: function(){
         var self = this;
-        this.onUpdateHandler = dojo.subscribe("ui/update", function(game){
+        this.onUpdateHandler = subscribe("ui/update", function(game){
             self.setState({game: game});
         });
     },
 
     componentWillUnmount(){
-        dojo.unsubscribe(this.onUpdateHandler);
+        unsubscribe(this.onUpdateHandler);
     },
  */
 

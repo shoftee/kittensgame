@@ -3482,6 +3482,6 @@ dojo.declare("classes.tab.QueueTab", com.nuclearunicorn.game.ui.tab, {
     if (this.domNode) {
       this.domNode.innerHTML = this.tabName;
     }
-    dojo.publish("ui/refreshTabNames", [this.game]);
+    publish("ui/refreshTabNames", [this.game]);
   },
 });

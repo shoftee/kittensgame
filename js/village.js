@@ -7445,7 +7445,7 @@ dojo.declare(
         this.domNode.innerHTML = this.tabName;
       }
       //consider broadcasting wildcard ui/update
-      dojo.publish("ui/refreshTabNames", [this.game]);
+      publish("ui/refreshTabNames", [this.game]);
     },
 
     evaluateLocks: function () {
