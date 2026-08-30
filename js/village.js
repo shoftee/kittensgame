@@ -5390,6 +5390,10 @@ dojo.declare(
       var model = this.inherited("fetchModel", arguments);
       var self = this;
       var loadout = model.options.loadout;
+      // TODO(shoftee): the controller builds fully-formed link models
+      // (id/title/handler) that the view then just draws. Emitting presentation
+      // here is a view concern leaking into the controller; the link set is
+      // static, so consider moving it to the view or a shared definition.
       model.editLinks = [
         {
           id: "save",
@@ -5565,6 +5569,10 @@ dojo.declare(
       var model = this.inherited("fetchModel", arguments);
       var self = this;
       //We will generate links for assigning/unassigning this many kittens:
+      // TODO(shoftee): this conflates controller and view behavior — it derives
+      // whether enough kittens/job capacity exist for each batch (a model
+      // concern) while emitting fully-formed assign link models with handlers
+      // (a view concern). Consider splitting the two.
       var LINK_AMOUNTS = [5, 25, 100];
 
       //Links for +/- 1

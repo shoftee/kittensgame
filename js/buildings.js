@@ -4012,6 +4012,11 @@ dojo.declare(
     },
 
     getStageLinks: function (model) {
+      // TODO(shoftee): this conflates controller and view behavior — it derives
+      // which stages are available (a model concern) while simultaneously
+      // emitting the `^`/`v` link models, complete with click handlers and
+      // enabled flags, that the view renders. Consider splitting the
+      // stage-state derivation from the link-model construction.
       var self = this;
       var stageLinks = [];
       var stages = model.metadata.stages;

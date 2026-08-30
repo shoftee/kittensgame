@@ -3424,6 +3424,10 @@ dojo.declare(
       var model = this.inherited("fetchModel", arguments);
       var self = this;
       if (this.game.science.get("mechanization").researched) {
+        // TODO(shoftee): this conflates controller and view behavior — it derives
+        // whether enough engineers exist for each batch size (a model concern)
+        // while emitting fully-formed craft link models with handlers and enabled
+        // flags (a view concern). Consider splitting the two.
         //We will generate links for assigning/unassigning this many engineers:
         var LINK_AMOUNTS = [5, 25, 100];
 
