@@ -6,5 +6,20 @@
   "testPathIgnorePatterns": [
   ],
   "verbose": true,
-  "testEnvironment": "jsdom"
+  "testEnvironment": "jsdom",
+  "collectCoverageFrom": [
+    "game.js",
+    "core.js",
+    "js/*.js",
+    "!js/ui.js",
+    "!js/toolbar.js",
+    "!js/jsx/**",
+    "!config.js",
+    "!i18n.js"
+  ],
+  "coverageThreshold": {
+    "global": {
+      "statements": 30
+    }
+  }
 }

@@ -15,23 +15,6 @@
     "typecheck": "tsc -p jsconfig.json",
     "start": "http-server"
   },
-  "jest": {
-    "collectCoverageFrom": [
-      "game.js",
-      "core.js",
-      "js/*.js",
-      "!js/ui.js",
-      "!js/toolbar.js",
-      "!js/jsx/**",
-      "!config.js",
-      "!i18n.js"
-    ],
-    "coverageThreshold": {
-      "global": {
-        "statements": 30
-      }
-    }
-  },
   "husky": {
     "hooks": {
       "pre-commit": "yarn lint",
