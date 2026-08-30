@@ -4,7 +4,7 @@
     WCollapsiblePanel:readonly,
     WResourceRow:writable, 
     WCraftRow:writable, 
-    WResourceTable:writable,
+    WResourceTable:readonly,
     WCraftTable:readonly,
     WLeftPanel:writable,
     WPins: writable,
@@ -705,137 +705,9 @@ WCraftRow = React.createClass({
                      RESORUCES
 =======================================================*/
 
-WResourceTable = React.createClass({
-  getDefaultProperties: function () {
-    return { resources: null };
-  },
-  getInitialState: function () {
-    return {
-      isEditMode: false,
-      isCollapsed: false,
-    };
-  },
-  render: function () {
-    var resRows = [];
-
-    for (var i in this.props.resources) {
-      var res = this.props.resources[i];
-      var isRequired = this.props.reqRes.indexOf(res.name) >= 0;
-      resRows.push(
-        $r(WResourceRow, {
-          resource: res,
-          isEditMode: this.state.isEditMode,
-          isRequired: isRequired,
-          showHiddenResources: game.resPool.showHiddenResources,
-          isTemporalParadox: game.calendar.day < 0,
-        }),
-      );
-    }
-    //TODO: mixing special stuff like fatih and such here
-
-    return $r("div", { ariaLabel: "Regular resources" }, [
-      $r("div", null, [
-        $r(
-          "div",
-          {
-            className: "res-toolbar left",
-          },
-          $r(
-            "a",
-            {
-              href: "#!",
-              className: "link collapse",
-              onClick: this.toggleCollapsed,
-              tabindex: 1,
-              title: "Toggle resources",
-            },
-            this.state.isCollapsed
-              ? ">(" + $I("left.resources") + ")"
-              : $r("div", {
-                  className: "svg-icon down",
-                }),
-          ),
-        ),
-        $r(
-          "div",
-          { className: "res-toolbar right" },
-          $r(
-            "a",
-            {
-              className: "link" + (this.state.isEditMode ? " toggled" : ""),
-              onClick: this.toggleEdit,
-              onKeyDown: this.onKeyDown,
-              title: "Resource settings",
-              tabIndex: 1,
-            },
-            $r("div", {
-              className: "svg-icon gear",
-            }),
-          ),
-          $r(
-            WTooltip,
-            {
-              body: $r("div", {
-                className: "svg-icon question-mark",
-              }),
-              tabindex: 1,
-            },
-            $I("left.resources.tip"),
-          ),
-        ),
-      ]),
-      !this.state.isCollapsed &&
-        $r("div", null, [
-          this.state.isEditMode &&
-            $r("div", { style: { textAlign: "right" } }, [
-              $r(
-                "a",
-                { className: "link", onClick: game.ui.zoomUp.bind(game.ui) },
-                $I("left.font.inc"),
-              ),
-              $r(
-                "a",
-                { className: "link", onClick: game.ui.zoomDown.bind(game.ui) },
-                $I("left.font.dec"),
-              ),
-            ]),
-          $r("div", { className: "res-table", role: "grid" }, resRows),
-        ]),
-
-      //TODO: this stuff should not be exposed to beginner player to not overwhelm them
-      //we can enable it later like we normally, if, say, year is >1k or paragon > 0
-      !this.state.isCollapsed &&
-        this.state.isEditMode &&
-        $r("div", { className: "res-toggle-hidden" }, [
-          $r("input", {
-            type: "checkbox",
-            checked: game.resPool.showHiddenResources,
-            onClick: this.toggleHiddenResources,
-            style: { display: "inline-block" },
-          }),
-          $I("res.show.hidden"),
-        ]),
-    ]);
-  },
-
-  onKeyDown: function (event) {
-    if (event.keyCode == 13) {
-      this.toggleEdit();
-    }
-  },
-
-  toggleEdit: function () {
-    this.setState({ isEditMode: !this.state.isEditMode });
-  },
-
-  toggleCollapsed: function () {
-    this.setState({ isCollapsed: !this.state.isCollapsed });
-  },
-
-  toggleHiddenResources: function (e) {
-    game.resPool.showHiddenResources = e.target.checked;
-  },
-});
+/* WResourceTable moved to src/components/WResourceTable.tsx (React 18
+   function component); exposed on window.WResourceTable for the still-classic
+   left.jsx. */
 
 /*=======================================================
                         CRAFT

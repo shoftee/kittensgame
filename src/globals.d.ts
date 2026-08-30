@@ -23,6 +23,16 @@ interface GameResource {
 /** Stub of the classic GamePage surface the typed components use. Expand
  * explicitly as components reach into more managers; do not widen to `any`. */
 interface Game {
+  calendar: {
+    day: number;
+  };
+  ui: {
+    zoomUp();
+    zoomDown();
+  };
+  resPool: {
+    showHiddenResources: boolean;
+  };
   /** Building manager (`game.bld.get(name)`). */
   bld: {
     get(name: string): { on: number; [key: string]: unknown };
