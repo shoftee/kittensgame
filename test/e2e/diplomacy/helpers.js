@@ -57,7 +57,15 @@ async function unlockRace(page, raceName, options = {}) {
       }
       if (options.resources) {
         for (const [resName, value] of Object.entries(options.resources)) {
-          game.resPool.get(resName).value = value;
+          const res = game.resPool.get(resName);
+          res.unlocked = true;
+          res.visible = true;
+          res.value = value;
+        }
+      }
+      if (options.maxValues) {
+        for (const [resName, value] of Object.entries(options.maxValues)) {
+          game.resPool.get(resName).maxValue = value;
         }
       }
       game.diplomacyTab.visible = true;
