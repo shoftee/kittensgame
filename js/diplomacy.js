@@ -2158,155 +2158,156 @@ registerClass("com.nuclearunicorn.game.ui.TradeButton", TradeButton);
  * 			Embassy Button
 ----------------------------------------- */
 
-dojo.declare(
-  "classes.diplomacy.ui.EmbassyButtonController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.simplePrices = false;
-      return result;
-    },
+class EmbassyButtonController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  defaults(...args) {
+    const result = super.defaults(...args);
+    result.simplePrices = false;
+    return result;
+  }
 
-    //Since all embassies have the same name by default, that'd make the "cheapest embassy"
-    // queued item really confusing to use.  So, we use use custom behavior to change the
-    // displayed name of the embassy, but only for the tooltip of an item in the queue.
-    initModel: function (options) {
-      var model = this.inherited(arguments);
-      model.tooltipName = Boolean(options.isInQueue);
-      return model;
-    },
+  //Since all embassies have the same name by default, that'd make the "cheapest embassy"
+  // queued item really confusing to use.  So, we use use custom behavior to change the
+  // displayed name of the embassy, but only for the tooltip of an item in the queue.
+  initModel(options) {
+    const model = super.initModel(options);
+    model.tooltipName = Boolean(options.isInQueue);
+    return model;
+  }
 
-    getEffects: function (model) {
-      var scienceManager = this.game.science;
-      var race = model.options.race;
-      var lizardDiplomats = scienceManager.getPolicy(
-        "lizardRelationsDiplomats",
-      );
-      var nagaArchitects = scienceManager.getPolicy("nagaRelationsArchitects");
-      var spiderGeologists = scienceManager.getPolicy(
-        "spiderRelationsGeologists",
-      );
+  getEffects(model) {
+    const scienceManager = this.game.science;
+    const race = model.options.race;
+    const lizardDiplomats = scienceManager.getPolicy(
+      "lizardRelationsDiplomats",
+    );
+    const nagaArchitects = scienceManager.getPolicy("nagaRelationsArchitects");
+    const spiderGeologists = scienceManager.getPolicy(
+      "spiderRelationsGeologists",
+    );
 
-      //Build a table to hold total effects of all embassies from this race:
-      var retVal = {};
-      if (race.standing == 0 && lizardDiplomats.researched) {
-        $.extend(true, retVal, {
-          raceSpecificStanding:
-            race.embassyLevel *
-            this.game.getEffect("neutralRaceEmbassyStanding"),
-        });
-      }
-      if (race.name == "nagas" && nagaArchitects.researched) {
-        $.extend(true, retVal, nagaArchitects.effects);
-      }
-      if (race.name == "spiders" && spiderGeologists.researched) {
-        $.extend(true, retVal, spiderGeologists.effects);
-      }
-      return retVal;
-    },
-    getTotalEffects: function (model) {
-      //Force this to return a falsy value so the game uses normal getEffects() instead
-      return undefined;
-    },
+    //Build a table to hold total effects of all embassies from this race:
+    const retVal = {};
+    if (race.standing == 0 && lizardDiplomats.researched) {
+      $.extend(true, retVal, {
+        raceSpecificStanding:
+          race.embassyLevel * this.game.getEffect("neutralRaceEmbassyStanding"),
+      });
+    }
+    if (race.name == "nagas" && nagaArchitects.researched) {
+      $.extend(true, retVal, nagaArchitects.effects);
+    }
+    if (race.name == "spiders" && spiderGeologists.researched) {
+      $.extend(true, retVal, spiderGeologists.effects);
+    }
+    return retVal;
+  }
 
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        var race = model.options.race;
-        model.metaCached = {
-          label: model.isInQueue
-            ? $I("trade.embassy.queue.item", [race.title])
-            : $I("trade.embassy.label"),
-          description: $I("trade.embassy.desc"),
-          val: race.embassyLevel,
-          on: race.embassyLevel,
-        };
-      }
-      return model.metaCached;
-    },
+  getTotalEffects(model) {
+    //Force this to return a falsy value so the game uses normal getEffects() instead
+    return undefined;
+  }
 
-    getPrices: function (model) {
-      var prices = dojo.clone(model.options.prices);
-      var priceCoeficient = 1 - this.game.getEffect("embassyCostReduction");
-      for (var i = 0; i < prices.length; i++) {
-        prices[i].val *=
-          priceCoeficient *
-          Math.pow(
-            1.15,
-            model.options.race.embassyLevel +
-              this.game.getEffect("embassyFakeBought"),
-          );
-      }
-      return prices;
-    },
+  getMetadata(model) {
+    if (!model.metaCached) {
+      const race = model.options.race;
+      model.metaCached = {
+        label: model.isInQueue
+          ? $I("trade.embassy.queue.item", [race.title])
+          : $I("trade.embassy.label"),
+        description: $I("trade.embassy.desc"),
+        val: race.embassyLevel,
+        on: race.embassyLevel,
+      };
+    }
+    return model.metaCached;
+  }
 
-    incrementValue: function (model) {
-      this.inherited(arguments);
-      model.options.race.embassyLevel++;
-    },
-
-    decrementValue: function (model) {
-      this.inherited(arguments);
-      model.options.race.embassyLevel--;
-    },
-
-    hasSellLink: function (model) {
-      return false;
-    },
-
-    updateVisible: function (model) {
-      model.visible = this.game.science.get("writing").researched;
-    },
-
-    buyItem: function (model, event) {
-      //Fail if the race in question isn't unlocked yet:
-      if (!model.options.race.unlocked) {
-        return {
-          itemBought: false,
-          reason: "not-unlocked",
-        };
-      }
-      //Fail if the prerequisite tech isn't researched:
-      if (!this.game.science.get("writing").researched) {
-        console.log(
-          "Failed to buy embassy because embassies aren't unlocked yet.",
+  getPrices(model) {
+    const prices = dojo.clone(model.options.prices);
+    const priceCoeficient = 1 - this.game.getEffect("embassyCostReduction");
+    for (let i = 0; i < prices.length; i++) {
+      prices[i].val *=
+        priceCoeficient *
+        Math.pow(
+          1.15,
+          model.options.race.embassyLevel +
+            this.game.getEffect("embassyFakeBought"),
         );
-        return {
-          itemBought: false,
-          reason: "not-unlocked",
-        };
-      }
-      //Else, this embassy is unlocked, so proceed:
-      return this.inherited(arguments);
-    },
+    }
+    return prices;
+  }
 
-    build: function (model, opts) {
-      var counter = this.inherited("build", arguments);
-      if (!counter) {
-        return; //Skip triggers & undo if nothing was built
-      }
+  incrementValue(model) {
+    super.incrementValue(model);
+    model.options.race.embassyLevel++;
+  }
 
-      this.game.diplomacy.triggerOnEmbassyCountChanged();
+  decrementValue(model) {
+    super.decrementValue(model);
+    model.options.race.embassyLevel--;
+  }
 
-      var undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.game.diplomacy.id,
-        {
-          action: "buildEmbassy",
-          race: model.options.race, //Reference to the race object
-          val: counter,
-        },
-        counter == 1
-          ? $I("ui.undo.diplomacy.build.one.embassy", [
-              model.options.race.title,
-            ])
-          : $I("ui.undo.diplomacy.build.many.embassies", [
-              counter,
-              model.options.race.title,
-            ]),
+  hasSellLink(model) {
+    return false;
+  }
+
+  updateVisible(model) {
+    model.visible = this.game.science.get("writing").researched;
+  }
+
+  buyItem(model, event) {
+    //Fail if the race in question isn't unlocked yet:
+    if (!model.options.race.unlocked) {
+      return {
+        itemBought: false,
+        reason: "not-unlocked",
+      };
+    }
+    //Fail if the prerequisite tech isn't researched:
+    if (!this.game.science.get("writing").researched) {
+      console.log(
+        "Failed to buy embassy because embassies aren't unlocked yet.",
       );
-    },
-  },
+      return {
+        itemBought: false,
+        reason: "not-unlocked",
+      };
+    }
+    //Else, this embassy is unlocked, so proceed:
+    return super.buyItem(model, event);
+  }
+
+  build(model, opts) {
+    const counter = super.build(model, opts);
+    if (!counter) {
+      return; //Skip triggers & undo if nothing was built
+    }
+
+    this.game.diplomacy.triggerOnEmbassyCountChanged();
+
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.diplomacy.id,
+      {
+        action: "buildEmbassy",
+        race: model.options.race, //Reference to the race object
+        val: counter,
+      },
+      counter == 1
+        ? $I("ui.undo.diplomacy.build.one.embassy", [model.options.race.title])
+        : $I("ui.undo.diplomacy.build.many.embassies", [
+            counter,
+            model.options.race.title,
+          ]),
+    );
+  }
+}
+
+registerClass(
+  "classes.diplomacy.ui.EmbassyButtonController",
+  EmbassyButtonController,
 );
 
 //Embassy Buttons have a custom tooltip:
@@ -2414,7 +2415,7 @@ var EmbassyButtonHelper = {
     for (var i = 0; i < race.sells.length; i += 1) {
       var sellOptions = race.sells[i]; //Example: {name: "slab", value: 5, chance: 0.75, width: 0.15, minLevel: 5}
       var sellResource = game.resPool.get(sellOptions.name); //Actual resources object.
-      if (!sellResource.unlocked && !game.devMode) {
+      if (!sellResource.unlocked) {
         continue; //Don't display a resource that's not unlocked yet.
       }
       if (sellOptions.chance + ambassadorBonus >= 1 && !game.devMode) {
@@ -2425,7 +2426,7 @@ var EmbassyButtonHelper = {
         game.diplomacy.getResourceTradeChance(sellOptions, race),
         1,
       ); //Cap at 100%
-      if (sellChance == 0 && !game.devMode) {
+      if (sellChance == 0) {
         continue; //Don't display a resource that we can't get from them.
       }
       chancesToDisplay.push({
@@ -2553,44 +2554,42 @@ var EmbassyButtonHelper = {
   },
 };
 
-dojo.declare(
-  "classes.diplomacy.ui.EmbassyButton",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    pinLinkHref: null,
-    race: null,
+class EmbassyButton extends com.nuclearunicorn.game.ui.ButtonModern {
+  constructor(opts, game) {
+    super(opts, game);
+    this.pinLinkHref = null;
+    this.race = null;
+    this.race = opts.race;
+    // console.log("race:", this.race);
+  }
 
-    constructor: function (opts, game) {
-      this.race = opts.race;
-      // console.log("race:", this.race);
-    },
+  renderLinks() {
+    this.pinLinkHref = this.addLink({
+      title: "&#9733;",
+      handler: () => {
+        if (!this.race.embassyLevel) {
+          return;
+        }
+        this.race.pinned = !this.race.pinned;
+        console.log("toggled pin for race:", this.game.diplomacy.races);
+      },
+    });
+  }
 
-    renderLinks: function () {
-      this.pinLinkHref = this.addLink({
-        title: "&#9733;",
-        handler: function () {
-          if (!this.race.embassyLevel) {
-            return;
-          }
-          this.race.pinned = !this.race.pinned;
-          console.log("toggled pin for race:", this.game.diplomacy.races);
-        },
-      });
-    },
+  getTooltipHTML() {
+    return EmbassyButtonHelper.getTooltipHTML;
+  }
 
-    getTooltipHTML: function () {
-      return EmbassyButtonHelper.getTooltipHTML;
-    },
+  update(...args) {
+    super.update(...args);
+    this.pinLinkHref.link.textContent = this.race.pinned ? "[v]" : "[ ]";
+    this.pinLinkHref.link.title = this.race.pinned
+      ? $I("trade.embassy.pinned")
+      : $I("trade.embassy.unpinned");
+  }
+}
 
-    update: function () {
-      this.inherited(arguments);
-      this.pinLinkHref.link.textContent = this.race.pinned ? "[v]" : "[ ]";
-      this.pinLinkHref.link.title = this.race.pinned
-        ? $I("trade.embassy.pinned")
-        : $I("trade.embassy.unpinned");
-    },
-  },
-);
+registerClass("classes.diplomacy.ui.EmbassyButton", EmbassyButton);
 
 /** -------------------------------------
  * 			Auto Pinned Button
