@@ -115,6 +115,8 @@ interface Game {
     getBuilding(name: string): Building;
   };
 
+  isReadOnly(): boolean;
+
   attachResourceTooltip(node: HTMLDivElement, res: GameResource);
   getResourcePerTick(name: string, withConversion: boolean): number;
   getTicksPerSecondUI(): number;

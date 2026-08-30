@@ -51,6 +51,12 @@ async function interceptCoinGecko(page) {
   );
 }
 
+// Round a number to 3 decimal places, for asserting game values that pick
+// up float error during production/consumption math (e.g. 10.600000000000001).
+function round3(n) {
+  return Math.round(n * 1000) / 1000;
+}
+
 // Filter known-benign console noise out of captured errors. At this replay
 // stage there is noKGNet backend and React 18 emits transition warnings.
 const BENIGN_ERRORS = [
@@ -76,4 +82,5 @@ module.exports = {
   interceptCoinGecko,
   BENIGN_ERRORS,
   expectNoRealErrors,
+  round3,
 };
