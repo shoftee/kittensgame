@@ -799,6 +799,7 @@ dojo.declare(
   },
 );
 
+// TODO(shoftee): rename to ReserveManager (and dotted path classes.ReserveManager)
 dojo.declare("classes.reserveMan", null, {
   constructor: function (game) {
     this.game = game;
