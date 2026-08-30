@@ -1,3 +1,5 @@
+/* global jest describe it expect */
+
 /*
  * Unit tests for the village upkeep / starvation decision in
  * VillageManager.update() (js/village.js:306-338), driven with jest.fn
@@ -58,14 +60,16 @@ function makeVillage(overrides) {
   village.calculateSimMaxKittens = jest.fn(() => 0);
   village.updateHappines = jest.fn();
   village.actionAmbassadors = jest.fn();
-  if (overrides && overrides.village) Object.assign(village, overrides.village);
+  if (overrides && overrides.village) {
+    Object.assign(village, overrides.village);
+  }
   return { game, sim, village };
 }
 
 describe("VillageManager.update starvation", () => {
   it("kills a kitten when catnip supply runs negative", () => {
     // one kitten present, no catnip, negative per-tick production
-    const { sim, village } = makeVillage();
+    const { village } = makeVillage();
     village.sim.getKittens.mockReturnValue(1);
     village.sim.killKittens.mockReturnValue(1);
     // catnip deficit: resDiff = 0 + (-1) = -1 < 0

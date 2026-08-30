@@ -69,7 +69,9 @@ describe("standardGaussianRandom", () => {
     let within3 = 0;
     const N2 = 20000;
     for (let i = 0; i < N2; i++) {
-      if (Math.abs(math.standardGaussianRandom()) <= 3) within3++;
+      if (Math.abs(math.standardGaussianRandom()) <= 3) {
+        within3++;
+      }
     }
     // P(|Z|<=3) = 99.73% -> ~99%+ expected
     expect(within3 / N2).toBeGreaterThan(0.99);

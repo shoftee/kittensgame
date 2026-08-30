@@ -1,4 +1,4 @@
-/* global game */
+/* global jest test beforeEach afterEach expect */
 
 /*
  * Progression sim tests. A fresh game is started from an empty house and
@@ -8,7 +8,7 @@
  * resource/calendar math that the saturated-hogla-save tests cannot reach.
  */
 
-var sim = require("./helpers/sim");
+const sim = require("./helpers/sim");
 
 let game;
 
@@ -45,15 +45,15 @@ test("buying the first field turns passive production on", () => {
   expect(game.bld.get("field").val).toBe(1);
 
   // from 0 catnip, ticked production now accumulates
-  var start = sim.res(game, "catnip");
+  const start = sim.res(game, "catnip");
   sim.runTicks(game, 1000);
   expect(sim.res(game, "catnip")).toBeGreaterThan(start);
 });
 
 test("refining catnip spends catnip and grants wood", () => {
   sim.gather(game, 600);
-  var catnipBefore = sim.res(game, "catnip");
-  var woodBefore = sim.res(game, "wood");
+  const catnipBefore = sim.res(game, "catnip");
+  const woodBefore = sim.res(game, "wood");
 
   sim.refineCatnip(game, 1);
 

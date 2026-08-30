@@ -28,10 +28,10 @@ afterEach(() => {
 });
 
 test("basic sanity check, game must load hoglasave without crashing", () => {
-  let hoglasave = require("./res/save.js");
+  const hoglasave = require("./res/save.js");
   LCstorage["com.nuclearunicorn.kittengame.savedata"] = hoglasave;
 
-  let loadResult = game.load();
+  const loadResult = game.load();
   expect(loadResult).toBe(true);
   game.resetState(); // drop state to avoid messing up future tests
 });
@@ -43,19 +43,19 @@ test("basic sanity check, game must load hoglasave without crashing", () => {
  * @param {*} id
  * @param {*} val
  */
-const _build = (id, val) => {
+const build = (id, val) => {
   //TODO:  extract controller logic from bld.undo to getController
-  let controller = new classes.ui.btn.BuildingBtnModernController(game);
-  let model = controller.fetchModel({
+  const controller = new classes.ui.btn.BuildingBtnModernController(game);
+  const model = controller.fetchModel({
     key: id,
     building: id,
   });
   controller.build(model, val);
 };
 
-const _get = (id) => {
-  let controller = new classes.ui.btn.StagingBldBtnController(game);
-  let model = controller.fetchModel({
+const get = (id) => {
+  const controller = new classes.ui.btn.StagingBldBtnController(game);
+  const model = controller.fetchModel({
     key: id,
     building: id,
   });
@@ -65,8 +65,8 @@ const _get = (id) => {
 test("New kittens save seed-generated attributes by seed", () => {
   game.village.sim.addKitten();
 
-  let kitten = game.village.sim.kittens[0];
-  let generatedAttributes = {
+  const kitten = game.village.sim.kittens[0];
+  const generatedAttributes = {
     name: kitten.name,
     surname: kitten.surname,
     age: kitten.age,
@@ -84,7 +84,7 @@ test("New kittens save seed-generated attributes by seed", () => {
   expect(kitten.seed).toBeGreaterThanOrEqual(0);
   expect(kitten.seed).toBeLessThanOrEqual(999999);
 
-  let saveData = kitten.save(true, game.village.jobNames);
+  const saveData = kitten.save(true, game.village.jobNames);
 
   expect(saveData.seed).toBe(kitten.seed);
   // this is currently still present for backwards compatibility
@@ -93,7 +93,7 @@ test("New kittens save seed-generated attributes by seed", () => {
   expect(saveData.name).toBeUndefined();
   expect(saveData.surname).toBeUndefined();
 
-  let loadedKitten = new com.nuclearunicorn.game.village.Kitten();
+  const loadedKitten = new com.nuclearunicorn.game.village.Kitten();
   loadedKitten.load(saveData, game.village.jobNames);
 
   expect(loadedKitten.name).toBe(generatedAttributes.name);
@@ -111,7 +111,7 @@ test("New kittens save seed-generated attributes by seed", () => {
 });
 
 test("Seedless kittens save and load generated attributes directly", () => {
-  let kitten = new com.nuclearunicorn.game.village.Kitten();
+  const kitten = new com.nuclearunicorn.game.village.Kitten();
   kitten.seed = null;
   kitten.name = "Legacy";
   kitten.surname = "Kitten";
@@ -121,7 +121,7 @@ test("Seedless kittens save and load generated attributes directly", () => {
   kitten.variety = 3;
   kitten.rarity = 2;
 
-  let saveData = kitten.save(false, game.village.jobNames);
+  const saveData = kitten.save(false, game.village.jobNames);
 
   expect(saveData.seed).toBeUndefined();
   expect(saveData.name).toBe("Legacy");
@@ -132,7 +132,7 @@ test("Seedless kittens save and load generated attributes directly", () => {
   expect(saveData.variety).toBe(3);
   expect(saveData.rarity).toBe(2);
 
-  let loadedKitten = new com.nuclearunicorn.game.village.Kitten(123456);
+  const loadedKitten = new com.nuclearunicorn.game.village.Kitten(123456);
   loadedKitten.load(saveData, game.village.jobNames);
 
   expect(loadedKitten.seed).toBe(null);
@@ -155,11 +155,11 @@ test("Building metadata effects should be correctly extracted", () => {
   game.resPool.get("minerals").value = 10000;
   game.resPool.get("iron").value = 10000;
 
-  _build("lumberMill", 10);
+  build("lumberMill", 10);
 
   //updating cached effects should correctly update bld metadata
   game.bld.updateEffectCached();
-  var bld = game.bld.getBuildingExt("lumberMill");
+  const bld = game.bld.getBuildingExt("lumberMill");
   expect(bld.meta.val).toBe(10);
   expect(game.getEffect("woodRatio")).toBe(1);
 
@@ -188,15 +188,15 @@ test("Faith praising should correctly discard faith resoruce and update religion
 test("Pollution values must be sane", () => {
   //TODO: please add other effects there
 
-  var bld = game.bld;
-  var POL_LBASE = bld.getPollutionLevelBase();
+  const bld = game.bld;
+  const POL_LBASE = bld.getPollutionLevelBase();
 
   expect(POL_LBASE).toBeGreaterThanOrEqual(100000);
 
   bld.cathPollution = 100000;
   bld.update();
 
-  let effects = bld.pollutionEffects;
+  const effects = bld.pollutionEffects;
   expect(effects["catnipPollutionRatio"]).toBe(0);
   expect(effects["pollutionHappines"]).toBe(0);
 
@@ -291,7 +291,7 @@ test("Pollution values must be sane", () => {
 test("Reset should assign a correct ammount of paragon and preserve certain upgrades", () => {
   //========= GENERAL RESET AND PARAGON ============
   game.resPool.get("faith").value = 100000;
-  _build("hut", 100);
+  build("hut", 100);
 
   for (let i = 0; i < 100; i++) {
     game.village.sim.addKitten();
@@ -300,12 +300,14 @@ test("Reset should assign a correct ammount of paragon and preserve certain upgr
   game.updateModel();
 
   expect(game.village.sim.kittens.length).toBe(100);
-  var saveData = game._resetInternal();
+  {
+    const saveData = game._resetInternal();
 
-  //TODO: whatever assertions we want to do over save data
-  expect(saveData.resources.length).toBe(1);
-  expect(saveData.resources[0].name).toBe("paragon");
-  expect(saveData.resources[0].value).toBe(30);
+    //TODO: whatever assertions we want to do over save data
+    expect(saveData.resources.length).toBe(1);
+    expect(saveData.resources[0].name).toBe("paragon");
+    expect(saveData.resources[0].value).toBe(30);
+  }
 
   game.load();
   expect(game.resPool.get("paragon").value).toBe(30);
@@ -318,13 +320,15 @@ test("Reset should assign a correct ammount of paragon and preserve certain upgr
   expect(game.religion.activeHolyGenocide).toBe(0);
   expect(game.getEffect("maxKittensRatio")).toBe(0);
 
-  var saveData = game._resetInternal();
-  expect(saveData.religion.activeHolyGenocide).toBe(2);
+  {
+    const saveData = game._resetInternal();
+    expect(saveData.religion.activeHolyGenocide).toBe(2);
+  }
   game.load();
 
   game.globalEffectsCached = {};
 
-  _build("hut", 100);
+  build("hut", 100);
   for (let i = 0; i < 100; i++) {
     game.village.sim.addKitten();
   }
@@ -336,15 +340,15 @@ test("Reset should assign a correct ammount of paragon and preserve certain upgr
   game.village.sim.assignJob("woodcutter", 100);
   game.updateResources();
 
-  let hgProduction = game.getResourcePerTick("wood");
-  let baselineProduction = game.village.getResProduction()["wood"];
+  const hgProduction = game.getResourcePerTick("wood");
+  const baselineProduction = game.village.getResProduction()["wood"];
 
   //HG-boosted production should be reasonably high, but not too high (25%, ~= of expected 0.02 * 10 bonus)
   expect(hgProduction).toBeGreaterThanOrEqual(0);
   expect(hgProduction).toBeGreaterThanOrEqual(baselineProduction);
 
   //do not forget to include paragon
-  let paragonProductionRatio = game.prestige.getParagonProductionRatio();
+  const paragonProductionRatio = game.prestige.getParagonProductionRatio();
   expect(hgProduction).toBeLessThanOrEqual(
     baselineProduction * (1 + paragonProductionRatio) * 100,
   );
@@ -356,7 +360,9 @@ test("Reset should assign a correct ammount of paragon and preserve certain upgr
   //game.village.maxKittensRatioApplied = true;
   //expect(game.resPool.get("kittens").maxValue).toBe(1);
 
-  var saveData = game._resetInternal();
+  {
+    const _saveData = game._resetInternal();
+  }
   game.load();
 
   expect(game.resPool.get("paragon").value).toBe(64);
@@ -375,6 +381,7 @@ test("Safe infinity tests", () => {
     [-5, "0$unit.s$"], // clamp at zero
     [1e20, "3.17T$unit.y$"], // above a certain number of years, don't calculate days anymore
     [1e308, "3.17QWWM$unit.y$"], // should at least be accurate to the correct order of magnitude
+    // eslint-disable-next-line no-loss-of-precision
     [2e308, "&infin;"],
   ];
   for (const [seconds, display] of tdsVector) {
@@ -387,10 +394,10 @@ test("Safe infinity tests", () => {
   // maybe we can just do the reserves step?
 
   // -------- (Inverse) Unlimited Diminishing Returns --------
-  oldUDR = function (value, stripe) {
+  const oldUDR = function (value, stripe) {
     return (Math.sqrt(1 + (8 * value) / stripe) - 1) / 2;
   };
-  oldIUDR = function (value, stripe) {
+  const oldIUDR = function (value, stripe) {
     return (value * (value + 1) * stripe) / 2;
   };
 
@@ -416,7 +423,7 @@ test("Safe infinity tests", () => {
   }
 
   // -------- buyBcoin / sellBcoin --------
-  let reserves = new classes.reserveMan(game);
+  const _reserves = new classes.reserveMan(game);
   const price = game.calendar.getCryptoPrice();
   const chronoVector = [
     [2e6 / price, 2e6, 2e6 * price],
@@ -556,12 +563,12 @@ function coerce(v) {
     return v.map(coerce);
   }
   if (v && typeof v === "object") {
-    var out = {};
-    for (var k in v) {
+    const out = {};
+    for (const k in v) {
       if (k === "timestamp") {
         continue; // Date.now() written at save time — not state
       }
-      var val = v[k];
+      const val = v[k];
       if (val) {
         out[k] = coerce(val);
       }
@@ -573,21 +580,21 @@ function coerce(v) {
 
 function normalizeSave(saveData) {
   // telemetry/server subtrees carry transient infra state (guids, motd)
-  var copy = coerce(JSON.parse(JSON.stringify(saveData)));
+  const copy = coerce(JSON.parse(JSON.stringify(saveData)));
   delete copy.telemetry;
   delete copy.server;
   return copy;
 }
 
 test("save/load round-trip: LZString compress/decompress is lossless", () => {
-  var snapshot = normalizeSave(game.save());
+  const snapshot = normalizeSave(game.save());
 
-  var restoredU16 = JSON.parse(
+  const restoredU16 = JSON.parse(
     game.decompressLZData(game.compressLZData(JSON.stringify(snapshot), true)),
   );
   expect(restoredU16).toEqual(snapshot);
 
-  var restoredB64 = JSON.parse(
+  const restoredB64 = JSON.parse(
     game.decompressLZData(game.compressLZData(JSON.stringify(snapshot), false)),
   );
   expect(restoredB64).toEqual(snapshot);
@@ -599,12 +606,12 @@ test("save/load round-trip: reloading a settled save is idempotent", () => {
   // serialized state. This guards every save-serialization or manager
   // save/load symmetry change. load() calls resetState() internally, so
   // saving then loading again gives us the clean round-trip.
-  var hoglasave = require("./res/save.js");
+  const hoglasave = require("./res/save.js");
   LCstorage["com.nuclearunicorn.kittengame.savedata"] = hoglasave;
 
   expect(game.load()).toBe(true);
 
-  var snapshot = normalizeSave(game.save());
+  const snapshot = normalizeSave(game.save());
 
   // Wipe and reload from the just-written save, then save again.
   game.resetState();
@@ -617,7 +624,7 @@ test("save/load round-trip: reloading a settled save is idempotent", () => {
 //      Map test
 //--------------------------------
 test("Explored biomes should update effects", () => {
-  var plainsBiome = game.village.getBiome("plains");
+  const plainsBiome = game.village.getBiome("plains");
   plainsBiome.val = 1;
   plainsBiome.on = 1;
   game.updateCaches();
@@ -626,26 +633,28 @@ test("Explored biomes should update effects", () => {
 
   //buildings effects and biomes should compound and not interfeer with each other
 
-  var forestBiome = game.village.getBiome("forest");
+  const forestBiome = game.village.getBiome("forest");
   forestBiome.val = 10;
   forestBiome.on = 10;
-  _build("lumberMill", 10);
+  build("lumberMill", 10);
   game.updateCaches();
 
   //expect(game.getEffect("woodRatio")).toBe(0.1);
 });
 
 test("Explored biome should produce rewards", () => {
-  var plainsBiome = game.village.getBiome("plains");
+  const fuzzBuffer = 0.95;
+  const plainsBiome = game.village.getBiome("plains");
   plainsBiome.val = 1;
 
   //check that obtained random reward is within base value +- width
-  var rewardSpec = plainsBiome.rewards[0];
+  const rewardSpec = plainsBiome.rewards[0];
 
-  var rewards = game.village.map.getBiomeRewards(plainsBiome);
-  var amt = rewards["catnip"];
+  {
+    const rewards = game.village.map.getBiomeRewards(plainsBiome);
+    const amt = rewards["catnip"];
 
-  /*
+    /*
         _fuzzGainedAmount(width) is flaky and somethimes provides values outsie of [-width/2, width/2];
         This causes tests to be failing with edge cases like
 
@@ -654,25 +663,27 @@ test("Explored biome should produce rewards", () => {
 
         We will adjust our gaps by 5% to keep sanity check in place
     */
-  var fuzzBuffer = 0.95;
-  expect(amt).toBeGreaterThanOrEqual(
-    rewardSpec.value * (1 - rewardSpec.width) * fuzzBuffer,
-  );
-  expect(amt).toBeLessThanOrEqual(
-    rewardSpec.value * (1 + rewardSpec.width) * fuzzBuffer,
-  );
+    expect(amt).toBeGreaterThanOrEqual(
+      rewardSpec.value * (1 - rewardSpec.width) * fuzzBuffer,
+    );
+    expect(amt).toBeLessThanOrEqual(
+      rewardSpec.value * (1 + rewardSpec.width) * fuzzBuffer,
+    );
+  }
 
   plainsBiome.val = 2;
-  var multiplier = Math.pow(plainsBiome.val, rewardSpec.multiplier | 1.2);
+  const multiplier = Math.pow(plainsBiome.val, rewardSpec.multiplier | 1.2);
 
-  var rewards = game.village.map.getBiomeRewards(plainsBiome);
-  var amt = rewards["catnip"];
-  expect(amt).toBeGreaterThanOrEqual(
-    rewardSpec.value * (1 - rewardSpec.width) * multiplier * fuzzBuffer,
-  );
-  expect(amt).toBeLessThanOrEqual(
-    rewardSpec.value * (1 + rewardSpec.width) * multiplier * fuzzBuffer,
-  );
+  {
+    const rewards = game.village.map.getBiomeRewards(plainsBiome);
+    const amt = rewards["catnip"];
+    expect(amt).toBeGreaterThanOrEqual(
+      rewardSpec.value * (1 - rewardSpec.width) * multiplier * fuzzBuffer,
+    );
+    expect(amt).toBeLessThanOrEqual(
+      rewardSpec.value * (1 + rewardSpec.width) * multiplier * fuzzBuffer,
+    );
+  }
 });
 
 //--------------------------------
@@ -680,7 +691,7 @@ test("Explored biome should produce rewards", () => {
 //--------------------------------
 
 test("Queue should correctly add and remove items", () => {
-  let queue = game.time.queue;
+  const queue = game.time.queue;
   let isRemoved;
 
   queue.update();
@@ -713,7 +724,7 @@ test("Queue should correctly add and remove items", () => {
   expect(queue.queueItems.length).toBe(1);
 
   //ai cores should increase caps
-  _build("aiCore", 10);
+  build("aiCore", 10);
   game.bld.get("aiCore").on = 10;
   queue.update();
 
@@ -752,7 +763,7 @@ test("Queue should correctly add and remove items", () => {
 });
 
 test("Queue should correctly skip one-time purchases if already bought", () => {
-  let queue = game.time.queue;
+  const queue = game.time.queue;
 
   //The queue should skip techs that are already researched:
   game.science.get("calendar").researched = true;
@@ -785,32 +796,32 @@ test("Spaceports should be unlocked correctly and have a custom price logic appl
   game.science.get("advExogeology").researched = true;
   game.update();
 
-  let controller = new classes.ui.btn.StagingBldBtnController(game);
-  let model = controller.fetchModel({
+  const controller = new classes.ui.btn.StagingBldBtnController(game);
+  const model = controller.fetchModel({
     key: "warehouse",
     building: "warehouse",
   });
   controller.deltagrade(model, 1);
   expect(game.bld.get("warehouse").stage).toBe(1);
   expect(
-    _get("warehouse").prices.find((price) => price.name == "starchart").val,
+    get("warehouse").prices.find((price) => price.name == "starchart").val,
   ).toBe(100000);
 
   //do not check prices
   game.devMode = true;
-  _build("warehouse", 10);
+  build("warehouse", 10);
   expect(game.bld.get("warehouse").val).toBe(10);
 
   game.update();
   expect(
     Math.round(
-      _get("warehouse").prices.find((price) => price.name == "titanium").val,
+      get("warehouse").prices.find((price) => price.name == "titanium").val,
     ),
   ).toBe(40456);
   //starchart price should skyroket due to the custom price ratio
   expect(
     Math.round(
-      _get("warehouse").prices.find((price) => price.name == "starchart").val,
+      get("warehouse").prices.find((price) => price.name == "starchart").val,
     ),
   ).toBe(8134223);
 });
@@ -828,117 +839,146 @@ test("buyItem internals should work properly for Resource Retrieval", () => {
   //We assume the price ratio is 1.3.
   //Resource Retrievals should be representative of most buildings in the game, plus it has the unique limitBuild feature.
 
-  //Try buying an item, but we have 0 TCs so it should fail:
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(model.metadata.on).toBe(0);
-  expect(model.metadata.val).toBe(0);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("cannot-afford");
+  {
+    //Try buying an item, but we have 0 TCs so it should fail:
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(model.metadata.on).toBe(0);
+    expect(model.metadata.val).toBe(0);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("cannot-afford");
+  }
 
-  //Enter dev mode:
-  game.devMode = true;
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(model.metadata.on).toBe(1);
-  expect(model.metadata.val).toBe(1);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("dev-mode");
+  {
+    //Enter dev mode:
+    game.devMode = true;
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(model.metadata.on).toBe(1);
+    expect(model.metadata.val).toBe(1);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("dev-mode");
+  }
 
-  //Now exit dev mode & try to buy the next building legitimately.
-  game.devMode = false;
-  game.resPool.get("timeCrystal").value = 1350; //Enough for 1, with some spare change
-  controller.updateEnabled(model); //After we gain the resources, there'd usually be a UI update that calls this
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(game.resPool.get("timeCrystal").value).toBe(50);
-  expect(model.metadata.on).toBe(2);
-  expect(model.metadata.val).toBe(2);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("paid-for");
+  {
+    //Now exit dev mode & try to buy the next building legitimately.
+    game.devMode = false;
+    game.resPool.get("timeCrystal").value = 1350; //Enough for 1, with some spare change
+    controller.updateEnabled(model); //After we gain the resources, there'd usually be a UI update that calls this
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(game.resPool.get("timeCrystal").value).toBe(50);
+    expect(model.metadata.on).toBe(2);
+    expect(model.metadata.val).toBe(2);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("paid-for");
+  }
 
-  //Test that holding the CTRL key builds batchSize of the item.
-  //Along the way, we'll test that the price updated properly.
-  game.opts.batchSize = 6;
-  game.resPool.get("timeCrystal").value = 100000; //Way more than needed
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, {
-    ctrlKey: true,
-    shiftKey: false,
-  });
-  expect(game.resPool.get("timeCrystal").value).toBeCloseTo(78442.3093, 4);
-  expect(model.metadata.on).toBe(8);
-  expect(model.metadata.val).toBe(8);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("paid-for");
+  {
+    //Test that holding the CTRL key builds batchSize of the item.
+    //Along the way, we'll test that the price updated properly.
+    game.opts.batchSize = 6;
+    game.resPool.get("timeCrystal").value = 100000; //Way more than needed
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, {
+      ctrlKey: true,
+      shiftKey: false,
+    });
+    expect(game.resPool.get("timeCrystal").value).toBeCloseTo(78442.3093, 4);
+    expect(model.metadata.on).toBe(8);
+    expect(model.metadata.val).toBe(8);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("paid-for");
+  }
 
-  //Test that holding the SHIFT key builds as many of the item as you can afford & overrides CTRL key.
-  game.opts.noConfirm = true;
-  game.resPool.get("timeCrystal").value = 1000000; //Enough to go from 8 to 21 buildings.
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, {
-    ctrlKey: true,
-    shiftKey: true,
-  });
-  expect(model.metadata.on).toBe(21);
-  expect(model.metadata.val).toBe(21);
-  expect(game.resPool.get("timeCrystal").value).toBeCloseTo(203642.5938, 4);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("paid-for");
+  {
+    //Test that holding the SHIFT key builds as many of the item as you can afford & overrides CTRL key.
+    game.opts.noConfirm = true;
+    game.resPool.get("timeCrystal").value = 1000000; //Enough to go from 8 to 21 buildings.
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, {
+      ctrlKey: true,
+      shiftKey: true,
+    });
+    expect(model.metadata.on).toBe(21);
+    expect(model.metadata.val).toBe(21);
+    expect(game.resPool.get("timeCrystal").value).toBeCloseTo(203642.5938, 4);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("paid-for");
+  }
 
-  //Test that we get the same result no matter the event parameters if we can't afford any.
-  //We'll test each combination of 2 Boolean parameters for a total of 2^2 = 4 combinations
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, {
-    ctrlKey: true,
-    shiftKey: true,
-  }); //11
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("cannot-afford");
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, {
-    ctrlKey: false,
-    shiftKey: true,
-  }); //01
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("cannot-afford");
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, {
-    ctrlKey: true,
-    shiftKey: false,
-  }); //10
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("cannot-afford");
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, {
-    ctrlKey: false,
-    shiftKey: false,
-  }); //00
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("cannot-afford");
+  {
+    //Test that we get the same result no matter the event parameters if we can't afford any.
+    //We'll test each combination of 2 Boolean parameters for a total of 2^2 = 4 combinations
+    controller.updateEnabled(model);
+
+    const { itemBought, reason } = controller.buyItem(model, {
+      ctrlKey: true,
+      shiftKey: true,
+    }); //11
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("cannot-afford");
+  }
+
+  {
+    controller.updateEnabled(model);
+
+    const { itemBought, reason } = controller.buyItem(model, {
+      ctrlKey: false,
+      shiftKey: true,
+    }); //01
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("cannot-afford");
+  }
+
+  {
+    controller.updateEnabled(model);
+
+    const { itemBought, reason } = controller.buyItem(model, {
+      ctrlKey: true,
+      shiftKey: false,
+    }); //10
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("cannot-afford");
+  }
+
+  {
+    controller.updateEnabled(model);
+
+    const { itemBought, reason } = controller.buyItem(model, {
+      ctrlKey: false,
+      shiftKey: false,
+    }); //00
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("cannot-afford");
+  }
 
   //Double-check that nothing was built in any of those 4 tests:
   expect(model.metadata.on).toBe(21);
   expect(model.metadata.val).toBe(21);
 
-  //Test that if we have unlimited resources, we only build up to the limit.
-  game.resPool.get("timeCrystal").value = Infinity;
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, {
-    ctrlKey: false,
-    shiftKey: true,
-  });
-  expect(model.metadata.on).toBe(100);
-  expect(model.metadata.val).toBe(100);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("paid-for");
+  {
+    //Test that if we have unlimited resources, we only build up to the limit.
+    game.resPool.get("timeCrystal").value = Infinity;
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, {
+      ctrlKey: false,
+      shiftKey: true,
+    });
+    expect(model.metadata.on).toBe(100);
+    expect(model.metadata.val).toBe(100);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("paid-for");
+  }
 
-  //Test that we can't buy any more even if we have unlimited resources.
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(model.metadata.on).toBe(100);
-  expect(model.metadata.val).toBe(100);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("already-bought");
+  {
+    //Test that we can't buy any more even if we have unlimited resources.
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(model.metadata.on).toBe(100);
+    expect(model.metadata.val).toBe(100);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("already-bought");
+  }
 });
 
 test("buyItem internals should work properly for Calendar", () => {
@@ -949,28 +989,34 @@ test("buyItem internals should work properly for Calendar", () => {
   //We assume it costs 30 science.
   //Calendar should be representative of most techs & upgrades in the game.
 
-  //Try buying an item, but we have 0 science so it should fail:
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(model.metadata.researched).toBe(false);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("cannot-afford");
+  {
+    //Try buying an item, but we have 0 science so it should fail:
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(model.metadata.researched).toBe(false);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("cannot-afford");
+  }
 
-  //Give ourselves plenty of science & try again; this time it should succeed:
-  game.resPool.get("science").value = 100;
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(model.metadata.researched).toBe(true);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("paid-for");
+  {
+    //Give ourselves plenty of science & try again; this time it should succeed:
+    game.resPool.get("science").value = 100;
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(model.metadata.researched).toBe(true);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("paid-for");
+  }
   expect(game.resPool.get("science").value).toBe(70);
 
-  //Try again; this time it should fail because already bought:
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(model.metadata.researched).toBe(true);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("already-bought");
+  {
+    //Try again; this time it should fail because already bought:
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(model.metadata.researched).toBe(true);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("already-bought");
+  }
   expect(game.resPool.get("science").value).toBe(70);
 });
 
@@ -985,79 +1031,93 @@ test("buyItem internals should work properly for Liberty & Tradition", () => {
 
   game.opts.noConfirm = true;
 
-  //Try buying an item, but we have 0 culture so it should fail:
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(model.metadata.researched).toBe(false);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("cannot-afford");
+  {
+    //Try buying an item, but we have 0 culture so it should fail:
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(model.metadata.researched).toBe(false);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("cannot-afford");
+  }
 
-  //Give ourselves plenty of culture & try again; this time it should succeed:
-  game.resPool.get("culture").value = 500;
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(model.metadata.researched).toBe(true);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("paid-for");
+  {
+    //Give ourselves plenty of culture & try again; this time it should succeed:
+    game.resPool.get("culture").value = 500;
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(model.metadata.researched).toBe(true);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("paid-for");
+  }
   expect(game.resPool.get("culture").value).toBe(350);
 
-  //Try again; this time it should fail because already bought:
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(model.metadata.researched).toBe(true);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("already-bought");
+  {
+    //Try again; this time it should fail because already bought:
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(model.metadata.researched).toBe(true);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("already-bought");
+  }
   expect(game.resPool.get("culture").value).toBe(350);
 
-  //Now test that Tradition is correctly blocked.
-  model = controller.fetchModel({ id: "tradition" });
-  expect(model.metadata.blocked).toBe(true);
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(model.metadata.researched).toBe(false);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("blocked");
+  {
+    //Now test that Tradition is correctly blocked.
+    model = controller.fetchModel({ id: "tradition" });
+    expect(model.metadata.blocked).toBe(true);
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(model.metadata.researched).toBe(false);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("blocked");
+  }
   expect(game.resPool.get("culture").value).toBe(350);
 });
 
 test("buyItem internals should work properly for Fix Cryochamber", () => {
   const controller = new classes.ui.time.FixCryochamberBtnController(game);
-  let model = controller.fetchModel({});
+  const model = controller.fetchModel({});
 
   const cryochambers = game.time.getVSU("cryochambers");
   const usedCryochambers = game.time.getVSU("usedCryochambers");
 
-  //Fixing a Cryochamber should fail when we don't have any Used Cryochambers.
-  controller.updateEnabled(model);
-  controller.updateVisible(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("already-bought");
-  expect(cryochambers.val).toBe(0);
-  expect(usedCryochambers.val).toBe(0);
+  {
+    //Fixing a Cryochamber should fail when we don't have any Used Cryochambers.
+    controller.updateEnabled(model);
+    controller.updateVisible(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("already-bought");
+    expect(cryochambers.val).toBe(0);
+    expect(usedCryochambers.val).toBe(0);
+  }
 
   usedCryochambers.val = 5;
   usedCryochambers.on = 5;
 
-  //Fixing a Cryochamber should fail when it's not unlocked yet.
-  controller.updateEnabled(model);
-  controller.updateVisible(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("not-unlocked");
-  expect(cryochambers.val).toBe(0);
-  expect(usedCryochambers.val).toBe(5);
+  {
+    //Fixing a Cryochamber should fail when it's not unlocked yet.
+    controller.updateEnabled(model);
+    controller.updateVisible(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("not-unlocked");
+    expect(cryochambers.val).toBe(0);
+    expect(usedCryochambers.val).toBe(5);
+  }
 
   game.workshop.get("chronoforge").researched = true;
 
-  //Fixing a Cryochamber should fail when we can't afford it.
-  controller.updateEnabled(model);
-  controller.updateVisible(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("cannot-afford");
-  expect(cryochambers.val).toBe(0);
-  expect(usedCryochambers.val).toBe(5);
+  {
+    //Fixing a Cryochamber should fail when we can't afford it.
+    controller.updateEnabled(model);
+    controller.updateVisible(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("cannot-afford");
+    expect(cryochambers.val).toBe(0);
+    expect(usedCryochambers.val).toBe(5);
+  }
 
   for (const res of usedCryochambers.fixPrices) {
     game.resPool.addResEvent(
@@ -1066,14 +1126,16 @@ test("buyItem internals should work properly for Fix Cryochamber", () => {
     );
   }
 
-  //Fixing a Cryochamber should succeed this time.
-  controller.updateEnabled(model);
-  controller.updateVisible(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("paid-for");
-  expect(cryochambers.val).toBe(1);
-  expect(usedCryochambers.val).toBe(4);
+  {
+    //Fixing a Cryochamber should succeed this time.
+    controller.updateEnabled(model);
+    controller.updateVisible(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("paid-for");
+    expect(cryochambers.val).toBe(1);
+    expect(usedCryochambers.val).toBe(4);
+  }
 
   //Now check that it should have cost us the correct amount of resources:
   for (const res of usedCryochambers.fixPrices) {
@@ -1084,11 +1146,11 @@ test("buyItem internals should work properly for Fix Cryochamber", () => {
 test("buyItem internals should work properly for crafting steel", () => {
   const controller = new com.nuclearunicorn.game.ui.CraftButtonController(game);
   const model = controller.fetchModel({ craft: "steel" });
-  let wasItemBought = null;
-  let callbackResult = null;
-  const callbackFunction = function (success, extendedInfo) {
-    wasItemBought = success;
-    callbackResult = extendedInfo;
+  let _wasItemBought = null;
+  let _callbackResult = null;
+  const _callbackFunction = function (success, extendedInfo) {
+    _wasItemBought = success;
+    _callbackResult = extendedInfo;
   };
 
   //Before we get started, this test assumes certain things about crafting steel:
@@ -1099,28 +1161,34 @@ test("buyItem internals should work properly for crafting steel", () => {
   expect(game.resPool.get("iron").value).toBe(0);
   expect(game.resPool.get("coal").value).toBe(0);
 
-  //Crafting should fail when we can't afford it:
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(false);
-  expect(game.resPool.get("steel").value).toBe(0);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("cannot-afford");
+  {
+    //Crafting should fail when we can't afford it:
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(false);
+    expect(game.resPool.get("steel").value).toBe(0);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("cannot-afford");
+  }
 
-  //Crafting should succeed when we can afford it:
-  game.resPool.addResEvent("iron", 199);
-  game.resPool.addResEvent("coal", 199);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(game.resPool.get("steel").value).toBe(1);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("paid-for");
+  {
+    //Crafting should succeed when we can afford it:
+    game.resPool.addResEvent("iron", 199);
+    game.resPool.addResEvent("coal", 199);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(game.resPool.get("steel").value).toBe(1);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("paid-for");
+  }
 
-  //Crafting should fail again because we consumed resources & don't have enough anymore:
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(game.resPool.get("steel").value).toBe(1);
-  expect(game.resPool.get("iron").value).toBe(99);
-  expect(game.resPool.get("coal").value).toBe(99);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("cannot-afford");
+  {
+    //Crafting should fail again because we consumed resources & don't have enough anymore:
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(game.resPool.get("steel").value).toBe(1);
+    expect(game.resPool.get("iron").value).toBe(99);
+    expect(game.resPool.get("coal").value).toBe(99);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("cannot-afford");
+  }
 });
 
 test("buyItem internals should work properly for shattering time crystals", () => {
@@ -1132,21 +1200,25 @@ test("buyItem internals should work properly for shattering time crystals", () =
   //For shattering TCs, we'll watch what happens with the calendar year:
   expect(game.calendar.year).toBe(0);
 
-  //Shattering should fail when we can't afford it:
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(game.calendar.year).toBe(0);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("cannot-afford");
+  {
+    //Shattering should fail when we can't afford it:
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(game.calendar.year).toBe(0);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("cannot-afford");
+  }
 
   game.resPool.addResEvent("timeCrystal", 3);
 
-  //Shattering should succeed when we can afford it:
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(game.calendar.year).toBe(1);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("paid-for");
+  {
+    //Shattering should succeed when we can afford it:
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(game.calendar.year).toBe(1);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("paid-for");
+  }
 
   //Shattering should have cost us the correct amount of time crystals.
   expect(game.resPool.get("timeCrystal").value).toBe(2);
@@ -1166,86 +1238,108 @@ test("buyItem internals should work properly for items with no cost", () => {
 
   //If we force-disable the model, we shouldn't be able to buy it:
   model.enabled = false;
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("not-enabled");
-  expect(handlerResult).toBe(null); //Proof that the handler wasn't called
+
+  {
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("not-enabled");
+    expect(handlerResult).toBe(null); //Proof that the handler wasn't called
+  }
 
   //Buying a free item should be free & call the handler:
   model.enabled = true;
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("item-is-free");
-  expect(handlerResult).toBe(
-    '<div class="label"><span class="label-content">A</span></div>',
-  );
+
+  {
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("item-is-free");
+    expect(handlerResult).toBe(
+      '<div class="label"><span class="label-content">A</span></div>',
+    );
+  }
 
   controller = new classes.game.ui.GatherCatnipButtonController(game);
   model = controller.fetchModel({}); //We don't really need any properties in the model for this one
 
   //Gathering catnip should be free & always succeed:
   expect(game.resPool.get("catnip").value).toBe(0);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("item-is-free");
-  expect(game.resPool.get("catnip").value).toBe(1);
+
+  {
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("item-is-free");
+    expect(game.resPool.get("catnip").value).toBe(1);
+  }
 
   controller = new classes.ui.ChallengeBtnController(game);
   model = controller.fetchModel({ id: "pacifism" });
 
   //Toggle pending challenge should be free & always succeed:
-  expect(model.metadata.pending).toBe(false);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("item-is-free");
-  expect(model.metadata.pending).toBe(true);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("item-is-free");
-  expect(model.metadata.pending).toBe(false);
+  {
+    expect(model.metadata.pending).toBe(false);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("item-is-free");
+    expect(model.metadata.pending).toBe(true);
+  }
+  {
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("item-is-free");
+    expect(model.metadata.pending).toBe(false);
+  }
 });
 
 test("buyItem internals should work properly for Renaissance", () => {
-  let controller = new classes.ui.PrestigeBtnController(game);
-  let model = controller.fetchModel({ id: "renaissance" });
+  const controller = new classes.ui.PrestigeBtnController(game);
+  const model = controller.fetchModel({ id: "renaissance" });
 
   expect(game.prestige.getPerk("renaissance").researched).toBe(false);
 
   //Buying should FAIL if we don't have Metaphysics researched.
   controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("not-unlocked");
-  expect(game.prestige.getPerk("renaissance").researched).toBe(false);
+  {
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("not-unlocked");
+    expect(game.prestige.getPerk("renaissance").researched).toBe(false);
+  }
 
   game.science.get("metaphysics").researched = true;
 
   //Buying should still fail because we don't have paragon points...
   controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("cannot-afford");
-  expect(game.prestige.getPerk("renaissance").researched).toBe(false);
+
+  {
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("cannot-afford");
+    expect(game.prestige.getPerk("renaissance").researched).toBe(false);
+  }
 
   game.resPool.addResEvent("paragon", 100000);
 
   //Now, buying should succeed...
   controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(true);
-  expect(reason).toBe("paid-for");
-  expect(game.prestige.getPerk("renaissance").researched).toBe(true);
+  {
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(true);
+    expect(reason).toBe("paid-for");
+    expect(game.prestige.getPerk("renaissance").researched).toBe(true);
+  }
 
-  //Buying should fail again, since it's a one-time purchase
-  controller.updateEnabled(model);
-  var { itemBought, reason } = controller.buyItem(model, null);
-  expect(itemBought).toBe(false);
-  expect(reason).toBe("already-bought");
+  {
+    //Buying should fail again, since it's a one-time purchase
+    controller.updateEnabled(model);
+    const { itemBought, reason } = controller.buyItem(model, null);
+    expect(itemBought).toBe(false);
+    expect(reason).toBe("already-bought");
+  }
 });
 
 test("Refine Catnip ×100 should fail if there isn't enough catnip", () => {
-  let controller = new classes.game.ui.RefineCatnipButtonController(game);
-  let model = controller.fetchModel({
+  const controller = new classes.game.ui.RefineCatnipButtonController(game);
+  const model = controller.fetchModel({
     prices: [{ name: "catnip", val: 100 }],
   });
 
@@ -1282,7 +1376,7 @@ test("Metaphysics upgrade unlock tree must be sensible", () => {
   //============
   //If an upgrade is unlocked by another upgrade, it should NOT be unlocked by default.
   //============
-  var perksMap = {}; //Map.  Key is name of upgrade, value is whether it's unlocked by default.
+  const perksMap = {}; //Map.  Key is name of upgrade, value is whether it's unlocked by default.
   for (const perk of game.prestige.perks) {
     perksMap[perk.name] = Boolean(perk.defaultUnlocked);
   }

@@ -1,3 +1,5 @@
+/* global */
+
 /**
  * ======================================
  *  Welcome to the JEST KG bootloader!
@@ -12,24 +14,16 @@
  * =======================================
  */
 
-console.log("==== starting jest bootloader ====");
-
-/* global 
-
-    global,
-    require,
-    gamePage
-*/
 try {
   global.React = require("../lib/react.min.js");
   global.$ = require("../lib/jQuery");
 
   //todo: make portable dojo for jest bootloader
-  var createNamespace = require("./declare");
+  const createNamespace = require("./declare");
 
   //---------- inventing creative workarounds since 20XX -------
-  var namespace = { com: {}, classes: {}, mixin: {} };
-  var dojo = createNamespace(namespace);
+  const namespace = { com: {}, classes: {}, mixin: {} };
+  const dojo = createNamespace(namespace);
   global.com = namespace.com;
   global.classes = namespace.classes;
   global.mixin = namespace.mixin;
@@ -43,7 +37,7 @@ try {
     empty: function () {},
     byId: function () {},
     forEach: function (array, predicate) {
-      for (var i in array) {
+      for (const i in array) {
         predicate(array[i]);
       }
     },
@@ -67,7 +61,7 @@ try {
     },
   };
 
-  var xhrMock = {
+  const xhrMock = {
     done: function () {
       return this;
     },
@@ -95,7 +89,7 @@ try {
   require("../i18n");
 
   //mock $I
-  global.$I = function (key, args) {
+  global.$I = function (key, _args) {
     return "$" + key + "$";
   };
 

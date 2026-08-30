@@ -12,10 +12,10 @@
  * a shortcut that bypasses the mechanics.
  */
 
-var FIXED_NOW = 1700000000000;
+const FIXED_NOW = 1700000000000;
 
 function makeGame() {
-  var game = new com.nuclearunicorn.game.ui.GamePage();
+  const game = new com.nuclearunicorn.game.ui.GamePage();
   global.gamePage = game;
   global.game = game;
   global.newrelic = {
@@ -34,7 +34,7 @@ function makeGame() {
 }
 
 function gather(game, n) {
-  for (var i = 0; i < n; i++) {
+  for (let i = 0; i < n; i++) {
     game.bld.gatherCatnip();
   }
 }
@@ -44,8 +44,8 @@ function gather(game, n) {
  * computed (discounted, ratio-scaled) price list the controller would use.
  */
 function buy(game, name, count) {
-  var controller = new classes.ui.btn.BuildingBtnModernController(game);
-  var model = {
+  const controller = new classes.ui.btn.BuildingBtnModernController(game);
+  const model = {
     options: { building: name },
     metaAccessor: game.bld.getBuildingExt(name),
     metadata: game.bld.get(name),
@@ -56,7 +56,7 @@ function buy(game, name, count) {
 }
 
 function runTicks(game, n) {
-  for (var i = 0; i < n; i++) {
+  for (let i = 0; i < n; i++) {
     game.tick();
   }
 }
@@ -71,10 +71,11 @@ function runTicks(game, n) {
  */
 function refineCatnip(game, times) {
   times = times || 1;
-  var controller = new classes.game.ui.RefineCatnipButtonController(game);
-  var val = game.workshop.getCraftPrice(game.workshop.getCraft("wood"))[0].val;
-  for (var i = 0; i < times; i++) {
-    var model = {
+  const controller = new classes.game.ui.RefineCatnipButtonController(game);
+  const val = game.workshop.getCraftPrice(game.workshop.getCraft("wood"))[0]
+    .val;
+  for (let i = 0; i < times; i++) {
+    const model = {
       options: { prices: [{ name: "catnip", val: val }] },
       prices: [{ name: "catnip", val: val }],
       handler: function () {

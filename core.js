@@ -13,6 +13,8 @@ if (document.all && !window.localStorage) {
   window.LCstorage.removeItem = function () {};
 }
 
+var buyType = "";
+
 /**
  * The result of dojo.declare is captured in a plain global var so the type
  * checker can infer the class shape from the object literal and follow the

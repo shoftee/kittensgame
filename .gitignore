@@ -3,4 +3,5 @@ yarn-error.log
 build.version.json
 coverage/
 test-results/
+playwright-report/
 .aider*
