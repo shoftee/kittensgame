@@ -1312,6 +1312,10 @@
   "preview.loading": "Loading preview...",
   "preview.banner.badge": "Save preview",
   "preview.banner.exit": "return to game \u2192",
+  "preview.msg.readonly": "You are viewing a read-only preview of someone else's save.",
+  "preview.error.empty": "The preview save is empty.",
+  "preview.error.notFound": "Preview save not found. It may have been unshared.",
+  "preview.error.network": "Unable to reach the server. Try again later.",
 
   "reset.confirmation.title": "Are you sure that you want to reset?",
   "reset.confirmation.msgbase": "You will get bonus points for happiness. You will also save your achievements and bonus points.",
