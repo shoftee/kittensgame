@@ -293,9 +293,9 @@ dojo.declare("classes.ui.toolbar.ToolbarEnergy", classes.ui.ToolbarIcon, {
   },
 });
 
-dojo.declare("classes.ui.toolbar.ToolbarMOTD", classes.ui.ToolbarIcon, {
-  update: function () {
-    var server = this.game.server;
+class ToolbarMOTD extends classes.ui.ToolbarIcon {
+  update() {
+    const server = this.game.server;
     if (server.showMotd && server.motdTitle) {
       this.container.innerHTML = "&nbsp;" + server.motdTitle + "&nbsp;";
     }
@@ -305,13 +305,15 @@ dojo.declare("classes.ui.toolbar.ToolbarMOTD", classes.ui.ToolbarIcon, {
     } else {
       dojo.removeClass(this.container, "freshMessage");
     }
-  },
+  }
 
-  getTooltip: function () {
-    var server = this.game.server;
+  getTooltip() {
+    const server = this.game.server;
     if (server.showMotd && server.motdContent) {
       server.motdFreshMessage = false;
       return "Message of the day:<br />" + server.motdContent;
     }
-  },
-});
+  }
+}
+
+registerClass("classes.ui.toolbar.ToolbarMOTD", ToolbarMOTD);
