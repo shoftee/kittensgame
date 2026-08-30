@@ -24,21 +24,21 @@ server. `load` round-trips correctly as long as the server stays running.
 
 ## Endpoints
 
-| Method | Path                                | Purpose                              |
-|--------|-------------------------------------|--------------------------------------|
-| GET    | `/user/`                            | Returns a fake logged-in profile     |
-| GET    | `/kgnet/save/`                      | List cloud saves (no blobs)          |
-| POST   | `/kgnet/save/upload/`               | Create/overwrite a save              |
-| POST   | `/kgnet/save/update/`              | Update label / archived flag         |
-| GET    | `/kgnet/save/:guid/download/`       | Fetch one of your own save blobs     |
-| POST   | `/kgnet/chiral/game/command/`       | Stubbed (returns `{}`)               |
-| POST   | `/user/login/`                      | Accepts any credentials              |
-| POST   | `/user/logout/`                     | No-op                                |
-| ANY    | `/mock/fail/:status`                | Force all game endpoints to return `:status` (e.g. `403` to simulate an expired session) |
-| ANY    | `/mock/ok`                          | Clear the forced status              |
-| GET    | `/preview/:shareId`                 | Crawler-facing page with OG tags     |
-| GET    | `/preview/:shareId/card.svg`        | Link-preview card image              |
-| GET    | `/preview/:shareId/save/`           | Shared save blob, no session needed  |
+| Method | Path                          | Purpose                                                                                  |
+| ------ | ----------------------------- | ---------------------------------------------------------------------------------------- |
+| GET    | `/user/`                      | Returns a fake logged-in profile                                                         |
+| GET    | `/kgnet/save/`                | List cloud saves (no blobs)                                                              |
+| POST   | `/kgnet/save/upload/`         | Create/overwrite a save                                                                  |
+| POST   | `/kgnet/save/update/`         | Update label / archived flag                                                             |
+| GET    | `/kgnet/save/:guid/download/` | Fetch one of your own save blobs                                                         |
+| POST   | `/kgnet/chiral/game/command/` | Stubbed (returns `{}`)                                                                   |
+| POST   | `/user/login/`                | Accepts any credentials                                                                  |
+| POST   | `/user/logout/`               | No-op                                                                                    |
+| ANY    | `/mock/fail/:status`          | Force all game endpoints to return `:status` (e.g. `403` to simulate an expired session) |
+| ANY    | `/mock/ok`                    | Clear the forced status                                                                  |
+| GET    | `/preview/:shareId`           | Crawler-facing page with OG tags                                                         |
+| GET    | `/preview/:shareId/card.svg`  | Link-preview card image                                                                  |
+| GET    | `/preview/:shareId/save/`     | Shared save blob, no session needed                                                      |
 
 CORS is set to reflect the request origin with credentials allowed, since the
 client uses `xhrFields: { withCredentials: true }`.

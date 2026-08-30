@@ -15,28 +15,28 @@
 var FIXED_NOW = 1700000000000;
 
 function makeGame() {
-    var game = new com.nuclearunicorn.game.ui.GamePage();
-    global.gamePage = game;
-    global.game = game;
-    global.newrelic = {
-        addPageAction: jest.fn(),
-        addRelease: jest.fn(),
-        setCustomAttribute: jest.fn(),
-        setErrorHandler: jest.fn()
-    };
-    game.setUI(new classes.ui.UISystem("gameContainerId"));
-    jest.spyOn(Date, "now").mockReturnValue(FIXED_NOW);
-    // the same bootstrap the no-save load path does (game.js:2185)
-    game.resetState();
-    game.calculateAllEffects();
-    game.updateOptionsUI();
-    return game;
+  var game = new com.nuclearunicorn.game.ui.GamePage();
+  global.gamePage = game;
+  global.game = game;
+  global.newrelic = {
+    addPageAction: jest.fn(),
+    addRelease: jest.fn(),
+    setCustomAttribute: jest.fn(),
+    setErrorHandler: jest.fn(),
+  };
+  game.setUI(new classes.ui.UISystem("gameContainerId"));
+  jest.spyOn(Date, "now").mockReturnValue(FIXED_NOW);
+  // the same bootstrap the no-save load path does (game.js:2185)
+  game.resetState();
+  game.calculateAllEffects();
+  game.updateOptionsUI();
+  return game;
 }
 
 function gather(game, n) {
-    for (var i = 0; i < n; i++) {
-        game.bld.gatherCatnip();
-    }
+  for (var i = 0; i < n; i++) {
+    game.bld.gatherCatnip();
+  }
 }
 
 /*
@@ -44,21 +44,21 @@ function gather(game, n) {
  * computed (discounted, ratio-scaled) price list the controller would use.
  */
 function buy(game, name, count) {
-    var controller = new classes.ui.btn.BuildingBtnModernController(game);
-    var model = {
-        options: { building: name },
-        metaAccessor: game.bld.getBuildingExt(name),
-        metadata: game.bld.get(name),
-        enabled: true
-    };
-    model.prices = controller.getPrices(model);
-    controller.build(model, count || 1);
+  var controller = new classes.ui.btn.BuildingBtnModernController(game);
+  var model = {
+    options: { building: name },
+    metaAccessor: game.bld.getBuildingExt(name),
+    metadata: game.bld.get(name),
+    enabled: true,
+  };
+  model.prices = controller.getPrices(model);
+  controller.build(model, count || 1);
 }
 
 function runTicks(game, n) {
-    for (var i = 0; i < n; i++) {
-        game.tick();
-    }
+  for (var i = 0; i < n; i++) {
+    game.tick();
+  }
 }
 
 /*
@@ -70,30 +70,32 @@ function runTicks(game, n) {
  * charges the price via payPrice.
  */
 function refineCatnip(game, times) {
-    times = times || 1;
-    var controller = new classes.game.ui.RefineCatnipButtonController(game);
-    var val = game.workshop.getCraftPrice(game.workshop.getCraft("wood"))[0].val;
-    for (var i = 0; i < times; i++) {
-        var model = {
-            options: { prices: [{ name: "catnip", val: val }] },
-            prices: [{ name: "catnip", val: val }],
-            handler: function () { game.bld.refineCatnip(); },
-            enabled: true
-        };
-        controller.buyItem(model, {}, function () {});
-    }
+  times = times || 1;
+  var controller = new classes.game.ui.RefineCatnipButtonController(game);
+  var val = game.workshop.getCraftPrice(game.workshop.getCraft("wood"))[0].val;
+  for (var i = 0; i < times; i++) {
+    var model = {
+      options: { prices: [{ name: "catnip", val: val }] },
+      prices: [{ name: "catnip", val: val }],
+      handler: function () {
+        game.bld.refineCatnip();
+      },
+      enabled: true,
+    };
+    controller.buyItem(model, {}, function () {});
+  }
 }
 
 function res(game, name) {
-    return game.resPool.get(name).value;
+  return game.resPool.get(name).value;
 }
 
 module.exports = {
-    FIXED_NOW: FIXED_NOW,
-    makeGame: makeGame,
-    gather: gather,
-    buy: buy,
-    refineCatnip: refineCatnip,
-    runTicks: runTicks,
-    res: res
+  FIXED_NOW: FIXED_NOW,
+  makeGame: makeGame,
+  gather: gather,
+  buy: buy,
+  refineCatnip: refineCatnip,
+  runTicks: runTicks,
+  res: res,
 };
