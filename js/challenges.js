@@ -1497,8 +1497,8 @@ dojo.declare(
   },
 );
 
-dojo.declare("classes.tab.ChallengesTab", com.nuclearunicorn.game.ui.tab, {
-  render: function (container) {
+class ChallengesTab extends com.nuclearunicorn.game.ui.tab {
+  render(container) {
     this.challengesPanel = new classes.ui.ChallengePanel(
       $I("challendge.panel.label"),
       this.game.challenges,
@@ -1522,7 +1522,7 @@ dojo.declare("classes.tab.ChallengesTab", com.nuclearunicorn.game.ui.tab, {
       container,
     );
 
-    var applyPendingBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+    const applyPendingBtn = new com.nuclearunicorn.game.ui.ButtonModern(
       {
         name: $I("challendge.applyPending.label"),
         description: $I("challendge.applyPending.desc"),
@@ -1561,7 +1561,7 @@ dojo.declare("classes.tab.ChallengesTab", com.nuclearunicorn.game.ui.tab, {
       container,
     );
 
-    var showChallengeEffectsBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+    const showChallengeEffectsBtn = new com.nuclearunicorn.game.ui.ButtonModern(
       {
         name: $I("challendge.effects.show.label"),
         description: $I("challendge.effects.toggle.desc"),
@@ -1606,9 +1606,9 @@ dojo.declare("classes.tab.ChallengesTab", com.nuclearunicorn.game.ui.tab, {
       effectPanel.render(container);
       this.challengeEffects.push(effectPanel);
     }
-  },
+  }
 
-  update: function () {
+  update() {
     this.challengesPanel.update();
     //this.conditionsPanel.update();
     this.applyPendingBtn.update();
@@ -1617,5 +1617,7 @@ dojo.declare("classes.tab.ChallengesTab", com.nuclearunicorn.game.ui.tab, {
     for (var i = 0; i < this.challengeEffects.length; i += 1) {
       this.challengeEffects[i].update();
     }
-  },
-});
+  }
+}
+
+registerClass("classes.tab.ChallengesTab", ChallengesTab);
