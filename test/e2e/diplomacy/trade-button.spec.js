@@ -197,6 +197,31 @@ test.describe("Diplomacy trade button e2e", () => {
       await expect(mineralsLine.locator(".noRes")).toHaveText("500 / 1000");
     });
 
+    test("marks an over-cap cost with the limit-issue star", async ({
+      page,
+    }) => {
+      // The player has 500 of the 1000 required minerals, and the storage
+      // cap (300) is below the cost. The line is unaffordable (renders
+      // `value / price` with .noRes) and over-cap, so the `*` limit-issue
+      // marker is appended.
+      const btn = await openTradeButton(page, {
+        resources: { gold: 10000, manpower: 10000, minerals: 500 },
+        maxValues: {
+          wood: 100000,
+          minerals: 300,
+          gold: 10000,
+          manpower: 10000,
+        },
+      });
+      await btn.hover();
+      await expect(page.locator("#tooltip")).toBeVisible();
+
+      const mineralsLine = page
+        .locator("#tooltip .price-block")
+        .filter({ has: page.locator("span", { hasText: "minerals" }) });
+      await expect(mineralsLine.locator(".noRes")).toHaveText("500 / 1000*");
+    });
+
     test("leaves an affordable cost without the noRes class", async ({
       page,
     }) => {

@@ -67,6 +67,20 @@ async function unlockRace(page, raceName, options = {}) {
         for (const [resName, value] of Object.entries(options.maxValues)) {
           game.resPool.get(resName).maxValue = value;
         }
+        // The resource cap is recomputed every tick via
+        // game.getEffect("<res>Max") in resPool.updateMaxValue, which would
+        // clobber the manual set above on the next tick. Keep the cap stable by
+        // also making getEffect(<res>Max) return the requested value, so every
+        // tick recomputes to the same cap. Other effects are left untouched.
+        const realGetEffect = game.getEffect.bind(game);
+        game.getEffect = (name) => {
+          for (const resName in options.maxValues) {
+            if (name === resName + "Max") {
+              return options.maxValues[resName];
+            }
+          }
+          return realGetEffect(name);
+        };
       }
       game.diplomacyTab.visible = true;
       game.render();
