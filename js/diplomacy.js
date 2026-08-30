@@ -2600,12 +2600,6 @@ dojo.declare(
 class AutoPinnedButtonController
   extends com.nuclearunicorn.game.ui.ButtonModernController
 {
-  constructor(...args) {
-    super(...args);
-    AutoPinnedButtonController.prototype.declaredClass =
-      "classes.diplomacy.ui.AutoPinnedButtonController";
-  }
-
   defaults(...args) {
     const result = super.defaults(...args);
     result.hasResourceHover = false;
@@ -2637,8 +2631,6 @@ registerClass(
 class AutoPinnedButton extends com.nuclearunicorn.game.ui.ButtonModern {
   constructor(opts, game) {
     super(opts, game);
-    AutoPinnedButton.prototype.declaredClass =
-      "classes.diplomacy.ui.AutoPinnedButton";
     this.race = opts.race;
   }
 

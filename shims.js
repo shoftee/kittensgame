@@ -32,6 +32,7 @@ var registerClass = function registerClass(className, cls) {
     obj = obj[parts[i]] || (obj[parts[i]] = {});
   }
   obj[parts[parts.length - 1]] = cls;
+  cls.prototype.declaredClass = className;
 };
 // In a classic script the top-level var above lands on window automatically;
 // as a CommonJS module (jest) it stays module-scoped, so expose it explicitly.
