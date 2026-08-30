@@ -88,6 +88,26 @@ function res(game, name) {
     return game.resPool.get(name).value;
 }
 
+/*
+ * Get a fresh game to the point where kittens exist: gather catnip, refine
+ * it into wood, buy a few huts, then tick until the first kitten is born.
+ * Returns the game for use in starvation / upkeep / season tests.
+ */
+function settleKittens(game, huts) {
+    huts = huts || 1;
+    gather(game, 600);
+    var guard = 0;
+    while (game.resPool.get("wood").value < 5 * huts && guard < 60) {
+        refineCatnip(game, 1);
+        guard++;
+    }
+    buy(game, "hut", huts);
+    game.updateModel();
+    // run enough ticks for the kitten cap to be reached (births happen in sim.update)
+    runTicks(game, 200);
+    return game;
+}
+
 module.exports = {
     FIXED_NOW: FIXED_NOW,
     makeGame: makeGame,
@@ -95,5 +115,6 @@ module.exports = {
     buy: buy,
     refineCatnip: refineCatnip,
     runTicks: runTicks,
+    settleKittens: settleKittens,
     res: res
 };
