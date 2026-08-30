@@ -131,6 +131,12 @@ interface DiplomacyManager {
 }
 
 interface VillageManager {
+  getKittens(): number;
+  getHappinessFromKarma(): number;
+  getUnhappiness(): number;
+  getEnvironmentEffect(): number;
+  getOverpopulation(): number;
+  happiness: number;
   map: VillageMap;
   /** Metadata lookup; undefined when the id is unknown (getMeta falls through). */
   getBiome(biomeId: string): Biome | undefined;
@@ -144,6 +150,7 @@ interface VillageManager {
 }
 
 interface CalendarManager {
+  festivalDays: number;
   daysPerSeason: number;
   ticksPerDay: number;
   getCurSeason(): Season;
@@ -157,6 +164,10 @@ interface UIManager {
 }
 
 interface ResourcePool {
+  energyProd: number;
+  energyCons: number;
+  energyWinterProd: number;
+  getEnergyDelta(): number;
   resources: GameResource[];
   getPseudoResources(): GameResource[];
   get(name: string): GameResource;
@@ -168,6 +179,11 @@ interface ResourcePool {
 }
 
 interface BuildingManager {
+  cathPollution: number;
+  getPollutionLevelBase(): number;
+  getEquilibriumPollution(): number;
+  getPollutionLevel(basePolution?: number): number;
+  cathPollutionPerTick: number;
   get(name: string): Building;
 }
 
@@ -175,7 +191,22 @@ interface SpaceManager {
   getBuilding(name: string): Building;
 }
 
+interface VillageTab {
+  getVillageTitle(): string;
+}
+
 interface Game {
+  villageTab: VillageTab;
+  isLocalhost: boolean;
+  fps: {
+    ms: number;
+    avg: number;
+    avg0: number;
+    avg1: number;
+    avg2: number;
+    avg3: number;
+    avg4: number;
+  };
   /** Names of the prices of the currently selected building. */
   getRequiredResources(selectedBuilding: Building | null): string[];
   selectedBuilding: Building | null;
