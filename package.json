@@ -10,9 +10,27 @@
   "scripts": {
     "build": "node tools/generate-buildver.js",
     "test": "jest",
+    "test:coverage": "jest --coverage",
     "lint": "yarn eslint *.js js/*.js --quiet && tsc -p jsconfig.json",
     "typecheck": "tsc -p jsconfig.json",
     "start": "http-server"
+  },
+  "jest": {
+    "collectCoverageFrom": [
+      "game.js",
+      "core.js",
+      "js/*.js",
+      "!js/ui.js",
+      "!js/toolbar.js",
+      "!js/jsx/**",
+      "!config.js",
+      "!i18n.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 30
+      }
+    }
   },
   "husky": {
     "hooks": {
