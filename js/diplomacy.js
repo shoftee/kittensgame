@@ -2009,151 +2009,150 @@ dojo.declare(
  * 			Trade Button
 ----------------------------------------- */
 
-dojo.declare(
+class TradeButtonController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults(...args) {
+    const result = super.defaults(...args);
+    result.hasResourceHover = true;
+    result.simplePrices = false;
+    return result;
+  }
+}
+
+registerClass(
   "com.nuclearunicorn.game.ui.TradeButtonController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.hasResourceHover = true;
-      result.simplePrices = false;
-      return result;
-    },
-  },
+  TradeButtonController,
 );
 
 //TODO Extract controller logic for this class
-dojo.declare(
-  "com.nuclearunicorn.game.ui.TradeButton",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    race: null,
+class TradeButton extends com.nuclearunicorn.game.ui.ButtonModern {
+  constructor(opts, game) {
+    super(opts, game);
+    this.race = null;
+    this.trade25Href = null;
+    this.trade100Href = null;
+    this.tradeAllHref = null;
+    this.race = opts.race;
+    this.handler = this.trade; //weird hack
+  }
 
-    trade25Href: null,
-    trade100Href: null,
-    tradeAllHref: null,
+  afterRender(...args) {
+    super.afterRender(...args);
+    dojo.addClass(this.domNode, "trade");
+  }
 
-    constructor: function (opts, game) {
-      this.race = opts.race;
+  renderLinks() {
+    this.tradeAllHref = this.addLink({
+      title: $I("btn.all.minor"),
+      handler: () => {
+        this.game.diplomacy.tradeAll(this.race);
+      },
+    });
 
-      this.handler = this.trade; //weird hack
-    },
+    // 50% template
+    this.tradeHalfHref = this.addLink({ title: "", handler: "" });
 
-    afterRender: function () {
-      this.inherited(arguments);
-      dojo.addClass(this.domNode, "trade");
-    },
+    //20% template
+    this.tradeFifthHref = this.addLink({ title: "", handler: "" });
+  }
 
-    renderLinks: function () {
-      this.tradeAllHref = this.addLink({
-        title: $I("btn.all.minor"),
-        handler: function () {
-          this.game.diplomacy.tradeAll(this.race);
-        },
-      });
+  update(...args) {
+    super.update(...args);
 
-      // 50% template
-      this.tradeHalfHref = this.addLink({ title: "", handler: "" });
+    const tradeMax = this.game.diplomacy.getMaxTradeAmt(this.race);
 
-      //20% template
-      this.tradeFifthHref = this.addLink({ title: "", handler: "" });
-    },
+    // Change button content
+    this.tradeAllHref.link.title =
+      "x" + this.game.getDisplayValueExt(tradeMax, null, false, 0);
 
-    update: function () {
-      this.inherited(arguments);
+    // Update tradeHalfHref Link
+    const tradeHalf = Math.floor(tradeMax / 2);
+    // Change button content
+    this.tradeHalfHref.link.textContent = this.game.opts
+      .usePercentageConsumptionValues
+      ? "50%"
+      : "x" + this.game.getDisplayValueExt(tradeHalf, null, false, 0);
+    this.tradeHalfHref.link.title = this.game.opts
+      .usePercentageConsumptionValues
+      ? "x" + this.game.getDisplayValueExt(tradeHalf, null, false, 0)
+      : "50%";
+    // Change handler
+    dojo.disconnect(this.tradeHalfHref.linkHandler);
+    this.tradeHalfHref.linkHandler = dojo.connect(
+      this.tradeHalfHref.link,
+      "onclick",
+      this,
+      dojo.partial(function (event) {
+        event.stopPropagation();
+        event.preventDefault();
 
-      var tradeMax = this.game.diplomacy.getMaxTradeAmt(this.race);
+        dojo.hitch(
+          this,
+          function () {
+            this.game.diplomacy.tradeMultiple(this.race, tradeHalf);
+          },
+          event,
+        )();
 
-      // Change button content
-      this.tradeAllHref.link.title =
-        "x" + this.game.getDisplayValueExt(tradeMax, null, false, 0);
+        this.update();
+      }),
+    );
+    // Change display
+    dojo.style(
+      this.tradeHalfHref.link,
+      "display",
+      this.game.opts.showNonApplicableButtons ||
+        this.game.diplomacy.hasMultipleResources(this.race, 50)
+        ? ""
+        : "none",
+    );
 
-      // Update tradeHalfHref Link
-      var tradeHalf = Math.floor(tradeMax / 2);
-      // Change button content
-      this.tradeHalfHref.link.textContent = this.game.opts
-        .usePercentageConsumptionValues
-        ? "50%"
-        : "x" + this.game.getDisplayValueExt(tradeHalf, null, false, 0);
-      this.tradeHalfHref.link.title = this.game.opts
-        .usePercentageConsumptionValues
-        ? "x" + this.game.getDisplayValueExt(tradeHalf, null, false, 0)
-        : "50%";
-      // Change handler
-      dojo.disconnect(this.tradeHalfHref.linkHandler);
-      this.tradeHalfHref.linkHandler = dojo.connect(
-        this.tradeHalfHref.link,
-        "onclick",
-        this,
-        dojo.partial(function (event) {
-          event.stopPropagation();
-          event.preventDefault();
+    // Update tradeFifthHref Link
+    const tradeFifth = Math.floor(tradeMax / 5);
+    // Change button content
+    this.tradeFifthHref.link.textContent = this.game.opts
+      .usePercentageConsumptionValues
+      ? "20%"
+      : "x" + this.game.getDisplayValueExt(tradeFifth, null, false, 0);
+    this.tradeFifthHref.link.title = this.game.opts
+      .usePercentageConsumptionValues
+      ? "x" + this.game.getDisplayValueExt(tradeFifth, null, false, 0)
+      : "20%";
+    // Change handler
+    dojo.disconnect(this.tradeFifthHref.linkHandler);
+    this.tradeFifthHref.linkHandler = dojo.connect(
+      this.tradeFifthHref.link,
+      "onclick",
+      this,
+      dojo.partial(function (event) {
+        event.stopPropagation();
+        event.preventDefault();
 
-          dojo.hitch(
-            this,
-            function () {
-              this.game.diplomacy.tradeMultiple(this.race, tradeHalf);
-            },
-            event,
-          )();
+        dojo.hitch(
+          this,
+          function () {
+            this.game.diplomacy.tradeMultiple(this.race, tradeFifth);
+          },
+          event,
+        )();
 
-          this.update();
-        }),
-      );
-      // Change display
-      dojo.style(
-        this.tradeHalfHref.link,
-        "display",
-        this.game.opts.showNonApplicableButtons ||
-          this.game.diplomacy.hasMultipleResources(this.race, 50)
-          ? ""
-          : "none",
-      );
+        this.update();
+      }),
+    );
+    // Change display
+    dojo.style(
+      this.tradeFifthHref.link,
+      "display",
+      this.game.opts.showNonApplicableButtons ||
+        this.game.diplomacy.hasMultipleResources(this.race, 25)
+        ? ""
+        : "none",
+    );
+  }
+}
 
-      // Update tradeFifthHref Link
-      var tradeFifth = Math.floor(tradeMax / 5);
-      // Change button content
-      this.tradeFifthHref.link.textContent = this.game.opts
-        .usePercentageConsumptionValues
-        ? "20%"
-        : "x" + this.game.getDisplayValueExt(tradeFifth, null, false, 0);
-      this.tradeFifthHref.link.title = this.game.opts
-        .usePercentageConsumptionValues
-        ? "x" + this.game.getDisplayValueExt(tradeFifth, null, false, 0)
-        : "20%";
-      // Change handler
-      dojo.disconnect(this.tradeFifthHref.linkHandler);
-      this.tradeFifthHref.linkHandler = dojo.connect(
-        this.tradeFifthHref.link,
-        "onclick",
-        this,
-        dojo.partial(function (event) {
-          event.stopPropagation();
-          event.preventDefault();
-
-          dojo.hitch(
-            this,
-            function () {
-              this.game.diplomacy.tradeMultiple(this.race, tradeFifth);
-            },
-            event,
-          )();
-
-          this.update();
-        }),
-      );
-      // Change display
-      dojo.style(
-        this.tradeFifthHref.link,
-        "display",
-        this.game.opts.showNonApplicableButtons ||
-          this.game.diplomacy.hasMultipleResources(this.race, 25)
-          ? ""
-          : "none",
-      );
-    },
-  },
-);
+registerClass("com.nuclearunicorn.game.ui.TradeButton", TradeButton);
 
 /** -------------------------------------
  * 			Embassy Button
