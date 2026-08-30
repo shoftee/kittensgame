@@ -96,7 +96,7 @@ try {
     if (!args || !args.length) {
       return "$" + key + "$";
     }
-    return "$" + key + "$(" + args.join("|") + ")";
+    return "$" + key + "$[" + args.join("|") + "]";
   };
 
   require("../core");
