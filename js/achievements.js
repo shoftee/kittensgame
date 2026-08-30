@@ -698,8 +698,8 @@ class AchievementsPanel extends com.nuclearunicorn.game.ui.Panel {
     this.achievementsContainer = null;
   }
 
-  render(...args) {
-    const content = super.render(args);
+  render() {
+    const content = super.render(...arguments);
 
     this.achievementsContainer = dojo.create("div", {}, content);
 
@@ -952,8 +952,8 @@ class BadgesPanel extends com.nuclearunicorn.game.ui.Panel {
     this.badgesMap = {};
   }
 
-  render(...args) {
-    const content = this.inherited("render", args);
+  render() {
+    const content = super.render(...arguments);
 
     const div = dojo.create("div", { className: "badges-container" }, content);
     div.innerHTML = "";
@@ -1092,7 +1092,7 @@ class AchTab extends com.nuclearunicorn.game.ui.tab {
     //---------------------------
     this.container = container;
 
-    super.render(arguments);
+    super.render(...arguments);
     this.update();
     //--------------------------
   }
