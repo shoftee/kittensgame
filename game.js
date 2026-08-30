@@ -674,17 +674,15 @@ var Server = dojo.declare("classes.game.Server", null, {
 /**
  * Undo Change state. Represents a change in one or multiple managers
  */
-var UndoChange = dojo.declare("classes.game.UndoChange", null, {
-  _static: {
-    DEFAULT_TTL: 20,
-  },
-  ttl: 0,
-  /** @type {UndoEvent[]} */
-  events: null,
-
-  constructor: function () {
+class UndoChange {
+  constructor() {
+    this._static = {
+      DEFAULT_TTL: 20,
+    };
+    this.ttl = 0;
+    /** @type {UndoEvent[]} */
     this.events = [];
-  },
+  }
 
   /**
    * Adds an "event" (game-action) to the list of "things that will un-happen if you push the undo button."
@@ -705,7 +703,7 @@ var UndoChange = dojo.declare("classes.game.UndoChange", null, {
    * 						The idea is that this would be displayed somewhere in the UI so the player will know
    * 							what is being undone before they commit to undoing an action.
    */
-  addEvent: function (managerId, data, description) {
+  addEvent(managerId, data, description) {
     var event = {
       managerId: managerId,
       data: data,
@@ -713,7 +711,7 @@ var UndoChange = dojo.declare("classes.game.UndoChange", null, {
     };
 
     this.events.push(event);
-  },
+  }
 
   /**
    * Converts an event object into a short, human-language description of what it is.
@@ -721,7 +719,7 @@ var UndoChange = dojo.declare("classes.game.UndoChange", null, {
    * @returns {string}	If the event is valid, it's an i18n string which describes said event, ideally using concise language.
    * 				If the event is not valid, it's a debug string which hopefully the devs can make use of.
    */
-  getEventDescription: function (event) {
+  getEventDescription(event) {
     if (typeof event !== "object" || !event) {
       return "Error in getEventDescription: event is invalid.";
     }
@@ -734,8 +732,10 @@ var UndoChange = dojo.declare("classes.game.UndoChange", null, {
     }
     //Else, the event exists & its description is a string.
     return event.description;
-  },
-});
+  }
+}
+
+registerClass("classes.game.UndoChange", UndoChange);
 
 /*
  * Effects metadata manager
