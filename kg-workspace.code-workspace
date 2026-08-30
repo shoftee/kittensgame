@@ -5,13 +5,14 @@
     },
   ],
   "settings": {
+    "jestrunner.enableTestExplorer": true,
     "jestrunner.configPath": "jest.config.json",
 
     // Mirrored from .vscode/settings.json: typescript.tsdk is window-scoped,
     // and VS Code ignores window-scoped folder settings when a .code-workspace
     // is open — without this copy, workspace-file users get the bundled TS.
-    "typescript.tsdk": "node_modules/typescript/lib",
-    "typescript.enablePromptUseWorkspaceTsdk": true,
+    "js/ts.tsdk.path": "node_modules/typescript/lib",
+    "js/ts.tsdk.promptToUseWorkspaceVersion": true,
     "files.exclude": {
       "**/.git": true,
       "**/.svn": true,
