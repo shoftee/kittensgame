@@ -5,7 +5,7 @@
     WResourceRow:writable, 
     WCraftRow:writable, 
     WResourceTable:writable,
-    WCraftTable:writable,
+    WCraftTable:readonly,
     WLeftPanel:writable,
     WPins: writable,
     WTooltip:readonly,
@@ -841,104 +841,8 @@ WResourceTable = React.createClass({
                         CRAFT
 =======================================================*/
 
-WCraftTable = React.createClass({
-  getDefaultProperties: function () {
-    return { resources: null, game: null };
-  },
-  getInitialState: function () {
-    return {
-      isEditMode: false,
-      isCollapsed: false,
-    };
-  },
-  render: function () {
-    var resRows = [];
-    for (var i in this.props.resources) {
-      var res = this.props.resources[i];
-      if (!res.craftable) {
-        continue;
-      }
-      var isRequired = this.props.reqRes.indexOf(res.name) >= 0;
-      resRows.push(
-        $r(WCraftRow, {
-          resource: res,
-          isEditMode: this.state.isEditMode,
-          isRequired: isRequired,
-        }),
-      );
-    }
-
-    if (game.bld.get("workshop").on <= 0) {
-      return null;
-    }
-
-    return $r(
-      "div",
-      { className: "sidebar-section", ariaLabel: "Craftable resources" },
-      [
-        $r("div", null, [
-          $r(
-            "div",
-            {
-              className: "res-toolbar left",
-            },
-            $r(
-              "a",
-              {
-                className: "link collapse",
-                onClick: this.toggleCollapsed,
-                tabindex: 1,
-                title: "Toggle craft",
-              },
-              this.state.isCollapsed
-                ? ">(" + $I("left.craft") + ")"
-                : $r("div", {
-                    className: "svg-icon down",
-                    src: "res/img/down.svg",
-                  }),
-            ),
-          ),
-          $r(
-            "div",
-            { className: "res-toolbar right" },
-            $r(
-              "a",
-              {
-                className: "link" + (this.state.isEditMode ? " toggled" : ""),
-                onClick: this.toggleEdit,
-                onKeyDown: this.onKeyDown,
-                tabindex: 1,
-              },
-              $r("div", {
-                className: "svg-icon gear",
-                src: "res/img/gear.svg",
-              }),
-            ),
-          ),
-        ]),
-        this.state.isCollapsed
-          ? null
-          : $r("div", null, [
-              $r("div", { className: "res-table craftTable" }, resRows),
-            ]),
-      ],
-    );
-  },
-
-  onKeyDown: function (event) {
-    if (event.keyCode == 13) {
-      this.toggleEdit();
-    }
-  },
-
-  toggleEdit: function () {
-    this.setState({ isEditMode: !this.state.isEditMode });
-  },
-
-  toggleCollapsed: function () {
-    this.setState({ isCollapsed: !this.state.isCollapsed });
-  },
-});
+/* WCraftTable moved to src/components/WCraftTable.tsx (React 18 function
+   component); exposed on window.WCraftTable for the still-classic left.jsx. */
 
 WPins = React.createClass({
   getPins: function () {
