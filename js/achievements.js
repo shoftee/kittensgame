@@ -1,17 +1,17 @@
-dojo.declare(
-  "classes.managers.Achievements",
-  com.nuclearunicorn.core.TabManager,
-  {
-    game: null,
-    badgesUnlocked: false,
+// TODO(shoftee): rename to AchievementsManager
+class Achievements extends com.nuclearunicorn.core.TabManager {
+  constructor(game) {
+    super(...arguments);
+    this.game = game;
+    this.badgesUnlocked = false;
 
-    achievements: [
+    this.achievements = [
       {
         name: "theElderLegacy",
         title: $I("achievements.theElderLegacy.title"),
         description: $I("achievements.theElderLegacy.desc"),
         condition: function () {
-          var date = new Date();
+          const date = new Date();
           return date.getMonth() == 0 && date.getFullYear() == 2017;
         },
         hidden: true,
@@ -365,9 +365,9 @@ dojo.declare(
           return false;
         },
       },
-    ],
+    ];
 
-    badges: [
+    this.badges = [
       {
         name: "lotus",
         title: "Lotus Eater",
@@ -389,7 +389,7 @@ dojo.declare(
         description: "Have a useless leader",
         difficulty: "F",
         condition: function () {
-          var leader = this.game.village.leader;
+          const leader = this.game.village.leader;
           return leader != null && leader.trait.name == "none";
         },
       },
@@ -426,7 +426,7 @@ dojo.declare(
         description: "Have kittens wander in the void",
         difficulty: "S",
         condition: function () {
-          var kittens = this.game.resPool.get("kittens");
+          const kittens = this.game.resPool.get("kittens");
           return kittens.value >= 1000 && kittens.maxValue == 0;
         },
       },
@@ -479,7 +479,7 @@ dojo.declare(
           "When a kitten has a colored name, that just means the kitten has a rare fur color; there is no special gameplay effect for having a rare fur color.",
         difficulty: "F",
         condition: function () {
-          var leader = this.game.village.leader;
+          const leader = this.game.village.leader;
           return leader != null && leader.color != 0;
         },
       },
@@ -529,9 +529,9 @@ dojo.declare(
         description: "Have more housing on Yarn than on Cath.",
         difficulty: "D",
         condition: function () {
-          var yarnHousing = this.game.space.getBuilding("terraformingStation")
+          const yarnHousing = this.game.space.getBuilding("terraformingStation")
             .totalEffectsCached["maxKittens"];
-          var cathHousing = this.game.getEffect("maxKittens") - yarnHousing;
+          const cathHousing = this.game.getEffect("maxKittens") - yarnHousing;
           //cathHousing includes Space Stations & Cryochambers
           return (
             yarnHousing > cathHousing &&
@@ -552,156 +552,154 @@ dojo.declare(
         description: "Have exactly 42 alicorns.", //Subtle lie--accomodate floating-point error by ± 1 picoalicorn.
         difficulty: "S",
         condition: function () {
-          var epsilon = 1e-12;
+          const epsilon = 1e-12;
           return (
             Math.abs(this.game.resPool.get("alicorn").value - 42) < epsilon
           );
         },
       },
-    ],
+    ];
+  }
 
-    constructor: function (game) {
-      this.game = game;
-    },
+  get(name) {
+    return this.getMeta(name, this.achievements);
+  }
 
-    get: function (name) {
-      return this.getMeta(name, this.achievements);
-    },
+  getBadge(name) {
+    return this.getMeta(name, this.badges);
+  }
 
-    getBadge: function (name) {
-      return this.getMeta(name, this.badges);
-    },
+  _unlockBadge(badge) {
+    badge.unlocked = true;
+    this.game.achievements.badgesUnlocked = true;
+  }
 
-    _unlockBadge: function (badge) {
-      badge.unlocked = true;
-      this.game.achievements.badgesUnlocked = true;
-    },
-    _unlockAchievement: function (ach) {
-      if (!ach.unlocked) {
-        ach.unlocked = true;
-        this.game.msg($I("achievements.msg.unlock", [ach.title]));
-        this.game.achievementTab.visible = true;
+  _unlockAchievement(ach) {
+    if (!ach.unlocked) {
+      ach.unlocked = true;
+      this.game.msg($I("achievements.msg.unlock", [ach.title]));
+      this.game.achievementTab.visible = true;
+    }
+  }
+
+  _unlockStarAchievement(ach) {
+    if (!ach.starUnlocked) {
+      ach.starUnlocked = true;
+      this.game.msg($I("achievements.msg.starUnlock", [ach.title]));
+      this.game.achievementTab.visible = true;
+    }
+  }
+
+  unlockBadge(name) {
+    this._unlockBadge(this.getBadge(name));
+  }
+
+  unlockAchievement(name) {
+    this._unlockAchievement(this.get(name));
+  }
+
+  unlockStarAchievement(name) {
+    this._unlockStarAchievement(this.get(name));
+  }
+
+  hasUnlocked() {
+    for (let i = 0; i < this.achievements.length; i++) {
+      if (this.achievements[i].unlocked) {
+        return true;
       }
-    },
-    _unlockStarAchievement: function (ach) {
-      if (!ach.starUnlocked) {
-        ach.starUnlocked = true;
-        this.game.msg($I("achievements.msg.starUnlock", [ach.title]));
-        this.game.achievementTab.visible = true;
+    }
+    return false;
+  }
+
+  update() {
+    for (const i in this.achievements) {
+      const ach = this.achievements[i];
+      if (!ach.unlocked && ach.condition && ach.condition.call(this)) {
+        this._unlockAchievement(ach);
       }
-    },
-    unlockBadge: function (name) {
-      this._unlockBadge(this.getBadge(name));
-    },
-    unlockAchievement: function (name) {
-      this._unlockAchievement(this.get(name));
-    },
-    unlockStarAchievement: function (name) {
-      this._unlockStarAchievement(this.get(name));
-    },
-
-    hasUnlocked: function () {
-      for (var i = 0; i < this.achievements.length; i++) {
-        if (this.achievements[i].unlocked) {
-          return true;
-        }
+      if (
+        !ach.starUnlocked &&
+        ach.starCondition &&
+        ach.starCondition.call(this)
+      ) {
+        this._unlockStarAchievement(ach);
       }
-      return false;
-    },
+    }
 
-    update: function () {
-      for (var i in this.achievements) {
-        var ach = this.achievements[i];
-        if (!ach.unlocked && ach.condition && ach.condition.call(this)) {
-          this._unlockAchievement(ach);
-        }
-        if (
-          !ach.starUnlocked &&
-          ach.starCondition &&
-          ach.starCondition.call(this)
-        ) {
-          this._unlockStarAchievement(ach);
-        }
+    for (const i in this.badges) {
+      const badge = this.badges[i];
+      if (!badge.unlocked && badge.condition && badge.condition.call(this)) {
+        this._unlockBadge(badge);
       }
+    }
 
-      for (var i in this.badges) {
-        var badge = this.badges[i];
-        if (!badge.unlocked && badge.condition && badge.condition.call(this)) {
-          this._unlockBadge(badge);
-        }
-      }
+    //Mess with the player a little bit.
+    if (this.game.rand(100) < 10) {
+      //10% chance of 5 hourglass symbols
+      this.getBadge("lostDates").title = "\u231b".repeat(5);
+    } else {
+      //90% chance to be normal
+      this.getBadge("lostDates").title = "Lost Dates";
+    }
+  }
 
-      //Mess with the player a little bit.
-      if (this.game.rand(100) < 10) {
-        //10% chance of 5 hourglass symbols
-        this.getBadge("lostDates").title = "\u231b".repeat(5);
-      } else {
-        //90% chance to be normal
-        this.getBadge("lostDates").title = "Lost Dates";
-      }
-    },
+  resetState() {
+    for (let i = 0; i < this.achievements.length; i++) {
+      const ach = this.achievements[i];
+      ach.unlocked = false;
+      ach.starUnlocked = false;
+    }
 
-    resetState: function () {
-      for (var i = 0; i < this.achievements.length; i++) {
-        var ach = this.achievements[i];
-        ach.unlocked = false;
-        ach.starUnlocked = false;
-      }
+    this.badgesUnlocked = false;
+    for (let i = 0; i < this.badges.length; i++) {
+      const badge = this.badges[i];
+      badge.unlocked = false;
+    }
+  }
 
-      this.badgesUnlocked = false;
-      for (var i = 0; i < this.badges.length; i++) {
-        var badge = this.badges[i];
-        badge.unlocked = false;
-      }
-    },
+  save(saveData) {
+    saveData.achievements = this.filterMetadata(this.achievements, [
+      "name",
+      "unlocked",
+      "starUnlocked",
+    ]);
+    saveData.ach = {
+      badgesUnlocked: this.badgesUnlocked,
+      badges: this.filterMetadata(this.badges, ["name", "unlocked"]),
+    };
+  }
 
-    save: function (saveData) {
-      saveData.achievements = this.filterMetadata(this.achievements, [
-        "name",
-        "unlocked",
-        "starUnlocked",
-      ]);
-      saveData.ach = {
-        badgesUnlocked: this.badgesUnlocked,
-        badges: this.filterMetadata(this.badges, ["name", "unlocked"]),
-      };
-    },
+  load(saveData) {
+    this.loadMetadata(this.achievements, saveData.achievements, "achievements");
 
-    load: function (saveData) {
-      this.loadMetadata(
-        this.achievements,
-        saveData.achievements,
-        "achievements",
-      );
+    const ach = saveData.ach || {};
+    this.badgesUnlocked = ach.badgesUnlocked || false;
+    if (ach.badges) {
+      this.loadMetadata(this.badges, ach.badges, "badges");
+    }
+  }
 
-      var ach = saveData.ach || {};
-      this.badgesUnlocked = ach.badgesUnlocked || false;
-      if (ach.badges) {
-        this.loadMetadata(this.badges, ach.badges, "badges");
-      }
-    },
+  unlockAll() {
+    for (const i in this.achievements) {
+      this.achievements[i].unlocked = true;
+    }
+    this.game.msg("All achievements are unlocked");
+  }
+}
 
-    unlockAll: function () {
-      for (var i in this.achievements) {
-        this.achievements[i].unlocked = true;
-      }
-      this.game.msg("All achievements are unlocked");
-    },
-  },
-);
+registerClass("classes.managers.Achievements", Achievements);
 
-dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
-  game: null,
-  refreshNextTick: false, //Used internally to update the list
-
-  constructor: function () {
+class AchievementsPanel extends com.nuclearunicorn.game.ui.Panel {
+  constructor() {
+    super(...arguments);
+    this.refreshNextTick = false; // Used internally to update the list
     this.achievementsHeader = null;
     this.achievementsMap = {};
     this.achievementsContainer = null;
-  },
+  }
 
-  render: function (container) {
-    var content = this.inherited("render", arguments);
+  render(...args) {
+    const content = super.render(args);
 
     this.achievementsContainer = dojo.create("div", {}, content);
 
@@ -711,18 +709,18 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
       { className: "achievement-header" },
       this.achievementsContainer,
     );
-    var totalAchievements = 0;
-    var completedAchievements = 0;
-    var completedStars = 0;
-    var uncompletedStars = 0;
+    let totalAchievements = 0;
+    let completedAchievements = 0;
+    let completedStars = 0;
+    let uncompletedStars = 0;
     this.achievementsMap = {}; //Associates each non-hidden achievement in the game with a UI element representing it
-    for (var i in this.game.achievements.achievements) {
-      var ach = this.game.achievements.achievements[i];
+    for (const i in this.game.achievements.achievements) {
+      const ach = this.game.achievements.achievements[i];
       if (!ach.unlocked && ach.hidden) {
         continue;
       }
 
-      //Count ethical achievements: total & completed.
+      // Count ethical achievements: total & completed.
       if (!ach.unethical) {
         totalAchievements++;
         if (ach.unlocked) {
@@ -730,7 +728,7 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
         }
       }
 
-      //Create the UI element for this achievement:
+      // Create the UI element for this achievement:
       this.achievementsMap[ach.name] = this.renderAchievementItem(
         ach,
         this.achievementsContainer,
@@ -740,7 +738,7 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
         continue;
       }
 
-      //Count ethical starred achievements: completed & incomplete.
+      // Count ethical starred achievements: completed & incomplete.
       if (!ach.unethical) {
         if (ach.starUnlocked) {
           completedStars++;
@@ -749,6 +747,7 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
         }
       }
     }
+
     this.achievementsHeader.innerHTML = $I("achievements.header", [
       completedAchievements,
       totalAchievements,
@@ -761,41 +760,41 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
       },
       this.achievementsHeader,
     );
-  },
+  }
 
-  update: function () {
-    var refreshThisTick = this.refreshNextTick;
+  update() {
+    const refreshThisTick = this.refreshNextTick;
     this.refreshNextTick = false;
-    //Count all the achievements:
-    var totalAchievements = 0;
-    var completedAchievements = 0;
-    var completedStars = 0;
-    var uncompletedStars = 0;
-    for (var i in this.game.achievements.achievements) {
-      var ach = this.game.achievements.achievements[i];
+    // Count all the achievements:
+    let totalAchievements = 0;
+    let completedAchievements = 0;
+    let completedStars = 0;
+    let uncompletedStars = 0;
+    for (const i in this.game.achievements.achievements) {
+      const ach = this.game.achievements.achievements[i];
       if (!ach.unlocked && ach.hidden) {
         if (this.achievementsMap[ach.name]) {
-          //Hide locked hidden achievements:
+          // Hide locked hidden achievements:
           dojo.destroy(this.achievementsMap[ach.name]);
           this.achievementsMap[ach.name] = undefined;
         }
         continue;
       }
-      //From here on out, all achievements are non-hidden.
+      // From here on out, all achievements are non-hidden.
 
       if (refreshThisTick) {
-        //Delete all entries & recreate them all
+        // Delete all entries & recreate them all
         dojo.destroy(this.achievementsMap[ach.name]);
         this.renderAchievementItem(ach, this.achievementsContainer);
       } else if (this.achievementsMap[ach.name]) {
-        //Update existing entry
+        // Update existing entry
         this.updateAchievementItem(ach);
       } else {
-        //We aren't refreshing & the entry for this achievement is missing.
-        //Next tick, refresh everything.
+        // We aren't refreshing & the entry for this achievement is missing.
+        // Next tick, refresh everything.
         this.refreshNextTick = true;
       }
-      //Count ethical achievements: total & completed.
+      // Count ethical achievements: total & completed.
       if (!ach.unethical) {
         totalAchievements++;
         if (ach.unlocked) {
@@ -805,7 +804,7 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
       if (ach.starCondition == undefined) {
         continue;
       }
-      //Count ethical starred achievements: completed & incomplete.
+      // Count ethical starred achievements: completed & incomplete.
       if (!ach.unethical) {
         if (ach.starUnlocked) {
           completedStars++;
@@ -815,20 +814,20 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
       }
     }
 
-    //Update the numbers of completed & starred achievements in the header:
-    var desiredHeaderText = $I("achievements.header", [
+    // Update the numbers of completed & starred achievements in the header:
+    const desiredHeaderText = $I("achievements.header", [
       completedAchievements,
       totalAchievements,
     ]);
     if (this.achievementsHeader.firstChild.nodeValue != desiredHeaderText) {
       this.achievementsHeader.firstChild.nodeValue = desiredHeaderText;
     }
-    var desiredStarText = this.generateStarText(
+    const desiredStarText = this.generateStarText(
       completedStars,
       uncompletedStars,
     );
-    //The inner HTML has taken the &#; format & rendered it as Unicode; we must do something similar.
-    var starTextForCompare = String.fromCharCode.apply(
+    // The inner HTML has taken the &#; format & rendered it as Unicode; we must do something similar.
+    const starTextForCompare = String.fromCharCode.apply(
       null,
       desiredStarText.replaceAll("&#", "").split(";").slice(0, -1),
     );
@@ -837,14 +836,14 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
     ) {
       this.achievementsHeader.firstElementChild.innerHTML = desiredStarText;
     }
-  },
+  }
 
-  //Creates a string composed of filled stars & unfilled stars:
-  generateStarText: function (completedStars, uncompletedStars) {
+  // Creates a string composed of filled stars & unfilled stars:
+  generateStarText(completedStars, uncompletedStars) {
     return (
       "&#9733;".repeat(completedStars) + "&#9734;".repeat(uncompletedStars)
     );
-  },
+  }
 
   /**
    * Creates a UI element representing a single achievement.
@@ -852,8 +851,8 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
    * @param container A <div> element or similar, inside which we'll place this
    * @return The <span> element representing the achievement in question
    */
-  renderAchievementItem: function (ach, container) {
-    var className = "achievement";
+  renderAchievementItem(ach, container) {
+    let className = "achievement";
     if (ach.unlocked && ach.unethical) {
       className += " unethical";
     }
@@ -863,7 +862,7 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
     if (ach.starUnlocked) {
       className += " starUnlocked";
     }
-    var span = dojo.create(
+    const span = dojo.create(
       "span",
       {
         className: className,
@@ -887,15 +886,15 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
     }
 
     return span;
-  },
+  }
 
   /**
    * Updates the state of a UI element to match the game-state.
    * Logs an error if no corresponding UI element has been previously rendered.
    * @param ach The achievement object to update a UI element for
    */
-  updateAchievementItem: function (ach) {
-    var span = this.achievementsMap[ach.name];
+  updateAchievementItem(ach) {
+    const span = this.achievementsMap[ach.name];
     if (!span) {
       console.error(
         "Called updateAchievementItem when no corresponding UI element exists.",
@@ -903,8 +902,8 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
       return;
     }
 
-    //For each property of the span, check if it's what we want it to be, then change if necessaary:
-    var desiredClassName = "achievement";
+    // For each property of the span, check if it's what we want it to be, then change if necessaary:
+    let desiredClassName = "achievement";
     if (ach.unlocked && ach.unethical) {
       desiredClassName += " unethical";
     }
@@ -917,20 +916,20 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
     if (span.className != desiredClassName) {
       span.className = desiredClassName;
     }
-    var desiredTitle = ach.unlocked ? ach.description : "???";
+    let desiredTitle = ach.unlocked ? ach.description : "???";
     if (span.title != desiredTitle) {
       span.title = desiredTitle;
     }
-    var desiredContent = ach.unlocked ? ach.title : "???";
+    const desiredContent = ach.unlocked ? ach.title : "???";
     if (span.firstChild.nodeValue != desiredContent) {
       span.firstChild.nodeValue = desiredContent;
     }
 
-    //For each property of the star, check if it's what we want it to be, then change if necessaary:
+    // For each property of the star, check if it's what we want it to be, then change if necessaary:
     if (ach.starCondition) {
-      var star = span.firstElementChild;
-      var desiredInnerHTML = ach.starUnlocked ? "&#9733;" : "&#9734;";
-      var desiredInnerHTMLForCompare = String.fromCharCode(
+      const star = span.firstElementChild;
+      const desiredInnerHTML = ach.starUnlocked ? "&#9733;" : "&#9734;";
+      const desiredInnerHTMLForCompare = String.fromCharCode(
         ach.starUnlocked ? 9733 : 9734,
       );
       if (star.innerHTML != desiredInnerHTMLForCompare) {
@@ -941,32 +940,33 @@ dojo.declare("classes.ui.AchievementsPanel", com.nuclearunicorn.game.ui.Panel, {
         star.title = desiredTitle;
       }
     }
-  },
-});
+  }
+}
 
-dojo.declare("classes.ui.BadgesPanel", com.nuclearunicorn.game.ui.Panel, {
-  game: null,
+registerClass("classes.ui.AchievementsPanel", AchievementsPanel);
 
-  constructor: function () {
+class BadgesPanel extends com.nuclearunicorn.game.ui.Panel {
+  constructor() {
+    super(...arguments);
     this.badgesHeader = null;
     this.badgesMap = {};
-  },
+  }
 
-  render: function (container) {
-    var content = this.inherited("render", arguments);
+  render(...args) {
+    const content = this.inherited("render", args);
 
-    var div = dojo.create("div", { className: "badges-container" }, content);
+    const div = dojo.create("div", { className: "badges-container" }, content);
     div.innerHTML = "";
     this.badgesHeader = dojo.create(
       "div",
       { className: "achievement-header" },
       div,
     );
-    var totalBadges = 0;
-    var completedBadges = 0;
-    this.badgesMap = {}; //Associates each badge in the game with a UI element representing it
-    for (var i in this.game.achievements.badges) {
-      var badge = this.game.achievements.badges[i];
+    let totalBadges = 0;
+    let completedBadges = 0;
+    this.badgesMap = {}; // Associates each badge in the game with a UI element representing it
+    for (const i in this.game.achievements.badges) {
+      const badge = this.game.achievements.badges[i];
       if (badge.fullyHidden) {
         continue;
       }
@@ -989,72 +989,75 @@ dojo.declare("classes.ui.BadgesPanel", com.nuclearunicorn.game.ui.Panel, {
       completedBadges,
       totalBadges,
     ]);
-  },
+  }
 
-  update: function () {
-    var totalBadges = 0;
-    var completedBadges = 0;
-    for (var i in this.game.achievements.badges) {
-      var badge = this.game.achievements.badges[i];
+  update() {
+    let totalBadges = 0;
+    let completedBadges = 0;
+    for (const i in this.game.achievements.badges) {
+      const badge = this.game.achievements.badges[i];
       if (badge.fullyHidden) {
         continue;
       }
-      var span = this.badgesMap[badge.name];
-      //Recount every tick
+      const span = this.badgesMap[badge.name];
+      // Recount every tick
       totalBadges++;
       if (badge.unlocked) {
         completedBadges++;
       }
 
-      //For each property of the HTML element, compare it against the expected value.
+      // For each property of the HTML element, compare it against the expected value.
       // Update only if we need to make a change.
-      var desiredClassName = this.generateBadgeCSSClass(badge);
+      const desiredClassName = this.generateBadgeCSSClass(badge);
       if (span.className != desiredClassName) {
         span.className = desiredClassName;
       }
-      var desiredTitle = badge.unlocked ? badge.description : "???";
+      const desiredTitle = badge.unlocked ? badge.description : "???";
       if (span.title != desiredTitle) {
         span.title = desiredTitle;
       }
-      var desiredInnerHTML = badge.unlocked ? badge.title : "???";
+      const desiredInnerHTML = badge.unlocked ? badge.title : "???";
       if (span.innerHTML != desiredInnerHTML) {
         span.innerHTML = desiredInnerHTML;
       }
     }
 
-    var desiredHeaderText = $I("badges.header", [completedBadges, totalBadges]);
+    const desiredHeaderText = $I("badges.header", [
+      completedBadges,
+      totalBadges,
+    ]);
     if (this.badgesHeader.innerHTML != desiredHeaderText) {
       this.badgesHeader.innerHTML = desiredHeaderText;
     }
-  },
+  }
 
-  //Returns a string with the proper CSS class for the UI element representing a particular badge.
-  generateBadgeCSSClass: function (badge) {
-    var retVal = "achievement badge";
+  // Returns a string with the proper CSS class for the UI element representing a particular badge.
+  generateBadgeCSSClass(badge) {
+    let retVal = "achievement badge";
     if (badge.unlocked) {
       retVal += " unlocked";
 
-      //Style Fantastic Fur Color after the leader's fur color.
+      // Style Fantastic Fur Color after the leader's fur color.
       if (badge.name == "fantasticFurColor") {
-        var kitten = this.game.village.leader;
+        const kitten = this.game.village.leader;
         if (kitten) {
-          var fracturedPacts =
+          const fracturedPacts =
             this.game.religion.getPact("fractured").val &&
             this.game.getFeatureFlag("MAUSOLEUM_PACTS");
-          var colorToUse = fracturedPacts ? kitten.fakeColor : kitten.color;
-          var varietyToUse = fracturedPacts
+          const colorToUse = fracturedPacts ? kitten.fakeColor : kitten.color;
+          const varietyToUse = fracturedPacts
             ? kitten.fakeVariety
             : kitten.variety;
-          var colorStr =
+          const colorStr =
             colorToUse && kitten.colors[colorToUse + 1]
               ? kitten.colors[colorToUse + 1].color
               : "none";
-          var varietyStr =
+          const varietyStr =
             varietyToUse && kitten.varieties[varietyToUse + 1]
               ? kitten.varieties[varietyToUse + 1].style
               : "none";
 
-          //Only format if we have a colored kitten.
+          // Only format if we have a colored kitten.
           if (colorStr != "none" || varietyStr != "none") {
             retVal += " name color-" + colorStr + " variety-" + varietyStr;
           }
@@ -1062,44 +1065,42 @@ dojo.declare("classes.ui.BadgesPanel", com.nuclearunicorn.game.ui.Panel, {
       }
     }
     return retVal;
-  },
-});
+  }
+}
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.tab.AchTab",
-  com.nuclearunicorn.game.ui.tab,
-  {
-    constructor: function () {},
+registerClass("classes.ui.BadgesPanel", BadgesPanel);
 
-    render: function (container) {
-      this.achievementsPanel = new classes.ui.AchievementsPanel(
-        $I("achievements.panel.label"),
-        this.game.achievements,
-      );
-      this.achievementsPanel.game = this.game;
-      this.achievementsPanel.render(container);
+class AchTab extends com.nuclearunicorn.game.ui.tab {
+  render(container) {
+    this.achievementsPanel = new classes.ui.AchievementsPanel(
+      $I("achievements.panel.label"),
+      this.game.achievements,
+    );
+    this.achievementsPanel.game = this.game;
+    this.achievementsPanel.render(container);
 
-      //basges typo intentional cause I keep mistyping it
-      this.badgesPanel = new classes.ui.BadgesPanel(
-        $I("badges.panel.label"),
-        this.game.achievements,
-      );
-      this.badgesPanel.game = this.game;
-      this.badgesPanel.render(container);
+    // basges typo intentional cause I keep mistyping it
+    this.badgesPanel = new classes.ui.BadgesPanel(
+      $I("badges.panel.label"),
+      this.game.achievements,
+    );
+    this.badgesPanel.game = this.game;
+    this.badgesPanel.render(container);
 
-      //---------------------------
-      //         Blah
-      //---------------------------
-      this.container = container;
+    //---------------------------
+    //         Blah
+    //---------------------------
+    this.container = container;
 
-      this.inherited(arguments);
-      this.update();
-      //--------------------------
-    },
+    super.render(arguments);
+    this.update();
+    //--------------------------
+  }
 
-    update: function () {
-      this.achievementsPanel.update();
-      this.badgesPanel.update();
-    },
-  },
-);
+  update() {
+    this.achievementsPanel.update();
+    this.badgesPanel.update();
+  }
+}
+
+registerClass("com.nuclearunicorn.game.ui.tab.AchTab", AchTab);
