@@ -286,81 +286,78 @@ registerClass("classes.game.Telemetry", Telemetry);
  * Please see toolbar.jsx.js#WLogin widget for rendering part
  */
 
-var Server = dojo.declare("classes.game.Server", null, {
-  // Server datas
-  //---->
-  showMotd: true,
-  /** @type {string} */
-  motdTitle: null,
-  /** @type {string} */
-  motdContent: null,
-  //<----
+class Server {
+  constructor(game) {
+    // Server datas
+    //---->
+    this.showMotd = true;
+    /** @type {string} */
+    this.motdTitle = null;
+    /** @type {string} */
+    this.motdContent = null;
+    //<----
 
-  /**
-   * Last known real-world b-coin price, used by hodl mode (game.opts.hodl).
-   */
-  bcoinPrice: 63918,
+    /**
+     * Last known real-world b-coin price, used by hodl mode (game.opts.hodl).
+     */
+    this.bcoinPrice = 63918;
 
-  /** @type {GamePage} */
-  game: null,
-  /** @type {string} */
-  motdContentPrevious: null,
-  motdFreshMessage: false,
-
-  //chiral stuff
-
-  /**
-   * KGNet user profile
-   * Represents an active session, if not null, all XHR calls will be made
-   * using session cookies
-   * @type {{uid: string, id: string} & Record<string, any>}
-   */
-  userProfile: null,
-  /** @type {string} last chiral client state, kept as pretty-printed JSON for display */
-  chiral: null,
-
-  /**
-   * When was the last time save was uploaded to the cloud. (Unix timestamp)
-   * @type {number}
-   */
-  lastBackup: null,
-
-  /**
-   * Current client snapshot of the save data
-   * All operations with the cloud saves should return the save snapshot?
-   * @type {any}
-   */
-  saveData: null,
-
-  /**
-   * If KS settings are detected in the save, this will be set to true.
-   */
-  isKSDetected: false,
-
-  /** @param {GamePage} game */
-  constructor: function (game) {
+    /** @type {GamePage} */
     this.game = game;
-  },
+    /** @type {string} */
+    this.motdContentPrevious = null;
+    this.motdFreshMessage = false;
+
+    //chiral stuff
+
+    /**
+     * KGNet user profile
+     * Represents an active session, if not null, all XHR calls will be made
+     * using session cookies
+     * @type {{uid: string, id: string} & Record<string, any>}
+     */
+    this.userProfile = null;
+    /** @type {string} last chiral client state, kept as pretty-printed JSON for display */
+    this.chiral = null;
+
+    /**
+     * When was the last time save was uploaded to the cloud. (Unix timestamp)
+     * @type {number}
+     */
+    this.lastBackup = null;
+
+    /**
+     * Current client snapshot of the save data
+     * All operations with the cloud saves should return the save snapshot?
+     * @type {any}
+     */
+    this.saveData = null;
+
+    /**
+     * If KS settings are detected in the save, this will be set to true.
+     */
+    this.isKSDetected = false;
+  }
 
   /** @param {{uid: string, id: string} & Record<string, any>} userProfile */
-  setUserProfile: function (userProfile) {
+  setUserProfile(userProfile) {
     this.userProfile = userProfile;
-  },
+  }
 
   /**
    * Terminate the current KGNet session and clear local session state.
    * Returns the jqXHR so callers can chain UI updates.
    */
-  logout: function () {
+  logout() {
     var self = this;
 
     return this._xhr("/user/logout/", "POST", {}).always(function () {
       self.userProfile = null;
       self.saveData = null;
     });
-  },
+  }
 
-  getServerUrl: function () {
+  getServerUrl() {
     if (this.game.isMobile()) {
       return "https://kittensgame.com";
     }
@@ -374,9 +371,9 @@ var Server = dojo.declare("classes.game.Server", null, {
       return "http://localhost:7780";
     }
     return "https://kittensgame.com";
-  },
+  }
 
-  refresh: function () {
+  refresh() {
     var self = this;
 
     console.log("Loading server settings...");
@@ -404,7 +401,7 @@ var Server = dojo.declare("classes.game.Server", null, {
     if (!this.userProfile) {
       this.syncUserProfile();
     }
-  },
+  }
 
   /**
    * Make an XHR request to KGNet server.
@@ -415,7 +412,7 @@ var Server = dojo.declare("classes.game.Server", null, {
    * @param {object} [data] - post data
    * @returns {any} the jqXHR
    */
-  _xhr: function (url, method, data) {
+  _xhr(url, method, data) {
     var self = this;
     return $.ajax({
       cache: false,
@@ -440,7 +437,7 @@ var Server = dojo.declare("classes.game.Server", null, {
         self.setUserProfile(null);
       }
     });
-  },
+  }
 
   /**
    * Show a failed KGNet operation in the game log with a human-readable reason.
@@ -449,7 +446,7 @@ var Server = dojo.declare("classes.game.Server", null, {
    * @param {string} i18nKey - operation message with a {0} placeholder for the reason
    * @param {*} jqXHR
    */
-  _notifyRequestError: function (i18nKey, jqXHR) {
+  _notifyRequestError(i18nKey, jqXHR) {
     var reason;
     if (jqXHR.status == 403) {
       reason = $I("ui.kgnet.error.auth");
@@ -459,13 +456,13 @@ var Server = dojo.declare("classes.game.Server", null, {
       reason = $I("ui.kgnet.error.network");
     }
     this.game.msg($I(i18nKey, [reason]), "alert");
-  },
+  }
 
   /**
    * Fetch user profile from the chiral server,
    * User must be logged in and session cookie should be set beforehead
    */
-  syncUserProfile: function () {
+  syncUserProfile() {
     var self = this;
 
     this._xhr("/user/", "GET", {}).done(function (resp) {
@@ -474,16 +471,16 @@ var Server = dojo.declare("classes.game.Server", null, {
         self.syncSaveData();
       }
     });
-  },
+  }
 
-  syncSaveData: function () {
+  syncSaveData() {
     var self = this;
     return this._xhr("/kgnet/save/", "GET", {}).done(function (resp) {
       self.saveData = resp;
     });
-  },
+  }
 
-  pushSave: function () {
+  pushSave() {
     var self = this,
       game = this.game;
 
@@ -516,13 +513,13 @@ var Server = dojo.declare("classes.game.Server", null, {
       .fail(function (jqXHR) {
         self._notifyRequestError("save.export.fail", jqXHR);
       });
-  },
+  }
 
   /**
    * @param {string} guid - identifies which cloud save to update
    * @param {{archived?: boolean, label?: string}} metadata
    */
-  pushSaveMetadata: function (guid, metadata) {
+  pushSaveMetadata(guid, metadata) {
     var self = this;
     if (this.game.isReadOnly()) {
       return $.Deferred().reject().promise();
@@ -538,7 +535,7 @@ var Server = dojo.declare("classes.game.Server", null, {
       .fail(function (jqXHR) {
         self._notifyRequestError("save.update.fail", jqXHR);
       });
-  },
+  }
 
   /**
    * Fetch your own cloud save without applying it anywhere (see also downloadPreview)
@@ -546,9 +543,9 @@ var Server = dojo.declare("classes.game.Server", null, {
    * @param {string} guid
    * @returns {any} the jqXHR, resolving to {data: string, metadata?: object}
    */
-  downloadSave: function (guid) {
+  downloadSave(guid) {
     return this._xhr("/kgnet/save/" + guid + "/download/", "GET", {});
-  },
+  }
 
   /**
    * Fetch public save based on its shareId
@@ -556,15 +553,15 @@ var Server = dojo.declare("classes.game.Server", null, {
    * @param {string} shareId
    * @returns {any} the jqXHR, resolving to {data: string, metadata?: object}
    */
-  downloadPreview: function (shareId) {
+  downloadPreview(shareId) {
     return this._xhr("/preview/" + shareId + "/save/", "GET", {});
-  },
+  }
 
   /**
    * Public sharable URL that goes through KGNET and generates openhost preview card
    * @param {string} shareId
    */
-  getPreviewUrl: function (shareId) {
+  getPreviewUrl(shareId) {
     //generate redirect url, backend will verify the host
     var returnPath = window.location.pathname.replace(/[^/]*$/, "");
     return (
@@ -574,10 +571,10 @@ var Server = dojo.declare("classes.game.Server", null, {
       "?r=" +
       encodeURIComponent(returnPath)
     );
-  },
+  }
 
   /** @param {string} guid */
-  loadSave: function (guid) {
+  loadSave(guid) {
     var self = this;
     if (this.game.isReadOnly()) {
       return;
@@ -604,7 +601,7 @@ var Server = dojo.declare("classes.game.Server", null, {
       .fail(function (jqXHR) {
         self._notifyRequestError("save.import.fail", jqXHR);
       });
-  },
+  }
 
   /**
    * "hodl" mode price feed.
@@ -616,7 +613,7 @@ var Server = dojo.declare("classes.game.Server", null, {
    *
    * @param {(price: number) => void} [handler] - optional callback invoked with the fresh price
    */
-  fetchBcoinPrice: function (handler) {
+  fetchBcoinPrice(handler) {
     var self = this;
     return $.ajax({
       cache: false,
@@ -640,19 +637,19 @@ var Server = dojo.declare("classes.game.Server", null, {
           err,
         );
       });
-  },
+  }
 
   /** @param {SaveData} saveData */
-  save: function (saveData) {
+  save(saveData) {
     saveData.server = {
       motdContent: this.motdContent,
       bcoinPrice: this.bcoinPrice,
     };
-  },
+  }
 
   //TOOD: separate getting chiral client status and sending command to a separate component
   /** @param {string} command */
-  sendCommand: function (command) {
+  sendCommand(command) {
     var self = this;
     if (this.game.isReadOnly()) {
       return;
@@ -664,12 +661,14 @@ var Server = dojo.declare("classes.game.Server", null, {
         self.setChiral(resp);
       }
     });
-  },
+  }
 
-  setChiral: function (data) {
+  setChiral(data) {
     this.chiral = JSON.stringify(data, null, 2);
-  },
-});
+  }
+}
+
+registerClass("classes.game.Server", Server);
 
 /**
  * Undo Change state. Represents a change in one or multiple managers
