@@ -2768,119 +2768,128 @@ dojo.declare(
   },
 );
 
-dojo.declare(
+class RefineTearsBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults(...args) {
+    const result = super.defaults(...args);
+
+    result.hasResourceHover = true;
+    return result;
+  }
+
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.fiveLink = this._newLink(model, 5);
+    model.twentyFiveLink = this._newLink(model, 25);
+    model.hundredLink = this._newLink(model, 100);
+    return model;
+  }
+
+  _newLink(model, count) {
+    const controller = this;
+    return {
+      visible:
+        this.game.opts.showNonApplicableButtons ||
+        (this.game.resPool.get("sorrow").value <=
+          this.game.resPool.get("sorrow").maxValue - count &&
+          this.getCanAfford(model, count) >= count),
+      title: "x" + count,
+      // TODO(shoftee): this handler is a view concern living in the
+      // controller. It calls `this.update()`, which only works because
+      // Button.addLink's dojo.hitch binds `this` to the owning button — the
+      // controller has no update(). The controller should emit the link
+      // *data* ({title, visible, count}); the RefineBtn view should own the
+      // click handler (buyItem + its own update).
+      handler: function (event) {
+        controller.buyItem(model, null, count);
+        this.update();
+      },
+    };
+  }
+
+  getCanAfford(model, count) {
+    return Math.floor(
+      this.game.resPool.get(model.prices[0].name).value / model.prices[0].val,
+    );
+  }
+
+  buyItem(model, event, count) {
+    if (!this.hasResources(model)) {
+      return {
+        itemBought: false,
+        reason: "cannot-afford",
+      };
+    }
+    if (!model.enabled) {
+      //As far as I can tell, this shouldn't ever happen because being
+      //unable to afford it is the only reason for it to be disabled.
+      return {
+        itemBought: false,
+        reason: "not-enabled",
+      };
+    }
+    if (
+      this.game.resPool.get("sorrow").value >=
+      this.game.resPool.get("sorrow").maxValue
+    ) {
+      //We can't refine because we're at the limit.
+      this.game.msg($I("religion.refineTearsBtn.refine.msg.failure"));
+      return {
+        itemBought: false,
+        reason: "already-bought",
+      };
+    }
+    if (!event) {
+      event = {}; /*event is an optional parameter*/
+    }
+    let amtRefined = 0;
+    const sorrowObj = this.game.resPool.get("sorrow");
+    for (
+      let batchSize = count || (event.ctrlKey ? this.game.opts.batchSize : 1);
+      batchSize > 0 &&
+      this.hasResources(model) &&
+      sorrowObj.value < sorrowObj.maxValue;
+      batchSize--
+    ) {
+      this.payPrice(model);
+      this.refine();
+      amtRefined++;
+    }
+    const priceCount = model.prices[0].val * amtRefined;
+    const priceName = model.prices[0].name;
+    const descriptiveStrings = [
+      this.game.getDisplayValueExt(priceCount),
+      this.game.resPool.get(priceName).title,
+      this.game.getDisplayValueExt(amtRefined),
+      sorrowObj.title,
+    ];
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.religion.id,
+      {
+        action: "refine",
+        resFrom: priceName,
+        resTo: sorrowObj.name,
+        valFrom: priceCount,
+        valTo: amtRefined,
+      },
+      $I("ui.undo.religion.refine", descriptiveStrings),
+    );
+    return {
+      itemBought: true,
+      reason: "paid-for",
+    };
+  }
+
+  refine() {
+    this.game.resPool.get("sorrow").value++; //resPool.update() force below maxValue
+  }
+}
+
+registerClass(
   "classes.ui.religion.RefineTearsBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-
-      result.hasResourceHover = true;
-      return result;
-    },
-
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      model.fiveLink = this._newLink(model, 5);
-      model.twentyFiveLink = this._newLink(model, 25);
-      model.hundredLink = this._newLink(model, 100);
-      return model;
-    },
-
-    _newLink: function (model, count) {
-      var self = this;
-      return {
-        visible:
-          this.game.opts.showNonApplicableButtons ||
-          (this.game.resPool.get("sorrow").value <=
-            this.game.resPool.get("sorrow").maxValue - count &&
-            self.getCanAfford(model, count) >= count),
-        title: "x" + count,
-        handler: function (event) {
-          self.buyItem(model, null, count);
-          this.update();
-        },
-      };
-    },
-
-    getCanAfford: function (model, count) {
-      return Math.floor(
-        this.game.resPool.get(model.prices[0].name).value / model.prices[0].val,
-      );
-    },
-
-    buyItem: function (model, event, count) {
-      if (!this.hasResources(model)) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-      if (!model.enabled) {
-        //As far as I can tell, this shouldn't ever happen because being
-        //unable to afford it is the only reason for it to be disabled.
-        return {
-          itemBought: false,
-          reason: "not-enabled",
-        };
-      }
-      if (
-        this.game.resPool.get("sorrow").value >=
-        this.game.resPool.get("sorrow").maxValue
-      ) {
-        //We can't refine because we're at the limit.
-        this.game.msg($I("religion.refineTearsBtn.refine.msg.failure"));
-        return {
-          itemBought: false,
-          reason: "already-bought",
-        };
-      }
-      if (!event) {
-        event = {}; /*event is an optional parameter*/
-      }
-      var amtRefined = 0;
-      var sorrowObj = this.game.resPool.get("sorrow");
-      for (
-        var batchSize = count || (event.ctrlKey ? this.game.opts.batchSize : 1);
-        batchSize > 0 &&
-        this.hasResources(model) &&
-        sorrowObj.value < sorrowObj.maxValue;
-        batchSize--
-      ) {
-        this.payPrice(model);
-        this.refine();
-        amtRefined++;
-      }
-      var priceCount = model.prices[0].val * amtRefined;
-      var priceName = model.prices[0].name;
-      var descriptiveStrings = [
-        this.game.getDisplayValueExt(priceCount),
-        this.game.resPool.get(priceName).title,
-        this.game.getDisplayValueExt(amtRefined),
-        sorrowObj.title,
-      ];
-      var undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.game.religion.id,
-        {
-          action: "refine",
-          resFrom: priceName,
-          resTo: sorrowObj.name,
-          valFrom: priceCount,
-          valTo: amtRefined,
-        },
-        $I("ui.undo.religion.refine", descriptiveStrings),
-      );
-      return {
-        itemBought: true,
-        reason: "paid-for",
-      };
-    },
-
-    refine: function () {
-      this.game.resPool.get("sorrow").value++; //resPool.update() force below maxValue
-    },
-  },
+  RefineTearsBtnController,
 );
 
 dojo.declare(
