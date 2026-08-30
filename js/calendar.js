@@ -1,240 +1,256 @@
 /**
  * Calendar class. Manages time, seasons and random events of the game
  */
-dojo.declare("com.nuclearunicorn.game.Calendar", null, {
-  game: null,
+class Calendar {
+  constructor(game, displayElement) {
+    this.seasons = [
+      {
+        name: "spring",
+        title: $I("calendar.season.spring"),
+        shortTitle: $I("calendar.season.spring.short"),
 
-  seasons: [
-    {
-      name: "spring",
-      title: $I("calendar.season.spring"),
-      shortTitle: $I("calendar.season.spring.short"),
+        modifiers: {
+          catnip: 1.5,
+        },
+      },
+      {
+        name: "summer",
+        title: $I("calendar.season.summer"),
+        shortTitle: $I("calendar.season.summer.short"),
 
-      modifiers: {
-        catnip: 1.5,
+        modifiers: {
+          catnip: 1.0,
+        },
       },
-    },
-    {
-      name: "summer",
-      title: $I("calendar.season.summer"),
-      shortTitle: $I("calendar.season.summer.short"),
+      {
+        name: "autumn",
+        title: $I("calendar.season.autumn"),
+        shortTitle: $I("calendar.season.autumn.short"),
 
-      modifiers: {
-        catnip: 1.0,
+        modifiers: {
+          catnip: 1.0,
+        },
       },
-    },
-    {
-      name: "autumn",
-      title: $I("calendar.season.autumn"),
-      shortTitle: $I("calendar.season.autumn.short"),
+      {
+        name: "winter",
+        title: $I("calendar.season.winter"),
+        shortTitle: $I("calendar.season.winter.short"),
 
-      modifiers: {
-        catnip: 1.0,
+        modifiers: {
+          catnip: 0.25,
+        },
       },
-    },
-    {
-      name: "winter",
-      title: $I("calendar.season.winter"),
-      shortTitle: $I("calendar.season.winter.short"),
+    ];
 
-      modifiers: {
-        catnip: 0.25,
-      },
-    },
-  ],
+    this.cycleYearColors = [
+      "#A00000",
+      "#DBA901",
+      "#14CD61",
+      "#01A9DB",
+      "#9A2EFE",
+    ];
 
-  cycleYearColors: ["#A00000", "#DBA901", "#14CD61", "#01A9DB", "#9A2EFE"],
+    // Charon, Umbra (black hole), Yarn (terraformable?), Helios (Sun), Cath, Redmoon (Cath satellite), Dune, Piscine, Terminus (ice giant), Kairo (dwarf planet)
+    this.cycles = [
+      {
+        name: "charon",
+        title: $I("space.planet.charon.label"),
+        glyph: "&#9049;",
+        uglyph: "⍙",
+        effects: {
+          "moonOutpost-unobtainiumPerTickSpace": 0.9,
+          "entangler-gflopsConsumption": 2,
+        },
+        festivalEffects: {
+          catnip: 1.5,
+          wood: 1.5,
+          minerals: 1.5,
+        },
+      },
+      {
+        name: "umbra",
+        title: $I("space.planet.umbra.label"),
+        glyph: "&#9062;",
+        uglyph: "⍦",
+        effects: {
+          "hydrofracturer-oilPerTickAutoprodSpace": 0.75,
+          "planetCracker-uraniumPerTickSpace": 0.9,
+          "hrHarvester-energyProduction": 1.5,
+        },
+        festivalEffects: {
+          coal: 1.5,
+          iron: 1.5,
+          titanium: 1.5,
+          gold: 1.5,
+        },
+      },
+      {
+        name: "yarn",
+        title: $I("space.planet.yarn.label"),
+        glyph: "&#9063;",
+        uglyph: "⍧",
+        effects: {
+          "hydroponics-catnipRatio": 2,
+          "researchVessel-starchartPerTickBaseSpace": 0.5,
+        },
+        festivalEffects: {
+          culture: 2,
+        },
+      },
+      {
+        name: "helios",
+        title: $I("space.planet.helios.label"),
+        glyph: "&#8978;",
+        uglyph: "⌒",
+        effects: {
+          "cryostation-woodMax": 0.9,
+          "cryostation-mineralsMax": 0.9,
+          "cryostation-coalMax": 0.9,
+          "cryostation-ironMax": 0.9,
+          "cryostation-titaniumMax": 0.9,
+          "cryostation-oilMax": 0.9,
+          "cryostation-uraniumMax": 0.9,
+          "cryostation-unobtainiumMax": 0.9,
+          "sunlifter-energyProduction": 1.5,
+        },
+        festivalEffects: {
+          faith: 2,
+          unicorns: 1.25,
+        },
+      },
+      {
+        name: "cath",
+        title: $I("space.planet.cath.label"),
+        glyph: "&#9022;",
+        uglyph: "⌾",
+        effects: {
+          "spaceStation-scienceRatio": 1.5,
+          "sattelite-observatoryRatio": 2,
+          "sattelite-starchartPerTickBaseSpace": 2,
+          "spaceBeacon-starchartPerTickBaseSpace": 0.1,
+          "spaceElevator-prodTransferBonus": 2,
+        },
+        festivalEffects: {
+          manpower: 2,
+        },
+      },
+      {
+        name: "redmoon",
+        title: $I("space.planet.moon.label"),
+        glyph: "&#9052;",
+        uglyph: "⍜",
+        effects: {
+          "moonOutpost-unobtainiumPerTickSpace": 1.2,
+          "entangler-gflopsConsumption": 0.5,
+        },
+        festivalEffects: {
+          unobtainium: 2,
+        },
+      },
+      {
+        name: "dune",
+        title: $I("space.planet.dune.label"),
+        glyph: "&#9067;",
+        uglyph: "⍫",
+        effects: {
+          "hydrofracturer-oilPerTickAutoprodSpace": 1.5,
+          "planetCracker-uraniumPerTickSpace": 1.1,
+          "hrHarvester-energyProduction": 0.75,
+        },
+        festivalEffects: {
+          uranium: 2,
+        },
+      },
+      {
+        name: "piscine",
+        title: $I("space.planet.piscine.label"),
+        glyph: "&#9096;",
+        uglyph: "⎈",
+        effects: {
+          "hydroponics-catnipRatio": 0.5,
+          "researchVessel-starchartPerTickBaseSpace": 1.5,
+        },
+        festivalEffects: {
+          science: 2,
+        },
+      },
+      {
+        name: "terminus",
+        title: $I("space.planet.terminus.label"),
+        glyph: "&#9053;",
+        uglyph: "⍝",
+        effects: {
+          "cryostation-woodMax": 1.2,
+          "cryostation-mineralsMax": 1.2,
+          "cryostation-coalMax": 1.2,
+          "cryostation-ironMax": 1.2,
+          "cryostation-titaniumMax": 1.2,
+          "cryostation-oilMax": 1.2,
+          "cryostation-uraniumMax": 1.2,
+          "cryostation-unobtainiumMax": 1.2,
+          "sunlifter-energyProduction": 0.5,
+        },
+        festivalEffects: {
+          oil: 2,
+        },
+      },
+      {
+        name: "kairo",
+        title: $I("space.planet.kairo.label"),
+        glyph: "&#8483;",
+        uglyph: "℣",
+        effects: {
+          "spaceStation-scienceRatio": 0.75,
+          "sattelite-observatoryRatio": 0.75,
+          "sattelite-starchartPerTickBaseSpace": 0.75,
+          "spaceBeacon-starchartPerTickBaseSpace": 5,
+          "spaceElevator-prodTransferBonus": 0.5,
+        },
+        festivalEffects: {
+          starchart: 5,
+        },
+      },
+    ];
 
-  //Charon, Umbra (black hole), Yarn (terraformable?), Helios (Sun), Cath, Redmoon (Cath satellite), Dune, Piscine, Terminus (ice giant), Kairo (dwarf planet)
-  cycles: [
-    {
-      name: "charon",
-      title: $I("space.planet.charon.label"),
-      glyph: "&#9049;",
-      uglyph: "⍙",
-      effects: {
-        "moonOutpost-unobtainiumPerTickSpace": 0.9,
-        "entangler-gflopsConsumption": 2,
-      },
-      festivalEffects: {
-        catnip: 1.5,
-        wood: 1.5,
-        minerals: 1.5,
-      },
-    },
-    {
-      name: "umbra",
-      title: $I("space.planet.umbra.label"),
-      glyph: "&#9062;",
-      uglyph: "⍦",
-      effects: {
-        "hydrofracturer-oilPerTickAutoprodSpace": 0.75,
-        "planetCracker-uraniumPerTickSpace": 0.9,
-        "hrHarvester-energyProduction": 1.5,
-      },
-      festivalEffects: {
-        coal: 1.5,
-        iron: 1.5,
-        titanium: 1.5,
-        gold: 1.5,
-      },
-    },
-    {
-      name: "yarn",
-      title: $I("space.planet.yarn.label"),
-      glyph: "&#9063;",
-      uglyph: "⍧",
-      effects: {
-        "hydroponics-catnipRatio": 2,
-        "researchVessel-starchartPerTickBaseSpace": 0.5,
-      },
-      festivalEffects: {
-        culture: 2,
-      },
-    },
-    {
-      name: "helios",
-      title: $I("space.planet.helios.label"),
-      glyph: "&#8978;",
-      uglyph: "⌒",
-      effects: {
-        "cryostation-woodMax": 0.9,
-        "cryostation-mineralsMax": 0.9,
-        "cryostation-coalMax": 0.9,
-        "cryostation-ironMax": 0.9,
-        "cryostation-titaniumMax": 0.9,
-        "cryostation-oilMax": 0.9,
-        "cryostation-uraniumMax": 0.9,
-        "cryostation-unobtainiumMax": 0.9,
-        "sunlifter-energyProduction": 1.5,
-      },
-      festivalEffects: {
-        faith: 2,
-        unicorns: 1.25,
-      },
-    },
-    {
-      name: "cath",
-      title: $I("space.planet.cath.label"),
-      glyph: "&#9022;",
-      uglyph: "⌾",
-      effects: {
-        "spaceStation-scienceRatio": 1.5,
-        "sattelite-observatoryRatio": 2,
-        "sattelite-starchartPerTickBaseSpace": 2,
-        "spaceBeacon-starchartPerTickBaseSpace": 0.1,
-        "spaceElevator-prodTransferBonus": 2,
-      },
-      festivalEffects: {
-        manpower: 2,
-      },
-    },
-    {
-      name: "redmoon",
-      title: $I("space.planet.moon.label"),
-      glyph: "&#9052;",
-      uglyph: "⍜",
-      effects: {
-        "moonOutpost-unobtainiumPerTickSpace": 1.2,
-        "entangler-gflopsConsumption": 0.5,
-      },
-      festivalEffects: {
-        unobtainium: 2,
-      },
-    },
-    {
-      name: "dune",
-      title: $I("space.planet.dune.label"),
-      glyph: "&#9067;",
-      uglyph: "⍫",
-      effects: {
-        "hydrofracturer-oilPerTickAutoprodSpace": 1.5,
-        "planetCracker-uraniumPerTickSpace": 1.1,
-        "hrHarvester-energyProduction": 0.75,
-      },
-      festivalEffects: {
-        uranium: 2,
-      },
-    },
-    {
-      name: "piscine",
-      title: $I("space.planet.piscine.label"),
-      glyph: "&#9096;",
-      uglyph: "⎈",
-      effects: {
-        "hydroponics-catnipRatio": 0.5,
-        "researchVessel-starchartPerTickBaseSpace": 1.5,
-      },
-      festivalEffects: {
-        science: 2,
-      },
-    },
-    {
-      name: "terminus",
-      title: $I("space.planet.terminus.label"),
-      glyph: "&#9053;",
-      uglyph: "⍝",
-      effects: {
-        "cryostation-woodMax": 1.2,
-        "cryostation-mineralsMax": 1.2,
-        "cryostation-coalMax": 1.2,
-        "cryostation-ironMax": 1.2,
-        "cryostation-titaniumMax": 1.2,
-        "cryostation-oilMax": 1.2,
-        "cryostation-uraniumMax": 1.2,
-        "cryostation-unobtainiumMax": 1.2,
-        "sunlifter-energyProduction": 0.5,
-      },
-      festivalEffects: {
-        oil: 2,
-      },
-    },
-    {
-      name: "kairo",
-      title: $I("space.planet.kairo.label"),
-      glyph: "&#8483;",
-      uglyph: "℣",
-      effects: {
-        "spaceStation-scienceRatio": 0.75,
-        "sattelite-observatoryRatio": 0.75,
-        "sattelite-starchartPerTickBaseSpace": 0.75,
-        "spaceBeacon-starchartPerTickBaseSpace": 5,
-        "spaceElevator-prodTransferBonus": 0.5,
-      },
-      festivalEffects: {
-        starchart: 5,
-      },
-    },
-  ],
+    // Conversion constants (null values are calculated in the constructor)
+    this.ticksPerDay = 10;
+    this.daysPerSeason = 100;
+    this.seasonsPerYear = null;
+    this.yearsPerCycle = null;
+    this.cyclesPerEra = null;
+    this.darkFutureBeginning = 40000;
 
-  // Conversion constants (null values are calculated in the constructor)
-  ticksPerDay: 10,
-  daysPerSeason: 100,
-  seasonsPerYear: null,
-  yearsPerCycle: null,
-  cyclesPerEra: null,
-  darkFutureBeginning: 40000,
+    this.season = 0;
+    this.cycle = 0;
+    this.cycleYear = 0;
 
-  season: 0,
-  cycle: 0,
-  cycleYear: 0,
+    this.day = 0;
+    this.year = 0;
 
-  day: 0,
-  year: 0,
+    this.eventChance = 0;
 
-  eventChance: 0,
+    // warm / cold
+    this.weather = null;
 
-  weather: null, //warm / cold
+    this.festivalDays = 0;
 
-  festivalDays: 0,
+    // Holdover from an older version of the code, now unused but left in for backwards compatibility
+    this.futureSeasonTemporalParadox = -1;
 
-  futureSeasonTemporalParadox: -1, //Holdover from an older version of the code, now unused but left in for backwards compatibility
+    this.cryptoPrice = 1000;
 
-  cryptoPrice: 1000,
+    this.observeBtn = null;
+    this.observeRemainingTime = 0;
 
-  observeBtn: null,
-  observeRemainingTime: 0,
-  observeClear: function () {
+    this.game = game;
+    this.displayElement = displayElement;
+
+    this.seasonsPerYear = this.seasons.length;
+    this.yearsPerCycle = this.cycleYearColors.length;
+    this.cyclesPerEra = this.cycles.length;
+  }
+
+  observeClear() {
     if (this.observeBtn && this.observeBtn.remove) {
       this.observeBtn.remove();
     }
@@ -242,8 +258,9 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
     this.observeRemainingTime = 0;
 
     this.game.ui.observeClear();
-  },
-  observeHandler: function () {
+  }
+
+  observeHandler() {
     this.observeClear();
     this.game.stats.getStat("eventsObserved").val++;
 
@@ -305,9 +322,9 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
         );
       }
     }
-  },
+  }
 
-  observeTimeout: function () {
+  observeTimeout() {
     this.observeClear();
 
     var autoChance = this.getAstroEventAutoChance();
@@ -315,26 +332,17 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
     if (rand <= autoChance * 100) {
       this.observeHandler();
     }
-  }, //observeTimeout
+  }
 
-  constructor: function (game, displayElement) {
-    this.game = game;
-    this.displayElement = displayElement;
+  render() {}
 
-    this.seasonsPerYear = this.seasons.length;
-    this.yearsPerCycle = this.cycleYearColors.length;
-    this.cyclesPerEra = this.cycles.length;
-  },
+  update() {}
 
-  render: function () {},
-
-  update: function () {},
-
-  cycleYearColor: function () {
+  cycleYearColor() {
     return this.cycleYearColors[this.cycleYear];
-  },
+  }
 
-  cycleEffectsBasics: function (effects, building_name) {
+  cycleEffectsBasics(effects, building_name) {
     if (this.game.prestige.getPerk("numerology").researched) {
       var list_effects_cycle = this.cycles[this.cycle].effects;
 
@@ -351,9 +359,9 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       });
     }
     return effects;
-  },
+  }
 
-  cycleEffectsFestival: function (effects) {
+  cycleEffectsFestival(effects) {
     if (
       this.game.prestige.getPerk("numeromancy").researched &&
       this.game.calendar.festivalDays
@@ -370,39 +378,39 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
     }
 
     return effects;
-  },
+  }
 
-  //Returns a boolean
-  //Note that this can still return true in a Black Sky Challenge, even though astro events won't happen
-  getAreAstroEventsUnlocked: function () {
+  // Returns a boolean
+  // Note that this can still return true in a Black Sky Challenge, even though astro events won't happen
+  getAreAstroEventsUnlocked() {
     return (
       this.game.bld.get("library").on > 0 ||
       this.game.science.get("astronomy").researched
     );
-  },
+  }
 
-  //Returns a number in the interval [0,1]
-  getAstroEventAutoChance: function () {
+  // Returns a number in the interval [0,1]
+  getAstroEventAutoChance() {
     var game = this.game;
     if (game.workshop.get("seti").researched) {
       return 1;
     }
-    //Else, no SETI, so calculate based on Observatories:
+    // Else, no SETI, so calculate based on Observatories:
     var autoChance = game.getEffect("starAutoSuccessChance");
     if (game.prestige.getPerk("astromancy").researched) {
       autoChance *= 2;
     }
 
     if (game.ironWill) {
-      //Minimum 25% auto chance
+      // Minimum 25% auto chance
       autoChance = Math.max(0.25, autoChance);
     } else {
-      //Don't go below 0
+      // Don't go below 0
       autoChance = Math.max(0, autoChance);
     }
-    //Cap at 100% chance
+    // Cap at 100% chance
     return Math.min(autoChance, 1);
-  },
+  }
 
   /**
    * Handles one effect of Alicornmancy: if the other conditions for random
@@ -411,7 +419,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
    * @param numTwoYears how many increments of 2 years have passed.
    * @param message whether to show a log message for unicorn arrivals.
    */
-  giveAlicornmancyYearlyUnicorns: function (numTwoYears, message) {
+  giveAlicornmancyYearlyUnicorns(numTwoYears, message) {
     var hasAlicornmancy = this.game.prestige.getPerk("alicornmancy").researched;
     var hasPacifism = this.game.challenges.isActive("pacifism");
     var hasAnimal = this.game.science.get("animal").researched;
@@ -423,24 +431,24 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
         this.game.msg($I("calendar.msg.unicorn"));
       }
     }
-  },
+  }
 
-  trueYear: function () {
+  trueYear() {
     return (
       (this.day / this.daysPerSeason + this.season) / this.seasonsPerYear +
       this.year -
       this.game.time.flux
     );
-  },
+  }
 
-  darkFutureYears: function (withImpedance) {
+  darkFutureYears(withImpedance) {
     var darkFutureActualBeginning =
       this.darkFutureBeginning +
       (withImpedance ? this.game.getEffect("timeImpedance") : 0);
     return this.year - darkFutureActualBeginning;
-  },
+  }
 
-  tick: function () {
+  tick() {
     if (this.observeRemainingTime > 0) {
       this.observeRemainingTime--;
       if (this.observeRemainingTime == 0) {
@@ -473,7 +481,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       this.season += 1;
       newSeason = true;
 
-      //Temporal paradox
+      // Temporal paradox
       var temporalParadoxChance = this.game.getEffect("temporalParadoxChance");
       if (Math.random() < temporalParadoxChance) {
         this.day = -10 - this.game.getEffect("temporalParadoxDay");
@@ -504,17 +512,17 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
 		 that need to be visible (e.g. showing events in the document title)
 		 */
     this.update();
-  },
+  }
 
   // minimize floating point error
-  _roundToCentiday: function () {
+  _roundToCentiday() {
     this.day = Math.round(this.day * 100) / 100;
-  },
+  }
 
   /*
    * All daily chances are in 1/10K units (OPTK) (0.0X%)
    */
-  onNewDay: function () {
+  onNewDay() {
     if (this.festivalDays) {
       this.festivalDays--;
       if (this.game.getEffect("festivalLuxuryConsumptionRatio")) {
@@ -555,7 +563,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       );
     }
     //------------------------- necrocorns pacts -------------------------
-    //deficit changing
+    // deficit changing
     this.game.religion.pactsManager.necrocornConsumptionDays(1);
     this.game.religion
       .getZU("blackPyramid")
@@ -625,13 +633,13 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       this.game.rand(10000) < baseChance + iwChance &&
       this.game.science.get("mining").researched
     ) {
-      //0.1% chance of meteors
+      // 0.1% chance of meteors
 
       var mineralsAmt = 50 + 25 * this.game.getEffect("mineralsRatio");
       var minerologyBonus = this.game.getEffect("academyMeteorBonus");
 
       if (this.game.ironWill) {
-        mineralsAmt += mineralsAmt * 0.1; //+10% of minerals for iron will
+        mineralsAmt += mineralsAmt * 0.1; // +10% of minerals for iron will
         mineralsAmt *= 1 + this.game.getEffect("mineralsPolicyRatio") / 3;
       }
       mineralsAmt *= 1 + minerologyBonus;
@@ -679,7 +687,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
         this.game.msg(meteorMsg + "!", null, "meteor");
       }
 
-      //TODO: make meteors give titanium on higher levels
+      // TODO: make meteors give titanium on higher levels
     }
 
     //------------------------- 0.035% chance of spawning unicorns in pacifism -----------------
@@ -718,7 +726,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
           this.game.workshop.getZebraUpgrade("darkBrew").researched &&
           this.festivalDays
             ? 2 + this.game.getEffect("festivalArrivalRatio")
-            : 1; //bigger chance for zebras to arive after darkBrew is researched
+            : 1; // bigger chance for zebras to arive after darkBrew is researched
         if (this.game.rand(100000) <= 500 * chanceModifier) {
           this.game.resPool.addResEvent("zebras", 1);
           this.game.msg($I("calendar.msg.zebra.hunter.new"));
@@ -728,10 +736,10 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
     } else {
       var zTreshold = 0;
       if (this.game.prestige.getPerk("zebraDiplomacy").researched) {
-        zTreshold = Math.floor(0.1 * zebras.maxValue); //5 - 10% of hunters will stay
+        zTreshold = Math.floor(0.1 * zebras.maxValue); // 5 - 10% of hunters will stay
       }
       if (this.game.prestige.getPerk("zebraCovenant").researched) {
-        zTreshold = Math.floor(0.5 * zebras.maxValue); //5 - 50% of hunters will stay
+        zTreshold = Math.floor(0.5 * zebras.maxValue); // 5 - 50% of hunters will stay
       }
       if (zebras.value > zTreshold) {
         this.game.msg(
@@ -743,12 +751,12 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
         this.game.ui.render();
       }
     }
-    //TODO: maybe it is a good idea to start moving daily events to json metadata
+    // TODO: maybe it is a good idea to start moving daily events to json metadata
     //-------------------------  -------------------
 
-    var riftChance = this.game.getEffect("riftChance"); //5 OPTK
+    var riftChance = this.game.getEffect("riftChance"); // 5 OPTK
     if (this.game.rand(10000) < riftChance * 10000 * unicornChanceRatio) {
-      //10% of ziggurat buildings bonus
+      // 10% of ziggurat buildings bonus
       var unicornBonus =
         500 * (1 + this.game.getEffect("unicornsRatioReligion") * 0.1);
       var unicornsGain = this.game.resPool.addResEvent(
@@ -765,7 +773,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       }
     }
     //----------------------------------------------
-    var aliChance = this.game.getEffect("alicornChance"); //0.2 OPTK
+    var aliChance = this.game.getEffect("alicornChance"); // 0.2 OPTK
     aliChance *=
       1 +
       this.game.getLimitedDR(this.game.getEffect("alicornPerTickRatio"), 1.2);
@@ -781,7 +789,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
     }
 
     // -------------- ivory meteors ---------------
-    var meteorChance = 0 + this.game.getEffect("ivoryMeteorChance"); //5 OPTK
+    var meteorChance = 0 + this.game.getEffect("ivoryMeteorChance"); // 5 OPTK
     if (this.game.rand(10000) < meteorChance * 10000 * unicornChanceRatio) {
       var ivory =
         250 +
@@ -799,11 +807,11 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
     if (this.game.challenges.isActive("unicornTears")) {
       var unicorns = this.game.resPool.get("unicorns");
       if (unicorns.value > unicorns.maxValue) {
-        //Unicorns wander away (always in integer amounts!)
+        // Unicorns wander away (always in integer amounts!)
         var amtLost = Math.ceil(unicorns.value - unicorns.maxValue);
         this.game.resPool.addResEvent("unicorns", -amtLost);
-        //Mostly a joke way to get T-Mythril, really
-        this.game.resPool.addResEvent("tMythril", amtLost * 0.00075); //1000 unicorns -> 0.75 T-Mythril
+        // Mostly a joke way to get T-Mythril, really
+        this.game.resPool.addResEvent("tMythril", amtLost * 0.00075); // 1000 unicorns -> 0.75 T-Mythril
         this.game.msg(
           $I("calendar.msg.unicorn.departed", [
             this.game.getDisplayValueExt(amtLost),
@@ -812,10 +820,10 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       }
       var tears = this.game.resPool.get("tears");
       if (tears.value > tears.maxValue) {
-        //Tears spill out of the container
+        // Tears spill out of the container
         var amtLost = tears.value - tears.maxValue;
         this.game.resPool.addResEvent("tears", -amtLost);
-        //Tears evaporate into a smoky substance
+        // Tears evaporate into a smoky substance
         this.game.bld.cathPollution +=
           amtLost * this.game.getEffect("cathPollutionPerTearOvercapped");
         this.game.msg(
@@ -826,7 +834,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       }
       var alicorns = this.game.resPool.get("alicorn");
       if (alicorns.value > alicorns.maxValue) {
-        //Alicorns ascend back into the sky (always in integer amounts!)
+        // Alicorns ascend back into the sky (always in integer amounts!)
         var amtLost = Math.ceil(alicorns.value - alicorns.maxValue);
         this.game.resPool.addResEvent("alicorn", -amtLost);
         this.game.msg(
@@ -841,10 +849,10 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
 
     this.adjustCryptoPrice();
 
-    this.game.upgrade({ policies: ["authocracy"] }); //policy hack
-  },
+    this.game.upgrade({ policies: ["authocracy"] }); // policy hack
+  }
 
-  fastForward: function (daysOffset) {
+  fastForward(daysOffset) {
     var timeRatioBonus = 1 + this.game.getEffect("timeRatio") * 0.25;
     var chanceRatio =
       (this.game.prestige.getPerk("chronomancy").researched ? 1.1 : 1) *
@@ -860,7 +868,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       this.getAreAstroEventsUnlocked() &&
       !this.game.challenges.isActive("blackSky")
     ) {
-      //blackSky should block rare astr. events
+      // blackSky should block rare astr. events
       var eventChance =
         (0.0025 + this.game.getEffect("starEventChance")) * chanceRatio;
       if (this.game.prestige.getPerk("astromancy").researched) {
@@ -868,9 +876,9 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       }
 
       var autoChance = this.getAstroEventAutoChance();
-      //console.log("eventChance="+eventChance+", autoChance="+autoChance);
+      // console.log("eventChance="+eventChance+", autoChance="+autoChance);
       numberEvents = Math.round(daysOffset * eventChance * autoChance);
-      //console.log("number of startcharts="+numberEvents);
+      // console.log("number of startcharts="+numberEvents);
       if (numberEvents && this.game.science.get("astronomy").researched) {
         this.game.resPool.addResEvent("starchart", numberEvents);
       }
@@ -900,7 +908,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
 
     var baseChance = 10 * chanceRatio;
     if (this.game.science.get("mining").researched) {
-      //0.1% chance of meteors
+      // 0.1% chance of meteors
 
       numberEvents = Math.round((daysOffset * (baseChance + iwChance)) / 10000);
 
@@ -908,7 +916,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       var minerologyBonus = this.game.getEffect("academyMeteorBonus");
 
       if (this.game.ironWill) {
-        mineralsAmt += mineralsAmt * 0.1; //+10% of minerals for iron will
+        mineralsAmt += mineralsAmt * 0.1; // +10% of minerals for iron will
         mineralsAmt *= 1 + this.game.getEffect("mineralsPolicyRatio") / 3;
       }
       mineralsAmt *= 1 + minerologyBonus;
@@ -926,7 +934,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
         );
       }
 
-      //TODO: make meteors give titanium on higher levels
+      // TODO: make meteors give titanium on higher levels
 
       totalNumberOfEvents += numberEvents;
     }
@@ -964,16 +972,16 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
         totalNumberOfEvents += numberEvents;
       }
     }
-    //TODO: maybe it is a good idea to start moving daily events to json metadata
-    //-------------------------  -------------------
+    // TODO: maybe it is a good idea to start moving daily events to json metadata
+    //----------------------------------------------
 
-    var riftChance = this.game.getEffect("riftChance"); //5 OPTK
+    var riftChance = this.game.getEffect("riftChance"); // 5 OPTK
     numberEvents = Math.round(daysOffset * riftChance * unicornChanceRatio);
     this.game.resPool.addResEvent("unicorns", numberEvents * 500);
     totalNumberOfEvents += numberEvents;
 
     //----------------------------------------------
-    var aliChance = this.game.getEffect("alicornChance"); //0.2 OPTK
+    var aliChance = this.game.getEffect("alicornChance"); // 0.2 OPTK
     aliChance *=
       1 +
       this.game.getLimitedDR(this.game.getEffect("alicornPerTickRatio"), 1.2);
@@ -1001,7 +1009,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       daysOffset / (this.daysPerSeason * this.seasonsPerYear),
     );
 
-    //antimatter
+    // antimatter
     var resPool = this.game.resPool;
     if (resPool.energyProd >= resPool.energyCons) {
       resPool.addResEvent(
@@ -1018,10 +1026,10 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       this.game.getEffect("relicPerDay") * daysOffset,
     );
 
-    //not sure if it is a good idea
+    // not sure if it is a good idea
     var temporalParadoxChance = this.game.getEffect("temporalParadoxChance");
     if (temporalParadoxChance > 0) {
-      //calculate amount of void earned on average per day, then multiply by days and percentage of time in paradox
+      // calculate amount of void earned on average per day, then multiply by days and percentage of time in paradox
       var daysInParadox = 10 + this.game.getEffect("temporalParadoxDay");
       var daysBetweenParadox =
         daysInParadox + 100 * Math.max(1, 1 / temporalParadoxChance);
@@ -1060,7 +1068,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
     }
 
     //==================== other calendar stuff ========================
-    //cap years skipped in 1000 years
+    // cap years skipped in 1000 years
     if (
       this.game.challenges.isActive("1000Years") &&
       this.year + yearsOffset > 500
@@ -1068,7 +1076,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       yearsOffset = Math.max(500 - this.year, 0);
     }
 
-    //calculate millenium difference
+    // calculate millenium difference
     var paragon =
       Math.floor((this.year + yearsOffset) / 1000) -
       Math.floor(this.year / 1000);
@@ -1089,16 +1097,16 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
     //------------------------------------------------------------------
 
     return totalNumberOfEvents;
-  },
+  }
 
-  onNewSeason: function () {
+  onNewSeason() {
     this.eventChance = 0;
 
     if (this.year > 3) {
       var coldChance = 175;
       var warmChance = 175;
 
-      var effect = 1000 * this.game.getEffect("coldChance"); //LDR specified in challenges.js
+      var effect = 1000 * this.game.getEffect("coldChance"); // LDR specified in challenges.js
       coldChance += effect;
       warmChance -= effect;
       if (warmChance < 0) {
@@ -1135,25 +1143,27 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
     this.game.upgrade({
       buildings: ["pasture"],
     });
-  },
+  }
 
-  getMilleniaChanged: function (startYear, endYear) {
+  getMilleniaChanged(startYear, endYear) {
     return Math.max(
       0,
       (Math.floor(endYear / 1000) * 1000 -
         Math.floor(startYear / 1000) * 1000) /
         1000,
     );
-  },
-  calculateMilleniumProduction: function (milleniums) {
+  }
+
+  calculateMilleniumProduction(milleniums) {
     var paragonRatio = this.game.getFeatureFlag("DARK_PARACOSM")
       ? 1 + this.game.getEffect("milleninumParagon")
       : 1;
     this.game.resPool.addResEvent("paragon", milleniums * paragonRatio);
     this.game.stats.getStat("totalParagon").val += milleniums * paragonRatio;
     this.game.religion.pactsManager.pactsMilleniumKarmaKittens(milleniums);
-  },
-  onNewYears: function (updateUI, years, milleniumChangeCalculated) {
+  }
+
+  onNewYears(updateUI, years, milleniumChangeCalculated) {
     var ty = this.game.stats.getStat("totalYears");
     ty.val += years;
 
@@ -1165,7 +1175,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
     }
 
     if (this.game.bld.get("steamworks").jammed) {
-      this.game.bld.get("steamworks").jammed = false; //reset jammed status
+      this.game.bld.get("steamworks").jammed = false; // reset jammed status
     }
 
     if (milleniumChangeCalculated) {
@@ -1181,7 +1191,7 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
       .getZU("marker")
       .getEffectiveValue(this.game);
 
-    //3.5% per year per BP, +10% per marker
+    // 3.5% per year per BP, +10% per marker
     if (pyramidVal > 0) {
       if (
         this.game.rand(1000) <
@@ -1205,15 +1215,12 @@ dojo.declare("com.nuclearunicorn.game.Calendar", null, {
         this.cycle += cyclesChange;
       }
     }
-    /*
-if (++this.cycleYear >= this.yearsPerCycle) {
-			this.cycleYear = 0;
-			if (++this.cycle >= this.cyclesPerEra) {
-				this.cycle = 0;
-			}
-		}
-
-*/
+    // if (++this.cycleYear >= this.yearsPerCycle) {
+    //   this.cycleYear = 0;
+    //   if (++this.cycle >= this.cyclesPerEra) {
+    //     this.cycle = 0;
+    //   }
+    // }
     // Apply cycleEffect for the newYears
     this.game.upgrade({
       spaceBuilding: this.game.space.spaceBuildingsMap,
@@ -1245,7 +1252,7 @@ if (++this.cycleYear >= this.yearsPerCycle) {
             resPool.addResEvent(
               res.name,
               -res.value * (1 - Math.pow(1 - 0.01 * aiApocalypseLevel, years)),
-            ); //hopefully this will work close enough
+            ); // hopefully this will work close enough
           }
         }
       }
@@ -1262,8 +1269,9 @@ if (++this.cycleYear >= this.yearsPerCycle) {
     if (updateUI) {
       this.game.ui.render();
     }
-  },
-  onNewYear: function (updateUI) {
+  }
+
+  onNewYear(updateUI) {
     var ty = this.game.stats.getStat("totalYears");
     ty.val++;
 
@@ -1284,7 +1292,7 @@ if (++this.cycleYear >= this.yearsPerCycle) {
       this.game.stats.getStat("totalParagon").val++;
       var kittens = this.game.resPool.get("kittens").value;
 
-      //holy genocide karma effect
+      // holy genocide karma effect
       this.game.religion.pactsManager.pactsMilleniumKarmaKittens(1);
     }
 
@@ -1295,7 +1303,7 @@ if (++this.cycleYear >= this.yearsPerCycle) {
       .getZU("marker")
       .getEffectiveValue(this.game);
 
-    //3.5% per year per BP, +10% per marker
+    // 3.5% per year per BP, +10% per marker
     if (pyramidVal > 0) {
       if (this.game.rand(1000) < 35 * pyramidVal * (1 + 0.1 * markerVal)) {
         this.game.diplomacy.unlockElders();
@@ -1365,18 +1373,18 @@ if (++this.cycleYear >= this.yearsPerCycle) {
     if (updateUI) {
       this.game.ui.render();
     }
-  },
+  }
 
   /**
    * Gets a simulated ramndom-walk or a real life crypto price
    * isHodl defaults to the active mode, pass it to price against the one we just left
    */
-  getCryptoPrice: function (isHodl) {
+  getCryptoPrice(isHodl) {
     var hodl = isHodl === undefined ? this.game.opts.hodl : isHodl;
     return hodl ? this.game.server.bcoinPrice : this.cryptoPrice;
-  },
+  }
 
-  adjustCryptoPrice: function () {
+  adjustCryptoPrice() {
     if (this.game.science.get("antimatter").researched) {
       // 3 times -1, 3 times 0, 4 times +1
       this.cryptoPrice +=
@@ -1386,17 +1394,17 @@ if (++this.cycleYear >= this.yearsPerCycle) {
         this.correctCryptoPrice();
       }
     }
-  },
+  }
 
-  correctCryptoPrice: function () {
+  correctCryptoPrice() {
     this.cryptoPrice *= 0.7 + 0.1 * Math.random();
     //Hide correction message in a legacy mode
     if (!this.game.opts.hodl) {
       this.game.msg($I("trade.correct.bcoin"), "important");
     }
-  },
+  }
 
-  getWeatherMod: function (res) {
+  getWeatherMod(res) {
     var mod = this.getCurSeason().modifiers[res.name]
       ? this.getCurSeason().modifiers[res.name]
       : 1;
@@ -1429,30 +1437,30 @@ if (++this.cycleYear >= this.yearsPerCycle) {
     }
 
     return mod;
-  },
+  }
 
-  getCurSeason: function () {
+  getCurSeason() {
     if (this.game.challenges.isActive("winterIsComing")) {
       return this.seasons[3]; //eternal winter
     }
     return this.seasons[this.season];
-  },
+  }
 
-  getCurSeasonTitle: function () {
+  getCurSeasonTitle() {
     var winterIsComingNumeral = this.game.challenges.isActive("winterIsComing")
       ? this.getWinterIsComingNumeral()
       : "";
     return this.getCurSeason().title + winterIsComingNumeral;
-  },
+  }
 
-  getCurSeasonTitleShorten: function () {
+  getCurSeasonTitleShorten() {
     var winterIsComingNumeral = this.game.challenges.isActive("winterIsComing")
       ? this.getWinterIsComingNumeral()
       : "";
     return this.getCurSeason().shortTitle + winterIsComingNumeral;
-  },
+  }
 
-  getWinterIsComingNumeral: function () {
+  getWinterIsComingNumeral() {
     switch (this.season) {
       case 0:
         return " I";
@@ -1464,9 +1472,9 @@ if (++this.cycleYear >= this.yearsPerCycle) {
         return " IV";
     }
     return "";
-  },
+  }
 
-  resetState: function () {
+  resetState() {
     this.year = 0;
     this.day = 0;
     this.season = 0;
@@ -1476,9 +1484,9 @@ if (++this.cycleYear >= this.yearsPerCycle) {
     this.cycleYear = 0;
     this.futureSeasonTemporalParadox = -1; //Now unused; left in to preserve backwards compatibility
     this.observeClear();
-  },
+  }
 
-  save: function (saveData) {
+  save(saveData) {
     saveData.calendar = {
       year: this.year,
       day: this.day,
@@ -1490,10 +1498,10 @@ if (++this.cycleYear >= this.yearsPerCycle) {
       futureSeasonTemporalParadox: this.futureSeasonTemporalParadox, //Now unused; left in to preserve backwards compatibility
       cryptoPrice: this.cryptoPrice,
     };
-  },
+  }
 
   // TODO Use loadMetadata
-  load: function (saveData) {
+  load(saveData) {
     if (saveData.calendar) {
       this.year = saveData.calendar.year || 0;
       this.day = saveData.calendar.day || 0;
@@ -1503,10 +1511,12 @@ if (++this.cycleYear >= this.yearsPerCycle) {
       this.cycle = saveData.calendar.cycle || 0;
       this.cycleYear = saveData.calendar.cycleYear || 0;
       this.futureSeasonTemporalParadox =
-        saveData.calendar.futureSeasonTemporalParadox || -1; //Now unused; left in to preserve backwards compatibility
+        saveData.calendar.futureSeasonTemporalParadox || -1; // Now unused; left in to preserve backwards compatibility
       this.cryptoPrice = saveData.calendar.cryptoPrice || 1000;
     }
-  },
-});
+  }
+}
+registerClass("com.nuclearunicorn.game.Calendar", Calendar);
 
-dojo.declare("com.nuclearunicorn.game.calendar.Event", null, {});
+class Event {}
+registerClass("com.nuclearunicorn.game.calendar.Event", Event);
