@@ -113,9 +113,10 @@ function round3(n) {
 const BENIGN_ERRORS = [
   "X-Frame-Options",
   "google.com",
+  "CoinGecko",
   "ERR_CONNECTION_REFUSED",
   "Warning:",
-  "CoinGecko",
+  "KGNet request failed: GET /user/ status: 0 error",
 ];
 
 // Assert that only benign errors occurred in the captured console errors.

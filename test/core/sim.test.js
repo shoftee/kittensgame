@@ -1,5 +1,3 @@
-/* global jest test beforeEach afterEach expect */
-
 /*
  * Progression sim tests. A fresh game is started from an empty house and
  * driven forward through the real mechanics (gather catnip by hand, buy a
@@ -8,7 +6,7 @@
  * resource/calendar math that the saturated-hogla-save tests cannot reach.
  */
 
-const sim = require("./helpers/sim");
+import sim from "../helpers/sim";
 
 let game;
 

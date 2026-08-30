@@ -86,7 +86,6 @@ try {
   }
 
   global.mitt = require("../lib/mitt.js");
-  
   require("../shims");
   require("../config");
   require("../i18n");

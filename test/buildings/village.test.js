@@ -1,5 +1,3 @@
-/* global jest describe it expect */
-
 /*
  * Unit tests for the village upkeep / starvation decision in
  * VillageManager.update() (js/village.js:306-338), driven with jest.fn

@@ -2,7 +2,7 @@
 // These exercise the REAL DOM rendering paths: AchievementsPanel, BadgesPanel, and AchTab.
 // Pure game-state logic tests belong in test/achievements.test.js (unit tests).
 const { test, expect } = require("@playwright/test");
-const { loadGame, observeErrors } = require("./helpers");
+const { loadGame, interceptCoinGecko, observeErrors } = require("./helpers");
 
 // Unlock an achievement to make the Achievements tab visible.
 async function unlockAchievement(page) {
@@ -56,18 +56,7 @@ test.describe("Achievements e2e", () => {
   let consoleErrors;
 
   test.beforeEach(async ({ page }) => {
-    // Block the hodl bitcoin price request to avoid CORS noise.
-    await page.route(
-      (url) =>
-        url.hostname === "api.coingecko.com" &&
-        url.pathname === "/api/v3/simple/price",
-      (route) =>
-        route.fulfill({
-          contentType: "application/json",
-          body: JSON.stringify({ bitcoin: { usd: 63918 } }),
-        }),
-    );
-
+    await interceptCoinGecko(page);
     consoleErrors = observeErrors(page);
     await loadGame(page);
   });

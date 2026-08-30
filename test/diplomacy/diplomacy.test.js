@@ -10,7 +10,7 @@
  * it is sampled over many draws and checked against the expected mean.
  */
 
-const sim = require("./helpers/sim");
+import sim from "../helpers/sim";
 
 let game;
 let dip;

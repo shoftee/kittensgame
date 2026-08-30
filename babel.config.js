@@ -7,6 +7,21 @@ module.exports = {
   sourceType: "script",
   overrides: [
     {
+      // Tests are authored as ES modules (import/export); game code stays
+      // script. helpers/ is included because it uses imports too.
+      test: ["test/**/*.test.js", "test/helpers/*.js"],
+      sourceType: "module",
+      presets: [
+        [
+          "@babel/preset-env",
+          {
+            targets: { node: "current" },
+            modules: "commonjs",
+          },
+        ],
+      ],
+    },
+    {
       test: ["src/*.js", "src/*.ts", "src/components/*.tsx"],
       sourceType: "module",
       presets: [
