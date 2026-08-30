@@ -13,7 +13,7 @@ declare global {
       tag: string,
       attrs?: Record<string, unknown>,
       parent?: Node | null,
-    ): Node;
+    ): HTMLElement;
     connect(
       node: unknown,
       event: string,

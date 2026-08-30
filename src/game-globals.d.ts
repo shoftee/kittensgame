@@ -15,6 +15,7 @@ interface GameResource {
   title: string;
   name: string;
   craftable?: boolean;
+  isHiddenFromCrafting: boolean;
 }
 
 interface GamePop {
@@ -51,16 +52,34 @@ interface Loadout {
   title: string;
   pinned: boolean;
   lastSelected: boolean | undefined;
-  setLoadout(arg0: boolean): unknown;
+  setLoadout(setLeader: boolean);
+}
+
+interface CraftRecipe {
+  name: string;
+  unlocked: boolean;
+}
+
+interface ResourcePrice {
+  name: string;
+  val: number;
 }
 
 interface Game {
-  workshop: {
-    getCraft(name: string): GameResource;
-  };
+  getResCraftRatio(name: string): number;
+  craft(name: string, num: number);
+  craftAll(name: string);
   opts: {
+    usePercentageConsumptionValues: boolean;
     usePerSecondValues: boolean;
     usePercentageResourceValues: boolean;
+  };
+
+  workshop: {
+    getEffectEngineer(name: string): unknown;
+    getCraftPrice(recipe: CraftRecipe): ResourcePrice[];
+    getCraftAllCount(name: string): number;
+    getCraft(name: string): CraftRecipe;
   };
   diplomacy: {
     races: Race[];
@@ -83,6 +102,8 @@ interface Game {
     zoomDown();
   };
   resPool: {
+    get(name: string): GameResource;
+    hasRes(craftPrices: ResourcePrice[], amount: number): boolean;
     isNormalCraftableResource(resource: GameResource): boolean;
     setResourceIsHidden(name: string, newValue: boolean);
     showHiddenResources: boolean;
