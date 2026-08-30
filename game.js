@@ -55,7 +55,6 @@
  * it is what every manager in js/ wants (see the TODO on TabManager#game in
  * core.js) - so GamePage's handles to those components stay loose instead.
  *
- * @typedef {InstanceType<typeof EffectsManager>} EffectsManager
  * @typedef {InstanceType<typeof GamePage>} GamePage
  */
 
@@ -736,132 +735,11 @@ registerClass("classes.game.UndoChange", UndoChange);
 /*
  * Effects metadata manager
  */
-var EffectsManager = dojo.declare(
-  "com.nuclearunicorn.game.EffectsManager",
-  null,
-  {
+class EffectsManager {
+  constructor(game) {
     /** @type {GamePage} */
-    game: null,
-
-    /** @param {GamePage} game */
-    constructor: function (game) {
-      this.game = game;
-    },
-
-    /**
-     * Derives display metadata for the resource-flavoured effects (`woodPerTick`,
-     * `catnipMax`, ...) by splitting the effect name into a resource prefix and a
-     * known suffix.
-     * @param {string} effectName
-     * @returns {EffectMeta | 0} 0 when the name matches no resource, which is the
-     *   signal for `getEffectMeta` to fall back to the statics table.
-     */
-    effectMeta: function (effectName) {
-      var game = this.game;
-      for (var i = 0; i < game.resPool.resources.length; i++) {
-        var res = game.resPool.resources[i];
-        if (effectName.indexOf(res.name) == 0) {
-          var resname = res.name;
-          var restitle = res.title || resname;
-          restitle =
-            restitle.charAt(0).toUpperCase() +
-            restitle.substring(1, restitle.length);
-          var type = effectName.substring(resname.length, effectName.length);
-          break;
-        }
-      }
-
-      switch (true) {
-        /* Worker pseudoeffect */
-        case type == "":
-          return {
-            //title to be displayed for effect, id if not defined
-            title: restitle,
-            //effect will be hidden if resource is not unlocked
-            resName: resname,
-            //value will be affected by opts.usePerSecondValues
-            type: "perTick",
-          };
-        case type == "PerTick":
-          return {
-            title: restitle,
-            resName: resname,
-            type: "perTick",
-          };
-        case type == "PerTickRatio":
-          return {
-            title: $I("effectsMgr.type.resRatio", [restitle]),
-            resName: resname,
-            type: "ratio",
-          };
-        case type == "ConsumptionAmbassadors":
-          return {
-            title: $I("effectsMgr.type.villageConsumption", [restitle]),
-            resName: resname,
-            type: "perTick",
-          };
-        case type == "Max":
-          return {
-            title: $I("effectsMgr.type.resMax", [restitle]),
-            resName: resname,
-          };
-        case type == "MaxChallenge": //for when challenges change Max of resources; LDR to all other sources of Max
-          return {
-            title: $I("effectsMgr.type.resMax", [restitle]),
-            resName: resname,
-          };
-        case type == "Ratio":
-          return {
-            title: $I("effectsMgr.type.resRatio", [restitle]),
-            resName: resname,
-            type: "ratio",
-          };
-        case type == "DemandRatio":
-          return {
-            title: $I("effectsMgr.type.resDemandRatio", [restitle]),
-            resName: resname,
-            type: "ratio",
-          };
-        case type == "PerTickBase" || type == "PerTickBaseSpace":
-          return {
-            title: $I("effectsMgr.type.resProduction", [restitle]),
-            resName: resname,
-            type: "perTick",
-          };
-        case type == "PerTickCon" ||
-          type == "PerTickAutoprod" ||
-          type == "PerTickProd" ||
-          type == "PerTickSpace" ||
-          type == "PerTickAutoprodSpace":
-          return {
-            title: $I("effectsMgr.type.resConversion", [restitle]),
-            resName: resname,
-            type: "perTick",
-          };
-        case type == "CraftRatio":
-          return {
-            title: $I("effectsMgr.type.resCraftRatio", [restitle]),
-            resName: resname,
-            type: "ratio",
-          };
-        case type == "GlobalCraftRatio":
-          return {
-            title: $I("effectsMgr.type.resGlobalCraftRatio", [restitle]),
-            resName: resname,
-            type: "ratio",
-          };
-        case type == "MaxRatio":
-          return {
-            title: $I("effectsMgr.type.resMaxRatio", [restitle]),
-            resName: resname,
-            type: "ratio",
-          };
-        default:
-          return 0;
-      }
-    },
-
-    statics: {
+    this.game = game;
+    this.statics = {
       //Every effect that `effectMeta` can't derive from a resource name needs an
       //entry here, or it falls through to a bare `{title: effectName}`.
       /** @type {Record<string, EffectMeta>} */
@@ -2245,9 +2123,124 @@ var EffectsManager = dojo.declare(
           calculation: "nonProportional",
         },
       },
-    },
-  },
-);
+    };
+  }
+
+  /**
+   * Derives display metadata for the resource-flavoured effects (`woodPerTick`,
+   * `catnipMax`, ...) by splitting the effect name into a resource prefix and a
+   * known suffix.
+   * @param {string} effectName
+   * @returns {EffectMeta | 0} 0 when the name matches no resource, which is the
+   *   signal for `getEffectMeta` to fall back to the statics table.
+   */
+  effectMeta(effectName) {
+    var game = this.game;
+    for (var i = 0; i < game.resPool.resources.length; i++) {
+      var res = game.resPool.resources[i];
+      if (effectName.indexOf(res.name) == 0) {
+        var resname = res.name;
+        var restitle = res.title || resname;
+        restitle =
+          restitle.charAt(0).toUpperCase() +
+          restitle.substring(1, restitle.length);
+        var type = effectName.substring(resname.length, effectName.length);
+        break;
+      }
+    }
+
+    switch (true) {
+      /* Worker pseudoeffect */
+      case type == "":
+        return {
+          //title to be displayed for effect, id if not defined
+          title: restitle,
+          //effect will be hidden if resource is not unlocked
+          resName: resname,
+          //value will be affected by opts.usePerSecondValues
+          type: "perTick",
+        };
+      case type == "PerTick":
+        return {
+          title: restitle,
+          resName: resname,
+          type: "perTick",
+        };
+      case type == "PerTickRatio":
+        return {
+          title: $I("effectsMgr.type.resRatio", [restitle]),
+          resName: resname,
+          type: "ratio",
+        };
+      case type == "ConsumptionAmbassadors":
+        return {
+          title: $I("effectsMgr.type.villageConsumption", [restitle]),
+          resName: resname,
+          type: "perTick",
+        };
+      case type == "Max":
+        return {
+          title: $I("effectsMgr.type.resMax", [restitle]),
+          resName: resname,
+        };
+      case type == "MaxChallenge": //for when challenges change Max of resources; LDR to all other sources of Max
+        return {
+          title: $I("effectsMgr.type.resMax", [restitle]),
+          resName: resname,
+        };
+      case type == "Ratio":
+        return {
+          title: $I("effectsMgr.type.resRatio", [restitle]),
+          resName: resname,
+          type: "ratio",
+        };
+      case type == "DemandRatio":
+        return {
+          title: $I("effectsMgr.type.resDemandRatio", [restitle]),
+          resName: resname,
+          type: "ratio",
+        };
+      case type == "PerTickBase" || type == "PerTickBaseSpace":
+        return {
+          title: $I("effectsMgr.type.resProduction", [restitle]),
+          resName: resname,
+          type: "perTick",
+        };
+      case type == "PerTickCon" ||
+        type == "PerTickAutoprod" ||
+        type == "PerTickProd" ||
+        type == "PerTickSpace" ||
+        type == "PerTickAutoprodSpace":
+        return {
+          title: $I("effectsMgr.type.resConversion", [restitle]),
+          resName: resname,
+          type: "perTick",
+        };
+      case type == "CraftRatio":
+        return {
+          title: $I("effectsMgr.type.resCraftRatio", [restitle]),
+          resName: resname,
+          type: "ratio",
+        };
+      case type == "GlobalCraftRatio":
+        return {
+          title: $I("effectsMgr.type.resGlobalCraftRatio", [restitle]),
+          resName: resname,
+          type: "ratio",
+        };
+      case type == "MaxRatio":
+        return {
+          title: $I("effectsMgr.type.resMaxRatio", [restitle]),
+          resName: resname,
+          type: "ratio",
+        };
+      default:
+        return 0;
+    }
+  }
+}
+
+registerClass("com.nuclearunicorn.game.EffectsManager", EffectsManager);
 
 /**
  * Main game class, can be accessed globally as a 'gamePage' variable
