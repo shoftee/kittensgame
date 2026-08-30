@@ -1,7 +1,7 @@
 /* global 
 
     $r,
-    WCollapsiblePanel: writable,
+    WCollapsiblePanel:readonly,
     WResourceRow:writable, 
     WCraftRow:writable, 
     WResourceTable:writable,
@@ -13,44 +13,9 @@
     game
 */
 
-WCollapsiblePanel = React.createClass({
-  getInitialState: function () {
-    return { isCollapsed: false };
-  },
-
-  render: function () {
-    return $r("div", null, [
-      $r("div", null, [
-        $r(
-          "div",
-          {
-            className: "left",
-          },
-          $r(
-            "a",
-            {
-              href: "#!",
-              className: "link collapse",
-              onClick: this.toggleCollapsed,
-              tabindex: 1,
-              title: this.props.title,
-            },
-            this.state.isCollapsed
-              ? ">(" + this.props.title + ")"
-              : $r("div", {
-                  className: "svg-icon down",
-                }),
-          ),
-        ),
-      ]),
-      !this.state.isCollapsed && this.props.children,
-    ]);
-  },
-
-  toggleCollapsed: function () {
-    this.setState({ isCollapsed: !this.state.isCollapsed });
-  },
-});
+/* WCollapsiblePanel moved to src/components/WCollapsiblePanel.tsx (React 18
+   function component); exposed on window.WCollapsiblePanel for the remaining
+   classic left.jsx components. */
 
 WResourceRow = React.createClass({
   getDefaultProperties: function () {
@@ -190,18 +155,10 @@ WResourceRow = React.createClass({
       specialClass = " blaze";
     } else if (res.value == 666) {
       specialClass = " hail";
-    } else if (res.value == 777 || res.value == 7777) {
+    } else if (res.value == 777) {
       specialClass = " pray";
     } else if (res.value == 1337) {
       specialClass = " leet";
-    } else if (res.value == 888 || res.value == 8888) {
-      specialClass = " lucky";
-    } else if (res.value == 42) {
-      specialClass = " cosmic";
-    } else if (res.value == 69) {
-      specialClass = " nice";
-    } else if (res.value == 404) {
-      specialClass = " notfound";
     }
 
     var resLeaderBonus = "";
@@ -662,37 +619,25 @@ WCraftRow = React.createClass({
           },
           resVal,
         ),
-        !game.isReadOnly()
-          ? $r(WCraftShortcut, {
-              resource: res,
-              recipe: recipe,
-              craftFixed: 1,
-              craftPercent: 0.01,
-            })
-          : null,
-        !game.isReadOnly()
-          ? $r(WCraftShortcut, {
-              resource: res,
-              recipe: recipe,
-              craftFixed: 25,
-              craftPercent: 0.05,
-            })
-          : null,
-        !game.isReadOnly()
-          ? $r(WCraftShortcut, {
-              resource: res,
-              recipe: recipe,
-              craftFixed: 100,
-              craftPercent: 0.1,
-            })
-          : null,
-        !game.isReadOnly()
-          ? $r(WCraftShortcut, {
-              resource: res,
-              recipe: recipe,
-              craftPercent: 1,
-            })
-          : null,
+        $r(WCraftShortcut, {
+          resource: res,
+          recipe: recipe,
+          craftFixed: 1,
+          craftPercent: 0.01,
+        }),
+        $r(WCraftShortcut, {
+          resource: res,
+          recipe: recipe,
+          craftFixed: 25,
+          craftPercent: 0.05,
+        }),
+        $r(WCraftShortcut, {
+          resource: res,
+          recipe: recipe,
+          craftFixed: 100,
+          craftPercent: 0.1,
+        }),
+        $r(WCraftShortcut, { resource: res, recipe: recipe, craftPercent: 1 }),
       ],
     );
   },
@@ -889,7 +834,6 @@ WResourceTable = React.createClass({
 
   toggleHiddenResources: function (e) {
     game.resPool.showHiddenResources = e.target.checked;
-    this.forceUpdate(); //the flag lives on resPool, so nothing else would re-render the table
   },
 });
 
@@ -1123,8 +1067,7 @@ WLeftPanel = React.createClass({
     var canHunt =
       (game.resPool.get("paragon").value > 0 ||
         game.science.get("archery").researched) &&
-      !game.challenges.isActive("pacifism") &&
-      !game.isReadOnly();
+      !game.challenges.isActive("pacifism");
     var showFastHunt = catpower.value >= huntCost;
 
     var map = game.village.map;
@@ -1132,13 +1075,9 @@ WLeftPanel = React.createClass({
       ? game.village.getBiome(map.lastBiome).title
       : "";
     var canExplore =
-      map.lastBiome &&
-      !map.currentBiome &&
-      map.squad.hp >= map.getMaxHP() &&
-      !game.isReadOnly();
+      map.lastBiome && !map.currentBiome && map.squad.hp >= map.getMaxHP();
 
-    var canSacrifice =
-      game.religion.getHasUnlockedUnicornSacrifice() && !game.isReadOnly();
+    var canSacrifice = game.religion.getHasUnlockedUnicornSacrifice();
     var maxAvailableSacrifices = game.religion.getAvailableUnicornSacrifices();
 
     //---------- advisor ---------
@@ -1256,15 +1195,12 @@ WLeftPanel = React.createClass({
         {
           id: "fastPraiseContainer",
           className: "pin-link sidebar-section",
-          style: {
-            display: !game.isReadOnly() ? "block" : "none",
-            visibility: "hidden",
-          },
+          style: { visibility: "hidden" },
         },
         $r("a", { href: "#", onClick: this.praiseAll }, $I("left.praise")),
       ),
 
-      !game.isReadOnly() && $r(WPins, { game: game }),
+      $r(WPins, { game: game }),
       $r(WCraftTable, { resources: game.resPool.resources, reqRes: reqRes }),
     ]);
   },
