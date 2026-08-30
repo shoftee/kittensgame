@@ -87,6 +87,9 @@ try {
     global.LCstorage.removeItem = function () {};
   }
 
+  global.mitt = require("../lib/mitt.js");
+  
+  require("../shims");
   require("../config");
   require("../i18n");
 

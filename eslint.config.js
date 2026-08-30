@@ -77,6 +77,7 @@ export default tseslint.config(
         subscribe: "writable",
         unsubscribe: "writable",
         publish: "writable",
+        registerClass: "readonly",
       },
     },
     rules: {
@@ -112,7 +113,11 @@ export default tseslint.config(
     // specs. Stricter level mirrors the classic root rules.
     files: ["test/**/*.js"],
     languageOptions: {
-      globals: { ...globals.node, ...globals.browser },
+      globals: {
+        ...globals.node,
+        ...globals.browser,
+        registerClass: "readonly",
+      },
     },
     rules: testRules,
   },

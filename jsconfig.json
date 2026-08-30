@@ -13,6 +13,7 @@
   },
   "include": [
     "types/**/*.d.ts",
+    "shims.js",
     "core.js",
     "config.js",
     "game.js",
