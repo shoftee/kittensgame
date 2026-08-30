@@ -55,7 +55,6 @@
  * it is what every manager in js/ wants (see the TODO on TabManager#game in
  * core.js) - so GamePage's handles to those components stay loose instead.
  *
- * @typedef {InstanceType<typeof GamePage>} GamePage
  */
 
 /**
@@ -138,8 +137,8 @@ class IDataStorageAware {
   // `save`/`load` are the mixin contract, provided by the implementing class
   // (see Telemetry) and always overridden there, so these stubs are never
   // reached in the real call path.
-  save(data) {}
-  load(data) {}
+  save(_data) {}
+  load(_data) {}
 
   constructor() {
     subscribe("server/save", (data) => this.save(data));
@@ -189,7 +188,7 @@ class Telemetry extends IDataStorageAware {
       this.guid = data["telemetry"].guid || this.generateGuid();
     }
 
-    var self = this;
+    const self = this;
 
     // FIXME: This really wants to happen before `window.load` is fired, but
     // this script isn't even loaded yet. So the first PageView will not get
@@ -263,7 +262,7 @@ class Telemetry extends IDataStorageAware {
       // need to give the browser agent some hints
 
       // Set the `browserInteractionName` on BrowserInteraction events
-      var interaction = window.newrelic.interaction();
+      const interaction = window.newrelic.interaction();
       window.newrelic.setCurrentRouteName(name);
       interaction.save();
 
@@ -345,7 +344,7 @@ class Server {
    * Returns the jqXHR so callers can chain UI updates.
    */
   logout() {
-    var self = this;
+    const self = this;
 
     return this._xhr("/user/logout/", "POST", {}).always(function () {
       self.userProfile = null;
@@ -357,8 +356,8 @@ class Server {
     if (this.game.isMobile()) {
       return "https://kittensgame.com";
     }
-    var host = window.location.hostname;
-    var isLocalhost =
+    const host = window.location.hostname;
+    const isLocalhost =
       window.location.protocol == "file:" ||
       host == "localhost" ||
       host == "127.0.0.1";
@@ -370,7 +369,7 @@ class Server {
   }
 
   refresh() {
-    var self = this;
+    const self = this;
 
     console.log("Loading server settings...");
     $.ajax({
@@ -409,7 +408,7 @@ class Server {
    * @returns {any} the jqXHR
    */
   _xhr(url, method, data) {
-    var self = this;
+    const self = this;
     return $.ajax({
       cache: false,
       type: method || "GET",
@@ -443,7 +442,7 @@ class Server {
    * @param {*} jqXHR
    */
   _notifyRequestError(i18nKey, jqXHR) {
-    var reason;
+    let reason;
     if (jqXHR.status == 403) {
       reason = $I("ui.kgnet.error.auth");
     } else if (jqXHR.status > 0) {
@@ -459,7 +458,7 @@ class Server {
    * User must be logged in and session cookie should be set beforehead
    */
   syncUserProfile() {
-    var self = this;
+    const self = this;
 
     this._xhr("/user/", "GET", {}).done(function (resp) {
       if (resp && resp.id) {
@@ -470,14 +469,14 @@ class Server {
   }
 
   syncSaveData() {
-    var self = this;
+    const self = this;
     return this._xhr("/kgnet/save/", "GET", {}).done(function (resp) {
       self.saveData = resp;
     });
   }
 
   pushSave() {
-    var self = this,
+    const self = this,
       game = this.game;
 
     if (game.isReadOnly()) {
@@ -486,7 +485,7 @@ class Server {
 
     game.lastBackup = new Date().getTime();
 
-    var saveData = this.game.save();
+    const saveData = this.game.save();
     this._xhr("/kgnet/save/upload/", "POST", {
       //pre-parsing guid to avoid checking it on the backend side
       guid: this.game.telemetry.guid,
@@ -516,7 +515,7 @@ class Server {
    * @param {{archived?: boolean, label?: string}} metadata
    */
   pushSaveMetadata(guid, metadata) {
-    var self = this;
+    const self = this;
     if (this.game.isReadOnly()) {
       return $.Deferred().reject().promise();
     }
@@ -559,7 +558,7 @@ class Server {
    */
   getPreviewUrl(shareId) {
     //generate redirect url, backend will verify the host
-    var returnPath = window.location.pathname.replace(/[^/]*$/, "");
+    const returnPath = window.location.pathname.replace(/[^/]*$/, "");
     return (
       this.getServerUrl() +
       "/preview/" +
@@ -571,7 +570,7 @@ class Server {
 
   /** @param {string} guid */
   loadSave(guid) {
-    var self = this;
+    const self = this;
     if (this.game.isReadOnly()) {
       return;
     }
@@ -585,7 +584,7 @@ class Server {
           );
           return;
         }
-        var data = resp.data;
+        const data = resp.data;
         LCstorage["com.nuclearunicorn.kittengame.savedata"] = data;
         console.log("load successful?");
 
@@ -610,7 +609,7 @@ class Server {
    * @param {(price: number) => void} [handler] - optional callback invoked with the fresh price
    */
   fetchBcoinPrice(handler) {
-    var self = this;
+    const self = this;
     return $.ajax({
       cache: false,
       type: "GET",
@@ -618,7 +617,7 @@ class Server {
       url: "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd",
     })
       .done(function (resp) {
-        var price = resp && resp.bitcoin && resp.bitcoin.usd;
+        const price = resp && resp.bitcoin && resp.bitcoin.usd;
         if (typeof price === "number" && price > 0) {
           self.bcoinPrice = price;
           if (handler) {
@@ -646,7 +645,7 @@ class Server {
   //TOOD: separate getting chiral client status and sending command to a separate component
   /** @param {string} command */
   sendCommand(command) {
-    var self = this;
+    const self = this;
     if (this.game.isReadOnly()) {
       return;
     }
@@ -699,7 +698,7 @@ class UndoChange {
    * 							what is being undone before they commit to undoing an action.
    */
   addEvent(managerId, data, description) {
-    var event = {
+    const event = {
       managerId: managerId,
       data: data,
       description: description,
@@ -2135,9 +2134,9 @@ class EffectsManager {
    *   signal for `getEffectMeta` to fall back to the statics table.
    */
   effectMeta(effectName) {
-    var game = this.game;
-    for (var i = 0; i < game.resPool.resources.length; i++) {
-      var res = game.resPool.resources[i];
+    const game = this.game;
+    for (let i = 0; i < game.resPool.resources.length; i++) {
+      const res = game.resPool.resources[i];
       if (effectName.indexOf(res.name) == 0) {
         var resname = res.name;
         var restitle = res.title || resname;
@@ -2246,297 +2245,245 @@ registerClass("com.nuclearunicorn.game.EffectsManager", EffectsManager);
  * Main game class, can be accessed globally as a 'gamePage' variable
  */
 
-var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
-  /** @type {string} id of the container DOM node */
-  id: null,
+class GamePage {
+  /** @param {string} containerId - id of the DOM node the game renders into */
+  constructor(containerId) {
+    //components:
+    //Managers and tabs live in js/*.js, which are not checked yet, so they stay
+    //`any` for now. Give one a real type as soon as its file is opted in.
 
-  /** @type {any[]} */
-  tabs: null,
+    this.bld = null;
+    this.science = null;
+    this.workshop = null;
+    this.diplomacy = null;
+    this.achievements = null;
 
-  //components:
-  //Managers and tabs live in js/*.js, which are not checked yet, so they stay
-  //`any` for now. Give one a real type as soon as its file is opted in.
+    //the rest of the managers, installed by the `managers` loop in the constructor
+    this.challenges = null;
+    this.religion = null;
+    this.space = null;
+    this.time = null;
+    this.prestige = null;
+    this.stats = null;
+    this.void = null;
+    this.settings = null;
 
-  /** @type {any} */
-  resPool: null,
-  /** @type {any} */
-  calendar: null,
-  /** @type {any} */
-  bld: null,
-  /** @type {any} */
-  village: null,
-  /** @type {any} */
-  science: null,
-  /** @type {any} */
-  workshop: null,
-  /** @type {any} */
-  diplomacy: null,
-  /** @type {any} */
-  achievements: null,
+    //tab handles, installed by the `tabRegistry` loop in the constructor
+    this.bldTab = null;
+    this.villageTab = null;
+    this.libraryTab = null;
+    this.workshopTab = null;
+    this.diplomacyTab = null;
+    this.religionTab = null;
+    this.spaceTab = null;
+    this.timeTab = null;
+    this.challengesTab = null;
+    this.achievementTab = null;
+    this.statsTab = null;
+    this.queueTab = null;
+    this.settingsTab = null;
 
-  //the rest of the managers, installed by the `managers` loop in the constructor
-  /** @type {any} */
-  challenges: null,
-  /** @type {any} */
-  religion: null,
-  /** @type {any} */
-  space: null,
-  /** @type {any} */
-  time: null,
-  /** @type {any} */
-  prestige: null,
-  /** @type {any} */
-  stats: null,
-  /** @type {any} */
-  void: null,
-  /** @type {any} */
-  settings: null,
+    /**
+     * True while we are displaying somebody else's KGNet save (?saveId=...).
+     * Set by classes.game.Preview before the save is even fetched. Nothing that mutates
+     * game state, storage or the cloud may run while this is up - see isReadOnly().
+     */
+    this.previewMode = false;
 
-  //tab handles, installed by the `tabRegistry` loop in the constructor
-  /** @type {any} */
-  bldTab: null,
-  /** @type {any} */
-  villageTab: null,
-  /** @type {any} */
-  libraryTab: null,
-  /** @type {any} */
-  workshopTab: null,
-  /** @type {any} */
-  diplomacyTab: null,
-  /** @type {any} */
-  religionTab: null,
-  /** @type {any} */
-  spaceTab: null,
-  /** @type {any} */
-  timeTab: null,
-  /** @type {any} */
-  challengesTab: null,
-  /** @type {any} */
-  achievementTab: null,
-  /** @type {any} */
-  statsTab: null,
-  /** @type {any} */
-  queueTab: null,
-  /** @type {any} */
-  settingsTab: null,
+    /** @type {Worker} */
+    this.worker = null; //web worker driving the update loop off the main thread
+    /** @type {number} */
+    this._lastFrameTimestamp = null;
+    /** @type {number} */
+    this.lastBackup = null; // timestamp of the last KGNet save upload
+    this.isKSDetected = false; //true if the Kitten Scientists mod is present
 
-  /** @type {any} com.nuclearunicorn.game.log.Console, see core.js */
-  console: null,
-  /** @type {any} Telemetry - loose to break the back-reference cycle, see the typedefs above */
-  telemetry: null,
-  /** @type {any} Server - loose to break the back-reference cycle, see the typedefs above */
-  server: null,
-  /** @type {any} Preview - owns read-only KGNet save previews, see js/preview.js */
-  preview: null,
+    //global cache
+    /** @type {Record<string, number>} */
+    this.globalEffectsCached = {};
 
-  /**
-   * True while we are displaying somebody else's KGNet save (?saveId=...).
-   * Set by classes.game.Preview before the save is even fetched. Nothing that mutates
-   * game state, storage or the cloud may run while this is up - see isReadOnly().
-   */
-  previewMode: false,
-  /** @type {any} com.nuclearunicorn.game.Math, see js/math.js */
-  math: null,
+    //how much ticks are performed per second (5 ticks per second, 200 ms per tick)
+    this.ticksPerSecond = 5;
 
-  /** @type {Worker} */
-  worker: null, //web worker driving the update loop off the main thread
-  /** @type {number} */
-  _lastFrameTimestamp: null,
-  /** @type {number} */
-  lastBackup: null, //timestamp of the last KGNet save upload
-  isKSDetected: false, //true if the Kitten Scientists mod is present
+    //I wonder why someone may need this
+    this.isPaused = false;
 
-  //global cache
-  /** @type {Record<string, number>} */
-  globalEffectsCached: {},
+    this.isCMBREnabled = false;
 
-  //how much ticks are performed per second (5 ticks per second, 200 ms per tick)
-  ticksPerSecond: 5,
+    this.ticksBeforeSave = 400; //80 seconds ~
 
-  //I wonder why someone may need this
-  isPaused: false,
+    //in ticks
+    this.autosaveFrequency = 400;
 
-  isCMBREnabled: false,
-
-  ticksBeforeSave: 400, //80 seconds ~
-
-  //in ticks
-  autosaveFrequency: 400,
-
-  //current building selected in the Building tab by a mouse cursor, should affect resource table rendering
-  //TODO: move me to UI
-  /** @type {any} */
-  selectedBuilding: null,
-  /** @type {HTMLElement} */
-  selectedBuildingDomNode: null,
-  /**
-   * @param {any} object - building metadata, or null to clear the selection
-   * @param {HTMLElement} [domNode]
-   */
-  setSelectedObject: function (object, domNode) {
-    this.selectedBuilding = object;
-    this.selectedBuildingDomNode = domNode;
-    this._publish("ui/update", this);
-  },
-  clearSelectedObject: function () {
+    //current building selected in the Building tab by a mouse cursor, should affect resource table rendering
+    //TODO: move me to UI
+    /** @type {any} */
     this.selectedBuilding = null;
+    /** @type {HTMLElement} */
     this.selectedBuildingDomNode = null;
-    this._publish("ui/update", this);
-  },
 
-  //=============================
-  //		option settings
-  //=============================
-  colorScheme: "",
-  /** @type {string[]} ids of the themes the player has unlocked */
-  unlockedSchemes: null,
+    //=============================
+    //		option settings
+    //=============================
+    this.colorScheme = "";
+    this.unlockedSchemes = null; // {string}
 
-  /** @type {Timer} */
-  timer: null,
-  /** @type {number} */
-  _mainTimer: null, //main timer loop
+    this._mainTimer = null; //main timer loop
 
-  //===========================================
-  //game-related flags that will go to the save
-  //===========================================
+    //===========================================
+    //game-related flags that will go to the save
+    //===========================================
 
-  //on a side note, I hate those flags. Could we use gamePage.opts = []/{}; ?
-  karmaKittens: 0, //counter for karmic reincarnation
-  karmaZebras: 0,
-  deadKittens: 0,
-  ironWill: true, //true if player has no kittens or housing buildings
+    //on a side note, I hate those flags. Could we use gamePage.opts = []/{}; ?
+    this.karmaKittens = 0; //counter for karmic reincarnation
+    this.karmaZebras = 0;
+    this.deadKittens = 0;
+    this.ironWill = true; //true if player has no kittens or housing buildings
 
-  saveVersion: 15,
+    this.saveVersion = 15;
 
-  //FINALLY
-  //Booleans default in settings.js, so anything may be missing here; keep it open.
-  /** @type {{notation: string, batchSize: number} & Record<string, any>} */
-  opts: null,
+    //FINALLY
 
-  /** @type {number} */
-  gatherTimeoutHandler: null, //timeout till resetting gather counter, see below
-  gatherClicks: 0, //how many clicks in a row was performed on a gather button
-  cheatMode: false, //flag triggering Super Unethical Climax achievement
-  systemShockMode: false, //flag triggering System Shock achievement
-  startedWithoutChronospheres: true, //Flag for achievements
+    /** @type {number} */
+    this.gatherTimeoutHandler = null; //timeout till resetting gather counter, see below
+    this.gatherClicks = 0; //how many clicks in a row was performed on a gather button
+    this.cheatMode = false; //flag triggering Super Unethical Climax achievement
+    this.systemShockMode = false; //flag triggering System Shock achievement
+    this.startedWithoutChronospheres = true; //Flag for achievements
 
-  ticks: 0, //how many ticks passed since the start of the game
-  totalUpdateTime: [0, 0, 0, 0, 0], //total time spent on update cycle in milliseconds, useful for debug/fps counter. 1 ticks per second have more calculations
-  totalUpdateTimeTicks: 5,
-  totalUpdateTimeCurrent: 0,
-  /** @type {Record<string, number>} */
-  fps: null, //fps breakdows of a render cycle
+    this.ticks = 0; //how many ticks passed since the start of the game
+    this.totalUpdateTime = [0, 0, 0, 0, 0]; //total time spent on update cycle in milliseconds, useful for debug/fps counter. 1 ticks per second have more calculations
+    this.totalUpdateTimeTicks = 5;
+    this.totalUpdateTimeCurrent = 0;
 
-  pauseTimestamp: 0, //time of last pause
+    this.pauseTimestamp = 0; //time of last pause
 
-  /** @type {string} */
-  lastDateMessage: null, //Stores the most recent date message to prevent header spam
+    /** @type {string} */
+    this.lastDateMessage = null; //Stores the most recent date message to prevent header spam
 
-  /** @type {any} EffectsManager - loose to break the back-reference cycle, see the typedefs above */
-  effectsMgr: null,
+    /** @type {any} EffectsManager - loose to break the back-reference cycle, see the typedefs above */
+    this.effectsMgr = null;
 
-  /** @type {any[]} every TabManager instantiated by the `managers` loop, in order */
-  managers: null,
+    /** @type {any[]} every TabManager instantiated by the `managers` loop, in order */
+    this.managers = null;
 
-  //TODO: this can potentially be an array
-  /** @type {UndoChange} */
-  undoChange: null,
+    //TODO: this can potentially be an array
+    /** @type {UndoChange} */
+    this.undoChange = null;
 
-  //ui communication layer
-  /** @type {any} see js/ui.js */
-  ui: null,
+    //ui communication layer
+    /** @type {any} see js/ui.js */
+    this.ui = null;
 
-  /*
+    /*
 		Whether the game is in developer mode or no
 	 */
-  isLocalhost: false,
-  devMode: false,
-  mobileSaveOnPause: true,
+    this.isLocalhost = false;
+    this.devMode = false;
+    this.mobileSaveOnPause = true;
 
-  // whether loading the save from localstorage failed.
-  // used to prevent overwriting the potentially-broken save data in
-  // localstorage with definitely-broken data from a partial save load.
-  currentSaveIsBroken: false,
+    // whether loading the save from localstorage failed.
+    // used to prevent overwriting the potentially-broken save data in
+    // localstorage with definitely-broken data from a partial save load.
+    this.currentSaveIsBroken = false;
 
-  //should this go to the res pool?
-  winterCatnipPerTick: 0,
+    //should this go to the res pool?
+    this.winterCatnipPerTick = 0;
 
-  //====== Feature Flags =======
+    //====== Feature Flags =======
 
-  //a quick way of disabling particular feature on mainline/beta without maintaining boolean flags in the code
-  //there is still no simple way to figure out on WHICH branch we are, especially on local, but we can parse URL
+    //a quick way of disabling particular feature on mainline/beta without maintaining boolean flags in the code
+    //there is still no simple way to figure out on WHICH branch we are, especially on local, but we can parse URL
 
-  /** @type {Record<string, {beta: boolean, main: boolean, mobile: boolean}>} */
-  featureFlags: {
-    VILLAGE_MAP: {
-      beta: true,
-      main: false,
-      mobile: false,
-    },
-    SPACE_EXPL: {
-      beta: false,
-      main: false,
-      mobile: false,
-    },
-    MAUSOLEUM_PACTS: {
-      beta: true,
-      main: true,
-      mobile: true,
-    },
-    QUEUE: {
-      beta: true,
-      main: true,
-      mobile: true,
-    },
-    QUEUE_REDSHIFT: {
-      beta: true,
-      main: true,
-      mobile: true,
-    },
-    UNICORN_TEARS_CHALLENGE: {
-      beta: true,
-      main: true,
-      mobile: true,
-    },
-    DARK_PARACOSM: {
-      beta: true,
-      main: true,
-      mobile: true,
-    },
-  },
+    /** @type {Record<string, {beta: boolean, main: boolean, mobile: boolean}>} */
+    this.featureFlags = {
+      VILLAGE_MAP: {
+        beta: true,
+        main: false,
+        mobile: false,
+      },
+      SPACE_EXPL: {
+        beta: false,
+        main: false,
+        mobile: false,
+      },
+      MAUSOLEUM_PACTS: {
+        beta: true,
+        main: true,
+        mobile: true,
+      },
+      QUEUE: {
+        beta: true,
+        main: true,
+        mobile: true,
+      },
+      QUEUE_REDSHIFT: {
+        beta: true,
+        main: true,
+        mobile: true,
+      },
+      UNICORN_TEARS_CHALLENGE: {
+        beta: true,
+        main: true,
+        mobile: true,
+      },
+      DARK_PARACOSM: {
+        beta: true,
+        main: true,
+        mobile: true,
+      },
+    };
 
-  /**
-   * Build platform, from version.json: "web" | "mobile" | "steam".
-   * Single source of truth - never fork this per platform, ship a different version.json instead.
-   * @returns {"web" | "mobile" | "steam"}
-   */
-  getPlatform: function () {
-    return (window.KGVersion && window.KGVersion.platform) || "web";
-  },
+    //shamelessly copied from Sandcastle Builder code
+    //Ordered largest first - getDisplayValueExt takes the first limit it clears.
+    /** @type {{limit: number, divisor: number, postfix: [string, string]}[]} */
+    this.postfixes = [
+      { limit: 1e210, divisor: 1e210, postfix: ["Q", " Quita"] },
+      { limit: 1e42, divisor: 1e42, postfix: ["W", " Wololo"] },
+      { limit: 1e39, divisor: 1e39, postfix: ["L", " Lotta"] },
+      { limit: 1e36, divisor: 1e36, postfix: ["F", " Ferro"] },
+      { limit: 1e33, divisor: 1e33, postfix: ["H", " Helo"] }, //or Ballard
+      { limit: 1e30, divisor: 1e30, postfix: ["S", " Squilli"] },
+      { limit: 1e27, divisor: 1e27, postfix: ["U", " Umpty"] },
 
-  /** @returns {boolean} */
-  isMobile: function () {
-    return this.getPlatform() == "mobile";
-  },
+      { limit: 1e24, divisor: 1e24, postfix: ["Y", " Yotta"] },
+      { limit: 1e21, divisor: 1e21, postfix: ["Z", " Zeta"] },
+      { limit: 1e18, divisor: 1e18, postfix: ["E", " Exa"] },
+      { limit: 1e15, divisor: 1e15, postfix: ["P", " Peta"] },
+      { limit: 1e12, divisor: 1e12, postfix: ["T", " Tera"] },
+      { limit: 1e9, divisor: 1e9, postfix: ["G", " Giga"] },
+      { limit: 1e6, divisor: 1e6, postfix: ["M", " Mega"] },
+      { limit: 9e3, divisor: 1e3, postfix: ["K", " Kilo"] }, //WHAT
+    ];
 
-  /** @param {string} containerId - id of the DOM node the game renders into */
-  constructor: function (containerId) {
+    /** @type {string} */
     this.id = containerId;
 
+    // fps breakdows of a render cycle
+    /** @type {Record<string, number>} */
     this.fps = {};
+    /** @type {any[]} */
     this.tabs = [];
+    /** @type {any[]} */
     this.managers = [];
 
+    //Booleans default in settings.js, so anything may be missing here; keep it open.
+    /** @type {{notation: string, batchSize: number} & Record<string, any>} */
     this.opts = {
       //All default values for booleans are now handled in settings.js.
       notation: "si",
       batchSize: 10,
     };
 
+    /** @type {any} com.nuclearunicorn.game.log.Console, see core.js */
     this.console = new com.nuclearunicorn.game.log.Console(this);
+    /** @type {any} Telemetry - loose to break the back-reference cycle, see the typedefs above */
     this.telemetry = new classes.game.Telemetry(this);
+    /** @type {any} Server - loose to break the back-reference cycle, see the typedefs above */
     this.server = new classes.game.Server(this);
+    /** @type {any} Preview - owns read-only KGNet save previews, see js/preview.js */
     this.preview = new classes.game.Preview(this);
+    /** @type {any} com.nuclearunicorn.game.Math, see js/math.js */
     this.math = new com.nuclearunicorn.game.Math();
 
     this.resPool = new classes.managers.ResourceManager(this);
@@ -2548,7 +2495,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     this.village = new classes.managers.VillageManager(this);
     this.resPool.setVillage(this.village);
 
-    var managers = [
+    const managers = [
       { id: "challenges", class: "ChallengesManager" }, //challenges must be *before* space for a certain policy to work.
       { id: "workshop", class: "WorkshopManager" },
       { id: "diplomacy", class: "DiplomacyManager" },
@@ -2564,21 +2511,21 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       { id: "settings", class: "SettingsManager" },
     ];
 
-    for (var i in managers) {
-      var manager = managers[i];
+    for (const i in managers) {
+      const manager = managers[i];
       if (!window["classes"]["managers"][manager.class]) {
         throw "Unable to load tab manager '" + manager.class + "'";
       }
 
       this[manager.id] = new window["classes"]["managers"][manager.class](this);
-      var managerRef = this[manager.id];
+      const managerRef = this[manager.id];
       managerRef.id = manager.id;
       this.managers.push(managerRef);
     }
 
     //very sloppy design, could we just use an array for tab managers?
 
-    var tabRegistry = [
+    const tabRegistry = [
       {
         class: com.nuclearunicorn.game.ui.tab.BuildingsModern,
         name: "buildings.tabName",
@@ -2656,9 +2603,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       });
     }
 
-    var game = this;
+    const game = this;
     tabRegistry.forEach(function (tab) {
-      var tabProp = new tab.class(
+      const tabProp = new tab.class(
         {
           name: $I(tab.name),
           id: tab.id,
@@ -2704,16 +2651,16 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     //Update descriptions of some policies where it's a pain to call game.upgrade every time something changes.
     this.timer.addEvent(
       dojo.hitch(this, function () {
-        var policies = ["upfrontPayment", "sharkRelationsMerchants"];
-        for (var i = 0; i < policies.length; i++) {
-          var thePolicy = game.science.getPolicy(policies[i]);
+        const policies = ["upfrontPayment", "sharkRelationsMerchants"];
+        for (let i = 0; i < policies.length; i++) {
+          const thePolicy = game.science.getPolicy(policies[i]);
           thePolicy.calculateEffects(thePolicy, this);
         }
       }),
       25,
     ); //every 5 seconds
 
-    var ONE_MIN = this.ticksPerSecond * 60;
+    const ONE_MIN = this.ticksPerSecond * 60;
     this.timer.addEvent(
       dojo.hitch(this, function () {
         this.achievements.update();
@@ -2760,18 +2707,48 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     );
 
     this.effectsMgr = new com.nuclearunicorn.game.EffectsManager(this);
-  },
+  }
+
+  /**
+   * @param {any} object - building metadata, or null to clear the selection
+   * @param {HTMLElement} [domNode]
+   */
+  setSelectedObject(object, domNode) {
+    this.selectedBuilding = object;
+    this.selectedBuildingDomNode = domNode;
+    publish("ui/update", this);
+  }
+
+  clearSelectedObject() {
+    this.selectedBuilding = null;
+    this.selectedBuildingDomNode = null;
+    publish("ui/update", this);
+  }
+
+  /**
+   * Build platform, from version.json: "web" | "mobile" | "steam".
+   * Single source of truth - never fork this per platform, ship a different version.json instead.
+   * @returns {"web" | "mobile" | "steam"}
+   */
+  getPlatform() {
+    return (window.KGVersion && window.KGVersion.platform) || "web";
+  }
+
+  /** @returns {boolean} */
+  isMobile() {
+    return this.getPlatform() == "mobile";
+  }
 
   /**
    * @param {string} flagId - key into `featureFlags`
    * @returns {boolean} always true on localhost, so devs see everything
    */
-  getFeatureFlag: function (flagId) {
+  getFeatureFlag(flagId) {
     if (this.isMobile()) {
       return this.featureFlags[flagId]["mobile"];
     }
-    var host = window.location.hostname;
-    var isLocalhost =
+    const host = window.location.hostname;
+    const isLocalhost =
       window.location.protocol == "file:" ||
       host == "localhost" ||
       host == "127.0.0.1" ||
@@ -2781,20 +2758,20 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       return true;
     }
 
-    var isBeta = window.location.href.indexOf("beta") >= 0;
+    const isBeta = window.location.href.indexOf("beta") >= 0;
     return this.featureFlags[flagId][isBeta ? "beta" : "main"];
-  },
+  }
 
   //update winter catnip consumption for the UI every 5-10 seconds to avoid calculating it every tick
-  updateWinterCatnip: function () {
+  updateWinterCatnip() {
     this.winterCatnipPerTick = this.calcResourcePerTick("catnip", {
       modifiers: {
         catnip: 0.25,
       },
     }); //calculate estimate winter per tick for catnip;
-  },
+  }
 
-  heartbeat: function () {
+  heartbeat() {
     if (this.isReadOnly()) {
       return;
     }
@@ -2802,36 +2779,36 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       opts: this.opts,
       year: this.calendar.year,
     });
-  },
+  }
 
   /**
    * Management of effects
    * @param {string} effectName
    * @returns {EffectMeta} never null - unknown effects fall back to `{title: effectName}`
    */
-  getEffectMeta: function (effectName) {
+  getEffectMeta(effectName) {
     // Try to create Meta automatically, if it fails, check statics, if it fails, by default
-    var effectMetaDynamic = this.effectsMgr.effectMeta(effectName);
+    const effectMetaDynamic = this.effectsMgr.effectMeta(effectName);
     if (effectMetaDynamic != 0) {
       return effectMetaDynamic;
     } else {
-      var effectMetaStatic = this.effectsMgr.statics.effectMeta[effectName];
+      const effectMetaStatic = this.effectsMgr.statics.effectMeta[effectName];
       if (typeof effectMetaStatic != "undefined") {
         return this.effectsMgr.statics.effectMeta[effectName];
       } else {
         return { title: effectName };
       }
     }
-  },
+  }
   /**
    * @param {string} effectName
    * @returns {number} 0 for effects nothing contributes to
    */
-  getEffect: function (effectName) {
+  getEffect(effectName) {
     return this.globalEffectsCached[effectName] || 0;
-  },
+  }
 
-  updateCaches: function () {
+  updateCaches() {
     this.globalEffectsCached = {};
 
     this.workshop.updateEffectCached();
@@ -2847,7 +2824,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     this.bld.cacheCathPollutionPerTick();
 
     this.updateResources();
-  },
+  }
 
   // Limited Diminishing Return
   //getHyperbolicEffect
@@ -2856,27 +2833,27 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {number} limit - the value the result asymptotically approaches
    * @returns {number} same sign as `effect`
    */
-  getLimitedDR: function (effect, limit) {
-    var absEffect = Math.abs(effect);
+  getLimitedDR(effect, limit) {
+    const absEffect = Math.abs(effect);
 
-    var maxUndiminished = 0.75 * limit; //first 75% is free from diminishing returns
+    const maxUndiminished = 0.75 * limit; //first 75% is free from diminishing returns
 
     if (absEffect <= maxUndiminished) {
       //Not high enough for diminishing returns to apply
       return effect < 0 ? -absEffect : absEffect;
     }
 
-    var diminishedPortion = absEffect - maxUndiminished;
+    const diminishedPortion = absEffect - maxUndiminished;
 
-    var delta = 0.25 * limit; //Lower values will approach 1 more quickly.
+    const delta = 0.25 * limit; //Lower values will approach 1 more quickly.
 
     // The last 25% will approach .25 but cannot actually reach it
-    var diminishedEffect = (1 - delta / (diminishedPortion + delta)) * delta;
+    const diminishedEffect = (1 - delta / (diminishedPortion + delta)) * delta;
 
-    var totalEffect = maxUndiminished + diminishedEffect;
+    const totalEffect = maxUndiminished + diminishedEffect;
 
     return effect < 0 ? -totalEffect : totalEffect;
-  },
+  }
 
   /**
    * Display a message in the console. Returns a <span> node of a text container
@@ -2886,17 +2863,17 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {boolean} [noBullet]
    * @returns {HTMLElement}
    */
-  msg: function (message, type, tag, noBullet) {
+  msg(message, type, tag, noBullet) {
     return this.console.msg(message, type, tag, noBullet);
-  },
+  }
 
-  clearLog: function () {
+  clearLog() {
     document.getElementById("gameLog").innerHTML = "";
     this.console.clear();
     this.lastDateMessage = null;
-  },
+  }
 
-  saveUI: function () {
+  saveUI() {
     if (this.isReadOnly()) {
       return;
     }
@@ -2912,9 +2889,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         duration: 1200,
       })
       .play();
-  },
+  }
 
-  resetState: function () {
+  resetState() {
     this.colorScheme = "";
     this.unlockedSchemes = this.ui.defaultSchemes;
     this.karmaKittens = 0;
@@ -2957,16 +2934,16 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 
     this.undoChange = null;
     this._publish("server/undoStateChanged");
-  },
+  }
 
   /**
    * dojo 1.6 wants the args wrapped in an array, later versions don't.
    * @param {string} topic
    * @param {any} [arg]
    */
-  _publish: function (topic, arg) {
+  _publish(topic, arg) {
     publish(topic, arg);
-  },
+  }
 
   /**
    * Gate for every mutating entry point: save, load, reset, wipe, cloud sync, buttons.
@@ -2974,17 +2951,17 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * advertised behaviour, not something worth logging about.
    * @returns {boolean} true while a read-only save preview is on screen
    */
-  isReadOnly: function () {
+  isReadOnly() {
     return this.previewMode;
-  },
+  }
 
-  reload: function () {
+  reload() {
     if (this.isReadOnly()) {
       return;
     }
     this.save();
     window.location.reload();
-  },
+  }
 
   /**
    * Do not serialize properties with undefined values even if they exist on the metadata
@@ -2992,16 +2969,16 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {any} value
    * @returns {any}
    */
-  JSONreplacer: function (key, value) {
+  JSONreplacer(key, value) {
     return value == undefined ? undefined : value;
-  },
+  }
 
   /**
    * Collect every manager's state, write it to localStorage, and hand the
    * un-stringified blob back - callers (export, KGNet upload) expect the object.
    * @returns {SaveData}
    */
-  save: function () {
+  save() {
     if (this.previewMode) {
       // read-only preview: hand back what we are showing, serialize nothing, store nothing
       return this._parseLSSaveData();
@@ -3017,7 +2994,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 
     this.ticksBeforeSave = this.autosaveFrequency;
 
-    var saveData = {
+    const saveData = {
       saveVersion: this.saveVersion,
     };
 
@@ -3028,7 +3005,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     this.console.save(saveData);
     this.telemetry.save(saveData);
 
-    for (var i in this.managers) {
+    for (const i in this.managers) {
       this.managers[i].save(saveData);
     }
 
@@ -3047,8 +3024,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       lastBackup: this.lastBackup,
     };
 
-    var preparedSaveData = this._prepareSaveData(saveData);
-    var saveDataString = this._saveDataToString(preparedSaveData);
+    const preparedSaveData = this._prepareSaveData(saveData);
+    const saveDataString = this._saveDataToString(preparedSaveData);
     try {
       LCstorage["com.nuclearunicorn.kittengame.savedata"] = saveDataString;
       console.log("Game saved");
@@ -3061,36 +3038,36 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     this.ui.save();
 
     return preparedSaveData;
-  },
+  }
 
   /**
    * @param {SaveData} saveData
    * @returns {SaveData} the same object - external `game/beforesave` listeners may have mutated it
    */
-  _prepareSaveData: function (saveData) {
+  _prepareSaveData(saveData) {
     // Allow external scripts to consume the `game/beforesave` event to manipulate
     // this save data state.
     // This event is currently entirely for external consumers.
     this._publish("game/beforesave", saveData);
 
     return saveData;
-  },
+  }
 
   /**
    * @param {SaveData} saveData
    * @returns {string} raw JSON, or an LZ blob once it outgrows the 5mb localStorage limit
    */
-  _saveDataToString: function (saveData) {
-    var saveDataString = JSON.stringify(saveData, this.JSONreplacer);
+  _saveDataToString(saveData) {
+    let saveDataString = JSON.stringify(saveData, this.JSONreplacer);
     //5mb limit workaround
     if (saveDataString.length > 5000000 || this.opts.forceLZ) {
       console.log("compressing the save file...");
       saveDataString = this.compressLZData(saveDataString, true);
     }
     return saveDataString;
-  },
+  }
 
-  _wipe: function () {
+  _wipe() {
     this.timer.scheduleEvent(
       dojo.hitch(this, function () {
         this.mobileSaveOnPause = false;
@@ -3099,10 +3076,10 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         window.location.reload();
       }),
     );
-  },
+  }
 
-  wipe: function () {
-    var game = this;
+  wipe() {
+    const game = this;
     if (this.isReadOnly()) {
       return;
     }
@@ -3119,24 +3096,24 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         );
       },
     );
-  },
+  }
 
-  closeOptions: function () {
+  closeOptions() {
     $("#optionsDiv").hide();
     this.render();
-  },
+  }
 
   /** @param {string} themeId */
-  toggleScheme: function (themeId) {
+  toggleScheme(themeId) {
     this.colorScheme = themeId;
     this.updateOptionsUI();
-  },
+  }
 
-  togglePause: function () {
+  togglePause() {
     if (this.isReadOnly()) {
       return;
     }
-    var pauseBtn = document.getElementById("pauseBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
     this.isPaused = !this.isPaused;
     pauseBtn.innerHTML = this.isPaused ? $I("ui.unpause") : $I("ui.pause");
 
@@ -3146,12 +3123,12 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       this.time.gainTemporalFlux(this.pauseTimestamp);
       this.pauseTimestamp = 0;
     }
-  },
+  }
 
-  updateOptionsUI: function () {
+  updateOptionsUI() {
     this.ui.updateOptions();
     this._publish("game/options", this);
-  },
+  }
 
   /**
    * Returns a save data JSON from a base64 or utf16 compressed lz blob
@@ -3159,33 +3136,33 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {string} lzData
    * @returns {string}
    */
-  decompressLZData: function (lzData) {
-    var decompressedAsBase64 = LZString.decompressFromBase64(lzData);
+  decompressLZData(lzData) {
+    const decompressedAsBase64 = LZString.decompressFromBase64(lzData);
     return decompressedAsBase64 && decompressedAsBase64[0] == "{"
       ? decompressedAsBase64
       : LZString.decompressFromUTF16(lzData);
-  },
+  }
 
   /**
    * @param {string} json
    * @param {boolean} [useUTF16] - utf16 packs denser, base64 survives copy-paste
    * @returns {string}
    */
-  compressLZData: function (json, useUTF16) {
+  compressLZData(json, useUTF16) {
     //todo check game compatibility flags
     //console.log("base64 length:", LZString.compressToBase64(json).length, "utf-16 length:", LZString.compressToUTF16(json).length);
     return useUTF16
       ? LZString.compressToUTF16(json)
       : LZString.compressToBase64(json);
-  },
+  }
 
   /**
    * @param {string} [lsData] - raw save blob; defaults to the one in localStorage
    * @returns {SaveData}
    */
-  _parseLSSaveData: function (lsData) {
-    var data = null;
-    var localStorageData =
+  _parseLSSaveData(lsData) {
+    let data = null;
+    const localStorageData =
       lsData !== undefined
         ? lsData
         : LCstorage["com.nuclearunicorn.kittengame.savedata"];
@@ -3195,18 +3172,18 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     } else {
       data = this.decompressLZData(localStorageData);
     }
-    var saveData = JSON.parse(data);
+    const saveData = JSON.parse(data);
 
     //console.log("Parse _parseLSSaveData complete, data:", data, "saveData:", saveData);
     return saveData;
-  },
+  }
 
   /**
    * Reset to a pristine state, then replay the localStorage save over it.
    * @returns {boolean} false if the blob failed to parse - the caller must NOT
    *   save over localStorage afterwards, or the broken save is made permanent.
    */
-  load: function () {
+  load() {
     var data = LCstorage["com.nuclearunicorn.kittengame.savedata"];
     this.resetState();
     this.currentSaveIsBroken = false;
@@ -3215,7 +3192,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       this.updateOptionsUI();
       return;
     }
-    var success = true;
+    let success = true;
 
     try {
       var saveData = this._parseLSSaveData();
@@ -3242,7 +3219,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         this.telemetry.load(saveData);
         this.ui.renderFilters();
 
-        for (var i in this.managers) {
+        for (const i in this.managers) {
           console.log("game#load - Processing", this.managers[i].id, "...");
           this.managers[i].load(saveData);
         }
@@ -3301,7 +3278,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 
       // ora ora
       if (data.opts) {
-        for (var opt in data.opts) {
+        for (const opt in data.opts) {
           this.opts[opt] = data.opts[opt];
         }
         if (data.opts.tooltipsInRightColumn == undefined) {
@@ -3354,27 +3331,27 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     this.updateCaches();
 
     return success;
-  },
+  }
 
   //btw, ie11 is horrible crap and should not exist
-  saveExport: function () {
+  saveExport() {
     if (this.isReadOnly()) {
       return;
     }
-    var data = this.save();
-    var dataString = JSON.stringify(data);
+    const data = this.save();
+    const dataString = JSON.stringify(data);
 
-    var encodedData = this.compressLZData(dataString);
+    const encodedData = this.compressLZData(dataString);
     this.ui.saveExport(encodedData);
-  },
+  }
 
-  saveImport: function () {
-    var game = this;
+  saveImport() {
+    const game = this;
     if (this.isReadOnly()) {
       return;
     }
     this.ui.confirm("", $I("save.import.confirmation.msg"), function () {
-      var data = $("#importData").val().replace(/\s/g, "");
+      const data = $("#importData").val().replace(/\s/g, "");
       if (data) {
         game.saveImportText(data, function (error) {
           $("#importDiv").hide();
@@ -3382,21 +3359,21 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         });
       }
     });
-  },
+  }
 
   /** @param {boolean} [withFullName] - tag the filename with run number and in-game date */
-  saveToFile: function (withFullName) {
+  saveToFile(withFullName) {
     if (this.isReadOnly()) {
       return;
     }
-    var $link = $("#download-link");
+    const $link = $("#download-link");
 
-    var data = JSON.stringify(this.save());
-    var lzdata = this.compressLZData(data);
-    var blob = new Blob([lzdata], { type: "text/plain" });
+    const data = JSON.stringify(this.save());
+    const lzdata = this.compressLZData(data);
+    const blob = new Blob([lzdata], { type: "text/plain" });
     $link.attr("href", window.URL.createObjectURL(blob));
 
-    var filename = "Kittens Game";
+    let filename = "Kittens Game";
     if (withFullName) {
       filename +=
         " - Run " +
@@ -3411,26 +3388,31 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     $link.attr("download", filename + ".txt");
 
     $link.get(0).dispatchEvent(new MouseEvent("click"));
-  },
+  }
 
-  saveImportText: function (lzdata, callback) {
+  /**
+   * Deferred to the next tick so a load never lands mid-update.
+   * @param {string} lzdata - compressed save blob
+   * @param {(error?: any) => void} callback
+   */
+  saveImportText(lzdata, callback) {
     this.timer.scheduleEvent(
       dojo.hitch(this, this._loadSaveJson, lzdata, callback),
     );
-  },
+  }
 
   //TODO: add some additional checks and stuff?
   /**
    * @param {string} lzdata
    * @param {(error?: any) => void} callback
    */
-  _loadSaveJson: function (lzdata, callback) {
+  _loadSaveJson(lzdata, callback) {
     if (this.isReadOnly()) {
       callback("read-only preview");
       return;
     }
     try {
-      var jsonString = this.decompressLZData(lzdata);
+      const jsonString = this.decompressLZData(lzdata);
       if (jsonString && jsonString[0] == "{") {
         LCstorage["com.nuclearunicorn.kittengame.savedata"] = lzdata;
       } else {
@@ -3447,7 +3429,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       console.log("Couldn't import the save of the game:", e.stack);
       callback(e);
     }
-  },
+  }
 
   /**
    * Oh brave and noble soul, before adding a line to this method, please read this:
@@ -3463,7 +3445,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @returns {SaveData} the same object, now at the current saveVersion
    */
 
-  migrateSave: function (save) {
+  migrateSave(save) {
     if (save.saveVersion === undefined) {
       save.saveVersion = 1;
     }
@@ -3532,7 +3514,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       // Use .on instead of .val and .enabled for all buildings
       if (save.religion && save.religion.ru) {
         for (var i = 0; i < save.religion.ru.length; i++) {
-          var saveRU = save.religion.ru[i];
+          const saveRU = save.religion.ru[i];
           // Hack to fix old saves
           if (saveRU.researched && (saveRU.val == 0 || saveRU.val == null)) {
             saveRU.val = 1;
@@ -3568,9 +3550,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     if (save.saveVersion == 5) {
       // Move energy into a true resource
       if (save.time && save.time.energy && save.resources) {
-        var changement = false;
+        let changement = false;
         for (var i = 0; i < save.resources.length; i++) {
-          var res = save.resources[i];
+          const res = save.resources[i];
           if (res.name == "temporalFlux") {
             res.value = save.time.energy;
             changement = true;
@@ -3578,7 +3560,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
           }
         }
         if (!changement) {
-          var resTE = {
+          const resTE = {
             name: "temporalFlux",
             title: $I("resources.temporalFlux.title"),
             description: "",
@@ -3651,7 +3633,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
             save.space.programs[i].name == "rorschachMission" &&
             save.space.programs[i].on == 1
           ) {
-            var centaurusSystemMission = {
+            const centaurusSystemMission = {
               name: "centaurusSystemMission",
               val: 0,
               on: 0,
@@ -3685,7 +3667,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
             save.religion.ru[i].name == "transcendence" &&
             save.religion.ru[i].on == 1
           ) {
-            var atheism = {
+            const atheism = {
               name: "atheism",
               researched: false,
               unlocked: true,
@@ -3704,7 +3686,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 
     if (save.saveVersion == 12) {
       if (save.religion && save.religion.tcratio && save.religion.tu) {
-        var transcendenceLevel = Math.max(
+        const transcendenceLevel = Math.max(
           0,
           Math.round(
             Math.log(10 * this.getUnlimitedDR(save.religion.tcratio, 0.1)),
@@ -3748,10 +3730,10 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 
     if (save.saveVersion == 14) {
       if (save.space && save.space.planets) {
-        for (var planetId in save.space.planets) {
+        for (const planetId in save.space.planets) {
           var planet = save.space.planets[planetId];
           if (planet.buildings) {
-            for (var buildingId in planet.buildings) {
+            for (const buildingId in planet.buildings) {
               var building = planet.buildings[buildingId];
               if (typeof building.unlocked != "undefined") {
                 building.unlockable = building.unlocked;
@@ -3767,16 +3749,16 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     return save;
-  },
+  }
 
   /** @param {any} ui - see js/ui.js; the web and mobile builds pass different ones */
-  setUI: function (ui) {
+  setUI(ui) {
     this.ui = ui;
     ui.setGame(this);
     this.console.ui = ui;
-  },
+  }
 
-  render: function () {
+  render() {
     if (!this.ui) {
       throw "Unable to render game state, no UI manager";
     }
@@ -3787,7 +3769,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     // reduce flicker
     this.ui.update();
     this.calendar.update();
-  },
+  }
 
   /**
    * Returns an estimated production amount per tick for a given resource.
@@ -3843,24 +3825,24 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {any} [season] - season override; the current one is used otherwise
    * @returns {number} 0 rather than NaN when the maths degenerates
    */
-  calcResourcePerTick: function (resName, season) {
-    var res = this.resPool.get(resName);
+  calcResourcePerTick(resName, season) {
+    const res = this.resPool.get(resName);
 
     // BUILDING PerTickBase
-    var perTick = this.getEffect(res.name + "PerTickBase");
+    let perTick = this.getEffect(res.name + "PerTickBase");
 
     // SPACE RATIO CALCULATION
-    var spaceRatio = 1 + this.getEffect("spaceRatio");
+    let spaceRatio = 1 + this.getEffect("spaceRatio");
     if (
       this.workshop.get("spaceManufacturing").researched &&
       res.name != "uranium"
     ) {
-      var factory = this.bld.get("factory");
+      const factory = this.bld.get("factory");
       spaceRatio *= 1 + factory.on * factory.effects["craftRatio"] * 0.75;
     }
 
     // +SPACE PerTickBase
-    var perTickBaseSpace =
+    const perTickBaseSpace =
       this.getEffect(res.name + "PerTickBaseSpace") * spaceRatio;
 
     perTick += perTickBaseSpace;
@@ -3869,15 +3851,15 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     perTick *= this.calendar.getWeatherMod(res);
 
     // +VILLAGE JOB PRODUCTION
-    var resMapProduction = this.village.getResProduction();
-    var resProduction = resMapProduction[res.name]
+    const resMapProduction = this.village.getResProduction();
+    let resProduction = resMapProduction[res.name]
       ? resMapProduction[res.name]
       : 0;
 
     // +HOLY GENOCIDE SCALING BONUS
 
     //TODO: calculate prod scaling effect differently for HG
-    var hgScalingBonus = this.religion.getHGScalingBonus();
+    const hgScalingBonus = this.religion.getHGScalingBonus();
 
     //var hgScalingBonus = Math.pow(1.01, this.religion.getTU("holyGenocide").val * 2);
     resProduction = resProduction * hgScalingBonus;
@@ -3886,7 +3868,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     perTick += resProduction;
 
     // +VILLAGE JOB PRODUCTION (UPGRADE EFFECTS JOBS)
-    var workshopResRatio = this.getEffect(res.name + "JobRatio");
+    const workshopResRatio = this.getEffect(res.name + "JobRatio");
     perTick += resProduction * workshopResRatio;
 
     // +*BEFORE PRODUCTION BOOST (UPGRADE EFFECTS GLOBAL)
@@ -3903,13 +3885,13 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 
     // +*AFTER PRODUCTION REDUCTION (SPECIAL STEAMWORKS HACK FOR COAL)
     var steamworks = this.bld.get("steamworks");
-    var swEffectGlobal = steamworks.effects[res.name + "RatioGlobal"];
+    const swEffectGlobal = steamworks.effects[res.name + "RatioGlobal"];
     if (steamworks.on > 0 && swEffectGlobal) {
       perTick *= 1 + swEffectGlobal;
     }
 
     // *PARAGON BONUS
-    var paragonProductionRatio = this.prestige.getParagonProductionRatio();
+    let paragonProductionRatio = this.prestige.getParagonProductionRatio();
     if (resName == "catnip" && this.challenges.isActive("winterIsComing")) {
       paragonProductionRatio = 0; //winter has come
     }
@@ -3922,10 +3904,10 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     //ParagonSpaceProductionRatio definition 1/4
-    var paragonSpaceProductionRatio = 1 + paragonProductionRatio * 0.05;
+    let paragonSpaceProductionRatio = 1 + paragonProductionRatio * 0.05;
 
     // +BUILDING AUTOPROD
-    var perTickAutoprod = this.getEffect(res.name + "PerTickAutoprod");
+    let perTickAutoprod = this.getEffect(res.name + "PerTickAutoprod");
     perTickAutoprod *= paragonSpaceProductionRatio;
     perTickAutoprod *=
       1 +
@@ -3940,7 +3922,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       res.name != "catnip"
     ) {
       var steamworks = this.bld.get("steamworks");
-      var swRatio =
+      const swRatio =
         steamworks.on > 0
           ? 1 + steamworks.effects["magnetoBoostRatio"] * steamworks.on
           : 1;
@@ -3997,7 +3979,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 
     //CYCLE FESTIVAL EFFECTS
 
-    var effects = {};
+    const effects = {};
     effects[resName] = perTick;
     this.calendar.cycleEffectsFestival(effects);
     perTick = effects[resName];
@@ -4008,15 +3990,15 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       (1 + this.getEffect(res.name + "PerTickRatio"));
 
     // -EARTH CONSUMPTION
-    var resMapConsumption = this.village.getResConsumption();
-    var resConsumption = resMapConsumption[res.name] || 0;
+    const resMapConsumption = this.village.getResConsumption();
+    let resConsumption = resMapConsumption[res.name] || 0;
     resConsumption *= 1 + this.getEffect(res.name + "DemandRatio");
     if (
       res.name == "catnip" &&
       this.village.sim.kittens.length > 0 &&
       this.village.happiness > 1
     ) {
-      var hapinnessConsumption = Math.max(
+      const hapinnessConsumption = Math.max(
         this.village.happiness *
           (1 + this.getEffect("hapinnessConsumptionRatio")) -
           1,
@@ -4042,14 +4024,14 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       1 +
       this.resPool.get("sorrow").value * this.getEffect("blsProductionBonus");
     //pact Global Production Ratio- effect from pacts per pyramid
-    var pyramidGlobalProductionRatio = this.getEffect(
+    const pyramidGlobalProductionRatio = this.getEffect(
       "pyramidGlobalProductionRatio",
     );
     perTick *= 1 + pyramidGlobalProductionRatio;
 
     //pyramid faith ratio
     if (res.name == "faith") {
-      var pyramidFaithRatio = this.getEffect("pyramidFaithRatio");
+      const pyramidFaithRatio = this.getEffect("pyramidFaithRatio");
       perTick *= 1 + pyramidFaithRatio;
     }
     //policy ratio effects
@@ -4061,7 +4043,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     return perTick;
-  },
+  }
   /**
    * Appends the modifiers that apply to every sub-stack (necrocracy, policy,
    * destruction) so each nested group totals up the same way the flat maths does.
@@ -4069,8 +4051,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {string} resName
    * @returns {ResStack} the same array
    */
-  addGlobalModToStack: function (array, resName) {
-    var game = this;
+  addGlobalModToStack(array, resName) {
+    const game = this;
     if (game.science.getPolicy("necrocracy").researched) {
       array.push({
         name: $I("res.stack.necrocracy"),
@@ -4091,7 +4073,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       value: game.getEffect("pyramidGlobalProductionRatio"),
     });
     return array;
-  },
+  }
   /**
    * Generates a stack of resource modifiers. (TODO: use it with resource per tick calculation logic)
    * @param {string} resName
@@ -4099,13 +4081,13 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {any} [season]
    * @returns {ResStack} undefined for an unknown resource
    */
-  getResourcePerTickStack: function (resName, calcAutomatedEffect, season) {
+  getResourcePerTickStack(resName, calcAutomatedEffect, season) {
     /** @type {ResStack} */
-    var stack = [];
+    const stack = [];
 
-    var res = null;
-    for (var i in this.resPool.resources) {
-      var _res = this.resPool.resources[i];
+    let res = null;
+    for (const i in this.resPool.resources) {
+      const _res = this.resPool.resources[i];
       if (_res.name == resName) {
         res = _res;
         break;
@@ -4125,17 +4107,17 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     });
 
     // SPACE RATIO CALCULATION
-    var spaceRatio = 1 + this.getEffect("spaceRatio");
+    let spaceRatio = 1 + this.getEffect("spaceRatio");
     if (
       this.workshop.get("spaceManufacturing").researched &&
       res.name != "uranium"
     ) {
-      var factory = this.bld.get("factory");
+      const factory = this.bld.get("factory");
       spaceRatio *= 1 + factory.on * factory.effects["craftRatio"] * 0.75;
     }
 
     // +SPACE PerTickBase
-    var perTickBaseSpaceStack = [];
+    const perTickBaseSpaceStack = [];
     //---->
     perTickBaseSpaceStack.push({
       name: $I("res.stack.spaceProduction"),
@@ -4159,9 +4141,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     });
 
     // +VILLAGE JOB PRODUCTION
-    var resMapProduction = this.village.getResProduction();
-    var hgScalingBonus = this.religion.getHGScalingBonus() - 1;
-    var villageStack = [];
+    const resMapProduction = this.village.getResProduction();
+    const hgScalingBonus = this.religion.getHGScalingBonus() - 1;
+    const villageStack = [];
     //---->
     villageStack.push({
       name: $I("res.stack.village"),
@@ -4211,7 +4193,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 
     // +*AFTER PRODUCTION REDUCTION (SPECIAL STEAMWORKS HACK FOR COAL)
     var steamworks = this.bld.get("steamworks");
-    var swEffectGlobal = steamworks.effects[res.name + "RatioGlobal"];
+    const swEffectGlobal = steamworks.effects[res.name + "RatioGlobal"];
     if (steamworks.on > 0 && swEffectGlobal) {
       stack.push({
         name: $I("res.stack.steamworks"),
@@ -4221,7 +4203,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     // *PARAGON BONUS
-    var paragonProductionRatio = this.prestige.getParagonProductionRatio();
+    let paragonProductionRatio = this.prestige.getParagonProductionRatio();
     if (resName == "catnip" && this.challenges.isActive("winterIsComing")) {
       paragonProductionRatio = 0; //winter has come
     }
@@ -4242,12 +4224,12 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     //ParagonSpaceProductionRatio definition 1/4
-    var paragonSpaceProductionRatio = 1 + paragonProductionRatio * 0.05;
-    var rankLeaderBonusConversion =
+    let paragonSpaceProductionRatio = 1 + paragonProductionRatio * 0.05;
+    const rankLeaderBonusConversion =
       this.getEffect("rankLeaderBonusConversion") *
       (this.village.leader ? this.village.leader.rank : 0);
     // +BUILDING AUTOPROD
-    var buildingAutoprod = [];
+    const buildingAutoprod = [];
     // ---->
     buildingAutoprod.push({
       name: $I("res.stack.convProd"),
@@ -4274,7 +4256,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       res.name != "catnip"
     ) {
       var steamworks = this.bld.get("steamworks");
-      var swRatio =
+      const swRatio =
         steamworks.on > 0
           ? 1 + steamworks.effects["magnetoBoostRatio"] * steamworks.on
           : 1;
@@ -4344,7 +4326,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
           this.resPool.get("sorrow").value,
       });
     }
-    var pyramidGlobalProductionRatio = this.getEffect(
+    const pyramidGlobalProductionRatio = this.getEffect(
       "pyramidGlobalProductionRatio",
     );
     stack.push({
@@ -4352,7 +4334,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       type: "ratio",
       value: pyramidGlobalProductionRatio,
     });
-    var pyramidFaithRatio = this.getEffect("pyramidFaithRatio");
+    const pyramidFaithRatio = this.getEffect("pyramidFaithRatio");
     if (res.name == "faith") {
       stack.push({
         name: $I("res.stack.extermination"),
@@ -4381,8 +4363,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     });
 
     // +AUTOMATED PRODUCTION SPACE
-    var perTickAutoprodSpaceStack = [];
-    var spaceParagonSubStack = [];
+    const perTickAutoprodSpaceStack = [];
+    const spaceParagonSubStack = [];
     //---->
     perTickAutoprodSpaceStack.push({
       name: $I("res.stack.spaceConvProd"),
@@ -4395,7 +4377,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       type: "ratio",
       value: spaceRatio - 1,
     });
-    var transferBonus = this.getEffect("prodTransferBonus");
+    const transferBonus = this.getEffect("prodTransferBonus");
     // if transferBonus == 0, then it won't show up in the tooltip, but
     // spaceParagon would still show up, which would make the tooltip
     // look very misleading. so we manually hide the paragon line in
@@ -4417,7 +4399,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     stack.push(perTickAutoprodSpaceStack);
 
     // +AUTOMATED PRODUCTION SPACE
-    var perTickSpace = [];
+    const perTickSpace = [];
     //---->
     perTickSpace.push({
       name: $I("res.stack.spaceConvProd"),
@@ -4437,10 +4419,10 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     // Can't be displayed because it's space building improvements.
 
     //CYCLE FESTIVAL EFFECTS
-    var effects = {};
+    const effects = {};
     effects[res.name] = 1;
     this.calendar.cycleEffectsFestival(effects);
-    var cycleEffect = effects[resName] - 1;
+    const cycleEffect = effects[resName] - 1;
 
     stack.push({
       name: $I("res.stack.festival"),
@@ -4448,7 +4430,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       value: cycleEffect,
     });
 
-    var baselineModifiers = [];
+    const baselineModifiers = [];
     // +BUILDING AND SPACE PerTick
 
     //----->
@@ -4467,7 +4449,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     //<----
 
     // VILLAGE CONSUMPTION (certain jobs)
-    var resAmbassadorConsumption = this.diplomacy.getAmbassadorEffect(
+    const resAmbassadorConsumption = this.diplomacy.getAmbassadorEffect(
       res.name + "ConsumptionAmbassadors",
     );
     if (resAmbassadorConsumption > 0) {
@@ -4490,15 +4472,15 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       value: this.workshop.getConsumptionEngineers()[res.name] || 0,
     });
     // -EARTH CONSUMPTION && -SPACE CONSUMPTION
-    var resMapConsumption = this.village.getResConsumption();
-    var resConsumption = resMapConsumption[res.name] || 0;
+    const resMapConsumption = this.village.getResConsumption();
+    let resConsumption = resMapConsumption[res.name] || 0;
     resConsumption *= 1 + this.getEffect(res.name + "DemandRatio");
     if (
       res.name == "catnip" &&
       this.village.sim.kittens.length > 0 &&
       this.village.happiness > 1
     ) {
-      var hapinnessConsumption = Math.max(
+      const hapinnessConsumption = Math.max(
         this.village.happiness *
           (1 + this.getEffect("hapinnessConsumptionRatio")) -
           1,
@@ -4525,9 +4507,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 
     // BIOME EXPLORATION
     if (res.name == "manpower") {
-      var biome = this.village.getBiome(this.village.map.currentBiome);
+      const biome = this.village.getBiome(this.village.map.currentBiome);
       if (biome) {
-        var exploreCost = this.village.map.getExplorationCost();
+        const exploreCost = this.village.map.getExplorationCost();
         stack.push({
           name: $I("res.stack.exploration"),
           type: "fixed",
@@ -4543,18 +4525,18 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       value: this.timeAccelerationRatio(),
     });
     return stack;
-  },
+  }
 
   /**
    * @param {string} resName
    * @returns {ResStack} undefined for an unknown resource
    */
-  getResourcePerDayStack: function (resName) {
+  getResourcePerDayStack(resName) {
     /** @type {ResStack} */
-    var stack = [];
-    var res = null;
-    for (var resId in this.resPool.resources) {
-      var _res = this.resPool.resources[resId];
+    const stack = [];
+    let res = null;
+    for (const resId in this.resPool.resources) {
+      const _res = this.resPool.resources[resId];
       if (_res.name == resName) {
         res = _res;
         break;
@@ -4582,9 +4564,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
     if (resName == "necrocorn") {
       //ReligionManager keeps data on all corruption-related effects
-      var corruptionModifiers = this.religion.corruptionCached || [];
+      const corruptionModifiers = this.religion.corruptionCached || [];
       /** @type {ResStackEntry} */
-      var corruptionTotal = {
+      const corruptionTotal = {
         name: $I("res.stack.corruptionPerDay"),
         type: "perDay",
         value:
@@ -4592,10 +4574,10 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
           this.calendar.ticksPerDay,
       };
       /** @type {ResStack} */
-      var corruptionStack = [];
+      const corruptionStack = [];
       corruptionStack.push(corruptionTotal);
-      for (var i = 0; i < corruptionModifiers.length; i += 1) {
-        var modifier = corruptionModifiers[i];
+      for (let i = 0; i < corruptionModifiers.length; i += 1) {
+        const modifier = corruptionModifiers[i];
         switch (modifier.behavior) {
           case "additive":
             //Convert a per-tick effect to a per-day effect.
@@ -4623,18 +4605,18 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     return stack;
-  },
+  }
 
   /**
    * @param {string} resName
    * @returns {ResStack} undefined for an unknown resource
    */
-  getResourceOnYearStack: function (resName) {
+  getResourceOnYearStack(resName) {
     /** @type {ResStack} */
-    var stack = [];
-    var res = null;
-    for (var i in this.resPool.resources) {
-      var _res = this.resPool.resources[i];
+    const stack = [];
+    let res = null;
+    for (const i in this.resPool.resources) {
+      const _res = this.resPool.resources[i];
       if (_res.name == resName) {
         res = _res;
         break;
@@ -4672,32 +4654,32 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       value: this.getEffect("pyramidPerYearRatio"),
     });
     return stack;
-  },
+  }
   /** @returns {number} */
-  getCMBRBonus: function () {
+  getCMBRBonus() {
     return this.isCMBREnabled ? 0.2 : 0;
-  },
+  }
 
   /**
    * @param {string} tag - craft category, e.g. "metal"; leaders boost their own
    * @returns {number}
    */
-  getCraftRatio: function (tag) {
+  getCraftRatio(tag) {
     return (
       this.getEffect("craftRatio") +
       this.village.getEffectLeader("engineer", 0) +
       this.village.getEffectLeader(tag, 0)
     );
-  },
+  }
 
   /**
    * @param {string} craftedResName
    * @returns {number}
    */
-  getResCraftRatio: function (craftedResName) {
+  getResCraftRatio(craftedResName) {
     if (craftedResName == "wood") {
-      var policyRefineRatio = this.getEffect("refinePolicyRatio");
-      var refineRatio =
+      const policyRefineRatio = this.getEffect("refinePolicyRatio");
+      const refineRatio =
         policyRefineRatio +
         (1 + policyRefineRatio) * this.getEffect("refineRatio");
       return this.ironWill
@@ -4709,11 +4691,11 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         : refineRatio;
     }
 
-    var ratio = this.getCraftRatio(this.resPool.get(craftedResName).tag);
+    let ratio = this.getCraftRatio(this.resPool.get(craftedResName).tag);
 
     if (craftedResName == "blueprint") {
-      var bpRatio = this.getEffect("cadBlueprintCraftRatio");
-      var scienceBldAmt =
+      const bpRatio = this.getEffect("cadBlueprintCraftRatio");
+      const scienceBldAmt =
         this.bld.get("library").val +
         this.bld.get("academy").val +
         this.bld.get("observatory").val +
@@ -4722,8 +4704,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     if (craftedResName == "kerosene") {
-      var fRatio = 0.75 * this.getEffect("factoryRefineRatio"); //25% penalty
-      var amt = this.bld.get("factory").on;
+      const fRatio = 0.75 * this.getEffect("factoryRefineRatio"); //25% penalty
+      const amt = this.bld.get("factory").on;
       ratio *= 1 + amt * fRatio;
     }
 
@@ -4732,12 +4714,12 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     ratio *= 1 + this.getEffect(craftedResName + "GlobalCraftRatio") || 0;
 
     return ratio;
-  },
+  }
 
   /**
    * Update all tab managers, resources and UI controls
    */
-  update: function () {
+  update() {
     this.ticksBeforeSave--;
 
     if (this.ticksBeforeSave == 0) {
@@ -4763,17 +4745,17 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     this.ui.update();
 
     this.timer.afterUpdate();
-  },
+  }
 
   /** @returns {number} the effective tick rate, so countdowns respect time acceleration */
-  getTicksPerSecondUI: function () {
+  getTicksPerSecondUI() {
     return this.ticksPerSecond * (1 + this.timeAccelerationRatio());
-  },
+  }
 
   /** @returns {number} */
-  timeAccelerationRatio: function () {
+  timeAccelerationRatio() {
     return this.time.isAccelerated ? 0.5 : 0;
-  },
+  }
 
   /**
    * How should it be:
@@ -4787,7 +4769,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * update method can just kick twice in the accelerated mode
    *
    */
-  updateModel: function () {
+  updateModel() {
     this.resPool.update();
 
     this.bld.update();
@@ -4821,47 +4803,47 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     //nah, kittens are not a resource anymore (?)
-    var kittens = this.resPool.get("kittens");
+    const kittens = this.resPool.get("kittens");
     kittens.value = this.village.getKittens(); //just a simple way to display them
     kittens.maxValue = this.village.sim.maxKittens; //for HG
 
     this.timer.update();
-  },
+  }
 
   /** @param {Event} event */
-  huntAll: function (event) {
+  huntAll(event) {
     event.preventDefault();
     this.village.huntAll();
-  },
+  }
 
   /** @param {Event} event */
-  praise: function (event) {
+  praise(event) {
     event.preventDefault();
     this.religion.praise();
-  },
+  }
 
   /** @param {Event} event */
-  sacrificeAllUnicorns: function (event) {
+  sacrificeAllUnicorns(event) {
     event.preventDefault();
     this.religion.sacrificeAllUnicorns();
-  },
+  }
 
   /**
    * Updates a perTickValue of resource for UI
    */
-  updateResources: function () {
+  updateResources() {
     /**
      * Updating per tick value is actually a heavy operation. Why don't we do it per 3 tick and cache values?
      */
-    for (var i = 0; i < this.resPool.resources.length; i++) {
-      var res = this.resPool.resources[i];
+    for (let i = 0; i < this.resPool.resources.length; i++) {
+      const res = this.resPool.resources[i];
       if (res.calculatePerTick) {
         res.perTickCached = this.fixFloatPointNumber(
           this.calcResourcePerTick(res.name),
         );
       }
     }
-  },
+  }
 
   /**
    * Reads the value cached by `updateResources`, so this is cheap to call per frame.
@@ -4869,8 +4851,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {boolean} [withConversion] - fold in what converters (smelters, ...) consume
    * @returns {number}
    */
-  getResourcePerTick: function (resName, withConversion) {
-    var res = this.resPool.get(resName);
+  getResourcePerTick(resName, withConversion) {
+    const res = this.resPool.get(resName);
     if (res.calculatePerTick) {
       return withConversion
         ? res.perTickCached + this.getResourcePerTickConvertion(res.name)
@@ -4878,13 +4860,13 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     } else {
       return 0;
     }
-  },
+  }
 
   /**
    * @param {string} resName
    * @returns {number}
    */
-  getResourcePerDay: function (resName) {
+  getResourcePerDay(resName) {
     if (resName == "necrocorn") {
       return (
         this.religion.pactsManager.getNecrocornDeficitConsumptionModifier() *
@@ -4893,12 +4875,12 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       );
     }
     return this.getEffect(resName + "PerDay");
-  },
+  }
   /**
    * @param {string} resName
    * @returns {number}
    */
-  getResourceOnYearProduction: function (resName) {
+  getResourceOnYearProduction(resName) {
     if (resName == "antimatter") {
       if (this.resPool.energyProd < this.resPool.energyCons) {
         return 0;
@@ -4909,33 +4891,33 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       (1 + this.getEffect(resName + "PolicyRatio")) *
       (1 + this.getEffect("pyramidPerYearRatio"))
     );
-  },
+  }
   //Returns a negative value if something consumes the resource each tick (such as a Smelter)
   /**
    * @param {string} resName
    * @returns {number}
    */
-  getResourcePerTickConvertion: function (resName) {
+  getResourcePerTickConvertion(resName) {
     return this.fixFloatPointNumber(
       this.getEffect(resName + "PerTickCon") -
         /*use subtraction because getAmbassadorEffect returns positive value*/
         this.diplomacy.getAmbassadorEffect(resName + "ConsumptionAmbassadors"),
     );
-  },
+  }
 
   /**
    * @param {string} resName
    * @param {number} value - how many batches to craft
    */
-  craft: function (resName, value) {
+  craft(resName, value) {
     this.workshop.craft(resName, value);
     this.updateResources();
-  },
+  }
 
   /** @param {string} resName */
-  craftAll: function (resName) {
+  craftAll(resName) {
     if (resName == "wood") {
-      var game = this;
+      const game = this;
       // some way to protect people from refining all catnip during the winter
       if (this.getResourcePerTick("catnip", true) < 0) {
         this.ui.confirm(
@@ -4948,11 +4930,11 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         );
         return;
       }
-      var calendar = this.calendar,
+      const calendar = this.calendar,
         winterDays =
           calendar.daysPerSeason -
           (calendar.getCurSeason().name === "winter" ? calendar.day : 0);
-      var catnipPerTick = game.winterCatnipPerTick;
+      const catnipPerTick = game.winterCatnipPerTick;
       // adviser will advise against spending so much catnip that you couldn't survive the winter!
       if (0 + winterDays * catnipPerTick * calendar.ticksPerDay <= 0) {
         this.ui.confirm(
@@ -4968,21 +4950,21 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
     this.workshop.craftAll(resName);
     this.updateResources();
-  },
+  }
 
   /**
    * @param {any} bld - any metadata with a `prices` array
    * @returns {string[]} the names of the resources it costs
    */
-  getRequiredResources: function (bld) {
-    var res = [];
+  getRequiredResources(bld) {
+    const res = [];
     if (bld && bld.prices) {
-      for (var i = 0; i < bld.prices.length; i++) {
+      for (let i = 0; i < bld.prices.length; i++) {
         res.push(bld.prices[i].name);
       }
     }
     return res;
-  },
+  }
 
   /**
    * Attaches onMouseOver/onMouseOut events to a given DOM node in order to display tooltip.
@@ -4991,7 +4973,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {HTMLElement} container
    * @param {any} resRef - the resource this node stands for
    */
-  attachResourceTooltip: function (container, resRef) {
+  attachResourceTooltip(container, resRef) {
     UIUtils.attachTooltip(this, container, 0, 100, function () {
       if (
         this.getResourcePerTick(resRef.name, false) != 0 ||
@@ -5017,14 +4999,14 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     dojo.connect(container, "onmouseout", this, function () {
       dojo.style(container, "fontWeight", "normal");
     });
-  },
+  }
 
   /**
    * Returns a flat map of resource production
    * @param {any} res
    * @returns {string} the rendered tooltip body
    */
-  getDetailedResMap: function (res) {
+  getDetailedResMap(res) {
     if (res.calculatePerDay) {
       var resStack = this.getResourcePerDayStack(res.name),
         resString = this.processResourcePerTickStack(resStack, res, 0, false), //processResourcePerTickStack can work with perDay stack
@@ -5037,12 +5019,12 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
           this.getDisplayValueExt(resPerDay, true, true);
       }
       if (resPerDay < 0) {
-        var resourceValue = res.value;
-        var fractionOfCurrentDayElapsed =
+        let resourceValue = res.value;
+        const fractionOfCurrentDayElapsed =
           this.calendar.day - Math.floor(this.calendar.day);
         if (res.name == "necrocorn") {
           //Fast-forward a fractional amount of days' worth of pacts consumption:
-          var perDayConsumption =
+          const perDayConsumption =
             this.religion.pactsManager.getNecrocornDeficitConsumptionModifier() *
             this.getEffect("necrocornPerDay");
           resourceValue += fractionOfCurrentDayElapsed * perDayConsumption;
@@ -5066,7 +5048,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
           this.toDisplaySeconds(toZero.toFixed());
       }
       if (res.name == "necrocorn") {
-        var toNextNecrocorn =
+        const toNextNecrocorn =
           (1 - this.religion.corruption) /
           (this.religion.getCorruptionPerTick() * this.getTicksPerSecondUI());
         if (toNextNecrocorn > 0) {
@@ -5099,8 +5081,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       return resString;
     }
     if (res.name == "kittens") {
-      var nextKittenProgress = this.village.sim.nextKittenProgress;
-      var kittensPerTick = this.village.calculateKittensPerTick();
+      const nextKittenProgress = this.village.sim.nextKittenProgress;
+      const kittensPerTick = this.village.calculateKittensPerTick();
       var resString = " [" + (nextKittenProgress * 100).toFixed() + "%]";
       resString +=
         "<br>" +
@@ -5133,7 +5115,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         this.toDisplaySeconds(toZero.toFixed());
     } else {
       if (res.maxValue && res.value < res.maxValue) {
-        var toCap =
+        const toCap =
           (res.maxValue - res.value) /
           (resPerTick * this.getTicksPerSecondUI());
         if (toCap) {
@@ -5146,7 +5128,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       }
     }
     return resString;
-  },
+  }
 
   /**
    * Walks the (nested) stack and renders the rows worth showing. Ratio rows are
@@ -5157,17 +5139,17 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {boolean} [hasFixed] - whether a fixed row was already emitted above
    * @returns {string}
    */
-  processResourcePerTickStack: function (resStack, res, depth, hasFixed) {
-    var resString = "";
+  processResourcePerTickStack(resStack, res, depth, hasFixed) {
+    let resString = "";
     if (depth < 2) {
       hasFixed = false;
     }
 
-    for (var i = 0; i < resStack.length; i++) {
-      var stackElem = resStack[i];
+    for (let i = 0; i < resStack.length; i++) {
+      const stackElem = resStack[i];
 
       if (Array.isArray(stackElem)) {
-        var subStack = this.processResourcePerTickStack(
+        const subStack = this.processResourcePerTickStack(
           stackElem,
           res,
           depth + 1,
@@ -5210,7 +5192,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     return resString;
-  },
+  }
 
   /**
    * A single row of the resource breakdown. The cells are formatted here, but laying them
@@ -5220,12 +5202,12 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {number} indent nesting depth of the stack element, 0 or less for a top level row
    * @returns {string}
    */
-  getStackElemString: function (stackElem, res, indent) {
+  getStackElemString(stackElem, res, indent) {
     return this.ui.formatStackRow(
       this.formatStackLabel(stackElem, indent),
       this.formatStackValue(stackElem),
     );
-  },
+  }
 
   /**
    * Label cell: the tree indentation prefix, then the name of the effect.
@@ -5233,10 +5215,10 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {number} indent
    * @returns {string}
    */
-  formatStackLabel: function (stackElem, indent) {
-    var label = "";
+  formatStackLabel(stackElem, indent) {
+    let label = "";
 
-    for (var j = 0; j < indent - 1; j++) {
+    for (let j = 0; j < indent - 1; j++) {
       label += "<span style='visibility: hidden;'>|-> </span>";
     }
     if (indent > 0) {
@@ -5247,14 +5229,14 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     return label + stackElem.name + ":";
-  },
+  }
 
   /**
    * Value cell, formatted according to the stack element type.
    * @param {ResStackEntry} stackElem
    * @returns {string} empty for a type with no display form
    */
-  formatStackValue: function (stackElem) {
+  formatStackValue(stackElem) {
     if (stackElem.type == "fixed") {
       return this.getDisplayValueExt(stackElem.value, true, true);
     } else if (stackElem.type == "ratio" || stackElem.type == "ratioIndent") {
@@ -5292,30 +5274,30 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     return "";
-  },
+  }
 
   /**
    * Outputs a formatted representation of time.  If the input is negative or NaN, treats it as zero instead.
    * @param {number|string} secondsRaw Either a number or a string representing a number.
    * @returns {string} For the sake of consistency, all whitespace is trimmed from beginning & end.
    */
-  toDisplaySeconds: function (secondsRaw) {
+  toDisplaySeconds(secondsRaw) {
     if (secondsRaw == Infinity) {
       return "&infin;";
     }
     //We parseFloat because sometimes the numbers are so huge they end up being converted to scientific notation
-    var sec_num = Math.floor(parseFloat(String(secondsRaw)));
+    const sec_num = Math.floor(parseFloat(String(secondsRaw)));
     if (isNaN(sec_num) || sec_num < 1) {
       return "0" + $I("unit.s");
     }
 
-    var year_secs = 86400 * 365;
+    const year_secs = 86400 * 365;
 
-    var years = Math.floor(sec_num / year_secs);
-    var days = 0;
-    var hours = 0;
-    var minutes = 0;
-    var seconds = 0;
+    const years = Math.floor(sec_num / year_secs);
+    let days = 0;
+    let hours = 0;
+    let minutes = 0;
+    let seconds = 0;
     if (years < 1e6) {
       //At certain large values, we get weird behavior caused by floating-point rounding errors.
       //Avoid these by only calculating these if the number of years is small.
@@ -5333,9 +5315,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     //years is a count above and a formatted string below, so it gets its own variable
-    var yearsFormatted = years > 0 ? this.getDisplayValueExt(years) : "";
+    const yearsFormatted = years > 0 ? this.getDisplayValueExt(years) : "";
 
-    var timeFormated = "";
+    let timeFormated = "";
     if (yearsFormatted) {
       timeFormated = yearsFormatted + $I("unit.y") + " ";
     }
@@ -5355,7 +5337,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     return timeFormated.trim();
-  },
+  }
 
   /**
    * The same as toDisplaySeconds, but converts ingame days into xYears xDays
@@ -5363,25 +5345,25 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {number|string} daysRaw
    * @returns {string}
    */
-  toDisplayDays: function (daysRaw) {
-    var daysNum = Math.floor(parseFloat(String(daysRaw)));
+  toDisplayDays(daysRaw) {
+    const daysNum = Math.floor(parseFloat(String(daysRaw)));
     if (isNaN(daysNum) || daysNum < 1) {
       return "0" + $I("unit.d");
     }
 
-    var daysPerYear =
+    const daysPerYear =
       this.calendar.daysPerSeason * this.calendar.seasonsPerYear;
-    var years = Math.floor(daysNum / daysPerYear);
-    var days = 0;
+    const years = Math.floor(daysNum / daysPerYear);
+    let days = 0;
     if (years < 1e9) {
       //Avoid weird floating-point behavior by only calculating days if the number of years is small.
       days = daysNum - years * daysPerYear;
     }
 
     //years is a count above and a formatted string below, so it gets its own variable
-    var yearsFormatted = years > 0 ? this.getDisplayValueExt(years) : "";
+    const yearsFormatted = years > 0 ? this.getDisplayValueExt(years) : "";
 
-    var timeFormatted = "";
+    let timeFormatted = "";
     if (yearsFormatted) {
       timeFormatted = yearsFormatted + $I("unit.y") + " ";
     }
@@ -5390,7 +5372,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     return timeFormatted.trim();
-  },
+  }
 
   /**
    * @param {number} percentage - a ratio, i.e. 0.5 renders as "50"
@@ -5398,7 +5380,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {boolean} [precisionFixed] - honour `precision` instead of picking one
    * @returns {string} no trailing "%" - callers append it
    */
-  toDisplayPercentage: function (percentage, precision, precisionFixed) {
+  toDisplayPercentage(percentage, precision, precisionFixed) {
     percentage *= 100;
     if (precisionFixed) {
       // Prevent 100% whereas it's not really reached
@@ -5446,29 +5428,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     return percentage.toFixed(precision);
-  },
-
-  //shamelessly copied from Sandcastle Builder code
-  //Ordered largest first - getDisplayValueExt takes the first limit it clears.
-  /** @type {{limit: number, divisor: number, postfix: [string, string]}[]} */
-  postfixes: [
-    { limit: 1e210, divisor: 1e210, postfix: ["Q", " Quita"] },
-    { limit: 1e42, divisor: 1e42, postfix: ["W", " Wololo"] },
-    { limit: 1e39, divisor: 1e39, postfix: ["L", " Lotta"] },
-    { limit: 1e36, divisor: 1e36, postfix: ["F", " Ferro"] },
-    { limit: 1e33, divisor: 1e33, postfix: ["H", " Helo"] }, //or Ballard
-    { limit: 1e30, divisor: 1e30, postfix: ["S", " Squilli"] },
-    { limit: 1e27, divisor: 1e27, postfix: ["U", " Umpty"] },
-
-    { limit: 1e24, divisor: 1e24, postfix: ["Y", " Yotta"] },
-    { limit: 1e21, divisor: 1e21, postfix: ["Z", " Zeta"] },
-    { limit: 1e18, divisor: 1e18, postfix: ["E", " Exa"] },
-    { limit: 1e15, divisor: 1e15, postfix: ["P", " Peta"] },
-    { limit: 1e12, divisor: 1e12, postfix: ["T", " Tera"] },
-    { limit: 1e9, divisor: 1e9, postfix: ["G", " Giga"] },
-    { limit: 1e6, divisor: 1e6, postfix: ["M", " Mega"] },
-    { limit: 9e3, divisor: 1e3, postfix: ["K", " Kilo"] }, //WHAT
-  ],
+  }
 
   /**
    * Determines the display name & display value (formatting it as per second, or as a percentage, etc.) of a given effect.
@@ -5483,8 +5443,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * 			displayEffectName = the localized title;
    * 			displayEffectValue = the value of the effect, formatted & localized properly
    */
-  getEffectDisplayParams: function (effectName, effectValue, showIfZero) {
-    var effectMeta = this.getEffectMeta(effectName);
+  getEffectDisplayParams(effectName, effectValue, showIfZero) {
+    const effectMeta = this.getEffectMeta(effectName);
     if (effectMeta.type === "hidden") {
       return null; //Don't display because it's a hidden effect.
     }
@@ -5494,8 +5454,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     if (!effectValue && !showIfZero) {
       return null; //Don't display because the size of the value is zero & the flag is set to hide things that are zero.
     }
-    var displayEffectName = effectMeta.title;
-    var displayEffectValue = "";
+    const displayEffectName = effectMeta.title;
+    let displayEffectValue = "";
     //This code was copy-pasted from core.js with minor changes.
     //display resMax values with global ratios like Refrigeration and Paragon
     if (effectName.substr(-3) === "Max") {
@@ -5512,7 +5472,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       if (res) {
         // If res is a resource and not just a variable
         //This is the code used in resources.js to apply LDR to how Challenges affect resource storage.
-        var maxValue = this.resPool.addResMaxRatios(
+        const maxValue = this.resPool.addResMaxRatios(
           res,
           this.getEffect(res.name + "Max") || 0,
         );
@@ -5524,7 +5484,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
     if (effectMeta.type === "perTick" && this.opts.usePerSecondValues) {
       // avoid mantisa if we can, later on this can be changed to show scaled up values, e.g. minutes, hours
-      var tempVal = Math.abs(effectValue * this.ticksPerSecond),
+      let tempVal = Math.abs(effectValue * this.ticksPerSecond),
         precision;
       if (tempVal >= 0.001) {
         precision = tempVal < 0.01 ? 3 : 2;
@@ -5575,7 +5535,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       displayEffectName: displayEffectName,
       displayEffectValue: displayEffectValue,
     };
-  },
+  }
 
   /**
    * Converts raw resource value (e.g. 12345.67890) to a formatted representation (i.e. 12.34K)
@@ -5587,13 +5547,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {string} [postfix] - carried through the "si" recursion, not for callers
    * @returns {string}
    */
-  getDisplayValueExt: function (
-    value,
-    prefix,
-    usePerTickHack,
-    precision,
-    postfix,
-  ) {
+  getDisplayValueExt(value, prefix, usePerTickHack, precision, postfix) {
     if (!value) {
       return "0";
     }
@@ -5611,8 +5565,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
     postfix = postfix || "";
 
-    var absValue = Math.abs(value);
-    var l = Math.floor(Math.log10(absValue));
+    const absValue = Math.abs(value);
+    const l = Math.floor(Math.log10(absValue));
 
     switch (this.opts.notation) {
       case "e":
@@ -5630,8 +5584,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       // otherwise, fall through to "si"
       case "si":
       default:
-        for (var i = 0; i < this.postfixes.length; i++) {
-          var p = this.postfixes[i];
+        for (let i = 0; i < this.postfixes.length; i++) {
+          const p = this.postfixes[i];
           if (absValue >= p.limit) {
             if (usePerTickHack) {
               // Prevent recursive * this.ticksPerSecond;
@@ -5649,9 +5603,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         break;
     }
 
-    var _value = this.getDisplayValue(value, prefix, precision);
+    const _value = this.getDisplayValue(value, prefix, precision);
     return _value + postfix + (usePerTickHack ? "/" + $I("unit.sec") : "");
-  },
+  }
 
   /**
    * Formats float value to x.xx or x if value is integer
@@ -5660,8 +5614,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {number} [precision] - defaults from opts.forceHighPrecision
    * @returns {string}
    */
-  getDisplayValue: function (floatVal, plusPrefix, precision) {
-    var plusSign = "+";
+  getDisplayValue(floatVal, plusPrefix, precision) {
+    let plusSign = "+";
     if (floatVal <= 0 || !plusPrefix) {
       plusSign = "";
     }
@@ -5674,10 +5628,10 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       precision = this.opts.forceHighPrecision ? 3 : 2;
     }
 
-    var mantisa = "";
+    let mantisa = "";
 
     if (floatVal != 0) {
-      var absVal = Math.abs(floatVal);
+      const absVal = Math.abs(floatVal);
       if (
         (absVal < 0.01 && precision == 2) ||
         (absVal < 0.001 && precision == 3)
@@ -5693,46 +5647,46 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       var toFixed = floatVal.toFixed(precision);
       return plusSign + toFixed + mantisa;
     }
-  },
+  }
 
   /**
    * @param {number} number
    * @returns {number} rounded to 7 decimal places, killing float drift
    */
-  fixFloatPointNumber: function (number) {
+  fixFloatPointNumber(number) {
     // Adjust value because of floating-point error
-    var numberAdjusted = Math.floor(number * 10000000) / 10000000;
+    let numberAdjusted = Math.floor(number * 10000000) / 10000000;
     if (Math.round((number - numberAdjusted) * 10000000)) {
       numberAdjusted =
         Math.floor((number + 0.00000000000001) * 10000000) / 10000000;
     }
     return numberAdjusted;
-  },
+  }
 
   /** @param {any} tab */
-  addTab: function (tab) {
+  addTab(tab) {
     this.tabs.push(tab);
     tab.game = this;
-  },
+  }
 
   /** @returns {boolean} */
-  isWebWorkerSupported: function () {
-    var config = new classes.KGConfig();
+  isWebWorkerSupported() {
+    const config = new classes.KGConfig();
     if (config.statics.disableWebWorkers) {
       return false;
     }
 
     return !dojo.isIE && !!window.Worker;
-  },
+  }
 
   /** @returns {number} monotonic where available, wall clock otherwise */
-  timestamp: function () {
+  timestamp() {
     return window.performance && window.performance.now
       ? window.performance.now()
       : new Date().getTime();
-  },
+  }
 
-  start: function () {
+  start() {
     if (this.isReadOnly()) {
       //a preview is a snapshot: no worker, no interval, no time passing at all
       this.villageTab.updateTab();
@@ -5743,12 +5697,12 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     if (this.isWebWorkerSupported() && this.opts.useWorkers) {
       //IE10 has a nasty security issue with running blob workers
       console.log("starting web worker...");
-      var blob = new Blob([
+      const blob = new Blob([
         "onmessage = function(e) { setInterval(function(){ postMessage('tick'); }, 1000 / " +
           this.ticksPerSecond +
           "); }",
       ]); //no shitty external js
-      var blobURL = window.URL.createObjectURL(blob);
+      const blobURL = window.URL.createObjectURL(blob);
 
       this.worker = new Worker(blobURL);
       this.worker.addEventListener(
@@ -5784,14 +5738,14 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     this.villageTab.updateTab();
     this.workshopTab.updateTab();
     this._publish("game/start");
-  },
+  }
 
   /**
    * Here is a magic
    * Don't even try to understand it, madness lies here
    */
-  frame: function () {
-    var now = this.timestamp(),
+  frame() {
+    const now = this.timestamp(),
       delta = now - this._lastFrameTimestamp;
 
     if (delta > 1000 / this.ticksPerSecond) {
@@ -5800,9 +5754,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       this.tick();
     }
     requestAnimationFrame(this.frame);
-  },
+  }
 
-  tick: function () {
+  tick() {
     // Even if the game is paused, scheduler should still be able to obtain a focus
     // to handle cases like save/load/reset
     this.timer.updateScheduledEvents();
@@ -5821,37 +5775,37 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       return;
     }
 
-    var timestampStart = Date.now();
+    const timestampStart = Date.now();
 
     this.update();
     this.calendar.tick();
     this.ticks++;
 
-    var timestampEnd = Date.now();
+    const timestampEnd = Date.now();
 
     this.totalUpdateTimeTicks++;
 
-    var tsDiff = timestampEnd - timestampStart;
+    let tsDiff = timestampEnd - timestampStart;
     this.totalUpdateTime[this.totalUpdateTimeCurrent] += tsDiff;
     this.totalUpdateTimeCurrent =
       this.totalUpdateTimeCurrent == 4 ? 0 : this.totalUpdateTimeCurrent + 1;
 
-    var avg =
+    const avg =
       (this.totalUpdateTime[0] +
         this.totalUpdateTime[1] +
         this.totalUpdateTime[2] +
         this.totalUpdateTime[3] +
         this.totalUpdateTime[4]) /
       this.totalUpdateTimeTicks;
-    var avg0 =
+    const avg0 =
       this.totalUpdateTime[0] / Math.floor((this.totalUpdateTimeTicks - 1) / 5);
-    var avg1 =
+    const avg1 =
       this.totalUpdateTime[1] / Math.floor((this.totalUpdateTimeTicks - 2) / 5);
-    var avg2 =
+    const avg2 =
       this.totalUpdateTime[2] / Math.floor((this.totalUpdateTimeTicks - 3) / 5);
-    var avg3 =
+    const avg3 =
       this.totalUpdateTime[3] / Math.floor((this.totalUpdateTimeTicks - 4) / 5);
-    var avg4 =
+    const avg4 =
       this.totalUpdateTime[4] / Math.floor((this.totalUpdateTimeTicks - 5) / 5);
 
     if (tsDiff < 10) {
@@ -5869,7 +5823,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 
     // Collect fps info every minute or so
     if (this.ticks % (this.ticksPerSecond * 60) == 0 && this.telemetry) {
-      var memory = null;
+      let memory = null;
       if (window.performance && window.performance.memory) {
         memory = performance.memory.usedJSHeapSize;
       }
@@ -5880,9 +5834,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         memory: memory,
       });
     }
-  },
+  }
 
-  restartFPSCounters: function () {
+  restartFPSCounters() {
     this.totalUpdateTime[0] = 0;
     this.totalUpdateTime[1] = 0;
     this.totalUpdateTime[2] = 0;
@@ -5890,13 +5844,13 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     this.totalUpdateTime[4] = 0;
     this.totalUpdateTimeCurrent = 0;
     this.totalUpdateTimeTicks = 5;
-  },
+  }
 
-  reset: function () {
+  reset() {
     if (this.isReadOnly()) {
       return;
     }
-    var msg =
+    let msg =
       $I("reset.confirmation.title") +
       "\n\n" +
       $I("reset.confirmation.msgbase");
@@ -5909,18 +5863,18 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
     if (this.workshop.get("tachyonModerator").researched) {
       //Add a warning if there is enough stored chrono furnace fuel to get more paragon points
-      var toNextMillennium = 1000 - (this.calendar.year % 1000); //Measured in years, from 1 to 1000.
+      const toNextMillennium = 1000 - (this.calendar.year % 1000); //Measured in years, from 1 to 1000.
       if (this.time.getCFU("blastFurnace").heat >= toNextMillennium * 100) {
         msg += "\n\n" + $I("reset.confirmation.stored.chrono.fuel");
       }
     }
-    var game = this;
+    const game = this;
     game.ui.confirm($I("reset.confirmation.title"), msg, function () {
       game.challenges.onRunReset();
       if (game.calendar.day < 0) {
         game.achievements.unlockBadge("abOwo");
       }
-      for (var i = 0; i < game.challenges.challenges.length; i++) {
+      for (let i = 0; i < game.challenges.challenges.length; i++) {
         game.challenges.challenges[i].pending = false;
       }
       if (game.village.loadoutController.loadouts) {
@@ -5930,9 +5884,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       }
       game.resetAutomatic();
     });
-  },
+  }
 
-  resetAutomatic: function () {
+  resetAutomatic() {
     this.timer.scheduleEvent(
       dojo.hitch(this, function () {
         this._resetInternal();
@@ -5940,11 +5894,11 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         window.location.reload();
       }),
     );
-  },
+  }
 
-  discardParagon: function () {
-    var game = this;
-    var confirmDiscard = false;
+  discardParagon() {
+    const game = this;
+    const confirmDiscard = false;
 
     if (game.resPool.get("paragon").value <= 100) {
       game.ui.confirm("", $I("discardParagon.confirmation.msg1"), function () {
@@ -5974,9 +5928,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         );
       });
     }
-  },
+  }
 
-  doDiscardParagon: function () {
+  doDiscardParagon() {
     this.resPool.get("burnedParagon").value +=
       this.resPool.get("paragon").value;
     this.resPool.get("paragon").value = 0;
@@ -5984,14 +5938,14 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       this.ironWill && this.achievements.get("spaceOddity").starUnlocked,
     );
     //TODO: add some special hidden effect for this mechanics
-  },
+  }
 
   /**
    * @param {number} kittens - population at the moment of the reset
    * @returns {number} karma kittens earned, on a rising scale past 35 kittens
    */
-  _getKarmaKittens: function (kittens) {
-    var karmaKittens = 0;
+  _getKarmaKittens(kittens) {
+    let karmaKittens = 0;
 
     if (this.challenges.getChallenge("anarchy").researched) {
       kittens = kittens * 2;
@@ -6022,24 +5976,24 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     return karmaKittens;
-  },
+  }
 
   /** @returns {number} bonus karma zebras, scaled off total science spent */
-  _getBonusZebras: function () {
-    var totalScience = 0;
-    var bonusZebras = 0;
+  _getBonusZebras() {
+    let totalScience = 0;
+    let bonusZebras = 0;
 
-    var anachronomancy = this.prestige.getPerk("anachronomancy");
+    const anachronomancy = this.prestige.getPerk("anachronomancy");
     if (this.science.get("archery").researched && this.karmaZebras < 10) {
       bonusZebras = 1;
     }
-    for (var i = 0; i < this.science.techs.length; i++) {
-      var tech = this.science.techs[i];
+    for (let i = 0; i < this.science.techs.length; i++) {
+      const tech = this.science.techs[i];
       if (tech.name == "chronophysics" && anachronomancy.researched) {
         continue;
       }
       if (tech.researched) {
-        for (var j in tech.prices) {
+        for (const j in tech.prices) {
           if (tech.prices[j].name == "science") {
             totalScience += tech.prices[j].val;
             break;
@@ -6049,25 +6003,25 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
     bonusZebras += Math.floor(this.getLimitedDR(totalScience / 10000, 100));
     return bonusZebras;
-  },
+  }
 
   /**
    * What a reset would pay out right now. Read-only - safe to call for the UI.
    * @returns {{karmaKittens: number, paragonPoints: number}}
    */
-  getResetPrestige: function () {
-    var kittens = Math.round(
+  getResetPrestige() {
+    const kittens = Math.round(
       this.resPool.get("kittens").value *
         (1 + this.getEffect("simScalingRatio")),
       //this.resPool.get("kittens").value * ((this.village.maxKittensRatioApplied)?(1 + this.getEffect("simScalingRatio")):1)
     );
 
-    var karmaKittens = this.karmaKittens;
+    let karmaKittens = this.karmaKittens;
     if (kittens > 35) {
       karmaKittens += this._getKarmaKittens(kittens);
     }
 
-    var paragonPoints = 0;
+    let paragonPoints = 0;
     if (kittens > 70) {
       paragonPoints = kittens - 70;
     }
@@ -6075,7 +6029,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       karmaKittens: karmaKittens,
       paragonPoints: paragonPoints,
     };
-  },
+  }
 
   /**
    * Builds the post-reset save from scratch - what survives a reset is decided
@@ -6083,31 +6037,31 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * autosave can land before the caller reloads the page.
    * @returns {SaveData}
    */
-  _resetInternal: function () {
-    var _prestige = this.getResetPrestige();
+  _resetInternal() {
+    const _prestige = this.getResetPrestige();
 
-    var karmaKittens = _prestige.karmaKittens,
+    const karmaKittens = _prestige.karmaKittens,
       paragonPoints = _prestige.paragonPoints;
 
-    var addRes = {
+    const addRes = {
       paragon: paragonPoints,
     };
 
-    var karmaZebras = parseInt(String(this.karmaZebras)); //hack
+    let karmaZebras = parseInt(String(this.karmaZebras)); //hack
     //that's all folks
 
-    var addStats = {
+    const addStats = {
       totalParagon: paragonPoints,
       totalResets: 1,
     };
 
     this.telemetry.logEvent("reset", this.stats.getStat("totalResets").val + 1);
 
-    var stats = [];
+    const stats = [];
     for (var i = 0; i < this.stats.stats.length; i++) {
-      var stat = this.stats.stats[i];
+      const stat = this.stats.stats[i];
 
-      var val = stat.val;
+      let val = stat.val;
       if (addStats[stat.name] > 0) {
         val += addStats[stat.name];
       }
@@ -6117,7 +6071,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       });
     }
 
-    var statsCurrent = [];
+    const statsCurrent = [];
     for (var i = 0; i < this.stats.statsCurrent.length; i++) {
       statsCurrent.push({
         name: this.stats.statsCurrent[i].name,
@@ -6126,19 +6080,19 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     //-------------------------- very confusing and convoluted stuff related to karma zebras ---------------
-    var bonusZebras = this._getBonusZebras();
+    const bonusZebras = this._getBonusZebras();
     if (this.resPool.get("zebras").value > 0 && this.ironWill) {
       karmaZebras += bonusZebras;
     }
 
     //pre-reset faith so people who forgot to do it properly would not be screwed
-    var faithRatio = this.religion.faithRatio;
+    let faithRatio = this.religion.faithRatio;
     if (this.religion.getRU("apocripha").on) {
       faithRatio += this.religion.getApocryphaResetBonus(1);
     }
     //------------------------------------------------------------------------------------------------------
 
-    var saveRatio =
+    const saveRatio =
       this.bld.get("chronosphere").val > 0
         ? this.getEffect("resStasisRatio")
         : 0; // resStasisRatio excepted when challenge
@@ -6149,7 +6103,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     // Trigger a save to make sure we're working with most recent data
     this.save();
 
-    var lsData = this._parseLSSaveData();
+    let lsData = this._parseLSSaveData();
     if (!lsData) {
       lsData = {
         game: {},
@@ -6171,12 +6125,12 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     });
 
     //------------ we can now carry some of the resources through reset ------------
-    var newResources = [];
+    const newResources = [];
 
-    var anachronomancy = this.prestige.getPerk("anachronomancy");
-    var fluxCondensator = this.workshop.get("fluxCondensator");
-    for (var resId in this.resPool.resources) {
-      var res = this.resPool.resources[resId];
+    const anachronomancy = this.prestige.getPerk("anachronomancy");
+    const fluxCondensator = this.workshop.get("fluxCondensator");
+    for (const resId in this.resPool.resources) {
+      const res = this.resPool.resources[resId];
 
       // undefined is NOT falsy here
       if (
@@ -6185,7 +6139,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       ) {
         continue; //>:
       }
-      var value = 0;
+      let value = 0;
 
       if (res.name == "timeCrystal") {
         if (anachronomancy.researched) {
@@ -6209,22 +6163,22 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       }
 
       if (value > 0) {
-        var newRes = this.resPool.createResource(res.name);
+        const newRes = this.resPool.createResource(res.name);
         newRes.value = Math.min(value, Number.MAX_VALUE);
         newResources.push(newRes);
       }
     }
 
-    var newKittens = [];
-    var cryochambers = this.time.getVSU("cryochambers").on;
+    let newKittens = [];
+    const cryochambers = this.time.getVSU("cryochambers").on;
 
-    var cathPollution = 0;
+    let cathPollution = 0;
 
     if (cryochambers > 0) {
       this.village.sim.sortKittensByExp();
       this.village.sim.sortKittensByFavorite();
       newKittens = this.village.sim.kittens.slice(-cryochambers);
-      for (var kittenId in newKittens) {
+      for (const kittenId in newKittens) {
         delete newKittens[kittenId].job;
         delete newKittens[kittenId].engineerSpeciality;
         newKittens[kittenId].favorite = true;
@@ -6245,7 +6199,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
     if (this.challenges.getChallenge("postApocalypse").pending) {
       if (newKittens.length > 0) {
-        var catnip = this.resPool.get("catnip");
+        let catnip = this.resPool.get("catnip");
         if (!catnip) {
           catnip = this.resPool.createResource("catnip");
         }
@@ -6261,12 +6215,12 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
           1e8 +
         1e11;
     }
-    var temporalPress_reset = this.time.filterMetadata(
+    const temporalPress_reset = this.time.filterMetadata(
       [this.time.getCFU("temporalPress")],
       ["name", "val", "on", "isAutomationEnabled"],
     );
     //temporalPress_reset is an ARRAY with 1 element: the metadata for Temporal Presses.
-    var temporalPressSaved = Math.min(
+    const temporalPressSaved = Math.min(
       temporalPress_reset[0].val,
       this.getEffect("temporalPressCap"),
     );
@@ -6295,7 +6249,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 */
     // Set the challenge for after reset
     for (var i = 0; i < this.challenges.challenges.length; i++) {
-      var challenge = this.challenges.challenges[i];
+      const challenge = this.challenges.challenges[i];
       if (challenge.pending) {
         challenge.pending = false;
         challenge.active = true;
@@ -6303,15 +6257,16 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         challenge.active = false;
       }
     }
-    var reservesSaveData = this.challenges.reserves.getSaveData();
+    const reservesSaveData = this.challenges.reserves.getSaveData();
 
-    var loadouts = [];
-    for (var loadoutId in this.village.loadoutController.loadouts) {
-      var _loadout = this.village.loadoutController.loadouts[loadoutId].save();
+    const loadouts = [];
+    for (const loadoutId in this.village.loadoutController.loadouts) {
+      const _loadout =
+        this.village.loadoutController.loadouts[loadoutId].save();
       loadouts.push(_loadout);
     }
 
-    var saveData = {
+    const saveData = {
       saveVersion: this.saveVersion,
       game: lsData.game,
       resources: newResources,
@@ -6396,7 +6351,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     };
 
     if (anachronomancy.researched) {
-      var chronophysicsTech = this.science.get("chronophysics");
+      const chronophysicsTech = this.science.get("chronophysics");
       saveData.science.techs.push({
         name: chronophysicsTech.name,
         unlocked: chronophysicsTech.unlocked,
@@ -6404,32 +6359,32 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       });
     }
 
-    var preparedSaveData = this._prepareSaveData(saveData);
-    var saveDataString = this._saveDataToString(preparedSaveData);
+    const preparedSaveData = this._prepareSaveData(saveData);
+    const saveDataString = this._saveDataToString(preparedSaveData);
     LCstorage["com.nuclearunicorn.kittengame.savedata"] = saveDataString;
 
     // Hack to prevent an autosave from occurring before the reload completes
     this.isPaused = true;
 
     return saveData;
-  },
+  }
 
   //TO BE USED EXTERNALLY
   /**
    * @param {number} ratio - exclusive upper bound
    * @returns {number}
    */
-  rand: function (ratio) {
+  rand(ratio) {
     return this.math.uniformRandomInteger(0, ratio);
-  },
+  }
 
   //Karma has no menu. You get served what you deserve.
-  updateKarma: function () {
-    var stripe = 5; //initial amount of kittens per stripe
-    var karma = this.getUnlimitedDR(this.karmaKittens, stripe);
+  updateKarma() {
+    const stripe = 5; //initial amount of kittens per stripe
+    const karma = this.getUnlimitedDR(this.karmaKittens, stripe);
 
-    var karmaRes = this.resPool.get("karma");
-    var karmaPrev = karmaRes.value;
+    const karmaRes = this.resPool.get("karma");
+    const karmaPrev = karmaRes.value;
     karmaRes.value = karma;
 
     //Recalculate some effects if karma amount has changed:
@@ -6437,12 +6392,12 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       //Do not call game.upgrade here.  It'll have weird knock-on effects if we do that.
       //Instead, we'll just call calculateEffects & wait for another game system to call updateCaches.
       //Worst-case scenario, that function gets called every 5 ticks anyways.
-      var bld = this.bld.get("chapel");
+      const bld = this.bld.get("chapel");
       bld.calculateEffects(bld, this);
-      var ru = this.religion.getRU("frescoes");
+      const ru = this.religion.getRU("frescoes");
       ru.calculateEffects(ru, this);
     }
-  },
+  }
 
   // Unlimited Diminishing Return
   //getTriValue
@@ -6451,28 +6406,28 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {number} stripe - smaller values diminish faster
    * @returns {number}
    */
-  getUnlimitedDR: function (value, stripe) {
-    var result = (Math.sqrt(1 + (value / stripe) * 8) - 1) / 2;
+  getUnlimitedDR(value, stripe) {
+    const result = (Math.sqrt(1 + (value / stripe) * 8) - 1) / 2;
     return result == Infinity
       ? (Math.sqrt(value) / Math.sqrt(stripe)) * Math.SQRT2
       : result;
-  },
+  }
 
   /**
    * @param {number} value
    * @param {number} stripe
    * @returns {number} the input getUnlimitedDR would map back to `value`
    */
-  getInverseUnlimitedDR: function (value, stripe) {
+  getInverseUnlimitedDR(value, stripe) {
     return (stripe / 2) * value * (value + 1);
-  },
+  }
 
   /**
    * @param {string} tabName - lowercase tab id
    * @returns {any} undefined if no tab matches
    */
-  getTab: function (tabName) {
-    for (var i in this.tabs) {
+  getTab(tabName) {
+    for (const i in this.tabs) {
       if (this.tabs[i].tabId.toLowerCase() == tabName) {
         return this.tabs[i];
       }
@@ -6482,14 +6437,14 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       //We have to return *something* so it doesn't throw an error
       return { tabName: "dummy tab", tabId: "Queue", visible: false };
     }
-  },
+  }
 
-  calculateAllEffects: function () {
+  calculateAllEffects() {
     // TODO: delegate this to managers? Can't be done in load unfortunately.
-    var getName = function (item) {
+    const getName = function (item) {
       return item.name;
     };
-    var metaKeys = {
+    const metaKeys = {
       tech: this.science.techs.map(getName),
       policies: this.science.policies.map(getName),
       perks: this.prestige.perks.map(getName),
@@ -6511,7 +6466,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     this.upgrade({ buildings: ["warehouse"], spaceBuilding: ["hydroponics"] });
     this.upgrade(metaKeys);
     this.upgrade({ policies: ["authocracy"] });
-  },
+  }
 
   /**
    * Resolves an id to the metadata object owning it, dispatching on meta type.
@@ -6519,7 +6474,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {string} type - one of the cases below
    * @returns {any} undefined for an unknown type or a race with no embassies
    */
-  getUnlockByName: function (unlockId, type) {
+  getUnlockByName(unlockId, type) {
     switch (type) {
       case "tabs":
         return this.getTab(unlockId);
@@ -6585,7 +6540,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       case "challenges":
         return this.challenges.getChallenge(unlockId);
     }
-  },
+  }
 
   /**
    * Unlock a set of metadata elements based on the meta type and item id
@@ -6599,15 +6554,15 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    *
    * TODO: clarify `unlockable` vs unlocked for buildings vs other stuff
    */
-  unlock: function (list) {
-    var game = this;
-    for (var type in list) {
+  unlock(list) {
+    const game = this;
+    for (const type in list) {
       if (list[type].length == 0) {
         return;
       }
-      for (var i = list[type].length - 1; i >= 0; i--) {
-        var unlockId = list[type][i];
-        var newUnlock = this.getUnlockByName(unlockId, type);
+      for (let i = list[type].length - 1; i >= 0; i--) {
+        const unlockId = list[type][i];
+        const newUnlock = this.getUnlockByName(unlockId, type);
 
         /**
          * Multi-unlock mechanism:
@@ -6660,21 +6615,21 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         }
       }
     }
-  },
+  }
 
   /**
    * Recalculates effects for a set of metadata elements, same shape as #unlock.
    * Caches are refreshed before and after, so effects that feed each other settle.
    * @param {Record<string, any[]>} list - meta type -> ids to recalculate
    */
-  upgrade: function (list) {
+  upgrade(list) {
     this.updateCaches();
-    for (var type in list) {
+    for (const type in list) {
       if (list[type].length == 0) {
         return;
       }
-      for (var i = list[type].length - 1; i >= 0; i--) {
-        var item = this.getUnlockByName(list[type][i], type);
+      for (let i = list[type].length - 1; i >= 0; i--) {
+        const item = this.getUnlockByName(list[type][i], type);
         if (!item) {
           console.error(
             "unable to get unlock by [id]",
@@ -6703,21 +6658,21 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 
     //Update caches again to include the latest changes:
     this.updateCaches();
-  },
+  }
 
-  toggleFilters: function () {
-    var filtersDiv = $("#logFilters");
+  toggleFilters() {
+    const filtersDiv = $("#logFilters");
     filtersDiv.toggle();
 
     $("#filterIcon")[0].innerHTML = filtersDiv.is(":visible") ? "-" : "+";
-  },
+  }
 
   /**
    * Finds the manager object with the given ID.
    * @param {string} managerId
    * @returns {any} The requested manager object, or null if the requested object could not be found.
    */
-  getManager: function (managerId) {
+  getManager(managerId) {
     if (typeof managerId !== "string") {
       console.error(
         "Error in game#getManager: managerId must be a string!  (Got a " +
@@ -6727,8 +6682,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       return null;
     }
     //Search the array of managers; return the one that matches
-    for (var i = 0; i < this.managers.length; i += 1) {
-      var man = this.managers[i];
+    for (let i = 0; i < this.managers.length; i += 1) {
+      const man = this.managers[i];
       if (man.id == managerId) {
         return man;
       }
@@ -6740,23 +6695,23 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         '" manager.)',
     );
     return null;
-  },
+  }
 
   /**
    * Opens a fresh undo slot, replacing any pending one.
    * @returns {UndoChange} the caller is expected to addEvent onto it
    */
-  registerUndoChange: function () {
-    var undoChange = new classes.game.UndoChange();
+  registerUndoChange() {
+    const undoChange = new classes.game.UndoChange();
     undoChange.ttl = undoChange._static.DEFAULT_TTL * this.ticksPerSecond;
 
     this.undoChange = undoChange;
 
     this._publish("server/undoStateChanged");
     return undoChange;
-  },
+  }
 
-  undo: function () {
+  undo() {
     if (this.isReadOnly()) {
       return;
     }
@@ -6764,9 +6719,9 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       return;
     }
 
-    for (var i in this.undoChange.events) {
-      var event = this.undoChange.events[i];
-      var mgr = this.getManager(event.managerId);
+    for (const i in this.undoChange.events) {
+      const event = this.undoChange.events[i];
+      const mgr = this.getManager(event.managerId);
       if (mgr) {
         if (typeof mgr.undo === "function") {
           mgr.undo(event.data);
@@ -6794,11 +6749,11 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
 
     this.undoChange = null;
     this._publish("server/undoStateChanged");
-  },
+  }
 
   //-----------------------------------------------------------------
   //TODO: use me on mobile version
-  checkEldermass: function () {
+  checkEldermass() {
     if (this.isEldermass()) {
       if (this.resPool.get("elderBox").value == 0) {
         this.resPool.get("elderBox").value++;
@@ -6813,14 +6768,14 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         this.msg($I("gift.repaired"), "important");
       }
     }
-  },
+  }
 
-  redeemGift: function () {
+  redeemGift() {
     if (this.resPool.get("elderBox").value == 0) {
       return;
     }
 
-    var gift = "Karma";
+    let gift = "Karma";
     if (this.resPool.get("paragon").value >= 100) {
       gift = "Paragon";
     }
@@ -6862,7 +6817,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     ) {
       gift = "BurnedParagon";
     }
-    var ucfirst = function (string) {
+    const ucfirst = function (string) {
       return string.charAt(0).toUpperCase() + string.slice(1);
     };
 
@@ -6971,10 +6926,10 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
         var unicornNecropolis = this.religion.getZU("unicornNecropolis");
         var getSumOfPrices = function (item, resName) {
           //this function should return how much of one resource was spent on a stackable
-          var priceRatio = item.priceRatio;
-          var resPrice = 0;
-          var num = item.val;
-          for (var i in item.prices) {
+          const priceRatio = item.priceRatio;
+          let resPrice = 0;
+          const num = item.val;
+          for (const i in item.prices) {
             if (item.prices[i].name == resName) {
               resPrice = item.prices[i].val;
             }
@@ -7016,50 +6971,50 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     this.msg(msg);
     this.resPool.addResEvent("elderBox", -1);
     this.resPool.addResEvent("wrappingPaper", 1);
-  },
+  }
 
-  unlockAll: function () {
-    for (var i in this.tabs) {
+  unlockAll() {
+    for (const i in this.tabs) {
       this.tabs[i].visible = true;
     }
 
     this.resPool.get("paragon").value = 1;
-  },
+  }
 
   /** @returns {boolean} true for the second half of December */
-  isEldermass: function () {
-    var date = new Date();
+  isEldermass() {
+    const date = new Date();
     return (
       date.getMonth() == 11 && date.getDate() >= 15 && date.getDate() <= 31
     );
-  },
+  }
   /**
    * @param {number} [lenConst] - exact length; random 5-10 otherwise
    * @param {string} [charPool] - alphabet to draw from
    * @returns {string}
    */
-  createRandomName: function (lenConst, charPool) {
+  createRandomName(lenConst, charPool) {
     if (!charPool) {
       charPool =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■◆◆åœ∑ß≈ç∂´®ƒ√∫©†¥˙˜µ∆¨ˆ˚µ≤¬øπ≥…π“æ÷æ«§¡™£¢∞§¶•ªº≠"; //◆
     }
-    var nameLength = Math.floor(Math.random() * 6 + 5);
+    let nameLength = Math.floor(Math.random() * 6 + 5);
     if (lenConst) {
       nameLength = lenConst - 1;
     }
-    var name = "";
-    for (var i = 0; i <= nameLength; i++) {
+    let name = "";
+    for (let i = 0; i <= nameLength; i++) {
       name += charPool[Math.floor(Math.random() * charPool.length)];
     }
     return name;
-  },
+  }
 
   /**
    * @param {number} [ch1] - percent chance of a non-default colour, default 10
    * @param {number} [ch2] - percent chance of a rare variety once coloured, default 10
    * @returns {[number, number]} [color, variety], 0 meaning default
    */
-  createRandomVarietyAndColor: function (ch1, ch2) {
+  createRandomVarietyAndColor(ch1, ch2) {
     if (ch1 == null) {
       ch1 = 10;
     }
@@ -7069,8 +7024,8 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     function rand(ratio) {
       return Math.floor(Math.random() * ratio);
     }
-    var color = 0;
-    var variety = 0;
+    let color = 0;
+    let variety = 0;
     //10% of chance to generate one of 6 primary colors (rare colors TBD)
     if (rand(100) <= ch1) {
       color = rand(6) + 1;
@@ -7081,5 +7036,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
       }
     }
     return [color, variety];
-  },
-});
+  }
+}
+
+registerClass("com.nuclearunicorn.game.ui.GamePage", GamePage);
