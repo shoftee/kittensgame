@@ -121,7 +121,6 @@ try {
   require("../src/math.ts");
   require("../js/preview");
   require("../game");
-  require("../js/jsx/left.jsx");
   require("../js/ui");
   require("../js/toolbar");
 

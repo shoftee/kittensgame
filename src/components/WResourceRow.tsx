@@ -4,7 +4,7 @@ import * as React from "react";
 interface WResourceRowProps {
   resource: GameResource;
   isEditMode: boolean;
-  isRequired: boolean;
+  isHighlighted: boolean;
   showHiddenResources: boolean;
   isTemporalParadox: boolean;
 }
@@ -64,7 +64,7 @@ function getSpecialClassName(resourceAmount: number) {
 // the main table; here the parent re-renders every tick and propagates the
 // in-place-mutated resource, so a plain function component reproduces it.
 const WResourceRow: React.FC<WResourceRowProps> = (props) => {
-  const { resource: res, isEditMode, isRequired, isTemporalParadox } = props;
+  const { resource: res, isEditMode, isHighlighted, isTemporalParadox } = props;
 
   const perTickNodeRef = React.useRef<HTMLDivElement>(null);
 
@@ -207,7 +207,7 @@ const WResourceRow: React.FC<WResourceRowProps> = (props) => {
         "res-row",
         `resource_${res.name}`,
         hasLeaderBonus && "resLeaderBonus",
-        isRequired && "highlited", // TODO(shoftee): for the love of god fix this typo
+        isHighlighted && "highlited", // TODO(shoftee): for the love of god fix this typo
         !res.visible && "hidden",
       )}
     >

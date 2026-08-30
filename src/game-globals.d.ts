@@ -28,7 +28,25 @@ interface Building {
 }
 
 interface Season {
+  name: string;
   modifiers: Record<string, number>;
+}
+
+/** Result of getBiome: a named map region. */
+interface Biome {
+  title: string;
+}
+
+/** The expedition map state (js/village.js Map). */
+interface VillageMap {
+  /** Biome id string; null before the first expedition (village.js:3260). */
+  lastBiome: string | null;
+  /** Biome id string; null unless an expedition is underway. */
+  currentBiome: string | null;
+  squad: {
+    hp: number;
+  };
+  getMaxHP(): number;
 }
 
 interface Race {
@@ -52,7 +70,7 @@ interface Loadout {
   title: string;
   pinned: boolean;
   lastSelected: boolean | undefined;
-  setLoadout(setLeader: boolean);
+  setLoadout(setLeader: boolean): void;
 }
 
 interface CraftRecipe {
@@ -65,71 +83,145 @@ interface ResourcePrice {
   val: number;
 }
 
+/** Per-job production modifiers, e.g. { wood: 0.018 } for woodcutters. */
+type JobModifiers = Record<string, number>;
+
+interface Job {
+  name: string;
+  modifiers: JobModifiers;
+}
+
+/** science.get(id): tech metadata; researched gates unlocks. */
+interface Tech {
+  researched: boolean;
+}
+
+interface ScienceManager {
+  /** Metadata lookup; undefined when the id is unknown. */
+  get(researchId: string): Tech | undefined;
+}
+
+interface ChallengesManager {
+  isActive(challengeId: string): boolean;
+}
+
+interface ReligionManager {
+  faith: number;
+  getHasUnlockedUnicornSacrifice(): boolean;
+  getAvailableUnicornSacrifices(): number;
+}
+
+interface GameOptions {
+  usePercentageConsumptionValues: boolean;
+  usePerSecondValues: boolean;
+  usePercentageResourceValues: boolean;
+}
+
+interface WorkshopManager {
+  /** Engineers assigned to this craft, 0 when none. */
+  getEffectEngineer(resName: string, afterCraft?: boolean): number;
+  getCraftPrice(recipe: CraftRecipe): ResourcePrice[];
+  getCraftAllCount(craftName: string): number;
+  getCraft(craftName: string): CraftRecipe;
+}
+
+interface DiplomacyManager {
+  races: Race[];
+  tradeAll(race: Race): void;
+}
+
+interface VillageManager {
+  map: VillageMap;
+  /** Metadata lookup; undefined when the id is unknown (getMeta falls through). */
+  getBiome(biomeId: string): Biome | undefined;
+  /** Null when the village has no leader (village.js keeps leader: null). */
+  leader: GamePop | null;
+  /** Metadata lookup; undefined when the job name is unknown. */
+  getJob(jobName: string): Job | undefined;
+  loadoutController: {
+    loadouts: Loadout[];
+  };
+}
+
+interface CalendarManager {
+  daysPerSeason: number;
+  ticksPerDay: number;
+  getCurSeason(): Season;
+  getWeatherMod(res: GameResource): number;
+  day: number;
+}
+
+interface UIManager {
+  zoomUp(): void;
+  zoomDown(): void;
+}
+
+interface ResourcePool {
+  resources: GameResource[];
+  getPseudoResources(): GameResource[];
+  get(name: string): GameResource;
+  /** True when the stock covers `amount` batches of every price. */
+  hasRes(prices: ResourcePrice[], amount?: number): boolean;
+  isNormalCraftableResource(resource: GameResource): boolean;
+  setResourceIsHidden(resName: string, hide: boolean): void;
+  showHiddenResources: boolean;
+}
+
+interface BuildingManager {
+  get(name: string): Building;
+}
+
+interface SpaceManager {
+  getBuilding(name: string): Building;
+}
+
 interface Game {
-  getResCraftRatio(name: string): number;
-  craft(name: string, num: number);
-  craftAll(name: string);
-  opts: {
-    usePercentageConsumptionValues: boolean;
-    usePerSecondValues: boolean;
-    usePercentageResourceValues: boolean;
-  };
-
-  workshop: {
-    getEffectEngineer(name: string): unknown;
-    getCraftPrice(recipe: CraftRecipe): ResourcePrice[];
-    getCraftAllCount(name: string): number;
-    getCraft(name: string): CraftRecipe;
-  };
-  diplomacy: {
-    races: Race[];
-    tradeAll(race: Race);
-  };
-  village: {
-    leader: GamePop;
-    getJob(jobName: string): GameJob?;
-    loadoutController: {
-      loadouts: Loadout[];
-    };
-  };
-  calendar: {
-    getCurSeason(): Season;
-    getWeatherMod(res: GameResource): number;
-    day: number;
-  };
-  ui: {
-    zoomUp();
-    zoomDown();
-  };
-  resPool: {
-    get(name: string): GameResource;
-    hasRes(craftPrices: ResourcePrice[], amount: number): boolean;
-    isNormalCraftableResource(resource: GameResource): boolean;
-    setResourceIsHidden(name: string, newValue: boolean);
-    showHiddenResources: boolean;
-  };
-  bld: {
-    get(name: string): Building;
-  };
-  space: {
-    getBuilding(name: string): Building;
-  };
-
+  /** Names of the prices of the currently selected building. */
+  getRequiredResources(selectedBuilding: Building | null): string[];
+  selectedBuilding: Building | null;
+  /** Cached global effect value, 0 when absent. */
+  getEffect(effectName: string): number;
+  /** True while a read-only save preview is on screen. */
   isReadOnly(): boolean;
+  science: ScienceManager;
+  challenges: ChallengesManager;
+  religion: ReligionManager;
+  winterCatnipPerTick: number;
+  /** Send all kittens without a job hunting; consumes catpower. */
+  huntAll(event: Event): void;
+  sacrificeAllUnicorns(event: Event): void;
+  /** Move praised faith into the worship pool. */
+  praise(event: Event): void;
+  getResCraftRatio(name: string): number;
+  /** Craft `value` batches of the resource, paying prices. */
+  craft(resName: string, value: number): void;
+  /** Craft as many batches as the stock affords. */
+  craftAll(resName: string): void;
+  opts: GameOptions;
 
-  attachResourceTooltip(node: HTMLDivElement, res: GameResource);
-  getResourcePerTick(name: string, withConversion: boolean): number;
+  workshop: WorkshopManager;
+  diplomacy: DiplomacyManager;
+  village: VillageManager;
+  calendar: CalendarManager;
+  ui: UIManager;
+  resPool: ResourcePool;
+  bld: BuildingManager;
+  space: SpaceManager;
+
+  /** Attach the shared per-tick resource tooltip to a rendered row cell. */
+  attachResourceTooltip(container: HTMLElement, resRef: GameResource): void;
+  getResourcePerTick(resName: string, withConversion: boolean): number;
   getTicksPerSecondUI(): number;
-  getResourcePerTickConvertion(name: string): number;
+  getResourcePerTickConvertion(resName: string): number;
   getDisplayValueExt(
-    perTick: number,
+    value: number,
     prefix?: boolean,
-    perTickHack?: boolean,
+    usePerTickHack?: boolean,
     precision?: number,
     postfix?: boolean,
   ): string;
-  getResourcePerDay(name: string): number;
-  getResourceOnYearProduction(name: string): number;
+  getResourcePerDay(resName: string): number;
+  getResourceOnYearProduction(resName: string): number;
 }
 
 /** The booted game (implicit global from index.html's initGame). */

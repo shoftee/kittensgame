@@ -11,7 +11,7 @@ function renderRow(resource, overrides) {
   const props = {
     resource: resource,
     isEditMode: false,
-    isRequired: false,
+    isHighlighted: false,
     showHiddenResources: false,
     isTemporalParadox: false,
     ...overrides,
@@ -267,7 +267,9 @@ describe("WResourceRow (unit)", () => {
     });
 
     it("adds highlited when the row is a requirement", () => {
-      const body = doc(renderRow(makeResource("catnip"), { isRequired: true }));
+      const body = doc(
+        renderRow(makeResource("catnip"), { isHighlighted: true }),
+      );
       expect(rowEl(body).className).toContain("highlited");
     });
 

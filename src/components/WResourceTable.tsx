@@ -5,8 +5,8 @@ import WResourceRow from "./WResourceRow";
 import WTooltip from "./WTooltip";
 
 interface WResourceTableProps {
-  resources: { [name: string]: GameResource };
-  reqRes: string[];
+  resources: GameResource[];
+  highlightedResources: string[];
 }
 
 declare global {
@@ -17,7 +17,7 @@ declare global {
 
 const WResourceTable: React.FC<WResourceTableProps> = ({
   resources,
-  reqRes,
+  highlightedResources,
 }) => {
   const [isEditMode, setIsEditMode] = React.useState(false);
   const [isCollapsed, setIsCollapsed] = React.useState(false);
@@ -25,12 +25,13 @@ const WResourceTable: React.FC<WResourceTableProps> = ({
   const resRows: React.ReactNode[] = [];
   for (const name in resources) {
     const res = resources[name];
-    const isRequired = reqRes.indexOf(res.name) >= 0;
+    const isHighlighted = highlightedResources.indexOf(res.name) >= 0;
     resRows.push(
       <WResourceRow
+        key={res.name}
         resource={res}
         isEditMode={isEditMode}
-        isRequired={isRequired}
+        isHighlighted={isHighlighted}
         showHiddenResources={game.resPool.showHiddenResources}
         isTemporalParadox={game.calendar.day < 0}
       />,
@@ -71,7 +72,7 @@ const WResourceTable: React.FC<WResourceTableProps> = ({
           </a>
           <WTooltip
             body={<div className="svg-icon question-mark" />}
-            tabindex={1}
+            tabIndex={1}
           >
             {$I("left.resources.tip")}
           </WTooltip>

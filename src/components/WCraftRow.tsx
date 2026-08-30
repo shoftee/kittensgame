@@ -1,10 +1,11 @@
 import * as React from "react";
-import { createElement } from "react";
+
+import WCraftShortcut from "./WCraftShortcut";
 
 interface WCraftRowProps {
   resource: GameResource;
   isEditMode: boolean;
-  isRequired: boolean;
+  isHighlighted: boolean;
 }
 
 declare global {
@@ -13,18 +14,19 @@ declare global {
   }
 }
 
-// The four craft shortcuts: 1%, 5%, 10%, and craft-all.
+// The four craft shortcuts: 1%, 5%, 10%, and craft-all. The id is the CSS
+// class fragment each cell gets (craft-1pc / craft-5pc / craft-10pc / all).
 const CRAFT_SHORTCUTS = [
-  { craftFixed: 1, craftPercent: 0.01 },
-  { craftFixed: 25, craftPercent: 0.05 },
-  { craftFixed: 100, craftPercent: 0.1 },
-  { craftPercent: 1 },
+  { id: "1pc", craftFixed: 1, craftPercent: 0.01 },
+  { id: "5pc", craftFixed: 25, craftPercent: 0.05 },
+  { id: "10pc", craftFixed: 100, craftPercent: 0.1 },
+  { id: "all", craftPercent: 1 },
 ];
 
 const WCraftRow: React.FC<WCraftRowProps> = ({
   resource: res,
   isEditMode,
-  isRequired,
+  isHighlighted: isHighlighted,
 }) => {
   const perTickNodeRef = React.useRef<HTMLDivElement>(null);
 
@@ -36,24 +38,21 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
     }
   }, [res]);
 
-  const getIsVisible = (r: GameResource = res) => {
+  const getIsVisible = (r: GameResource) => {
     // Wood is special: it appears twice (resource + craft table) separately.
     return r.name === "wood" ? !r.isHiddenFromCrafting : !r.isHidden;
   };
 
-  const getIsResInCraftTable = (
-    r: GameResource = res,
-    props: WCraftRowProps = { resource: res, isEditMode, isRequired },
-  ) => {
-    const recipe = game.workshop.getCraft(r.name);
-    const hasVisibility = r.unlocked && recipe.unlocked;
-    if (!hasVisibility || (!getIsVisible(r) && !props.isEditMode)) {
+  const getIsResInCraftTable = (res: GameResource, isEditMode: boolean) => {
+    const recipe = game.workshop.getCraft(res.name);
+    const hasVisibility = res.unlocked && recipe.unlocked;
+    if (!hasVisibility || (!getIsVisible(res) && !isEditMode)) {
       return false;
     }
     return true;
   };
 
-  if (!getIsResInCraftTable()) {
+  if (!getIsResInCraftTable(res, isEditMode)) {
     return null;
   }
 
@@ -92,7 +91,9 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
     "res-row craft resource_" +
     res.name +
     (game.workshop.getEffectEngineer(res.name) !== 0 ? " craftEngineer " : "") +
-    (isRequired ? " highlited" : "");
+    (isHighlighted ? " highlited" : "");
+
+  const label = res.title || res.name;
 
   return (
     <div className={rowClass}>
@@ -100,7 +101,7 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
         <div className="res-cell">
           <input
             type="checkbox"
-            checked={getIsVisible()}
+            checked={getIsVisible(res)}
             onClick={toggleView}
             onChange={() => {}}
             style={{ display: "inline-block" }}
@@ -111,9 +112,9 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
         className="res-cell resource-name"
         style={resNameCss}
         onClick={onClickName}
-        title={res.title || res.name}
+        title={label}
       >
-        {res.title || res.name}
+        {label}
       </div>
       <div
         className="res-cell resource-value"
@@ -122,17 +123,16 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
       >
         {resVal}
       </div>
-      {CRAFT_SHORTCUTS.map((s) =>
-        game.isReadOnly() ? null : (
-          createElement(window.WCraftShortcut, {
-            resource: res,
-            recipe,
-            craftFixed: s.craftFixed,
-            craftPercent: s.craftPercent,
-            key: s.craftPercent,
-          })
-        ),
-      )}
+      {!game.isReadOnly() &&
+        CRAFT_SHORTCUTS.map((s) => (
+          <WCraftShortcut
+            key={s.id}
+            resource={res}
+            recipe={recipe}
+            craftFixed={s.craftFixed}
+            craftPercent={s.craftPercent}
+          />
+        ))}
     </div>
   );
 };

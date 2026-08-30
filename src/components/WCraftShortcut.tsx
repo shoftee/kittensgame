@@ -172,7 +172,7 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
   );
 
   function getDisplayValue(amount: number) {
-    return game.getDisplayValueExt(amount, undefined, undefined, 0);
+    return game.getDisplayValueExt(amount, false, false, 0);
   }
 };
 

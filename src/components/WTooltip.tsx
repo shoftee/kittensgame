@@ -3,7 +3,7 @@ import * as React from "react";
 interface WTooltipProps {
   /** The icon/trigger element rendered above the tooltip content. */
   body?: React.ReactNode;
-  tabindex?: number;
+  tabIndex?: number;
   children?: React.ReactNode;
 }
 
@@ -14,14 +14,14 @@ interface WTooltipProps {
  */
 const WTooltip = function WTooltip({
   body,
-  tabindex,
+  tabIndex = 0,
   children,
 }: WTooltipProps) {
   const [showTooltip, setShowTooltip] = React.useState(false);
 
   return (
     <div
-      tabIndex={tabindex || 0}
+      tabIndex={tabIndex}
       className="tooltip-block"
       onMouseOver={() => setShowTooltip(true)}
       onMouseOut={() => setShowTooltip(false)}
@@ -43,8 +43,6 @@ declare global {
   }
 }
 
-// Classic-script call sites (left.jsx's WLeftPanel) resolve the component
-// through the global.
 window.WTooltip = WTooltip;
 
 export default WTooltip;

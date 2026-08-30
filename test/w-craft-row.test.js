@@ -49,7 +49,7 @@ function baseProps(overrides) {
   return {
     resource: steelResource(),
     isEditMode: false,
-    isRequired: false,
+    isHighlighted: false,
     ...overrides,
   };
 }
@@ -60,7 +60,7 @@ function rawProps(resource, overrides) {
   return {
     resource,
     isEditMode: false,
-    isRequired: false,
+    isHighlighted: false,
     ...overrides,
   };
 }
@@ -139,7 +139,7 @@ describe("WCraftRow (unit)", () => {
     });
 
     it("adds highlited when the row is a requirement", () => {
-      const container = mountRow(baseProps({ isRequired: true }));
+      const container = mountRow(baseProps({ isHighlighted: true }));
       expect(row(container).className).toContain("highlited");
       unmount(container);
     });

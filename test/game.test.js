@@ -1448,9 +1448,19 @@ test("save/load: old-version saves migrate through the saveVersion ladder", () =
 
 test("save/load: corrupt save data recovers gracefully (no silent reset)", () => {
   // Garbage that isn't valid JSON must fail cleanly: load() returns false,
-  // doesn't throw, and leaves the game in a usable (fresh) state.
+  // doesn't throw, and leaves the game in a usable (fresh) state. The
+  // failure path logs the parse error; assert it so the expected message
+  // doesn't surface as an unexpected console error in test runs.
+  const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
   LCstorage["com.nuclearunicorn.kittengame.savedata"] = "{not valid json!!";
 
   expect(() => game.load()).not.toThrow();
   expect(game.load()).toBe(false);
+  // Both load() calls took the failure path and each logged one parse error.
+  expect(errorSpy).toHaveBeenCalledTimes(2);
+  for (const [message, ex] of errorSpy.mock.calls) {
+    expect(message).toBe("Unable to load game data: ");
+    expect(ex).toBeInstanceOf(SyntaxError);
+  }
+  errorSpy.mockRestore();
 });

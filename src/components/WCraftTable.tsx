@@ -1,41 +1,39 @@
 import * as React from "react";
 import clsx from "clsx";
 
-interface WCraftTableProps {
-  resources: { [name: string]: GameResource };
-  reqRes: string[];
-}
+import WCraftRow from "./WCraftRow";
 
-interface WCraftRowProps {
-  resource: GameResource;
-  isEditMode: boolean;
-  isRequired: boolean;
+interface WCraftTableProps {
+  resources: GameResource[];
+  highlightedResources: string[];
 }
 
 declare global {
   interface Window {
     WCraftTable: React.FC<WCraftTableProps>;
-    WCraftRow: React.ComponentType<WCraftRowProps>;
   }
 }
 
-const WCraftTable: React.FC<WCraftTableProps> = ({ resources, reqRes }) => {
+const WCraftTable: React.FC<WCraftTableProps> = ({
+  resources,
+  highlightedResources,
+}) => {
   const [isEditMode, setIsEditMode] = React.useState(false);
   const [isCollapsed, setIsCollapsed] = React.useState(false);
 
   const resRows: React.ReactNode[] = [];
-  for (const name in resources) {
-    const res = resources[name];
+  for (const res of resources) {
     if (!res.craftable) {
       continue;
     }
-    const isRequired = reqRes.indexOf(res.name) >= 0;
+    const isRequired = highlightedResources.indexOf(res.name) >= 0;
     resRows.push(
-      React.createElement(window.WCraftRow, {
-        resource: res,
-        isEditMode,
-        isRequired,
-      }),
+      <WCraftRow
+        key={res.name}
+        resource={res}
+        isEditMode={isEditMode}
+        isHighlighted={isRequired}
+      />,
     );
   }
 
