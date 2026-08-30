@@ -136,43 +136,40 @@ class Timer {
   }
 }
 
-// Legacy global registration: keeps `new classes.game.Timer()` and
-// `this.timer.*` call sites working until modules carry the reference.
-classes.game.Timer = Timer;
+registerClass("classes.game.Timer", Timer);
 
-var IDataStorageAware = dojo.declare("mixin.IDataStorageAware", null, {
-  /**
-   * `save`/`load` are the contract this mixin imposes on whatever class mixes
-   * it in; they are not defined here.
-   * @this {{save: (...args: any[]) => any, load: (...args: any[]) => any}}
-   */
-  constructor: function () {
-    subscribe("server/save", dojo.hitch(this, this.save));
-    subscribe("server/load", dojo.hitch(this, this.load));
-  },
-});
+class IDataStorageAware {
+  // `save`/`load` are the mixin contract, provided by the implementing class
+  // (see Telemetry) and always overridden there, so these stubs are never
+  // reached in the real call path.
+  save(data) {}
+  load(data) {}
 
-var Telemetry = dojo.declare("classes.game.Telemetry", [IDataStorageAware], {
-  /** @type {string} rfc4122 v4 id identifying this player across saves */
-  guid: null,
-  /** @type {GamePage} */
-  game: null,
+  constructor() {
+    subscribe("server/save", (data) => this.save(data));
+    subscribe("server/load", (data) => this.load(data));
+  }
+}
 
-  /** @type {string} set by the platform bootstrap from build.version.json */
-  buildRevision: null,
-  /** @type {string} */
-  version: null,
-  errorCount: 0,
+registerClass("mixin.IDataStorageAware", IDataStorageAware);
 
-  /** @param {GamePage} game */
-  constructor: function (game) {
+class Telemetry extends IDataStorageAware {
+  constructor(game) {
+    super();
+    /** @type {string} rfc4122 v4 id identifying this player across saves */
     this.guid = this.generateGuid();
+    /** @type {GamePage} */
     this.game = game;
-  },
+    /** @type {string} set by the platform bootstrap from build.version.json */
+    this.buildRevision = null;
+    /** @type {string} */
+    this.version = null;
+    this.errorCount = 0;
+  }
 
   // See https://www.ietf.org/rfc/rfc4122.txt, section 4.4
   /** @returns {string} */
-  generateGuid: function () {
+  generateGuid() {
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
       /[xy]/g,
       function (c) {
@@ -181,17 +178,17 @@ var Telemetry = dojo.declare("classes.game.Telemetry", [IDataStorageAware], {
         ).toString(16);
       },
     );
-  },
+  }
 
   /** @param {SaveData} data */
-  save: function (data) {
+  save(data) {
     data["telemetry"] = {
       guid: this.guid,
     };
-  },
+  }
 
   /** @param {SaveData} data */
-  load: function (data) {
+  load(data) {
     if (data["telemetry"]) {
       this.guid = data["telemetry"].guid || this.generateGuid();
     }
@@ -242,14 +239,14 @@ var Telemetry = dojo.declare("classes.game.Telemetry", [IDataStorageAware], {
         }
       });
     }
-  },
+  }
 
   // Use this method to create a new PageAction event
   /**
    * @param {string} eventType
    * @param {any} [payload] - decorated with build/uid by the browser agent
    */
-  logEvent: function (eventType, payload) {
+  logEvent(eventType, payload) {
     payload = payload || {};
 
     if (this.game.isReadOnly()) {
@@ -260,10 +257,10 @@ var Telemetry = dojo.declare("classes.game.Telemetry", [IDataStorageAware], {
       // This will already be decorated by other common things like game build, uid, etc.
       window.newrelic.addPageAction(eventType, payload);
     }
-  },
+  }
 
   /** @param {string} name - the tab the player switched to */
-  logRouteChange: function (name) {
+  logRouteChange(name) {
     if (window.newrelic && !this.game.opts.disableTelemetry) {
       // Record the current tab name so the charts look pretty in the NR UI.
       // Normally this is inferred by route changes, but we don't do that, so we
@@ -277,8 +274,10 @@ var Telemetry = dojo.declare("classes.game.Telemetry", [IDataStorageAware], {
       // Make a new PageAction event
       this.logEvent("routeChange", { name: name });
     }
-  },
-});
+  }
+}
+
+registerClass("classes.game.Telemetry", Telemetry);
 
 /**
  * Server is a mediator between client and KGNet
