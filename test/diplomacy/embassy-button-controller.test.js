@@ -2,6 +2,7 @@
 import { com, classes } from "../helpers/namespaces";
 import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 import { createFakeGame } from "../helpers/fake-game";
+import { captureUndoEvents, undoHasLabel } from "../helpers/undo";
 
 describe("classes.diplomacy.ui.EmbassyButtonController", () => {
   let restoreDojo;
@@ -246,10 +247,7 @@ describe("classes.diplomacy.ui.EmbassyButtonController", () => {
           "build",
         )
         .mockReturnValue(counter);
-      const undoEvents = [];
-      game.registerUndoChange.mockImplementation(() => ({
-        addEvent: jest.fn((...args) => undoEvents.push(args)),
-      }));
+      const undoEvents = captureUndoEvents(game);
       const race = { title: "Sharks", embassyLevel: 0 };
       const model = { options: { race } };
       controller.build(model, opts);
@@ -259,16 +257,12 @@ describe("classes.diplomacy.ui.EmbassyButtonController", () => {
     it("registers an undo event with the single-embassy label when one is built", () => {
       const { undoEvents } = buildWithCounter(1);
       expect(game.diplomacy.triggerOnEmbassyCountChanged).toHaveBeenCalled();
-      expect(
-        undoEvents.some(([, , label]) => label.includes("one.embassy")),
-      ).toBe(true);
+      expect(undoHasLabel(undoEvents, "one.embassy")).toBe(true);
     });
 
     it("registers an undo event with the many-embassies label when several are built", () => {
       const { undoEvents } = buildWithCounter(3);
-      expect(
-        undoEvents.some(([, , label]) => label.includes("many.embassies")),
-      ).toBe(true);
+      expect(undoHasLabel(undoEvents, "many.embassies")).toBe(true);
     });
 
     it("skips triggers and undo when nothing is built", () => {

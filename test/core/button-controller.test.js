@@ -124,44 +124,44 @@ describe("com.nuclearunicorn.game.ui.ButtonModernController", () => {
     controller = new com.nuclearunicorn.game.ui.ButtonModernController(game);
   });
 
-  test("is registered under its dotted path", () => {
+  it("is registered under its dotted path", () => {
     expectRegistered("com.nuclearunicorn.game.ui.ButtonModernController");
   });
 
   describe("defaults", () => {
-    test("sets simplePrices to true", () => {
+    it("sets simplePrices to true", () => {
       expect(controller.defaults().simplePrices).toBe(true);
     });
 
-    test("sets hasResourceHover to false", () => {
+    it("sets hasResourceHover to false", () => {
       expect(controller.defaults().hasResourceHover).toBe(false);
     });
 
-    test("sets tooltipName to false", () => {
+    it("sets tooltipName to false", () => {
       expect(controller.defaults().tooltipName).toBe(false);
     });
   });
 
   describe("effect accessors", () => {
-    test("getFlavor returns undefined", () => {
+    it("getFlavor returns undefined", () => {
       expect(controller.getFlavor({})).toBeUndefined();
     });
 
-    test("getEffects returns undefined", () => {
+    it("getEffects returns undefined", () => {
       expect(controller.getEffects({})).toBeUndefined();
     });
 
-    test("getTotalEffects returns undefined", () => {
+    it("getTotalEffects returns undefined", () => {
       expect(controller.getTotalEffects({})).toBeUndefined();
     });
 
-    test("getNextEffectValue returns undefined", () => {
+    it("getNextEffectValue returns undefined", () => {
       expect(controller.getNextEffectValue({}, "foo")).toBeUndefined();
     });
   });
 
   describe("createPriceLineModel", () => {
-    test("delegates to _createPriceLineModel with model.simplePrices", () => {
+    it("delegates to _createPriceLineModel with model.simplePrices", () => {
       const model = { simplePrices: true };
       const price = { name: "wood", val: 10 };
       game.resPool.get.mockReturnValue({
@@ -177,7 +177,7 @@ describe("com.nuclearunicorn.game.ui.ButtonModernController", () => {
       expect(line.hasResources).toBe(true);
     });
 
-    test("marks a resource as not affordable when value is below cost", () => {
+    it("marks a resource as not affordable when value is below cost", () => {
       const model = { simplePrices: false };
       game.resPool.get.mockReturnValue({
         name: "wood",
@@ -195,7 +195,7 @@ describe("com.nuclearunicorn.game.ui.ButtonModernController", () => {
   });
 
   describe("_createPriceLineModel", () => {
-    test("shows an asterisk and hasLimitIssue for infinity-valued prices", () => {
+    it("shows an asterisk and hasLimitIssue for infinity-valued prices", () => {
       game.resPool.get.mockReturnValue({
         name: "minerals",
         title: "Minerals",
@@ -213,7 +213,7 @@ describe("com.nuclearunicorn.game.ui.ButtonModernController", () => {
       expect(line.displayValue).toContain("*");
     });
 
-    test("shows hasLimitIssue when price exceeds the resource cap", () => {
+    it("shows hasLimitIssue when price exceeds the resource cap", () => {
       game.resPool.get.mockReturnValue({
         name: "minerals",
         title: "Minerals",
@@ -230,7 +230,7 @@ describe("com.nuclearunicorn.game.ui.ButtonModernController", () => {
   });
 
   describe("updateEffectModels", () => {
-    test("leaves effectModels empty when getEffects has no entries", () => {
+    it("leaves effectModels empty when getEffects has no entries", () => {
       jest.spyOn(controller, "getEffects").mockReturnValue({});
       const model = {
         multiplyEffects: false,
