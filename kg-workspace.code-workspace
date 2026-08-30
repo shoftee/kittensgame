@@ -5,7 +5,7 @@
 		}
 	],
 	"settings": {
-		"jestrunner.configPath": "jest.config.unittest.json",
+		"jestrunner.configPath": "jest.config.json",
 
 		// Mirrored from .vscode/settings.json: typescript.tsdk is window-scoped,
 		// and VS Code ignores window-scoped folder settings when a .code-workspace
