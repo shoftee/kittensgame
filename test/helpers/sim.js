@@ -61,6 +61,29 @@ function runTicks(game, n) {
     }
 }
 
+/*
+ * Refine catnip the way clicking the button does. The real button's model
+ * is built in the DOM render path (which the jest harness can't run), so
+ * this stands in for it: read the catnip price the same source the button
+ * uses (the wood craft), then drive buyItem, which does the real
+ * hasResources check, runs the real handler (bld.refineCatnip), and
+ * charges the price via payPrice.
+ */
+function refineCatnip(game, times) {
+    times = times || 1;
+    var controller = new classes.game.ui.RefineCatnipButtonController(game);
+    var val = game.workshop.getCraftPrice(game.workshop.getCraft("wood"))[0].val;
+    for (var i = 0; i < times; i++) {
+        var model = {
+            options: { prices: [{ name: "catnip", val: val }] },
+            prices: [{ name: "catnip", val: val }],
+            handler: function () { game.bld.refineCatnip(); },
+            enabled: true
+        };
+        controller.buyItem(model, {}, function () {});
+    }
+}
+
 function res(game, name) {
     return game.resPool.get(name).value;
 }
@@ -70,6 +93,7 @@ module.exports = {
     makeGame: makeGame,
     gather: gather,
     buy: buy,
+    refineCatnip: refineCatnip,
     runTicks: runTicks,
     res: res
 };
