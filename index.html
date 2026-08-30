@@ -21,18 +21,12 @@
     <script src="lib/mitt.js"></script>
     <script src="lib/md5.js"></script>
 
-    <!-- friends don't let friends use AMD and require.js -->
-    <script src="lib/system.js"></script>
+    <script type="module" src="src/math.ts"></script>
 
-    <script>
-      SystemJS.config({
-        map: {
-          "plugin-babel": "lib/babel/plugin-babel.js",
-          "systemjs-babel-build": "lib/babel/systemjs-babel-browser.js",
-        },
-        transpiler: "plugin-babel",
-      });
-    </script>
+    <!-- config/i18n load first (static, dependency order); core and the game
+		     modules load dynamically after the locale is initialized (see boot). -->
+    <script src="config.js"></script>
+    <script src="i18n.js"></script>
 
     <!-- Global site tag (gtag.js) - Google Analytics. Not loaded on localhost (dev). -->
     <script>
@@ -118,21 +112,29 @@
         if (invalidateCache) {
           rev += "_" + Date.now();
         }
-        return System.import(module + ".js?rev_=" + rev);
+        return loadModuleScript(module, rev);
+      }
+
+      function loadModuleScript(module, rev) {
+        return new Promise(function (resolve, reject) {
+          var script = document.createElement("script");
+          script.src = module + ".js?rev_=" + rev;
+          script.onload = resolve;
+          script.onerror = function () {
+            console.error("unable to load module:", module);
+            reject(new Error("module load failed: " + module));
+          };
+          document.head.appendChild(script);
+        });
       }
 
       function _import(module, def) {
         if (!def) {
           return loadModule(module);
         } else {
-          return def
-            .then(function () {
-              return loadModule(module);
-            })
-            .catch(function (err) {
-              console.error("_import#: unable to load module:", module);
-              console.trace(err);
-            });
+          return def.then(function () {
+            return loadModule(module);
+          });
         }
       }
 
@@ -144,7 +146,7 @@
           .appendTo($("head"));
       }
 
-      dojo.addOnLoad(function () {
+      function bootGame() {
         var channelSuffix = ""; // version now comes from version.json; .rN still from build.version.json
         if (window.location.href.indexOf("alpha") >= 0) {
           channelSuffix = "-&alpha;";
@@ -155,6 +157,7 @@
         $("#tooltip").hide();
 
         var modules = [
+          "core",
           "js/resources",
           "js/calendar",
           "js/buildings",
@@ -181,7 +184,6 @@
           "js/stats",
           "js/challenges",
           "js/void",
-          "js/math",
           "js/preview",
           "game",
 
@@ -194,7 +196,9 @@
         var uiData = LCstorage["com.nuclearunicorn.kittengame.ui"];
         var uiSettings = uiData && JSON.parse(uiData);
         if (uiSettings) {
-          if (uiSettings.theme) {
+          // "default" has no theme_default.css — its styling lives in
+          // res/default.css; only real schemes have a file to load.
+          if (uiSettings.theme && uiSettings.theme !== "default") {
             $("body").addClass("scheme_" + uiSettings.theme);
             loadTheme(uiSettings.theme, now);
           }
@@ -220,7 +224,6 @@
               version + channelSuffix + ".r" + buildRevision,
             );
           });
-        def = _import("config", def);
         def.then(function () {
           var schemes = new classes.KGConfig().statics.schemes;
           for (var i = 0; i < schemes.length; ++i) {
@@ -231,12 +234,11 @@
           }
         });
 
-        def = _import("i18n", def);
         def.then(function () {
           console.log("Loading locale system");
           var langPromise = i18nLang.init(now);
           langPromise
-            .done(function () {
+            .then(function () {
               loadingMessages = [
                 $I("ui.loading.msg.0"),
                 $I("ui.loading.msg.1"),
@@ -256,20 +258,27 @@
                 $I("ui.loading.msg.15"),
               ];
 
-              def = _import("core", def);
-              def.then(function () {
-                console.log("Loading game modules");
-                for (var i in modules) {
-                  def = _import(modules[i], def);
-                }
-                def.then(initGame);
-              });
+              var loadChain = Promise.resolve();
+              for (var li = 0; li < modules.length; li++) {
+                (function (moduleName) {
+                  loadChain = loadChain.then(function () {
+                    return loadModuleScript(moduleName, buildRevision);
+                  });
+                })(modules[li]);
+              }
+              loadChain.then(initGame);
             })
-            .fail(function () {
+            .catch(function () {
               console.log("Unable to load locales");
             });
         });
-      });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootGame);
+      } else {
+        bootGame();
+      }
 
       function initGame() {
         console.log("About to initialize the game");

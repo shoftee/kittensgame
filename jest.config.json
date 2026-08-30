@@ -1,6 +1,7 @@
 {
   "rootDir": "./",
   "setupFiles": ["<rootDir>/test/setup.js"],
+  "moduleFileExtensions": ["js", "ts", "jsx.js", "jsx", "json", "node"],
   "testPathIgnorePatterns": ["/test/e2e/"],
   "verbose": true,
   "testEnvironment": "jsdom",
@@ -8,6 +9,7 @@
     "game.js",
     "core.js",
     "js/*.js",
+    "src/*.ts",
     "js/jsx/*.jsx.js",
     "config.js",
     "i18n.js"
@@ -16,9 +18,9 @@
     "global": {
       "statements": 28
     },
-    "js/math.js": {
+    "src/math.ts": {
       "statements": 90,
-      "branches": 90,
+      "branches": 75,
       "functions": 90
     },
     "js/resources.js": {

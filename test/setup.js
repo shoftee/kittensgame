@@ -114,7 +114,7 @@ try {
   require("../js/stats");
   require("../js/challenges");
   require("../js/void");
-  require("../js/math");
+  require("../src/math.ts");
   require("../js/preview");
   require("../game");
   require("../js/jsx/left.jsx");
