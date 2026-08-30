@@ -26,10 +26,10 @@
 
 ### Prereq
 
-- [nodejs](https://nodejs.org/) v10+
-- [yarn](https://classic.yarnpkg.com/en/docs/install/#debian-stable)
-- [vscode](https://code.visualstudio.com/) (optional)
-- [chromium](https://www.chromium.org/chromium-projects/) (optional, chrome-based browser recommended)
+* [nodejs](https://nodejs.org/) v22.12+ (see `.nvmrc`)
+* [yarn](https://classic.yarnpkg.com/en/docs/install/#debian-stable ) 1.22+
+* [vscode](https://code.visualstudio.com/) (optional)
+* [chromium](https://www.chromium.org/chromium-projects/) (optional, chrome-based browser recommended)
 
 ### Installation
 
@@ -40,18 +40,39 @@ npm install --global yarn
 yarn install
 ```
 
-To run the local developer server
-
+To run the local developer server (Vite)
 ```
 yarn start
 ```
 
-To run the tests
-
+To run the unit tests (Jest)
 ```
 yarn test
 ```
 
+To run the end-to-end tests (Playwright; boot Vite + Chromium headless)
+```
+yarn test:e2e
+```
+
+To lint and type-check
+```
+yarn lint
+```
+
+To format the source
+```
+yarn format
+```
+To check the source formatting (CI / pre-commit)
+```
+yarn format:check
+```
+
+To type-check the TypeScript
+```
+yarn typecheck
+```
 ### IDE setup
 
 You can use any IDE of your choosing, but if you want to speed up things, vscode is recommended.
