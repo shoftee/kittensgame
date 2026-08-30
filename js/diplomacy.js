@@ -2595,68 +2595,75 @@ dojo.declare(
 
 /** -------------------------------------
  * 			Auto Pinned Button
------------------------------------------ */
+ ----------------------------------------- */
 
-dojo.declare(
-  "classes.diplomacy.ui.autoPinnedButtonController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.hasResourceHover = false;
-      result.simplePrices = false;
-      return result;
-    },
+class AutoPinnedButtonController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  constructor(...args) {
+    super(...args);
+    AutoPinnedButtonController.prototype.declaredClass =
+      "classes.diplomacy.ui.AutoPinnedButtonController";
+  }
 
-    getName: function (model) {
-      var isAutoPinned = model.options.race.autoPinned;
-      return isAutoPinned
-        ? $I("trade.autopinned.labelOn")
-        : $I("trade.autopinned.labelOff");
-    },
+  defaults(...args) {
+    const result = super.defaults(...args);
+    result.hasResourceHover = false;
+    result.simplePrices = false;
+    return result;
+  }
 
-    hasSellLink: function (model) {
-      return false;
-    },
+  getName(model) {
+    const isAutoPinned = model.options.race.autoPinned;
+    return isAutoPinned
+      ? $I("trade.autopinned.labelOn")
+      : $I("trade.autopinned.labelOff");
+  }
 
-    updateVisible: function (model) {
-      model.visible = true;
-    },
-  },
+  hasSellLink(model) {
+    return false;
+  }
+
+  updateVisible(model) {
+    model.visible = true;
+  }
+}
+
+registerClass(
+  "classes.diplomacy.ui.AutoPinnedButtonController",
+  AutoPinnedButtonController,
 );
 
-dojo.declare(
-  "classes.diplomacy.ui.autoPinnedButton",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    pinLinkHref: null,
-    race: null,
+class AutoPinnedButton extends com.nuclearunicorn.game.ui.ButtonModern {
+  constructor(opts, game) {
+    super(opts, game);
+    AutoPinnedButton.prototype.declaredClass =
+      "classes.diplomacy.ui.AutoPinnedButton";
+    this.race = opts.race;
+  }
 
-    constructor: function (opts, game) {
-      this.race = opts.race;
-    },
+  renderLinks() {
+    this.pinLinkHref = this.addLink({
+      title: "&#9733;",
+      handler: () => {
+        if (this.race.name != "leviathans") {
+          return;
+        }
+        this.race.pinned = !this.race.pinned;
+      },
+    });
+  }
 
-    renderLinks: function () {
-      this.pinLinkHref = this.addLink({
-        title: "&#9733;",
-        handler: function () {
-          if (this.race.name != "leviathans") {
-            return;
-          }
-          this.race.pinned = !this.race.pinned;
-        },
-      });
-    },
+  update(...args) {
+    super.update(...args);
+    this.pinLinkHref.link.textContent = this.race.pinned ? "[v]" : "[ ]";
+    this.pinLinkHref.link.title = this.race.pinned
+      ? $I("trade.embassy.pinned")
+      : $I("trade.embassy.unpinned");
+  }
+}
 
-    update: function () {
-      this.inherited(arguments);
-      this.pinLinkHref.link.textContent = this.race.pinned ? "[v]" : "[ ]";
-      this.pinLinkHref.link.title = this.race.pinned
-        ? $I("trade.embassy.pinned")
-        : $I("trade.embassy.unpinned");
-    },
-  },
-);
+registerClass("classes.diplomacy.ui.AutoPinnedButton", AutoPinnedButton);
 
 /** -------------------------------------
  * 			Explore Button
@@ -3020,12 +3027,12 @@ dojo.declare(
           racePanel.embassyButton = embassyButton;
           embassyButton.render(rightColumn);
         } else {
-          var autoPinnedButton = new classes.diplomacy.ui.autoPinnedButton(
+          var autoPinnedButton = new classes.diplomacy.ui.AutoPinnedButton(
             {
               name: $I("trade.autopinned.labelOff"),
               description: $I("trade.autopinned.desc"),
               race: race,
-              controller: new classes.diplomacy.ui.autoPinnedButtonController(
+              controller: new classes.diplomacy.ui.AutoPinnedButtonController(
                 this.game,
               ),
               handler: dojo.partial(function (race) {
