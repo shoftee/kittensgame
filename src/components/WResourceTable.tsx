@@ -1,24 +1,17 @@
 import * as React from "react";
-import WTooltip from "./WTooltip";
 import clsx from "clsx";
+
+import WResourceRow from "./WResourceRow";
+import WTooltip from "./WTooltip";
 
 interface WResourceTableProps {
   resources: { [name: string]: GameResource };
   reqRes: string[];
 }
 
-interface WResourceRowProps {
-  resource: GameResource;
-  isEditMode: boolean;
-  isRequired: boolean;
-  showHiddenResources: boolean;
-  isTemporalParadox: boolean;
-}
-
 declare global {
   interface Window {
     WResourceTable: React.FC<WResourceTableProps>;
-    WResourceRow: React.ComponentType<WResourceRowProps>;
   }
 }
 
@@ -34,13 +27,13 @@ const WResourceTable: React.FC<WResourceTableProps> = ({
     const res = resources[name];
     const isRequired = reqRes.indexOf(res.name) >= 0;
     resRows.push(
-      React.createElement(window.WResourceRow, {
-        resource: res,
-        isEditMode,
-        isRequired,
-        showHiddenResources: game.resPool.showHiddenResources,
-        isTemporalParadox: game.calendar.day < 0,
-      }),
+      <WResourceRow
+        resource={res}
+        isEditMode={isEditMode}
+        isRequired={isRequired}
+        showHiddenResources={game.resPool.showHiddenResources}
+        isTemporalParadox={game.calendar.day < 0}
+      />,
     );
   }
 

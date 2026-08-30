@@ -1,8 +1,9 @@
 import * as React from "react";
+
 import WCollapsiblePanel from "./WCollapsiblePanel";
 
 interface WPinsProps {
-  game: typeof game;
+  game: Game;
 }
 
 declare global {
