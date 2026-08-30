@@ -55,7 +55,6 @@
  * it is what every manager in js/ wants (see the TODO on TabManager#game in
  * core.js) - so GamePage's handles to those components stay loose instead.
  *
- * @typedef {InstanceType<typeof Timer>} Timer
  * @typedef {InstanceType<typeof Telemetry>} Telemetry
  * @typedef {InstanceType<typeof Server>} Server
  * @typedef {InstanceType<typeof UndoChange>} UndoChange
@@ -66,76 +65,80 @@
 /**
  * Just a simple timer, js timer sucks
  */
-var Timer = dojo.declare("classes.game.Timer", null, {
-  /** @type {TimerEvent[]} */
-  handlers: [],
-  /** @type {(() => void)[]} */
-  scheduledHandlers: [],
-
-  ticksTotal: 0,
-  /** @type {number} epoch ms captured by beforeUpdate */
-  timestampStart: null,
-  /** @type {number} running sum of every tick's duration, in ms */
-  totalUpdateTime: null,
-  currentTime: 0,
-  averageTime: 0,
+class Timer {
+  constructor() {
+    /** @type {TimerEvent[]} */
+    this.handlers = [];
+    /** @type {(() => void)[]} */
+    this.scheduledHandlers = [];
+    this.ticksTotal = 0;
+    /** @type {number} epoch ms captured by beforeUpdate */
+    this.timestampStart = null;
+    /** @type {number} running sum of every tick's duration, in ms */
+    this.totalUpdateTime = null;
+    this.currentTime = 0;
+    this.averageTime = 0;
+  }
 
   /**
    * Register a handler to be fired every `frequency` ticks.
    * @param {() => void} handler
    * @param {number} frequency - in ticks
    */
-  addEvent: function (handler, frequency) {
+  addEvent(handler, frequency) {
     this.handlers.push({
-      handler: handler,
-      frequency: frequency,
+      handler,
+      frequency,
       phase: 0,
     });
-  },
+  }
 
-  update: function () {
-    for (var i = 0; i < this.handlers.length; i++) {
-      var h = this.handlers[i];
+  update() {
+    for (let i = 0; i < this.handlers.length; i++) {
+      const h = this.handlers[i];
       h.phase--;
       if (h.phase <= 0) {
         h.phase = h.frequency;
         h.handler();
       }
     }
-  },
+  }
 
   /**
    * Run `handler` once, at the top of the next tick. Used to keep save/load/reset
    * from landing in the middle of an update cycle.
    * @param {() => void} handler
    */
-  scheduleEvent: function (handler) {
+  scheduleEvent(handler) {
     this.scheduledHandlers.push(handler);
-  },
+  }
 
-  updateScheduledEvents: function () {
-    for (var i in this.scheduledHandlers) {
+  updateScheduledEvents() {
+    for (const i in this.scheduledHandlers) {
       this.scheduledHandlers[i]();
     }
     this.scheduledHandlers = [];
-  },
+  }
 
-  beforeUpdate: function () {
+  beforeUpdate() {
     this.timestampStart = new Date().getTime();
-  },
+  }
 
-  afterUpdate: function () {
+  afterUpdate() {
     this.ticksTotal++;
 
-    var timestampEnd = new Date().getTime();
-
-    var tsDiff = timestampEnd - this.timestampStart;
+    const timestampEnd = new Date().getTime();
+    const tsDiff = timestampEnd - this.timestampStart;
     this.totalUpdateTime += tsDiff;
 
     this.currentTime = tsDiff;
     this.averageTime = Math.round(this.totalUpdateTime / this.ticksTotal);
-  },
-});
+  }
+}
+
+// Legacy global registration: keeps `new classes.game.Timer()` and
+// `this.timer.*` call sites working until modules carry the reference.
+classes.game.Timer = Timer;
 
 var IDataStorageAware = dojo.declare("mixin.IDataStorageAware", null, {
   /**
