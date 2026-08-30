@@ -768,7 +768,7 @@ dojo.declare("classes.ui.PrestigePanel", com.nuclearunicorn.game.ui.Panel, {
     var self = this;
     //---------------------------------------------------------------
     var controller = new classes.ui.PrestigeBtnController(this.game);
-    dojo.forEach(this.game.prestige.perks, function (perk, i) {
+    this.game.prestige.perks.forEach(function (perk, i) {
       var button = new com.nuclearunicorn.game.ui.BuildingResearchBtn(
         { id: perk.name, controller: controller },
         self.game,

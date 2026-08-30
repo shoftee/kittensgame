@@ -2890,7 +2890,7 @@ dojo.declare(
     constructor: function (game) {
       var self = this;
       var controller = classes.ui.TranscendenceBtnController(game);
-      dojo.forEach(game.religion.transcendenceUpgrades, function (tu, i) {
+      game.religion.transcendenceUpgrades.forEach(function (tu, i) {
         var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
           {
             id: tu.name,
@@ -2939,7 +2939,7 @@ dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
   constructor: function (game) {
     var self = this;
     var controller = com.nuclearunicorn.game.ui.PactsBtnController(game);
-    dojo.forEach(game.religion.pactsManager.pacts, function (tu, i) {
+    game.religion.pactsManager.pacts.forEach(function (tu, i) {
       var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
         {
           id: tu.name,
@@ -4044,7 +4044,7 @@ dojo.declare(
             ")";
         }
 
-        dojo.forEach(this.rUpgradeButtons, function (e, i) {
+        this.rUpgradeButtons.forEach(function (e, i) {
           e.update();
         });
       }
@@ -4053,7 +4053,7 @@ dojo.declare(
         this.game.religion.transcendenceTier > 0;
       this.ctPanel.setVisible(hasCT);
 
-      dojo.forEach(this.zgUpgradeButtons, function (e, i) {
+      this.zgUpgradeButtons.forEach(function (e, i) {
         e.update();
       });
       var canSeePacts =

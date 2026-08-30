@@ -2666,7 +2666,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     var game = this;
-    dojo.forEach(tabRegistry, function (tab) {
+    tabRegistry.forEach(function (tab) {
       var tabProp = new tab.class(
         {
           name: $I(tab.name),

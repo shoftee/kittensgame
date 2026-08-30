@@ -1626,7 +1626,7 @@ dojo.declare("classes.ui.space.PlanetPanel", com.nuclearunicorn.game.ui.Panel, {
     var controller = new classes.ui.space.PlanetBuildingBtnController(
       this.game,
     );
-    dojo.forEach(this.planet.buildings, function (building, i) {
+    this.planet.buildings.forEach(function (building, i) {
       var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
         { id: building.name, planet: self.planet, controller: controller },
         self.game,
@@ -1742,7 +1742,7 @@ dojo.declare(
       var controller = new com.nuclearunicorn.game.ui.SpaceProgramBtnController(
         this.game,
       );
-      dojo.forEach(this.game.space.programs, function (program, i) {
+      this.game.space.programs.forEach(function (program, i) {
         var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
           { id: program.name, controller: controller },
           self.game,
@@ -1759,11 +1759,11 @@ dojo.declare(
 
       //------------ space space I'm in space -------------
       this.planetPanels = [];
-      dojo.forEach(this.game.space.planets, function (planet, i) {
+      this.game.space.planets.forEach(function (planet, i) {
         if (planet.unlocked) {
           if (this.game.prestige.getPerk("numerology").researched) {
             var planetTitle = "";
-            dojo.forEach(this.game.calendar.cycles, function (cycle, i) {
+            this.game.calendar.cycles.forEach(function (cycle, i) {
               if (
                 cycle.name == planet.name ||
                 (planet.name == "moon" && cycle.name == "redmoon")
@@ -1804,7 +1804,7 @@ dojo.declare(
     update: function () {
       this.GCPanel.update();
 
-      dojo.forEach(this.planetPanels, function (panel, i) {
+      this.planetPanels.forEach(function (panel, i) {
         panel.update();
       });
 

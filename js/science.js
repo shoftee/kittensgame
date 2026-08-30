@@ -2864,7 +2864,7 @@ dojo.declare("classes.ui.PolicyPanel", com.nuclearunicorn.game.ui.Panel, {
     );
 
     var controller = new classes.ui.PolicyBtnController(this.game);
-    dojo.forEach(this.game.science.policies, function (policy, i) {
+    this.game.science.policies.forEach(function (policy, i) {
       var button = new com.nuclearunicorn.game.ui.BuildingResearchBtn(
         {
           id: policy.name,

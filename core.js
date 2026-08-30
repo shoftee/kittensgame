@@ -3016,13 +3016,13 @@ dojo.declare("mixin.IChildrenAware", null, {
   },
 
   render: function (container) {
-    dojo.forEach(this.children, function (e, i) {
+    this.children.forEach(function (e, i) {
       e.render(container);
     });
   },
 
   update: function () {
-    dojo.forEach(this.children, function (e, i) {
+    this.children.forEach(function (e, i) {
       e.update();
     });
   },
