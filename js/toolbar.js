@@ -6,11 +6,8 @@
 
 //keeping it here in case some 3rd party scripts rely on this
 //----------------------------------------
-dojo.declare("classes.ui.Toolbar", null, {
-  icons: null,
-  game: null,
-
-  constructor: function (game) {
+class Toolbar {
+  constructor(game) {
     this.game = game;
 
     this.icons = [];
@@ -18,18 +15,18 @@ dojo.declare("classes.ui.Toolbar", null, {
     this.addIcon(new classes.ui.toolbar.ToolbarMOTD(game));
     this.addIcon(new classes.ui.toolbar.ToolbarHappiness(game));
     this.addIcon(new classes.ui.toolbar.ToolbarEnergy(game));
-  },
+  }
 
-  addIcon: function (icon) {
+  addIcon(icon) {
     this.icons.push(icon);
-  },
+  }
 
-  render: function (container) {
+  render(container) {
     dojo.empty(container);
 
-    for (var i in this.icons) {
-      var iconContainer = this.icons[i].render(container);
-      var icon = this.icons[i];
+    for (const i in this.icons) {
+      const iconContainer = this.icons[i].render(container);
+      const icon = this.icons[i];
       if (icon.getOpts().hasTooltip) {
         this.attachToolbarTooltip(iconContainer, this.icons[i]);
         dojo.connect(iconContainer, "onclick", this.icons[i], "onClick");
@@ -47,36 +44,38 @@ dojo.declare("classes.ui.Toolbar", null, {
       }
     }
     this.update(true /*forceUpdate*/);
-  },
+  }
 
-  update: function (forceUpdate) {
-    for (var i in this.icons) {
-      var icon = this.icons[i];
+  update(forceUpdate) {
+    for (const i in this.icons) {
+      const icon = this.icons[i];
       if (icon.getOpts().needUpdate || forceUpdate) {
         this.icons[i].update();
       }
     }
 
-    var sorrowRes = this.game.resPool.get("sorrow"),
+    const sorrowRes = this.game.resPool.get("sorrow"),
       sorrow = sorrowRes.value;
     $("#sorrowTooltip").html(
       sorrow
         ? $I("resources.sorrow.short") + ": " + sorrow.toFixed() + "%"
         : "",
     );
-    var isMax = sorrowRes.value == sorrowRes.maxValue;
+    const isMax = sorrowRes.value == sorrowRes.maxValue;
     $("#sorrowTooltip").addClass(isMax ? "max" : "");
-  },
+  }
 
   //TODO: move all this stuff to some util class?
-  attachToolbarTooltip: function (container, icon) {
+  attachToolbarTooltip(container, icon) {
     UIUtils.attachTooltip(this.game, container, 0, 100, icon.getTooltip);
-  },
+  }
 
-  updateTooltip: function (container, tooltip, htmlProvider) {
+  updateTooltip(container, tooltip, htmlProvider) {
     tooltip.innerHTML = dojo.hitch(this, htmlProvider)();
-  },
-});
+  }
+}
+
+registerClass("classes.ui.Toolbar", Toolbar);
 
 dojo.declare("classes.ui.ToolbarIcon", null, {
   game: null,

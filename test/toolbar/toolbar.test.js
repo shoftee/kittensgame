@@ -3,6 +3,12 @@ import { classes } from "../helpers/namespaces";
 import { createFakeGame } from "../helpers/fake-game";
 import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
+// core.js's UIUtils global is not reachable under the jest dojo mock
+// (settings.test.js mocks it the same way); render() uses it for tooltips.
+global.UIUtils = {
+  attachTooltip: jest.fn(),
+};
+
 describe("classes.ui.Toolbar", () => {
   let restoreDojo;
   let game;
@@ -15,7 +21,7 @@ describe("classes.ui.Toolbar", () => {
       "classes",
       "style",
     );
-
+    global.UIUtils.attachTooltip.mockClear();
     game = createFakeGame({
       resPool: {
         get: jest.fn((name) => {
@@ -55,11 +61,11 @@ describe("classes.ui.Toolbar", () => {
     restoreDojo();
   });
 
-  test("is registered under its dotted path", () => {
+  it("is registered under its dotted path", () => {
     expectRegistered("classes.ui.Toolbar");
   });
 
-  test("constructor stores game reference and initializes icons array", () => {
+  it("constructor stores game reference and initializes icons array", () => {
     const toolbar = new classes.ui.Toolbar(game);
 
     expect(toolbar.game).toBe(game);
@@ -67,7 +73,7 @@ describe("classes.ui.Toolbar", () => {
     expect(toolbar.icons.length).toBe(3); // MOTD, Happiness, Energy
   });
 
-  test("addIcon adds icon to icons array", () => {
+  it("addIcon adds icon to icons array", () => {
     const toolbar = new classes.ui.Toolbar(game);
     const initialLength = toolbar.icons.length;
     const mockIcon = {
@@ -82,7 +88,7 @@ describe("classes.ui.Toolbar", () => {
     expect(toolbar.icons[initialLength]).toBe(mockIcon);
   });
 
-  test("update calls update on all icons when forceUpdate is true", () => {
+  it("update calls update on all icons when forceUpdate is true", () => {
     const toolbar = new classes.ui.Toolbar(game);
     // Replace real icons with mocks to avoid side effects
     const mockIcon1 = {
@@ -106,7 +112,7 @@ describe("classes.ui.Toolbar", () => {
     expect(mockIcon3.update).toHaveBeenCalled();
   });
 
-  test("update only calls update on icons that needUpdate when forceUpdate is false", () => {
+  it("update only calls update on icons that needUpdate when forceUpdate is false", () => {
     const toolbar = new classes.ui.Toolbar(game);
     const mockIcon1 = {
       update: jest.fn(),
@@ -129,7 +135,90 @@ describe("classes.ui.Toolbar", () => {
     expect(mockIcon3.update).toHaveBeenCalled();
   });
 
-  test("update updates sorrow tooltip with value", () => {
+  describe("render", () => {
+    it("empties the container and renders every icon into it", () => {
+      const container = document.createElement("div");
+      container.appendChild(document.createElement("span"));
+
+      const toolbar = new classes.ui.Toolbar(game);
+      toolbar.render(container);
+
+      // One span.toolbarIcon per icon, appended after the container was emptied.
+      const iconSpans = container.querySelectorAll("span.toolbarIcon");
+      expect(iconSpans.length).toBe(toolbar.icons.length);
+    });
+
+    it("tags each icon container with its toolbar class", () => {
+      const toolbar = new classes.ui.Toolbar(game);
+      toolbar.render(document.createElement("div"));
+
+      const iconContainers = toolbar.icons.map((icon) => icon.container);
+      expect(iconContainers[0].classList.contains("motd")).toBe(true);
+      expect(iconContainers[1].classList.contains("happiness")).toBe(true);
+      expect(iconContainers[2].classList.contains("energy")).toBe(true);
+    });
+
+    it("attaches click handlers and tooltips for icons that want them", () => {
+      const icon = {
+        render: jest.fn(() => document.createElement("span")),
+        getOpts: jest.fn(() => ({ hasTooltip: true, needUpdate: false })),
+        onClick: jest.fn(),
+        getTooltip: jest.fn(() => "tip"),
+        update: jest.fn(),
+      };
+      const toolbar = new classes.ui.Toolbar(game);
+      toolbar.icons = [icon];
+
+      const connectSpy = jest.spyOn(dojo, "connect");
+
+      toolbar.render(document.createElement("div"));
+
+      expect(icon.render).toHaveBeenCalledTimes(1);
+      // dojo.connect stub records (node, event, ctx, method) calls.
+      expect(connectSpy).toHaveBeenCalled();
+      connectSpy.mockRestore();
+    });
+
+    it("skips tooltip wiring for icons without hasTooltip", () => {
+      const icon = {
+        render: jest.fn(() => document.createElement("span")),
+        getOpts: jest.fn(() => ({ hasTooltip: false, needUpdate: false })),
+        onClick: jest.fn(),
+        getTooltip: jest.fn(() => "tip"),
+        update: jest.fn(),
+      };
+      const toolbar = new classes.ui.Toolbar(game);
+      toolbar.icons = [icon];
+
+      const connectSpy = jest.spyOn(dojo, "connect");
+
+      toolbar.render(document.createElement("div"));
+
+      expect(global.UIUtils.attachTooltip).not.toHaveBeenCalled();
+      expect(connectSpy).not.toHaveBeenCalled();
+      connectSpy.mockRestore();
+    });
+
+    it("forces an update after rendering", () => {
+      const toolbar = new classes.ui.Toolbar(game);
+      const updateSpy = jest.spyOn(toolbar, "update");
+
+      toolbar.render(document.createElement("div"));
+
+      expect(updateSpy).toHaveBeenCalledWith(true);
+    });
+
+    it("updateTooltip writes the provider's rendered html", () => {
+      const toolbar = new classes.ui.Toolbar(game);
+      const tooltip = document.createElement("div");
+
+      toolbar.updateTooltip(null, tooltip, () => "rendered html");
+
+      expect(tooltip.innerHTML).toBe("rendered html");
+    });
+  });
+
+  it("update updates sorrow tooltip with value", () => {
     const toolbar = new classes.ui.Toolbar(game);
     toolbar.icons = []; // Avoid real icon updates
 
@@ -157,12 +246,13 @@ describe("classes.ui.Toolbar", () => {
     );
     // When not max, it calls addClass("")
     expect(mockSorrowEl.addClass).toHaveBeenCalledWith("");
+
     expect(mockSorrowEl.removeClass).not.toHaveBeenCalled();
 
     global.$ = original$;
   });
 
-  test("update adds max class to sorrow tooltip when at max", () => {
+  it("update adds max class to sorrow tooltip when at max", () => {
     const toolbar = new classes.ui.Toolbar(game);
     toolbar.icons = [];
 
@@ -190,7 +280,7 @@ describe("classes.ui.Toolbar", () => {
     global.$ = original$;
   });
 
-  test("update clears sorrow tooltip when value is 0", () => {
+  it("update clears sorrow tooltip when value is 0", () => {
     const toolbar = new classes.ui.Toolbar(game);
     toolbar.icons = [];
 
