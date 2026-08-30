@@ -1,7 +1,16 @@
 // E2E: the Challenges tab (classes.tab.ChallengesTab) — panel composition and
 // its apply-pending / show-effects buttons.
 const { test, expect } = require("@playwright/test");
-const { loadGame, observeErrors, expectNoRealErrors } = require("../helpers");
+const {
+  loadGame,
+  observeErrors,
+  expectNoRealErrors,
+  expectConfirmDialog,
+} = require("../helpers");
+
+// Exact confirmation text from res/i18n/en.json (challendge.btn.confirmation.msg).
+const APPLY_PENDING_CONFIRM_MSG =
+  "Are you sure you want to start this challenge by resetting the game ?";
 
 // Make the Challenges tab visible (the adjustmentBureau perk gate) and open it.
 async function openChallengesTab(page) {
@@ -69,7 +78,7 @@ test.describe("Challenges tab", () => {
     await expect(applyBtn).not.toBeVisible();
   });
 
-  test("apply pending button shows the pending count and applies on click", async ({
+  test("apply pending button confirms, then applies on accept", async ({
     page,
   }) => {
     await page.evaluate(() => {
@@ -83,18 +92,31 @@ test.describe("Challenges tab", () => {
       .filter({ hasText: "Apply Pending Changes (1)" });
     await expect(applyBtn).toBeVisible();
 
-    // applyPending() runs through a window.confirm before applying; assert the
-    // dialog's message, then accept it.
-    page.once("dialog", async (dialog) => {
-      expect(dialog.type()).toBe("confirm");
-      expect(dialog.message()).toBe(
-        "Are you sure you want to start this challenge by resetting the game ?",
-      );
-      await dialog.accept();
-    });
+    expectConfirmDialog(page, APPLY_PENDING_CONFIRM_MSG);
     await applyBtn.click();
 
     await expect(applyBtn).not.toBeVisible();
+  });
+
+  test("apply pending button keeps the challenge pending on dismiss", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      game.challenges.getChallenge("winterIsComing").pending = true;
+      game.ui.render();
+    });
+    await openChallengesTab(page);
+
+    const applyBtn = page
+      .locator(".tabInner.Challenges .btn")
+      .filter({ hasText: "Apply Pending Changes (1)" });
+    await expect(applyBtn).toBeVisible();
+
+    expectConfirmDialog(page, APPLY_PENDING_CONFIRM_MSG, { accept: false });
+    await applyBtn.click();
+
+    // Dismissing the dialog leaves the challenge pending and the button shown.
+    await expect(applyBtn).toBeVisible();
   });
 
   test("show Challenge effects button is hidden when no effects are listed", async ({

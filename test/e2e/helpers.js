@@ -45,6 +45,12 @@ async function unlockCatnip(page) {
   });
 }
 
+// Round a number to 3 decimal places, for asserting game values that pick
+// up float error during production/consumption math (e.g. 10.600000000000001).
+function round3(n) {
+  return Math.round(n * 1000) / 1000;
+}
+
 // Assert that `value` is approximately `expected` (i.e. within ±tolerance of it).
 function expectApprox(value, expected, tolerance) {
   const { expect } = require("@playwright/test");
@@ -102,12 +108,6 @@ async function interceptCoinGecko(page) {
   );
 }
 
-// Round a number to 3 decimal places, for asserting game values that pick
-// up float error during production/consumption math (e.g. 10.600000000000001).
-function round3(n) {
-  return Math.round(n * 1000) / 1000;
-}
-
 // Filter known-benign console noise out of captured errors. At this replay
 // stage there is noKGNet backend and React 18 emits transition warnings.
 const BENIGN_ERRORS = [
@@ -128,6 +128,22 @@ function expectNoRealErrors(consoleErrors) {
   expect(realErrors).toEqual([]);
 }
 
+// Handle the next window.confirm opened by `page`: assert its type and exact
+// message, then accept or dismiss it. Must be registered BEFORE the action
+// that triggers the dialog.
+function expectConfirmDialog(page, expectedMessage, { accept = true } = {}) {
+  const { expect } = require("@playwright/test");
+  page.once("dialog", async (dialog) => {
+    expect(dialog.type()).toBe("confirm");
+    expect(dialog.message()).toBe(expectedMessage);
+    if (accept) {
+      await dialog.accept();
+    } else {
+      await dialog.dismiss();
+    }
+  });
+}
+
 module.exports = {
   observeErrors,
   loadGame,
@@ -135,8 +151,9 @@ module.exports = {
   interceptCoinGecko,
   BENIGN_ERRORS,
   expectNoRealErrors,
-  expectApprox,
   round3,
+  expectApprox,
+  expectConfirmDialog,
   buildWorkshop,
   unlockCraft,
   setupCraft,
