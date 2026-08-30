@@ -5,23 +5,8 @@
     },
     "extends": "eslint:recommended",
     "parserOptions": {
-        "ecmaVersion": 5
+        "ecmaVersion": 2020
     },
-    "overrides": [
-        {
-          "files": ["test/*.js"],
-          "parserOptions": {
-            "ecmaVersion": 6
-          }
-        },
-        {
-          "files": ["*.es6.js"],
-          "parserOptions": {
-            "ecmaVersion": 6
-          }
-        }
-    ],
-    "ignorePatterns": ["lib/**/*", "node_modules/**/*", "simulate-combat.js"],
     "rules": {
         "quotes": [
             "warn",
@@ -39,6 +24,8 @@
         "no-prototype-builtins":"warn",
         "space-infix-ops": "warn",
         "no-redeclare": "off",
+        "no-var": "warn",
+        "prefer-const": "warn",
         "curly": "error"
     },
     "globals": {
