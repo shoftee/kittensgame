@@ -7,7 +7,7 @@
     WResourceTable:readonly,
     WCraftTable:readonly,
     WLeftPanel:writable,
-    WPins: writable,
+    WPins: readonly,
     WTooltip:readonly,
     WCraftShortcut:writable,
     game
@@ -716,104 +716,8 @@ WCraftRow = React.createClass({
 /* WCraftTable moved to src/components/WCraftTable.tsx (React 18 function
    component); exposed on window.WCraftTable for the still-classic left.jsx. */
 
-WPins = React.createClass({
-  getPins: function () {
-    var pins = [];
-    for (var i in this.props.game.diplomacy.races) {
-      var race = this.props.game.diplomacy.races[i];
-
-      if (race.pinned) {
-        pins.push({
-          race: race,
-          buy: race.buys[0].name,
-          sell: race.sells[0].name,
-          handler: function (race) {
-            this.props.game.diplomacy.tradeAll(race);
-          }.bind(this, race),
-        });
-      }
-    }
-
-    for (var i in this.props.game.village.loadoutController.loadouts) {
-      var loadout = this.props.game.village.loadoutController.loadouts[i];
-
-      if (loadout.pinned) {
-        pins.push({
-          title: $I("left.loadout.do", [loadout.title]),
-          highlight: loadout.lastSelected,
-          handler: function (loadout) {
-            loadout.setLoadout(true);
-          }.bind(this, loadout),
-        });
-      }
-    }
-    return pins;
-  },
-  //Maps a traded resource to its svg icon; slab/scaffold reuse minerals/wood as proxies.
-  tradeIcons: {
-    minerals: "minerals",
-    iron: "iron",
-    wood: "wood",
-    catnip: "catnip",
-    titanium: "titanium",
-    coal: "coal",
-    uranium: "uranium",
-    ivory: "ivory",
-    slab: "minerals",
-    scaffold: "wood",
-  },
-
-  //Returns the masked icon for a resource, or null when no icon is mapped (e.g. leviathan trades).
-  renderResource: function (name) {
-    var icon = this.tradeIcons[name];
-    if (!icon) {
-      return null;
-    }
-    return $r("div", {
-      className: "svg-icon res-icon",
-      style: {
-        WebkitMask:
-          "url('res/img/resources/" +
-          icon +
-          ".svg') no-repeat center / contain",
-        mask:
-          "url('res/img/resources/" +
-          icon +
-          ".svg') no-repeat center / contain",
-      },
-    });
-  },
-
-  render: function () {
-    var pins = this.getPins();
-    var pinLinks = [];
-    for (var i in pins) {
-      var pin = pins[i];
-      var content;
-      if (pin.race) {
-        var buy = this.renderResource(pin.buy);
-        var sell = this.renderResource(pin.sell);
-        //Arrow only makes sense between two icons; skip it otherwise.
-        var arrow =
-          buy && sell ? $r("span", { className: "trade-arrow" }, "··") : null;
-        content = [
-          $r("span", { className: "trade-icons" }, [buy, arrow, sell]),
-          $r("span", null, $I("left.trade") + " " + pin.race.title),
-        ];
-      } else {
-        content = pin.title;
-      }
-      pinLinks.push(
-        $r(
-          "div",
-          { className: "pin-link" },
-          $r("a", { href: "#", onClick: pin.handler }, content),
-        ),
-      );
-    }
-    return $r(WCollapsiblePanel, { title: $I("left.trade") }, pinLinks);
-  },
-});
+/* WPins moved to src/components/WPins.tsx (React 18 function component);
+   exposed on window.WPins for the still-classic left.jsx. */
 
 WLeftPanel = React.createClass({
   getDefaultProperties: function () {

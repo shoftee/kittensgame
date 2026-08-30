@@ -20,9 +20,42 @@ interface GameResource {
   craftable?: boolean;
 }
 
+interface Race {
+  pinned: boolean;
+  title: string;
+  buys: GameResource[];
+  sells: GameResource[];
+}
+
+interface TradePin {
+  race: Race;
+  title?: string;
+  buy: string;
+  sell: string;
+  // not used??
+  //highlight?: boolean;
+  handler: () => void;
+}
+
+interface Loadout {
+  title: string;
+  pinned: boolean;
+  lastSelected: boolean | undefined;
+  setLoadout(arg0: boolean): unknown;
+}
+
 /** Stub of the classic GamePage surface the typed components use. Expand
  * explicitly as components reach into more managers; do not widen to `any`. */
 interface Game {
+  diplomacy: {
+    races: Race[];
+    tradeAll(race: Race);
+  };
+  village: {
+    loadoutController: {
+      loadouts: Loadout[];
+    };
+  };
   calendar: {
     day: number;
   };
