@@ -8,7 +8,7 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
     game = createFakeGame();
   });
 
-  test("is registered under its dotted path", () => {
+  it("is registered under its dotted path", () => {
     const ctor = com.nuclearunicorn.game.ui.ButtonController;
     expect(ctor).toBeDefined();
     expect(ctor.prototype.declaredClass).toBe(
@@ -17,14 +17,14 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
   });
 
   describe("getName", () => {
-    test("returns model.options.name when controllerOpts.getName is undefined", () => {
+    it("returns model.options.name when controllerOpts.getName is undefined", () => {
       const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
       const model = { options: { name: "Test Button" } };
       const name = controller.getName(model);
       expect(name).toBe("Test Button");
     });
 
-    test("returns controllerOpts.getName result when defined", () => {
+    it("returns controllerOpts.getName result when defined", () => {
       const controller = new com.nuclearunicorn.game.ui.ButtonController(game, {
         getName: () => "Custom Name",
       });
@@ -35,7 +35,7 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
   });
 
   describe("getDescription", () => {
-    test("returns model.options.description", () => {
+    it("returns model.options.description", () => {
       const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
       const model = { options: { description: "A test button" } };
       const description = controller.getDescription(model);
@@ -44,7 +44,7 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
   });
 
   describe("getType", () => {
-    test("returns model.options.type", () => {
+    it("returns model.options.type", () => {
       const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
       const model = { options: { type: "test" } };
       const type = controller.getType(model);
@@ -53,21 +53,21 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
   });
 
   describe("getPrices", () => {
-    test("returns model.options.prices when defined", () => {
+    it("returns model.options.prices when defined", () => {
       const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
       const model = { options: { prices: [{ name: "wood", val: 10 }] } };
       const prices = controller.getPrices(model);
       expect(prices).toEqual([{ name: "wood", val: 10 }]);
     });
 
-    test("returns empty array when model.options.prices is undefined", () => {
+    it("returns empty array when model.options.prices is undefined", () => {
       const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
       const model = { options: {} };
       const prices = controller.getPrices(model);
       expect(prices).toEqual([]);
     });
 
-    test("returns empty array when model.options.prices is null", () => {
+    it("returns empty array when model.options.prices is null", () => {
       const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
       const model = { options: { prices: null } };
       const prices = controller.getPrices(model);
@@ -76,7 +76,7 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
   });
 
   describe("hasResources", () => {
-    test("returns true when all resources are available", () => {
+    it("returns true when all resources are available", () => {
       const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
       const model = { options: { prices: [{ name: "wood", val: 10 }] } };
       jest.spyOn(game.resPool, "hasRes").mockReturnValue(true);
@@ -87,7 +87,7 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
       ]);
     });
 
-    test("returns false when any resource is missing", () => {
+    it("returns false when any resource is missing", () => {
       const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
       const model = { options: { prices: [{ name: "wood", val: 10 }] } };
       jest.spyOn(game.resPool, "hasRes").mockReturnValue(false);
@@ -97,7 +97,7 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
   });
 
   describe("updateEnabled", () => {
-    test("sets model.enabled based on hasResources", () => {
+    it("sets model.enabled based on hasResources", () => {
       const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
       const model = { options: { prices: [{ name: "wood", val: 10 }] } };
       jest.spyOn(controller, "hasResources").mockReturnValue(true);
@@ -105,7 +105,7 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
       expect(model.enabled).toBe(true);
     });
 
-    test("sets highlightUnavailable based on game.opts", () => {
+    it("sets highlightUnavailable based on game.opts", () => {
       const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
       const model = { options: { prices: [{ name: "wood", val: 10 }] } };
       game.opts.highlightUnavailable = true;
@@ -116,7 +116,7 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
   });
 
   describe("updateVisible", () => {
-    test("does nothing by default", () => {
+    it("does nothing by default", () => {
       const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
       const model = { options: { race: { name: "lizards" } }, visible: false };
       controller.updateVisible(model);

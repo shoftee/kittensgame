@@ -25,23 +25,23 @@ describe("com.nuclearunicorn.game.ui.TradeButtonController", () => {
     restoreDojoClasses();
   });
 
-  test("is registered under its dotted path", () => {
+  it("is registered under its dotted path", () => {
     expectRegistered("com.nuclearunicorn.game.ui.TradeButtonController");
   });
 
-  test("inherits from ButtonModernController", () => {
+  it("inherits from ButtonModernController", () => {
     expect(controller).toBeInstanceOf(
       com.nuclearunicorn.game.ui.ButtonModernController,
     );
   });
 
   describe("defaults", () => {
-    test("sets hasResourceHover to true", () => {
+    it("sets hasResourceHover to true", () => {
       const defaults = controller.defaults();
       expect(defaults.hasResourceHover).toBe(true);
     });
 
-    test("sets simplePrices to false", () => {
+    it("sets simplePrices to false", () => {
       const defaults = controller.defaults();
       expect(defaults.simplePrices).toBe(false);
     });
