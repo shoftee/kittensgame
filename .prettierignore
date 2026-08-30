@@ -1,3 +1,14 @@
-lib/**/*
-node_modules/**/*
-res/i18n/crowdin/**/*
+node_modules/
+lib/
+tools/
+dist/
+build/
+test/res/
+coverage/
+test-results/
+playwright-report/
+build.version.json
+version.json
+simulate-combat.js
+test/declare.js
+res/i18n/crowdin/

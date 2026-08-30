@@ -45,11 +45,20 @@ async function unlockCatnip(page) {
   });
 }
 
+// Assert that `value` is approximately `expected` (i.e. within ±tolerance of it).
+function expectApprox(value, expected, tolerance) {
+  const { expect } = require("@playwright/test");
+  const min = expected * (1 - tolerance);
+  const max = expected * (1 + tolerance);
+  expect(value).toBeGreaterThanOrEqual(min);
+  expect(value).toBeLessThanOrEqual(max);
+}
+
 // Collect console errors + page errors for the lifetime of the test.
 function observeErrors(page) {
   const consoleErrors = [];
   page.on("console", (msg) => {
-    if (msg.type() === "error") {
+    if (msg.type() === "error" || msg.type() === "warning") {
       consoleErrors.push(msg.text());
     }
   });
@@ -102,11 +111,11 @@ function round3(n) {
 // Filter known-benign console noise out of captured errors. At this replay
 // stage there is noKGNet backend and React 18 emits transition warnings.
 const BENIGN_ERRORS = [
-  "Warning:",
-  "coingecko",
-  "KGNet request failed",
+  "X-Frame-Options",
+  "google.com",
   "ERR_CONNECTION_REFUSED",
   "Warning:",
+  "CoinGecko",
 ];
 
 // Assert that only benign errors occurred in the captured console errors.
@@ -125,6 +134,7 @@ module.exports = {
   interceptCoinGecko,
   BENIGN_ERRORS,
   expectNoRealErrors,
+  expectApprox,
   round3,
   buildWorkshop,
   unlockCraft,

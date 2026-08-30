@@ -109,3 +109,21 @@ describe("VillageManager.update starvation", () => {
     expect(sim.killKittens).not.toHaveBeenCalled();
   });
 });
+
+describe("classes.ui.village.Census statics", () => {
+  test("filterJob defaults to null", () => {
+    expect(classes.ui.village.Census.filterJob).toBeNull();
+  });
+
+  test("filterTrait defaults to null", () => {
+    expect(classes.ui.village.Census.filterTrait).toBeNull();
+  });
+
+  test("sortKittens defaults to null", () => {
+    expect(classes.ui.village.Census.sortKittens).toBeNull();
+  });
+
+  test("startKitten defaults to 0", () => {
+    expect(classes.ui.village.Census.startKitten).toBe(0);
+  });
+});

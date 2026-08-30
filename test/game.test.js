@@ -1,10 +1,4 @@
-/* global
-
-    test,
-    expect,
-    game,
-    LCstorage
-*/
+/* global test expect game LCstorage newrelic */
 
 beforeEach(() => {
   global.gamePage = global.game = new com.nuclearunicorn.game.ui.GamePage();
@@ -34,6 +28,16 @@ test("basic sanity check, game must load hoglasave without crashing", () => {
   const loadResult = game.load();
   expect(loadResult).toBe(true);
   game.resetState(); // drop state to avoid messing up future tests
+});
+
+describe("com.nuclearunicorn.game.village.Kitten statics", () => {
+  test("SAVE_PACKET_OFFSET is 100", () => {
+    expect(com.nuclearunicorn.game.village.Kitten.SAVE_PACKET_OFFSET).toBe(100);
+  });
+
+  test("SEED_MAX is 999999", () => {
+    expect(com.nuclearunicorn.game.village.Kitten.SEED_MAX).toBe(999999);
+  });
 });
 
 // HELPER FUNCTIONS TO REDUCE BOILERPLATE
