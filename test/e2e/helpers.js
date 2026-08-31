@@ -10,7 +10,9 @@ async function waitForGamePage(page) {
       window.gamePage.calendar &&
       typeof window.gamePage.calendar.day === "number",
     null,
-    { timeout: 30000 },
+    {
+      timeout: 30000,
+    },
   );
 }
 
@@ -28,4 +30,50 @@ function observeErrors(page) {
   return consoleErrors;
 }
 
-module.exports = { waitForGamePage, observeErrors };
+// Load the game fresh in the given page.
+async function loadGame(page) {
+  await page.goto("/");
+  await waitForGamePage(page);
+}
+
+// Block the hodl bitcoin price request (fires on boot; CORS-blocked from the
+// test browser and noisy in the console-error assertions).
+async function interceptCoinGecko(page) {
+  await page.route(
+    (url) =>
+      url.hostname === "api.coingecko.com" &&
+      url.pathname === "/api/v3/simple/price",
+    (route) =>
+      route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ bitcoin: { usd: 63918 } }),
+      }),
+  );
+}
+
+// Filter known-benign console noise out of captured errors. At this replay
+// stage there is noKGNet backend and React 18 emits transition warnings.
+const BENIGN_ERRORS = [
+  "Warning:",
+  "coingecko",
+  "KGNet request failed",
+  "ERR_CONNECTION_REFUSED",
+];
+
+// Assert that only benign errors occurred in the captured console errors.
+function expectNoRealErrors(consoleErrors) {
+  const { expect } = require("@playwright/test");
+  const realErrors = consoleErrors.filter(
+    (e) => !BENIGN_ERRORS.some((b) => e.includes(b)),
+  );
+  expect(realErrors).toEqual([]);
+}
+
+module.exports = {
+  waitForGamePage,
+  observeErrors,
+  loadGame,
+  interceptCoinGecko,
+  BENIGN_ERRORS,
+  expectNoRealErrors,
+};

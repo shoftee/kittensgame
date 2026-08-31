@@ -8,7 +8,7 @@
     WCraftTable:writable,
     WLeftPanel:writable,
     WPins: writable,
-    WTooltip:writable,
+    WTooltip:readonly,
     WCraftShortcut:writable,
     game
 */
@@ -1294,52 +1294,5 @@ WLeftPanel = React.createClass({
     subscribe("ui/update", function (game) {
       self.setState({ game: game });
     });
-  },
-});
-
-WTooltip = React.createClass({
-  getInitialState: function () {
-    return {
-      showTooltip: false,
-    };
-  },
-
-  getDefaultProps: function () {
-    return {
-      body: null,
-    };
-  },
-
-  render: function () {
-    return $r(
-      "div",
-      {
-        tabIndex: this.props.tabindex || 0,
-        className: "tooltip-block",
-        onMouseOver: this.onMouseOver,
-        onMouseOut: this.onMouseOut,
-        onKeyDown: this.onKeyDown,
-      },
-      [
-        this.props.body || $r("div", { className: "tooltip-icon" }, "[?]"),
-        this.state.showTooltip
-          ? $r("div", { className: "tooltip-content" }, this.props.children)
-          : null,
-      ],
-    );
-  },
-
-  onMouseOver: function () {
-    this.setState({ showTooltip: true });
-  },
-
-  onKeyDown: function (e) {
-    if (e.keyCode == 13) {
-      this.setState({ showTooltip: !this.state.showTooltip });
-    }
-  },
-
-  onMouseOut: function () {
-    this.setState({ showTooltip: false });
   },
 });
