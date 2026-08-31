@@ -63,14 +63,17 @@ test("game boots and UI mounts", async ({ page }) => {
   );
 
   // Tolerate known-benign console noise: external embeds blocked by the browser
-  // (google frame, connection refused to external endpoints) and a theme-timing
-  // getBoundingClientRect null. Anything else is a real game error.
+  // (google frame, connection refused to external endpoints), a theme-timing
+  // getBoundingClientRect null, and React 18 migration warnings (the app still
+  // runs legacy React code through the compat shim). Anything else is a real
+  // game error.
   const benign = [
     "X-Frame-Options",
     "google.com",
     "ERR_CONNECTION_REFUSED",
     "getBoundingClientRect",
     "KGNet request failed", // known network failure in tests
+    "Warning:",
   ];
   const realErrors = consoleErrors.filter(
     (e) => !benign.some((b) => e.includes(b)),

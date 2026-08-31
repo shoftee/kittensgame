@@ -41,6 +41,9 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.62.1",
     "eslint": "^10.9.1",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "create-react-class": "^15.7.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.11.0",
     "husky": "^4.2.5",
@@ -54,7 +57,9 @@
     "node": ">=22.12.0"
   },
   "dependencies": {
-    "mitt": "^3.0.1"
+    "mitt": "^3.0.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "packageManager": "yarn@1.22.21+sha1.1959a18351b811cdeedbd484a8f86c3cc3bbaf72"
 }
