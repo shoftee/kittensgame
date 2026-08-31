@@ -9,8 +9,9 @@
     "game.js",
     "core.js",
     "js/*.js",
-    "src/*.ts",
-    "js/jsx/*.jsx.js",
+    "**/*.{ts,tsx}",
+    "!**/*.d.ts",
+    "**/*.jsx.js",
     "config.js",
     "i18n.js"
   ],

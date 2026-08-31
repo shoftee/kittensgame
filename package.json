@@ -37,6 +37,7 @@
   "homepage": "https://kittensgame.com/",
   "devDependencies": {
     "@babel/preset-env": "^7.10.0",
+    "@babel/preset-react": "^8.0.1",
     "@babel/preset-typescript": "^7",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.62.1",
