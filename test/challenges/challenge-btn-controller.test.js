@@ -89,6 +89,19 @@ describe("classes.ui.ChallengeBtnController", () => {
       expect(desc).toContain("$challendge.btn.desc$");
     });
 
+    test("notes the reset even with a chronosphere in an ironWill game", () => {
+      const model = {
+        metadata: { name: "ironWill", effectDesc: "Iron Will Effect" },
+      };
+      game.bld.get.mockReturnValue({ val: 1 });
+
+      const desc = controller.getDescription(model);
+
+      expect(desc).toContain(
+        "$challendge.btn.chronosphere.with.ironWill.desc$",
+      );
+    });
+
     test("returns standard description for non-ironWill challenges", () => {
       const model = {
         metadata: { name: "notIronWill", effectDesc: "Normal Effect" },
