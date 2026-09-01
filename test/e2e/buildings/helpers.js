@@ -14,20 +14,28 @@ async function setupBuildingsTest(page) {
 // unlock can happen at any point as long as the view re-renders after.
 // stage is the building's stage index (0 = base Warehouse, 1 = Spaceport).
 async function setWarehouseStage(page, stage) {
-  await page.evaluate(
-    ({ stage }) => {
-      const bld = game.bld.get("warehouse");
-      bld.unlocked = true;
-      bld.val = 0;
-      bld.on = 0;
+  await setWarehouse(
+    page,
+    (bld, { stage }) => {
       bld.stage = stage;
-      // Spaceport is stage 1; unlock it so an upgrade/downgrade link shows.
-      bld.stages[1].stageUnlocked = true;
-      game.opts.noConfirm = true;
-      game.render();
-      game.ui.render();
     },
     { stage },
+  );
+}
+
+// Enable the built-in automation toggle on the warehouse so its
+// toggleAutomationLink renders (the "stage hack": isAutomationEnabled is a
+// boolean living on the building's meta). Built units (val) control whether
+// the link is enabled.
+async function setWarehouseAutomation(page, enabled, val = 1) {
+  await setWarehouse(
+    page,
+    (bld, { enabled, val }) => {
+      bld.val = val;
+      bld.on = val;
+      bld.isAutomationEnabled = enabled;
+    },
+    { enabled, val },
   );
 }
 
@@ -53,28 +61,6 @@ function stageLinks(page) {
     });
 }
 
-// Enable the built-in automation toggle on the warehouse so its
-// toggleAutomationLink renders (the "stage hack": isAutomationEnabled is a
-// boolean living on the building's meta). Built units (val) control whether
-// the link is enabled.
-async function setWarehouseAutomation(page, enabled, val = 1) {
-  await page.evaluate(
-    ({ enabled, val }) => {
-      const bld = game.bld.get("warehouse");
-      bld.unlocked = true;
-      bld.val = val;
-      bld.on = val;
-      bld.stage = 0;
-      bld.stages[1].stageUnlocked = true;
-      bld.isAutomationEnabled = enabled;
-      game.opts.noConfirm = true;
-      game.render();
-      game.ui.render();
-    },
-    { enabled, val },
-  );
-}
-
 // The automation toggle link rendered inside the warehouse button, labelled
 // A (on) or * (off). Distinct from the ^/v stage links and the batch buy/sell
 // links.
@@ -84,6 +70,29 @@ function automationLink(page) {
     .filter({
       hasText: /^[*A]$/,
     });
+}
+
+// Shared warehouse setup: sets the building state the tick loop requires to
+// keep the button visible (BuildingManager.update() reverts `unlocked` every
+// tick unless `unlockable` is set), applies the caller's per-test overrides,
+// and re-renders.
+async function setWarehouse(page, apply, args = {}) {
+  await page.evaluate(
+    ({ apply, args }) => {
+      const bld = game.bld.get("warehouse");
+      bld.unlockable = true;
+      bld.unlocked = true;
+      bld.val = 0;
+      bld.on = 0;
+      bld.stages[1].stageUnlocked = true;
+      game.opts.noConfirm = true;
+      const fn = eval(apply);
+      fn(bld, args);
+      game.render();
+      game.ui.render();
+    },
+    { apply: apply.toString(), args },
+  );
 }
 
 module.exports = {
