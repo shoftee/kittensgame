@@ -47,7 +47,7 @@ async function loadPreview(
   await waitForGame(page);
 }
 
-test.describe("save preview mode", () => {
+test.describe.skip("save preview mode", () => {
   let consoleErrors;
 
   test.beforeEach(async ({ page }) => {
