@@ -159,7 +159,7 @@ test.describe("save preview mode", () => {
     expect(realErrors).toEqual([]);
   });
 
-  test.afterEach(async ({ page: _page }) => {
+  test.afterEach(async () => {
     // Note: the 404 test asserts its own (expected) error set and its page
     // never boots, so the standard gate would see the _fail console.error.
     if (
