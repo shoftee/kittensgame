@@ -4538,375 +4538,371 @@ dojo.declare("classes.village.KittenSim", null, {
   },
 });
 
-dojo.declare("classes.village.LoadoutController", null, {
-  game: null,
-  loadouts: null,
-
-  defaultLoadouts: [
-    {
-      title: $I("village.loadout.default.balanced.title"),
-      isDefault: true,
-      pinned: false,
-      leaderJob: "farmer",
-      leaderTrait: {
-        name: "engineer",
-        title: $I("village.trait.engineer"),
-      },
-      jobs: [
-        {
-          name: "woodcutter",
-          value: 1,
-        },
-        {
-          name: "farmer",
-          value: 1,
-        },
-        {
-          name: "scholar",
-          value: 1,
-        },
-        {
-          name: "hunter",
-          value: 1,
-        },
-        {
-          name: "miner",
-          value: 1,
-        },
-        {
-          name: "priest",
-          value: 1,
-        },
-        {
-          name: "geologist",
-          value: 1,
-        },
-        {
-          name: "engineer",
-          value: 0,
-        },
-      ],
-    },
-    {
-      title: $I("village.loadout.default.farming.title"),
-      isDefault: true,
-      pinned: false,
-      leaderJob: "farmer",
-      leaderTrait: {
-        name: "engineer",
-        title: $I("village.trait.engineer"),
-      },
-      jobs: [
-        {
-          name: "woodcutter",
-          value: 1,
-        },
-        {
-          name: "farmer",
-          value: 5,
-        },
-        {
-          name: "scholar",
-          value: 1,
-        },
-        {
-          name: "hunter",
-          value: 1,
-        },
-        {
-          name: "miner",
-          value: 1,
-        },
-        {
-          name: "priest",
-          value: 1,
-        },
-        {
-          name: "geologist",
-          value: 1,
-        },
-        {
-          name: "engineer",
-          value: 0,
-        },
-      ],
-    },
-    {
-      title: $I("village.loadout.default.gathering.title"),
-      isDefault: true,
-      pinned: false,
-      leaderJob: "woodcutter",
-      leaderTrait: {
-        name: "engineer",
-        title: $I("village.trait.engineer"),
-      },
-      jobs: [
-        {
-          name: "woodcutter",
-          value: 5,
-        },
-        {
-          name: "farmer",
-          value: 2,
-        },
-        {
-          name: "scholar",
-          value: 1,
-        },
-        {
-          name: "hunter",
-          value: 1,
-        },
-        {
-          name: "miner",
-          value: 5,
-        },
-        {
-          name: "priest",
-          value: 1,
-        },
-        {
-          name: "geologist",
-          value: 0,
-        },
-        {
-          name: "engineer",
-          value: 0,
-        },
-      ],
-    },
-    {
-      title: $I("village.loadout.default.hunting.title"),
-      isDefault: true,
-      pinned: false,
-      leaderJob: "hunter",
-      leaderTrait: {
-        name: "manager",
-        title: $I("village.trait.manager"),
-      },
-      jobs: [
-        {
-          name: "woodcutter",
-          value: 1,
-        },
-        {
-          name: "farmer",
-          value: 2,
-        },
-        {
-          name: "scholar",
-          value: 1,
-        },
-        {
-          name: "hunter",
-          value: 10,
-        },
-        {
-          name: "miner",
-          value: 1,
-        },
-        {
-          name: "priest",
-          value: 1,
-        },
-        {
-          name: "geologist",
-          value: 0,
-        },
-        {
-          name: "engineer",
-          value: 0,
-        },
-      ],
-    },
-    {
-      title: $I("village.loadout.default.research.title"),
-      isDefault: true,
-      pinned: false,
-      leaderJob: "scholar",
-      leaderTrait: {
-        name: "scientist",
-        title: $I("village.trait.scientist"),
-      },
-      jobs: [
-        {
-          name: "woodcutter",
-          value: 1,
-        },
-        {
-          name: "farmer",
-          value: 2,
-        },
-        {
-          name: "scholar",
-          value: 10,
-        },
-        {
-          name: "hunter",
-          value: 1,
-        },
-        {
-          name: "miner",
-          value: 1,
-        },
-        {
-          name: "priest",
-          value: 1,
-        },
-        {
-          name: "geologist",
-          value: 0,
-        },
-        {
-          name: "engineer",
-          value: 0,
-        },
-      ],
-    },
-    {
-      title: $I("village.loadout.default.religion.title"),
-      isDefault: true,
-      pinned: false,
-      leaderJob: "priest",
-      leaderTrait: {
-        name: "wise",
-        title: $I("village.trait.wise"),
-      },
-      jobs: [
-        {
-          name: "woodcutter",
-          value: 1,
-        },
-        {
-          name: "farmer",
-          value: 2,
-        },
-        {
-          name: "scholar",
-          value: 1,
-        },
-        {
-          name: "hunter",
-          value: 1,
-        },
-        {
-          name: "miner",
-          value: 1,
-        },
-        {
-          name: "priest",
-          value: 10,
-        },
-        {
-          name: "geologist",
-          value: 0,
-        },
-        {
-          name: "engineer",
-          value: 0,
-        },
-      ],
-    },
-    {
-      title: $I("village.loadout.default.trade.title"),
-      isDefault: true,
-      pinned: false,
-      leaderJob: "geologist",
-      leaderTrait: {
-        name: "merchant",
-        title: $I("village.trait.merchant"),
-      },
-      jobs: [
-        {
-          name: "woodcutter",
-          value: 1,
-        },
-        {
-          name: "farmer",
-          value: 2,
-        },
-        {
-          name: "scholar",
-          value: 1,
-        },
-        {
-          name: "hunter",
-          value: 5,
-        },
-        {
-          name: "miner",
-          value: 1,
-        },
-        {
-          name: "priest",
-          value: 1,
-        },
-        {
-          name: "geologist",
-          value: 5,
-        },
-        {
-          name: "engineer",
-          value: 0,
-        },
-      ],
-    },
-    {
-      title: $I("village.loadout.default.metallurgy.title"),
-      isDefault: true,
-      pinned: false,
-      leaderJob: "geologist",
-      leaderTrait: {
-        name: "metallurgist",
-        title: $I("village.trait.metallurgist"),
-      },
-      jobs: [
-        {
-          name: "woodcutter",
-          value: 1,
-        },
-        {
-          name: "farmer",
-          value: 2,
-        },
-        {
-          name: "scholar",
-          value: 1,
-        },
-        {
-          name: "hunter",
-          value: 1,
-        },
-        {
-          name: "miner",
-          value: 5,
-        },
-        {
-          name: "priest",
-          value: 1,
-        },
-        {
-          name: "geologist",
-          value: 5,
-        },
-        {
-          name: "engineer",
-          value: 0,
-        },
-      ],
-    },
-  ],
-
-  constructor: function (game) {
-    this.loadouts = [];
+class LoadoutController {
+  constructor(game) {
     this.game = game;
-  },
+    this.loadouts = [];
+    this.defaultLoadouts = [
+      {
+        title: $I("village.loadout.default.balanced.title"),
+        isDefault: true,
+        pinned: false,
+        leaderJob: "farmer",
+        leaderTrait: {
+          name: "engineer",
+          title: $I("village.trait.engineer"),
+        },
+        jobs: [
+          {
+            name: "woodcutter",
+            value: 1,
+          },
+          {
+            name: "farmer",
+            value: 1,
+          },
+          {
+            name: "scholar",
+            value: 1,
+          },
+          {
+            name: "hunter",
+            value: 1,
+          },
+          {
+            name: "miner",
+            value: 1,
+          },
+          {
+            name: "priest",
+            value: 1,
+          },
+          {
+            name: "geologist",
+            value: 1,
+          },
+          {
+            name: "engineer",
+            value: 0,
+          },
+        ],
+      },
+      {
+        title: $I("village.loadout.default.farming.title"),
+        isDefault: true,
+        pinned: false,
+        leaderJob: "farmer",
+        leaderTrait: {
+          name: "engineer",
+          title: $I("village.trait.engineer"),
+        },
+        jobs: [
+          {
+            name: "woodcutter",
+            value: 1,
+          },
+          {
+            name: "farmer",
+            value: 5,
+          },
+          {
+            name: "scholar",
+            value: 1,
+          },
+          {
+            name: "hunter",
+            value: 1,
+          },
+          {
+            name: "miner",
+            value: 1,
+          },
+          {
+            name: "priest",
+            value: 1,
+          },
+          {
+            name: "geologist",
+            value: 1,
+          },
+          {
+            name: "engineer",
+            value: 0,
+          },
+        ],
+      },
+      {
+        title: $I("village.loadout.default.gathering.title"),
+        isDefault: true,
+        pinned: false,
+        leaderJob: "woodcutter",
+        leaderTrait: {
+          name: "engineer",
+          title: $I("village.trait.engineer"),
+        },
+        jobs: [
+          {
+            name: "woodcutter",
+            value: 5,
+          },
+          {
+            name: "farmer",
+            value: 2,
+          },
+          {
+            name: "scholar",
+            value: 1,
+          },
+          {
+            name: "hunter",
+            value: 1,
+          },
+          {
+            name: "miner",
+            value: 5,
+          },
+          {
+            name: "priest",
+            value: 1,
+          },
+          {
+            name: "geologist",
+            value: 0,
+          },
+          {
+            name: "engineer",
+            value: 0,
+          },
+        ],
+      },
+      {
+        title: $I("village.loadout.default.hunting.title"),
+        isDefault: true,
+        pinned: false,
+        leaderJob: "hunter",
+        leaderTrait: {
+          name: "manager",
+          title: $I("village.trait.manager"),
+        },
+        jobs: [
+          {
+            name: "woodcutter",
+            value: 1,
+          },
+          {
+            name: "farmer",
+            value: 2,
+          },
+          {
+            name: "scholar",
+            value: 1,
+          },
+          {
+            name: "hunter",
+            value: 10,
+          },
+          {
+            name: "miner",
+            value: 1,
+          },
+          {
+            name: "priest",
+            value: 1,
+          },
+          {
+            name: "geologist",
+            value: 0,
+          },
+          {
+            name: "engineer",
+            value: 0,
+          },
+        ],
+      },
+      {
+        title: $I("village.loadout.default.research.title"),
+        isDefault: true,
+        pinned: false,
+        leaderJob: "scholar",
+        leaderTrait: {
+          name: "scientist",
+          title: $I("village.trait.scientist"),
+        },
+        jobs: [
+          {
+            name: "woodcutter",
+            value: 1,
+          },
+          {
+            name: "farmer",
+            value: 2,
+          },
+          {
+            name: "scholar",
+            value: 10,
+          },
+          {
+            name: "hunter",
+            value: 1,
+          },
+          {
+            name: "miner",
+            value: 1,
+          },
+          {
+            name: "priest",
+            value: 1,
+          },
+          {
+            name: "geologist",
+            value: 0,
+          },
+          {
+            name: "engineer",
+            value: 0,
+          },
+        ],
+      },
+      {
+        title: $I("village.loadout.default.religion.title"),
+        isDefault: true,
+        pinned: false,
+        leaderJob: "priest",
+        leaderTrait: {
+          name: "wise",
+          title: $I("village.trait.wise"),
+        },
+        jobs: [
+          {
+            name: "woodcutter",
+            value: 1,
+          },
+          {
+            name: "farmer",
+            value: 2,
+          },
+          {
+            name: "scholar",
+            value: 1,
+          },
+          {
+            name: "hunter",
+            value: 1,
+          },
+          {
+            name: "miner",
+            value: 1,
+          },
+          {
+            name: "priest",
+            value: 10,
+          },
+          {
+            name: "geologist",
+            value: 0,
+          },
+          {
+            name: "engineer",
+            value: 0,
+          },
+        ],
+      },
+      {
+        title: $I("village.loadout.default.trade.title"),
+        isDefault: true,
+        pinned: false,
+        leaderJob: "geologist",
+        leaderTrait: {
+          name: "merchant",
+          title: $I("village.trait.merchant"),
+        },
+        jobs: [
+          {
+            name: "woodcutter",
+            value: 1,
+          },
+          {
+            name: "farmer",
+            value: 2,
+          },
+          {
+            name: "scholar",
+            value: 1,
+          },
+          {
+            name: "hunter",
+            value: 5,
+          },
+          {
+            name: "miner",
+            value: 1,
+          },
+          {
+            name: "priest",
+            value: 1,
+          },
+          {
+            name: "geologist",
+            value: 5,
+          },
+          {
+            name: "engineer",
+            value: 0,
+          },
+        ],
+      },
+      {
+        title: $I("village.loadout.default.metallurgy.title"),
+        isDefault: true,
+        pinned: false,
+        leaderJob: "geologist",
+        leaderTrait: {
+          name: "metallurgist",
+          title: $I("village.trait.metallurgist"),
+        },
+        jobs: [
+          {
+            name: "woodcutter",
+            value: 1,
+          },
+          {
+            name: "farmer",
+            value: 2,
+          },
+          {
+            name: "scholar",
+            value: 1,
+          },
+          {
+            name: "hunter",
+            value: 1,
+          },
+          {
+            name: "miner",
+            value: 5,
+          },
+          {
+            name: "priest",
+            value: 1,
+          },
+          {
+            name: "geologist",
+            value: 5,
+          },
+          {
+            name: "engineer",
+            value: 0,
+          },
+        ],
+      },
+    ];
+  }
 
-  toggleDefaultLoadouts: function () {
-    var showLoadout = true;
+  toggleDefaultLoadouts() {
+    let showLoadout = true;
 
-    for (var i = this.loadouts.length - 1; i >= 0; i--) {
-      var loadout = this.loadouts[i];
+    for (let i = this.loadouts.length - 1; i >= 0; i--) {
+      const loadout = this.loadouts[i];
       if (loadout.isDefault) {
         showLoadout = false;
         this.loadouts.splice(i, 1);
@@ -4914,22 +4910,24 @@ dojo.declare("classes.village.LoadoutController", null, {
     }
 
     if (showLoadout) {
-      for (var i = this.defaultLoadouts.length - 1; i >= 0; i--) {
-        var defaultLoadout = this.defaultLoadouts[i];
-        var newLoadout = new com.nuclearunicorn.game.village.Loadout(
+      for (let i = this.defaultLoadouts.length - 1; i >= 0; i--) {
+        const defaultLoadout = this.defaultLoadouts[i];
+        const newLoadout = new com.nuclearunicorn.game.village.Loadout(
           this.game,
           true,
         );
-        for (var j in defaultLoadout) {
-          var property = defaultLoadout[j];
+        for (const j in defaultLoadout) {
+          const property = defaultLoadout[j];
           newLoadout[j] = property;
         }
         this.loadouts.unshift(newLoadout);
       }
     }
     this.game.render();
-  },
-});
+  }
+}
+
+registerClass("classes.village.LoadoutController", LoadoutController);
 
 dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
   game: null,
