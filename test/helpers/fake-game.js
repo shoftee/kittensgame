@@ -18,6 +18,7 @@ export function createFakeGame(overrides = {}) {
       hasRes: jest.fn(() => true),
       isStorageLimited: jest.fn(() => false),
       addResEvent: jest.fn(),
+      payPrices: jest.fn(),
       resources: [],
     },
     opts: { batchSize: 10, noConfirm: true, highlightUnavailable: false },
@@ -81,6 +82,7 @@ export function createFakeGame(overrides = {}) {
     ironWill: false,
     rand: jest.fn(() => 0),
     getFeatureFlag: jest.fn(() => false),
+    isReadOnly: jest.fn(() => false),
     ...overrides,
   };
 }
