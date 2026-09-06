@@ -3527,44 +3527,6 @@ class CraftButton extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("com.nuclearunicorn.game.ui.CraftButton", CraftButton);
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.CraftButton",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    craftName: null,
-
-    constructor: function (opts, game) {
-      this.craftName = opts.craft;
-    },
-
-    setEnabled: function (enabled) {
-      this.inherited(arguments);
-
-      dojo.removeClass(this.domNode, "bldEnabled");
-      dojo.removeClass(this.domNode, "bldlackResConvert");
-      var craft = this.model.craft;
-      if (craft.value > 0) {
-        if (craft.isLimitedAmt) {
-          dojo.addClass(this.domNode, "bldlackResConvert");
-        } else {
-          dojo.addClass(this.domNode, "bldEnabled");
-        }
-      }
-    },
-
-    renderLinks: function () {
-      if (this.model.unassignCraftLinks) {
-        this.unassignCraftLinks = this.addLinkList(
-          this.model.unassignCraftLinks,
-        );
-      }
-      if (this.model.assignCraftLinks) {
-        this.assignCraftLinks = this.addLinkList(this.model.assignCraftLinks);
-      }
-    },
-  },
-);
-
 class ZebraUpgradeButtonController
   extends com.nuclearunicorn.game.ui.BuildingNotStackableBtnController
 {
