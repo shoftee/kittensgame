@@ -1358,43 +1358,46 @@ dojo.declare(
   },
 );
 
-dojo.declare(
-  "classes.ui.time.AccelerateTimeBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      var self = this;
-      model.toggle = {
-        title: this.game.time.isAccelerated
-          ? $I("btn.on.minor")
-          : $I("btn.off.minor"),
-        tooltip: this.game.time.isAccelerated
-          ? $I("time.AccelerateTimeBtn.tooltip.accelerated")
-          : $I("time.AccelerateTimeBtn.tooltip.normal"),
-        cssClass: this.game.time.isAccelerated ? "fugit-on" : "fugit-off",
-        handler: function (btn) {
-          self.buyItem(null, null);
-        },
-      };
-      return model;
-    },
+class AccelerateTimeBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    const self = this;
+    model.toggle = {
+      title: this.game.time.isAccelerated
+        ? $I("btn.on.minor")
+        : $I("btn.off.minor"),
+      tooltip: this.game.time.isAccelerated
+        ? $I("time.AccelerateTimeBtn.tooltip.accelerated")
+        : $I("time.AccelerateTimeBtn.tooltip.normal"),
+      cssClass: this.game.time.isAccelerated ? "fugit-on" : "fugit-off",
+      handler: function (_btn) {
+        self.buyItem(null, null);
+      },
+    };
+    return model;
+  }
 
-    buyItem: function (model, event) {
-      var self = this;
-      if (self.game.resPool.get("temporalFlux").value <= 0) {
-        self.game.time.isAccelerated = false;
-        self.game.resPool.get("temporalFlux").value = 0;
-      } else {
-        self.game.time.isAccelerated = !self.game.time.isAccelerated;
-      }
-      return {
-        itemBought: true,
-        reason:
-          "item-is-free" /*It costs flux, but you can still toggle it freely*/,
-      };
-    },
-  },
+  buyItem(_model, _event) {
+    const self = this;
+    if (self.game.resPool.get("temporalFlux").value <= 0) {
+      self.game.time.isAccelerated = false;
+      self.game.resPool.get("temporalFlux").value = 0;
+    } else {
+      self.game.time.isAccelerated = !self.game.time.isAccelerated;
+    }
+    return {
+      itemBought: true,
+      reason:
+        "item-is-free" /*It costs flux, but you can still toggle it freely*/,
+    };
+  }
+}
+
+registerClass(
+  "classes.ui.time.AccelerateTimeBtnController",
+  AccelerateTimeBtnController,
 );
 
 dojo.declare(
@@ -1921,118 +1924,118 @@ dojo.declare(
   },
 );
 
-dojo.declare(
-  "classes.ui.time.UseHeatBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      model.useAllLink = this._newLink(model, "all");
-      var shatterYearBoost = this.game.getEffect("shatterYearBoost");
-      if (shatterYearBoost) {
-        model.customLink = this._newLink(model, shatterYearBoost); //Creates additional custom shatter link based on the effect
-      }
-      return model;
-    },
+class UseHeatBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.useAllLink = this._newLink(model, "all");
+    const shatterYearBoost = this.game.getEffect("shatterYearBoost");
+    if (shatterYearBoost) {
+      model.customLink = this._newLink(model, shatterYearBoost); //Creates additional custom shatter link based on the effect
+    }
+    return model;
+  }
 
-    _newLink: function (model, shatteredQuantity) {
-      // TODO(shoftee): the controller builds fully-formed link models with
-      // click handlers (a view concern) inside fetchModel; split link-model
-      // construction out of the controller.
-      var self = this;
-      if (shatteredQuantity == "all") {
-        //"all" means as many as we can afford, minimum of 2
-        shatteredQuantity = Math.max(
-          2,
-          Math.floor(this.game.time.getCFU("blastFurnace").heat / 100),
-        );
-      }
+  _newLink(model, shatteredQuantity) {
+    // TODO(shoftee): the controller builds fully-formed link models with
+    // click handlers (a view concern) inside fetchModel; split link-model
+    // construction out of the controller.
+    const self = this;
+    if (shatteredQuantity == "all") {
+      //"all" means as many as we can afford, minimum of 2
+      shatteredQuantity = Math.max(
+        2,
+        Math.floor(this.game.time.getCFU("blastFurnace").heat / 100),
+      );
+    }
 
-      var isVisible = true; //Always true if showNonApplicableButtons is true
-      if (!this.game.opts.showNonApplicableButtons) {
-        var prices = this.getPricesMultiple(model, shatteredQuantity);
-        var furnaceHeat = this.game.time.getCFU("blastFurnace").heat;
-        isVisible = prices.heat <= furnaceHeat;
-      }
+    let isVisible = true; //Always true if showNonApplicableButtons is true
+    if (!this.game.opts.showNonApplicableButtons) {
+      const prices = this.getPricesMultiple(model, shatteredQuantity);
+      const furnaceHeat = this.game.time.getCFU("blastFurnace").heat;
+      isVisible = prices.heat <= furnaceHeat;
+    }
+    return {
+      visible: isVisible,
+      title: "x" + self.game.getDisplayValueExt(shatteredQuantity),
+      handler: function (_event) {
+        self.doShatterAmt(model, shatteredQuantity);
+      },
+    };
+  }
+
+  getPricesMultiple(model, amt) {
+    return { heat: 100 * amt };
+  }
+
+  hasResources(model, prices) {
+    const furnace = this.game.time.getCFU("blastFurnace");
+    if (!prices) {
+      prices = this.getPricesMultiple(model, 1);
+    }
+    if (prices && prices.heat) {
+      return furnace.heat >= prices.heat;
+    }
+    return furnace.heat >= 100;
+  }
+
+  buyItem(model, _event, _callback) {
+    const amt = 1;
+    const price = this.getPricesMultiple(model, amt);
+    const furnace = this.game.time.getCFU("blastFurnace");
+    if (furnace.heat < price.heat) {
       return {
-        visible: isVisible,
-        title: "x" + self.game.getDisplayValueExt(shatteredQuantity),
-        handler: function (event) {
-          self.doShatterAmt(model, shatteredQuantity);
-        },
+        itemBought: false,
+        reason: "cannot-afford",
       };
-    },
+    }
+    if (!model.enabled) {
+      return {
+        itemBought: false,
+        reason: "not-enabled",
+      };
+    }
+    furnace.heat -= price.heat;
+    this.doShatter(model, amt);
+    return {
+      itemBought: true /*itemBought*/,
+      reason: "paid-for",
+    };
+  }
 
-    getPricesMultiple: function (model, amt) {
-      return { heat: 100 * amt };
-    },
-
-    hasResources: function (model, prices) {
-      var furnace = this.game.time.getCFU("blastFurnace");
-      if (!prices) {
-        prices = this.getPricesMultiple(model, 1);
-      }
-      if (prices && prices.heat) {
-        return furnace.heat >= prices.heat;
-      }
-      return furnace.heat >= 100;
-    },
-
-    buyItem: function (model, event, callback) {
-      var amt = 1;
-      var price = this.getPricesMultiple(model, amt);
-      var furnace = this.game.time.getCFU("blastFurnace");
-      if (furnace.heat < price.heat) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-      if (!model.enabled) {
-        return {
-          itemBought: false,
-          reason: "not-enabled",
-        };
-      }
+  doShatterAmt(model, amt) {
+    if (!model.enabled) {
+      return;
+    }
+    const price = this.getPricesMultiple(model, amt);
+    const furnace = this.game.time.getCFU("blastFurnace");
+    if (furnace.heat >= price.heat) {
       furnace.heat -= price.heat;
       this.doShatter(model, amt);
-      return {
-        itemBought: true /*itemBought*/,
-        reason: "paid-for",
-      };
-    },
+    }
+  }
 
-    doShatterAmt: function (model, amt) {
-      if (!model.enabled) {
-        return;
-      }
-      var price = this.getPricesMultiple(model, amt);
-      var furnace = this.game.time.getCFU("blastFurnace");
-      if (furnace.heat >= price.heat) {
-        furnace.heat -= price.heat;
-        this.doShatter(model, amt);
-      }
-    },
+  doShatter(model, amt) {
+    const game = this.game;
+    const timeManager = game.time;
+    //timeManager.shatter(amt);
+    if (timeManager.testShatter == 1) {
+      timeManager.shatterInGroupCycles(amt);
+    }
+    //else if(timeManager.testShatter == 2) {timeManager.shatterInCycles(amt);}
+    //shatterInCycles is deprecated
+    else {
+      timeManager.shatter(amt);
+    }
+  }
 
-    doShatter: function (model, amt) {
-      var game = this.game;
-      var timeManager = game.time;
-      //timeManager.shatter(amt);
-      if (timeManager.testShatter == 1) {
-        timeManager.shatterInGroupCycles(amt);
-      }
-      //else if(timeManager.testShatter == 2) {timeManager.shatterInCycles(amt);}
-      //shatterInCycles is deprecated
-      else {
-        timeManager.shatter(amt);
-      }
-    },
+  updateVisible(model) {
+    model.visible = this.game.workshop.get("tachyonModerator").researched;
+  }
+}
 
-    updateVisible: function (model) {
-      model.visible = this.game.workshop.get("tachyonModerator").researched;
-    },
-  },
-);
+registerClass("classes.ui.time.UseHeatBtnController", UseHeatBtnController);
 
 dojo.declare(
   "classes.ui.time.UseHeatBtn",
@@ -2227,198 +2230,199 @@ dojo.declare(
   },
 );
 
-dojo.declare(
-  "classes.ui.time.VoidSpaceBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.time.getVSU(model.options.id);
-      }
-      return model.metaCached;
-    },
+class VoidSpaceBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.time.getVSU(model.options.id);
+    }
+    return model.metaCached;
+  }
 
-    getType: function () {
-      return "voidSpace";
-    },
+  getType() {
+    return "voidSpace";
+  }
 
-    getName: function (model) {
-      var meta = model.metadata;
-      if (meta.name == "cryochambers" && meta.on != meta.val) {
-        return meta.label + " (" + meta.on + "/" + meta.val + ")";
-      } else {
-        return this.inherited("getName", arguments);
-      }
-    },
+  getName(model) {
+    const meta = model.metadata;
+    if (meta.name == "cryochambers" && meta.on != meta.val) {
+      return meta.label + " (" + meta.on + "/" + meta.val + ")";
+    } else {
+      return super.getName(model);
+    }
+  }
 
-    getPrices: function (model) {
-      var prices = this.inherited("getPrices", arguments);
-      if (model.metadata.name == "cryochambers") {
-        for (var i = 0; i < prices.length; i++) {
-          if (prices[i].name == "karma") {
-            prices[i].val -=
-              prices[i].val *
-              this.game.getLimitedDR(
-                0.01 * this.game.prestige.getBurnedParagonRatio(),
-                1,
-              );
-          }
+  getPrices(model) {
+    const prices = super.getPrices(model);
+    if (model.metadata.name == "cryochambers") {
+      for (let i = 0; i < prices.length; i++) {
+        if (prices[i].name == "karma") {
+          prices[i].val -=
+            prices[i].val *
+            this.game.getLimitedDR(
+              0.01 * this.game.prestige.getBurnedParagonRatio(),
+              1,
+            );
         }
       }
-      return prices;
-    },
+    }
+    return prices;
+  }
 
-    build: function (model, opts) {
-      var counter = this.inherited("build", arguments);
-      if (!counter) {
-        return; //Skip undo if nothing was built
+  build(model, opts) {
+    const counter = super.build(model, opts);
+    if (!counter) {
+      return; // Skip undo if nothing was built
+    }
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.time.id,
+      {
+        action: "buildVSU",
+        metaId: model.metadata.name,
+        val: counter,
+      },
+      $I("ui.undo.bld.build", [counter, model.metadata.label]),
+    );
+  }
+}
+
+registerClass("classes.ui.time.VoidSpaceBtnController", VoidSpaceBtnController);
+
+class FixCryochamberBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults() {
+    const result = super.defaults(...arguments);
+    result.hasResourceHover = true;
+    return result;
+  }
+
+  buyItem(model, event) {
+    if (this.game.time.getVSU("usedCryochambers").val == 0) {
+      return {
+        itemBought: false,
+        reason: "already-bought",
+      };
+    }
+    if (!model.visible) {
+      return {
+        itemBought: false,
+        reason: "not-unlocked",
+      };
+    }
+    if (!this.hasResources(model)) {
+      return {
+        itemBought: false,
+        reason: "cannot-afford",
+      };
+    }
+
+    if (!event) {
+      event = {};
+    }
+    const isBuyAll = (event && event.shiftKey) || window.buyType == "all";
+    let fixCount = isBuyAll // Represents how many we *intend* to fix
+      ? 1000
+      : event.ctrlKey || event.metaKey /*osx tears*/
+        ? this.game.opts.batchSize || 10
+        : 1;
+    fixCount = Math.min(
+      fixCount,
+      this.game.time.getVSU("usedCryochambers").val,
+    );
+
+    let numFixed = 0; //Count the amount we actually fixed
+    for (let i = 0; i < fixCount && this.hasResources(model); ++i) {
+      this.payPrice(model);
+      if (this.doFixCryochamber(model)) {
+        numFixed++;
       }
-      var undo = this.game.registerUndoChange();
+    }
+
+    if (numFixed) {
+      const undo = this.game.registerUndoChange();
       undo.addEvent(
         this.game.time.id,
         {
-          action: "buildVSU",
-          metaId: model.metadata.name,
-          val: counter,
+          action: "fixCryochamber",
+          metaId: "usedCryochambers", //Just in case a future dev wants to add multiple types of Cryochambers
+          val: numFixed,
         },
-        $I("ui.undo.bld.build", [counter, model.metadata.label]),
+        numFixed == 1
+          ? $I("ui.undo.fix.one.cryochamber")
+          : $I("ui.undo.fix.many.cryochambers", [numFixed]),
       );
-    },
-  },
-);
+      const cry = this.game.time.getVSU("cryochambers");
+      cry.calculateEffects(cry, this.game);
+      return {
+        itemBought: true,
+        reason: "paid-for",
+      };
+    } else {
+      return {
+        itemBought: false,
+        reason: "not-enabled",
+      };
+    }
+  }
 
-dojo.declare(
+  doFixCryochamber(model) {
+    const cry = this.game.time.getVSU("cryochambers");
+    const usedCry = this.game.time.getVSU("usedCryochambers");
+    if (this.game.workshop.get("chronoforge").researched && usedCry.val) {
+      usedCry.val -= 1;
+      usedCry.on -= 1;
+      cry.val += 1;
+      cry.on += 1;
+      if (!usedCry.on) {
+        usedCry.unlocked = false;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * @param amountToFix number How many Cryochambers to turn back into Used Cryochambers
+   * @return number of Cryochambers actually fixed.
+   */
+  undoFixCryochambers(amountToFix) {
+    const cry = this.game.time.getVSU("cryochambers");
+    const usedCry = this.game.time.getVSU("usedCryochambers");
+    amountToFix = Math.min(cry.val, amountToFix);
+    usedCry.val += amountToFix;
+    usedCry.on += amountToFix;
+    usedCry.unlocked = true;
+    cry.val -= amountToFix;
+    cry.on -= amountToFix;
+    return amountToFix;
+  }
+
+  updateVisible(model) {
+    model.visible =
+      this.game.workshop.get("chronoforge").researched &&
+      this.game.time.getVSU("usedCryochambers").val != 0;
+  }
+
+  //This is a bit of a hack to get the correct description to appear in the queue tooltips...
+  getDescription(model) {
+    return $I("time.fixCryochambers.desc");
+  }
+
+  getPrices(model) {
+    if (!model.prices) {
+      //Initialize model.prices if it hasn't been initialized already.
+      model.prices = this.game.time.getVSU("usedCryochambers").fixPrices;
+    }
+    return model.prices;
+  }
+}
+
+registerClass(
   "classes.ui.time.FixCryochamberBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.hasResourceHover = true;
-      return result;
-    },
-
-    buyItem: function (model, event) {
-      // eslint-disable-next-line no-unassigned-vars -- vestigial, kept for merge fidelity
-      var buyType;
-      if (this.game.time.getVSU("usedCryochambers").val == 0) {
-        return {
-          itemBought: false,
-          reason: "already-bought",
-        };
-      }
-      if (!model.visible) {
-        return {
-          itemBought: false,
-          reason: "not-unlocked",
-        };
-      }
-      if (!this.hasResources(model)) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-
-      if (!event) {
-        event = {}; /*event is an optional parameter*/
-      }
-      var isBuyAll = (event && event.shiftKey) || buyType == "all";
-      var fixCount = isBuyAll //Represents how many we *intend* to fix
-        ? 1000
-        : event.ctrlKey || event.metaKey /*osx tears*/
-          ? this.game.opts.batchSize || 10
-          : 1;
-      fixCount = Math.min(
-        fixCount,
-        this.game.time.getVSU("usedCryochambers").val,
-      );
-
-      var numFixed = 0; //Count the amount we actually fixed
-      for (var i = 0; i < fixCount && this.hasResources(model); ++i) {
-        this.payPrice(model);
-        if (this.doFixCryochamber(model)) {
-          numFixed++;
-        }
-      }
-
-      if (numFixed) {
-        var undo = this.game.registerUndoChange();
-        undo.addEvent(
-          this.game.time.id,
-          {
-            action: "fixCryochamber",
-            metaId: "usedCryochambers", //Just in case a future dev wants to add multiple types of Cryochambers
-            val: numFixed,
-          },
-          numFixed == 1
-            ? $I("ui.undo.fix.one.cryochamber")
-            : $I("ui.undo.fix.many.cryochambers", [numFixed]),
-        );
-        var cry = this.game.time.getVSU("cryochambers");
-        cry.calculateEffects(cry, this.game);
-        return {
-          itemBought: true,
-          reason: "paid-for",
-        };
-      } else {
-        return {
-          itemBought: false,
-          reason: "not-enabled",
-        };
-      }
-    },
-
-    doFixCryochamber: function (model) {
-      var cry = this.game.time.getVSU("cryochambers");
-      var usedCry = this.game.time.getVSU("usedCryochambers");
-      if (this.game.workshop.get("chronoforge").researched && usedCry.val) {
-        usedCry.val -= 1;
-        usedCry.on -= 1;
-        cry.val += 1;
-        cry.on += 1;
-        if (!usedCry.on) {
-          usedCry.unlocked = false;
-        }
-        return true;
-      }
-      return false;
-    },
-
-    /**
-     * @param amountToFix number How many Cryochambers to turn back into Used Cryochambers
-     * @return number of Cryochambers actually fixed.
-     */
-    undoFixCryochambers: function (amountToFix) {
-      var cry = this.game.time.getVSU("cryochambers");
-      var usedCry = this.game.time.getVSU("usedCryochambers");
-      amountToFix = Math.min(cry.val, amountToFix);
-      usedCry.val += amountToFix;
-      usedCry.on += amountToFix;
-      usedCry.unlocked = true;
-      cry.val -= amountToFix;
-      cry.on -= amountToFix;
-      return amountToFix;
-    },
-
-    updateVisible: function (model) {
-      model.visible =
-        this.game.workshop.get("chronoforge").researched &&
-        this.game.time.getVSU("usedCryochambers").val != 0;
-    },
-
-    //This is a bit of a hack to get the correct description to appear in the queue tooltips...
-    getDescription: function (model) {
-      return $I("time.fixCryochambers.desc");
-    },
-
-    getPrices: function (model) {
-      if (!model.prices) {
-        //Initialize model.prices if it hasn't been initialized already.
-        model.prices = this.game.time.getVSU("usedCryochambers").fixPrices;
-      }
-      return model.prices;
-    },
-  },
+  FixCryochamberBtnController,
 );
 
 dojo.declare(
