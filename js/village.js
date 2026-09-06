@@ -5318,150 +5318,153 @@ class Loadout {
 
 registerClass("com.nuclearunicorn.game.village.Loadout", Loadout);
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.LoadoutButtonController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.tooltipName = true;
-      return result;
-    },
+class LoadoutButtonController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults() {
+    const result = super.defaults(...arguments);
+    result.tooltipName = true;
+    return result;
+  }
 
-    clickHandler: function (model) {
-      model.options.loadout.setLoadout();
-    },
+  clickHandler(model) {
+    model.options.loadout.setLoadout();
+  }
 
-    getDescription: function (model) {
-      var loadout = model.options.loadout;
-      var jobText = "";
-      var textToDisplay = "";
+  getDescription(model) {
+    const loadout = model.options.loadout;
 
-      if (loadout.leaderTrait) {
-        textToDisplay +=
-          $I("village.loadout.desc", [loadout.leaderTrait.title]) + "<br>";
+    let textToDisplay = "";
+    if (loadout.leaderTrait) {
+      textToDisplay +=
+        $I("village.loadout.desc", [loadout.leaderTrait.title]) + "<br>";
+    }
+    if (loadout.leaderJob) {
+      textToDisplay +=
+        $I("village.loadout.desc2", [
+          this.game.village.getJob(loadout.leaderJob).title,
+        ]) + "<br>";
+    }
+
+    const loadoutJobsSum = loadout.getLoadoutJobsSum();
+    let jobText = "";
+    for (const i in loadout.jobs) {
+      const job = loadout.jobs[i];
+      if (job.value > 0) {
+        jobText +=
+          "<br>" +
+          this.game.village.getJob(job.name).title +
+          ": " +
+          this.game.getDisplayValueExt(
+            (job.value / loadoutJobsSum) * 1e2,
+            "",
+            false,
+            2,
+            "%",
+          );
       }
-      if (loadout.leaderJob) {
-        textToDisplay +=
-          $I("village.loadout.desc2", [
-            this.game.village.getJob(loadout.leaderJob).title,
-          ]) + "<br>";
+    }
+    textToDisplay += "<br>" + $I("village.loadout.desc3", [jobText]);
+
+    let engineerText = "";
+    for (const i in loadout.engineerJobs) {
+      const engineerJob = loadout.engineerJobs[i];
+      const engineerJobsSum = loadout.getLoadoutEngineerJobsSum();
+      if (engineerJob.value > 0) {
+        engineerText +=
+          "<br>" +
+          this.game.workshop.getCraft(engineerJob.craft).label +
+          ": " +
+          this.game.getDisplayValueExt(
+            (engineerJob.value / engineerJobsSum) * 1e2,
+            "",
+            false,
+            2,
+            "%",
+          );
       }
+    }
 
-      var loadoutJobsSum = loadout.getLoadoutJobsSum();
-      for (var i in loadout.jobs) {
-        var job = loadout.jobs[i];
-        if (job.value > 0) {
-          jobText +=
-            "<br>" +
-            this.game.village.getJob(job.name).title +
-            ": " +
-            this.game.getDisplayValueExt(
-              (job.value / loadoutJobsSum) * 1e2,
-              "",
-              false,
-              2,
-              "%",
-            );
-        }
-      }
-      textToDisplay += "<br>" + $I("village.loadout.desc3", [jobText]);
+    if (engineerText) {
+      textToDisplay += $I("village.loadout.desc4", [engineerText]);
+    }
 
-      var engineerText = "";
-      for (var i in loadout.engineerJobs) {
-        var engineerJob = loadout.engineerJobs[i];
-        var engineerJobsSum = loadout.getLoadoutEngineerJobsSum();
-        if (engineerJob.value > 0) {
-          engineerText +=
-            "<br>" +
-            this.game.workshop.getCraft(engineerJob.craft).label +
-            ": " +
-            this.game.getDisplayValueExt(
-              (engineerJob.value / engineerJobsSum) * 1e2,
-              "",
-              false,
-              2,
-              "%",
-            );
-        }
-      }
+    return textToDisplay;
+  }
 
-      if (engineerText) {
-        textToDisplay += $I("village.loadout.desc4", [engineerText]);
-      }
-
-      return textToDisplay;
-    },
-
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      var self = this;
-      var loadout = model.options.loadout;
-      // TODO(shoftee): the controller builds fully-formed link models
-      // (id/title/handler) that the view then just draws. Emitting presentation
-      // here is a view concern leaking into the controller; the link set is
-      // static, so consider moving it to the view or a shared definition.
-      model.editLinks = [
-        {
-          id: "save",
-          title: $I("village.btn.loadout.save"),
-          handler: function () {
-            self.saveLoadout(loadout);
-          },
-        },
-        {
-          id: "rename",
-          title: $I("village.btn.loadout.rename"),
-          handler: function () {
-            self.renameLoadout(loadout);
-          },
-        },
-        {
-          id: "delete",
-          title: $I("village.btn.loadout.delete"),
-          handler: function () {
-            if (this.game.opts.noConfirm) {
-              self.deleteLoadout(loadout);
-            } else {
-              this.game.ui.confirm(
-                "",
-                $I("village.btn.loadout.delete.confirm", [
-                  model.options.loadout.title,
-                ]),
-                function () {
-                  self.deleteLoadout(loadout);
-                },
-              );
-            }
-          },
-        },
-      ];
-      model.pinLink = {
-        title: loadout.pinned ? "[v]" : "[ ]",
+  fetchModel(_options) {
+    const model = super.fetchModel(...arguments);
+    const self = this;
+    const loadout = model.options.loadout;
+    // TODO(shoftee): the controller builds fully-formed link models
+    // (id/title/handler) that the view then just draws. Emitting presentation
+    // here is a view concern leaking into the controller; the link set is
+    // static, so consider moving it to the view or a shared definition.
+    model.editLinks = [
+      {
+        id: "save",
+        title: $I("village.btn.loadout.save"),
         handler: function () {
-          loadout.pinned = !loadout.pinned;
-          this.game.render();
+          self.saveLoadout(loadout);
         },
-      };
-      return model;
-    },
+      },
+      {
+        id: "rename",
+        title: $I("village.btn.loadout.rename"),
+        handler: function () {
+          self.renameLoadout(loadout);
+        },
+      },
+      {
+        id: "delete",
+        title: $I("village.btn.loadout.delete"),
+        handler: function () {
+          if (this.game.opts.noConfirm) {
+            self.deleteLoadout(loadout);
+          } else {
+            this.game.ui.confirm(
+              "",
+              $I("village.btn.loadout.delete.confirm", [
+                model.options.loadout.title,
+              ]),
+              function () {
+                self.deleteLoadout(loadout);
+              },
+            );
+          }
+        },
+      },
+    ];
+    model.pinLink = {
+      title: loadout.pinned ? "[v]" : "[ ]",
+      handler: function () {
+        loadout.pinned = !loadout.pinned;
+        this.game.render();
+      },
+    };
+    return model;
+  }
 
-    deleteLoadout: function (loadout) {
-      var loadouts = this.game.village.loadoutController.loadouts;
-      loadouts.splice(loadouts.indexOf(loadout), 1);
-      this.game.render();
-    },
+  deleteLoadout(loadout) {
+    const loadouts = this.game.village.loadoutController.loadouts;
+    loadouts.splice(loadouts.indexOf(loadout), 1);
+    this.game.render();
+  }
 
-    saveLoadout: function (loadout) {
-      var loadouts = this.game.village.loadoutController.loadouts;
-      loadouts[loadouts.indexOf(loadout)].saveLoadout(true);
-    },
+  saveLoadout(loadout) {
+    const loadouts = this.game.village.loadoutController.loadouts;
+    loadouts[loadouts.indexOf(loadout)].saveLoadout(true);
+  }
 
-    renameLoadout: function (loadout) {
-      var loadouts = this.game.village.loadoutController.loadouts;
-      loadouts[loadouts.indexOf(loadout)].renameLoadout();
-    },
-  },
+  renameLoadout(loadout) {
+    const loadouts = this.game.village.loadoutController.loadouts;
+    loadouts[loadouts.indexOf(loadout)].renameLoadout();
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.LoadoutButtonController",
+  LoadoutButtonController,
 );
 
 dojo.declare(
