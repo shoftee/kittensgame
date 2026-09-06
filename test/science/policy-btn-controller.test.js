@@ -1,8 +1,8 @@
 // Unit tests for classes.ui.PolicyBtnController — the controller behind
 // policy buttons in the science tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { classes, com, dojo } from "../helpers/namespaces";
-import { expectRegistered } from "../helpers/dojo";
+import { classes, com } from "../helpers/namespaces";
+import { expectRegistered, stubDojoDeferred } from "../helpers/dojo";
 import { createFakeGame } from "../helpers/fake-game";
 
 function policyModel(overrides = {}) {
@@ -47,20 +47,11 @@ describe("classes.ui.PolicyBtnController", () => {
       refineCatnip: jest.fn(),
     };
     game.religion = { pactsManager: { countActivePacts: jest.fn(() => 0) } };
-    // Minimal Deferred stand-in: the controller resolves it via callback().
-    dojo.Deferred = class {
-      constructor() {
-        this.value = null;
-      }
-      callback(value) {
-        this.value = value;
-      }
-    };
+    stubDojoDeferred();
     controller = new classes.ui.PolicyBtnController(game);
   });
 
   afterEach(() => {
-    delete dojo.Deferred;
     jest.restoreAllMocks();
   });
 

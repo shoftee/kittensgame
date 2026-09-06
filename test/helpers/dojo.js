@@ -12,6 +12,28 @@ export function expectRegistered(dottedPath) {
   expect(ctor.prototype.declaredClass).toBe(dottedPath);
 }
 
+// Minimal Deferred stand-in for controllers that build confirm dialogs via
+// `new dojo.Deferred()` and resolve them with `callback()`. Returns a restore
+// function.
+export function stubDojoDeferred() {
+  const original = dojo.Deferred;
+  dojo.Deferred = class {
+    constructor() {
+      this.value = null;
+    }
+    callback(value) {
+      this.value = value;
+    }
+  };
+  return () => {
+    if (original === undefined) {
+      delete dojo.Deferred;
+    } else {
+      dojo.Deferred = original;
+    }
+  };
+}
+
 // Minimal DOM stand-in for dojo.create, which the jest dojo mock lacks.
 // Returns a restore function.
 export function stubDojoCreate() {
