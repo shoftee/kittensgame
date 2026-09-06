@@ -2220,99 +2220,102 @@ dojo.declare(
 /**
  * A button for ziggurat upgrade
  */
-dojo.declare(
+class ZigguratBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  defaults() {
+    const result = super.defaults(...arguments);
+    result.tooltipName = false;
+    return result;
+  }
+
+  getType() {
+    return "zigguratUpgrades";
+  }
+
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.religion.getZU(model.options.id);
+    }
+    return model.metaCached;
+  }
+
+  getName(model) {
+    if (model.metadata.name == "marker" && model.metadata.val > 0) {
+      const progress = this.game.toDisplayPercentage(
+        this.game.religion.corruption,
+        0,
+        true,
+      );
+      return (
+        model.metadata.label +
+        " [" +
+        progress +
+        "%] (" +
+        model.metadata.val +
+        ")"
+      );
+    } else {
+      return super.getName(model);
+    }
+  }
+
+  // zigguratIvoryPriceRatio applies an additive modifier to the price ratio, but only for ivory
+  getPrices(model) {
+    const meta = model.metadata;
+    const ratio = meta.priceRatio || 1;
+    const ivoryRatio = Math.max(
+      ratio + this.game.getEffect("zigguratIvoryPriceRatio"),
+      1,
+    );
+    const prices = [];
+    const pricesDiscount = this.game.getLimitedDR(
+      this.game.getEffect(meta.name + "CostReduction"),
+      1,
+    );
+    const priceModifier = 1 - pricesDiscount;
+
+    for (let i = 0; i < meta.prices.length; i++) {
+      let resPriceDiscount = this.game.getEffect(
+        meta.prices[i].name + "CostReduction",
+      );
+      resPriceDiscount = this.game.getLimitedDR(resPriceDiscount, 1);
+      const resPriceModifier = 1 - resPriceDiscount;
+      const ratioToUse = meta.prices[i].name == "ivory" ? ivoryRatio : ratio;
+
+      prices.push({
+        val:
+          meta.prices[i].val *
+          Math.pow(ratioToUse, meta.val) *
+          resPriceModifier *
+          priceModifier,
+        name: meta.prices[i].name,
+      });
+    }
+    return prices;
+  }
+
+  build(model, opts) {
+    const counter = super.build(model, opts);
+    if (!counter) {
+      return; // Skip undo if nothing was built
+    }
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.religion.id,
+      {
+        action: "buildZU",
+        metaId: model.metadata.name,
+        val: counter,
+      },
+      $I("ui.undo.bld.build", [counter, model.metadata.label]),
+    );
+  }
+}
+
+registerClass(
   "com.nuclearunicorn.game.ui.ZigguratBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.tooltipName = false;
-      return result;
-    },
-
-    getType: function () {
-      return "zigguratUpgrades";
-    },
-
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.religion.getZU(model.options.id);
-      }
-      return model.metaCached;
-    },
-
-    getName: function (model) {
-      if (model.metadata.name == "marker" && model.metadata.val > 0) {
-        var progress = this.game.toDisplayPercentage(
-          this.game.religion.corruption,
-          0,
-          true,
-        );
-        return (
-          model.metadata.label +
-          " [" +
-          progress +
-          "%] (" +
-          model.metadata.val +
-          ")"
-        );
-      } else {
-        return this.inherited("getName", arguments);
-      }
-    },
-
-    //zigguratIvoryPriceRatio applies an additive modifier to the price ratio, but only for ivory
-    getPrices: function (model) {
-      var meta = model.metadata;
-      var ratio = meta.priceRatio || 1;
-      var ivoryRatio = Math.max(
-        ratio + this.game.getEffect("zigguratIvoryPriceRatio"),
-        1,
-      );
-      var prices = [];
-      var pricesDiscount = this.game.getLimitedDR(
-        this.game.getEffect(meta.name + "CostReduction"),
-        1,
-      );
-      var priceModifier = 1 - pricesDiscount;
-
-      for (var i = 0; i < meta.prices.length; i++) {
-        var resPriceDiscount = this.game.getEffect(
-          meta.prices[i].name + "CostReduction",
-        );
-        resPriceDiscount = this.game.getLimitedDR(resPriceDiscount, 1);
-        var resPriceModifier = 1 - resPriceDiscount;
-        var ratioToUse = meta.prices[i].name == "ivory" ? ivoryRatio : ratio;
-
-        prices.push({
-          val:
-            meta.prices[i].val *
-            Math.pow(ratioToUse, meta.val) *
-            resPriceModifier *
-            priceModifier,
-          name: meta.prices[i].name,
-        });
-      }
-      return prices;
-    },
-
-    build: function (model, opts) {
-      var counter = this.inherited("build", arguments);
-      if (!counter) {
-        return; //Skip undo if nothing was built
-      }
-      var undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.game.religion.id,
-        {
-          action: "buildZU",
-          metaId: model.metadata.name,
-          val: counter,
-        },
-        $I("ui.undo.bld.build", [counter, model.metadata.label]),
-      );
-    },
-  },
+  ZigguratBtnController,
 );
 
 /**
@@ -2404,349 +2407,363 @@ dojo.declare(
   },
 );
 
-dojo.declare(
+class TranscendenceBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  defaults() {
+    const result = super.defaults(...arguments);
+    result.tooltipName = false;
+    return result;
+  }
+
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.religion.getTU(model.options.id);
+    }
+    return model.metaCached;
+  }
+}
+
+registerClass(
   "classes.ui.TranscendenceBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.tooltipName = false;
-      return result;
-    },
-
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.religion.getTU(model.options.id);
-      }
-      return model.metaCached;
-    },
-  },
+  TranscendenceBtnController,
 );
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.PraiseBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    getName: function (model) {
-      if (this.game.religion.faithRatio > 0) {
-        var progressDisplayed = this.game.getDisplayValueExt(
-          this.game.religion.getApocryphaBonus() * 100,
-          true,
-          false,
-          3,
-        );
-        return (
-          '<div class="label"><span class="label-content">' +
-          model.options.name +
-          '</span></div><div class="progress">[' +
-          progressDisplayed +
-          "%]</div>"
-        );
-      } else {
-        return model.options.name;
-      }
-    },
-  },
-);
-
-dojo.declare(
-  "com.nuclearunicorn.game.ui.ResetFaithBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    getName: function (model) {
-      var ttPlus1 = this.game.religion.transcendenceTier + 1;
+class PraiseBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  getName(model) {
+    if (this.game.religion.faithRatio > 0) {
+      const progressDisplayed = this.game.getDisplayValueExt(
+        this.game.religion.getApocryphaBonus() * 100,
+        true,
+        false,
+        3,
+      );
       return (
         '<div class="label"><span class="label-content">' +
         model.options.name +
-        "</span></div>" +
-        (this.game.religion.getRU("transcendence").on
-          ? "<div>[×" + ttPlus1 * ttPlus1 + "]</div>"
-          : "")
+        '</span></div><div class="progress">[' +
+        progressDisplayed +
+        "%]</div>"
       );
-    },
+    } else {
+      return model.options.name;
+    }
+  }
+}
 
-    updateVisible: function (model) {
-      model.visible = this.game.religion.getRU("apocripha").on;
-    },
-  },
+registerClass(
+  "com.nuclearunicorn.game.ui.PraiseBtnController",
+  PraiseBtnController,
 );
 
-dojo.declare(
+class ResetFaithBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  getName(model) {
+    const ttPlus1 = this.game.religion.transcendenceTier + 1;
+    return (
+      '<div class="label"><span class="label-content">' +
+      model.options.name +
+      "</span></div>" +
+      (this.game.religion.getRU("transcendence").on
+        ? "<div>[×" + ttPlus1 * ttPlus1 + "]</div>"
+        : "")
+    );
+  }
+
+  updateVisible(model) {
+    model.visible = this.game.religion.getRU("apocripha").on;
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.ResetFaithBtnController",
+  ResetFaithBtnController,
+);
+
+class TranscendBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  getName(model) {
+    return (
+      model.options.name +
+      (this.game.religion.transcendenceTier > 0
+        ? " [" + this.game.religion.transcendenceTier + "]"
+        : "")
+    );
+  }
+
+  updateEnabled(model) {
+    model.enabled = this.game.religion._getTranscendNextPrice() < Infinity;
+    model.highlightUnavailable = this.game.opts.highlightUnavailable;
+    model.resourceIsLimited = model.highlightUnavailable && !model.enabled;
+  }
+
+  updateVisible(model) {
+    model.visible = this.game.religion.getRU("transcendence").on;
+  }
+}
+
+registerClass(
   "com.nuclearunicorn.game.ui.TranscendBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    getName: function (model) {
-      return (
-        model.options.name +
-        (this.game.religion.transcendenceTier > 0
-          ? " [" + this.game.religion.transcendenceTier + "]"
-          : "")
-      );
-    },
-
-    updateEnabled: function (model) {
-      model.enabled = this.game.religion._getTranscendNextPrice() < Infinity;
-      model.highlightUnavailable = this.game.opts.highlightUnavailable;
-      model.resourceIsLimited = model.highlightUnavailable && !model.enabled;
-    },
-
-    updateVisible: function (model) {
-      model.visible = this.game.religion.getRU("transcendence").on;
-    },
-  },
+  TranscendBtnController,
 );
 
-dojo.declare(
-  "classes.ui.religion.TransformBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.hasResourceHover = true;
-      result.simplePrices = false;
-      return result;
-    },
+class TransformBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults() {
+    const result = super.defaults(...arguments);
+    result.hasResourceHover = true;
+    result.simplePrices = false;
+    return result;
+  }
 
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      model.fifthLink = this._newLink(model, 5);
-      model.halfLink = this._newLink(model, 2);
-      model.allLink = this._newLink(model, 1);
-      return model;
-    },
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.fifthLink = this._newLink(model, 5);
+    model.halfLink = this._newLink(model, 2);
+    model.allLink = this._newLink(model, 1);
+    return model;
+  }
 
-    _newLink: function (model, divider) {
-      var transformations = Math.floor(this.getCanAfford(model) / divider);
-      var self = this;
+  _newLink(model, divider) {
+    const transformations = Math.floor(this.getCanAfford(model) / divider);
+    const self = this;
+    return {
+      visible: this.game.opts.showNonApplicableButtons || transformations > 1,
+      title:
+        divider == 1
+          ? $I("religion.sacrificeBtn.all")
+          : this.game.opts.usePercentageConsumptionValues
+            ? 100 / divider + "%"
+            : "x" +
+              this.game.getDisplayValueExt(transformations, null, false, 0),
+      tooltip:
+        divider == 1 || this.game.opts.usePercentageConsumptionValues
+          ? "x" + this.game.getDisplayValueExt(transformations, null, false, 0)
+          : 100 / divider + "%",
+      handler: function (event, callback) {
+        self.transform(model, divider, event, callback);
+      },
+    };
+  }
+
+  buyItem(model, event) {
+    if (!this.hasResources(model)) {
       return {
-        visible: this.game.opts.showNonApplicableButtons || transformations > 1,
-        title:
-          divider == 1
-            ? $I("religion.sacrificeBtn.all")
-            : this.game.opts.usePercentageConsumptionValues
-              ? 100 / divider + "%"
-              : "x" +
-                this.game.getDisplayValueExt(transformations, null, false, 0),
-        tooltip:
-          divider == 1 || this.game.opts.usePercentageConsumptionValues
-            ? "x" +
-              this.game.getDisplayValueExt(transformations, null, false, 0)
-            : 100 / divider + "%",
-        handler: function (event, callback) {
-          self.transform(model, divider, event, callback);
-        },
+        itemBought: false,
+        reason: "cannot-afford",
       };
-    },
+    }
+    if (!model.enabled) {
+      // As far as I can tell, this shouldn't ever happen because being
+      // unable to afford it is the only reason for it to be disabled.
+      return {
+        itemBought: false,
+        reason: "not-enabled",
+      };
+    }
+    if (!event) {
+      event = {};
+    }
+    const batchSize = event.shiftKey
+      ? 10000
+      : event.ctrlKey || event.metaKey
+        ? this.game.opts.batchSize
+        : 1;
+    const didWeSucceed = this._transform(model, batchSize);
+    if (didWeSucceed) {
+      return {
+        itemBought: true,
+        reason: "paid-for",
+      };
+    } else {
+      // _transform(model, amt) returns false if we can't afford it
+      return {
+        itemBought: false,
+        reason: "cannot-afford",
+      };
+    }
+  }
 
-    buyItem: function (model, event) {
-      if (!this.hasResources(model)) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-      if (!model.enabled) {
-        //As far as I can tell, this shouldn't ever happen because being
-        //unable to afford it is the only reason for it to be disabled.
-        return {
-          itemBought: false,
-          reason: "not-enabled",
-        };
-      }
-      if (!event) {
-        event = {}; /*event is an optional parameter*/
-      }
-      var batchSize = event.shiftKey
-        ? 10000
-        : event.ctrlKey || event.metaKey
-          ? this.game.opts.batchSize
-          : 1;
-      var didWeSucceed = this._transform(model, batchSize);
-      if (didWeSucceed) {
-        return {
-          itemBought: true,
-          reason: "paid-for",
-        };
-      } else {
-        //_transform(model, amt) returns false if we can't afford it
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-    },
+  /**
+   * Calculates the max number of transformations the player can afford to do.
+   * If the resource has a storage cap (such as during a Unicorn Tears Challenge),
+   * it won't give the option to go farther than 1 transformation above that cap.
+   * @param model	object	The model object which specifies the price we're working with
+   * @return A nonnegative integer
+   */
+  getCanAfford(model) {
+    const spendRes = this.game.resPool.get(model.prices[0].name);
+    const gainRes = this.game.resPool.get(this.controllerOpts.gainedResource);
+    let amtWeCanAfford = Math.floor(spendRes.value / model.prices[0].val);
 
-    /**
-     * Calculates the max number of transformations the player can afford to do.
-     * If the resource has a storage cap (such as during a Unicorn Tears Challenge),
-     * it won't give the option to go farther than 1 transformation above that cap.
-     * @param model	object	The model object which specifies the price we're working with
-     * @return A nonnegative integer
-     */
-    getCanAfford: function (model) {
-      var spendRes = this.game.resPool.get(model.prices[0].name);
-      var gainRes = this.game.resPool.get(this.controllerOpts.gainedResource);
-      var amtWeCanAfford = Math.floor(spendRes.value / model.prices[0].val);
-
-      if (gainRes.maxValue && amtWeCanAfford > 1) {
-        //Perform this check only if we can afford 2 or more
-        var amtToReachCap = Math.ceil(
-          (gainRes.maxValue - gainRes.value) /
-            this.controllerOpts.gainMultiplier.call(this),
-        );
-        amtWeCanAfford = Math.min(amtWeCanAfford, amtToReachCap);
-        //But don't go below 1 so we always give the player the option to sacrifice 1
-        amtWeCanAfford = Math.max(1, amtWeCanAfford);
-      }
-      return amtWeCanAfford;
-    },
-
-    /**
-     * Performs one or more transformations of one resource to another, as specified in the model, controllerOpts, etc.
-     * The number of batches of resource that are transformed depends on how many we can afford right now.
-     * @param model	The model object which this controller controls.
-     * @param divider	number > 0	Determines what fraction of available transformations to perform.
-     * 1 = ALL, 2 = one-half of the max we can afford, 5 = one-fifth of the max we can afford, etc.
-     * @param event	object (optional)	Contains information about the event (i.e. user input)
-     * @param callback	function (optional)	This is how we communicate the results to the calling code.
-     * If specified, will be called with the results of what happened.  If not specified, the results are not communicated.
-     */
-    transform: function (model, divider, event, callback) {
-      this.transformFixed(
-        model,
-        Math.floor(this.getCanAfford(model) / divider),
-        event,
-        callback,
+    if (gainRes.maxValue && amtWeCanAfford > 1) {
+      // Perform this check only if we can afford 2 or more
+      const amtToReachCap = Math.ceil(
+        (gainRes.maxValue - gainRes.value) /
+          this.controllerOpts.gainMultiplier.call(this),
       );
-    },
+      amtWeCanAfford = Math.min(amtWeCanAfford, amtToReachCap);
+      // But don't go below 1 so we always give the player the option to sacrifice 1
+      amtWeCanAfford = Math.max(1, amtWeCanAfford);
+    }
+    return amtWeCanAfford;
+  }
 
-    /**
-     * Performs one or more transformations of one resource to another, as specified in the model, controllerOpts, etc.
-     * Unlike the regular transform function, in this one we specify exactly how many batches we want to transform.
-     * @param model	The model object which this controller controls.
-     * @param amt	number	How many batches to transform.  If less than 1, nothing happens.
-     * Somewhat non-intuitively, the reason (if amt<1) is reported as "cannot-afford".
-     * @param event	object (optional)	Contains information about the event (i.e. user input)
-     * @param callback	function (optional)	This is how we communicate the results to the calling code.
-     * If specified, will be called with the results of what happened.  If not specified, the results are not communicated.
-     */
-    transformFixed: function (model, amt, event, callback) {
-      if (amt < 1) {
-        if (callback) {
-          callback(false /*itemBought*/, { reason: "cannot-afford" });
-        }
-        return;
-      }
-      var didWeSucceed = this._transform(model, amt);
+  /**
+   * Performs one or more transformations of one resource to another, as specified in the model, controllerOpts, etc.
+   * The number of batches of resource that are transformed depends on how many we can afford right now.
+   * @param model	The model object which this controller controls.
+   * @param divider	number > 0	Determines what fraction of available transformations to perform.
+   * 1 = ALL, 2 = one-half of the max we can afford, 5 = one-fifth of the max we can afford, etc.
+   * @param event	object (optional)	Contains information about the event (i.e. user input)
+   * @param callback	function (optional)	This is how we communicate the results to the calling code.
+   * If specified, will be called with the results of what happened.  If not specified, the results are not communicated.
+   */
+  transform(model, divider, event, callback) {
+    this.transformFixed(
+      model,
+      Math.floor(this.getCanAfford(model) / divider),
+      event,
+      callback,
+    );
+  }
+
+  /**
+   * Performs one or more transformations of one resource to another, as specified in the model, controllerOpts, etc.
+   * Unlike the regular transform function, in this one we specify exactly how many batches we want to transform.
+   * @param model	The model object which this controller controls.
+   * @param amt	number	How many batches to transform.  If less than 1, nothing happens.
+   * Somewhat non-intuitively, the reason (if amt<1) is reported as "cannot-afford".
+   * @param event	object (optional)	Contains information about the event (i.e. user input)
+   * @param callback	function (optional)	This is how we communicate the results to the calling code.
+   * If specified, will be called with the results of what happened.  If not specified, the results are not communicated.
+   */
+  transformFixed(model, amt, event, callback) {
+    if (amt < 1) {
       if (callback) {
-        if (didWeSucceed) {
-          callback(true /*itemBought*/, { reason: "paid-for" });
-        } else {
-          callback(false /*itemBought*/, { reason: "cannot-afford" });
-        }
+        callback(false /*itemBought*/, { reason: "cannot-afford" });
       }
-    },
-
-    //This function actually performs the transformation, along with handling all side effects.
-    //Returns true if we succeed (& the game-state is affected), false otherwise (& no side effects happen)
-    _transform: function (model, amt) {
-      //Save references to values we'll use a lot:
-      // "res from" refers to the resource consumed by the transform action
-      // "res to" refers to the resource produced by the transform action
-      var resFromName = model.prices[0].name;
-      var resToName = this.controllerOpts.gainedResource;
-      var resFromObj = this.game.resPool.get(resFromName); //Reference to the resource object
-      var resToObj = this.game.resPool.get(resToName);
-
-      var priceCount = model.prices[0].val * amt;
-      if (priceCount > resFromObj.value) {
-        return false;
+      return;
+    }
+    const didWeSucceed = this._transform(model, amt);
+    if (callback) {
+      if (didWeSucceed) {
+        callback(true /*itemBought*/, { reason: "paid-for" });
+      } else {
+        callback(false /*itemBought*/, { reason: "cannot-afford" });
       }
+    }
+  }
 
-      var attemptedGainCount =
-        this.controllerOpts.gainMultiplier.call(this) * amt;
+  // This function actually performs the transformation, along with handling all side effects.
+  // Returns true if we succeed (& the game-state is affected), false otherwise (& no side effects happen)
+  _transform(model, amt) {
+    // Save references to values we'll use a lot:
+    // "res from" refers to the resource consumed by the transform action
+    // "res to" refers to the resource produced by the transform action
+    const resFromName = model.prices[0].name;
+    const resToName = this.controllerOpts.gainedResource;
+    const resFromObj = this.game.resPool.get(resFromName); // Reference to the resource object
+    const resToObj = this.game.resPool.get(resToName);
 
-      this.game.resPool.addResEvent(resFromName, -priceCount);
+    const priceCount = model.prices[0].val * amt;
+    if (priceCount > resFromObj.value) {
+      return false;
+    }
 
-      //Gain the resource & remember the amount we gained, taking into account resource storage limits:
-      var actualGainCount = this.game.resPool.addResEvent(
-        resToName,
-        attemptedGainCount,
+    const attemptedGainCount =
+      this.controllerOpts.gainMultiplier.call(this) * amt;
+
+    this.game.resPool.addResEvent(resFromName, -priceCount);
+
+    // Gain the resource & remember the amount we gained, taking into account resource storage limits:
+    const actualGainCount = this.game.resPool.addResEvent(
+      resToName,
+      attemptedGainCount,
+    );
+
+    // Amount of the resource we failed to gain because we hit the cap:
+    let overcap = attemptedGainCount - actualGainCount;
+    if (!resToObj.maxValue) {
+      // Having a falsy maxValue is the game engine's way of saying it's uncapped.
+      overcap = 0;
+    }
+    if (
+      actualGainCount == 0 &&
+      attemptedGainCount > 0 &&
+      resToObj.value / attemptedGainCount > 1e15
+    ) {
+      // We are in territory where overcap will be triggered due to floating-point precision limits.
+      overcap = 0;
+    }
+
+    if (this.controllerOpts.applyAtGain) {
+      this.controllerOpts.applyAtGain.call(this, priceCount);
+    }
+
+    if (overcap > 0.001) {
+      // Don't trigger from floating-point errors
+      const pollutionRate = this.game.getEffect(
+        "cathPollutionPerTearOvercapped",
       );
-
-      //Amount of the resource we failed to gain because we hit the cap:
-      var overcap = attemptedGainCount - actualGainCount;
-      if (!resToObj.maxValue) {
-        //Having a falsy maxValue is the game engine's way of saying it's uncapped.
-        overcap = 0;
+      if (pollutionRate && resToName == "tears") {
+        // Avoid possible Infinity * 0 = NaN
+        // Tears evaporate into a smoky substance
+        this.game.bld.cathPollution += overcap * pollutionRate;
       }
-      if (
-        actualGainCount == 0 &&
-        attemptedGainCount > 0 &&
-        resToObj.value / attemptedGainCount > 1e15
-      ) {
-        //We are in territory where overcap will be triggered due to floating-point precision limits.
-        overcap = 0;
-      }
-
-      if (this.controllerOpts.applyAtGain) {
-        this.controllerOpts.applyAtGain.call(this, priceCount);
-      }
-
-      if (overcap > 0.001) {
-        //Don't trigger from floating-point errors
-        var pollutionRate = this.game.getEffect(
-          "cathPollutionPerTearOvercapped",
+      // Optional parameter to display a message when we overcap:
+      if (typeof this.controllerOpts.overcapMsgID === "string") {
+        this.game.msg(
+          $I(this.controllerOpts.overcapMsgID, [
+            this.game.getDisplayValueExt(overcap),
+          ]),
+          "",
+          this.controllerOpts.logfilterID,
+          true /*noBullet*/,
         );
-        if (pollutionRate && resToName == "tears") {
-          //Avoid possible Infinity * 0 = NaN
-          //Tears evaporate into a smoky substance
-          this.game.bld.cathPollution += overcap * pollutionRate;
-        }
-        //Optional parameter to display a message when we overcap:
-        if (typeof this.controllerOpts.overcapMsgID === "string") {
-          this.game.msg(
-            $I(this.controllerOpts.overcapMsgID, [
-              this.game.getDisplayValueExt(overcap),
-            ]),
-            "",
-            this.controllerOpts.logfilterID,
-            true /*noBullet*/,
-          );
-        }
       }
+    }
 
-      var descriptiveStrings = [
+    const descriptiveStrings = [
+      this.game.getDisplayValueExt(priceCount),
+      resFromObj.title,
+      this.game.getDisplayValueExt(actualGainCount),
+      resToObj.title,
+    ];
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.religion.id,
+      {
+        action: "refine",
+        resFrom: resFromName,
+        resTo: resToName,
+        valFrom: priceCount,
+        valTo: actualGainCount,
+      },
+      $I("ui.undo.religion.refine", descriptiveStrings),
+    );
+
+    this.game.msg(
+      $I(this.controllerOpts.logTextID, [
         this.game.getDisplayValueExt(priceCount),
-        resFromObj.title,
         this.game.getDisplayValueExt(actualGainCount),
-        resToObj.title,
-      ];
-      var undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.game.religion.id,
-        {
-          action: "refine",
-          resFrom: resFromName,
-          resTo: resToName,
-          valFrom: priceCount,
-          valTo: actualGainCount,
-        },
-        $I("ui.undo.religion.refine", descriptiveStrings),
-      );
+      ]),
+      "",
+      this.controllerOpts.logfilterID,
+    );
 
-      this.game.msg(
-        $I(this.controllerOpts.logTextID, [
-          this.game.getDisplayValueExt(priceCount),
-          this.game.getDisplayValueExt(actualGainCount),
-        ]),
-        "",
-        this.controllerOpts.logfilterID,
-      );
+    return true;
+  }
+}
 
-      return true;
-    },
-  },
+registerClass(
+  "classes.ui.religion.TransformBtnController",
+  TransformBtnController,
 );
 
 dojo.declare(
@@ -2822,8 +2839,8 @@ class RefineTearsBtnController
       };
     }
     if (!model.enabled) {
-      //As far as I can tell, this shouldn't ever happen because being
-      //unable to afford it is the only reason for it to be disabled.
+      // As far as I can tell, this shouldn't ever happen because being
+      // unable to afford it is the only reason for it to be disabled.
       return {
         itemBought: false,
         reason: "not-enabled",
@@ -2833,7 +2850,7 @@ class RefineTearsBtnController
       this.game.resPool.get("sorrow").value >=
       this.game.resPool.get("sorrow").maxValue
     ) {
-      //We can't refine because we're at the limit.
+      // We can't refine because we're at the limit.
       this.game.msg($I("religion.refineTearsBtn.refine.msg.failure"));
       return {
         itemBought: false,
@@ -2841,7 +2858,7 @@ class RefineTearsBtnController
       };
     }
     if (!event) {
-      event = {}; /*event is an optional parameter*/
+      event = {};
     }
     let amtRefined = 0;
     const sorrowObj = this.game.resPool.get("sorrow");
@@ -2883,7 +2900,7 @@ class RefineTearsBtnController
   }
 
   refine() {
-    this.game.resPool.get("sorrow").value++; //resPool.update() force below maxValue
+    this.game.resPool.get("sorrow").value++; // resPool.update() force below maxValue
   }
 }
 
@@ -2898,7 +2915,7 @@ dojo.declare(
   {
     constructor: function (game) {
       var self = this;
-      var controller = classes.ui.TranscendenceBtnController(game);
+      var controller = new classes.ui.TranscendenceBtnController(game);
       game.religion.transcendenceUpgrades.forEach(function (tu, i) {
         var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
           {
@@ -3012,6 +3029,7 @@ dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
     }
   },
 });
+
 class PactsPanel extends com.nuclearunicorn.game.ui.Panel {
   constructor() {
     super(...arguments);
@@ -3725,6 +3743,7 @@ dojo.declare("classes.religion.pactsManager", null, {
     return sum;
   },
 });
+
 dojo.declare(
   "com.nuclearunicorn.game.ui.tab.ReligionTab",
   com.nuclearunicorn.game.ui.tab,
