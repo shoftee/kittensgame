@@ -52,6 +52,7 @@ export function createFakeGame(overrides = {}) {
       getAmbassadorEffect: jest.fn(() => 0),
     },
     prestige: { getPerk: jest.fn(() => ({ researched: false })) },
+    challenges: { isActive: jest.fn(() => false) },
     stats: { getStatCurrent: jest.fn(() => ({ val: 0 })) },
     server: {
       showMotd: false,

@@ -451,7 +451,19 @@ module.exports = function (namespace) {
         m = f._meta;
         f = m ? m.ctor : f;
         if (f) {
-          f.apply(this, preArgs ? preArgs[i] : a);
+          if (m) {
+            // Declare-declared base: plain function, apply directly.
+            f.apply(this, preArgs ? preArgs[i] : a);
+          } else if (this instanceof f) {
+            // Real ES class base: `new <declareClass>()` already ran the
+            // class constructor via the prototype chain (the declare ctor's
+            // prototype IS an instance of the class when superclass is an
+            // ES class). Re-invoking it would throw; skip it.
+            // Fall through only when the instance check fails, which cannot
+            // normally happen here.
+          } else {
+            f.apply(this, preArgs ? preArgs[i] : a);
+          }
         }
       }
       // 3) continue the original ritual: call the postscript
