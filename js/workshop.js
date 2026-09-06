@@ -3565,48 +3565,51 @@ dojo.declare(
   },
 );
 
-dojo.declare(
+class ZebraUpgradeButtonController
+  extends com.nuclearunicorn.game.ui.BuildingNotStackableBtnController
+{
+  defaults() {
+    const result = super.defaults(...arguments);
+    result.tooltipName = true;
+    result.simplePrices = false;
+    return result;
+  }
+
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.workshop.getZebraUpgrade(model.options.id);
+    }
+    return model.metaCached;
+  }
+
+  getType() {
+    return "zebraUpgrades";
+  }
+
+  getPrices(model) {
+    return this.game.village.getEffectLeader(
+      "scientist",
+      super.getPrices(model),
+    );
+  }
+
+  updateVisible(model) {
+    const upgrade = model.metadata;
+    if (!upgrade.unlocked) {
+      model.visible = false;
+    } else {
+      model.visible = true;
+    }
+
+    if (upgrade.researched && this.game.workshop.hideResearched) {
+      model.visible = false;
+    }
+  }
+}
+
+registerClass(
   "com.nuclearunicorn.game.ui.ZebraUpgradeButtonController",
-  com.nuclearunicorn.game.ui.BuildingNotStackableBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.tooltipName = true;
-      result.simplePrices = false;
-      return result;
-    },
-
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.workshop.getZebraUpgrade(model.options.id);
-      }
-      return model.metaCached;
-    },
-
-    getType: function () {
-      return "zebraUpgrades";
-    },
-
-    getPrices: function (model) {
-      return this.game.village.getEffectLeader(
-        "scientist",
-        this.inherited("getPrices", arguments),
-      );
-    },
-
-    updateVisible: function (model) {
-      var upgrade = model.metadata;
-      if (!upgrade.unlocked) {
-        model.visible = false;
-      } else {
-        model.visible = true;
-      }
-
-      if (upgrade.researched && this.game.workshop.hideResearched) {
-        model.visible = false;
-      }
-    },
-  },
+  ZebraUpgradeButtonController,
 );
 
 dojo.declare(
