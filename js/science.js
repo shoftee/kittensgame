@@ -2921,42 +2921,45 @@ dojo.declare("classes.ui.PolicyPanel", com.nuclearunicorn.game.ui.Panel, {
   },
 });
 
-dojo.declare(
+class TechButtonController
+  extends com.nuclearunicorn.game.ui.BuildingNotStackableBtnController
+{
+  defaults() {
+    const result = super.defaults(...arguments);
+    result.tooltipName = true;
+    result.simplePrices = false;
+    return result;
+  }
+
+  getType() {
+    return "tech";
+  }
+
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.science.get(model.options.id);
+    }
+    return model.metaCached;
+  }
+
+  getPrices(model) {
+    // I want to avoid duplicate code if possible
+    return this.game.science.getPrices(model.metadata);
+  }
+
+  updateVisible(model) {
+    const meta = model.metadata;
+    model.visible = meta.unlocked;
+
+    if (meta.researched && this.game.science.hideResearched) {
+      model.visible = false;
+    }
+  }
+}
+
+registerClass(
   "com.nuclearunicorn.game.ui.TechButtonController",
-  com.nuclearunicorn.game.ui.BuildingNotStackableBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.tooltipName = true;
-      result.simplePrices = false;
-      return result;
-    },
-
-    getType: function () {
-      return "tech";
-    },
-
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.science.get(model.options.id);
-      }
-      return model.metaCached;
-    },
-
-    getPrices: function (model) {
-      //I want to avoid duplicate code if possible
-      return this.game.science.getPrices(model.metadata);
-    },
-
-    updateVisible: function (model) {
-      var meta = model.metadata;
-      model.visible = meta.unlocked;
-
-      if (meta.researched && this.game.science.hideResearched) {
-        model.visible = false;
-      }
-    },
-  },
+  TechButtonController,
 );
 
 dojo.declare(
