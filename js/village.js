@@ -4929,19 +4929,14 @@ class LoadoutController {
 
 registerClass("classes.village.LoadoutController", LoadoutController);
 
-dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
-  game: null,
-  title: null,
+class Loadout {
+  constructor(game, isDefault) {
+    this.title = null;
+    this.leaderTrait = null;
+    this.pinned = false;
+    this.isDefault = false;
+    this.lastSelected = false;
 
-  jobs: null,
-  leaderTrait: null,
-  leaderJob: null,
-  engineerJobs: null,
-  pinned: false,
-  isDefault: false,
-  lastSelected: false,
-
-  constructor: function (game, isDefault) {
     this.game = game;
     this.jobs = [];
     this.engineerJobs = [];
@@ -4949,18 +4944,18 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
     if (!isDefault) {
       this.saveLoadout();
     }
-  },
+  }
 
-  save: function () {
-    var saveJobs = {};
-    for (var i in this.jobs) {
+  save() {
+    const saveJobs = {};
+    for (const i in this.jobs) {
       if (this.jobs[i].value > 0) {
         saveJobs[i] = this.jobs[i];
       }
     }
 
-    var saveEngineerJobs = {};
-    for (var i in this.engineerJobs) {
+    const saveEngineerJobs = {};
+    for (const i in this.engineerJobs) {
       if (this.engineerJobs[i].value > 0) {
         saveEngineerJobs[i] = this.engineerJobs[i];
       }
@@ -4976,9 +4971,9 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
       isDefault: this.isDefault,
       lastSelected: this.lastSelected,
     };
-  },
+  }
 
-  load: function (data) {
+  load(data) {
     this.title = data.title;
     this.jobs = data.jobs;
     this.engineerJobs = data.engineerJobs;
@@ -4987,9 +4982,9 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
     this.pinned = data.pinned;
     this.isDefault = data.isDefault;
     this.lastSelected = data.lastSelected;
-  },
+  }
 
-  saveLoadout: function (setDefault) {
+  saveLoadout(setDefault) {
     if (setDefault) {
       this.isDefault = false;
     }
@@ -5002,15 +4997,15 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
       this.leaderJob = this.game.village.leader.job;
     }
 
-    for (var i in this.game.village.jobs) {
-      var job = this.game.village.jobs[i];
+    for (const i in this.game.village.jobs) {
+      const job = this.game.village.jobs[i];
       if (job.unlocked) {
         this.jobs.push({ name: job.name, value: job.value });
       }
     }
 
     if (this.jobs && !this.title) {
-      var tempJobs = Object.create(this.jobs);
+      let tempJobs = Object.create(this.jobs);
       tempJobs = tempJobs.sort(function (a, b) {
         return b.value - a.value;
       });
@@ -5022,8 +5017,8 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
     }
 
     if (this.game.village.getJob("engineer").unlocked) {
-      var crafts = this.game.workshop.crafts;
-      for (var i = crafts.length - 1; i >= 0; i--) {
+      const crafts = this.game.workshop.crafts;
+      for (let i = crafts.length - 1; i >= 0; i--) {
         if (crafts[i].value > 0) {
           this.engineerJobs.push({
             craft: crafts[i].name,
@@ -5032,21 +5027,23 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
         }
       }
     }
-  },
+  }
 
-  assignLoadoutLeader: function (kittens, leaderJob) {
+  assignLoadoutLeader(kittens, leaderJob) {
     if (
       this.leaderTrait &&
       !this.game.challenges.isActive("anarchy") &&
       this.game.science.get("civil").researched
     ) {
-      //Check if anarchy is active and if Civil Service if researched
-
-      for (var i = kittens.length - 1; i >= 0; i--) {
+      // Check if anarchy is active and if Civil Service if researched
+      for (let i = kittens.length - 1; i >= 0; i--) {
         if (kittens[i].trait.name == this.leaderTrait.name) {
           if (leaderJob) {
             kittens[i].job = leaderJob;
-            this.game.village.getJob(leaderJob).value++; //Have to increase the job value, else the getFreeKittens function works incorrectly. TODO: Maybe make a function to assign a kitten to a specific job
+            // Have to increase the job value, else the getFreeKittens
+            // function works incorrectly.
+            // TODO: Maybe make a function to assign a kitten to a specific job
+            this.game.village.getJob(leaderJob).value++;
           }
           this.game.village.makeLeader(kittens[i]);
 
@@ -5061,37 +5058,38 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
         this.game.village.makeLeader(kittens[kittens.length - 1]);
       }
     }
-  },
+  }
 
-  setLoadout: function (setLeader) {
+  setLoadout(_setLeader) {
     this.game.village.clearJobs(true);
     if (this.game.village.leader) {
       this.game.village.leader.isLeader = false;
       this.game.village.leader = null;
     }
-    var loadouts = this.game.village.loadoutController.loadouts;
-    for (var i in loadouts) {
+    const loadouts = this.game.village.loadoutController.loadouts;
+    for (const i in loadouts) {
       loadouts[i].lastSelected = false;
     }
-    this.lastSelected = true; //Used for highlighting the last picked loadout
+    // Used for highlighting the last picked loadout
+    this.lastSelected = true;
 
-    var kittens = this.game.village.sim.kittens;
-    var workCapableKittens = this.game.village.getDiligentKittens();
-    var loadoutJobsSum = 0;
-    var jobsFiltered = [];
-    var leaderJob = this.leaderJob;
-    var jobs = this.jobs;
+    const kittens = this.game.village.sim.kittens;
+    const workCapableKittens = this.game.village.getDiligentKittens();
+    let loadoutJobsSum = 0;
+    const jobsFiltered = [];
+    let leaderJob = this.leaderJob;
+    const jobs = this.jobs;
 
-    for (var i in jobs) {
-      var job = jobs[i];
+    for (const i in jobs) {
+      const job = jobs[i];
 
       if (this.game.village.getJob(job.name).unlocked && job.value > 0) {
-        //Check if the job is unlocked
-        var jobLimit = this.game.village.getJobLimit(job.name);
+        // Check if the job is unlocked
+        const jobLimit = this.game.village.getJobLimit(job.name);
         if (jobLimit > 0) {
-          //If the job limit is 0 (No factories built for engineers), then don't add it
+          // If the job limit is 0 (No factories built for engineers), then don't add it
           loadoutJobsSum += job.value;
-          var filteredJob = {
+          const filteredJob = {
             name: job.name,
             value: job.value,
             jobLimit: this.game.village.getJobLimit(job.name),
@@ -5108,29 +5106,36 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
         leaderJob = null;
       }
     }
-    var jobRatio = workCapableKittens / loadoutJobsSum;
+    const initialJobRatio = workCapableKittens / loadoutJobsSum;
 
-    var theocracy = this.game.science.getPolicy("theocracy"); //Check if Order of the stars is active. If it is, change the leader job to priest
+    // Check if Order of the stars is active. If it is, change the leader job to priest
+    const theocracy = this.game.science.getPolicy("theocracy");
     if (theocracy.researched && theocracy.requiredLeaderJob != leaderJob) {
       leaderJob = this.game.village.getJob(theocracy.requiredLeaderJob).name;
     }
     if (!leaderJob) {
       if (jobsFiltered.length) {
-        leaderJob = jobsFiltered[0].name; //If there was no leaderJob or it was filtered out, set the first job from the filtered list (usually woodcutter)
+        // If there was no leaderJob or it was filtered out,
+        // set the first job from the filtered list (usually woodcutter)
+        leaderJob = jobsFiltered[0].name;
       }
     }
 
-    this.game.village.sim.sortKittensByExp(); //Sort kittens so the leader is assigned the highest possible rank
+    // Sort kittens so the leader is assigned the highest possible rank
+    this.game.village.sim.sortKittensByExp();
     this.assignLoadoutLeader(kittens, leaderJob);
 
-    var limitedJobs = 0;
-    for (i in jobsFiltered) {
-      //Check the filtered jobs if they are limited (engineers due to factories). If the kittens assigned would be over the limit, assign the limit and remove the job from the filter
-      var job = jobsFiltered[i];
-      var jobLimit = job.jobLimit;
-      if (jobLimit < job.value * jobRatio && jobLimit > 0) {
+    let limitedJobs = 0;
+    for (const i in jobsFiltered) {
+      // Check the filtered jobs if they are limited (engineers due to factories).
+      // If the kittens assigned would be over the limit, assign the limit and
+      // remove the job from the filter
+      const job = jobsFiltered[i];
+      let jobLimit = job.jobLimit;
+      if (jobLimit < job.value * initialJobRatio && jobLimit > 0) {
         if (leaderJob == job.name && this.leaderTrait) {
-          //If the leader was assigned this job, we need to assign one less kitten. leaderTrait checks if a leader is saved in the loadout
+          // If the leader was assigned this job, we need to assign one less kitten.
+          // leaderTrait checks if a leader is saved in the loadout
           jobLimit--;
         }
         if (jobLimit > 0) {
@@ -5144,21 +5149,23 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
           limitedJobs += jobLimit;
         }
       } else if (leaderJob == job.name && jobsFiltered && jobLimit <= 0) {
-        leaderJob = jobsFiltered[0].name; //If the job limit is 0 (No Factories built) set another job
+        // If the job limit is 0 (No Factories built) set another job
+        leaderJob = jobsFiltered[0].name;
       }
     }
 
-    //Assign jobs
-
-    jobRatio = (workCapableKittens - limitedJobs) / loadoutJobsSum;
-    for (var i in jobsFiltered) {
-      jobsFiltered[i].value *= jobRatio;
+    // Assign jobs
+    const adjustedJobRatio =
+      (workCapableKittens - limitedJobs) / loadoutJobsSum;
+    for (const i in jobsFiltered) {
+      jobsFiltered[i].value *= adjustedJobRatio;
     }
 
-    for (var i in jobsFiltered) {
-      var optimize = true;
-      job = jobsFiltered[i];
-      var valueFiltered = Math.floor(job.value) - 1; //1 less, so all jobs are assigned to at least 1 kitten later
+    for (const i in jobsFiltered) {
+      let optimize = true;
+      const job = jobsFiltered[i];
+      // 1 less, so all jobs are assigned to at least 1 kitten later
+      const valueFiltered = Math.floor(job.value) - 1;
 
       if (job.name == "engineer") {
         optimize = false;
@@ -5172,10 +5179,10 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
       }
     }
 
-    for (var i in jobsFiltered) {
-      //Assign at least 1 kitten to all jobs
+    for (const i in jobsFiltered) {
+      // Assign at least 1 kitten to all jobs
       if (jobsFiltered[i].name != "engineer") {
-        //Engineers will only be assigned to the highest ranks
+        // Engineers will only be assigned to the highest ranks
         this.game.village.assignJob(
           this.game.village.getJob(jobsFiltered[i].name),
           1,
@@ -5183,13 +5190,13 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
       }
     }
 
-    var freeKittens = this.game.village.getFreeKittens();
+    let freeKittens = this.game.village.getFreeKittens();
 
     if (freeKittens && jobsFiltered.length) {
-      //Assign remaining kittens due to Math.floor being used
-      for (var i in jobsFiltered) {
+      // Assign remaining kittens due to Math.floor being used
+      for (const i in jobsFiltered) {
         if (freeKittens > 0) {
-          job = jobsFiltered[i];
+          const job = jobsFiltered[i];
           this.game.village.assignJob(this.game.village.getJob(job.name), 1);
           freeKittens--;
         } else {
@@ -5198,13 +5205,12 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
       }
     }
 
-    //Assign engineers
-
-    var craftsFiltered = [];
-    var craftsSum = 0;
-    for (var i in this.engineerJobs) {
-      var engineerJob = this.engineerJobs[i];
-      var craft = this.game.workshop.getCraft(engineerJob.craft);
+    // Assign engineers
+    const craftsFiltered = [];
+    let craftsSum = 0;
+    for (const i in this.engineerJobs) {
+      const engineerJob = this.engineerJobs[i];
+      const craft = this.game.workshop.getCraft(engineerJob.craft);
       engineerJob.tier = craft.tier;
 
       if (craft.unlocked && engineerJob.value > 0) {
@@ -5213,16 +5219,17 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
       }
     }
 
-    var engineerRatio = this.game.village.getFreeEngineers() / craftsSum;
+    const engineerRatio = this.game.village.getFreeEngineers() / craftsSum;
 
     craftsFiltered.sort(function (a, b) {
       return b.tier - a.tier;
     });
 
-    for (var i in craftsFiltered) {
-      var craft = craftsFiltered[i];
+    for (const i in craftsFiltered) {
+      const craft = craftsFiltered[i];
 
-      var craftValueFiltered = Math.floor(engineerRatio * craft.value) - 1; //1 less, so all craft jobs are assigned at least 1 kitten later
+      // 1 less, so all craft jobs are assigned at least 1 kitten later
+      const craftValueFiltered = Math.floor(engineerRatio * craft.value) - 1;
       if (craftValueFiltered > 0) {
         this.assignCraftJob(
           this.game.workshop.getCraft(craft.craft),
@@ -5231,19 +5238,19 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
       }
     }
 
-    for (var i in craftsFiltered) {
-      //Assign at least 1 kitten to all craft jobs
+    for (const i in craftsFiltered) {
+      // Assign at least 1 kitten to all craft jobs
       this.assignCraftJob(
         this.game.workshop.getCraft(craftsFiltered[i].craft),
         1,
       );
     }
 
-    var freeEngineers = this.game.village.getFreeEngineers();
+    let freeEngineers = this.game.village.getFreeEngineers();
 
     if (freeEngineers && craftsFiltered.length) {
-      //Assign remaining kittens due to Math.floor.
-      for (var i in craftsFiltered) {
+      // Assign remaining kittens due to Math.floor.
+      for (const i in craftsFiltered) {
         if (freeEngineers > 0) {
           this.assignCraftJob(
             this.game.workshop.getCraft(craftsFiltered[i].craft),
@@ -5257,17 +5264,17 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
     }
     //this.game.village.optimizeJobs();
     this.game.render();
-  },
+  }
 
-  assignCraftJob: function (craft, value) {
-    var valueCorrected =
+  assignCraftJob(craft, value) {
+    const valueCorrected =
       this.game.village.getFreeEngineers() > value
         ? value
         : this.game.village.getFreeEngineers();
 
-    var valueAdded = 0;
-    for (var i = 0; i < valueCorrected; i++) {
-      var success = this.game.village.sim.assignCraftJob(craft);
+    let valueAdded = 0;
+    for (let i = 0; i < valueCorrected; i++) {
+      const success = this.game.village.sim.assignCraftJob(craft);
 
       if (success) {
         valueAdded += 1;
@@ -5276,10 +5283,10 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
       }
     }
     craft.value += valueAdded;
-  },
+  }
 
-  renameLoadout: function () {
-    var self = this;
+  renameLoadout() {
+    const self = this;
     this.game.ui.prompt("", this.title, function (textToDisplay) {
       if (!textToDisplay) {
         return;
@@ -5288,26 +5295,28 @@ dojo.declare("com.nuclearunicorn.game.village.Loadout", null, {
       self.title = textToDisplay;
       self.game.render();
     });
-  },
+  }
 
-  getLoadoutJobsSum: function () {
-    var loadoutJobsSum = 0;
-    for (var i in this.jobs) {
-      var job = this.jobs[i];
+  getLoadoutJobsSum() {
+    let loadoutJobsSum = 0;
+    for (const i in this.jobs) {
+      const job = this.jobs[i];
       loadoutJobsSum += job.value;
     }
     return loadoutJobsSum;
-  },
+  }
 
-  getLoadoutEngineerJobsSum: function () {
-    var engineerJobsSum = 0;
-    for (var i in this.engineerJobs) {
-      var job = this.engineerJobs[i];
+  getLoadoutEngineerJobsSum() {
+    let engineerJobsSum = 0;
+    for (const i in this.engineerJobs) {
+      const job = this.engineerJobs[i];
       engineerJobsSum += job.value;
     }
     return engineerJobsSum;
-  },
-});
+  }
+}
+
+registerClass("com.nuclearunicorn.game.village.Loadout", Loadout);
 
 dojo.declare(
   "com.nuclearunicorn.game.ui.LoadoutButtonController",
