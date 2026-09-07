@@ -3219,237 +3219,246 @@ class RefineBtn extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("classes.ui.religion.RefineBtn", RefineBtn);
 
-dojo.declare("classes.religion.PactsManager", null, {
-  game: null,
-  necrocornDeficit: 0,
-  fractureNecrocornDeficit: 50,
-  pacts: [
-    {
-      name: "pactOfCleansing",
-      label: $I("religion.pact.pactOfCleansing.label"),
-      description: $I("religion.pact.pactOfCleansing.desc"),
-      prices: [{ name: "relic", val: 100 }],
-      unlocks: {
-        //"pacts": ["pactOfFanaticism"]
-      },
-      effects: {
-        pactsAvailable: -1,
-        necrocornPerDay: 0,
-        pactDeficitRecoveryRatio: 0.003,
-        pactGlobalResourceRatio: 0.0005,
-        //"cathPollutionPerTickCon" : -5
-      },
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          return;
-        }
-        self.effects["necrocornPerDay"] = game.getEffect(
-          "pactNecrocornConsumption",
-        );
-      },
-    },
-    {
-      name: "pactOfDestruction",
-      label: $I("religion.pact.pactOfDestruction.label"),
-      description: $I("religion.pact.pactOfDestruction.desc"),
-      prices: [{ name: "relic", val: 100 }],
-      unlocks: {
-        //"pacts": ["pactOfGlowing"] will deal with this later
-      },
-      effects: {
-        pactsAvailable: -1,
-        necrocornPerDay: 0,
-        pactDeficitRecoveryRatio: -0.0001,
-        pactGlobalProductionRatio: 0.0005,
-        //"cathPollutionPerTickProd" : 10
-      },
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          return;
-        }
-        self.effects["necrocornPerDay"] = game.getEffect(
-          "pactNecrocornConsumption",
-        );
-      },
-    },
-    {
-      name: "pactOfExtermination",
-      label: $I("religion.pact.pactOfExtermination.label"),
-      description: $I("religion.pact.pactOfExtermination.desc"),
-      prices: [{ name: "relic", val: 100 }],
-      effects: {
-        pactsAvailable: -1,
-        necrocornPerDay: 0,
-        pactFaithRatio: 0.001,
-      },
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          return;
-        }
-        self.effects["necrocornPerDay"] = game.getEffect(
-          "pactNecrocornConsumption",
-        );
-      },
-    },
-    {
-      name: "pactOfPurity",
-      label: $I("religion.pact.pactOfPurity.label"),
-      description: $I("religion.pact.pactOfPurity.desc"),
-      prices: [{ name: "relic", val: 100 }],
-      //unlocks: {
-      //"pacts": ["pactOfFlame", "pactOfFanaticism"]
-      //},
-      effects: {
-        pactsAvailable: -1,
-        necrocornPerDay: 0,
-        pactDeficitRecoveryRatio: 0.005,
-        pactBlackLibraryBoost: 0.0005,
-        pactSpaceCompendiumRatio: 0.001,
-        //"cathPollutionPerTickCon" : -7
-      },
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          return;
-        }
-        self.effects["necrocornPerDay"] = game.getEffect(
-          "pactNecrocornConsumption",
-        );
-        game.religion.getZU("blackPyramid").jammed = false;
-      },
-    },
-    {
-      name: "pactOfArcane",
-      label: $I("religion.pact.pactOfArcane.label"),
-      description: $I("religion.pact.pactOfArcane.desc"),
-
-      prices: [{ name: "relic", val: 100 }],
-      effects: {
-        pactsAvailable: -1,
-        necrocornPerDay: 0,
-        pactcraftRatio: 0.001,
-        pactUniversalKnowHow: 0.1,
-      },
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          return;
-        }
-        self.effects["necrocornPerDay"] = game.getEffect(
-          "pactNecrocornConsumption",
-        );
-        game.religion.getZU("blackPyramid").jammed = false;
-      },
-    },
-    {
-      name: "pactOfChronicler",
-      label: $I("religion.pact.pactOfChronicler.label"),
-      description: $I("religion.pact.pactOfChronicler.desc"),
-
-      prices: [{ name: "relic", val: 100 }],
-      effects: {
-        pactsAvailable: -1,
-        necrocornPerDay: 0,
-        pactPerYearRatio: 0.003,
-        umbraBoostRatio: 0.1,
-        pacttimeRatio: 0.1,
-      },
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          return;
-        }
-        self.effects["necrocornPerDay"] = game.getEffect(
-          "pactNecrocornConsumption",
-        );
-        game.religion.getZU("blackPyramid").jammed = false;
-      },
-      upgrades: {
-        spaceBuilding: ["hrHarvester"],
-      },
-    },
-    {
-      name: "payDebt",
-      label: $I("religion.pact.payDebt.label"),
-      description: $I("religion.pact.payDebt.desc"),
-      prices: [{ name: "necrocorn", val: 0 }],
-      upgrades: {
-        pacts: ["payDebt"],
-      },
-      effects: {
-        pactsAvailable: 0,
-      },
-      special: true,
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        self.onNewDay(game);
-        if (self.val > 0) {
-          self.on = 0;
-          self.val = 0;
-          game.religion.pactsManager.necrocornDeficit = 0;
-          self.unlocked = false;
-        }
-      },
-      onNewDay: function (game) {
-        var self = game.religion.getPact("payDebt");
-        self.prices[0].val = Math.ceil(
-          game.religion.pactsManager.necrocornDeficit,
-        );
-        self.unlocked = this.evaluateLocks(game);
-      },
-      limitBuild: 1,
-      notAddDeficit: true,
-      evaluateLocks: function (game) {
-        return (
-          game.religion.pactsManager.necrocornDeficit > 0 &&
-          game.getFeatureFlag("MAUSOLEUM_PACTS")
-        );
-      },
-    },
-    {
-      name: "fractured",
-      label: $I("religion.pact.fractured.label"),
-      description: $I("religion.pact.fractured.desc"),
-      prices: [{ name: "catnip", val: 1 }],
-      effects: {
-        pyramidGlobalResourceRatio: -0.5,
-        pyramidGlobalProductionRatio: -0.5,
-        pyramidFaithRatio: -0.5,
-        pactsAvailable: 0,
-      },
-      limitBuild: 1,
-      special: true,
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          self.effects = {
-            pyramidGlobalResourceRatio: 0,
-            pyramidGlobalProductionRatio: 0,
-            pyramidFaithRatio: 0,
-            pactsAvailable: 0,
-          };
-          return;
-        }
-        if (self.on >= 1) {
-          for (var i = 0; i < game.religion.pactsManager.pacts.length; i++) {
-            game.religion.pactsManager.pacts[i].on = 0;
-            game.religion.pactsManager.pacts[i].val = 0;
-            game.religion.pactsManager.pacts[i].unlocked =
-              game.religion.pactsManager.pacts[i].name == "fractured";
+class PactsManager {
+  constructor(game) {
+    /** @type {GamePage} */
+    this.game = game;
+    this.necrocornDeficit = 0;
+    this.fractureNecrocornDeficit = 50;
+    this.pacts = [
+      {
+        name: "pactOfCleansing",
+        label: $I("religion.pact.pactOfCleansing.label"),
+        description: $I("religion.pact.pactOfCleansing.desc"),
+        prices: [{ name: "relic", val: 100 }],
+        unlocks: {
+          //"pacts": ["pactOfFanaticism"]
+        },
+        effects: {
+          pactsAvailable: -1,
+          necrocornPerDay: 0,
+          pactDeficitRecoveryRatio: 0.003,
+          pactGlobalResourceRatio: 0.0005,
+          //"cathPollutionPerTickCon" : -5
+        },
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            return;
           }
-          self.val = 1;
-          self.on = 1;
-        }
+          self.effects["necrocornPerDay"] = game.getEffect(
+            "pactNecrocornConsumption",
+          );
+        },
       },
-    },
-  ],
-  necrocornDeficitPunishment: function () {
-    for (var kitten in this.game.village.sim.kittens) {
-      var skills = this.game.village.sim.kittens[kitten].skills;
-      for (var job in skills) {
+      {
+        name: "pactOfDestruction",
+        label: $I("religion.pact.pactOfDestruction.label"),
+        description: $I("religion.pact.pactOfDestruction.desc"),
+        prices: [{ name: "relic", val: 100 }],
+        unlocks: {
+          //"pacts": ["pactOfGlowing"] will deal with this later
+        },
+        effects: {
+          pactsAvailable: -1,
+          necrocornPerDay: 0,
+          pactDeficitRecoveryRatio: -0.0001,
+          pactGlobalProductionRatio: 0.0005,
+          //"cathPollutionPerTickProd" : 10
+        },
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            return;
+          }
+          self.effects["necrocornPerDay"] = game.getEffect(
+            "pactNecrocornConsumption",
+          );
+        },
+      },
+      {
+        name: "pactOfExtermination",
+        label: $I("religion.pact.pactOfExtermination.label"),
+        description: $I("religion.pact.pactOfExtermination.desc"),
+        prices: [{ name: "relic", val: 100 }],
+        effects: {
+          pactsAvailable: -1,
+          necrocornPerDay: 0,
+          pactFaithRatio: 0.001,
+        },
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            return;
+          }
+          self.effects["necrocornPerDay"] = game.getEffect(
+            "pactNecrocornConsumption",
+          );
+        },
+      },
+      {
+        name: "pactOfPurity",
+        label: $I("religion.pact.pactOfPurity.label"),
+        description: $I("religion.pact.pactOfPurity.desc"),
+        prices: [{ name: "relic", val: 100 }],
+        //unlocks: {
+        //"pacts": ["pactOfFlame", "pactOfFanaticism"]
+        //},
+        effects: {
+          pactsAvailable: -1,
+          necrocornPerDay: 0,
+          pactDeficitRecoveryRatio: 0.005,
+          pactBlackLibraryBoost: 0.0005,
+          pactSpaceCompendiumRatio: 0.001,
+          //"cathPollutionPerTickCon" : -7
+        },
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            return;
+          }
+          self.effects["necrocornPerDay"] = game.getEffect(
+            "pactNecrocornConsumption",
+          );
+          game.religion.getZU("blackPyramid").jammed = false;
+        },
+      },
+      {
+        name: "pactOfArcane",
+        label: $I("religion.pact.pactOfArcane.label"),
+        description: $I("religion.pact.pactOfArcane.desc"),
+
+        prices: [{ name: "relic", val: 100 }],
+        effects: {
+          pactsAvailable: -1,
+          necrocornPerDay: 0,
+          pactcraftRatio: 0.001,
+          pactUniversalKnowHow: 0.1,
+        },
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            return;
+          }
+          self.effects["necrocornPerDay"] = game.getEffect(
+            "pactNecrocornConsumption",
+          );
+          game.religion.getZU("blackPyramid").jammed = false;
+        },
+      },
+      {
+        name: "pactOfChronicler",
+        label: $I("religion.pact.pactOfChronicler.label"),
+        description: $I("religion.pact.pactOfChronicler.desc"),
+
+        prices: [{ name: "relic", val: 100 }],
+        effects: {
+          pactsAvailable: -1,
+          necrocornPerDay: 0,
+          pactPerYearRatio: 0.003,
+          umbraBoostRatio: 0.1,
+          pacttimeRatio: 0.1,
+        },
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            return;
+          }
+          self.effects["necrocornPerDay"] = game.getEffect(
+            "pactNecrocornConsumption",
+          );
+          game.religion.getZU("blackPyramid").jammed = false;
+        },
+        upgrades: {
+          spaceBuilding: ["hrHarvester"],
+        },
+      },
+      {
+        name: "payDebt",
+        label: $I("religion.pact.payDebt.label"),
+        description: $I("religion.pact.payDebt.desc"),
+        prices: [{ name: "necrocorn", val: 0 }],
+        upgrades: {
+          pacts: ["payDebt"],
+        },
+        effects: {
+          pactsAvailable: 0,
+        },
+        special: true,
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          self.onNewDay(game);
+          if (self.val > 0) {
+            self.on = 0;
+            self.val = 0;
+            game.religion.pactsManager.necrocornDeficit = 0;
+            self.unlocked = false;
+          }
+        },
+        onNewDay: function (game) {
+          const self = game.religion.getPact("payDebt");
+          self.prices[0].val = Math.ceil(
+            game.religion.pactsManager.necrocornDeficit,
+          );
+          self.unlocked = this.evaluateLocks(game);
+        },
+        limitBuild: 1,
+        notAddDeficit: true,
+        evaluateLocks: function (game) {
+          return (
+            game.religion.pactsManager.necrocornDeficit > 0 &&
+            game.getFeatureFlag("MAUSOLEUM_PACTS")
+          );
+        },
+      },
+      {
+        name: "fractured",
+        label: $I("religion.pact.fractured.label"),
+        description: $I("religion.pact.fractured.desc"),
+        prices: [{ name: "catnip", val: 1 }],
+        effects: {
+          pyramidGlobalResourceRatio: -0.5,
+          pyramidGlobalProductionRatio: -0.5,
+          pyramidFaithRatio: -0.5,
+          pactsAvailable: 0,
+        },
+        limitBuild: 1,
+        special: true,
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            self.effects = {
+              pyramidGlobalResourceRatio: 0,
+              pyramidGlobalProductionRatio: 0,
+              pyramidFaithRatio: 0,
+              pactsAvailable: 0,
+            };
+            return;
+          }
+          if (self.on >= 1) {
+            for (let i = 0; i < game.religion.pactsManager.pacts.length; i++) {
+              game.religion.pactsManager.pacts[i].on = 0;
+              game.religion.pactsManager.pacts[i].val = 0;
+              game.religion.pactsManager.pacts[i].unlocked =
+                game.religion.pactsManager.pacts[i].name == "fractured";
+            }
+            self.val = 1;
+            self.on = 1;
+          }
+        },
+      },
+    ];
+
+    // Enforce rule: all Pacts must have price ratio of 1 exactly.
+    this.pacts.forEach(function (meta) {
+      meta.priceRatio = 1;
+    });
+  }
+
+  necrocornDeficitPunishment() {
+    for (const kitten in this.game.village.sim.kittens) {
+      const skills = this.game.village.sim.kittens[kitten].skills;
+      for (const job in skills) {
         skills[job] = 0;
       }
     }
@@ -3462,7 +3471,7 @@ dojo.declare("classes.religion.PactsManager", null, {
     });
     //this.game.religion.getPact("fractured").calculateEffects(this.game.religion.getPact("fractured"), this.game);
     this.game.religion.pactsManager.necrocornDeficit = 0;
-    var alicornsLost =
+    const alicornsLost =
       Math.round(100 * this.game.resPool.get("alicorn").value) / 100;
     this.game.msg(
       $I("msg.pacts.fractured", [this.game.getDisplayValueExt(alicornsLost)]),
@@ -3470,44 +3479,42 @@ dojo.declare("classes.religion.PactsManager", null, {
       "ai",
     );
     this.game.resPool.get("alicorn").value = 0;
-    var blackPyramid = this.game.religion.getZU("blackPyramid");
-    for (var i in blackPyramid.effectsPreDeficit) {
+    const blackPyramid = this.game.religion.getZU("blackPyramid");
+    for (const i in blackPyramid.effectsPreDeficit) {
       blackPyramid.effectsPreDeficit[i] = 0;
     }
     this.game.religion
       .getZU("blackPyramid")
       .updateEffects(this.game.religion.getZU("blackPyramid"), this.game);
-  },
-  constructor: function (game) {
-    this.game = game;
+  }
 
-    //Enforce rule: all Pacts must have price ratio of 1 exactly.
-    this.pacts.forEach(function (meta) {
-      meta.priceRatio = 1;
-    });
-  },
-  resetState: function () {
+  resetState() {
     //console.warn(this)
     //console.warn(this.game.religion.pactsManager)
     //console.warn(this.game.religion.pactsManager.pacts);
-    for (var i in this.game.religion.pactsManager.pacts) {
+    for (const i in this.game.religion.pactsManager.pacts) {
       this.game.religion.pactsManager.pacts[i].on = 0;
       this.game.religion.pactsManager.pacts[i].val = 0;
       this.game.religion.pactsManager.pacts[i].unlocked = false;
     }
-  },
-  getPactsTextSum: function () {
+  }
+
+  getPactsTextSum() {
+    // Every TT above 25 adds 100% to pact effects (not consumption)
+    // and 10% to karma per millenia effect
     return $I("msg.pacts.info", [
       this.game.getEffect("pactsAvailable"),
       -this.game.getEffect("pactNecrocornConsumption"),
-    ]); //Every TT above 25 adds 100% to pact effects (not consumption) and 10% to karma per millenia effect
-  },
-  getPactsTextDeficit: function () {
+    ]);
+  }
+
+  getPactsTextDeficit() {
     if (this.game.religion.pactsManager.necrocornDeficit <= 0) {
-      return ""; //No deficit.  Nothing to see here.
+      // No deficit. Nothing to see here.
+      return "";
     }
     if (this.game.getEffect("repayDebtOnNecrocornGeneration")) {
-      //We have deficit, but it gets paid off with Siphoning.
+      // We have deficit, but it gets paid off with Siphoning.
       return $I("msg.necrocornDeficit.info.with.siphoning", [
         Math.round(this.game.religion.pactsManager.necrocornDeficit * 10000) /
           10000,
@@ -3517,7 +3524,8 @@ dojo.declare("classes.religion.PactsManager", null, {
           ),
       ]);
     }
-    //Else, we have deficit, & it makes Pacts consume more necrocorns to slowly pay it off.
+
+    // Else, we have deficit, & it makes Pacts consume more necrocorns to slowly pay it off.
     return $I("msg.necrocornDeficit.info", [
       Math.round(this.game.religion.pactsManager.necrocornDeficit * 10000) /
         10000,
@@ -3534,22 +3542,24 @@ dojo.declare("classes.religion.PactsManager", null, {
           1000000,
       ) / 1000000,
     ]);
-  },
-  getPactsTextKarmaPunishment: function () {
+  }
+
+  getPactsTextKarmaPunishment() {
     if (!this.game.science.getPolicy("upfrontPayment").researched) {
       return "";
     }
-    //Upfront Payment reduces karma effectiveness
-    var karmaEffectiveness = this.getDebtPenaltyRatio();
-    karmaEffectiveness = Math.max(karmaEffectiveness, 0.1); //Capped at -90% reduction
+    // Upfront Payment reduces karma effectiveness
+    let karmaEffectiveness = this.getDebtPenaltyRatio();
+    // Capped at -90% reduction
+    karmaEffectiveness = Math.max(karmaEffectiveness, 0.1);
 
     if (karmaEffectiveness < 1) {
-      //Transform into a percent:
-      var reduction = 100 - 100 * karmaEffectiveness;
+      // Transform into a percent:
+      const reduction = 100 - 100 * karmaEffectiveness;
       return $I("msg.necrocornDeficit.upfrontPayment.penalty", [
         '<span class="resource-name">' +
           this.game.resPool.get("karma").title +
-          "</span>", //Will be styled with CSS
+          "</span>", // Will be styled with CSS
         '<span title="' +
           reduction.toFixed(4) +
           '%">' +
@@ -3557,9 +3567,11 @@ dojo.declare("classes.religion.PactsManager", null, {
           "%</span>",
       ]);
     }
-    //Else, there's nothing to say.
+
+    // Else, there's nothing to say.
     return "";
-  },
+  }
+
   /**
    * If there is Pact debt, certain game-effects are reduced based on how deep into debt the player is.
    * This function calculates a ratio that effects are multiplied with.
@@ -3567,17 +3579,19 @@ dojo.declare("classes.religion.PactsManager", null, {
    * If Pacts are Fractured, it's treated as though we have maximum debt.
    * @return A number from 0 to 1, inclusive.
    */
-  getDebtPenaltyRatio: function () {
+  getDebtPenaltyRatio() {
     if (
       this.game.religion.getPact("fractured").on ||
       this.necrocornDeficit >= this.fractureNecrocornDeficit
     ) {
-      return 0; //Maximum debt
+      // Maximum debt
+      return 0;
     }
-    //Account for punishment exemption (0 by default):
-    var lowerBound = this.game.getEffect("smallDebtPunishmentExemption");
+    // Account for punishment exemption (0 by default):
+    const lowerBound = this.game.getEffect("smallDebtPunishmentExemption");
     if (this.necrocornDeficit <= lowerBound) {
-      return 1; //0 debt
+      // 0 debt
+      return 1;
     }
     if (lowerBound >= this.fractureNecrocornDeficit) {
       console.warn(
@@ -3589,17 +3603,19 @@ dojo.declare("classes.religion.PactsManager", null, {
       (this.necrocornDeficit - lowerBound) /
         (this.fractureNecrocornDeficit - lowerBound)
     );
-  },
-  getNecrocornDeficitConsumptionModifier: function () {
+  }
+
+  getNecrocornDeficitConsumptionModifier() {
     if (this.necrocornDeficit <= 0) {
       return 1;
     }
-    var necrocornPerDay = this.game.getEffect("necrocornPerDay");
+    const necrocornPerDay = this.game.getEffect("necrocornPerDay");
     if (this.game.getEffect("repayDebtOnNecrocornGeneration")) {
-      //The new effect of Siphoning policy changes how you pay for Pacts
+      // The new effect of Siphoning policy changes how you pay for Pacts
       return 1;
     }
-    var necrocornDeficitRepaymentModifier =
+
+    let necrocornDeficitRepaymentModifier =
       1 + 0.15 * (1 + this.game.getEffect("deficitRecoveryRatio") / 2);
     if (
       this.game.resPool.get("necrocorn").value +
@@ -3614,20 +3630,26 @@ dojo.declare("classes.religion.PactsManager", null, {
       );
       return necrocornDeficitRepaymentModifier;
     }
+
     return necrocornDeficitRepaymentModifier;
-  },
-  necrocornConsumptionDays: function (days) {
+  }
+
+  necrocornConsumptionDays(days) {
     //------------------------- necrocorns pacts -------------------------
-    //deficit changing
-    var necrocornDeficitRepaymentModifier = 1;
-    var necrocornPerDay = this.game.getEffect("necrocornPerDay"); //This is a NEGATIVE NUMBER if we have active Pacts
+    // deficit changing
+    let necrocornDeficitRepaymentModifier = 1;
+
+    // This is a NEGATIVE NUMBER if we have active Pacts
+    const necrocornPerDay = this.game.getEffect("necrocornPerDay");
     if (this.game.getEffect("repayDebtOnNecrocornGeneration")) {
-      //Debt is not paid in fractional necrocorns each day; rather, it is paid when we generate necrocorns.
-      //We do accumulate debt each day, though.
+      // Debt is not paid in fractional necrocorns each day;
+      // rather, it is paid when we generate necrocorns.
+      // We do accumulate debt each day, though.
       this.necrocornDeficit -= necrocornPerDay * days;
       return;
     }
-    //if siphening is not enough to pay for per day consumption ALSO consume necrocorns;
+
+    // if siphening is not enough to pay for per day consumption ALSO consume necrocorns;
     if (this.necrocornDeficit > 0) {
       necrocornDeficitRepaymentModifier =
         1 + 0.15 * (1 + this.game.getEffect("deficitRecoveryRatio") / 2);
@@ -3652,22 +3674,23 @@ dojo.declare("classes.religion.PactsManager", null, {
       "necrocorn",
       necrocornPerDay * necrocornDeficitRepaymentModifier * days,
     );
-  },
-  pactsMilleniumKarmaKittens: function (millenium) {
-    //pacts karma effect
+  }
+
+  pactsMilleniumKarmaKittens(millenium) {
+    // pacts karma effect
     /*
 		unspent pacts generate karma each 1000 years based on kitten numbers
 		pactsAvailable are created by mausoleum cryptotheology and radicalXenophobia
 		this function adds appropriate karmaKittens and returns change in karma; temporary logs karma generation
 		TODO: maybe make HG bonus play into this
 		*/
-    var kittens = Math.round(
+    const kittens = Math.round(
       this.game.resPool.get("kittens").value *
         (1 + this.game.getEffect("simScalingRatio")),
     );
     if (kittens > 35 && this.game.getEffect("pactsAvailable") > 0) {
-      var oldKarmaKittens = this.game.karmaKittens;
-      var kittensKarmaPerMinneliaRatio = this.game.getEffect(
+      const _oldKarmaKittens = this.game.karmaKittens;
+      const kittensKarmaPerMinneliaRatio = this.game.getEffect(
         "kittensKarmaPerMinneliaRatio",
       );
       this.game.karmaKittens +=
@@ -3679,65 +3702,76 @@ dojo.declare("classes.religion.PactsManager", null, {
             this.game.getEffect("pactsAvailable"),
           100,
         );
-      var karmaOld = this.game.resPool.get("karma").value;
+      const karmaOld = this.game.resPool.get("karma").value;
       this.game.updateKarma();
       //console.log("produced " + String(this.game.resPool.get("karma").value - karmaOld) + " karma");
       //console.log("produced " + String(this.game.karmaKittens - oldKarmaKittens) + " karmaKittens"); //for testing purposes - comment over before merging into ML
       return this.game.resPool.get("karma").value - karmaOld;
     }
     return 0;
-  },
+  }
+
   /**
    * This function counts how many unique Pacts the player is running.
    * For the purposes of this function, special objects like "pay the debt" or "fractured" don't count.
    * We're talking about regular Pacts here.
    * @return A number.  Specifically a nonnegative integer, because that's the type of number you usually use when counting something.
    */
-  countUniqueActivePacts: function () {
+  countUniqueActivePacts() {
     if (!this.game.getFeatureFlag("MAUSOLEUM_PACTS")) {
       return 0;
     }
-    var counter = 0;
-    for (var i = 0; i < this.pacts.length; i++) {
-      var pact = this.pacts[i];
+    let counter = 0;
+    for (let i = 0; i < this.pacts.length; i++) {
+      const pact = this.pacts[i];
       if (pact.name === "fractured" && pact.on) {
-        //There can be game-states where Fractured is on but so are some other Pacts (such as in the middle of the tick when fracturing triggers, before the engine has finished updating things)
+        // There can be game-states where Fractured is on but
+        // so are some other Pacts (such as in the middle of
+        // the tick when fracturing triggers, before the engine
+        // has finished updating things)
         return 0;
       }
       if (pact.special) {
         continue;
-      } //Skip counting this one
+      } // Skip counting this one
       if (pact.on) {
         counter++;
       }
     }
     return counter;
-  },
+  }
+
   /**
    * This function counts how many total Pacts the player is running.
    * For the purposes of this function, special objects like "pay the debt" or "fractured" don't count.
    * We're talking about regular Pacts here.
    * @return A nonnegative integer
    */
-  countActivePacts: function () {
+  countActivePacts() {
     if (!this.game.getFeatureFlag("MAUSOLEUM_PACTS")) {
       return 0;
     }
-    var sum = 0;
-    for (var i = 0; i < this.pacts.length; i++) {
-      var pact = this.pacts[i];
+    let sum = 0;
+    for (let i = 0; i < this.pacts.length; i++) {
+      const pact = this.pacts[i];
       if (pact.name === "fractured" && pact.on) {
-        //There can be game-states where Fractured is on but so are some other Pacts (such as in the middle of the tick when fracturing triggers, before the engine has finished updating things)
+        // There can be game-states where Fractured is on but
+        // so are some other Pacts (such as in the middle of the
+        // tick when fracturing triggers, before the engine has
+        // finished updating things)
         return 0;
       }
       if (pact.special) {
         continue;
-      } //Skip counting this one
+      } // Skip counting this one
       sum += pact.on;
     }
+
     return sum;
-  },
-});
+  }
+}
+
+registerClass("classes.religion.PactsManager", PactsManager);
 
 dojo.declare(
   "com.nuclearunicorn.game.ui.tab.ReligionTab",
