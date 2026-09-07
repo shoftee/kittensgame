@@ -5693,83 +5693,79 @@ class JobButton extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("com.nuclearunicorn.game.ui.JobButton", JobButton);
 
-dojo.declare("classes.ui.village.Census", null, {
-  game: null,
-  records: null,
-  container: null,
+class Census {
+  // Configuration options shared across every Census instance so they
+  // persist between tab switchings.
+  static filterJob = null;
+  static filterTrait = null;
+  static sortKittens = null;
+  static startKitten = 0;
 
-  statics: {
-    /*make configuration options static so they persist between tab switching*/
-    filterJob: null,
-    filterTrait: null,
-    sortKittens: null,
-    startKitten: 0,
-  },
-  numKittensFiltered: 0, //Total count of kittens that meet the filter
-  sortOptions: [
-    {
-      name: "exp",
-      title: $I("village.census.sort.exp"),
-    },
-    {
-      name: "favorite",
-      title: $I("village.census.sort.favorite"),
-    },
-    {
-      name: "color",
-      title: $I("village.census.sort.color"),
-    },
-    {
-      name: "variety",
-      title: $I("village.census.sort.variety"),
-    },
-  ],
-
-  governmentDiv: null,
-  leaderDiv: null,
-  expDiv: null,
-  jobBonusDiv: null,
-  promoteLeaderHref: null,
-  unassignLeaderJobHref: null,
-
-  constructor: function (game) {
+  constructor(game) {
     this.game = game;
     this.records = [];
-  },
+    // Total count of kittens that meet the filter
+    this.numKittensFiltered = 0;
+    this.sortOptions = [
+      {
+        name: "exp",
+        title: $I("village.census.sort.exp"),
+      },
+      {
+        name: "favorite",
+        title: $I("village.census.sort.favorite"),
+      },
+      {
+        name: "color",
+        title: $I("village.census.sort.color"),
+      },
+      {
+        name: "variety",
+        title: $I("village.census.sort.variety"),
+      },
+    ];
+    this.governmentDiv = null;
+    this.leaderDiv = null;
+    this.expDiv = null;
+    this.jobBonusDiv = null;
+    this.promoteLeaderHref = null;
+    this.unassignLeaderJobHref = null;
+  }
 
   /**
    * Checks whether a given kitten should be listed in the Census panel if a certain job filter is set.
    * @return True if the kitten should be listed under the selected filter, false otherwise
    */
-  _applyJobFilter: function (kitten, filter) {
+  _applyJobFilter(kitten, filter) {
     if (!filter) {
-      //Filter is set to "all jobs"
+      // Filter is set to "all jobs"
       return true;
     }
     if (filter === "unemployed") {
-      return !kitten.job; //Falsy value means "no job"
+      // Falsy value means "no job"
+      return !kitten.job;
     }
     return kitten.job === filter;
-  },
+  }
 
   /**
    * Checks whether a given kitten should be listed in the Census panel if a certain trait filter is set.
    * @return True if the kitten should be listed under the selected filter, false otherwise
    */
-  _applyTraitFilter: function (kitten, filter) {
+  _applyTraitFilter(kitten, filter) {
     if (!filter) {
-      //Filter is set to "all traits"
+      // Filter is set to "all traits"
       return true;
     }
     return kitten.trait.name === filter;
-  },
+  }
 
-  render: function (container) {
+  render(container) {
     this.records = [];
     this.container = container;
 
     dojo.empty(container);
-    var sim = this.game.village.sim;
+    const sim = this.game.village.sim;
 
     //--------------------------------------------------------------------------------------
     this.governmentDiv = null;
@@ -5777,7 +5773,7 @@ dojo.declare("classes.ui.village.Census", null, {
       this.renderGovernment(container);
     }
     //--------------------------------------------
-    var navbar = dojo.create(
+    const navbar = dojo.create(
       "div",
       {
         className: "censusFilters",
@@ -5790,7 +5786,7 @@ dojo.declare("classes.ui.village.Census", null, {
 
     //--------------- trait filter -----------------
 
-    var traitSelect = dojo.create(
+    const traitSelect = dojo.create(
       "select",
       { style: { float: "right" } },
       navbar,
@@ -5800,28 +5796,31 @@ dojo.declare("classes.ui.village.Census", null, {
       { value: "", innerHTML: $I("village.trait.filter.all") },
       traitSelect,
     );
-    // eslint-disable-next-line no-constant-binary-expression
-    var hasOurTraitBeenSeen = false || !this.statics.filterTrait; //Set to true if the filter is "all traits"
 
-    for (var i = 0; i < this.game.village.traits.length; i++) {
-      var trait = this.game.village.traits[i];
+    // Set to true if the filter is "all traits"
+    // eslint-disable-next-line no-constant-binary-expression
+    let hasOurTraitBeenSeen = false || !Census.filterTrait;
+
+    for (let i = 0; i < this.game.village.traits.length; i++) {
+      const trait = this.game.village.traits[i];
       dojo.create(
         "option",
         {
           value: trait.name,
           innerHTML: trait.title,
-          selected: trait.name === this.statics.filterTrait,
+          selected: trait.name === Census.filterTrait,
         },
         traitSelect,
       );
-      if (trait.name === this.statics.filterTrait) {
+      if (trait.name === Census.filterTrait) {
         hasOurTraitBeenSeen = true;
       }
     }
 
     if (!hasOurTraitBeenSeen) {
-      //The trait we are currently set to look for has been removed from the drop-down menu.
-      this.statics.filterTrait = ""; //Set us to "all traits"
+      // The trait we are currently set to look for has been removed from the drop-down menu.
+      // Set us to "all traits"
+      Census.filterTrait = "";
     }
 
     if (sim.kittens.length == 0) {
@@ -5829,14 +5828,14 @@ dojo.declare("classes.ui.village.Census", null, {
     }
 
     dojo.connect(traitSelect, "onchange", this, function (event) {
-      this.statics.filterTrait = event.target.value;
-      this.statics.startKitten = 0;
+      Census.filterTrait = event.target.value;
+      Census.startKitten = 0;
       this.render(this.container);
     });
 
     //--------------- job filter -----------------
 
-    var jobSelect = dojo.create(
+    const jobSelect = dojo.create(
       "select",
       { style: { float: "right" } },
       navbar,
@@ -5847,15 +5846,15 @@ dojo.declare("classes.ui.village.Census", null, {
       { value: "", innerHTML: $I("village.census.filter.all") },
       jobSelect,
     );
-    for (var i = 0; i < this.game.village.jobs.length; i++) {
-      var job = this.game.village.jobs[i];
+    for (let i = 0; i < this.game.village.jobs.length; i++) {
+      const job = this.game.village.jobs[i];
       if (job.unlocked) {
         dojo.create(
           "option",
           {
             value: job.name,
             innerHTML: job.title,
-            selected: job.name === this.statics.filterJob,
+            selected: job.name === Census.filterJob,
           },
           jobSelect,
         );
@@ -5866,7 +5865,7 @@ dojo.declare("classes.ui.village.Census", null, {
       {
         value: "unemployed",
         innerHTML: $I("village.census.filter.unemployed"),
-        selected: this.statics.filterJob == "unemployed",
+        selected: Census.filterJob == "unemployed",
       },
       jobSelect,
     );
@@ -5876,28 +5875,28 @@ dojo.declare("classes.ui.village.Census", null, {
     }
 
     dojo.connect(jobSelect, "onchange", this, function (event) {
-      var job = event.target.value;
-      this.statics.startKitten = 0;
-      this.statics.filterJob = job;
+      const job = event.target.value;
+      Census.startKitten = 0;
+      Census.filterJob = job;
       this.render(this.container);
     });
 
     //--------------- sorting -----------------
 
-    var selectSorting = dojo.create(
+    const selectSorting = dojo.create(
       "select",
       { style: { float: "right" } },
       navbar,
     );
 
-    for (var i = 0; i < this.sortOptions.length; i++) {
-      var option = this.sortOptions[i];
+    for (let i = 0; i < this.sortOptions.length; i++) {
+      const option = this.sortOptions[i];
       dojo.create(
         "option",
         {
           value: option.name,
           innerHTML: option.title,
-          selected: option.name == this.statics.sortKittens,
+          selected: option.name == Census.sortKittens,
         },
         selectSorting,
       );
@@ -5908,17 +5907,18 @@ dojo.declare("classes.ui.village.Census", null, {
     }
 
     dojo.connect(selectSorting, "onchange", this, function (event) {
-      var sorting = event.target.value;
-      this.statics.sortKittens = sorting;
-      this.statics.startKitten = 0;
+      const sorting = event.target.value;
+      Census.sortKittens = sorting;
+      Census.startKitten = 0;
       this.render(this.container);
     });
 
-    if (!this.statics.sortKittens) {
-      sim.sortKittensByExp(); //When switching to this tab, the default sorting is used.
+    if (!Census.sortKittens) {
+      // When switching to this tab, the default sorting is used.
+      sim.sortKittensByExp();
     }
 
-    switch (this.statics.sortKittens) {
+    switch (Census.sortKittens) {
       case "exp":
         sim.sortKittensByExp();
         break;
@@ -5934,16 +5934,16 @@ dojo.declare("classes.ui.village.Census", null, {
 
     //--------------- filtering -----------------
     // Filters work differently from sorting as they skip kittens, because of this a workaround is used
-    if (this.statics.filterJob || this.statics.filterTrait) {
-      //Count kittens that match the filters:
+    if (Census.filterJob || Census.filterTrait) {
+      // Count kittens that match the filters:
       this.numKittensFiltered = 0;
-      for (var i in sim.kittens) {
-        var kitten = sim.kittens[i];
+      for (const i in sim.kittens) {
+        const kitten = sim.kittens[i];
         if (
-          this._applyJobFilter(kitten, this.statics.filterJob) &&
-          this._applyTraitFilter(kitten, this.statics.filterTrait)
+          this._applyJobFilter(kitten, Census.filterJob) &&
+          this._applyTraitFilter(kitten, Census.filterTrait)
         ) {
-          //If the kitten passes through both filters, we will display it.
+          // If the kitten passes through both filters, we will display it.
           this.numKittensFiltered++;
         }
       }
@@ -5951,39 +5951,41 @@ dojo.declare("classes.ui.village.Census", null, {
       this.numKittensFiltered = sim.kittens.length;
     }
 
-    //A "valid page" can't be empty unless there literally are zero kittens
-    var maxStart = Math.ceil(this.numKittensFiltered / 10 - 1) * 10; //Value for startKitten on the last valid page
-    this.statics.startKitten = Math.min(this.statics.startKitten, maxStart); //Don't go beyond the last valid page
-    if (this.statics.startKitten < 0) {
-      //Sanity check
-      this.statics.startKitten = 0;
+    // A "valid page" can't be empty unless there literally are zero kittens
+    // Value for startKitten on the last valid page
+    const maxStart = Math.ceil(this.numKittensFiltered / 10 - 1) * 10;
+    // Don't go beyond the last valid page
+    Census.startKitten = Math.min(Census.startKitten, maxStart);
+    if (Census.startKitten < 0) {
+      // Sanity check
+      Census.startKitten = 0;
     }
 
     //--------------- render up to 10 entries -----------------
 
-    //Set kittensLimit to a negative number to ignore the first N kittens that match the filters.
-    var kittensLimit = -this.statics.startKitten;
+    // Set kittensLimit to a negative number to ignore the first N kittens that match the filters.
+    let kittensLimit = -Census.startKitten;
 
-    var isAnarchyActive = this.game.challenges.isActive("anarchy");
-    var isReadOnly = this.game.isReadOnly();
+    const isAnarchyActive = this.game.challenges.isActive("anarchy");
+    const isReadOnly = this.game.isReadOnly();
 
-    for (var i = sim.kittens.length - 1; i >= 0 && kittensLimit < 10; i--) {
-      var kitten = sim.kittens[i];
+    for (let i = sim.kittens.length - 1; i >= 0 && kittensLimit < 10; i--) {
+      const kitten = sim.kittens[i];
       if (
-        !this._applyJobFilter(kitten, this.statics.filterJob) ||
-        !this._applyTraitFilter(kitten, this.statics.filterTrait)
+        !this._applyJobFilter(kitten, Census.filterJob) ||
+        !this._applyTraitFilter(kitten, Census.filterTrait)
       ) {
         continue;
       }
 
       kittensLimit++;
       if (kittensLimit <= 0) {
-        //We haven't hit the "start" threshold yet.
+        // We haven't hit the "start" threshold yet.
         continue;
       }
-      //Otherwise, this is one of the 10 kittens we will render.
+      // Otherwise, this is one of the 10 kittens we will render.
 
-      var div = dojo.create(
+      const div = dojo.create(
         "div",
         {
           className: "census-block",
@@ -5992,7 +5994,7 @@ dojo.declare("classes.ui.village.Census", null, {
         container,
       );
       if (kitten.isLeader) {
-        //Used for fancy CSS markup
+        // Used for fancy CSS markup
         dojo.addClass(div, "simLeader");
       }
       if (kitten.favorite) {
@@ -6000,7 +6002,7 @@ dojo.declare("classes.ui.village.Census", null, {
       }
       //--------- content -----------
 
-      var content = dojo.create(
+      const content = dojo.create(
         "div",
         {
           style: {
@@ -6011,10 +6013,10 @@ dojo.declare("classes.ui.village.Census", null, {
       );
 
       //--------- links -----------
-      //There are 3 links in the first row: promote, favorite, leader
-      //There is one link in the second row: unassign
+      // There are 3 links in the first row: promote, favorite, leader
+      // There is one link in the second row: unassign
 
-      var linksDiv = dojo.create(
+      const linksDiv = dojo.create(
         "div",
         {
           className: "links-container",
@@ -6022,11 +6024,11 @@ dojo.declare("classes.ui.village.Census", null, {
         div,
       );
       if (isReadOnly) {
-        //favorite/leader glyphs stay on as indicators, but nothing here is clickable
+        // favorite/leader glyphs stay on as indicators, but nothing here is clickable
         dojo.style(linksDiv, "pointerEvents", "none");
       }
 
-      var promoteHref = dojo.create(
+      const promoteHref = dojo.create(
         "span",
         {
           innerHTML: "^",
@@ -6042,7 +6044,7 @@ dojo.declare("classes.ui.village.Census", null, {
         linksDiv,
       );
 
-      var favoriteHref = dojo.create(
+      const favoriteHref = dojo.create(
         "span",
         {
           innerHTML: "",
@@ -6052,7 +6054,7 @@ dojo.declare("classes.ui.village.Census", null, {
         linksDiv,
       );
 
-      var leaderHref = dojo.create(
+      const leaderHref = dojo.create(
         "span",
         {
           innerHTML: "",
@@ -6065,7 +6067,7 @@ dojo.declare("classes.ui.village.Census", null, {
         linksDiv,
       );
 
-      var unassignHref = dojo.create(
+      const unassignHref = dojo.create(
         "a",
         {
           href: "#",
@@ -6100,7 +6102,7 @@ dojo.declare("classes.ui.village.Census", null, {
           this,
           dojo.partial(
             function (game, i) {
-              var kitten = game.village.sim.kittens[i];
+              const kitten = game.village.sim.kittens[i];
               kitten.favorite = !kitten.favorite;
               game.villageTab.requestCensusRefresh();
             },
@@ -6176,21 +6178,21 @@ dojo.declare("classes.ui.village.Census", null, {
     }
 
     this.update(); //force UI to update div instead of just rendering empty block
-  },
+  }
 
-  //Returns an object with 3 fields; each is a string which may contain HTML
-  //TODO: behavior if in anarchy challenge?
-  getGovernmentInfo: function () {
-    var retVal = {
+  // Returns an object with 3 fields; each is a string which may contain HTML
+  // TODO: behavior if in anarchy challenge?
+  getGovernmentInfo() {
+    const retVal = {
       leaderInfo: $I("village.census.lbl.noLeader"),
       expInfo: "",
       jobBonusInfo: "",
     };
 
-    var leader = this.game.village.leader;
+    const leader = this.game.village.leader;
     if (leader) {
-      //Name, trait, & current rank
-      var title =
+      // Name, trait, & current rank
+      const title =
         leader.trait.name == "none"
           ? $I("village.census.trait.none")
           : leader.trait.title +
@@ -6201,28 +6203,27 @@ dojo.declare("classes.ui.village.Census", null, {
             " " +
             leader.rank +
             "]";
-      var nextRank = Math.floor(this.game.village.getRankExp(leader.rank));
+      const nextRank = Math.floor(this.game.village.getRankExp(leader.rank));
       retVal.leaderInfo =
         this.game.village.getStyledName(leader, true /*is leader panel*/) +
         ", " +
         title;
-      //This is an ugly hack for mobile.
+      // This is an ugly hack for mobile.
       // Web uses expInfo, but mobile only uses leaderInfo.
-      //So put experience-related information inside leaderInfo for the benefit of mobile.
+      // So put experience-related information inside leaderInfo for the benefit of mobile.
       if (this.game.isMobile()) {
         retVal.leaderInfo +=
           "<br /> exp: " + this.game.getDisplayValueExt(leader.exp);
       }
 
-      //exp & percentage to next rank
-      var nextRank = Math.floor(this.game.village.getRankExp(leader.rank));
+      // exp & percentage to next rank
       retVal.expInfo = "exp: " + this.game.getDisplayValueExt(leader.exp);
       if (nextRank > leader.exp) {
         retVal.expInfo +=
           " (" + Math.floor((100 * leader.exp) / nextRank) + "%)";
       }
 
-      //Job bonus
+      // Job bonus
       if (leader.rank > 0) {
         retVal.jobBonusInfo =
           $I("village.job.bonus") +
@@ -6235,46 +6236,46 @@ dojo.declare("classes.ui.village.Census", null, {
       }
     }
 
-    //Prepend with a label
+    // Prepend with a label
     retVal.leaderInfo =
       "<span>" +
       $I("village.census.lbl.leader") +
       ":</span> " +
       retVal.leaderInfo;
     return retVal;
-  },
+  }
 
-  getSkillInfo: function (kitten) {
+  getSkillInfo(kitten) {
     //--------------- skills ----------------
-    var skillsArr = kitten.job
+    const skillsArr = kitten.job
       ? this.game.village.sim.getSkillsSortedWithJob(kitten.skills, kitten.job)
       : this.game.village.sim.getSkillsSorted(kitten.skills);
 
-    var info = "";
-    var craftInfo = "";
+    let info = "";
+    let craftInfo = "";
 
-    for (var j = 0; j < Math.min(skillsArr.length, 3); j++) {
-      var exp = skillsArr[j].val,
-        style = "",
-        bonus = "";
+    for (let j = 0; j < Math.min(skillsArr.length, 3); j++) {
+      const exp = skillsArr[j].val;
+      let style = "";
+      let bonus = "";
 
       if (exp <= 0 || typeof exp == "undefined") {
         break;
       }
 
-      var skillExp = this.game.village.getSkillExpRange(exp);
-      var prevExp = skillExp[0];
-      var nextExp = skillExp[1];
+      const skillExp = this.game.village.getSkillExpRange(exp);
+      const prevExp = skillExp[0];
+      const nextExp = skillExp[1];
 
-      var expDiff = exp - prevExp;
-      var expRequried = nextExp - prevExp;
+      const expDiff = exp - prevExp;
+      const expRequried = nextExp - prevExp;
 
-      var expPercent = (expDiff / expRequried) * 100;
+      const expPercent = (expDiff / expRequried) * 100;
 
       if (skillsArr[j].name == kitten.job) {
         style = "style='font-weight: bold'";
 
-        var mod = this.game.village.getValueModifierPerSkill(
+        const mod = this.game.village.getValueModifierPerSkill(
           kitten.skills[kitten.job],
           this.game.getEffect("masterSkillMultiplier"),
           this.game.getEffect("skillMultiplier"),
@@ -6284,7 +6285,7 @@ dojo.declare("classes.ui.village.Census", null, {
             ? this.game.village.getLeaderBonus(kitten.rank) * (mod + 1) - 1
             : mod;
 
-        //TODO: move me to getFromLeaderBonus
+        // TODO: move me to getFromLeaderBonus
         bonus =
           bonus > 0 && !kitten.isLeader && this.game.village.leader
             ? (this.game.village.getLeaderBonus(
@@ -6329,10 +6330,10 @@ dojo.declare("classes.ui.village.Census", null, {
     }
 
     return info;
-  },
+  }
 
-  renderGovernment: function (container) {
-    var governmentDiv = this.governmentDiv;
+  renderGovernment(container) {
+    let governmentDiv = this.governmentDiv;
     if (!this.governmentDiv) {
       governmentDiv = dojo.create(
         "div",
@@ -6349,14 +6350,14 @@ dojo.declare("classes.ui.village.Census", null, {
       dojo.empty(governmentDiv);
     }
 
-    var govInfo = this.getGovernmentInfo();
+    const govInfo = this.getGovernmentInfo();
     this.leaderDiv = dojo.create(
       "div",
       { className: "currentLeader", innerHTML: govInfo.leaderInfo },
       governmentDiv,
     );
 
-    var leader = this.game.village.leader;
+    const leader = this.game.village.leader;
     if (!leader) {
       this.expDiv = null;
       this.jobBonusDiv = null;
@@ -6383,10 +6384,12 @@ dojo.declare("classes.ui.village.Census", null, {
       0,
       150,
       dojo.hitch(this, function () {
-        var tooltipContent = $I("village.census.exp.desc");
-        var leader = this.game.village.leader;
+        let tooltipContent = $I("village.census.exp.desc");
+        const leader = this.game.village.leader;
         if (leader) {
-          var nextRank = Math.floor(this.game.village.getRankExp(leader.rank));
+          const nextRank = Math.floor(
+            this.game.village.getRankExp(leader.rank),
+          );
           tooltipContent +=
             "<br>" +
             (nextRank > leader.exp
@@ -6403,9 +6406,9 @@ dojo.declare("classes.ui.village.Census", null, {
       this.unassignLeaderJobHref = null;
       return;
     }
-    //Links are invisible if there is a leader but the condition is not met.
-    var expToPromote = this.game.village.getRankExp(leader.rank);
-    var goldToPromote = 25 * (leader.rank + 1);
+    // Links are invisible if there is a leader but the condition is not met.
+    const expToPromote = this.game.village.getRankExp(leader.rank);
+    const goldToPromote = 25 * (leader.rank + 1);
     this.promoteLeaderHref = dojo.create(
       "a",
       {
@@ -6455,7 +6458,7 @@ dojo.declare("classes.ui.village.Census", null, {
       dojo.partial(
         function (census, leader, event) {
           event.preventDefault();
-          var game = census.game;
+          const game = census.game;
 
           if (leader.job) {
             game.village.unassignJob(leader);
@@ -6467,16 +6470,16 @@ dojo.declare("classes.ui.village.Census", null, {
         leader,
       ),
     );
-  },
+  }
 
-  updateGovernment: function () {
-    var leader = this.game.village.leader;
+  updateGovernment() {
+    const leader = this.game.village.leader;
     if (leader) {
-      //Show/hide links if depending on whether they're relevant
+      // Show/hide links if depending on whether they're relevant
       if (this.promoteLeaderHref) {
-        var expToPromote = this.game.village.getRankExp(leader.rank);
-        var goldToPromote = 25 * (leader.rank + 1);
-        var innerText = $I("village.census.leader.propmote", [
+        const expToPromote = this.game.village.getRankExp(leader.rank);
+        const goldToPromote = 25 * (leader.rank + 1);
+        const innerText = $I("village.census.leader.propmote", [
           this.game.getDisplayValueExt(expToPromote.toFixed()),
           goldToPromote,
         ]);
@@ -6495,7 +6498,7 @@ dojo.declare("classes.ui.village.Census", null, {
           : "none";
       }
     } else {
-      //Delete all UI elements that aren't useful if there is no leader
+      // Delete all UI elements that aren't useful if there is no leader
       dojo.destroy(this.expDiv);
       this.expDiv = null;
       dojo.destroy(this.jobBonusDiv);
@@ -6506,7 +6509,7 @@ dojo.declare("classes.ui.village.Census", null, {
       this.unassignLeaderJobHref = null;
     }
 
-    var govInfo = this.getGovernmentInfo();
+    const govInfo = this.getGovernmentInfo();
     this.leaderDiv.innerHTML = govInfo.leaderInfo;
     if (this.expDiv && this.expDiv.innerHTML != govInfo.expInfo) {
       this.expDiv.innerHTML = govInfo.expInfo;
@@ -6517,13 +6520,13 @@ dojo.declare("classes.ui.village.Census", null, {
     ) {
       this.jobBonusDiv.innerHTML = govInfo.jobBonusInfo;
     }
-  },
+  }
 
-  renderPageSwitching: function (container) {
-    var pageNumber = Math.floor(this.statics.startKitten / 10) + 1;
-    var numPages = Math.ceil(this.numKittensFiltered / 10);
+  renderPageSwitching(container) {
+    const pageNumber = Math.floor(Census.startKitten / 10) + 1;
+    const numPages = Math.ceil(this.numKittensFiltered / 10);
 
-    var pageSwitchDiv = dojo.create(
+    const pageSwitchDiv = dojo.create(
       "div",
       {
         innerHTML: $I("village.census.page", [pageNumber, numPages]),
@@ -6537,7 +6540,7 @@ dojo.declare("classes.ui.village.Census", null, {
       container,
     );
     //--------------- Last page -----------------
-    var lastHref = dojo.create(
+    const lastHref = dojo.create(
       "a",
       {
         href: "#",
@@ -6556,16 +6559,16 @@ dojo.declare("classes.ui.village.Census", null, {
       "onclick",
       this,
       dojo.partial(function () {
-        this.statics.startKitten = this.numKittensFiltered / 10;
-        if (Math.floor(this.statics.startKitten) == this.statics.startKitten) {
-          this.statics.startKitten -= 1;
+        Census.startKitten = this.numKittensFiltered / 10;
+        if (Math.floor(Census.startKitten) == Census.startKitten) {
+          Census.startKitten -= 1;
         }
-        this.statics.startKitten = Math.floor(this.statics.startKitten) * 10;
+        Census.startKitten = Math.floor(Census.startKitten) * 10;
         this.render(this.container);
       }),
     );
     //--------------- Next page -----------------
-    var nextHref = dojo.create(
+    const nextHref = dojo.create(
       "a",
       {
         href: "#",
@@ -6584,14 +6587,14 @@ dojo.declare("classes.ui.village.Census", null, {
       "onclick",
       this,
       dojo.partial(function () {
-        if (this.numKittensFiltered - 10 > this.statics.startKitten) {
-          this.statics.startKitten += 10;
+        if (this.numKittensFiltered - 10 > Census.startKitten) {
+          Census.startKitten += 10;
         }
         this.render(this.container);
       }),
     );
     //--------------- First Page -----------------
-    var firstHref = dojo.create(
+    const firstHref = dojo.create(
       "a",
       {
         href: "#",
@@ -6610,12 +6613,12 @@ dojo.declare("classes.ui.village.Census", null, {
       "onclick",
       this,
       dojo.partial(function () {
-        this.statics.startKitten = 0;
+        Census.startKitten = 0;
         this.render(this.container);
       }),
     );
     //--------------- Previous page -----------------
-    var previousHref = dojo.create(
+    const previousHref = dojo.create(
       "a",
       {
         href: "#",
@@ -6634,28 +6637,28 @@ dojo.declare("classes.ui.village.Census", null, {
       "onclick",
       this,
       dojo.partial(function () {
-        this.statics.startKitten -= 10;
-        if (this.statics.startKitten < 0) {
-          this.statics.startKitten = 0;
+        Census.startKitten -= 10;
+        if (Census.startKitten < 0) {
+          Census.startKitten = 0;
         }
         this.render(this.container);
       }),
     );
-  },
+  }
 
-  update: function () {
-    //update leader info
+  update() {
+    // update leader info
     if (this.governmentDiv) {
       this.updateGovernment();
     }
 
-    //Update all existing records (the things currently displayed onscreen)
-    var isReadOnly = this.game.isReadOnly();
-    for (var i = 0; i < this.records.length; i++) {
-      var record = this.records[i];
-      var kitten = record.kitten;
+    // Update all existing records (the things currently displayed onscreen)
+    const isReadOnly = this.game.isReadOnly();
+    for (let i = 0; i < this.records.length; i++) {
+      const record = this.records[i];
+      const kitten = record.kitten;
 
-      //Kitten's name, age, trait, & rank
+      // Kitten's name, age, trait, & rank
       record.content.innerHTML =
         "<div class='info'>" +
         this.game.village.getStyledName(kitten) +
@@ -6675,10 +6678,10 @@ dojo.declare("classes.ui.village.Census", null, {
           ? ""
           : " (" + $I("village.census.rank") + " " + kitten.rank + ")") +
         "</div>";
-      //Kitten's skills
+      // Kitten's skills
       record.content.innerHTML += this.getSkillInfo(kitten);
 
-      //Update links
+      // Update links
       dojo.style(
         record.promoteHref,
         "visibility",
@@ -6686,8 +6689,10 @@ dojo.declare("classes.ui.village.Census", null, {
           ? "visible"
           : "hidden",
       );
-      record.favoriteHref.innerHTML = kitten.favorite ? "&#9733;" : "&#9734;"; //star-shaped link to reduce visual noise
-      record.leaderHref.innerHTML = kitten.isLeader ? "&#9873;" : "&#9872;"; //flag-shaped link to reduce visual noise
+      // star-shaped link to reduce visual noise
+      record.favoriteHref.innerHTML = kitten.favorite ? "&#9733;" : "&#9734;";
+      // flag-shaped link to reduce visual noise
+      record.leaderHref.innerHTML = kitten.isLeader ? "&#9873;" : "&#9872;";
       dojo.style(
         record.leaderHref,
         "visibility",
@@ -6699,8 +6704,10 @@ dojo.declare("classes.ui.village.Census", null, {
         !isReadOnly && kitten.job ? "visible" : "hidden",
       );
     }
-  },
-});
+  }
+}
+
+registerClass("classes.ui.village.Census", Census);
 
 class CensusPanel extends com.nuclearunicorn.game.ui.Panel {
   constructor(name, village, game) {
