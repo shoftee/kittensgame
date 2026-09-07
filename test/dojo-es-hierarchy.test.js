@@ -59,8 +59,6 @@ const DECLARE_CLASSES = [
   "classes.ui.VoidSpaceWgt",
   "classes.ui.space.FurthestRingPanel",
   "classes.ui.space.PlanetPanel",
-  "classes.ui.time.ShatterTCBtn",
-  "classes.ui.village.BiomeBtn",
   "classes.ui.village.Census",
   "classes.village.KittenSim",
   "classes.village.Map",
@@ -158,7 +156,7 @@ describe("dojo/ES class hierarchy invariants", () => {
     // the harness leaves on declare classes that pass through this suite's
     // boot: spot-check the count instead of walking namespaces (a namespace
     // walk hangs under jest's module registry).
-    expect(DECLARE_CLASSES.length).toBeGreaterThan(64);
+    expect(DECLARE_CLASSES.length).toBeGreaterThan(62);
   });
 
   it("no declare class inherits from an ES class", () => {

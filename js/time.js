@@ -1857,81 +1857,77 @@ class ShatterTCBtnController
 
 registerClass("classes.ui.time.ShatterTCBtnController", ShatterTCBtnController);
 
-dojo.declare(
-  "classes.ui.time.ShatterTCBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    /**
-     * TODO: this is a horrible pile of copypaste, can we fix it somehow?
-     * => the whole button-controller-model stuff will be factorized in order to reduce copy&paste
-     */
-    renderLinks: function () {
-      this.tenEras = this.addLink(this.model.tenErasLink);
-      this.previousCycle = this.addLink(this.model.previousCycleLink);
-      this.nextCycle = this.addLink(this.model.nextCycleLink);
-      if (this.model.customLink) {
-        this.custom = this.addLink(this.model.customLink);
-      }
-    },
+class ShatterTCBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  // TODO: this is a horrible pile of copypaste, can we fix it somehow?
+  // => the whole button-controller-model stuff will be factorized in order to reduce copy&paste
+  renderLinks() {
+    this.tenEras = this.addLink(this.model.tenErasLink);
+    this.previousCycle = this.addLink(this.model.previousCycleLink);
+    this.nextCycle = this.addLink(this.model.nextCycleLink);
+    if (this.model.customLink) {
+      this.custom = this.addLink(this.model.customLink);
+    }
+  }
 
-    update: function () {
-      this.inherited(arguments);
-      dojo.style(
-        this.nextCycle.link,
-        "display",
-        this.model.nextCycleLink.visible ? "" : "none",
-      );
-      dojo.style(
-        this.previousCycle.link,
-        "display",
-        this.model.previousCycleLink.visible ? "" : "none",
-      );
-      dojo.style(
-        this.tenEras.link,
-        "display",
-        this.model.tenErasLink.visible ? "" : "none",
-      );
+  update() {
+    super.update();
+    dojo.style(
+      this.nextCycle.link,
+      "display",
+      this.model.nextCycleLink.visible ? "" : "none",
+    );
+    dojo.style(
+      this.previousCycle.link,
+      "display",
+      this.model.previousCycleLink.visible ? "" : "none",
+    );
+    dojo.style(
+      this.tenEras.link,
+      "display",
+      this.model.tenErasLink.visible ? "" : "none",
+    );
 
-      if (this.model.customLink && !this.custom) {
-        //Create custom link if needed
-        this.custom = this.addLink(this.model.customLink);
-      }
-      if (!this.model.customLink && this.custom) {
-        //Destroy custom link if needed
-        dojo.destroy(this.custom.link);
-        this.custom = undefined;
-      }
-      if (
-        this.custom &&
-        this.model.customLink &&
-        this.model.customLink.title != this.custom.link.innerHTML
-      ) {
-        //Change the value of the custom link if needed.
-        //We can't just call updateLink() because we need to change the link handler as well!
-        //Instead, destroy the old link & create a new one.
-        dojo.destroy(this.custom.link);
-        this.custom = this.addLink(this.model.customLink);
-      }
-      if (this.custom && this.model.customLink) {
-        dojo.style(
-          this.custom.link,
-          "display",
-          this.model.customLink.visible ? "" : "none",
-        );
-      }
+    if (this.model.customLink && !this.custom) {
+      // Create custom link if needed
+      this.custom = this.addLink(this.model.customLink);
+    }
+    if (!this.model.customLink && this.custom) {
+      // Destroy custom link if needed
+      dojo.destroy(this.custom.link);
+      this.custom = undefined;
+    }
+    if (
+      this.custom &&
+      this.model.customLink &&
+      this.model.customLink.title != this.custom.link.innerHTML
+    ) {
+      // Change the value of the custom link if needed.
+      // We can't just call updateLink() because we need to change the link handler as well!
+      // Instead, destroy the old link & create a new one.
+      dojo.destroy(this.custom.link);
+      this.custom = this.addLink(this.model.customLink);
+    }
+    if (this.custom && this.model.customLink) {
+      dojo.style(
+        this.custom.link,
+        "display",
+        this.model.customLink.visible ? "" : "none",
+      );
+    }
 
-      if (this.model.tenErasLink.visible) {
-        dojo.addClass(this.tenEras.link, "rightestLink");
-        dojo.removeClass(this.previousCycle.link, "rightestLink");
-      } else if (this.model.previousCycleLink.visible) {
-        dojo.addClass(this.previousCycle.link, "rightestLink");
-        dojo.removeClass(this.nextCycle.link, "rightestLink");
-      } else if (this.model.nextCycleLink.visible) {
-        dojo.addClass(this.nextCycle.link, "rightestLink");
-      }
-    },
-  },
-);
+    if (this.model.tenErasLink.visible) {
+      dojo.addClass(this.tenEras.link, "rightestLink");
+      dojo.removeClass(this.previousCycle.link, "rightestLink");
+    } else if (this.model.previousCycleLink.visible) {
+      dojo.addClass(this.previousCycle.link, "rightestLink");
+      dojo.removeClass(this.nextCycle.link, "rightestLink");
+    } else if (this.model.nextCycleLink.visible) {
+      dojo.addClass(this.nextCycle.link, "rightestLink");
+    }
+  }
+}
+
+registerClass("classes.ui.time.ShatterTCBtn", ShatterTCBtn);
 
 class UseHeatBtnController
   extends com.nuclearunicorn.game.ui.ButtonModernController

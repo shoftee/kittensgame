@@ -3374,164 +3374,160 @@ class BiomeBtnController
 
 registerClass("classes.ui.village.BiomeBtnController", BiomeBtnController);
 
-dojo.declare(
-  "classes.ui.village.BiomeBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    renderLinks: function () {
-      if (typeof this.model.togglable != "undefined" && this.model.togglable) {
-        this.remove = this.addLinkList([
-          {
-            id: "off1",
-            title: "-",
-            handler: function () {
-              this.controller.off(this.model);
-            },
+class BiomeBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  renderLinks() {
+    if (typeof this.model.togglable != "undefined" && this.model.togglable) {
+      this.remove = this.addLinkList([
+        {
+          id: "off1",
+          title: "-",
+          handler: function () {
+            this.controller.off(this.model);
           },
-          {
-            id: "offAll",
-            title: "-" + $I("btn.all.minor"),
-            handler: function () {
-              this.controller.offAll(this.model);
-            },
+        },
+        {
+          id: "offAll",
+          title: "-" + $I("btn.all.minor"),
+          handler: function () {
+            this.controller.offAll(this.model);
           },
-        ]);
+        },
+      ]);
 
-        this.add = this.addLinkList([
-          {
-            id: "add1",
-            title: "+",
-            handler: function () {
-              this.controller.on(this.model);
-            },
+      this.add = this.addLinkList([
+        {
+          id: "add1",
+          title: "+",
+          handler: function () {
+            this.controller.on(this.model);
           },
-          {
-            id: "addAll",
-            title: "+" + $I("btn.all.minor"),
-            handler: function () {
-              this.controller.onAll(this.model);
-            },
+        },
+        {
+          id: "addAll",
+          title: "+" + $I("btn.all.minor"),
+          handler: function () {
+            this.controller.onAll(this.model);
           },
-        ]);
+        },
+      ]);
+    }
+  }
+
+  update() {
+    super.update();
+    if (!this.buttonContent) {
+      return;
+    }
+    const biome = this.model.metadata;
+    if (!biome) {
+      return;
+    }
+    if (biome.val) {
+      if (this.add) {
+        dojo.toggleClass(
+          this.add["add1"].link,
+          "enabled",
+          (biome.on || 0) < biome.val,
+        );
       }
-    },
-
-    update: function () {
-      this.inherited(arguments);
-      if (!this.buttonContent) {
-        return;
+      if (this.remove || this.add) {
+        dojo.toggleClass(this.domNode, "bldEnabled", (biome.on || 0) > 0);
       }
-      var biome = this.model.metadata;
-      if (!biome) {
-        return;
-      }
-      if (biome.val) {
-        if (this.add) {
-          dojo.toggleClass(
-            this.add["add1"].link,
-            "enabled",
-            (biome.on || 0) < biome.val,
-          );
-        }
-        if (this.remove || this.add) {
-          dojo.toggleClass(this.domNode, "bldEnabled", (biome.on || 0) > 0);
-        }
-      }
-    },
+    }
+  }
 
-    getTooltipHTML: function () {
-      return function (controller, model) {
-        controller.fetchExtendedModel(model);
-        var tooltip = dojo.create("div", { className: "tooltip-inner" }, null);
+  getTooltipHTML() {
+    return function (controller, model) {
+      controller.fetchExtendedModel(model);
+      const tooltip = dojo.create("div", { className: "tooltip-inner" }, null);
 
-        if (model.tooltipName) {
-          dojo.create(
-            "div",
-            {
-              innerHTML: model.name,
-              className: "tooltip-divider",
-            },
-            tooltip,
-          );
-        }
-
-        // description
-
-        //get hightest available lore level on biome
-        var biomeMeta = model.biome;
-        var loreDesc = null;
-        if (biomeMeta.lore) {
-          for (var i in biomeMeta.lore) {
-            if ((biomeMeta.val || 0) > i) {
-              loreDesc = biomeMeta.lore[i];
-            }
-          }
-        }
-
-        var desc = dojo.create(
+      if (model.tooltipName) {
+        dojo.create(
           "div",
           {
-            innerHTML: model.description,
+            innerHTML: model.name,
+            className: "tooltip-divider",
+          },
+          tooltip,
+        );
+      }
+
+      // description
+
+      // get hightest available lore level on biome
+      const biomeMeta = model.biome;
+      let loreDesc = null;
+      if (biomeMeta.lore) {
+        for (const i in biomeMeta.lore) {
+          if ((biomeMeta.val || 0) > i) {
+            loreDesc = biomeMeta.lore[i];
+          }
+        }
+      }
+
+      const desc = dojo.create(
+        "div",
+        {
+          innerHTML: model.description,
+          className: "desc",
+        },
+        tooltip,
+      );
+
+      if (loreDesc) {
+        dojo.create(
+          "div",
+          {
+            innerHTML: loreDesc,
             className: "desc",
           },
           tooltip,
         );
 
-        if (loreDesc) {
-          dojo.create(
+        dojo.style(desc, "borderBottom", "1px solid gray");
+      }
+
+      if (biomeMeta.fauna) {
+        for (const i in biomeMeta.fauna) {
+          const fauna = biomeMeta.fauna[i];
+
+          const faunaNode = dojo.create(
             "div",
             {
-              innerHTML: loreDesc,
-              className: "desc",
+              style: {
+                overflow: "hidden",
+              },
             },
             tooltip,
           );
 
-          dojo.style(desc, "borderBottom", "1px solid gray");
+          dojo.create(
+            "span",
+            {
+              innerHTML:
+                fauna.title /*+ " | a:" + fauna.atk + ", d:" + fauna.def*/,
+              style: { float: "left" },
+            },
+            faunaNode,
+          );
+          const game = model.options.controller.game;
+          dojo.create(
+            "span",
+            {
+              innerHTML: game.getDisplayValueExt(fauna.hp) + "hp",
+              style: { float: "right" },
+            },
+            faunaNode,
+          );
         }
+      }
 
-        if (biomeMeta.fauna) {
-          for (var i in biomeMeta.fauna) {
-            var fauna = biomeMeta.fauna[i];
+      return tooltip.outerHTML;
+    };
+  }
+}
 
-            var faunaNode = dojo.create(
-              "div",
-              {
-                style: {
-                  overflow: "hidden",
-                },
-              },
-              tooltip,
-            );
-
-            var nameSpan = dojo.create(
-              "span",
-              {
-                innerHTML:
-                  fauna.title /*+ " | a:" + fauna.atk + ", d:" + fauna.def*/,
-                style: { float: "left" },
-              },
-              faunaNode,
-            );
-            var game = model.options.controller.game;
-            var statsSpan = dojo.create(
-              "span",
-              {
-                innerHTML: game.getDisplayValueExt(fauna.hp) + "hp",
-                style: { float: "right" },
-              },
-              faunaNode,
-            );
-
-            //faunaNode.push({ "name" : nameSpan, "price": statsSpan});
-          }
-        }
-
-        return tooltip.outerHTML;
-      };
-    },
-  },
-);
+registerClass("classes.ui.village.BiomeBtn", BiomeBtn);
 
 dojo.declare(
   "classes.village.ui.MapOverviewWgt",
