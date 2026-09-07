@@ -1,41 +1,11 @@
-dojo.declare(
-  "classes.managers.VoidManager",
-  com.nuclearunicorn.core.TabManager,
-  {
-    game: null,
+class VoidManager extends com.nuclearunicorn.core.TabManager {
+  constructor(game) {
+    super();
 
-    faction: null,
-
-    constructor: function (game) {
-      this.game = game;
-      this.registerMeta("stackable", this.voidUpgrades, null);
-    },
-
-    save: function (saveData) {
-      saveData.void = {
-        vu: this.filterMetadata(this.voidUpgrades, [
-          "name",
-          "val",
-          "on",
-          "unlocked",
-        ]),
-        faction: this.faction,
-      };
-    },
-
-    load: function (saveData) {
-      if (!saveData.void) {
-        return;
-      }
-
-      this.faction = saveData.void.faction || null;
-    },
-
-    update: function () {},
-
-    resetState: function () {},
-
-    voidUpgrades: [
+    /** @type {GamePage} */
+    this.game = game;
+    this.faction = null;
+    this.voidUpgrades = [
       {
         name: "spaceCathedral",
         label: $I("void.spaceCathedral.label"),
@@ -43,13 +13,40 @@ dojo.declare(
         prices: [{ name: "relic", val: 1 }],
         researched: false,
       },
-    ],
+    ];
+    this.registerMeta("stackable", this.voidUpgrades, null);
+  }
 
-    getVU: function (name) {
-      return this.getMeta(name, this.voidUpgrades);
-    },
-  },
-);
+  save(saveData) {
+    saveData.void = {
+      vu: this.filterMetadata(this.voidUpgrades, [
+        "name",
+        "val",
+        "on",
+        "unlocked",
+      ]),
+      faction: this.faction,
+    };
+  }
+
+  load(saveData) {
+    if (!saveData.void) {
+      return;
+    }
+
+    this.faction = saveData.void.faction || null;
+  }
+
+  update() {}
+
+  resetState() {}
+
+  getVU(name) {
+    return this.getMeta(name, this.voidUpgrades);
+  }
+}
+
+registerClass("classes.managers.VoidManager", VoidManager);
 
 /*dojo.declare("classes.ui.space.VoidBuildingController", com.nuclearunicorn.game.ui.PlanetBuildingBtnController, {
 	updateVisible: function(model){
