@@ -1939,85 +1939,84 @@ var ButtonModernHelper = {
  * Restyled button with slightly more sophisticated tooltip mechanism
  */
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.ButtonModern",
-  com.nuclearunicorn.game.ui.Button,
-  {
-    afterRender: function () {
-      dojo.addClass(this.domNode, "modern");
+class ButtonModern extends com.nuclearunicorn.game.ui.Button {
+  afterRender() {
+    dojo.addClass(this.domNode, "modern");
 
-      this.renderLinks();
-      this.attachTooltip(
-        dojo.partial(this.getTooltipHTML(), this.controller, this.model),
+    this.renderLinks();
+    this.attachTooltip(
+      dojo.partial(this.getTooltipHTML(), this.controller, this.model),
+    );
+
+    // no old title for modern buttons :V
+    this.buttonContent.title = "";
+
+    if (this.model.hasResourceHover) {
+      dojo.connect(
+        this.domNode,
+        "onmouseover",
+        this,
+        dojo.hitch(this, function () {
+          this.game.setSelectedObject(this.getSelectedObject(), this.domNode);
+        }),
       );
+      dojo.connect(
+        this.domNode,
+        "onmouseout",
+        this,
+        dojo.hitch(this, function () {
+          this.game.clearSelectedObject();
+        }),
+      );
+    }
+  }
 
-      this.buttonContent.title = ""; //no old title for modern buttons :V
+  getTooltipHTML() {
+    return ButtonModernHelper.getTooltipHTML;
+  }
 
-      if (this.model.hasResourceHover) {
-        dojo.connect(
-          this.domNode,
-          "onmouseover",
-          this,
-          dojo.hitch(this, function () {
-            this.game.setSelectedObject(this.getSelectedObject(), this.domNode);
-          }),
-        );
-        dojo.connect(
-          this.domNode,
-          "onmouseout",
-          this,
-          dojo.hitch(this, function () {
-            this.game.clearSelectedObject();
-          }),
-        );
+  attachTooltip(htmlProvider) {
+    const container = this.domNode;
+
+    UIUtils.attachTooltip(this.game, container, 0, 300, htmlProvider);
+  }
+
+  updateTooltip(container, tooltip, htmlProvider) {
+    tooltip.innerHTML = dojo.hitch(this, htmlProvider)();
+  }
+
+  renderLinks() {
+    //do nothing, implement me
+  }
+
+  updateLink(buttonLink, modelLink) {
+    if (buttonLink) {
+      if (!modelLink) {
+        // This only ever happens if I mess around with console commands
+        dojo.destroy(buttonLink.link);
+        return;
       }
-    },
-
-    getTooltipHTML: function () {
-      return ButtonModernHelper.getTooltipHTML;
-    },
-
-    attachTooltip: function (htmlProvider) {
-      var container = this.domNode;
-
-      UIUtils.attachTooltip(this.game, container, 0, 300, htmlProvider);
-    },
-
-    updateTooltip: function (container, tooltip, htmlProvider) {
-      tooltip.innerHTML = dojo.hitch(this, htmlProvider)();
-    },
-
-    renderLinks: function () {
-      //do nothing, implement me
-    },
-
-    updateLink: function (buttonLink, modelLink) {
-      if (buttonLink) {
-        if (!modelLink) {
-          //This only ever happens if I mess around with console commands
-          dojo.destroy(buttonLink.link);
-          return;
-        }
-        buttonLink.link.textContent = modelLink.title;
-        if (modelLink.cssClass) {
-          buttonLink.link.className = modelLink.cssClass;
-        }
-        if (modelLink.tooltip) {
-          buttonLink.link.title = modelLink.tooltip;
-        }
-        dojo.style(
-          buttonLink.link,
-          "display",
-          modelLink.visible === undefined || modelLink.visible ? "" : "none",
-        );
+      buttonLink.link.textContent = modelLink.title;
+      if (modelLink.cssClass) {
+        buttonLink.link.className = modelLink.cssClass;
       }
-    },
+      if (modelLink.tooltip) {
+        buttonLink.link.title = modelLink.tooltip;
+      }
+      dojo.style(
+        buttonLink.link,
+        "display",
+        modelLink.visible === undefined || modelLink.visible ? "" : "none",
+      );
+    }
+  }
 
-    getSelectedObject: function () {
-      return this.model;
-    },
-  },
-);
+  getSelectedObject() {
+    return this.model;
+  }
+}
+
+registerClass("com.nuclearunicorn.game.ui.ButtonModern", ButtonModern);
 
 class BuildingBtnController extends ButtonModernController {
   initModel(options) {
