@@ -6702,32 +6702,31 @@ dojo.declare("classes.ui.village.Census", null, {
   },
 });
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.CensusPanel",
-  com.nuclearunicorn.game.ui.Panel,
-  {
-    census: null,
-    needsRefresh: false, //If true, we will re-render the census panel
+class CensusPanel extends com.nuclearunicorn.game.ui.Panel {
+  constructor(name, village, game) {
+    super(name, village);
 
-    constructor: function (name, village, game) {
-      this.census = new classes.ui.village.Census(game);
-    },
+    this.census = new classes.ui.village.Census(game);
+    // If true, we will re-render the census panel
+    this.needsRefresh = false;
+  }
 
-    render: function (container) {
-      this.inherited(arguments);
+  render(container) {
+    super.render(container);
+    this.census.render(this.contentDiv);
+    this.needsRefresh = false;
+  }
+
+  update() {
+    if (this.needsRefresh) {
       this.census.render(this.contentDiv);
       this.needsRefresh = false;
-    },
+    }
+    this.census.update();
+  }
+}
 
-    update: function () {
-      if (this.needsRefresh) {
-        this.census.render(this.contentDiv);
-        this.needsRefresh = false;
-      }
-      this.census.update();
-    },
-  },
-);
+registerClass("com.nuclearunicorn.game.ui.CensusPanel", CensusPanel);
 
 class VillageButtonController
   extends com.nuclearunicorn.game.ui.ButtonModernController
