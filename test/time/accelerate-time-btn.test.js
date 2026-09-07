@@ -2,55 +2,30 @@
 // temporal-flux acceleration button, which renders and keeps the on/off
 // toggle link in sync with the model.
 import { classes, com } from "../helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "../helpers/dojo";
-import { createFakeGame } from "../helpers/fake-game";
+import { expectRegistered } from "../helpers/dojo";
+import {
+  installButtonViewStubs,
+  renderButtonView,
+} from "../helpers/button-view";
 
 function accelerateButtonHarness({ isAccelerated = false } = {}) {
-  const game = createFakeGame();
-  game.time = { isAccelerated };
-  const controller = new classes.ui.time.AccelerateTimeBtnController(game);
-  // Button.update() re-fetches the model through the controller on every call.
-  // Memoize fetchModel so the model object (and any test mutations of it)
-  // survives update():
-  let memoized;
-  const realFetchModel = controller.fetchModel.bind(controller);
-  controller.fetchModel = (opts) => {
-    if (!memoized) {
-      memoized = realFetchModel(opts);
-    }
-    return memoized;
-  };
-  const model = controller.fetchModel({ prices: [] });
-
-  const button = new classes.ui.time.AccelerateTimeBtn(
+  return renderButtonView(
+    classes.ui.time.AccelerateTimeBtn,
+    classes.ui.time.AccelerateTimeBtnController,
+    { prices: [] },
     {
-      name: "accelerate",
-      description: "accelerate description",
-      prices: [],
-      controller,
+      beforeFetch: (controller, game) => {
+        game.time = { isAccelerated };
+      },
     },
-    game,
   );
-  const container = document.createElement("div");
-  button.render(container);
-  button.renderLinks();
-  button.update();
-  return { game, button, model, container };
 }
 
 describe("classes.ui.time.AccelerateTimeBtn", () => {
   let restoreDojo;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs(
-      "create",
-      "classes",
-      "style",
-      "connect",
-      "partial",
-      "destroy",
-      "place",
-    );
+    restoreDojo = installButtonViewStubs();
   });
 
   afterEach(() => {

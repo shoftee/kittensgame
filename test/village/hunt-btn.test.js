@@ -1,58 +1,32 @@
 // Unit tests for classes.village.ui.HuntBtn — the view behind the hunt button,
 // which renders and keeps the fifth/half/all squad links in sync with the model.
-import { classes } from "../helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "../helpers/dojo";
-import { createFakeGame } from "../helpers/fake-game";
+import { classes, com } from "../helpers/namespaces";
+import { expectRegistered } from "../helpers/dojo";
+import {
+  installButtonViewStubs,
+  renderButtonView,
+} from "../helpers/button-view";
 
-// Builds a real rendered HuntBtn against a jsdom container, with a model
-// shaped like the one HuntButtonController.fetchModel produces.
 function renderedHuntBtn(linkOverrides = {}) {
-  const game = createFakeGame();
-  const controller = new classes.village.ui.HuntButtonController(game);
-  // Button.update() re-fetches the model through the controller on every call.
-  // Memoize fetchModel so the model object (and any test mutations of it)
-  // survives update():
-  let memoized;
-  const realFetchModel = controller.fetchModel.bind(controller);
-  controller.fetchModel = (opts) => {
-    if (!memoized) {
-      memoized = realFetchModel(opts);
-    }
-    return memoized;
-  };
-  const model = controller.fetchModel({ prices: [] });
-  for (const [key, value] of Object.entries(linkOverrides)) {
-    Object.assign(model[key], value);
-  }
-
-  const button = new classes.village.ui.HuntBtn(
+  return renderButtonView(
+    classes.village.ui.HuntBtn,
+    classes.village.ui.HuntButtonController,
+    { prices: [] },
     {
-      name: "hunt",
-      description: "hunt description",
-      prices: [],
-      controller,
+      afterFetch: (model) => {
+        for (const [key, value] of Object.entries(linkOverrides)) {
+          Object.assign(model[key], value);
+        }
+      },
     },
-    game,
   );
-  const container = document.createElement("div");
-  button.render(container);
-  button.renderLinks();
-  return { game, button, model, container };
 }
 
 describe("classes.village.ui.HuntBtn", () => {
   let restoreDojo;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs(
-      "create",
-      "classes",
-      "style",
-      "connect",
-      "partial",
-      "destroy",
-      "place",
-    );
+    restoreDojo = installButtonViewStubs();
   });
 
   afterEach(() => {
@@ -71,17 +45,11 @@ describe("classes.village.ui.HuntBtn", () => {
 
   describe("renderLinks", () => {
     it("renders all three hunt links into the button content", () => {
-      const { button } = renderedHuntBtn();
+      const { button, model } = renderedHuntBtn();
 
-      expect(button.huntFifthHref.link.textContent).toBe(
-        button.model.fifthLink.title,
-      );
-      expect(button.huntHalfHref.link.textContent).toBe(
-        button.model.halfLink.title,
-      );
-      expect(button.huntAllHref.link.textContent).toBe(
-        button.model.allLink.title,
-      );
+      expect(button.huntFifthHref.link.textContent).toBe(model.fifthLink.title);
+      expect(button.huntHalfHref.link.textContent).toBe(model.halfLink.title);
+      expect(button.huntAllHref.link.textContent).toBe(model.allLink.title);
       // Each link sits in its own wrapper div inside buttonContent:
       expect(button.buttonContent.contains(button.huntFifthHref.link)).toBe(
         true,

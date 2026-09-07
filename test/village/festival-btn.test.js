@@ -1,63 +1,42 @@
 // Unit tests for classes.village.ui.FestivalButton — the view behind the
 // hold-festival button, which renders and keeps the x10/x100 links in sync
 // with the model, including the "rightestLink" highlighting.
-import { classes } from "../helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "../helpers/dojo";
-import { createFakeGame } from "../helpers/fake-game";
+import { classes, com } from "../helpers/namespaces";
+import { expectRegistered } from "../helpers/dojo";
+import {
+  installButtonViewStubs,
+  renderButtonView,
+} from "../helpers/button-view";
 
 function renderedFestivalButton(linkOverrides = {}) {
-  const game = createFakeGame();
-  game.prestige.getPerk = jest.fn(() => ({ researched: true }));
-  // Afford many festivals by default so both links are visible:
-  game.resPool.get = jest.fn((name) => ({
-    name,
-    value: { manpower: 150000, culture: 500000, parchment: 250000 }[name] ?? 0,
-  }));
-  const controller = new classes.village.ui.FestivalButtonController(game);
-  // Button.update() re-fetches the model through the controller on every call.
-  // Memoize fetchModel so the model object (and any test mutations of it)
-  // survives update():
-  let memoized;
-  const realFetchModel = controller.fetchModel.bind(controller);
-  controller.fetchModel = (opts) => {
-    if (!memoized) {
-      memoized = realFetchModel(opts);
-    }
-    return memoized;
-  };
-  const model = controller.fetchModel({ prices: [] });
-  for (const [key, value] of Object.entries(linkOverrides)) {
-    Object.assign(model[key], value);
-  }
-
-  const button = new classes.village.ui.FestivalButton(
+  return renderButtonView(
+    classes.village.ui.FestivalButton,
+    classes.village.ui.FestivalButtonController,
+    { prices: [] },
     {
-      name: "festival",
-      description: "festival description",
-      prices: [],
-      controller,
+      beforeFetch: (controller, game) => {
+        game.prestige.getPerk = jest.fn(() => ({ researched: true }));
+        // Afford many festivals by default so both links are visible:
+        game.resPool.get = jest.fn((name) => ({
+          name,
+          value:
+            { manpower: 150000, culture: 500000, parchment: 250000 }[name] ?? 0,
+        }));
+      },
+      afterFetch: (model) => {
+        for (const [key, value] of Object.entries(linkOverrides)) {
+          Object.assign(model[key], value);
+        }
+      },
     },
-    game,
   );
-  const container = document.createElement("div");
-  button.render(container);
-  button.renderLinks();
-  return { game, button, model, container };
 }
 
 describe("classes.village.ui.FestivalButton", () => {
   let restoreDojo;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs(
-      "create",
-      "classes",
-      "style",
-      "connect",
-      "partial",
-      "destroy",
-      "place",
-    );
+    restoreDojo = installButtonViewStubs();
   });
 
   afterEach(() => {

@@ -1,63 +1,36 @@
 // Unit tests for classes.game.ui.RefineCatnipButton — the view behind the
 // refine-catnip button, which renders and keeps the x100 link in sync with
 // the model.
-import { classes } from "../helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "../helpers/dojo";
-import { createFakeGame } from "../helpers/fake-game";
+import { classes, com } from "../helpers/namespaces";
+import { expectRegistered } from "../helpers/dojo";
+import {
+  installButtonViewStubs,
+  renderButtonView,
+} from "../helpers/button-view";
 
 function renderedRefineCatnipButton(x100Visible = true) {
-  const game = createFakeGame();
-  const controller = new classes.game.ui.RefineCatnipButtonController(game);
-  // Button.update() re-fetches the model through the controller on every call.
-  // Memoize fetchModel so the model object (and any test mutations of it)
-  // survives update():
-  let memoized;
-  const realFetchModel = controller.fetchModel.bind(controller);
-  controller.fetchModel = (opts) => {
-    if (!memoized) {
-      memoized = realFetchModel(opts);
-    }
-    return memoized;
-  };
-  const model = controller.fetchModel({
-    prices: [{ name: "catnip", val: 100 }],
-  });
-  // fetchModel builds the x100 link after the controller reads the resources;
-  // patch its visibility to whatever the test needs:
-  model.x100Link.visible = x100Visible;
-
-  const button = new classes.game.ui.RefineCatnipButton(
+  return renderButtonView(
+    classes.game.ui.RefineCatnipButton,
+    classes.game.ui.RefineCatnipButtonController,
+    { prices: [{ name: "catnip", val: 100 }] },
     {
-      name: "refine",
-      description: "refine description",
-      prices: [{ name: "catnip", val: 100 }],
-      controller,
+      // The first update only creates the x100 link; the second one applies
+      // its visibility style:
+      updates: 2,
+      afterFetch: (model) => {
+        // fetchModel builds the x100 link after the controller reads the
+        // resources; patch its visibility to whatever the test needs:
+        model.x100Link.visible = x100Visible;
+      },
     },
-    game,
   );
-  const container = document.createElement("div");
-  button.render(container);
-  button.renderLinks();
-  // The first update only creates the x100 link; the second one applies its
-  // visibility style:
-  button.update();
-  button.update();
-  return { game, button, model, container };
 }
 
 describe("classes.game.ui.RefineCatnipButton", () => {
   let restoreDojo;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs(
-      "create",
-      "classes",
-      "style",
-      "connect",
-      "partial",
-      "destroy",
-      "place",
-    );
+    restoreDojo = installButtonViewStubs();
   });
 
   afterEach(() => {
