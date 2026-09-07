@@ -38,7 +38,6 @@ const DECLARE_CLASSES = [
   "classes.managers.WorkshopManager",
   "classes.queue.manager",
   "classes.tab.TimeTab",
-  "classes.ui.ChallengeEffectsPanel",
   "classes.ui.ChronoforgeWgt",
   "classes.ui.CryptotheologyWGT",
   "classes.ui.PactsWGT",
@@ -140,7 +139,7 @@ describe("dojo/ES class hierarchy invariants", () => {
     // the harness leaves on declare classes that pass through this suite's
     // boot: spot-check the count instead of walking namespaces (a namespace
     // walk hangs under jest's module registry).
-    expect(DECLARE_CLASSES.length).toBeGreaterThan(46);
+    expect(DECLARE_CLASSES.length).toBeGreaterThan(45);
   });
 
   it("no declare class inherits from an ES class", () => {

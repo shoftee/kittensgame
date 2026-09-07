@@ -1412,95 +1412,98 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
   },
 });
 
-dojo.declare(
-  "classes.ui.ChallengeEffectsPanel",
-  com.nuclearunicorn.game.ui.Panel,
-  {
-    //The name of the Challenge that this panel lists the effects of:
-    challengeName: "",
+class ChallengeEffectsPanel extends com.nuclearunicorn.game.ui.Panel {
+  // The name of the Challenge that this panel lists the effects of:
+  challengeName = "";
 
-    constructor: function () {
-      this.listElement = null;
-    },
+  constructor(...args) {
+    super(...args);
+    this.listElement = null;
+  }
 
-    //Links this panel up with the correct Challenge internally & sets the title to be "effects of [challengeName]":
-    setChallengeName: function (challengeName) {
-      this.challengeName = challengeName;
-      this.name = $I("challendge.effects.panel.label", [
-        this.game.challenges.getChallenge(challengeName).label,
-      ]);
-    },
+  // Links this panel up with the correct Challenge internally &
+  // sets the title to be "effects of [challengeName]":
+  setChallengeName(challengeName) {
+    this.challengeName = challengeName;
+    this.name = $I("challendge.effects.panel.label", [
+      this.game.challenges.getChallenge(challengeName).label,
+    ]);
+  }
 
-    render: function (container) {
-      var content = this.inherited("render", arguments);
-      this.listElement = dojo.create(
-        "ul",
-        { style: "margin-top: 0px; margin-bottom: 0px;" },
-        content,
+  render(container) {
+    const content = super.render(container);
+    this.listElement = dojo.create(
+      "ul",
+      { style: "margin-top: 0px; margin-bottom: 0px;" },
+      content,
+    );
+    this.generateEffectsList();
+  }
+
+  /**
+   * Populates the list of the Challenge's effects and/or updates it with the most recent information.
+   * This function goes out of its way to only modify UI elements exactly as needed--no more, no less.
+   * The list of Challenge effects will be empty if the Challenge in question isn't unlocked yet.
+   */
+  generateEffectsList() {
+    const challengeData = this.game.challenges.getChallenge(this.challengeName);
+    if (!challengeData.unlocked) {
+      // Challenge isn't unlocked yet, so don't display any effects for it.
+      if (this.listElement.hasChildNodes()) {
+        dojo.empty(this.listElement);
+      }
+      return;
+    }
+
+    // Else, the Challenge is unlocked.
+    const childNodes = this.listElement.childNodes;
+    let i = 0;
+    for (const effectName in challengeData.effects) {
+      const displayParams = this.game.getEffectDisplayParams(
+        effectName,
+        challengeData.totalEffectsCached[effectName],
+        false /*showIfZero*/,
       );
-      this.generateEffectsList();
-    },
-
-    /**
-     * Populates the list of the Challenge's effects and/or updates it with the most recent information.
-     * This function goes out of its way to only modify UI elements exactly as needed--no more, no less.
-     * The list of Challenge effects will be empty if the Challenge in question isn't unlocked yet.
-     */
-    generateEffectsList: function () {
-      var challengeData = this.game.challenges.getChallenge(this.challengeName);
-      if (!challengeData.unlocked) {
-        //Challenge isn't unlocked yet, so don't display any effects for it.
-        if (this.listElement.hasChildNodes()) {
-          dojo.empty(this.listElement);
-        }
-        return;
+      // displayParams could be null if this is the sort of effect that's supposed to be hidden.
+      if (!displayParams) {
+        continue;
       }
-      //Else, the Challenge is unlocked.
-      var childNodes = this.listElement.childNodes;
-      var i = 0;
-      for (var effectName in challengeData.effects) {
-        var displayParams = this.game.getEffectDisplayParams(
-          effectName,
-          challengeData.totalEffectsCached[effectName],
-          false /*showIfZero*/,
-        );
-        //displayParams could be null if this is the sort of effect that's supposed to be hidden.
-        if (!displayParams) {
-          continue;
-        }
-        //Else, non-null therefore display this effect:
-        var textToDisplay =
-          displayParams.displayEffectName +
-          ": " +
-          displayParams.displayEffectValue;
-        if (childNodes.length <= i) {
-          //Create a DOM node only if we need to.
-          dojo.create("li", { innerHTML: textToDisplay }, this.listElement);
-        } else if (dojo.attr(childNodes[i], "innerHTML") != textToDisplay) {
-          //Modify an existing DOM node only if we need to.
-          dojo.attr(childNodes[i], "innerHTML", textToDisplay);
-        }
-        i += 1;
-      }
-      while (i < childNodes.length) {
-        //Destroy any unnecessary DOM nodes.
-        dojo.destroy(childNodes[childNodes.length - 1]);
-      }
-    },
 
-    update: function () {
-      this.inherited(arguments);
-      this.generateEffectsList();
+      // Else, non-null therefore display this effect:
+      const textToDisplay =
+        displayParams.displayEffectName +
+        ": " +
+        displayParams.displayEffectValue;
+      if (childNodes.length <= i) {
+        // Create a DOM node only if we need to.
+        dojo.create("li", { innerHTML: textToDisplay }, this.listElement);
+      } else if (dojo.attr(childNodes[i], "innerHTML") != textToDisplay) {
+        // Modify an existing DOM node only if we need to.
+        dojo.attr(childNodes[i], "innerHTML", textToDisplay);
+      }
+      i += 1;
+    }
+    while (i < childNodes.length) {
+      // Destroy any unnecessary DOM nodes.
+      dojo.destroy(childNodes[childNodes.length - 1]);
+    }
+  }
 
-      //Update visible/invisible status:
-      //Show effects panel only if the game is set to show them && there is at least 1 effect to show.
-      this.setVisible(
-        Boolean(this.game.detailedChallengeInfo) &&
-          this.listElement.hasChildNodes(),
-      );
-    },
-  },
-);
+  update() {
+    super.update();
+    this.generateEffectsList();
+
+    // Update visible/invisible status:
+    // Show effects panel only if the game is set to show
+    // them && there is at least 1 effect to show.
+    this.setVisible(
+      Boolean(this.game.detailedChallengeInfo) &&
+        this.listElement.hasChildNodes(),
+    );
+  }
+}
+
+registerClass("classes.ui.ChallengeEffectsPanel", ChallengeEffectsPanel);
 
 class ChallengesTab extends com.nuclearunicorn.game.ui.tab {
   render(container) {
