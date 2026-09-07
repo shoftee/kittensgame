@@ -85,10 +85,12 @@ export function stubDojoStyle() {
   };
 }
 
-// Minimal stub for dojo.addClass/dojo.removeClass. Returns a restore function.
+// Minimal stub for dojo.addClass/dojo.removeClass/dojo.hasClass. Returns a
+// restore function.
 export function stubDojoClasses() {
   const originalAdd = dojo.addClass;
   const originalRemove = dojo.removeClass;
+  const originalHas = dojo.hasClass;
   dojo.addClass = jest.fn((el, cls) => {
     if (el && el.classList) {
       el.classList.add(cls);
@@ -99,6 +101,9 @@ export function stubDojoClasses() {
       el.classList.remove(cls);
     }
   });
+  dojo.hasClass = jest.fn((el, cls) =>
+    Boolean(el && el.classList && el.classList.contains(cls)),
+  );
   return () => {
     if (originalAdd === undefined) {
       delete dojo.addClass;
@@ -109,6 +114,11 @@ export function stubDojoClasses() {
       delete dojo.removeClass;
     } else {
       dojo.removeClass = originalRemove;
+    }
+    if (originalHas === undefined) {
+      delete dojo.hasClass;
+    } else {
+      dojo.hasClass = originalHas;
     }
   };
 }
@@ -189,6 +199,24 @@ export function stubDojoEmpty() {
   };
 }
 
+// Stub dojo.place (append a node into a parent). Returns a restore function.
+export function stubDojoPlace() {
+  const original = dojo.place;
+  dojo.place = jest.fn((el, parent) => {
+    if (el && parent) {
+      parent.appendChild(el);
+    }
+    return el;
+  });
+  return () => {
+    if (original === undefined) {
+      delete dojo.place;
+    } else {
+      dojo.place = original;
+    }
+  };
+}
+
 // Stub dojo.connect. Returns a restore function.
 export function stubDojoConnect() {
   const original = dojo.connect;
@@ -220,6 +248,7 @@ export function installDojoStubs(...names) {
     destroy: stubDojoDestroy,
     attr: stubDojoAttr,
     empty: stubDojoEmpty,
+    place: stubDojoPlace,
     connect: stubDojoConnect,
   };
   // Duplicate names are collapsed so a stub is installed only once.

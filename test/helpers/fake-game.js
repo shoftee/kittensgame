@@ -37,7 +37,16 @@ export function createFakeGame(overrides = {}) {
       getPact: jest.fn(() => ({ val: false })),
     },
     bld: { get: jest.fn(), refineCatnip: jest.fn() },
-    village: { getKittens: jest.fn(), getStyledName: jest.fn((k) => k.name) },
+    village: {
+      getKittens: jest.fn(),
+      getStyledName: jest.fn((k) => k.name),
+      huntFifth: jest.fn(),
+      huntHalf: jest.fn(),
+      huntAll: jest.fn(),
+      getMaxHuntAmt: jest.fn(() => 100),
+      gainHuntRes: jest.fn(),
+      holdFestival: jest.fn(),
+    },
     calendar: { cycleEffectsBasics: jest.fn(), festivalDays: 0, season: 0 },
     diplomacy: {
       get: jest.fn((name) => ({

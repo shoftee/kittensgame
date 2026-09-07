@@ -6752,27 +6752,29 @@ registerClass(
 );
 
 //Blatant copy of MultiLinkBtn logic from religion.js
-dojo.declare(
-  "classes.village.ui.HuntBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    huntFifthHref: null,
-    huntHalfHref: null,
-    huntAllHref: null,
+class HuntBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  constructor() {
+    super(...arguments);
+    this.huntFifthHref = null;
+    this.huntHalfHref = null;
+    this.huntAllHref = null;
+  }
 
-    renderLinks: function () {
-      this.huntAllHref = this.addLink(this.model.allLink);
-      this.huntHalfHref = this.addLink(this.model.halfLink);
-      this.huntFifthHref = this.addLink(this.model.fifthLink);
-    },
-    update: function () {
-      this.inherited(arguments);
-      this.updateLink(this.huntFifthHref, this.model.fifthLink);
-      this.updateLink(this.huntHalfHref, this.model.halfLink);
-      this.updateLink(this.huntAllHref, this.model.allLink);
-    },
-  },
-);
+  renderLinks() {
+    this.huntAllHref = this.addLink(this.model.allLink);
+    this.huntHalfHref = this.addLink(this.model.halfLink);
+    this.huntFifthHref = this.addLink(this.model.fifthLink);
+  }
+
+  update() {
+    super.update();
+    this.updateLink(this.huntFifthHref, this.model.fifthLink);
+    this.updateLink(this.huntHalfHref, this.model.halfLink);
+    this.updateLink(this.huntAllHref, this.model.allLink);
+  }
+}
+
+registerClass("classes.village.ui.HuntBtn", HuntBtn);
 
 class HuntButtonController extends VillageButtonController {
   fetchModel(options) {
@@ -6907,37 +6909,35 @@ registerClass(
   FestivalButtonController,
 );
 
-dojo.declare(
-  "classes.village.ui.FestivalButton",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    renderLinks: function () {
-      this.x100 = this.addLink(this.model.x100Link);
-      this.x10 = this.addLink(this.model.x10Link);
-    },
+class FestivalButton extends com.nuclearunicorn.game.ui.ButtonModern {
+  renderLinks() {
+    this.x100 = this.addLink(this.model.x100Link);
+    this.x10 = this.addLink(this.model.x10Link);
+  }
 
-    update: function () {
-      this.inherited(arguments);
-      dojo.style(
-        this.x10.link,
-        "display",
-        this.model.x10Link.visible ? "" : "none",
-      );
-      dojo.style(
-        this.x100.link,
-        "display",
-        this.model.x100Link.visible ? "" : "none",
-      );
+  update() {
+    super.update();
+    dojo.style(
+      this.x10.link,
+      "display",
+      this.model.x10Link.visible ? "" : "none",
+    );
+    dojo.style(
+      this.x100.link,
+      "display",
+      this.model.x100Link.visible ? "" : "none",
+    );
 
-      if (this.model.x100Link.visible) {
-        dojo.addClass(this.x100.link, "rightestLink");
-        dojo.removeClass(this.x10.link, "rightestLink");
-      } else if (this.model.x10Link.visible) {
-        dojo.addClass(this.x10.link, "rightestLink");
-      }
-    },
-  },
-);
+    if (this.model.x100Link.visible) {
+      dojo.addClass(this.x100.link, "rightestLink");
+      dojo.removeClass(this.x10.link, "rightestLink");
+    } else if (this.model.x10Link.visible) {
+      dojo.addClass(this.x10.link, "rightestLink");
+    }
+  }
+}
+
+registerClass("classes.village.ui.FestivalButton", FestivalButton);
 
 /**
  * Village tab to manage jobs

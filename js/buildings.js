@@ -3813,28 +3813,30 @@ registerClass(
   RefineCatnipButtonController,
 );
 
-dojo.declare(
-  "classes.game.ui.RefineCatnipButton",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    x100Href: null,
+class RefineCatnipButton extends com.nuclearunicorn.game.ui.ButtonModern {
+  constructor() {
+    super(...arguments);
+    this.x100Href = null;
+  }
 
-    update: function () {
-      this.inherited(arguments);
-      // -------------- x100 ----------------
+  update() {
+    super.update();
+    // -------------- x100 ----------------
 
-      if (!this.x100Href) {
-        this.x100Href = this.addLink(this.model.x100Link);
-      } else {
-        dojo.style(
-          this.x100Href.link,
-          "display",
-          !this.model.x100Link.visible ? "none" : "",
-        );
-      }
-    },
-  },
-);
+    if (!this.x100Href) {
+      this.x100Href = this.addLink(this.model.x100Link);
+    } else {
+      dojo.style(
+        this.x100Href.link,
+        "display",
+        !this.model.x100Link.visible ? "none" : "",
+      );
+    }
+  }
+}
+
+registerClass("classes.game.ui.RefineCatnipButton", RefineCatnipButton);
+
 class BuildingBtnModernController
   extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
 {
