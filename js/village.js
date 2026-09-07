@@ -5614,11 +5614,11 @@ class JobButtonController
     // Links for +/- amt, where amt is specified in LINK_AMOUNTS
     // (Generate only if we have at least 2x as many kittens as amt.)
     LINK_AMOUNTS.forEach(function (amt) {
-      if (this.game.village.getKittens() < amt * 2) {
+      if (self.game.village.getKittens() < amt * 2) {
         // Skip generating links for this amt
         return;
       }
-      if (this.game.village.getJobLimit(model.job.name) < amt) {
+      if (self.game.village.getJobLimit(model.job.name) < amt) {
         // Doesn't make sense to assign +/- N to a job if the max is less than that...
         return;
       }
