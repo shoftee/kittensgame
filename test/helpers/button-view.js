@@ -78,7 +78,9 @@ export function renderButtonView(
   );
   const container = document.createElement("div");
   button.render(container);
-  button.renderLinks();
+  // renderLinks is a ButtonModern-and-below concept; the base Button's
+  // render chain never calls it.
+  button.renderLinks?.();
   for (let i = 0; i < (opts.updates ?? 1); i++) {
     button.update();
   }

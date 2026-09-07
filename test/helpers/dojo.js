@@ -48,6 +48,10 @@ export function stubDojoCreate() {
           el.innerHTML = value;
         } else if (key === "style" && typeof value === "string") {
           el.style.cssText = value;
+        } else if (key === "style" && value && typeof value === "object") {
+          Object.entries(value).forEach(([prop, propValue]) => {
+            el.style[prop] = propValue;
+          });
         } else {
           el.setAttribute(key, value);
         }

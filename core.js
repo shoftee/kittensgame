@@ -958,404 +958,445 @@ registerClass("com.nuclearunicorn.game.ui.ButtonController", ButtonController);
  * A base class for game button. Inventing the wheel since 2014
  */
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.Button",
-  com.nuclearunicorn.core.Control,
-  {
-    model: null,
-    controller: null,
+class Button extends com.nuclearunicorn.core.Control {
+  constructor(opts, game) {
+    super();
+
     /** @type {GamePage} */
-    game: null,
+    this.game = game;
 
-    //nodes
+    this.setOpts(opts);
+    this.init();
+  }
 
-    domNode: null,
-    container: null,
+  setOpts(opts) {
+    this.id = opts.id;
+    this.controller = opts.controller;
+    if (!this.controller) {
+      throw new Error("Controller must be defined for the button");
+    }
+    //this.model = this.controller.fetchModel(opts);
 
-    tab: null,
+    // screw this
+    this.opts = opts;
+  }
 
-    //--------------------
-    //left part of the button
-    buttonTitle: null,
+  // required by BuildingButton
+  init() {}
 
-    constructor: function (opts, game) {
-      this.game = game;
+  updateVisible() {
+    if (!this.domNode) {
+      return;
+    }
 
-      this.setOpts(opts);
-      this.init();
-    },
-
-    setOpts: function (opts) {
-      this.id = opts.id;
-      this.controller = opts.controller;
-      if (!this.controller) {
-        throw new Error("Controller must be defined for the button");
+    // locked structures are invisible
+    if (this.model.visible) {
+      if (this.domNode.style.display === "none") {
+        this.domNode.style.display = "block";
       }
-      //this.model = this.controller.fetchModel(opts);
-
-      //screw this
-      this.opts = opts;
-    },
-
-    //required by BuildingButton
-    init: function () {},
-
-    updateVisible: function () {
-      if (!this.domNode) {
-        return;
+    } else {
+      if (this.domNode.style.display === "block") {
+        this.domNode.style.display = "none";
       }
+    }
+  }
 
-      // locked structures are invisible
-      if (this.model.visible) {
-        if (this.domNode.style.display === "none") {
-          this.domNode.style.display = "block";
+  updateEnabled() {
+    if (this.domNode) {
+      const hasClass = dojo.hasClass(this.domNode, "disabled");
+      const hasClassLimited = dojo.hasClass(this.domNode, "limited");
+      if (this.model.enabled) {
+        if (hasClass) {
+          dojo.removeClass(this.domNode, "disabled");
+        }
+        if (hasClassLimited) {
+          dojo.removeClass(this.domNode, "limited");
         }
       } else {
-        if (this.domNode.style.display === "block") {
-          this.domNode.style.display = "none";
+        if (!hasClass) {
+          dojo.addClass(this.domNode, "disabled");
+        }
+        if (!hasClassLimited && this.model.resourceIsLimited) {
+          dojo.addClass(this.domNode, "limited");
         }
       }
-    },
+    }
+    //---------------------------------------------------
+    //			a bit hackish place for price highlight
+    //---------------------------------------------------
+    //---- now highlight some stuff in vanilla js way ---
+  }
 
-    updateEnabled: function () {
-      if (this.domNode) {
-        var hasClass = dojo.hasClass(this.domNode, "disabled");
-        var hasClassLimited = dojo.hasClass(this.domNode, "limited");
-        if (this.model.enabled) {
-          if (hasClass) {
-            dojo.removeClass(this.domNode, "disabled");
-          }
-          if (hasClassLimited) {
-            dojo.removeClass(this.domNode, "limited");
-          }
-        } else {
-          if (!hasClass) {
-            dojo.addClass(this.domNode, "disabled");
-          }
-          if (!hasClassLimited && this.model.resourceIsLimited) {
-            dojo.addClass(this.domNode, "limited");
-          }
-        }
-      }
-      //---------------------------------------------------
-      //		a bit hackish place for price highlight
-      //---------------------------------------------------
-      //---- now highlight some stuff in vanilla js way ---
-    },
+  update() {
+    this.model = this.controller.fetchModel(this.opts);
+    this.updateEnabled();
+    this.updateVisible();
 
-    update: function () {
-      this.model = this.controller.fetchModel(this.opts);
-      this.updateEnabled();
-      this.updateVisible();
+    // Can be potentially dangerous given that we now have markup in the model titles
+    if (this.buttonTitle && this.buttonTitle.innerHTML != this.model.name) {
+      this.buttonTitle.innerHTML = this.model.name;
+    }
+  }
 
-      //can be potentially dangerous given that we now have markup in the model titles
-      if (this.buttonTitle && this.buttonTitle.innerHTML != this.model.name) {
-        this.buttonTitle.innerHTML = this.model.name;
-      }
-    },
+  /**
+   * Renders button. Method is usually called once the tab is created.
+   */
+  render(btnContainer) {
+    this.model = this.controller.fetchModel(this.opts);
 
-    /**
-     * Renders button. Method is usually called once the tab is created.
-     */
-    render: function (btnContainer) {
-      this.model = this.controller.fetchModel(this.opts);
+    this.container = btnContainer;
 
-      this.container = btnContainer;
-
-      this.domNode = dojo.create(
-        "div",
-        {
-          style: {
-            position: "relative",
-            display: this.model.visible ? "block" : "none",
-          },
-          "aria-description": this.model.description,
-          tabIndex: 0,
+    this.domNode = dojo.create(
+      "div",
+      {
+        style: {
+          position: "relative",
+          display: this.model.visible ? "block" : "none",
         },
-        btnContainer,
-      );
+        "aria-description": this.model.description,
+        tabIndex: 0,
+      },
+      btnContainer,
+    );
 
-      if (this.model.twoRow) {
-        dojo.style(this.domNode, "marginLeft", "auto");
-        dojo.style(this.domNode, "marginRight", "auto");
-      }
+    if (this.model.twoRow) {
+      dojo.style(this.domNode, "marginLeft", "auto");
+      dojo.style(this.domNode, "marginRight", "auto");
+    }
 
-      this.buttonContent = dojo.create(
+    this.buttonContent = dojo.create(
+      "div",
+      {
+        className: "btnContent",
+        title: this.model.description,
+      },
+      this.domNode,
+    );
+
+    this.buttonTitle = dojo.create(
+      "span",
+      {
+        innerHTML: this.model.name,
+        className: "btnTitle",
+        style: {},
+      },
+      this.buttonContent,
+    );
+
+    this.domNode.className = "btn nosel";
+
+    if (!this.model.enabled) {
+      this.domNode.className += " disabled";
+    }
+
+    this.updateVisible();
+    this.afterRender();
+
+    dojo.connect(this.domNode, "onclick", this, "onClick");
+    dojo.connect(this.domNode, "onkeypress", this, "onKeyPress");
+  }
+
+  animate() {
+    const btnNode = jQuery(this.domNode);
+
+    btnNode.animate(
+      {
+        opacity: 0.5,
+      },
+      70,
+      function () {
+        btnNode.animate(
+          {
+            opacity: 1.0,
+          },
+          70,
+        );
+      },
+    );
+  }
+
+  onClick(event) {
+    if (this.game.isReadOnly()) {
+      return;
+    }
+    this.animate();
+    const self = this;
+    const result = this.controller.buyItem(this.model, event);
+    if (result.itemBought) {
+      self.update();
+    }
+  }
+
+  onKeyPress(e) {
+    if (e.key == "Enter") {
+      this.onClick(e);
+    }
+  }
+
+  afterRender() {
+    const prices = this.model.prices;
+    if (prices.length && !this.tooltip) {
+      const tooltip = dojo.create(
         "div",
         {
-          className: "btnContent",
-          title: this.model.description,
+          classname: "button_tooltip",
+          style: {
+            display: "none",
+            border: "1px solid black",
+            marginLeft: "4px",
+
+            padding: "5px",
+            position: "absolute",
+
+            left: "170px",
+            top: "-1px",
+
+            width: "120px",
+          },
         },
         this.domNode,
       );
 
-      this.buttonTitle = dojo.create(
-        "span",
-        {
-          innerHTML: this.model.name,
-          className: "btnTitle",
-          style: {},
-        },
-        this.buttonContent,
-      );
+      /**
+       * Create prices tooltip and store it inside of the button DOM node
+       */
 
-      this.domNode.className = "btn nosel";
+      const tooltipPricesNodes = [];
 
-      if (!this.model.enabled) {
-        this.domNode.className += " disabled";
-      }
+      for (let i = 0; i < prices.length; i++) {
+        const price = prices[i];
 
-      this.updateVisible();
-      this.afterRender();
-
-      dojo.connect(this.domNode, "onclick", this, "onClick");
-      dojo.connect(this.domNode, "onkeypress", this, "onKeyPress");
-    },
-
-    animate: function () {
-      var btnNode = jQuery(this.domNode);
-
-      btnNode.animate(
-        {
-          opacity: 0.5,
-        },
-        70,
-        function () {
-          btnNode.animate(
-            {
-              opacity: 1.0,
-            },
-            70,
-          );
-        },
-      );
-    },
-
-    onClick: function (event) {
-      if (this.game.isReadOnly()) {
-        return;
-      }
-      this.animate();
-      var self = this;
-      var result = this.controller.buyItem(this.model, event);
-      if (result.itemBought) {
-        self.update();
-      }
-    },
-
-    onKeyPress: function (e) {
-      if (e.key == "Enter") {
-        this.onClick(e);
-      }
-    },
-
-    afterRender: function () {
-      var prices = this.model.prices;
-      if (prices.length && !this.tooltip) {
-        var tooltip = dojo.create(
+        const priceItemNode = dojo.create(
           "div",
           {
-            classname: "button_tooltip",
             style: {
-              display: "none",
-              border: "1px solid black",
-              marginLeft: "4px",
-
-              padding: "5px",
-              position: "absolute",
-
-              left: "170px",
-              top: "-1px",
-
-              width: "120px",
+              overflow: "hidden",
             },
           },
-          this.domNode,
+          tooltip,
         );
 
-        /**
-         * Create prices tooltip and store it inside of the button DOM node
-         */
+        const nameSpan = dojo.create(
+          "span",
+          { innerHTML: price.title, style: { float: "left" } },
+          priceItemNode,
+        );
+        const priceSpan = dojo.create(
+          "span",
+          { innerHTML: price.displayValue, style: { float: "right" } },
+          priceItemNode,
+        );
 
-        var tooltipPricesNodes = [];
+        tooltipPricesNodes.push({ name: nameSpan, price: priceSpan });
+      }
 
-        for (var i = 0; i < prices.length; i++) {
-          var price = prices[i];
+      dojo.connect(
+        this.domNode,
+        "onmouseover",
+        this,
+        dojo.partial(function (tooltip) {
+          dojo.style(tooltip, "display", "");
+        }, tooltip),
+      );
+      dojo.connect(
+        this.domNode,
+        "onmouseout",
+        this,
+        dojo.partial(function (tooltip) {
+          dojo.style(tooltip, "display", "none");
+        }, tooltip),
+      );
 
-          var priceItemNode = dojo.create(
-            "div",
-            {
-              style: {
-                overflow: "hidden",
-              },
-            },
-            tooltip,
-          );
+      this.tooltip = tooltip;
+      this.tooltipPricesNodes = tooltipPricesNodes;
 
-          var nameSpan = dojo.create(
-            "span",
-            { innerHTML: price.title, style: { float: "left" } },
-            priceItemNode,
-          );
-          var priceSpan = dojo.create(
-            "span",
-            { innerHTML: price.displayValue, style: { float: "right" } },
-            priceItemNode,
-          );
+      console.log("this after render", this);
+    }
+  }
 
-          tooltipPricesNodes.push({ name: nameSpan, price: priceSpan });
+  /**
+   * Wrap sub-buttons in a hidden parent to keep update() working
+   */
+  getButtonContent() {
+    return dojo.create(
+      "div",
+      {
+        style: {
+          display: this.game.isReadOnly() ? "none" : "contents",
+        },
+      },
+      this.buttonContent,
+    );
+  }
+
+  /**
+   * Fast access snippet to create button links like "on", "off", "sell", etc.
+   * @param {function} [tooltipHtmlProvider] Optional.  If provided, this link will have its own tooltip.
+   */
+  addLink(linkModel, tooltipHtmlProvider) {
+    const longTitleClass = linkModel.title.length > 4 ? "small" : "";
+    const link = dojo.create(
+      "a",
+      {
+        href: "#",
+        innerHTML: linkModel.title,
+        className:
+          longTitleClass + (linkModel.cssClass ? " " + linkModel.cssClass : ""),
+        style: {
+          paddingLeft: "2px",
+          float: "right",
+          cursor: "pointer",
+        },
+      },
+      null,
+    );
+
+    const linkHandler = dojo.connect(
+      link,
+      "onclick",
+      this,
+      dojo.partial(function (handler, event) {
+        event.stopPropagation();
+        event.preventDefault();
+
+        if (this.game.isReadOnly()) {
+          return;
         }
 
-        dojo.connect(
-          this.domNode,
-          "onmouseover",
-          this,
-          dojo.partial(function (tooltip) {
-            dojo.style(tooltip, "display", "");
-          }, tooltip),
-        );
-        dojo.connect(
-          this.domNode,
-          "onmouseout",
-          this,
-          dojo.partial(function (tooltip) {
-            dojo.style(tooltip, "display", "none");
-          }, tooltip),
-        );
-
-        this.tooltip = tooltip;
-        this.tooltipPricesNodes = tooltipPricesNodes;
-
-        console.log("this after render", this);
-      }
-    },
-
-    /**
-     * Wrap sub-buttons in a hidden parent to keep update() working
-     */
-    getButtonContent: function () {
-      return dojo.create(
-        "div",
-        {
-          style: {
-            display: this.game.isReadOnly() ? "none" : "contents",
-          },
-        },
-        this.buttonContent,
-      );
-    },
-
-    /**
-     * Fast access snippet to create button links like "on", "off", "sell", etc.
-     * @param {function} [tooltipHtmlProvider] Optional.  If provided, this link will have its own tooltip.
-     */
-    addLink: function (linkModel, tooltipHtmlProvider) {
-      var longTitleClass = linkModel.title.length > 4 ? "small" : "";
-      var link = dojo.create(
-        "a",
-        {
-          href: "#",
-          innerHTML: linkModel.title,
-          className:
-            longTitleClass +
-            (linkModel.cssClass ? " " + linkModel.cssClass : ""),
-          style: {
-            paddingLeft: "2px",
-            float: "right",
-            cursor: "pointer",
-          },
-        },
-        null,
-      );
-
-      var linkHandler = dojo.connect(
-        link,
-        "onclick",
-        this,
-        dojo.partial(function (handler, event) {
-          event.stopPropagation();
-          event.preventDefault();
-
-          if (this.game.isReadOnly()) {
-            return;
+        const self = this;
+        this.animate();
+        // FIXME should as easy as handler.apply(this, [args...])
+        dojo.hitch(this, handler, event, function (result) {
+          if (result) {
+            self.update();
           }
+        })();
+      }, linkModel.handler),
+    );
 
-          var self = this;
-          this.animate();
-          // FIXME should as easy as handler.apply(this, [args...])
-          dojo.hitch(this, handler, event, function (result) {
-            if (result) {
-              self.update();
-            }
-          })();
-        }, linkModel.handler),
-      );
+    dojo.place(link, this.getButtonContent());
 
-      dojo.place(link, this.getButtonContent());
+    if (tooltipHtmlProvider) {
+      UIUtils.attachTooltip(this.game, link, 0, 300, tooltipHtmlProvider);
+    }
 
-      if (tooltipHtmlProvider) {
-        UIUtils.attachTooltip(this.game, link, 0, 300, tooltipHtmlProvider);
-      }
+    return {
+      link: link,
+      linkHandler: linkHandler,
+    };
+  }
 
-      return {
-        link: link,
-        linkHandler: linkHandler,
-      };
-    },
+  /*
+   * Add a link control with a collapsible menu of other links
+   */
+  addLinkList(links) {
+    const linkList = {};
 
-    /*
-     * Add a link control with a collapsible menu of other links
-     */
-    addLinkList: function (links) {
-      var linkList = {};
-
-      var linksDiv = dojo.create(
-        "div",
-        {
-          style: {
-            float: "right",
-          },
+    const linksDiv = dojo.create(
+      "div",
+      {
+        style: {
+          float: "right",
         },
-        this.getButtonContent(),
-      );
+      },
+      this.getButtonContent(),
+    );
 
-      var linksTooltip = dojo.create(
-        "div",
-        {
-          className: "linkContent",
-          style: {
-            display: "none",
-            position: "absolute",
-            float: "right",
-            marginTop: "35px",
-            zIndex: "100",
-          },
+    const linksTooltip = dojo.create(
+      "div",
+      {
+        className: "linkContent",
+        style: {
+          display: "none",
+          position: "absolute",
+          float: "right",
+          marginTop: "35px",
+          zIndex: "100",
         },
-        linksDiv,
-      );
+      },
+      linksDiv,
+    );
 
-      //linksTooltip.innerHTML = "<div>FOO</div><div>BAR</div><div>BAZ</div>";
+    //linksTooltip.innerHTML = "<div>FOO</div><div>BAR</div><div>BAZ</div>";
 
-      if (!links.length) {
-        return linkList;
-      }
-      //------------- root href --------------
-      var link = dojo.create(
+    if (!links.length) {
+      return linkList;
+    }
+    //------------- root href --------------
+    const link = dojo.create(
+      "a",
+      {
+        href: "#",
+        className: links[0].id ? links[0].id + "Link" : "",
+        style: {
+          display: "block",
+          float: "right",
+        },
+        innerHTML: links[0].title,
+        title: links[0].alt || links[0].title,
+      },
+      linksDiv,
+    );
+
+    linksTooltip.style.left = link.offsetLeft + "px"; // hack hack hack
+
+    dojo.connect(
+      link,
+      "onclick",
+      this,
+      dojo.partial(function (handler, event) {
+        event.stopPropagation();
+        event.preventDefault();
+
+        if (this.game.isReadOnly()) {
+          return;
+        }
+
+        dojo.hitch(this, handler)();
+
+        this.update();
+      }, links[0].handler),
+    );
+
+    linkList[links[0].id] = { link: link };
+
+    if (links.length <= 1) {
+      return linkList;
+    }
+
+    //-----------dropdown
+
+    dojo.connect(
+      linksDiv,
+      "onmouseover",
+      this,
+      dojo.partial(function (tooltip) {
+        dojo.style(tooltip, "display", "block");
+      }, linksTooltip),
+    );
+    dojo.connect(
+      linksDiv,
+      "onmouseout",
+      this,
+      dojo.partial(function (tooltip) {
+        dojo.style(tooltip, "display", "none");
+      }, linksTooltip),
+    );
+
+    for (let i = 1; i < links.length; i++) {
+      const link = dojo.create(
         "a",
         {
           href: "#",
-          className: links[0].id ? links[0].id + "Link" : "",
+          innerHTML: links[i].title,
+          title: links[i].alt || links[i].title,
+          className: "dropdown-link",
           style: {
             display: "block",
-            float: "right",
           },
-          innerHTML: links[0].title,
-          title: links[0].alt || links[0].title,
         },
-        linksDiv,
+        linksTooltip,
       );
-
-      linksTooltip.style.left = link.offsetLeft + "px"; //hack hack hack
 
       dojo.connect(
         link,
@@ -1372,73 +1413,16 @@ dojo.declare(
           dojo.hitch(this, handler)();
 
           this.update();
-        }, links[0].handler),
+        }, links[i].handler),
       );
+      linkList[links[i].id] = { link: link };
+    }
 
-      linkList[links[0].id] = { link: link };
+    return linkList;
+  }
+}
 
-      if (links.length <= 1) {
-        return linkList;
-      }
-
-      //-----------dropdown
-
-      dojo.connect(
-        linksDiv,
-        "onmouseover",
-        this,
-        dojo.partial(function (tooltip) {
-          dojo.style(tooltip, "display", "block");
-        }, linksTooltip),
-      );
-      dojo.connect(
-        linksDiv,
-        "onmouseout",
-        this,
-        dojo.partial(function (tooltip) {
-          dojo.style(tooltip, "display", "none");
-        }, linksTooltip),
-      );
-
-      for (var i = 1; i < links.length; i++) {
-        var link = dojo.create(
-          "a",
-          {
-            href: "#",
-            innerHTML: links[i].title,
-            title: links[i].alt || links[i].title,
-            className: "dropdown-link",
-            style: {
-              display: "block",
-            },
-          },
-          linksTooltip,
-        );
-
-        dojo.connect(
-          link,
-          "onclick",
-          this,
-          dojo.partial(function (handler, event) {
-            event.stopPropagation();
-            event.preventDefault();
-
-            if (this.game.isReadOnly()) {
-              return;
-            }
-
-            dojo.hitch(this, handler)();
-
-            this.update();
-          }, links[i].handler),
-        );
-        linkList[links[i].id] = { link: link };
-      }
-
-      return linkList;
-    },
-  },
-);
+registerClass("com.nuclearunicorn.game.ui.Button", Button);
 
 class ButtonModernController extends ButtonController {
   defaults() {
