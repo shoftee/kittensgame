@@ -2342,7 +2342,7 @@ class FixCryochamberBtnController
     if (!event) {
       event = {};
     }
-    const isBuyAll = (event && event.shiftKey) || window.buyType == "all";
+    const isBuyAll = event && event.shiftKey;
     let fixCount = isBuyAll // Represents how many we *intend* to fix
       ? 1000
       : event.ctrlKey || event.metaKey /*osx tears*/
