@@ -2823,15 +2823,16 @@ registerClass(
   BuildingStackableBtnController,
 );
 
-dojo.declare(
+class BuildingStackableBtn extends com.nuclearunicorn.game.ui.BuildingBtn {
+  onClick(event) {
+    super.onClick(event);
+    this.game.render();
+  }
+}
+
+registerClass(
   "com.nuclearunicorn.game.ui.BuildingStackableBtn",
-  com.nuclearunicorn.game.ui.BuildingBtn,
-  {
-    onClick: function (event) {
-      this.inherited(arguments);
-      this.game.render();
-    },
-  },
+  BuildingStackableBtn,
 );
 
 class BuildingNotStackableBtnController extends BuildingBtnController {
@@ -2928,10 +2929,11 @@ registerClass(
   BuildingNotStackableBtnController,
 );
 
-dojo.declare(
+class BuildingResearchBtn extends com.nuclearunicorn.game.ui.BuildingBtn {}
+
+registerClass(
   "com.nuclearunicorn.game.ui.BuildingResearchBtn",
-  com.nuclearunicorn.game.ui.BuildingBtn,
-  {},
+  BuildingResearchBtn,
 );
 
 dojo.declare("com.nuclearunicorn.game.ui.Spacer", null, {

@@ -17,6 +17,9 @@
 try {
   global.React = require("../lib/react.min.js");
   global.$ = require("../lib/jQuery");
+  // The browser exposes jQuery as both $ and jQuery; core.js's animate()
+  // references the latter directly.
+  global.jQuery = global.$;
 
   //todo: make portable dojo for jest bootloader
   const createNamespace = require("./declare");

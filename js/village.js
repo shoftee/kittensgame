@@ -5473,16 +5473,14 @@ registerClass(
   LoadoutButtonController,
 );
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.LoadoutButton",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    renderLinks: function () {
-      this.editLinks = this.addLinkList(this.model.editLinks);
-      this.pinLink = this.addLink(this.model.pinLink);
-    },
-  },
-);
+class LoadoutButton extends com.nuclearunicorn.game.ui.ButtonModern {
+  renderLinks() {
+    this.editLinks = this.addLinkList(this.model.editLinks);
+    this.pinLink = this.addLink(this.model.pinLink);
+  }
+}
+
+registerClass("com.nuclearunicorn.game.ui.LoadoutButton", LoadoutButton);
 
 class JobButtonController
   extends com.nuclearunicorn.game.ui.ButtonModernController

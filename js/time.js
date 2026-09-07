@@ -1400,20 +1400,18 @@ registerClass(
   AccelerateTimeBtnController,
 );
 
-dojo.declare(
-  "classes.ui.time.AccelerateTimeBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    renderLinks: function () {
-      this.toggle = this.addLink(this.model.toggle);
-    },
+class AccelerateTimeBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  renderLinks() {
+    this.toggle = this.addLink(this.model.toggle);
+  }
 
-    update: function () {
-      this.inherited(arguments);
-      this.updateLink(this.toggle, this.model.toggle);
-    },
-  },
-);
+  update() {
+    super.update();
+    this.updateLink(this.toggle, this.model.toggle);
+  }
+}
+
+registerClass("classes.ui.time.AccelerateTimeBtn", AccelerateTimeBtn);
 
 dojo.declare(
   "classes.ui.TimeControlWgt",

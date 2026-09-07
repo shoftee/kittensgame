@@ -126,11 +126,13 @@ export function stubDojoClasses() {
 // Stub dojo.partial (used by ButtonModern controller). Returns a restore function.
 export function stubDojoPartial() {
   const original = dojo.partial;
-  dojo.partial = jest.fn(
-    (fn, ...boundArgs) =>
-      (...args) =>
-        fn(...boundArgs, ...args),
-  );
+  dojo.partial = jest.fn(function (fn, ...boundArgs) {
+    // Must be a regular function so `this` inside resolves to the connect
+    // context at call time (matches dojo.partial semantics):
+    return function (...args) {
+      return fn.apply(this, [...boundArgs, ...args]);
+    };
+  });
   return () => {
     if (original === undefined) {
       delete dojo.partial;
@@ -221,9 +223,15 @@ export function stubDojoPlace() {
 export function stubDojoConnect() {
   const original = dojo.connect;
   dojo.connect = jest.fn((obj, event, context, callback) => {
-    // Simulate the connection by attaching event listener
-    if (obj && obj.addEventListener && typeof callback === "function") {
-      obj.addEventListener(event.replace("on", ""), callback.bind(context));
+    // Simulate the connection by attaching an event listener. dojo.connect
+    // accepts the handler as a function or as a string method name on the
+    // context (e.g. dojo.connect(node, "onclick", this, "onClick")).
+    let handler = callback;
+    if (typeof handler === "string" && context) {
+      handler = context[handler];
+    }
+    if (obj && obj.addEventListener && typeof handler === "function") {
+      obj.addEventListener(event.replace("on", ""), handler.bind(context));
     }
     return { remove: () => {} };
   });
