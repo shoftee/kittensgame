@@ -2310,172 +2310,168 @@ registerClass(
   BuildingBtnController,
 );
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.BuildingBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    sellHref: null,
-    toggleHref: null,
+class BuildingBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  constructor(...args) {
+    super(...args);
 
-    /**
-     * Render button links like off/on and sell
-     */
-    renderLinks: function () {
-      var building = this.model.metadata;
+    this.sellHref = null;
+    this.toggleHref = null;
+  }
 
-      //var sellLinkAdded = false;
-      if (this.model.showSellLink) {
-        if (!this.sellHref) {
-          this.sellHref = this.addLink(
-            {
-              title: $I("btn.sell.minor"),
-              handler: function (event) {
-                this.sell(event);
-              },
+  // Render button links like off/on and sell
+  renderLinks() {
+    const building = this.model.metadata;
+
+    //var sellLinkAdded = false;
+    if (this.model.showSellLink) {
+      if (!this.sellHref) {
+        this.sellHref = this.addLink(
+          {
+            title: $I("btn.sell.minor"),
+            handler: function (event) {
+              this.sell(event);
             },
-            dojo.partial(
-              ButtonModernHelper.getSellTooltip,
-              this.game,
-              this.model,
-            ),
-          );
-          //var sellLinkAdded = true;
-          dojo.addClass(this.domNode, "hasSellLink");
-        }
+          },
+          dojo.partial(
+            ButtonModernHelper.getSellTooltip,
+            this.game,
+            this.model,
+          ),
+        );
+        //var sellLinkAdded = true;
+        dojo.addClass(this.domNode, "hasSellLink");
+      }
+    }
+
+    //--------------- style -------------
+    if (
+      (building.val > 9 || building.name.length > 10) &&
+      this.model.hasSellLink
+    ) {
+      // Steamworks and accelerator specifically can be too large
+      // when sell button is on (tested to support max 99 bld count)
+      dojo.addClass(this.domNode, "small-text");
+    }
+
+    //--------------- toggle ------------
+    if (typeof this.model.togglable != "undefined" && this.model.togglable) {
+      this.remove = this.addLinkList([
+        {
+          id: "off1",
+          title: "-",
+          handler: function () {
+            this.controller.off(this.model);
+          },
+        },
+        {
+          id: "off25",
+          title: "-25",
+          handler: function () {
+            this.controller.off(this.model, 25);
+          },
+        },
+        {
+          id: "offAll",
+          title: "-" + $I("btn.all.minor"),
+          handler: function () {
+            this.controller.offAll(this.model);
+          },
+        },
+      ]);
+
+      this.add = this.addLinkList([
+        {
+          id: "add1",
+          title: "+",
+          handler: function () {
+            this.controller.on(this.model);
+          },
+        },
+        {
+          id: "add25",
+          title: "+25",
+          handler: function () {
+            this.controller.on(this.model, 25);
+          },
+        },
+        {
+          id: "add",
+          title: "+" + $I("btn.all.minor"),
+          handler: function () {
+            this.controller.onAll(this.model);
+          },
+        },
+      ]);
+    }
+
+    if (this.model.togglableOnOffLink) {
+      this.toggle = this.addLink(this.model.togglableOnOffLink);
+    }
+
+    if (this.model.toggleAutomationLink) {
+      this.toggleAutomation = this.addLink(this.model.toggleAutomationLink);
+    }
+  }
+
+  sell(event) {
+    this.controller.sell(event, this.model);
+  }
+
+  update() {
+    super.update();
+
+    // we are calling update before render, panic flee
+    if (!this.buttonContent) {
+      return;
+    }
+
+    const building = this.model.metadata;
+    if (!building) {
+      // Everything else we want to do here depends on the building property.
+      // If we don't have that, then skip
+      return;
+    }
+    if (building.val) {
+      // -------------- sell ----------------
+      if (this.sellHref) {
+        dojo.style(
+          this.sellHref.link,
+          "display",
+          building.val > 0 ? "" : "none",
+        );
       }
 
       //--------------- style -------------
-      if (
-        (building.val > 9 || building.name.length > 10) &&
-        this.model.hasSellLink
-      ) {
-        //Steamworks and accelerator specifically can be too large when sell button is on
-        //(tested to support max 99 bld count)
-        dojo.addClass(this.domNode, "small-text");
+      if (building.val > 9) {
+        dojo.style(this.domNode, "font-size", "90%");
+      }
+
+      if (this.toggle || this.remove || this.add) {
+        dojo.removeClass(this.domNode, "bldEnabled");
+        dojo.removeClass(this.domNode, "bldlackResConvert");
+        if (building.lackResConvert) {
+          dojo.toggleClass(this.domNode, "bldlackResConvert", building.on > 0);
+        } else {
+          dojo.toggleClass(this.domNode, "bldEnabled", building.on > 0);
+        }
       }
 
       //--------------- toggle ------------
-      if (typeof this.model.togglable != "undefined" && this.model.togglable) {
-        this.remove = this.addLinkList([
-          {
-            id: "off1",
-            title: "-",
-            handler: function () {
-              this.controller.off(this.model);
-            },
-          },
-          {
-            id: "off25",
-            title: "-25",
-            handler: function () {
-              this.controller.off(this.model, 25);
-            },
-          },
-          {
-            id: "offAll",
-            title: "-" + $I("btn.all.minor"),
-            handler: function () {
-              this.controller.offAll(this.model);
-            },
-          },
-        ]);
-
-        this.add = this.addLinkList([
-          {
-            id: "add1",
-            title: "+",
-            handler: function () {
-              this.controller.on(this.model);
-            },
-          },
-          {
-            id: "add25",
-            title: "+25",
-            handler: function () {
-              this.controller.on(this.model, 25);
-            },
-          },
-          {
-            id: "add",
-            title: "+" + $I("btn.all.minor"),
-            handler: function () {
-              this.controller.onAll(this.model);
-            },
-          },
-        ]);
+      if (this.add) {
+        dojo.toggleClass(
+          this.add["add1"].link,
+          "enabled",
+          building.on < building.val,
+        );
       }
+      this.updateLink(this.toggle, this.model.togglableOnOffLink);
+    }
+    // Update this specific link even if there are 0 of the building in question:
+    this.updateLink(this.toggleAutomation, this.model.toggleAutomationLink);
+  }
+}
 
-      if (this.model.togglableOnOffLink) {
-        this.toggle = this.addLink(this.model.togglableOnOffLink);
-      }
-
-      if (this.model.toggleAutomationLink) {
-        this.toggleAutomation = this.addLink(this.model.toggleAutomationLink);
-      }
-    },
-
-    sell: function (event) {
-      this.controller.sell(event, this.model);
-    },
-
-    update: function () {
-      this.inherited(arguments);
-
-      //we are calling update before render, panic flee
-      if (!this.buttonContent) {
-        return;
-      }
-
-      var building = this.model.metadata;
-      if (!building) {
-        //Everything else we want to do here depends on the building property.
-        //If we don't have that, then skip
-        return;
-      }
-      if (building.val) {
-        // -------------- sell ----------------
-        if (this.sellHref) {
-          dojo.style(
-            this.sellHref.link,
-            "display",
-            building.val > 0 ? "" : "none",
-          );
-        }
-
-        //--------------- style -------------
-        if (building.val > 9) {
-          dojo.style(this.domNode, "font-size", "90%");
-        }
-
-        if (this.toggle || this.remove || this.add) {
-          dojo.removeClass(this.domNode, "bldEnabled");
-          dojo.removeClass(this.domNode, "bldlackResConvert");
-          if (building.lackResConvert) {
-            dojo.toggleClass(
-              this.domNode,
-              "bldlackResConvert",
-              building.on > 0,
-            );
-          } else {
-            dojo.toggleClass(this.domNode, "bldEnabled", building.on > 0);
-          }
-        }
-
-        //--------------- toggle ------------
-        if (this.add) {
-          dojo.toggleClass(
-            this.add["add1"].link,
-            "enabled",
-            building.on < building.val,
-          );
-        }
-        this.updateLink(this.toggle, this.model.togglableOnOffLink);
-      }
-      //Update this specific link even if there are 0 of the building in question:
-      this.updateLink(this.toggleAutomation, this.model.toggleAutomationLink);
-    },
-  },
-);
+registerClass("com.nuclearunicorn.game.ui.BuildingBtn", BuildingBtn);
 
 class BuildingStackableBtnController extends BuildingBtnController {
   defaults() {

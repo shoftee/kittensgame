@@ -68,7 +68,6 @@ const DECLARE_CLASSES = [
   "com.nuclearunicorn.core.Control",
   "com.nuclearunicorn.core.TabManager",
   "com.nuclearunicorn.game.log.Console",
-  "com.nuclearunicorn.game.ui.BuildingBtn",
   "com.nuclearunicorn.game.ui.Button",
   "com.nuclearunicorn.game.ui.ButtonModern",
   "com.nuclearunicorn.game.ui.CensusPanel",
@@ -159,7 +158,7 @@ describe("dojo/ES class hierarchy invariants", () => {
     // the harness leaves on declare classes that pass through this suite's
     // boot: spot-check the count instead of walking namespaces (a namespace
     // walk hangs under jest's module registry).
-    expect(DECLARE_CLASSES.length).toBeGreaterThan(65);
+    expect(DECLARE_CLASSES.length).toBeGreaterThan(64);
   });
 
   it("no declare class inherits from an ES class", () => {
