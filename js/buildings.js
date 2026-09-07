@@ -1,66 +1,66 @@
 /**
  * Metadata wrapper, move to the core?
  **/
-dojo.declare("classes.Metadata", null, {
-  meta: null,
+class Metadata {
+  meta = null;
 
-  constructor: function (meta) {
+  constructor(meta) {
     if (!meta) {
       throw "Building metadata must be provided for classes.Building instance";
     }
     this.meta = meta;
-  },
+  }
 
-  getMeta: function () {
+  getMeta() {
     return this.meta;
-  },
+  }
 
-  get: function (attr) {
+  get(attr) {
     return this.meta[attr];
-  },
+  }
 
-  set: function (attr, val) {
+  set(attr, val) {
     this.meta[attr] = val;
-  },
-});
+  }
+}
+
+registerClass("classes.Metadata", Metadata);
 
 /**
  * On a second thought, using meta wrappers/adapters does not seems like a such good idea.
  * We probably should have an model class governed by a metadata, not an adapter
  */
-dojo.declare("classes.BuildingMeta", classes.Metadata, {
-  _metaCache: null,
-  _metaCacheStage: null,
+class BuildingMeta extends classes.Metadata {
+  _metaCache = null;
+  _metaCacheStage = null;
 
   // We need to avoid to use the function since it is slow, use get method intead which should be faster
-  getMeta: function () {
-    var bld = this.meta;
+  getMeta() {
+    const bld = this.meta;
     if (bld.stage !== this._metaCacheStage) {
-      this._metaCache = null; // invalidate cache if the stage has changed
+      // invalidate cache if the stage has changed
+      this._metaCache = null;
     }
     if (this._metaCache) {
       return this._metaCache;
     }
 
     if (bld.stages) {
-      //some specific hack for stagable buildings
+      // some specific hack for stagable buildings
       if (bld.stage >= bld.stages.length) {
         bld.stage = bld.stages.length - 1;
       }
-      var currentStage = bld.stages[bld.stage || 0];
+      const currentStage = bld.stages[bld.stage || 0];
 
-      var copy = {};
-      for (var attr in bld) {
-        // if (currentStage.hasOwnProperty(attr)) {
-        // 	copy[attr] = currentStage[attr];
-        // }
-        if (bld.hasOwnProperty(attr)) {
+      const copy = {};
+      for (const attr in bld) {
+        if (Object.prototype.hasOwnProperty.call(bld, attr)) {
           copy[attr] = bld[attr];
         }
       }
 
-      for (attr in currentStage) {
-        if (currentStage.hasOwnProperty(attr)) {
+      for (const attr in currentStage) {
+        if (Object.prototype.hasOwnProperty.call(currentStage, attr)) {
           copy[attr] = currentStage[attr];
         }
       }
@@ -72,43 +72,43 @@ dojo.declare("classes.BuildingMeta", classes.Metadata, {
       this._metaCacheStage = bld.stage;
     }
     return this._metaCache;
-  },
+  }
 
   /**
    * Strongly encourage to use this function for faster access
    */
-  get: function (attr) {
-    var bld = this.meta;
+  get(attr) {
+    const bld = this.meta;
     if (bld.stage !== this._metaCacheStage) {
-      this._metaCache = null; // invalidate cache if the stage has changed
+      // invalidate cache if the stage has changed
+      this._metaCache = null;
     }
     if (this._metaCache) {
       return this._metaCache[attr];
     }
 
     if (bld.stages) {
-      //some specific hack for stagable buildings
+      // some specific hack for stagable buildings
       if (bld.stage >= bld.stages.length) {
         bld.stage = bld.stages.length - 1;
       }
-      var currentStage = bld.stages[bld.stage || 0];
-      if (!currentStage.hasOwnProperty(attr)) {
+      const currentStage = bld.stages[bld.stage || 0];
+      if (!Object.prototype.hasOwnProperty.call(currentStage, attr)) {
         return bld[attr];
       } else {
         return currentStage[attr];
       }
     }
     return bld[attr];
-  },
+  }
 
-  set: function (attr, value) {
-    var bld = this.meta;
+  set(attr, value) {
+    const bld = this.meta;
     if (bld.stages) {
-      var stage = bld.stages[bld.stage || 0];
+      const stage = bld.stages[bld.stage || 0];
 
-      //try to set stage attribute if defined in metadata
+      // try to set stage attribute if defined in metadata
       if (stage[attr] != undefined) {
-        //throw "Invalid attribute '" + attr + "'";
         stage[attr] = value;
         return;
       }
@@ -121,8 +121,10 @@ dojo.declare("classes.BuildingMeta", classes.Metadata, {
         this._metaCache[attr] = value;
       }
     }
-  },
-});
+  }
+}
+
+registerClass("classes.BuildingMeta", BuildingMeta);
 
 dojo.declare(
   "classes.managers.BuildingsManager",
