@@ -60,7 +60,7 @@ dojo.declare(
           return effectValue * bld.on;
         },
       });
-      this.pactsManager = new classes.religion.pactsManager(game);
+      this.pactsManager = new classes.religion.PactsManager(game);
       this.registerMeta("stackable", this.pactsManager.pacts, null);
       this.setEffectsCachedExisting();
 
@@ -3219,7 +3219,7 @@ class RefineBtn extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("classes.ui.religion.RefineBtn", RefineBtn);
 
-dojo.declare("classes.religion.pactsManager", null, {
+dojo.declare("classes.religion.PactsManager", null, {
   game: null,
   necrocornDeficit: 0,
   fractureNecrocornDeficit: 50,

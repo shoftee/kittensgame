@@ -40,7 +40,7 @@ const DECLARE_CLASSES = [
   "classes.managers.VoidManager",
   "classes.managers.WorkshopManager",
   "classes.queue.manager",
-  "classes.religion.pactsManager",
+  "classes.religion.PactsManager",
   "classes.tab.TimeTab",
   "classes.ui.ChallengeEffectsPanel",
   "classes.ui.ChallengePanel",
