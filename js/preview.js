@@ -6,30 +6,27 @@
  *
  */
 
-var Preview = dojo.declare("classes.game.Preview", null, {
-  /** @type {GamePage} */
-  game: null,
-
-  /** @type {string} the kgnet share token we are previewing, null outside preview mode */
-  saveId: null,
-
-  /** Cloud metadata for the save, when the backend bothers to send it. */
-  meta: null,
-
-  /** @type {HTMLElement} */
-  bannerNode: null,
-
-  /** @param {GamePage} game */
-  constructor: function (game) {
+class Preview {
+  constructor(game) {
+    /** @type {GamePage} */
     this.game = game;
-  },
+
+    /** @type {string} the kgnet share token we are previewing, null outside preview mode */
+    this.saveId = null;
+
+    /** Cloud metadata for the save, when the backend bothers to send it. */
+    this.meta = null;
+
+    /** @type {HTMLElement} */
+    this.bannerNode = null;
+  }
 
   /**
    * Boot the game from a KGNet save instead of localStorage.
    * @param {string} saveId - a share token, not a save guid (guids repeat across accounts)
    */
-  boot: function (saveId) {
-    var self = this;
+  boot(saveId) {
+    const self = this;
 
     this.saveId = saveId;
     this.game.previewMode = true;
@@ -53,15 +50,15 @@ var Preview = dojo.declare("classes.game.Preview", null, {
             : $I("preview.error.network"),
         );
       });
-  },
+  }
 
   /**
    * Hand the downloaded blob to the regular load path. Storage is a detached
    * in-memory shim by this point, so this write goes nowhere near the real save.
    * @param {string} blob - compressed or raw save data, exactly as save() writes it
    */
-  _apply: function (blob) {
-    var game = this.game;
+  _apply(blob) {
+    const game = this.game;
 
     LCstorage["com.nuclearunicorn.kittengame.savedata"] = blob;
 
@@ -83,13 +80,13 @@ var Preview = dojo.declare("classes.game.Preview", null, {
 
     this.renderBanner();
     game.msg($I("preview.msg.readonly"), "important");
-  },
+  }
 
   /**
    * Strip the top bar links that would mutate a save.
    */
-  _lockChrome: function () {
-    var ids = [
+  _lockChrome() {
+    const ids = [
       "save-link",
       "reset-link",
       "wipe-link",
@@ -97,12 +94,12 @@ var Preview = dojo.declare("classes.game.Preview", null, {
       "options-link",
     ];
 
-    for (var i = 0; i < ids.length; i++) {
-      var node = dojo.byId(ids[i]);
+    for (let i = 0; i < ids.length; i++) {
+      const node = dojo.byId(ids[i]);
       if (!node || !node.parentNode) {
         continue;
       }
-      var separator = node.nextSibling;
+      const separator = node.nextSibling;
       if (
         separator &&
         separator.nodeType == 3 &&
@@ -112,26 +109,26 @@ var Preview = dojo.declare("classes.game.Preview", null, {
       }
       node.parentNode.removeChild(node);
     }
-  },
+  }
 
   /** @param {string} reason */
-  _fail: function (reason) {
+  _fail(reason) {
     console.error("preview: unable to load save", this.saveId, reason);
     $("#loadingProgressBar").hide();
     this._setLoadingMessage(reason);
-  },
+  }
 
   /** @param {string} html */
-  _setLoadingMessage: function (html) {
+  _setLoadingMessage(html) {
     $("#loadingContainer").show();
     $("#loadingProgressInfo").html(html);
-  },
+  }
 
   /**
    * "You are looking at readonly preview" banner
    */
-  renderBanner: function () {
-    var node = dojo.byId("previewBanner");
+  renderBanner() {
+    const node = dojo.byId("previewBanner");
 
     if (!node) {
       return;
@@ -168,16 +165,18 @@ var Preview = dojo.declare("classes.game.Preview", null, {
     );
 
     dojo.style(node, "display", "flex");
-  },
+  }
 
   /** @returns {string} the cloud label, falling back to a short guid */
-  _saveTitle: function () {
+  _saveTitle() {
     if (this.meta && this.meta.label) {
       return this.meta.label;
     }
     return this.saveId ? this.saveId.substring(this.saveId.length - 4) : "";
-  },
-});
+  }
+}
+
+registerClass("classes.game.Preview", Preview);
 
 //----------------------------------------------------------------------------
 // Statics. index.html needs these before a GamePage (and therefore game.preview)

@@ -25,7 +25,6 @@ const DECLARE_CLASSES = [
   "classes.Metadata",
   "classes.diplomacy.ui.EldersPanel",
   "classes.diplomacy.ui.RacePanel",
-  "classes.game.Preview",
   "classes.managers.BuildingsManager",
   "classes.managers.ChallengesManager",
   "classes.managers.DiplomacyManager",
@@ -153,7 +152,7 @@ describe("dojo/ES class hierarchy invariants", () => {
     // the harness leaves on declare classes that pass through this suite's
     // boot: spot-check the count instead of walking namespaces (a namespace
     // walk hangs under jest's module registry).
-    expect(DECLARE_CLASSES.length).toBeGreaterThan(59);
+    expect(DECLARE_CLASSES.length).toBeGreaterThan(58);
   });
 
   it("no declare class inherits from an ES class", () => {
