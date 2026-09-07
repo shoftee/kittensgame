@@ -1038,39 +1038,39 @@ class ChallengeBtnController
 
 registerClass("classes.ui.ChallengeBtnController", ChallengeBtnController);
 
-dojo.declare("classes.ui.ChallengePanel", com.nuclearunicorn.game.ui.Panel, {
-  game: null,
+class ChallengePanel extends com.nuclearunicorn.game.ui.Panel {
+  game = null;
 
-  constructor: function () {
+  constructor(...args) {
+    super(...args);
     this.resetMessage = null;
-  },
+  }
 
-  render: function (container) {
-    var content = this.inherited("render", arguments);
+  render(container) {
+    const content = super.render(container);
     this.updateResetMessage();
 
-    var self = this;
-    var controller = new classes.ui.ChallengeBtnController(self.game);
-    this.game.challenges.challenges.forEach(function (challenge, i) {
-      var button = new com.nuclearunicorn.game.ui.BuildingBtn(
+    const controller = new classes.ui.ChallengeBtnController(this.game);
+    this.game.challenges.challenges.forEach((challenge) => {
+      const button = new com.nuclearunicorn.game.ui.BuildingBtn(
         { id: challenge.name, controller: controller },
-        self.game,
+        this.game,
       );
       button.render(content);
-      self.addChild(button);
+      this.addChild(button);
     });
-  },
+  }
 
-  update: function () {
-    this.inherited(arguments);
+  update() {
+    super.update();
     this.updateResetMessage();
-  },
+  }
 
-  updateResetMessage: function () {
-    var numPending = this.game.challenges.getCountPending();
+  updateResetMessage() {
+    const numPending = this.game.challenges.getCountPending();
 
     if (!this.resetMessage) {
-      //Create the reset message if it doesn't exist.
+      // Create the reset message if it doesn't exist.
       this.resetMessage = dojo.create(
         "span",
         { style: "display: inline-block; margin-bottom: 16px" },
@@ -1078,25 +1078,27 @@ dojo.declare("classes.ui.ChallengePanel", com.nuclearunicorn.game.ui.Panel, {
       );
     }
 
-    //Set the text inside the reset message.
-    var msgText = $I("challendge.panel.pending", [numPending]);
+    // Set the text inside the reset message.
+    let msgText = $I("challendge.panel.pending", [numPending]);
     if (this.game.bld.get("chronosphere").val > 0) {
       msgText += $I("challendge.btn.chronosphere.desc");
     }
 
-    //Don't update every frame, just update if something has changed since last update:
+    // Don't update every frame, just update if something has changed since last update:
     if (this.resetMessage.innerHTML != msgText) {
       this.resetMessage.innerHTML = msgText;
     }
 
-    //Hide the reset message if zero Challenges are pending:
+    // Hide the reset message if zero Challenges are pending:
     dojo.style(
       this.resetMessage,
       "display",
       numPending > 0 ? "inline-block" : "none",
     );
-  },
-});
+  }
+}
+
+registerClass("classes.ui.ChallengePanel", ChallengePanel);
 
 dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
   statics: {
