@@ -2915,23 +2915,23 @@ registerClass(
   BuildingResearchBtn,
 );
 
-dojo.declare("com.nuclearunicorn.game.ui.Spacer", null, {
-  title: "",
-
-  constructor: function (title) {
+class Spacer {
+  constructor(title) {
     this.title = title;
-  },
+  }
 
-  render: function (container) {
+  render(container) {
     dojo.create(
       "div",
       { innerHTML: this.title, className: "spacer" },
       container,
     );
-  },
+  }
 
-  update: function () {},
-});
+  update() {}
+}
+
+registerClass("com.nuclearunicorn.game.ui.Spacer", Spacer);
 
 dojo.declare("com.nuclearunicorn.game.ui.ContentRowRenderer", null, {
   twoRows: false, //by default every tab/panel has one row only
