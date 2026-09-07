@@ -433,138 +433,138 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
  *
  * TODO: all ui logic should be completely detached. Ideally game.msg should just post ("/msg") topic.
  */
-dojo.declare("com.nuclearunicorn.game.log.Console", null, {
-  static: {
-    filters: {
-      astronomicalEvent: {
-        title: $I("console.filter.astronomicalEvent"),
-        enabled: true,
-        unlocked: false,
-      },
-      hunt: {
-        title: $I("console.filter.hunt"),
-        enabled: true,
-        unlocked: false,
-      },
-      trade: {
-        title: $I("console.filter.trade"),
-        enabled: true,
-        unlocked: false,
-      },
-      craft: {
-        title: $I("console.filter.craft"),
-        enabled: true,
-        unlocked: false,
-      },
-      workshopAutomation: {
-        title: $I("console.filter.workshopAutomation"),
-        enabled: true,
-        unlocked: false,
-      },
-      meteor: {
-        title: $I("console.filter.meteor"),
-        enabled: true,
-        unlocked: false,
-      },
-      ivoryMeteor: {
-        title: $I("console.filter.ivoryMeteor"),
-        enabled: true,
-        unlocked: false,
-      },
-      unicornRift: {
-        title: $I("console.filter.unicornRift"),
-        enabled: true,
-        unlocked: false,
-      },
-      unicornSacrifice: {
-        title: $I("console.filter.unicornSacrifice"),
-        enabled: true,
-        unlocked: false,
-      },
-      alicornRift: {
-        title: $I("console.filter.alicornRift"),
-        enabled: true,
-        unlocked: false,
-      },
-      alicornSacrifice: {
-        title: $I("console.filter.alicornSacrifice"),
-        enabled: true,
-        unlocked: false,
-      },
-      alicornCorruption: {
-        title: $I("console.filter.alicornCorruption"),
-        enabled: true,
-        unlocked: false,
-      },
-      tcShatter: {
-        title: $I("console.filter.tcShatter"),
-        enabled: true,
-        unlocked: false,
-      },
-      tcRefine: {
-        title: $I("console.filter.tcRefine"),
-        enabled: true,
-        unlocked: false,
-      },
-      faith: {
-        title: $I("console.filter.faith"),
-        enabled: true,
-        unlocked: false,
-      },
-      elders: {
-        title: $I("console.filter.elders"),
-        enabled: true,
-        unlocked: false,
-      },
-      blackcoin: {
-        title: $I("console.filter.blackcoin"),
-        enabled: true,
-        unlocked: false,
-      },
-      festival: {
-        title: $I("console.filter.festival"),
-        enabled: true,
-        unlocked: false,
-      },
-      undo: {
-        title: $I("console.filter.undo"),
-        enabled: true,
-        unlocked: false,
-      },
-      explore: {
-        title: $I("console.filter.explore"),
-        enabled: true,
-        unlocked: false,
-      },
-      combat: {
-        title: $I("console.filter.combat"),
-        enabled: true,
-        unlocked: false,
-      },
+class Console {
+  // The shared filter catalog every Console instance clones its state from.
+  static filters = {
+    astronomicalEvent: {
+      title: $I("console.filter.astronomicalEvent"),
+      enabled: true,
+      unlocked: false,
     },
-  },
+    hunt: {
+      title: $I("console.filter.hunt"),
+      enabled: true,
+      unlocked: false,
+    },
+    trade: {
+      title: $I("console.filter.trade"),
+      enabled: true,
+      unlocked: false,
+    },
+    craft: {
+      title: $I("console.filter.craft"),
+      enabled: true,
+      unlocked: false,
+    },
+    workshopAutomation: {
+      title: $I("console.filter.workshopAutomation"),
+      enabled: true,
+      unlocked: false,
+    },
+    meteor: {
+      title: $I("console.filter.meteor"),
+      enabled: true,
+      unlocked: false,
+    },
+    ivoryMeteor: {
+      title: $I("console.filter.ivoryMeteor"),
+      enabled: true,
+      unlocked: false,
+    },
+    unicornRift: {
+      title: $I("console.filter.unicornRift"),
+      enabled: true,
+      unlocked: false,
+    },
+    unicornSacrifice: {
+      title: $I("console.filter.unicornSacrifice"),
+      enabled: true,
+      unlocked: false,
+    },
+    alicornRift: {
+      title: $I("console.filter.alicornRift"),
+      enabled: true,
+      unlocked: false,
+    },
+    alicornSacrifice: {
+      title: $I("console.filter.alicornSacrifice"),
+      enabled: true,
+      unlocked: false,
+    },
+    alicornCorruption: {
+      title: $I("console.filter.alicornCorruption"),
+      enabled: true,
+      unlocked: false,
+    },
+    tcShatter: {
+      title: $I("console.filter.tcShatter"),
+      enabled: true,
+      unlocked: false,
+    },
+    tcRefine: {
+      title: $I("console.filter.tcRefine"),
+      enabled: true,
+      unlocked: false,
+    },
+    faith: {
+      title: $I("console.filter.faith"),
+      enabled: true,
+      unlocked: false,
+    },
+    elders: {
+      title: $I("console.filter.elders"),
+      enabled: true,
+      unlocked: false,
+    },
+    blackcoin: {
+      title: $I("console.filter.blackcoin"),
+      enabled: true,
+      unlocked: false,
+    },
+    festival: {
+      title: $I("console.filter.festival"),
+      enabled: true,
+      unlocked: false,
+    },
+    undo: {
+      title: $I("console.filter.undo"),
+      enabled: true,
+      unlocked: false,
+    },
+    explore: {
+      title: $I("console.filter.explore"),
+      enabled: true,
+      unlocked: false,
+    },
+    combat: {
+      title: $I("console.filter.combat"),
+      enabled: true,
+      unlocked: false,
+    },
+  };
 
-  messages: null,
-  maxMessages: 40,
-  messageIdCounter: 0,
-  ui: null,
+  messages = null;
+  maxMessages = 40;
+  messageIdCounter = 0;
+
+  ui = null;
   /** @type {GamePage} */
-  game: null,
+  game = null;
   /** @type {Record<string, {title: string, enabled: boolean, unlocked: boolean, defaultUnlocked?: boolean}>} */
-  filters: null,
+  filters = null;
 
-  constructor: function (game) {
+  constructor(game) {
     this.game = game;
     this.messages = [];
-    this.filters = dojo.clone(this.static.filters);
-  },
+    this.filters = dojo.clone(Console.filters);
+  }
 
   /**
    * Prints message in the console. Returns a DOM node for the last created message
    */
-  msg: function (message, type, tag, noBullet) {
+  msg(message, type, tag, noBullet) {
     if (tag && this.filters[tag]) {
-      var filter = this.filters[tag];
+      const filter = this.filters[tag];
 
       if (!filter.unlocked) {
         filter.unlocked = true;
@@ -574,9 +574,9 @@ dojo.declare("com.nuclearunicorn.game.log.Console", null, {
       }
     }
 
-    var hasCalendarTech = this.game.science.get("calendar").researched;
+    const hasCalendarTech = this.game.science.get("calendar").researched;
 
-    var logmsg = {
+    const logmsg = {
       text: message,
       type: type,
       tag: tag,
@@ -602,50 +602,50 @@ dojo.declare("com.nuclearunicorn.game.log.Console", null, {
     this.ui.notifyLogEvent(logmsg);
 
     return logmsg;
-  },
+  }
 
-  clear: function () {
+  clear() {
     this.messages = [];
     this.ui.renderConsoleLog();
-  },
+  }
 
-  //Sets a single filter to be not unlocked anymore
-  lockFilter: function (filterName) {
-    var filter = this.filters[filterName];
+  // Sets a single filter to be not unlocked anymore
+  lockFilter(filterName) {
+    const filter = this.filters[filterName];
     if (filter) {
       filter.unlocked = false;
       this.ui.renderFilters();
     } else {
       console.error("Error: Invalid filter name passed to lockFilter.");
     }
-  },
+  }
 
-  resetState: function () {
-    for (var fId in this.filters) {
-      var filter = this.filters[fId];
+  resetState() {
+    for (const fId in this.filters) {
+      const filter = this.filters[fId];
       filter.unlocked = filter.defaultUnlocked || false;
       filter.enabled = true;
     }
-    //TODO: find usage and call ui.renderFilters
+    // TODO: find usage and call ui.renderFilters
     this.ui.renderFilters();
-  },
+  }
 
-  save: function (saveData) {
-    var saveFilters = {};
-    for (var fId in this.filters) {
-      var filter = this.filters[fId];
+  save(saveData) {
+    const saveFilters = {};
+    for (const fId in this.filters) {
+      const filter = this.filters[fId];
       saveFilters[fId] = { unlocked: filter.unlocked, enabled: filter.enabled };
     }
 
     saveData.console = {
       filters: saveFilters,
     };
-  },
+  }
 
-  load: function (saveData) {
+  load(saveData) {
     if (saveData.console && saveData.console.filters) {
-      for (var fId in saveData.console.filters) {
-        var savedFilter = saveData.console.filters[fId];
+      for (const fId in saveData.console.filters) {
+        const savedFilter = saveData.console.filters[fId];
 
         if (this.filters[fId]) {
           this.filters[fId].unlocked = savedFilter.unlocked;
@@ -653,8 +653,10 @@ dojo.declare("com.nuclearunicorn.game.log.Console", null, {
         }
       }
     }
-  },
-});
+  }
+}
+
+registerClass("com.nuclearunicorn.game.log.Console", Console);
 
 class ButtonController {
   constructor(game, controllerOpts) {
