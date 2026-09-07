@@ -1622,36 +1622,40 @@ registerClass(
   PlanetBuildingBtnController,
 );
 
-dojo.declare("classes.ui.space.PlanetPanel", com.nuclearunicorn.game.ui.Panel, {
-  planet: null,
+class PlanetPanel extends com.nuclearunicorn.game.ui.Panel {
+  constructor(name, manager) {
+    super(name, manager);
 
-  render: function () {
-    var container = this.inherited("render", arguments);
+    this.planet = null;
+  }
 
-    var self = this;
+  render(container) {
+    const content = super.render(container);
 
-    var controller = new classes.ui.space.PlanetBuildingBtnController(
+    const self = this;
+
+    const controller = new classes.ui.space.PlanetBuildingBtnController(
       this.game,
     );
-    this.planet.buildings.forEach(function (building, i) {
-      var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
+    this.planet.buildings.forEach(function (building) {
+      const button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
         { id: building.name, planet: self.planet, controller: controller },
         self.game,
       );
 
-      button.render(container);
+      button.render(content);
       self.addChild(button);
     });
-    return container;
-  },
+    return content;
+  }
 
-  update: function () {
+  update() {
     if (
       !this.planet.reached &&
       this.planet.unlocked &&
       this.planet.routeDays > 0
     ) {
-      var routeSpeed =
+      const routeSpeed =
         this.game.getEffect("routeSpeed") != 0
           ? this.game.getEffect("routeSpeed")
           : 1;
@@ -1663,28 +1667,31 @@ dojo.declare("classes.ui.space.PlanetPanel", com.nuclearunicorn.game.ui.Panel, {
       this.title.innerHTML = this.name;
     }
 
-    this.inherited(arguments);
-  },
-});
+    super.update();
+  }
+}
 
-dojo.declare(
-  "classes.ui.space.FurthestRingPanel",
-  [classes.ui.space.PlanetPanel],
-  {
-    constructor: function (title, manager, game) {
-      this.game = game;
-    },
+registerClass("classes.ui.space.PlanetPanel", PlanetPanel);
 
-    render: function (container) {
-      //var wrapper = new mixin.IReactAware(WChiral, this.game);
+class FurthestRingPanel extends classes.ui.space.PlanetPanel {
+  constructor(title, manager, game) {
+    super(title, manager);
 
-      var content = this.inherited("render", arguments);
-      //wrapper.render(content);
+    /** @type {GamePage} */
+    this.game = game;
+  }
 
-      return content;
-    },
-  },
-);
+  render(container) {
+    //var wrapper = new mixin.IReactAware(WChiral, this.game);
+
+    const content = super.render(container);
+    //wrapper.render(content);
+
+    return content;
+  }
+}
+
+registerClass("classes.ui.space.FurthestRingPanel", FurthestRingPanel);
 
 dojo.declare(
   "com.nuclearunicorn.game.ui.tab.SpaceTab",
