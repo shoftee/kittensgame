@@ -433,7 +433,7 @@ describe("game", () => {
     }
 
     // -------- buyBcoin / sellBcoin --------
-    const _reserves = new classes.reserveMan(game);
+    const _reserves = new classes.ReservesManager(game);
     const price = game.calendar.getCryptoPrice();
     const chronoVector = [
       [2e6 / price, 2e6, 2e6 * price],

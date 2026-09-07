@@ -1,45 +1,45 @@
-// Unit tests for classes.reserveMan.
+// Unit tests for classes.ReservesManager.
 import { classes } from "../helpers/namespaces";
 import { expectRegistered } from "../helpers/dojo";
 
-describe("classes.reserveMan", () => {
+describe("classes.ReservesManager", () => {
   let game;
-  let reserveMan;
+  let reservesManager;
 
   beforeEach(() => {
     game = createFakeGame();
-    reserveMan = new classes.reserveMan(game);
-    // In the actual game, game.challenges.reserves IS the reserveMan instance (line 38 of challenges.js)
-    game.challenges.reserves = reserveMan;
+    reservesManager = new classes.ReservesManager(game);
+    // In the actual game, game.challenges.reserves IS the ReservesManager instance
+    game.challenges.reserves = reservesManager;
     // Methods expect reserveResources/reserveKittens to be initialized objects/arrays
-    reserveMan.resetState();
+    reservesManager.resetState();
   });
 
   test("is registered under its dotted path", () => {
-    expectRegistered("classes.reserveMan");
+    expectRegistered("classes.ReservesManager");
   });
 
   test("constructor stores the game reference", () => {
-    expect(reserveMan.game).toBe(game);
+    expect(reservesManager.game).toBe(game);
   });
 
   test("initial state has empty reserves after resetState", () => {
-    expect(reserveMan.reserveResources).toEqual({});
-    expect(reserveMan.reserveKittens).toEqual([]);
-    expect(reserveMan.reserveCryochambers).toBe(0);
+    expect(reservesManager.reserveResources).toEqual({});
+    expect(reservesManager.reserveKittens).toEqual([]);
+    expect(reservesManager.reserveCryochambers).toBe(0);
   });
 
   describe("resetState", () => {
     test("clears reserves to initial empty state", () => {
-      reserveMan.reserveResources = { catnip: 100 };
-      reserveMan.reserveKittens = [{ name: "kitten1" }];
-      reserveMan.reserveCryochambers = 5;
+      reservesManager.reserveResources = { catnip: 100 };
+      reservesManager.reserveKittens = [{ name: "kitten1" }];
+      reservesManager.reserveCryochambers = 5;
 
-      reserveMan.resetState();
+      reservesManager.resetState();
 
-      expect(reserveMan.reserveResources).toEqual({});
-      expect(reserveMan.reserveKittens).toEqual([]);
-      expect(reserveMan.reserveCryochambers).toBe(0);
+      expect(reservesManager.reserveResources).toEqual({});
+      expect(reservesManager.reserveKittens).toEqual([]);
+      expect(reservesManager.reserveCryochambers).toBe(0);
     });
   });
 
@@ -48,18 +48,18 @@ describe("classes.reserveMan", () => {
       game.bld.get.mockReturnValue({ val: 0 });
       game.getEffect.mockReturnValue(0);
 
-      reserveMan.calculateReserveResources();
+      reservesManager.calculateReserveResources();
 
-      expect(reserveMan.reserveResources).toEqual({});
+      expect(reservesManager.reserveResources).toEqual({});
     });
 
     test("does nothing when resStasisRatio is 0", () => {
       game.bld.get.mockReturnValue({ val: 1 });
       game.getEffect.mockReturnValue(0);
 
-      reserveMan.calculateReserveResources();
+      reservesManager.calculateReserveResources();
 
-      expect(reserveMan.reserveResources).toEqual({});
+      expect(reservesManager.reserveResources).toEqual({});
     });
 
     test("skips timeCrystal resource", () => {
@@ -70,10 +70,12 @@ describe("classes.reserveMan", () => {
         { name: "catnip", value: 1000, craftable: false },
       ];
 
-      reserveMan.calculateReserveResources();
+      reservesManager.calculateReserveResources();
 
-      expect(reserveMan.reserveResources).not.toHaveProperty("timeCrystal");
-      expect(reserveMan.reserveResources.catnip).toBeGreaterThan(0);
+      expect(reservesManager.reserveResources).not.toHaveProperty(
+        "timeCrystal",
+      );
+      expect(reservesManager.reserveResources.catnip).toBeGreaterThan(0);
     });
 
     test("skips non-persistable craftable resources without flux condensator", () => {
@@ -85,10 +87,10 @@ describe("classes.reserveMan", () => {
         { name: "wood", value: 500, craftable: true },
       ];
 
-      reserveMan.calculateReserveResources();
+      reservesManager.calculateReserveResources();
 
-      expect(reserveMan.reserveResources).not.toHaveProperty("steel");
-      expect(reserveMan.reserveResources.wood).toBeGreaterThan(0);
+      expect(reservesManager.reserveResources).not.toHaveProperty("steel");
+      expect(reservesManager.reserveResources.wood).toBeGreaterThan(0);
     });
 
     test("calculates simple non-craftable resource reserve", () => {
@@ -99,10 +101,10 @@ describe("classes.reserveMan", () => {
         { name: "catnip", value: 1000, craftable: false },
       ];
 
-      reserveMan.calculateReserveResources();
+      reservesManager.calculateReserveResources();
 
       // catnip: 1000 * 0.1 = 100
-      expect(reserveMan.reserveResources.catnip).toBe(100);
+      expect(reservesManager.reserveResources.catnip).toBe(100);
     });
 
     test("calculates craftable resource reserve using sqrt formula", () => {
@@ -113,10 +115,10 @@ describe("classes.reserveMan", () => {
         { name: "steel", value: 10000, craftable: true },
       ];
 
-      reserveMan.calculateReserveResources();
+      reservesManager.calculateReserveResources();
 
       // steel: sqrt(10000) * 0.1 * 100 = 100 * 10 = 1000
-      expect(reserveMan.reserveResources.steel).toBe(1000);
+      expect(reservesManager.reserveResources.steel).toBe(1000);
     });
 
     test("respects Number.MAX_VALUE cap", () => {
@@ -126,9 +128,9 @@ describe("classes.reserveMan", () => {
         { name: "catnip", value: 1e20, craftable: false },
       ];
 
-      reserveMan.calculateReserveResources();
+      reservesManager.calculateReserveResources();
 
-      expect(reserveMan.reserveResources.catnip).toBeLessThanOrEqual(
+      expect(reservesManager.reserveResources.catnip).toBeLessThanOrEqual(
         Number.MAX_VALUE,
       );
     });
@@ -139,10 +141,10 @@ describe("classes.reserveMan", () => {
       game.time.getVSU.mockReturnValue({ on: 0 });
       game.village.sim.kittens = [{ name: "kitten1" }];
 
-      reserveMan.calculateReserveKittens();
+      reservesManager.calculateReserveKittens();
 
       expect(game.village.sim.kittens.length).toBe(1);
-      expect(reserveMan.reserveKittens).toEqual([]);
+      expect(reservesManager.reserveKittens).toEqual([]);
     });
 
     test("reserves kittens up to cryochamber count", () => {
@@ -155,12 +157,12 @@ describe("classes.reserveMan", () => {
         game.village.sim.kittens.sort((a, b) => a.exp - b.exp);
       });
 
-      reserveMan.calculateReserveKittens();
+      reservesManager.calculateReserveKittens();
 
       // Two kittens should be reserved (exact selection depends on sort order)
-      expect(reserveMan.reserveKittens).toHaveLength(2);
+      expect(reservesManager.reserveKittens).toHaveLength(2);
       // Reserved kittens should have their special properties stripped
-      for (const k of reserveMan.reserveKittens) {
+      for (const k of reservesManager.reserveKittens) {
         expect(k.job).toBeUndefined();
         expect(k.isLeader).toBeUndefined();
         expect(k.engineerSpeciality).toBeUndefined();
@@ -178,9 +180,9 @@ describe("classes.reserveMan", () => {
       game.village.sim.kittens = [kitten];
       game.village.sim.sortKittensByExp.mockImplementation(() => {});
 
-      reserveMan.calculateReserveKittens();
+      reservesManager.calculateReserveKittens();
 
-      const reserved = reserveMan.reserveKittens[0];
+      const reserved = reservesManager.reserveKittens[0];
       expect(reserved.job).toBeUndefined();
       expect(reserved.isLeader).toBeUndefined();
       expect(reserved.engineerSpeciality).toBeUndefined();
@@ -189,40 +191,40 @@ describe("classes.reserveMan", () => {
 
   describe("calculateReserves", () => {
     test("calls calculateReserveResources", () => {
-      const spy = jest.spyOn(reserveMan, "calculateReserveResources");
+      const spy = jest.spyOn(reservesManager, "calculateReserveResources");
       game.time.getVSU.mockReturnValue({ on: 0 });
       game.challenges.getChallenge.mockReturnValue({ pending: false });
 
-      reserveMan.calculateReserves(false);
+      reservesManager.calculateReserves(false);
 
       expect(spy).toHaveBeenCalled();
     });
 
     test("calls calculateReserveKittens when postApocalypse not pending", () => {
-      const spy = jest.spyOn(reserveMan, "calculateReserveKittens");
+      const spy = jest.spyOn(reservesManager, "calculateReserveKittens");
       game.time.getVSU.mockReturnValue({ on: 1 });
       game.challenges.getChallenge.mockReturnValue({ pending: false });
 
-      reserveMan.calculateReserves(false);
+      reservesManager.calculateReserves(false);
 
       expect(spy).toHaveBeenCalled();
     });
 
     test("skips calculateReserveKittens when postApocalypse pending and not ironWill", () => {
-      const spy = jest.spyOn(reserveMan, "calculateReserveKittens");
+      const spy = jest.spyOn(reservesManager, "calculateReserveKittens");
       game.challenges.getChallenge.mockReturnValue({ pending: true });
 
-      reserveMan.calculateReserves(false);
+      reservesManager.calculateReserves(false);
 
       expect(spy).not.toHaveBeenCalled();
     });
 
     test("calls calculateReserveKittens when postApocalypse pending but ironWill", () => {
-      const spy = jest.spyOn(reserveMan, "calculateReserveKittens");
+      const spy = jest.spyOn(reservesManager, "calculateReserveKittens");
       game.time.getVSU.mockReturnValue({ on: 1 });
       game.challenges.getChallenge.mockReturnValue({ pending: true });
 
-      reserveMan.calculateReserves(true);
+      reservesManager.calculateReserves(true);
 
       expect(spy).toHaveBeenCalled();
     });
@@ -231,10 +233,10 @@ describe("classes.reserveMan", () => {
       game.time.getVSU.mockReturnValue({ on: 3 });
       game.challenges.getChallenge.mockReturnValue({ pending: false });
 
-      reserveMan.calculateReserves(false);
-      reserveMan.calculateReserves(false);
+      reservesManager.calculateReserves(false);
+      reservesManager.calculateReserves(false);
 
-      expect(reserveMan.reserveCryochambers).toBe(6);
+      expect(reservesManager.reserveCryochambers).toBe(6);
     });
   });
 
@@ -251,9 +253,9 @@ describe("classes.reserveMan", () => {
         }
         return { maxValue: 0, value: 0 };
       });
-      reserveMan.reserveResources = { catnip: 8000, wood: 500 };
+      reservesManager.reserveResources = { catnip: 8000, wood: 500 };
 
-      reserveMan.addReserves();
+      reservesManager.addReserves();
 
       // catnip has cap: value = max(current, reserve) = max(5000, 8000) = 8000
       expect(game.resPool.get("catnip").value).toBe(8000);
@@ -262,32 +264,32 @@ describe("classes.reserveMan", () => {
     });
 
     test("skips timeCrystal entirely", () => {
-      reserveMan.reserveResources = { timeCrystal: 100 };
-      reserveMan.addReserves();
-      expect(reserveMan.reserveResources.timeCrystal).toBeUndefined();
+      reservesManager.reserveResources = { timeCrystal: 100 };
+      reservesManager.addReserves();
+      expect(reservesManager.reserveResources.timeCrystal).toBeUndefined();
     });
 
     test("restores reserved kittens to village", () => {
       const kitten = { name: "kitten1" };
-      reserveMan.reserveKittens = [kitten];
+      reservesManager.reserveKittens = [kitten];
       game.village.sim.kittens = [];
 
-      reserveMan.addReserves();
+      reservesManager.addReserves();
 
       expect(game.village.sim.kittens).toContain(kitten);
-      expect(reserveMan.reserveKittens).toEqual([]);
+      expect(reservesManager.reserveKittens).toEqual([]);
     });
 
     test("accumulates usedCryochambers and unlocks it", () => {
-      reserveMan.reserveCryochambers = 5;
+      reservesManager.reserveCryochambers = 5;
       game.time.getVSU.mockReturnValue({ val: 0, on: 0, unlocked: false });
 
-      reserveMan.addReserves();
+      reservesManager.addReserves();
 
       expect(game.time.getVSU("usedCryochambers").val).toBe(5);
       expect(game.time.getVSU("usedCryochambers").on).toBe(5);
       expect(game.time.getVSU("usedCryochambers").unlocked).toBe(true);
-      expect(reserveMan.reserveCryochambers).toBe(0);
+      expect(reservesManager.reserveCryochambers).toBe(0);
     });
   });
 
@@ -296,14 +298,14 @@ describe("classes.reserveMan", () => {
       const kitten = {
         save: jest.fn(() => ({ name: "kitten1" })),
       };
-      reserveMan.reserveKittens = [kitten];
-      reserveMan.reserveResources = { catnip: 100 };
-      reserveMan.ironWillClaim = true;
-      reserveMan.reserveCryochambers = 3;
+      reservesManager.reserveKittens = [kitten];
+      reservesManager.reserveResources = { catnip: 100 };
+      reservesManager.ironWillClaim = true;
+      reservesManager.reserveCryochambers = 3;
       game.opts.compressSaveFile = false;
       game.village.jobNames = [];
 
-      const saveData = reserveMan.getSaveData();
+      const saveData = reservesManager.getSaveData();
 
       expect(saveData.reserveKittens).toEqual([{ name: "kitten1" }]);
       expect(saveData.reserveResources).toEqual({ catnip: 100 });
@@ -314,26 +316,26 @@ describe("classes.reserveMan", () => {
 
   describe("reservesExist", () => {
     test("returns truthy when reserveResources has keys", () => {
-      reserveMan.reserveResources = { catnip: 1 };
-      expect(reserveMan.reservesExist()).toBeTruthy();
+      reservesManager.reserveResources = { catnip: 1 };
+      expect(reservesManager.reservesExist()).toBeTruthy();
     });
 
     test("returns truthy when reserveKittens has length", () => {
-      reserveMan.reserveResources = {};
-      reserveMan.reserveKittens = [{}];
-      expect(reserveMan.reservesExist()).toBeTruthy();
+      reservesManager.reserveResources = {};
+      reservesManager.reserveKittens = [{}];
+      expect(reservesManager.reservesExist()).toBeTruthy();
     });
 
     test("returns falsy when both empty", () => {
-      reserveMan.reserveResources = {};
-      reserveMan.reserveKittens = [];
-      expect(reserveMan.reservesExist()).toBeFalsy();
+      reservesManager.reserveResources = {};
+      reservesManager.reserveKittens = [];
+      expect(reservesManager.reservesExist()).toBeFalsy();
     });
   });
 });
 
 const createFakeGame = () => {
-  const reserveMan = {}; // placeholder, will be replaced in beforeEach
+  const reservesManager = {}; // placeholder, will be replaced in beforeEach
 
   return {
     bld: { get: jest.fn(() => ({ val: 0 })) },
@@ -344,7 +346,7 @@ const createFakeGame = () => {
       get: jest.fn(() => ({ maxValue: 0, value: 0 })),
     },
     challenges: {
-      reserves: reserveMan, // will be replaced with the actual reserveMan instance in beforeEach
+      reserves: reservesManager, // will be replaced with the actual reservesManager instance in beforeEach
       getChallenge: jest.fn(() => ({ pending: false })),
     },
     time: {
