@@ -45,7 +45,6 @@ const DECLARE_CLASSES = [
   "classes.religion.pactsManager",
   "classes.reserveMan",
   "classes.tab.TimeTab",
-  "classes.trade.ui.SendExplorersButton",
   "classes.ui.ChallengeEffectsPanel",
   "classes.ui.ChallengePanel",
   "classes.ui.ChronoforgeWgt",

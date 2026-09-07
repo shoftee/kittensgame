@@ -2704,17 +2704,15 @@ registerClass(
   SendExplorersButtonController,
 );
 
-dojo.declare(
-  "classes.trade.ui.SendExplorersButton",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    afterRender: function () {
-      this.inherited(arguments);
+class SendExplorersButton extends com.nuclearunicorn.game.ui.ButtonModern {
+  afterRender() {
+    super.afterRender();
 
-      dojo.addClass(this.domNode, "explore");
-    },
-  },
-);
+    dojo.addClass(this.domNode, "explore");
+  }
+}
+
+registerClass("classes.trade.ui.SendExplorersButton", SendExplorersButton);
 
 //==================================================================================
 //									DIPLOMACY
