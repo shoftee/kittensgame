@@ -2046,67 +2046,66 @@ class UseHeatBtnController
 
 registerClass("classes.ui.time.UseHeatBtnController", UseHeatBtnController);
 
-dojo.declare(
-  "classes.ui.time.UseHeatBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    renderLinks: function () {
+class UseHeatBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  renderLinks() {
+    this.useAllLink = this.addLink(this.model.useAllLink);
+    dojo.addClass(this.useAllLink.link, "rightestLink");
+    if (this.model.customLink) {
+      this.custom = this.addLink(this.model.customLink);
+    }
+  }
+
+  update() {
+    super.update();
+
+    // If needed, update the value of the "all" link:
+    if (this.model.useAllLink.title != this.useAllLink.link.innerHTML) {
+      dojo.destroy(this.useAllLink.link);
       this.useAllLink = this.addLink(this.model.useAllLink);
       dojo.addClass(this.useAllLink.link, "rightestLink");
-      if (this.model.customLink) {
-        this.custom = this.addLink(this.model.customLink);
+      if (this.custom) {
+        dojo.place(this.useAllLink.link, this.custom.link, "before"); //Rearrange DOM
       }
-    },
+    }
+    dojo.style(
+      this.useAllLink.link,
+      "display",
+      this.model.useAllLink.visible ? "" : "none",
+    );
 
-    update: function () {
-      this.inherited(arguments);
-
-      //If needed, update the value of the "all" link:
-      if (this.model.useAllLink.title != this.useAllLink.link.innerHTML) {
-        dojo.destroy(this.useAllLink.link);
-        this.useAllLink = this.addLink(this.model.useAllLink);
-        dojo.addClass(this.useAllLink.link, "rightestLink");
-        if (this.custom) {
-          dojo.place(this.useAllLink.link, this.custom.link, "before"); //Rearrange DOM
-        }
-      }
+    if (this.model.customLink && !this.custom) {
+      // Create custom link if needed
+      this.custom = this.addLink(this.model.customLink);
+    }
+    if (!this.model.customLink && this.custom) {
+      // Destroy custom link if needed
+      dojo.destroy(this.custom.link);
+      this.custom = undefined;
+    }
+    if (
+      this.custom &&
+      this.model.customLink &&
+      this.model.customLink.title != this.custom.link.innerHTML
+    ) {
+      // Change the value of the custom link if needed.
+      // We can't just call updateLink() because we need to change the link handler as well!
+      // Instead, destroy the old link & create a new one.
+      dojo.destroy(this.custom.link);
+      this.custom = this.addLink(this.model.customLink);
+      // Rearrange DOM
+      dojo.place(this.custom.link, this.useAllLink.link, "after");
+    }
+    if (this.custom && this.model.customLink) {
       dojo.style(
-        this.useAllLink.link,
+        this.custom.link,
         "display",
-        this.model.useAllLink.visible ? "" : "none",
+        this.model.customLink.visible ? "" : "none",
       );
+    }
+  }
+}
 
-      if (this.model.customLink && !this.custom) {
-        //Create custom link if needed
-        this.custom = this.addLink(this.model.customLink);
-      }
-      if (!this.model.customLink && this.custom) {
-        //Destroy custom link if needed
-        dojo.destroy(this.custom.link);
-        this.custom = undefined;
-      }
-      if (
-        this.custom &&
-        this.model.customLink &&
-        this.model.customLink.title != this.custom.link.innerHTML
-      ) {
-        //Change the value of the custom link if needed.
-        //We can't just call updateLink() because we need to change the link handler as well!
-        //Instead, destroy the old link & create a new one.
-        dojo.destroy(this.custom.link);
-        this.custom = this.addLink(this.model.customLink);
-        dojo.place(this.custom.link, this.useAllLink.link, "after"); //Rearrange DOM
-      }
-      if (this.custom && this.model.customLink) {
-        dojo.style(
-          this.custom.link,
-          "display",
-          this.model.customLink.visible ? "" : "none",
-        );
-      }
-    },
-  },
-);
+registerClass("classes.ui.time.UseHeatBtn", UseHeatBtn);
 
 /**
  * I wonder if we can get rid of such tremendous amounts of boilerplate code

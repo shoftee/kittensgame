@@ -5670,32 +5670,32 @@ registerClass(
   JobButtonController,
 );
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.JobButton",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    renderLinks: function () {
-      this.unassignLinks = this.addLinkList(this.model.unassignLinks);
+class JobButton extends com.nuclearunicorn.game.ui.ButtonModern {
+  renderLinks() {
+    this.unassignLinks = this.addLinkList(this.model.unassignLinks);
 
-      this.assignLinks = this.addLinkList(this.model.assignLinks);
-    },
+    this.assignLinks = this.addLinkList(this.model.assignLinks);
+  }
 
-    update: function () {
-      this.inherited(arguments);
-      var job = this.model.job; //The job object associated with this button
+  update() {
+    super.update();
 
-      if (typeof job.lackResConvert === "boolean") {
-        dojo.removeClass(this.domNode, "bldEnabled");
-        dojo.removeClass(this.domNode, "bldlackResConvert");
-        if (job.lackResConvert) {
-          dojo.toggleClass(this.domNode, "bldlackResConvert", job.value > 0);
-        } else {
-          dojo.toggleClass(this.domNode, "bldEnabled", job.value > 0);
-        }
+    // The job object associated with this button
+    const job = this.model.job;
+
+    if (typeof job.lackResConvert === "boolean") {
+      dojo.removeClass(this.domNode, "bldEnabled");
+      dojo.removeClass(this.domNode, "bldlackResConvert");
+      if (job.lackResConvert) {
+        dojo.toggleClass(this.domNode, "bldlackResConvert", job.value > 0);
+      } else {
+        dojo.toggleClass(this.domNode, "bldEnabled", job.value > 0);
       }
-    },
-  },
-);
+    }
+  }
+}
+
+registerClass("com.nuclearunicorn.game.ui.JobButton", JobButton);
 
 dojo.declare("classes.ui.village.Census", null, {
   game: null,

@@ -91,6 +91,7 @@ export function stubDojoClasses() {
   const originalAdd = dojo.addClass;
   const originalRemove = dojo.removeClass;
   const originalHas = dojo.hasClass;
+  const originalToggle = dojo.toggleClass;
   dojo.addClass = jest.fn((el, cls) => {
     if (el && el.classList) {
       el.classList.add(cls);
@@ -104,6 +105,16 @@ export function stubDojoClasses() {
   dojo.hasClass = jest.fn((el, cls) =>
     Boolean(el && el.classList && el.classList.contains(cls)),
   );
+  dojo.toggleClass = jest.fn((el, cls, condition) => {
+    if (!el || !el.classList) {
+      return;
+    }
+    if (condition === undefined) {
+      el.classList.toggle(cls);
+    } else {
+      el.classList.toggle(cls, Boolean(condition));
+    }
+  });
   return () => {
     if (originalAdd === undefined) {
       delete dojo.addClass;
@@ -119,6 +130,11 @@ export function stubDojoClasses() {
       delete dojo.hasClass;
     } else {
       dojo.hasClass = originalHas;
+    }
+    if (originalToggle === undefined) {
+      delete dojo.toggleClass;
+    } else {
+      dojo.toggleClass = originalToggle;
     }
   };
 }

@@ -2766,24 +2766,22 @@ registerClass(
   TransformBtnController,
 );
 
-dojo.declare(
-  "classes.ui.religion.MultiLinkBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    renderLinks: function () {
-      this.all = this.addLink(this.model.allLink);
-      this.half = this.addLink(this.model.halfLink);
-      this.fifth = this.addLink(this.model.fifthLink);
-    },
+class MultiLinkBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  renderLinks() {
+    this.all = this.addLink(this.model.allLink);
+    this.half = this.addLink(this.model.halfLink);
+    this.fifth = this.addLink(this.model.fifthLink);
+  }
 
-    update: function () {
-      this.inherited(arguments);
-      this.updateLink(this.fifth, this.model.fifthLink);
-      this.updateLink(this.half, this.model.halfLink);
-      this.updateLink(this.all, this.model.allLink);
-    },
-  },
-);
+  update() {
+    super.update();
+    this.updateLink(this.fifth, this.model.fifthLink);
+    this.updateLink(this.half, this.model.halfLink);
+    this.updateLink(this.all, this.model.allLink);
+  }
+}
+
+registerClass("classes.ui.religion.MultiLinkBtn", MultiLinkBtn);
 
 class RefineTearsBtnController
   extends com.nuclearunicorn.game.ui.ButtonModernController
@@ -3191,37 +3189,35 @@ registerClass(
   PactsBtnController,
 );
 
-dojo.declare(
-  "classes.ui.religion.RefineBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    renderLinks: function () {
-      this.hundred = this.addLink(this.model.hundredLink);
-      this.twentyFive = this.addLink(this.model.twentyFiveLink);
-      this.five = this.addLink(this.model.fiveLink);
-    },
+class RefineBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  renderLinks() {
+    this.hundred = this.addLink(this.model.hundredLink);
+    this.twentyFive = this.addLink(this.model.twentyFiveLink);
+    this.five = this.addLink(this.model.fiveLink);
+  }
 
-    update: function () {
-      this.inherited(arguments);
+  update() {
+    super.update();
 
-      dojo.style(
-        this.five.link,
-        "display",
-        this.model.fiveLink.visible ? "" : "none",
-      );
-      dojo.style(
-        this.twentyFive.link,
-        "display",
-        this.model.twentyFiveLink.visible ? "" : "none",
-      );
-      dojo.style(
-        this.hundred.link,
-        "display",
-        this.model.hundredLink.visible ? "" : "none",
-      );
-    },
-  },
-);
+    dojo.style(
+      this.five.link,
+      "display",
+      this.model.fiveLink.visible ? "" : "none",
+    );
+    dojo.style(
+      this.twentyFive.link,
+      "display",
+      this.model.twentyFiveLink.visible ? "" : "none",
+    );
+    dojo.style(
+      this.hundred.link,
+      "display",
+      this.model.hundredLink.visible ? "" : "none",
+    );
+  }
+}
+
+registerClass("classes.ui.religion.RefineBtn", RefineBtn);
 
 dojo.declare("classes.religion.pactsManager", null, {
   game: null,
@@ -3807,7 +3803,7 @@ dojo.declare(
         sacrificeBtn.render(content);
         this.sacrificeBtn = sacrificeBtn;
 
-        var sacrificeAlicornsBtn = classes.ui.religion.MultiLinkBtn(
+        var sacrificeAlicornsBtn = new classes.ui.religion.MultiLinkBtn(
           {
             name: $I("religion.sacrificeAlicornsBtn.label"),
             description: $I("religion.sacrificeAlicornsBtn.desc"),
