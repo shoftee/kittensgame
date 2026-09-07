@@ -694,26 +694,29 @@ class PrestigeBtnController
 
 registerClass("classes.ui.PrestigeBtnController", PrestigeBtnController);
 
-dojo.declare(
-  "classes.ui.BurnParagonBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    updateVisible: function (model) {
-      model.visible = this.game.resPool.get("paragon").value > 0;
-    },
-  },
-);
+class BurnParagonBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  updateVisible(model) {
+    model.visible = this.game.resPool.get("paragon").value > 0;
+  }
+}
 
-dojo.declare(
+registerClass("classes.ui.BurnParagonBtnController", BurnParagonBtnController);
+
+class turnHGOffButtonController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  updateVisible(model) {
+    model.visible =
+      this.game.religion.activeHolyGenocide > 0 ||
+      this.game.religion.getTU("holyGenocide").on > 0;
+  }
+}
+
+registerClass(
   "classes.ui.turnHGOffButtonController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    updateVisible: function (model) {
-      model.visible =
-        this.game.religion.activeHolyGenocide > 0 ||
-        this.game.religion.getTU("holyGenocide").on > 0;
-    },
-  },
+  turnHGOffButtonController,
 );
 
 dojo.declare("classes.ui.PrestigePanel", com.nuclearunicorn.game.ui.Panel, {

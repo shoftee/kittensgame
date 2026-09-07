@@ -163,6 +163,14 @@ describe("classes.village.ui.HuntButtonController", () => {
       ]);
     });
 
+    it("falls back to 10 squads on ctrl-click when batchSize is unset", () => {
+      game.opts.batchSize = undefined;
+
+      controller.buyItem(model, { ctrlKey: true });
+
+      expect(game.village.gainHuntRes).toHaveBeenCalledWith(10);
+    });
+
     it("refuses to hunt when the village cannot send a single squad", () => {
       game.village.getMaxHuntAmt = jest.fn(() => 0);
 

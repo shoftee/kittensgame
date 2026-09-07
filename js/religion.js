@@ -2321,90 +2321,90 @@ registerClass(
 /**
  * A button for religion upgrade
  */
-dojo.declare(
-  "com.nuclearunicorn.game.ui.ReligionBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.tooltipName = false;
-      return result;
-    },
+class ReligionBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  defaults() {
+    const result = super.defaults();
+    result.tooltipName = false;
+    return result;
+  }
 
-    getType: function () {
-      return "religion";
-    },
+  getType() {
+    return "religion";
+  }
 
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.religion.getRU(model.options.id);
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.religion.getRU(model.options.id);
+    }
+    return model.metaCached;
+  }
+
+  hasSellLink(model) {
+    return (
+      !this.game.opts.hideSell &&
+      !model.metadata.noStackable &&
+      model.metadata.val > 1
+    );
+  }
+
+  getPrices(model) {
+    const defaultPrices = super.getPrices(model);
+    for (let i = 0; i < defaultPrices.length; i++) {
+      if (defaultPrices[i].name == "faith" || defaultPrices[i].name == "gold") {
+        defaultPrices[i].val =
+          defaultPrices[i].val *
+          (1 + this.game.getEffect("religionUpgradesDiscount"));
       }
-      return model.metaCached;
-    },
+    }
+    return this.game.village.getEffectLeader("wise", defaultPrices);
+  }
 
-    hasSellLink: function (model) {
-      return (
-        !this.game.opts.hideSell &&
-        !model.metadata.noStackable &&
-        model.metadata.val > 1
-      );
-    },
+  updateVisible(model) {
+    model.visible =
+      model.metadata.on > 0 || this.game.religion.faith >= model.metadata.faith;
+  }
 
-    getPrices: function (model) {
-      var defaultPrices = this.inherited("getPrices", arguments);
-      for (var i = 0; i < defaultPrices.length; i++) {
-        if (
-          defaultPrices[i].name == "faith" ||
-          defaultPrices[i].name == "gold"
-        ) {
-          defaultPrices[i].val =
-            defaultPrices[i].val *
-            (1 + this.game.getEffect("religionUpgradesDiscount"));
-        }
-      }
-      return this.game.village.getEffectLeader("wise", defaultPrices);
-    },
+  build(model, opts) {
+    const counter = super.build(model, opts);
+    if (!counter) {
+      // Skip undo if nothing was built
+      return;
+    }
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.religion.id,
+      {
+        action: "buildRU",
+        metaId: model.metadata.name,
+        val: counter,
+      },
+      $I("ui.undo.bld.build", [counter, model.metadata.label]),
+    );
+  }
 
-    updateVisible: function (model) {
-      model.visible =
-        model.metadata.on > 0 ||
-        this.game.religion.faith >= model.metadata.faith;
-    },
+  sell(event, model) {
+    const amtSold = super.sell(event, model);
 
-    build: function (model, opts) {
-      var counter = this.inherited("build", arguments);
-      if (!counter) {
-        return; //Skip undo if nothing was built
-      }
-      var undo = this.game.registerUndoChange();
+    if (amtSold > 0) {
+      const undo = this.game.registerUndoChange();
       undo.addEvent(
         this.game.religion.id,
         {
-          action: "buildRU",
+          action: "sellRU",
           metaId: model.metadata.name,
-          val: counter,
+          val: amtSold,
         },
-        $I("ui.undo.bld.build", [counter, model.metadata.label]),
+        $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
       );
-    },
+    }
+  }
+}
 
-    sell: function (event, model) {
-      var amtSold = this.inherited("sell", arguments);
-
-      if (amtSold > 0) {
-        var undo = this.game.registerUndoChange();
-        undo.addEvent(
-          this.game.religion.id,
-          {
-            action: "sellRU",
-            metaId: model.metadata.name,
-            val: amtSold,
-          },
-          $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
-        );
-      }
-    },
-  },
+registerClass(
+  "com.nuclearunicorn.game.ui.ReligionBtnController",
+  ReligionBtnController,
 );
 
 class TranscendenceBtnController
@@ -2965,7 +2965,7 @@ dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
 
   constructor: function (game) {
     var self = this;
-    var controller = com.nuclearunicorn.game.ui.PactsBtnController(game);
+    var controller = new com.nuclearunicorn.game.ui.PactsBtnController(game);
     game.religion.pactsManager.pacts.forEach(function (tu, i) {
       var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
         {
@@ -3042,154 +3042,153 @@ registerClass("classes.ui.PactsPanel", PactsPanel);
 /**
  * A button controller for pacts upgrade
  */
-dojo.declare(
-  "com.nuclearunicorn.game.ui.PactsBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.tooltipName = true;
-      return result;
-    },
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.religion.getPact(model.options.id);
-      }
-      return model.metaCached;
-    },
+class PactsBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  defaults(...args) {
+    const result = super.defaults(...args);
+    result.tooltipName = true;
+    return result;
+  }
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.religion.getPact(model.options.id);
+    }
+    return model.metaCached;
+  }
 
-    updateEnabled: function (model) {
-      this.inherited(arguments);
-      if (
-        this.game.getEffect("pactsAvailable") <= 0 &&
-        model.metadata.effects["pactsAvailable"] != 0
-      ) {
-        model.enabled = false;
-      }
-    },
+  updateEnabled(model) {
+    super.updateEnabled(model);
+    if (
+      this.game.getEffect("pactsAvailable") <= 0 &&
+      model.metadata.effects["pactsAvailable"] != 0
+    ) {
+      model.enabled = false;
+    }
+  }
 
-    getPrices: function (model) {
-      var retVal = this.inherited("getPrices", arguments);
-      var upfront = this.game.getEffect("pactNecrocornUpfrontCost");
-      if (!model.metadata.special && upfront > 0) {
-        retVal.push({ name: "necrocorn", val: upfront });
-      }
-      return retVal;
-    },
+  getPrices(model) {
+    const retVal = super.getPrices(model);
+    const upfront = this.game.getEffect("pactNecrocornUpfrontCost");
+    if (!model.metadata.special && upfront > 0) {
+      retVal.push({ name: "necrocorn", val: upfront });
+    }
+    return retVal;
+  }
 
-    shouldBeBough: function (model, game) {
-      return (
-        game.getEffect("pactsAvailable") +
-          model.metadata.effects["pactsAvailable"] >=
-        0
+  shouldBeBough(model, game) {
+    return (
+      game.getEffect("pactsAvailable") +
+        model.metadata.effects["pactsAvailable"] >=
+      0
+    );
+  }
+  buyItem(model, event) {
+    this.game.updateCaches();
+    this.updateEnabled(model);
+
+    if (!this.hasResources(model) && !this.game.devMode) {
+      return {
+        itemBought: false,
+        reason: "cannot-afford",
+      };
+    }
+    if (!this.shouldBeBough(model, this.game)) {
+      return {
+        itemBought: false,
+        reason: "already-bought",
+      };
+    }
+    return this._buyItem_step2(model, event);
+  }
+
+  build(model, maxBld) {
+    const meta = model.metadata;
+    let counter = 0;
+    if (
+      typeof meta.limitBuild == "number" &&
+      meta.limitBuild - meta.val < maxBld
+    ) {
+      maxBld = meta.limitBuild - meta.val;
+    }
+    if (meta.effects["pactsAvailable"] != 0) {
+      maxBld = Math.min(
+        maxBld,
+        this.game.getEffect("pactsAvailable") / -meta.effects["pactsAvailable"],
       );
-    },
-    buyItem: function (model, event) {
-      this.game.updateCaches();
-      this.updateEnabled(model);
-
-      if (!this.hasResources(model) && !this.game.devMode) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
+    }
+    if ((model.enabled && this.hasResources(model)) || this.game.devMode) {
+      while (this.hasResources(model) && maxBld > 0) {
+        this.incrementValue(model);
+        this.payPrice(model);
+        counter++;
+        maxBld--;
       }
-      if (!this.shouldBeBough(model, this.game)) {
-        return {
-          itemBought: false,
-          reason: "already-bought",
-        };
-      }
-      return this._buyItem_step2(model, event);
-    },
 
-    build: function (model, maxBld) {
-      var meta = model.metadata;
-      var counter = 0;
       if (
-        typeof meta.limitBuild == "number" &&
-        meta.limitBuild - meta.val < maxBld
+        !meta.notAddDeficit &&
+        this.game.getEffect("pactNecrocornUpfrontCost") <= 0
       ) {
-        maxBld = meta.limitBuild - meta.val;
+        //Having positive "pactNecrocornUpfrontCost" removes immediate debt accumulation when the player buys a Pact.
+        this.game.religion.pactsManager.necrocornDeficit += 0.5 * counter;
       }
-      if (meta.effects["pactsAvailable"] != 0) {
-        maxBld = Math.min(
-          maxBld,
-          this.game.getEffect("pactsAvailable") /
-            -meta.effects["pactsAvailable"],
-        );
-      }
-      if ((model.enabled && this.hasResources(model)) || this.game.devMode) {
-        while (this.hasResources(model) && maxBld > 0) {
-          this.incrementValue(model);
-          this.payPrice(model);
-          counter++;
-          maxBld--;
-        }
-
-        if (
-          !meta.notAddDeficit &&
-          this.game.getEffect("pactNecrocornUpfrontCost") <= 0
-        ) {
-          //Having positive "pactNecrocornUpfrontCost" removes immediate debt accumulation when the player buys a Pact.
-          this.game.religion.pactsManager.necrocornDeficit += 0.5 * counter;
-        }
-        if (counter > 1) {
-          this.game.msg(
-            meta.label + " x" + counter + " constructed.",
-            "notice",
-          );
-        }
-
-        if (meta.breakIronWill) {
-          this.game.ironWill = false;
-        }
-
-        if (meta.unlocks) {
-          this.game.unlock(meta.unlocks);
-        }
-
-        if (meta.unlockScheme && meta.val >= meta.unlockScheme.threshold) {
-          this.game.ui.unlockScheme(meta.unlockScheme.name);
-        }
-
-        if (meta.upgrades) {
-          if (meta.updateEffects) {
-            meta.updateEffects(meta, this.game);
-          }
-          this.game.upgrade(meta.upgrades);
-        }
-        if (meta.updatePreDeficitEffects) {
-          meta.updatePreDeficitEffects(this.game);
-        }
-        if (!meta.special) {
-          //Potential performance optimization where we batch this in with the previous call a few lines above here, so we only call game.upgrade once.
-          this.game.upgrade({
-            policies: ["feedingFrenzy"],
-            pacts: ["payDebt"],
-          });
-        }
-        if (meta.name != "payDebt") {
-          this.game.religion.getZU("blackPyramid").jammed = false;
-        }
+      if (counter > 1) {
+        this.game.msg(meta.label + " x" + counter + " constructed.", "notice");
       }
 
-      if (counter && meta.name != "payDebt") {
-        //The player cannot un-pay their debts (I'm lazy & don't feel like making the code work properly for that one)
-        var undo = this.game.registerUndoChange();
-        undo.addEvent(
-          this.game.religion.id,
-          {
-            action: "buyPact",
-            metaId: model.metadata.name,
-            val: counter,
-          },
-          $I("ui.undo.religion.pact", [counter, model.metadata.label]),
-        );
+      if (meta.breakIronWill) {
+        this.game.ironWill = false;
       }
-      return counter;
-    },
-  },
+
+      if (meta.unlocks) {
+        this.game.unlock(meta.unlocks);
+      }
+
+      if (meta.unlockScheme && meta.val >= meta.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(meta.unlockScheme.name);
+      }
+
+      if (meta.upgrades) {
+        if (meta.updateEffects) {
+          meta.updateEffects(meta, this.game);
+        }
+        this.game.upgrade(meta.upgrades);
+      }
+      if (meta.updatePreDeficitEffects) {
+        meta.updatePreDeficitEffects(this.game);
+      }
+      if (!meta.special) {
+        //Potential performance optimization where we batch this in with the previous call a few lines above here, so we only call game.upgrade once.
+        this.game.upgrade({
+          policies: ["feedingFrenzy"],
+          pacts: ["payDebt"],
+        });
+      }
+      if (meta.name != "payDebt") {
+        this.game.religion.getZU("blackPyramid").jammed = false;
+      }
+    }
+
+    if (counter && meta.name != "payDebt") {
+      //The player cannot un-pay their debts (I'm lazy & don't feel like making the code work properly for that one)
+      const undo = this.game.registerUndoChange();
+      undo.addEvent(
+        this.game.religion.id,
+        {
+          action: "buyPact",
+          metaId: model.metadata.name,
+          val: counter,
+        },
+        $I("ui.undo.religion.pact", [counter, model.metadata.label]),
+      );
+    }
+    return counter;
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.PactsBtnController",
+  PactsBtnController,
 );
 
 dojo.declare(

@@ -943,97 +943,97 @@ dojo.declare("classes.reserveMan", null, {
     );
   },
 });
-dojo.declare(
-  "classes.ui.ChallengeBtnController",
-  com.nuclearunicorn.game.ui.BuildingBtnController,
-  {
-    initModel: function (options) {
-      var model = this.inherited("initModel", arguments);
-      model.multiplyEffects = true; //When the player holds the SHIFT key, it'll multiply Challenge effects by number of times completed.
-      return model;
-    },
+class ChallengeBtnController
+  extends com.nuclearunicorn.game.ui.BuildingBtnController
+{
+  initModel(options) {
+    const model = super.initModel(options);
+    // When the player holds the SHIFT key, it'll multiply
+    // Challenge effects by number of times completed.
+    model.multiplyEffects = true;
+    return model;
+  }
 
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.challenges.getChallenge(model.options.id);
-      }
-      return model.metaCached;
-    },
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.challenges.getChallenge(model.options.id);
+    }
+    return model.metaCached;
+  }
 
-    getDescription: function (model) {
-      if (model.metadata.name == "ironWill") {
-        //Show the "your game will be reset" bit for Iron Will only
-        var msgChronosphere =
-          this.game.bld.get("chronosphere").val > 0
-            ? $I("challendge.btn.chronosphere.with.ironWill.desc")
-            : "";
-        return (
-          this.inherited("getDescription", arguments) +
-          $I("challendge.btn.desc", [
-            model.metadata.effectDesc,
-            msgChronosphere,
-          ])
-        );
-      }
+  getDescription(model) {
+    if (model.metadata.name == "ironWill") {
+      // Show the "your game will be reset" bit for Iron Will only
+      const msgChronosphere =
+        this.game.bld.get("chronosphere").val > 0
+          ? $I("challendge.btn.chronosphere.with.ironWill.desc")
+          : "";
       return (
-        this.inherited("getDescription", arguments) +
-        $I("challendge.btn.desc.new", [model.metadata.effectDesc])
+        super.getDescription(model) +
+        $I("challendge.btn.desc", [model.metadata.effectDesc, msgChronosphere])
       );
-    },
+    }
+    return (
+      super.getDescription(model) +
+      $I("challendge.btn.desc.new", [model.metadata.effectDesc])
+    );
+  }
 
-    getName: function (model) {
-      var meta = model.metadata;
-      var name = meta.label;
+  getName(model) {
+    const meta = model.metadata;
+    let name = meta.label;
 
-      var label =
-        '<div class="label"><span class="label-content">' +
-        meta.label +
-        "</span></div>";
+    const label =
+      '<div class="label"><span class="label-content">' +
+      meta.label +
+      "</span></div>";
 
-      if (meta.active || meta.name == this.game.challenges.active) {
-        name = $I("challendge.btn.name.current", [label]);
-      } else if (meta.researched) {
-        name = $I("challendge.btn.name.complete", [label]);
-      }
-      if (meta.pending) {
-        name += "<div>(" + $I("challendge.pending") + ")</div>";
-      }
-      if (meta.on) {
-        name += "<div>(" + meta.on + ")</div>";
-      }
-      return name;
-    },
+    if (meta.active || meta.name == this.game.challenges.active) {
+      name = $I("challendge.btn.name.current", [label]);
+    } else if (meta.researched) {
+      name = $I("challendge.btn.name.complete", [label]);
+    }
+    if (meta.pending) {
+      name += "<div>(" + $I("challendge.pending") + ")</div>";
+    }
+    if (meta.on) {
+      name += "<div>(" + meta.on + ")</div>";
+    }
+    return name;
+  }
 
-    getPrices: function (model) {
-      return $.extend(true, [], model.metadata.prices); // Create a new array to keep original values
-    },
+  getPrices(model) {
+    // Create a new array to keep original values
+    return $.extend(true, [], model.metadata.prices);
+  }
 
-    buyItem: function (model, event) {
-      this.togglePending(model);
-      return {
-        itemBought: true,
-        reason:
-          "item-is-free" /*It costs no resources to gather catnip, so we can't fail to buy it*/,
-      };
-    },
+  buyItem(model, _event) {
+    this.togglePending(model);
+    return {
+      itemBought: true,
+      // It costs no resources to gather catnip, so we can't fail to buy it
+      reason: "item-is-free",
+    };
+  }
 
-    togglePending: function (model) {
-      if (model.metadata.name == "ironWill") {
-        this.game.challenges.applyPending(true /*isIronWillPending*/);
-        return;
-      }
-      model.metadata.pending = !model.metadata.pending;
-    },
+  togglePending(model) {
+    if (model.metadata.name == "ironWill") {
+      this.game.challenges.applyPending(true /*isIronWillPending*/);
+      return;
+    }
+    model.metadata.pending = !model.metadata.pending;
+  }
 
-    updateVisible: function (model) {
-      model.visible = model.metadata.unlocked;
-    },
+  updateVisible(model) {
+    model.visible = model.metadata.unlocked;
+  }
 
-    updateEnabled: function (model) {
-      model.enabled = true;
-    },
-  },
-);
+  updateEnabled(model) {
+    model.enabled = true;
+  }
+}
+
+registerClass("classes.ui.ChallengeBtnController", ChallengeBtnController);
 
 dojo.declare("classes.ui.ChallengePanel", com.nuclearunicorn.game.ui.Panel, {
   game: null,

@@ -3180,193 +3180,199 @@ dojo.declare("classes.village.Map", null, {
   },
 });
 
-dojo.declare(
+class UpgradeHQController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  defaults() {
+    const result = super.defaults();
+    result.simplePrices = false;
+    return result;
+  }
+
+  getMetadata(model) {
+    const map = this.game.village.map;
+    if (!model.metaCached) {
+      model.metaCached = {
+        label: $I("village.btn.upgradeHQ"),
+        description: $I("village.btn.upgradeHQ.desc"),
+        val: map.hqLevel,
+        on: map.hqLevel,
+      };
+    }
+    return model.metaCached;
+  }
+
+  getPrices(model) {
+    const prices = dojo.clone(model.options.prices);
+    for (let i = 0; i < prices.length; i++) {
+      prices[i].val *= Math.pow(1.25, this.game.village.map.hqLevel);
+    }
+    return prices;
+  }
+
+  buyItem(model, event) {
+    this.game.ui.render();
+    return super.buyItem(model, event);
+  }
+
+  incrementValue(model) {
+    super.incrementValue(model);
+    this.game.village.map.hqLevel++;
+  }
+
+  hasSellLink(_model) {
+    return false;
+  }
+
+  updateVisible(model) {
+    model.visible = true;
+  }
+}
+
+registerClass(
   "classes.village.ui.map.UpgradeHQController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.simplePrices = false;
-      return result;
-    },
-
-    getMetadata: function (model) {
-      var map = this.game.village.map;
-      if (!model.metaCached) {
-        model.metaCached = {
-          label: $I("village.btn.upgradeHQ"),
-          description: $I("village.btn.upgradeHQ.desc"),
-          val: map.hqLevel,
-          on: map.hqLevel,
-        };
-      }
-      return model.metaCached;
-    },
-
-    getPrices: function (model) {
-      var prices = dojo.clone(model.options.prices);
-      for (var i = 0; i < prices.length; i++) {
-        prices[i].val *= Math.pow(1.25, this.game.village.map.hqLevel);
-      }
-      return prices;
-    },
-
-    buyItem: function (model, event) {
-      this.game.ui.render();
-      return this.inherited("buyItem", arguments);
-    },
-
-    incrementValue: function (model) {
-      this.inherited(arguments);
-      this.game.village.map.hqLevel++;
-    },
-
-    hasSellLink: function (model) {
-      return false;
-    },
-
-    updateVisible: function (model) {
-      model.visible = true;
-    },
-  },
+  UpgradeHQController,
 );
 
-dojo.declare(
-  "classes.ui.village.BiomeBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    fetchModel: function (options) {
-      if (!this.biome) {
-        this.biome = this.game.village.getBiome(options.id);
+class BiomeBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  fetchModel(options) {
+    if (!this.biome) {
+      this.biome = this.game.village.getBiome(options.id);
+    }
+
+    const model = super.fetchModel(options);
+    model.biome = this.biome;
+    model.metadata = this.biome;
+    model.togglable = true;
+
+    return model;
+  }
+
+  clickHandler(model, _event) {
+    const map = this.game.village.map;
+    if (map.energy <= 0 || map.squad.hp <= 0) {
+      // Not enough resources to explore
+      return;
+    }
+
+    const biome = model.biome;
+    console.log("CURRENT BIOME:", biome);
+
+    map.currentBiome = biome.name;
+    map.lastBiome = biome.name;
+  }
+
+  getName(model) {
+    const map = this.game.village.map;
+    const biome = this.biome;
+    let name = model.options.name;
+
+    if (biome.val !== undefined && biome.val > 0) {
+      name += ", lv." + biome.on;
+    }
+
+    if (biome.cp) {
+      const toLevel = map.toLevel(biome);
+      // TODO: color text red if out of catnip, otherwise it is very confusing
+      name += " [" + ((biome.cp / toLevel) * 100).toFixed(2) + "%]";
+
+      // mark current biome for visual identification
+      if (map.currentBiome == model.options.id) {
+        name = "-> " + name;
       }
-      var model = this.inherited(arguments);
-      model.biome = this.biome;
-      model.metadata = this.biome;
-      model.togglable = true;
+    }
 
-      return model;
-    },
+    return name;
+  }
 
-    clickHandler: function (model, event) {
-      var map = this.game.village.map;
-      if (map.energy <= 0 || map.squad.hp <= 0) {
-        //Not enough resources to explore
-        return;
-      }
-      var biome = model.biome;
-      console.log("CURRENT BIOME:", biome);
-
-      map.currentBiome = biome.name;
-      map.lastBiome = biome.name;
-    },
-
-    getName: function (model) {
-      var map = this.game.village.map;
-      var biome = this.biome;
-      var name = model.options.name;
-
-      if (biome.val !== undefined && biome.val > 0) {
-        name += ", lv." + biome.on;
-      }
-
-      if (biome.cp) {
-        var toLevel = map.toLevel(biome);
-        //TODO: color text red if out of catnip, otherwise it is very confusing
-        name += " [" + ((biome.cp / toLevel) * 100).toFixed(2) + "%]";
-
-        //mark current biome for visual identification
-        if (map.currentBiome == model.options.id) {
-          name = "-> " + name;
-        }
-      }
-
-      return name;
-    },
-
-    //does not recalc, use proper attachTooltip and override this
-    /*getDescription: function(model){
+  // does not recalc, use proper attachTooltip and override this
+  /*getDescription: function(model){
 		var desc = this.biome.desc;
 
 		var toLevel = this.game.village.map.toLevel(this.biome);
 		return desc + ", cp: " + this.biome.cp.toFixed(2) + " / " + toLevel.toFixed(2);
 	},*/
 
-    metadataHasChanged: function (model) {
-      this.game.village.map.updateEffectCached();
-    },
+  metadataHasChanged(_model) {
+    this.game.village.map.updateEffectCached();
+  }
 
-    buyItem: function (model, event) {
-      this.game.ui.render();
-      return this.inherited("buyItem", arguments);
-    },
+  buyItem(model, event) {
+    this.game.ui.render();
+    return super.buyItem(model, event);
+  }
 
-    on: function (model, amt) {
-      amt = amt || 1;
-      var biome = model.metadata;
-      if (amt > biome.val - (biome.on || 0)) {
-        amt = biome.val - (biome.on || 0);
-      }
-      if ((biome.on || 0) + amt <= biome.val) {
-        biome.on = (biome.on || 0) + amt;
-        biome.cp = 0;
-        biome.fauna = [];
-        this.metadataHasChanged(model);
-      }
-    },
+  on(model, amt) {
+    amt = amt || 1;
+    const biome = model.metadata;
+    if (amt > biome.val - (biome.on || 0)) {
+      amt = biome.val - (biome.on || 0);
+    }
+    if ((biome.on || 0) + amt <= biome.val) {
+      biome.on = (biome.on || 0) + amt;
+      biome.cp = 0;
+      biome.fauna = [];
+      this.metadataHasChanged(model);
+    }
+  }
 
-    off: function (model, amt) {
-      amt = amt || 1;
-      var biome = model.metadata;
-      if (amt > (biome.on || 0)) {
-        amt = biome.on || 0;
-      }
-      if ((biome.on || 0) >= amt) {
-        biome.on -= amt;
-        biome.cp = 0;
-        biome.fauna = [];
-        this.metadataHasChanged(model);
-      }
-    },
+  off(model, amt) {
+    amt = amt || 1;
+    const biome = model.metadata;
+    if (amt > (biome.on || 0)) {
+      amt = biome.on || 0;
+    }
+    if ((biome.on || 0) >= amt) {
+      biome.on -= amt;
+      biome.cp = 0;
+      biome.fauna = [];
+      this.metadataHasChanged(model);
+    }
+  }
 
-    onAll: function (model) {
-      var biome = model.metadata;
-      if ((biome.on || 0) < biome.val) {
-        biome.on = biome.val;
-        biome.cp = 0;
-        biome.fauna = [];
-        this.metadataHasChanged(model);
-      }
-    },
+  onAll(model) {
+    const biome = model.metadata;
+    if ((biome.on || 0) < biome.val) {
+      biome.on = biome.val;
+      biome.cp = 0;
+      biome.fauna = [];
+      this.metadataHasChanged(model);
+    }
+  }
 
-    offAll: function (model) {
-      var biome = model.metadata;
-      if (biome.on) {
-        biome.on = 0;
-        biome.cp = 0;
-        biome.fauna = [];
-        this.metadataHasChanged(model);
-      }
-    },
+  offAll(model) {
+    const biome = model.metadata;
+    if (biome.on) {
+      biome.on = 0;
+      biome.cp = 0;
+      biome.fauna = [];
+      this.metadataHasChanged(model);
+    }
+  }
 
-    updateVisible: function (model) {
-      model.visible = this.biome.unlocked;
-    },
-    updateEnabled: function (model) {
-      var map = this.game.village.map;
-      if (
-        map.energy <= 0 ||
-        map.squad.hp <= 0 ||
-        map.squad.hp < map.getMaxHP() * 0.2
-      ) {
-        //Not enough resources to explore
-        model.enabled = false;
-        return;
-      }
+  updateVisible(model) {
+    model.visible = this.biome.unlocked;
+  }
 
-      this.inherited(arguments);
-    },
-  },
-);
+  updateEnabled(model) {
+    const map = this.game.village.map;
+    if (
+      map.energy <= 0 ||
+      map.squad.hp <= 0 ||
+      map.squad.hp < map.getMaxHP() * 0.2
+    ) {
+      // Not enough resources to explore
+      model.enabled = false;
+      return;
+    }
+
+    super.updateEnabled(model);
+  }
+}
+
+registerClass("classes.ui.village.BiomeBtnController", BiomeBtnController);
 
 dojo.declare(
   "classes.ui.village.BiomeBtn",
@@ -5478,185 +5484,192 @@ dojo.declare(
   },
 );
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.JobButtonController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.tooltipName = true;
-      return result;
-    },
+class JobButtonController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults() {
+    const result = super.defaults();
+    result.tooltipName = true;
+    return result;
+  }
 
-    initModel: function (options) {
-      var model = this.inherited("initModel", arguments);
-      model.job = this.getJob(model);
-      return model;
-    },
+  initModel(options) {
+    const model = super.initModel(options);
+    model.job = this.getJob(model);
+    return model;
+  }
 
-    getJob: function (model) {
-      return this.game.village.getJob(model.options.job);
-    },
+  getJob(model) {
+    return this.game.village.getJob(model.options.job);
+  }
 
-    updateEnabled: function (model) {
-      this.inherited(arguments);
-      if (
-        !this.game.village.hasFreeKittens() ||
-        this.game.village.getJobLimit(model.options.job) <=
-          this.game.village.getWorkerKittens(model.options.job)
-      ) {
-        model.enabled = false;
-      }
-    },
+  updateEnabled(model) {
+    super.updateEnabled(model);
+    if (
+      !this.game.village.hasFreeKittens() ||
+      this.game.village.getJobLimit(model.options.job) <=
+        this.game.village.getWorkerKittens(model.options.job)
+    ) {
+      model.enabled = false;
+    }
+  }
 
-    getName: function (model) {
-      var name = this.inherited("getName", arguments);
-      return name + " (" + model.job.value + ")";
-    },
+  getName(model) {
+    const name = super.getName(model);
+    return name + " (" + model.job.value + ")";
+  }
 
-    getDescription: function (model) {
-      return model.job.description;
-    },
+  getDescription(model) {
+    return model.job.description;
+  }
 
-    updateVisible: function (model) {
-      model.visible = model.job.unlocked;
-    },
+  updateVisible(model) {
+    model.visible = model.job.unlocked;
+  }
 
-    clickHandler: function (model, event) {
-      if (event.ctrlKey || event.metaKey /*osx tears*/) {
-        this.assignJobs(model, this.game.opts.batchSize || 10);
-      } else if (event.shiftKey) {
-        if (this.game.opts.noConfirm) {
-          this.assignAllJobs(model);
-        } else {
-          var self = this;
-          this.game.ui.confirm(
-            "",
-            $I("village.btn.assignall.confirmation.msg"),
-            function () {
-              self.assignAllJobs(model);
-            },
-            function () {},
-          );
-        }
+  clickHandler(model, event) {
+    if (event.ctrlKey || event.metaKey /*osx tears*/) {
+      this.assignJobs(model, this.game.opts.batchSize || 10);
+    } else if (event.shiftKey) {
+      if (this.game.opts.noConfirm) {
+        this.assignAllJobs(model);
       } else {
-        this.assignJobs(model, 1);
+        const self = this;
+        this.game.ui.confirm(
+          "",
+          $I("village.btn.assignall.confirmation.msg"),
+          function () {
+            self.assignAllJobs(model);
+          },
+          function () {},
+        );
       }
-    },
+    } else {
+      this.assignJobs(model, 1);
+    }
+  }
 
-    unassignJobs: function (model, amt) {
-      var job = model.job;
+  unassignJobs(model, amt) {
+    const job = model.job;
 
-      if (job.value < amt) {
-        amt = job.value;
-      }
+    if (job.value < amt) {
+      amt = job.value;
+    }
 
-      if (amt > 0) {
-        this.game.village.sim.removeJob(job.name, amt);
-        if (typeof model.job.calculateEffects === "function") {
-          model.job.calculateEffects(model.job, this.game);
-        }
-      }
-    },
-
-    unassignAllJobs: function (model) {
-      this.unassignJobs(model, model.job.value);
-    },
-
-    assignJobs: function (model, amt) {
-      this.game.village.assignJob(model.job, amt);
+    if (amt > 0) {
+      this.game.village.sim.removeJob(job.name, amt);
       if (typeof model.job.calculateEffects === "function") {
         model.job.calculateEffects(model.job, this.game);
       }
-    },
+    }
+  }
 
-    assignAllJobs: function (model) {
-      var freeKittens = this.game.village.getFreeKittens();
-      this.assignJobs(model, freeKittens);
-    },
+  unassignAllJobs(model) {
+    this.unassignJobs(model, model.job.value);
+  }
 
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      var self = this;
-      //We will generate links for assigning/unassigning this many kittens:
-      // TODO(shoftee): this conflates controller and view behavior — it derives
-      // whether enough kittens/job capacity exist for each batch (a model
-      // concern) while emitting fully-formed assign link models with handlers
-      // (a view concern). Consider splitting the two.
-      var LINK_AMOUNTS = [5, 25, 100];
+  assignJobs(model, amt) {
+    this.game.village.assignJob(model.job, amt);
+    if (typeof model.job.calculateEffects === "function") {
+      model.job.calculateEffects(model.job, this.game);
+    }
+  }
 
-      //Links for +/- 1
-      model.unassignLinks = [
-        {
-          id: "unassign",
-          title: "[&ndash;]",
-          alt: "minus",
-          handler: function () {
-            self.unassignJobs(model, 1);
-          },
-        },
-      ];
-      model.assignLinks = [
-        {
-          id: "assign",
-          title: "[+]",
-          alt: "plus",
-          handler: function () {
-            self.assignJobs(model, 1);
-          },
-        },
-      ];
-      //Links for +/- amt, where amt is specified in LINK_AMOUNTS
-      //(Generate only if we have at least 2x as many kittens as amt.)
-      LINK_AMOUNTS.forEach(function (amt) {
-        if (this.game.village.getKittens() < amt * 2) {
-          return; //Skip generating links for this amt
-        }
-        if (this.game.village.getJobLimit(model.job.name) < amt) {
-          return; //Doesn't make sense to assign +/- N to a job if the max is less than that...
-        }
-        model.unassignLinks.push({
-          id: "unassign" + amt,
-          title: "[-" + amt + "]",
-          handler: function () {
-            self.unassignJobs(model, amt);
-          },
-        });
-        model.assignLinks.push({
-          id: "assign" + amt,
-          title: "[+" + amt + "]",
-          handler: function () {
-            self.assignJobs(model, amt);
-          },
-        });
-      });
-      //Links for +/- ALL
-      model.unassignLinks.push({
-        id: "unassignAll",
-        title: $I("btn.all.unassign"),
+  assignAllJobs(model) {
+    const freeKittens = this.game.village.getFreeKittens();
+    this.assignJobs(model, freeKittens);
+  }
+
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    const self = this;
+    // TODO(shoftee): this conflates controller and view behavior — it derives
+    // whether enough kittens/job capacity exist for each batch (a model
+    // concern) while emitting fully-formed assign link models with handlers
+    // (a view concern). Consider splitting the two.
+    // We will generate links for assigning/unassigning this many kittens:
+    const LINK_AMOUNTS = [5, 25, 100];
+
+    // Links for +/- 1
+    model.unassignLinks = [
+      {
+        id: "unassign",
+        title: "[&ndash;]",
+        alt: "minus",
         handler: function () {
-          self.unassignAllJobs(model);
+          self.unassignJobs(model, 1);
+        },
+      },
+    ];
+    model.assignLinks = [
+      {
+        id: "assign",
+        title: "[+]",
+        alt: "plus",
+        handler: function () {
+          self.assignJobs(model, 1);
+        },
+      },
+    ];
+    // Links for +/- amt, where amt is specified in LINK_AMOUNTS
+    // (Generate only if we have at least 2x as many kittens as amt.)
+    LINK_AMOUNTS.forEach(function (amt) {
+      if (this.game.village.getKittens() < amt * 2) {
+        // Skip generating links for this amt
+        return;
+      }
+      if (this.game.village.getJobLimit(model.job.name) < amt) {
+        // Doesn't make sense to assign +/- N to a job if the max is less than that...
+        return;
+      }
+      model.unassignLinks.push({
+        id: "unassign" + amt,
+        title: "[-" + amt + "]",
+        handler: function () {
+          self.unassignJobs(model, amt);
         },
       });
       model.assignLinks.push({
-        id: "assignall",
-        title: $I("btn.all.assign"),
+        id: "assign" + amt,
+        title: "[+" + amt + "]",
         handler: function () {
-          self.assignAllJobs(model);
+          self.assignJobs(model, amt);
         },
       });
-      return model;
-    },
+    });
 
-    getEffects: function (model) {
-      var job = model.job;
-      return job.modifiers;
-    },
-    getFlavor: function (model) {
-      var job = model.job;
-      return job.flavor;
-    },
-  },
+    // Links for +/- ALL
+    model.unassignLinks.push({
+      id: "unassignAll",
+      title: $I("btn.all.unassign"),
+      handler: function () {
+        self.unassignAllJobs(model);
+      },
+    });
+    model.assignLinks.push({
+      id: "assignall",
+      title: $I("btn.all.assign"),
+      handler: function () {
+        self.assignAllJobs(model);
+      },
+    });
+    return model;
+  }
+
+  getEffects(model) {
+    const job = model.job;
+    return job.modifiers;
+  }
+
+  getFlavor(model) {
+    const job = model.job;
+    return job.flavor;
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.JobButtonController",
+  JobButtonController,
 );
 
 dojo.declare(
@@ -6722,17 +6735,20 @@ dojo.declare(
   },
 );
 
-dojo.declare(
+class VillageButtonController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults() {
+    const result = super.defaults();
+    result.simplePrices = false;
+    result.hasResourceHover = true;
+    return result;
+  }
+}
+
+registerClass(
   "classes.village.ui.VillageButtonController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.simplePrices = false;
-      result.hasResourceHover = true;
-      return result;
-    },
-  },
+  VillageButtonController,
 );
 
 //Blatant copy of MultiLinkBtn logic from religion.js
@@ -6758,142 +6774,137 @@ dojo.declare(
   },
 );
 
-dojo.declare(
-  "classes.village.ui.HuntButtonController",
-  classes.village.ui.VillageButtonController,
-  {
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      var village = this.game.village;
-      //We use bind(village) to ensure that the huntFraction functions work properly.
-      model.fifthLink = this._newLink(
-        model,
-        5,
-        village.huntFifth.bind(village),
-      );
-      model.halfLink = this._newLink(model, 2, village.huntHalf.bind(village));
-      model.allLink = this._newLink(model, 1, village.huntAll.bind(village));
-      return model;
-    },
+class HuntButtonController extends VillageButtonController {
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    const village = this.game.village;
+    // We use bind(village) to ensure that the huntFraction functions work
+    // properly.
+    model.fifthLink = this._newLink(model, 5, village.huntFifth.bind(village));
+    model.halfLink = this._newLink(model, 2, village.huntHalf.bind(village));
+    model.allLink = this._newLink(model, 1, village.huntAll.bind(village));
+    return model;
+  }
 
-    _newLink: function (model, divider, handlerFunc) {
-      var squadsToSend = Math.floor(
-        this.game.village.getMaxHuntAmt() / divider,
-      );
-      var self = this;
+  _newLink(model, divider, handlerFunc) {
+    const squadsToSend = Math.floor(
+      this.game.village.getMaxHuntAmt() / divider,
+    );
+    const self = this;
+    return {
+      visible: this.game.opts.showNonApplicableButtons || squadsToSend > 1,
+      title:
+        divider == 1
+          ? $I("btn.all.minor")
+          : this.game.opts.usePercentageConsumptionValues
+            ? 100 / divider + "%"
+            : "x" + this.game.getDisplayValueExt(squadsToSend, null, false, 0),
+      tooltip:
+        divider == 1 || this.game.opts.usePercentageConsumptionValues
+          ? "x" + this.game.getDisplayValueExt(squadsToSend, null, false, 0)
+          : 100 / divider + "%",
+      handler: handlerFunc,
+    };
+  }
+
+  updateVisible(model) {
+    model.visible =
+      this.game.science.get("archery").researched &&
+      !this.game.challenges.isActive("pacifism");
+  }
+
+  // Works with CTRL/SHIFT
+  buyItem(model, event) {
+    if (!event) {
+      event = {};
+    }
+    const batchSize = this.game.opts.batchSize || 10;
+    let squadCount = event.shiftKey
+      ? Infinity
+      : event.ctrlKey || event.metaKey
+        ? batchSize
+        : 1;
+    // Cap squadCount based on the resources the player ACTUALLY has right now.
+    squadCount = Math.min(this.game.village.getMaxHuntAmt(), squadCount);
+
+    if (squadCount < 1) {
       return {
-        visible: this.game.opts.showNonApplicableButtons || squadsToSend > 1,
-        title:
-          divider == 1
-            ? $I("btn.all.minor")
-            : this.game.opts.usePercentageConsumptionValues
-              ? 100 / divider + "%"
-              : "x" +
-                this.game.getDisplayValueExt(squadsToSend, null, false, 0),
-        tooltip:
-          divider == 1 || this.game.opts.usePercentageConsumptionValues
-            ? "x" + this.game.getDisplayValueExt(squadsToSend, null, false, 0)
-            : 100 / divider + "%",
-        handler: handlerFunc,
+        itemBought: false,
+        reason: "cannot-afford",
       };
-    },
+    }
 
-    updateVisible: function (model) {
-      model.visible =
-        this.game.science.get("archery").researched &&
-        !this.game.challenges.isActive("pacifism");
-    },
+    this.payPriceMultiple(model, squadCount);
+    this.game.village.gainHuntRes(squadCount);
+    return {
+      itemBought: true,
+      reason: "paid-for",
+    };
+  }
 
-    //Works with CTRL/SHIFT
-    buyItem: function (model, event /*optional parameter*/) {
-      if (!event) {
-        event = {};
-      }
-      var batchSize = this.game.opts.batchSize || 10;
-      var squadCount = event.shiftKey
-        ? Infinity
-        : event.ctrlKey || event.metaKey
-          ? batchSize
-          : 1;
-      //Cap squadCount based on the resources the player ACTUALLY has right now.
-      squadCount = Math.min(this.game.village.getMaxHuntAmt(), squadCount);
+  /**
+   * Very similar to the payPrice function except we can specify how many times to pay it.
+   * @param model	The model for the item whose price we will pay
+   * @param multiplier	number	All price values will be multiplied by this amount.
+   */
+  payPriceMultiple(model, multiplier) {
+    const multiPrices = [];
+    this.getPrices(model).forEach(function (price) {
+      // Populate multiPrices based on model's prices
+      multiPrices.push({ name: price.name, val: price.val * multiplier });
+    });
+    this.game.resPool.payPrices(multiPrices);
+  }
+}
 
-      if (squadCount < 1) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
+registerClass("classes.village.ui.HuntButtonController", HuntButtonController);
 
-      this.payPriceMultiple(model, squadCount);
-      this.game.village.gainHuntRes(squadCount);
-      return {
-        itemBought: true,
-        reason: "paid-for",
-      };
-    },
+class FestivalButtonController extends VillageButtonController {
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.x10Link = this._newLink(10);
+    model.x100Link = this._newLink(100);
+    return model;
+  }
 
-    /**
-     * Very similar to the payPrice function except we can specify how many times to pay it.
-     * @param model	The model for the item whose price we will pay
-     * @param multiplier	number	All price values will be multiplied by this amount.
-     */
-    payPriceMultiple: function (model, multiplier) {
-      var multiPrices = [];
-      this.getPrices(model).forEach(function (price) {
-        //Populate multiPrices based on model's prices
-        multiPrices.push({ name: price.name, val: price.val * multiplier });
-      });
-      this.game.resPool.payPrices(multiPrices);
-    },
-  },
-);
+  _newLink(holdQuantity) {
+    const self = this;
+    return {
+      title: "x" + holdQuantity,
+      visible:
+        this.game.prestige.getPerk("carnivals").researched &&
+        (this.game.opts.showNonApplicableButtons ||
+          this.hasMultipleResources(holdQuantity)),
+      handler: function (btn, callback) {
+        if (!self.hasMultipleResources(holdQuantity)) {
+          callback(false);
+          return;
+        }
+        self.game.villageTab.holdFestival(holdQuantity);
+        self.game.resPool.addResEvent("manpower", -1500 * holdQuantity);
+        self.game.resPool.addResEvent("culture", -5000 * holdQuantity);
+        self.game.resPool.addResEvent("parchment", -2500 * holdQuantity);
+        callback(true);
+      },
+    };
+  }
 
-dojo.declare(
+  updateVisible(model) {
+    model.visible = this.game.science.get("drama").researched;
+  }
+
+  hasMultipleResources(amt) {
+    return (
+      this.game.resPool.get("manpower").value >= 1500 * amt &&
+      this.game.resPool.get("culture").value >= 5000 * amt &&
+      this.game.resPool.get("parchment").value >= 2500 * amt
+    );
+  }
+}
+
+registerClass(
   "classes.village.ui.FestivalButtonController",
-  classes.village.ui.VillageButtonController,
-  {
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      model.x10Link = this._newLink(10);
-      model.x100Link = this._newLink(100);
-      return model;
-    },
-
-    _newLink: function (holdQuantity) {
-      var self = this;
-      return {
-        title: "x" + holdQuantity,
-        visible:
-          this.game.prestige.getPerk("carnivals").researched &&
-          (this.game.opts.showNonApplicableButtons ||
-            this.hasMultipleResources(holdQuantity)),
-        handler: function (btn, callback) {
-          if (!self.hasMultipleResources(holdQuantity)) {
-            callback(false);
-            return;
-          }
-          self.game.villageTab.holdFestival(holdQuantity);
-          self.game.resPool.addResEvent("manpower", -1500 * holdQuantity);
-          self.game.resPool.addResEvent("culture", -5000 * holdQuantity);
-          self.game.resPool.addResEvent("parchment", -2500 * holdQuantity);
-          callback(true);
-        },
-      };
-    },
-
-    updateVisible: function (model) {
-      model.visible = this.game.science.get("drama").researched;
-    },
-
-    hasMultipleResources: function (amt) {
-      return (
-        this.game.resPool.get("manpower").value >= 1500 * amt &&
-        this.game.resPool.get("culture").value >= 5000 * amt &&
-        this.game.resPool.get("parchment").value >= 2500 * amt
-      );
-    },
-  },
+  FestivalButtonController,
 );
 
 dojo.declare(
