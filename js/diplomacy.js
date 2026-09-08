@@ -1749,55 +1749,53 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
   },
 });
 
-dojo.declare(
-  "classes.diplomacy.ui.RacePanel",
-  com.nuclearunicorn.game.ui.Panel,
-  {
-    tradeBtn: null,
-    embassyButton: null,
+class RacePanel extends com.nuclearunicorn.game.ui.Panel {
+  tradeBtn = null;
+  embassyButton = null;
 
-    constructor: function (race) {
-      this.race = race;
-      this.name = race.title;
-    },
+  constructor(race, ...rest) {
+    super(race.title, ...rest);
+    this.race = race;
+  }
 
-    onToggle: function (isToggled) {
-      this.race.collapsed = isToggled;
-    },
+  onToggle(isToggled) {
+    this.race.collapsed = isToggled;
+  }
 
-    render: function (container) {
-      var finalStanding = this.game.diplomacy.getFinalStanding(this.race);
-      var attitude =
-        this.race.standing > 0
-          ? "friendly"
-          : this.race.standing == 0
-            ? finalStanding > 0
-              ? "nowFriendly"
-              : "neutral"
-            : finalStanding < 0
-              ? "hostile"
-              : "nowNeutral";
-      this.name =
-        this.race.title +
-        " <span class='attitude'>" +
-        $I("trade.attitude." + attitude) +
-        "</span>";
-      return this.inherited("render", arguments);
-    },
+  render(container) {
+    const finalStanding = this.game.diplomacy.getFinalStanding(this.race);
+    const attitude =
+      this.race.standing > 0
+        ? "friendly"
+        : this.race.standing == 0
+          ? finalStanding > 0
+            ? "nowFriendly"
+            : "neutral"
+          : finalStanding < 0
+            ? "hostile"
+            : "nowNeutral";
+    this.name =
+      this.race.title +
+      " <span class='attitude'>" +
+      $I("trade.attitude." + attitude) +
+      "</span>";
+    return super.render(container);
+  }
 
-    update: function () {
-      if (this.tradeBtn) {
-        this.tradeBtn.update();
-      }
-      if (this.embassyButton) {
-        this.embassyButton.update();
-      }
-      if (this.autoPinnedButton) {
-        this.autoPinnedButton.update();
-      }
-    },
-  },
-);
+  update() {
+    if (this.tradeBtn) {
+      this.tradeBtn.update();
+    }
+    if (this.embassyButton) {
+      this.embassyButton.update();
+    }
+    if (this.autoPinnedButton) {
+      this.autoPinnedButton.update();
+    }
+  }
+}
+
+registerClass("classes.diplomacy.ui.RacePanel", RacePanel);
 
 class EldersPanel extends classes.diplomacy.ui.RacePanel {
   feedBtn = null;
