@@ -1622,12 +1622,17 @@ dojo.declare(
       ) {
         return (
           "<span class='name color-" +
-          (kitten.color && kitten.colors[kitten.color + 1]
-            ? kitten.colors[kitten.color + 1].color
+          (kitten.color &&
+          com.nuclearunicorn.game.village.Kitten.colors[kitten.color + 1]
+            ? com.nuclearunicorn.game.village.Kitten.colors[kitten.color + 1]
+                .color
             : "none") +
           " variety-" +
-          (kitten.variety && kitten.varieties[kitten.variety + 1]
-            ? kitten.varieties[kitten.variety + 1].style
+          (kitten.variety &&
+          com.nuclearunicorn.game.village.Kitten.varieties[kitten.variety + 1]
+            ? com.nuclearunicorn.game.village.Kitten.varieties[
+                kitten.variety + 1
+              ].style
             : "none") +
           "'>" +
           kitten.name +
@@ -1654,12 +1659,20 @@ dojo.declare(
         }
         return (
           "<span class='name color-" +
-          (kitten.fakeColor && kitten.colors[kitten.fakeColor + 1]
-            ? kitten.colors[kitten.fakeColor + 1].color
+          (kitten.fakeColor &&
+          com.nuclearunicorn.game.village.Kitten.colors[kitten.fakeColor + 1]
+            ? com.nuclearunicorn.game.village.Kitten.colors[
+                kitten.fakeColor + 1
+              ].color
             : "none") +
           " variety-" +
-          (kitten.fakeVariety && kitten.varieties[kitten.fakeVariety + 1]
-            ? kitten.varieties[kitten.fakeVariety + 1].style
+          (kitten.fakeVariety &&
+          com.nuclearunicorn.game.village.Kitten.varieties[
+            kitten.fakeVariety + 1
+          ]
+            ? com.nuclearunicorn.game.village.Kitten.varieties[
+                kitten.fakeVariety + 1
+              ].style
             : "none") +
           "'>" +
           /*"shade"*/ kitten.fakeName +
@@ -1673,15 +1686,13 @@ dojo.declare(
 /**
  * Kitten container
  */
-dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
-  statics: {
-    SAVE_PACKET_OFFSET: 100,
-    SEED_MAX: 999999,
-  },
+class Kitten {
+  static SAVE_PACKET_OFFSET = 100;
+  static SEED_MAX = 999999;
 
   // 100 names MAX!
   // Add new names at the end of the list
-  names: [
+  static names = [
     "Angel",
     "Charlie",
     "Mittens",
@@ -1717,10 +1728,10 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     "Tammy",
     "Amy",
     "Henry",
-  ],
+  ];
   // 100 surnames MAX!
   // Add new surnames at the end of the list
-  surnames: [
+  static surnames = [
     "Smoke",
     "Dust",
     "Chalk",
@@ -1753,9 +1764,9 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     "Yarn",
     "Snail",
     "Rabbit",
-  ],
+  ];
 
-  traits: [
+  static traits = [
     {
       name: "scientist",
       title: $I("village.trait.scientist"),
@@ -1788,9 +1799,9 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
       name: "none",
       title: $I("village.trait.none"),
     },
-  ],
+  ];
 
-  colors: [
+  static colors = [
     {
       color: "#b17b3e",
     },
@@ -1812,9 +1823,9 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     {
       color: "#cfa660",
     },
-  ],
+  ];
 
-  varieties: [
+  static varieties = [
     {
       style: "dual",
     },
@@ -1830,33 +1841,36 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     {
       style: "spots",
     },
-  ],
+  ];
 
-  name: "Undefined",
-  surname: "Undefined",
+  name = "Undefined";
+  surname = "Undefined";
 
-  job: null,
-  trait: null,
+  job = null;
+  trait = null;
 
-  age: 0,
+  age = 0;
 
-  skills: null,
-  exp: 0,
-  rank: 0,
-  combatExp: 0,
+  skills = null;
+  exp = 0;
+  rank = 0;
+  combatExp = 0;
 
-  rarity: 0, //a growth/skill potential, 0 if none
-  color: 0, //kitten color, the higher the rarer, 0 if none
-  variety: 0, //rare kitten pattern variety
+  // a growth/skill potential, 0 if none
+  rarity = 0;
+  // kitten color, the higher the rarer, 0 if none
+  color = 0;
+  // rare kitten pattern variety
+  variety = 0;
 
-  isLeader: false,
-  //obsolete
-  isSenator: false,
+  isLeader = false;
+  // obsolete
+  isSenator = false;
 
-  favorite: false,
-  seed: null,
+  favorite = false;
+  seed = null;
 
-  constructor: function (seed) {
+  constructor(seed) {
     if (seed !== undefined && seed !== null) {
       this.seed = this._normalizeSeed(seed);
       this._generateAttributes(this._createSeededRand(this.seed));
@@ -1866,63 +1880,64 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
 
     this.exp = 0;
     this.skills = {};
-  },
+  }
 
-  _generateAttributes: function (rand) {
+  _generateAttributes(rand) {
     this.color = 0;
     this.variety = 0;
     this.rarity = 0;
 
-    this.name = this.names[rand(this.names.length)];
-    this.surname = this.surnames[rand(this.surnames.length)];
-    this.trait = this.traits[rand(this.traits.length)];
+    this.name = Kitten.names[rand(Kitten.names.length)];
+    this.surname = Kitten.surnames[rand(Kitten.surnames.length)];
+    this.trait = Kitten.traits[rand(Kitten.traits.length)];
 
-    //kittens tend to be on the younger side with some basic minimal age
-
+    // kittens tend to be on the younger side with some basic minimal age
     this.age = 5 + rand(10);
     if (rand(100) < 30) {
       this.age += rand(30);
     }
 
-    //10% of chance to generate one of 6 primary colors (rare colors TBD)
+    // 10% of chance to generate one of 6 primary colors (rare colors TBD)
     if (rand(100) <= 10) {
       this.color = rand(6) + 1;
 
-      //10% of chance of colored cat to be one of 5 rare varieties (dual, tabby, torbie, calico, spots)
+      // 10% of chance of colored cat to be one of 5 rare varieties
+      // (dual, tabby, torbie, calico, spots)
       if (rand(100) <= 10) {
         this.variety = rand(4) + 1;
       }
     }
-    //5% of kitten to be rarity 1 or 2, and extra 10% on top of it to be extra rare
+
+    // 5% of kitten to be rarity 1 or 2, and extra 10% on top of it to be extra rare
     if (rand(100) <= 5) {
       this.rarity = rand(2) + 1;
       if (rand(100) <= 10) {
         this.rarity += 1;
       }
     }
-  },
+  }
 
-  rand: function (ratio) {
+  rand(ratio) {
     return Math.floor(Math.random() * ratio);
-  },
+  }
 
-  _createSeededRand: function (seed) {
-    var state = (seed + 1) % 2147483647;
+  _createSeededRand(seed) {
+    let state = (seed + 1) % 2147483647;
     return function (ratio) {
       state = (state * 16807) % 2147483647;
       return Math.floor(((state - 1) / 2147483646) * ratio);
     };
-  },
+  }
 
-  _normalizeSeed: function (seed) {
+  _normalizeSeed(seed) {
     seed = Math.floor(Number(seed));
     if (!isFinite(seed)) {
       seed = 0;
     }
-    return Math.max(0, Math.min(this.statics.SEED_MAX, seed));
-  },
+    return Math.max(0, Math.min(Kitten.SEED_MAX, seed));
+  }
 
-  load: function (data, jobNames) {
+  load(data, jobNames) {
     if (data.seed !== undefined) {
       this.loadSeeded(data, jobNames);
     } else if (data.ssn != undefined) {
@@ -1930,26 +1945,26 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     } else {
       this.loadUncompressed(data);
     }
-  },
+  }
 
-  loadSeeded: function (data, jobNames) {
+  loadSeeded(data, jobNames) {
     this.seed = this._normalizeSeed(data.seed);
     this._generateAttributes(this._createSeededRand(this.seed));
 
     this.skills = {};
-    var dataSkills = data.skills || 0;
-    var compressedSkills =
+    const dataSkills = data.skills || 0;
+    const compressedSkills =
       jobNames &&
       (typeof dataSkills == "number" || dataSkills instanceof Array);
     if (compressedSkills) {
-      var sameSkill = typeof dataSkills == "number";
-      for (var i = jobNames.length - 1; i >= 0; --i) {
-        var skill = sameSkill ? dataSkills : dataSkills[i] || 0;
+      const sameSkill = typeof dataSkills == "number";
+      for (let i = jobNames.length - 1; i >= 0; --i) {
+        const skill = sameSkill ? dataSkills : dataSkills[i] || 0;
         this.skills[jobNames[i]] = Math.min(skill, 20001);
       }
     } else {
       this.skills = data.skills || {};
-      for (var job in this.skills) {
+      for (const job in this.skills) {
         if (this.skills[job] > 20001) {
           this.skills[job] = 20001;
         }
@@ -1966,16 +1981,17 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     this.isAdopted = data.isAdopted || false;
     this.favorite = data.favorite || false;
     this.combatExp = data.combatExp || 0;
-  },
+  }
 
-  loadUncompressed: function (data) {
+  loadUncompressed(data) {
     this.seed = null;
     this.name = data.name;
     this.surname = data.surname;
     this.age = data.age;
     this.skills = data.skills;
     this.exp = data.exp || 0;
-    this.trait = this.traits[this._getTraitIndex(data.trait.name)]; //load trait, getting current trait.title
+    // load trait, getting current trait.title
+    this.trait = Kitten.traits[this._getTraitIndex(data.trait.name)];
     this.job = data.job;
     this.engineerSpeciality = data.engineerSpeciality || null;
     this.rank = data.rank || 0;
@@ -1988,46 +2004,46 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     this.rarity = data.rarity || 0;
     this.favorite = data.favorite || false;
 
-    for (var job in this.skills) {
+    for (const job in this.skills) {
       if (this.skills[job] > 20001) {
         this.skills[job] = 20001;
       }
     }
-  },
+  }
 
   /**
    * Courtesy of lodash
    * TODO: move me to the game/core?
    */
-  precisionRound: function (number, precision) {
+  precisionRound(number, precision) {
     number = Number(number);
     if (precision) {
       // Shift with exponential notation to avoid floating-point issues.
-      var pair = (number.toString() + "e").split("e");
-      var value = Math.round(pair[0] + "e" + (Number(pair[1]) + precision));
+      let pair = (number.toString() + "e").split("e");
+      const value = Math.round(pair[0] + "e" + (Number(pair[1]) + precision));
       pair = (value.toString() + "e").split("e");
       return Number(pair[0] + "e" + (Number(pair[1]) - precision));
     }
 
     return Math.round(number);
-  },
+  }
 
-  loadCompressed: function (data, jobNames) {
+  loadCompressed(data, jobNames) {
     this.seed = null;
-    var ssn = this._splitSSN(data.ssn, 7);
-    this.name = data.name || this.names[ssn[0]];
-    this.surname = data.surname || this.surnames[ssn[1]];
+    const ssn = this._splitSSN(data.ssn, 7);
+    this.name = data.name || Kitten.names[ssn[0]];
+    this.surname = data.surname || Kitten.surnames[ssn[1]];
     this.age = ssn[2];
-    this.trait = this.traits[ssn[3]];
+    this.trait = Kitten.traits[ssn[3]];
     this.color = ssn[4];
     this.variety = ssn[5];
     this.rarity = ssn[6];
 
     this.skills = {};
-    var dataSkills = data.skills || 0;
-    var sameSkill = typeof dataSkills == "number";
-    for (var i = jobNames.length - 1; i >= 0; --i) {
-      var skill = sameSkill ? dataSkills : dataSkills[i] || 0;
+    const dataSkills = data.skills || 0;
+    const sameSkill = typeof dataSkills == "number";
+    for (let i = jobNames.length - 1; i >= 0; --i) {
+      let skill = sameSkill ? dataSkills : dataSkills[i] || 0;
       if (skill > 20001) {
         skill = 20001;
       }
@@ -2043,38 +2059,36 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     this.isSenator = false;
     this.isAdopted = data.isAdopted || false;
     this.favorite = data.favorite || false;
-  },
+  }
 
   /**
    * As the max possible integer in JS is 2^53 ~= 90.07*100^7, with a packet offset of 100 only 7 numbers in 0..99 can be compressed, and the 8th number is limited to 0..89
    */
-  _splitSSN: function (mergedResult, numberOfValues) {
-    var values = [];
-    for (var i = 0; i < numberOfValues; ++i) {
-      var value = mergedResult % this.statics.SAVE_PACKET_OFFSET;
+  _splitSSN(mergedResult, numberOfValues) {
+    const values = [];
+    for (let i = 0; i < numberOfValues; ++i) {
+      const value = mergedResult % Kitten.SAVE_PACKET_OFFSET;
       mergedResult -= value;
-      mergedResult /= this.statics.SAVE_PACKET_OFFSET;
+      mergedResult /= Kitten.SAVE_PACKET_OFFSET;
       values.push(value);
     }
     return values;
-  },
+  }
 
-  save: function (compress, jobNames) {
+  save(compress, jobNames) {
     return compress ? this.saveCompressed(jobNames) : this.saveUncompressed();
-  },
+  }
 
-  saveUncompressed: function () {
-    //only save positive job skills to reduce save code size
-    var saveSkills = {};
-    for (var job in this.skills) {
+  saveUncompressed() {
+    // only save positive job skills to reduce save code size
+    const saveSkills = {};
+    for (const job in this.skills) {
       if (this.skills[job] > 0) {
-        /*
-					Round skill exp to the x.y precision to avoid long numbers in saves
-				*/
+        // Round skill exp to the x.y precision to avoid long numbers in saves
         saveSkills[job] = this.precisionRound(this.skills[job], 1);
       }
     }
-    var save = {
+    const save = {
       skills: saveSkills,
       exp: this.exp || undefined,
       job: this.job || undefined,
@@ -2097,14 +2111,14 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
       save.trait = { name: this.trait.name };
     }
     return save;
-  },
+  }
 
-  saveCompressed: function (jobNames) {
-    var skills = [];
-    var minSkill = Number.MAX_VALUE;
-    var maxSkill = -minSkill;
-    for (var i = 0; i < jobNames.length; ++i) {
-      var skill = this.skills[jobNames[i]] || 0;
+  saveCompressed(jobNames) {
+    let skills = [];
+    let minSkill = Number.MAX_VALUE;
+    let maxSkill = -minSkill;
+    for (let i = 0; i < jobNames.length; ++i) {
+      const skill = this.skills[jobNames[i]] || 0;
       skills[i] = this.precisionRound(skill, 1);
       minSkill = Math.min(skill, minSkill);
       maxSkill = Math.max(skill, maxSkill);
@@ -2114,7 +2128,7 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     }
 
     // don't serialize falsy values
-    var compressedSave = {
+    const compressedSave = {
       skills: skills || undefined,
       exp: this.precisionRound(this.exp, 1) || undefined,
       job: this.job ? jobNames.indexOf(this.job) : undefined,
@@ -2133,8 +2147,8 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     // the game will fail to load saves that only have the seed. Thus we
     // keep writing the redundant info until all supported versions of the
     // game can load from seed.
-    var nameIndex = this.names.indexOf(this.name);
-    var surnameIndex = this.surnames.indexOf(this.surname);
+    const nameIndex = Kitten.names.indexOf(this.name);
+    const surnameIndex = Kitten.surnames.indexOf(this.surname);
     compressedSave.ssn = this._mergeSSN([
       nameIndex > -1 ? nameIndex : 0,
       surnameIndex > -1 ? surnameIndex : 0,
@@ -2151,28 +2165,30 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
       compressedSave.surname = this.surname;
     }
     return compressedSave;
-  },
+  }
 
   /**
    * As the max possible integer in JS is 2^53 ~= 90.07*100^7, with a packet offset of 100 only 7 numbers in 0..99 can be compressed, and the 8th number is limited to 0..89
    */
-  _mergeSSN: function (values) {
-    var result = 0;
-    for (var i = values.length - 1; i >= 0; --i) {
-      result *= this.statics.SAVE_PACKET_OFFSET;
+  _mergeSSN(values) {
+    let result = 0;
+    for (let i = values.length - 1; i >= 0; --i) {
+      result *= Kitten.SAVE_PACKET_OFFSET;
       result += values[i];
     }
     return result;
-  },
+  }
 
-  _getTraitIndex: function (name) {
-    for (var i = this.traits.length - 1; i >= 0; i--) {
-      if (this.traits[i].name === name) {
+  _getTraitIndex(name) {
+    for (let i = Kitten.traits.length - 1; i >= 0; i--) {
+      if (Kitten.traits[i].name === name) {
         return i;
       }
     }
-  },
-});
+  }
+}
+
+registerClass("com.nuclearunicorn.game.village.Kitten", Kitten);
 
 //=========================================
 //				MAP WIDGETS
@@ -4001,7 +4017,10 @@ dojo.declare("classes.village.KittenSim", null, {
       }
       //hack
       if (!kitten.trait) {
-        kitten.trait = kitten.traits[kitten.rand(kitten.traits.length)];
+        kitten.trait =
+          com.nuclearunicorn.game.village.Kitten.traits[
+            kitten.rand(com.nuclearunicorn.game.village.Kitten.traits.length)
+          ];
       }
 
       if (
@@ -4167,9 +4186,7 @@ dojo.declare("classes.village.KittenSim", null, {
   },
 
   generateKittenSeed: function () {
-    return this.rand(
-      com.nuclearunicorn.game.village.Kitten.prototype.statics.SEED_MAX + 1,
-    );
+    return this.rand(com.nuclearunicorn.game.village.Kitten.SEED_MAX + 1);
   },
 
   getSkillsSorted: function (skillsDict) {
