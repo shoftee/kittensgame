@@ -1816,7 +1816,7 @@ dojo.declare(
           controller: new com.nuclearunicorn.game.ui.ButtonModernController(
             this.game,
           ),
-          handler: function () {
+          handler: function (_model, event) {
             var batchSize = event.shiftKey
               ? 10000
               : event.ctrlKey || event.metaKey
