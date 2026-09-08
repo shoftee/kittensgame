@@ -1799,134 +1799,132 @@ dojo.declare(
   },
 );
 
-dojo.declare(
-  "classes.diplomacy.ui.EldersPanel",
-  classes.diplomacy.ui.RacePanel,
-  {
-    feedBtn: null,
+class EldersPanel extends classes.diplomacy.ui.RacePanel {
+  feedBtn = null;
 
-    render: function (container) {
-      var content = this.inherited("render", arguments);
+  render(container) {
+    const content = super.render(container);
 
-      var self = this;
-      this.feedBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+    const self = this;
+    this.feedBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+      {
+        name: $I("trade.msg.elders.feed"),
+        description: $I("trade.msg.elders.feed.desc"),
+        controller: new com.nuclearunicorn.game.ui.ButtonModernController(
+          this.game,
+        ),
+        handler: function (_model, event) {
+          const batchSize = event.shiftKey
+            ? 10000
+            : event.ctrlKey || event.metaKey
+              ? this.game.opts.batchSize
+              : 1;
+          self.game.diplomacy.feedElders(batchSize);
+        },
+      },
+      this.game,
+    );
+    this.feedBtn.render(content);
+
+    if (
+      this.game.science.get("blackchain").researched ||
+      this.game.resPool.get("blackcoin").value > 0
+    ) {
+      this.buyBcoin = new com.nuclearunicorn.game.ui.ButtonModern(
         {
-          name: $I("trade.msg.elders.feed"),
-          description: $I("trade.msg.elders.feed.desc"),
+          name: $I("trade.bcoin.buy"),
+          description: $I("trade.bcoin.buy.desc"),
           controller: new com.nuclearunicorn.game.ui.ButtonModernController(
             this.game,
           ),
-          handler: function (_model, event) {
-            var batchSize = event.shiftKey
-              ? 10000
-              : event.ctrlKey || event.metaKey
-                ? this.game.opts.batchSize
-                : 1;
-            self.game.diplomacy.feedElders(batchSize);
+          handler: function () {
+            self.game.diplomacy.buyBcoin();
           },
         },
         this.game,
       );
-      this.feedBtn.render(content);
+      this.buyBcoin.render(content);
 
-      if (
-        this.game.science.get("blackchain").researched ||
-        this.game.resPool.get("blackcoin").value > 0
-      ) {
-        this.buyBcoin = new com.nuclearunicorn.game.ui.ButtonModern(
-          {
-            name: $I("trade.bcoin.buy"),
-            description: $I("trade.bcoin.buy.desc"),
-            controller: new com.nuclearunicorn.game.ui.ButtonModernController(
-              this.game,
-            ),
-            handler: function () {
-              self.game.diplomacy.buyBcoin();
-            },
+      this.sellBcoin = new com.nuclearunicorn.game.ui.ButtonModern(
+        {
+          name: $I("trade.bcoin.sell"),
+          description: $I("trade.bcoin.sell.desc"),
+          controller: new com.nuclearunicorn.game.ui.ButtonModernController(
+            this.game,
+          ),
+          handler: function () {
+            self.game.diplomacy.sellBcoin();
           },
-          this.game,
-        );
-        this.buyBcoin.render(content);
+        },
+        this.game,
+      );
+      this.sellBcoin.render(content);
+    }
 
-        this.sellBcoin = new com.nuclearunicorn.game.ui.ButtonModern(
-          {
-            name: $I("trade.bcoin.sell"),
-            description: $I("trade.bcoin.sell.desc"),
-            controller: new com.nuclearunicorn.game.ui.ButtonModernController(
-              this.game,
-            ),
-            handler: function () {
-              self.game.diplomacy.sellBcoin();
-            },
-          },
-          this.game,
-        );
-        this.sellBcoin.render(content);
-      }
-
-      if (
-        this.game.science.get("antimatter").researched &&
-        this.game.workshop.get("invisibleBlackHand").researched
-      ) {
-        this.crashBcoin = new com.nuclearunicorn.game.ui.ButtonModern(
-          {
-            name: $I("trade.bcoin.crash"),
-            description: $I("trade.bcoin.crash.desc"),
-            controller:
-              new com.nuclearunicorn.game.ui.CrashBcoinButtonController(
-                this.game,
-              ),
-            handler: function () {
-              if (self.game.opts.noConfirm) {
-                self.game.calendar.correctCryptoPrice();
-              } else {
-                //Ask the player for confirmation.
-                //The confirmation pop-up should change based on the game-state so that it always shows relevant info.
-                var numBcoins = self.game.resPool.get("blackcoin").value;
-                var confirmMsg =
-                  numBcoins > 0
-                    ? $I("trade.bcoin.crash.confirmation.msg", [
-                        self.game.getDisplayValueExt(numBcoins),
-                      ])
-                    : $I("trade.bcoin.crash.confirmation.msg.alt");
-                var tcPrice = self.crashBcoin.model.prices[0].val;
-                if (
-                  tcPrice >=
-                  0.01 * self.game.resPool.get("timeCrystal").value
-                ) {
-                  //Price is greater than 1% of player's TC stash
-                  confirmMsg +=
-                    "\n" + $I("trade.bcoin.crash.confirmation.tcCost");
-                }
-                self.game.ui.confirm(
-                  $I("trade.bcoin.crash.confirmation.title"),
-                  confirmMsg,
-                  function () {
-                    self.game.calendar.correctCryptoPrice();
-                  },
-                );
+    if (
+      this.game.science.get("antimatter").researched &&
+      this.game.workshop.get("invisibleBlackHand").researched
+    ) {
+      this.crashBcoin = new com.nuclearunicorn.game.ui.ButtonModern(
+        {
+          name: $I("trade.bcoin.crash"),
+          description: $I("trade.bcoin.crash.desc"),
+          controller: new com.nuclearunicorn.game.ui.CrashBcoinButtonController(
+            this.game,
+          ),
+          handler: function () {
+            if (self.game.opts.noConfirm) {
+              self.game.calendar.correctCryptoPrice();
+            } else {
+              // Ask the player for confirmation.
+              // The confirmation pop-up should change based on the
+              // game-state so that it always shows relevant info.
+              const numBcoins = self.game.resPool.get("blackcoin").value;
+              let confirmMsg =
+                numBcoins > 0
+                  ? $I("trade.bcoin.crash.confirmation.msg", [
+                      self.game.getDisplayValueExt(numBcoins),
+                    ])
+                  : $I("trade.bcoin.crash.confirmation.msg.alt");
+              const tcPrice = self.crashBcoin.model.prices[0].val;
+              if (
+                tcPrice >=
+                0.01 * self.game.resPool.get("timeCrystal").value
+              ) {
+                // Price is greater than 1% of player's TC stash
+                confirmMsg +=
+                  "\n" + $I("trade.bcoin.crash.confirmation.tcCost");
               }
-            },
+              self.game.ui.confirm(
+                $I("trade.bcoin.crash.confirmation.title"),
+                confirmMsg,
+                function () {
+                  self.game.calendar.correctCryptoPrice();
+                },
+              );
+            }
           },
-          this.game,
-        );
-        this.crashBcoin.render(content);
-      }
+        },
+        this.game,
+      );
+      this.crashBcoin.render(content);
+    }
 
-      return content;
-    },
+    return content;
+  }
 
-    update: function () {
-      this.inherited(arguments);
-      if (this.feedBtn) {
-        this.feedBtn.update();
-      }
-      if (this.crashBcoin) {
-        this.crashBcoin.update();
-      }
-    },
-  },
-);
+  update() {
+    super.update();
+    if (this.feedBtn) {
+      this.feedBtn.update();
+    }
+    if (this.crashBcoin) {
+      this.crashBcoin.update();
+    }
+  }
+}
+
+registerClass("classes.diplomacy.ui.EldersPanel", EldersPanel);
 
 class CrashBcoinButtonController
   extends com.nuclearunicorn.game.ui.ButtonModernController
