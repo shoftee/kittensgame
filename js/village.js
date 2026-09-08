@@ -3924,27 +3924,27 @@ dojo.declare(
 /**
  * Detailed kitten simulation
  */
-dojo.declare("classes.village.KittenSim", null, {
-  kittens: null,
+class KittenSim {
+  kittens = null;
 
-  game: null,
+  game = null;
 
   /**
    * If 1 or more, will increment kitten pool
    */
-  nextKittenProgress: 0,
+  nextKittenProgress = 0;
 
-  maxKittens: 0,
+  maxKittens = 0;
 
-  hadKittenHunters: false,
+  hadKittenHunters = false;
 
-  constructor: function (game) {
+  constructor(game) {
     this.kittens = [];
     this.game = game;
-  },
+  }
 
-  update: function (kittensPerTick, times) {
-    var game = this.game;
+  update(kittensPerTick, times) {
+    const game = this.game;
     if (!times) {
       times = 1;
     }
@@ -3952,10 +3952,10 @@ dojo.declare("classes.village.KittenSim", null, {
     if (this.kittens.length < this.maxKittens) {
       this.nextKittenProgress += times * kittensPerTick;
       if (this.nextKittenProgress >= 1) {
-        var kittensToAdd = Math.floor(this.nextKittenProgress);
+        const kittensToAdd = Math.floor(this.nextKittenProgress);
         this.nextKittenProgress -= kittensToAdd;
 
-        for (var iCat = 0; iCat < kittensToAdd; iCat++) {
+        for (let iCat = 0; iCat < kittensToAdd; iCat++) {
           if (this.kittens.length < this.maxKittens) {
             this.addKitten();
             if (this.maxKittens <= 10 && times == 1) {
@@ -3970,7 +3970,7 @@ dojo.declare("classes.village.KittenSim", null, {
       }
     }
 
-    var frequency = 1;
+    let frequency = 1;
     if (this.kittens.length > 100) {
       frequency = 5; //update every 5 ticks
     } else if (this.kittens.length > 500) {
@@ -3983,39 +3983,45 @@ dojo.declare("classes.village.KittenSim", null, {
     if (game.ticks % frequency != 0 && times == 1) {
       return;
     }
-    //if times isn't 1, we are using fastforward, so frequency should be IGNORED
+
+    // if times isn't 1, we are using fastforward, so frequency should be IGNORED
     //----- WARNING END -----
     if (times == 1) {
-      times = frequency; //fastforward should ignore frequency. Non fastforward should take frequency into the account for skill!
+      // fastforward should ignore frequency.
+      // Non-fastforward should take frequency into the account for skill!
+      times = frequency;
     }
-    var hgSkillModifier =
+
+    const hgSkillModifier =
       this.kittens.length <= this.maxKittens
         ? 1 /
           (1 +
             this.game.getLimitedDR(this.game.getEffect("maxKittensRatio"), 1))
-        : 1; //overcrowding makes it not work
-    var baseSkillXP = game.workshop.get("internet").researched
+        : 1; // overcrowding makes it not work
+    const baseSkillXP = game.workshop.get("internet").researched
       ? Math.max((this.getKittens() * hgSkillModifier) / 10000, 0.01)
       : 0.01;
-    var skillXP = (baseSkillXP + game.getEffect("skillXP")) * times;
-    var neuralNetworks = game.workshop.get("neuralNetworks").researched;
-    var skillsCap = 20001;
+    const skillXP = (baseSkillXP + game.getEffect("skillXP")) * times;
+    const neuralNetworks = game.workshop.get("neuralNetworks").researched;
+    const skillsCap = 20001;
 
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
-      var kitten = this.kittens[i];
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
+      const kitten = this.kittens[i];
 
-      //special hack that migrates kittens to the global exp
+      // special hack that migrates kittens to the global exp
       if (!kitten.exp) {
         kitten.exp = 0;
-        for (var skill in kitten.skills) {
+        for (const skill in kitten.skills) {
           kitten.exp += kitten.skills[skill];
         }
       }
-      //hack
+
+      // hack
       if (kitten.rank === undefined) {
         kitten.rank = 0;
       }
-      //hack
+
+      // hack
       if (!kitten.trait) {
         kitten.trait =
           com.nuclearunicorn.game.village.Kitten.traits[
@@ -4028,11 +4034,11 @@ dojo.declare("classes.village.KittenSim", null, {
         game.calendar.day >= 0 &&
         !game.challenges.isActive("anarchy")
       ) {
-        //Initialisation of job's skill
+        // Initialisation of job's skill
         if (!kitten.skills[kitten.job]) {
           kitten.skills[kitten.job] = 0;
         }
-        //Learning job's skill
+        // Learning job's skill
         if (kitten.job != "engineer" || kitten.engineerSpeciality != null) {
           // Engineers who don't craft don't learn
           if (kitten.skills[kitten.job] < skillsCap) {
@@ -4043,20 +4049,20 @@ dojo.declare("classes.village.KittenSim", null, {
           }
           kitten.exp += skillXP;
         }
-        //Other job's skills
+        // Other job's skills
         if (neuralNetworks) {
           // Neural Networks Learning
-          for (var j = game.village.jobs.length - 1; j >= 0; j--) {
+          for (let j = game.village.jobs.length - 1; j >= 0; j--) {
             if (game.village.jobs[j].unlocked) {
-              var job = game.village.jobs[j].name;
-              var jobValue = game.village.jobs[j].value;
+              const job = game.village.jobs[j].name;
+              const jobValue = game.village.jobs[j].value;
 
               if (jobValue > 0 && kitten.skills[job] !== skillsCap) {
                 if (!kitten.skills[job]) {
                   kitten.skills[job] = 0;
                 }
 
-                var skillExp = times * 0.001 * jobValue;
+                const skillExp = times * 0.001 * jobValue;
                 kitten.skills[job] = Math.min(
                   kitten.skills[job] + skillExp,
                   skillsCap,
@@ -4065,10 +4071,10 @@ dojo.declare("classes.village.KittenSim", null, {
             }
           }
         } else {
-          //Forget other skills
-          for (var skill in kitten.skills) {
+          // Forget other skills
+          for (const skill in kitten.skills) {
             if (skill != kitten.job && kitten.skills[skill] > 0) {
-              var skillExp = Math.min(times * 0.001, kitten.skills[skill]);
+              const skillExp = Math.min(times * 0.001, kitten.skills[skill]);
               kitten.skills[skill] -= skillExp;
               kitten.exp -= skillExp;
             }
@@ -4076,10 +4082,10 @@ dojo.declare("classes.village.KittenSim", null, {
         }
       }
     }
-  },
+  }
 
-  addKitten: function () {
-    var kitten = new com.nuclearunicorn.game.village.Kitten(
+  addKitten() {
+    const kitten = new com.nuclearunicorn.game.village.Kitten(
       this.generateKittenSeed(),
     );
     this.kittens.push(kitten);
@@ -4094,30 +4100,30 @@ dojo.declare("classes.village.KittenSim", null, {
     }
 
     this.game.stats.getStat("totalKittens").val++;
-  },
+  }
 
-  killKittens: function (amount) {
+  killKittens(amount) {
     if (amount > this.kittens.length) {
       amount = this.kittens.length;
     }
 
     this.game.stats.getStat("kittensDead").val += amount;
 
-    var killed = this.kittens.splice(this.kittens.length - amount, amount);
-    var village = this.game.village;
+    const killed = this.kittens.splice(this.kittens.length - amount, amount);
+    const village = this.game.village;
 
-    for (var i = killed.length - 1; i >= 0; i--) {
-      var kitten = killed[i];
+    for (let i = killed.length - 1; i >= 0; i--) {
+      const kitten = killed[i];
 
-      //fire dead kitten to keep craft worker counts in synch
+      // fire dead kitten to keep craft worker counts in synch
       village.unassignJob(kitten);
 
-      //remove dead kittens from government
+      // remove dead kittens from government
       if (kitten === village.leader) {
         village.removeLeader();
       }
       /*if (kitten.isSenator){
-				var k = village.senators.indexOf(kitten);
+				const k = village.senators.indexOf(kitten);
 				if (k > -1){
 					village.senators.splice(k,1);
 				}
@@ -4130,16 +4136,16 @@ dojo.declare("classes.village.KittenSim", null, {
     this.game.village.updateTraits();
     this.game.updateResources();
     return killed.length;
-  },
+  }
 
-  sortKittensByExp: function () {
+  sortKittensByExp() {
     this.kittens.sort(function (a, b) {
-      var rankDiff = a.rank - b.rank;
+      const rankDiff = a.rank - b.rank;
       return rankDiff != 0 ? rankDiff : a.exp - b.exp;
     });
-  },
+  }
 
-  sortKittensByFavorite: function () {
+  sortKittensByFavorite() {
     this.sortKittensByExp();
     this.kittens.sort(function (a, b) {
       if (a.favorite == b.favorite) {
@@ -4148,13 +4154,13 @@ dojo.declare("classes.village.KittenSim", null, {
         return a.favorite ? 1 : -1;
       }
     });
-  },
+  }
 
-  sortKittensByColor: function () {
+  sortKittensByColor() {
     this.sortKittensByExp();
     this.kittens.sort(function (a, b) {
       if (a.color && b.color) {
-        //Order it so that colored kittens are at the top
+        // Order it so that colored kittens are at the top
         return b.color - a.color;
       }
       if (a.color || b.color) {
@@ -4162,9 +4168,9 @@ dojo.declare("classes.village.KittenSim", null, {
       }
       return 0;
     });
-  },
+  }
 
-  sortKittensByVariety: function () {
+  sortKittensByVariety() {
     this.sortKittensByExp();
     this.kittens.sort(function (a, b) {
       if (a.variety && b.variety) {
@@ -4175,34 +4181,34 @@ dojo.declare("classes.village.KittenSim", null, {
       }
       return 0;
     });
-  },
+  }
 
-  getKittens: function () {
+  getKittens() {
     return this.kittens.length;
-  },
+  }
 
-  rand: function (ratio) {
+  rand(ratio) {
     return Math.floor(Math.random() * ratio);
-  },
+  }
 
-  generateKittenSeed: function () {
+  generateKittenSeed() {
     return this.rand(com.nuclearunicorn.game.village.Kitten.SEED_MAX + 1);
-  },
+  }
 
-  getSkillsSorted: function (skillsDict) {
-    var skills = [];
-    for (var skill in skillsDict) {
+  getSkillsSorted(skillsDict) {
+    const skills = [];
+    for (const skill in skillsDict) {
       skills.push({ name: skill, val: skillsDict[skill] });
     }
     skills.sort(function (a, b) {
       return b.val - a.val;
     });
     return skills;
-  },
+  }
 
-  getSkillsSortedWithJob: function (skillsDict, job) {
-    var skills = [];
-    for (var skill in skillsDict) {
+  getSkillsSortedWithJob(skillsDict, job) {
+    const skills = [];
+    for (const skill in skillsDict) {
       if (skill != job) {
         skills.push({ name: skill, val: skillsDict[skill] });
       }
@@ -4212,80 +4218,80 @@ dojo.declare("classes.village.KittenSim", null, {
     });
     skills.unshift({ name: job, val: skillsDict[job] });
     return skills;
-  },
+  }
 
   /**
    * Assign a job to a free kitten :
    * • With leader and register tech buy : a free kitten with Highest skill level in this job or any free if none
    * • Else : the first free kitten
    */
-  assignJob: function (job, amt, optimize) {
+  assignJob(job, amt, optimize) {
     if (optimize === undefined) {
       optimize = true;
     }
-    var freeKittens = [];
-    var optimizeJobs =
+    const freeKittens = [];
+    const optimizeJobs =
       this.game.workshop.get("register").researched &&
       this.game.village.leader &&
       optimize;
 
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
-      var kitten = this.kittens[i];
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
+      const kitten = this.kittens[i];
       if (!kitten.job) {
         if (!optimizeJobs) {
           freeKittens.push({ id: i });
           continue;
         }
-        var val = kitten.skills[job] || 0;
+        const val = kitten.skills[job] || 0;
         freeKittens.push({ id: i, val: val, leader: kitten.isLeader });
       }
     }
 
     if (optimizeJobs) {
-      //sort leader before other kittens with the same skill level so it gets assigned before them
+      // sort leader before other kittens with the same skill level so it gets assigned before them
       freeKittens.sort(function (a, b) {
         return b.val - a.val || b.leader - a.leader;
       });
     }
 
     amt = amt || 1;
-    for (var i = amt - 1; i >= 0; i--) {
+    for (let i = amt - 1; i >= 0; i--) {
       if (freeKittens.length) {
-        var _freeKitten = freeKittens.shift();
-        this.kittens[_freeKitten.id].job = job;
+        const freeKitten = freeKittens.shift();
+        this.kittens[freeKitten.id].job = job;
       } else {
         console.error("failed to assign job", job);
       }
     }
 
     this.game.village.updateResourceProduction(); //out of synch, refresh instantly
-  },
+  }
 
   /**
    * Same, but removes the least proficient worker or the first one
    * If removing engineers, prioritizes engineers who are currently crafting nothing.
    */
-  removeJob: function (job, amt) {
-    var jobKittens = [];
-    var optimizeJobs =
+  removeJob(job, amt) {
+    const jobKittens = [];
+    const optimizeJobs =
       this.game.workshop.get("register").researched && this.game.village.leader;
 
     //Populate an array listing all kittens that have the job we care about.
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
-      var kitten = this.kittens[i];
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
+      const kitten = this.kittens[i];
       if (kitten.job == job) {
         if (!optimizeJobs) {
           jobKittens.push({ id: i });
           continue;
         }
-        var val = kitten.skills[job] ? kitten.skills[job] : 0;
+        const val = kitten.skills[job] ? kitten.skills[job] : 0;
         jobKittens.push({ id: i, val: val, leader: kitten.isLeader });
       }
     }
 
     if (optimizeJobs) {
-      //sort leader after other kittens with the same skill level so it gets unassigned after them
-      //probably a bad idea to sort 50K kittens
+      // sort leader after other kittens with the same skill level so it gets unassigned after them
+      // probably a bad idea to sort 50K kittens
       jobKittens.sort(function (a, b) {
         return a.val - b.val || a.leader - b.leader;
       });
@@ -4294,25 +4300,26 @@ dojo.declare("classes.village.KittenSim", null, {
     amt = amt || 1;
 
     if (job == "engineer") {
-      //Prioritize removing kittens that are crafting nothing.
-      for (var i = 0; i < jobKittens.length; i += 1) {
+      // Prioritize removing kittens that are crafting nothing.
+      for (let i = 0; i < jobKittens.length; i += 1) {
         if (amt < 1) {
-          break; //We don't need to remove any more kittens.
+          // We don't need to remove any more kittens.
+          break;
         }
-        var kitten = this.kittens[jobKittens[i].id];
+        const kitten = this.kittens[jobKittens[i].id];
         if (!kitten.engineerSpeciality) {
           jobKittens.splice(i, 1); //Delete element from middle of array
           this.game.village.unassignJob(kitten);
-          amt -= 1; //Decrement counter of kittens to unassign.
-          i -= 1; //Shift index so we don't accidentally skip any array elements.
+          amt -= 1; // Decrement counter of kittens to unassign.
+          i -= 1; // Shift index so we don't accidentally skip any array elements.
         }
       }
     }
 
-    for (var i = amt - 1; i >= 0; i--) {
+    for (let i = amt - 1; i >= 0; i--) {
       if (jobKittens.length) {
-        var _workingKitten = jobKittens.shift(),
-          kitten = this.kittens[_workingKitten.id];
+        const workingKitten = jobKittens.shift(),
+          kitten = this.kittens[workingKitten.id];
 
         this.game.village.unassignJob(kitten);
       } else {
@@ -4320,24 +4327,25 @@ dojo.declare("classes.village.KittenSim", null, {
       }
     }
 
-    this.game.village.updateResourceProduction(); //out of synch, refresh instantly
+    // out of synch, refresh instantly
+    this.game.village.updateResourceProduction();
     if (job == "engineer") {
       this.game.workshopTab.updateTab();
     }
-  },
+  }
 
-  assignCraftJob: function (craft) {
-    var optimizeJobs =
+  assignCraftJob(craft) {
+    const optimizeJobs =
       this.game.workshop.get("register").researched && this.game.village.leader
         ? true
         : false;
 
-    var freeKittens = [];
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
-      var kitten = this.kittens[i];
+    const freeKittens = [];
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
+      const kitten = this.kittens[i];
       if (kitten.job == "engineer" && !kitten.engineerSpeciality) {
         if (optimizeJobs) {
-          var val = kitten.skills["engineer"] ? kitten.skills["engineer"] : 0;
+          const val = kitten.skills["engineer"] ? kitten.skills["engineer"] : 0;
           freeKittens.push({ id: i, val: val, rank: kitten.rank });
         } else {
           freeKittens.push({ id: i });
@@ -4361,33 +4369,33 @@ dojo.declare("classes.village.KittenSim", null, {
       }
       return true;
     } else {
-      //TODO: check free kittens and compare them with game.village.getFreeEngineers()
+      // TODO: check free kittens and compare them with game.village.getFreeEngineers()
       //------------- hack start (todo: remove me someday -----
       /*if (this.game.village.getFreeEngineers() > 0){
-				var job = this.game.village.getJob("engineer"),
+				const job = this.game.village.getJob("engineer"),
 					amt = job.value;
-				for (var i = 0; i< amt; i++) {
+				for (let i = 0; i< amt; i++) {
 					this.game.village.sim.removeJob("engineer");
 				}
 			}*/
       //------------ 	hack end -------------
       return false;
     }
-  },
+  }
 
-  unassignCraftJob: function (craft) {
-    var optimization =
+  unassignCraftJob(craft) {
+    const optimization =
       this.game.workshop.get("register").researched &&
       this.game.village.leader != undefined
         ? true
         : false;
 
-    var jobKittens = [];
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
-      var kitten = this.kittens[i];
+    const jobKittens = [];
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
+      const kitten = this.kittens[i];
       if (kitten.job == "engineer" && kitten.engineerSpeciality == craft.name) {
         if (optimization) {
-          var val = kitten.skills["engineer"] ? kitten.skills["engineer"] : 0;
+          const val = kitten.skills["engineer"] ? kitten.skills["engineer"] : 0;
           jobKittens.push({ id: i, val: val, rank: kitten.rank });
         } else {
           jobKittens.push({ id: i });
@@ -4410,23 +4418,23 @@ dojo.declare("classes.village.KittenSim", null, {
     } else {
       return false;
     }
-  },
+  }
 
-  unassignCraftJobIfEngineer: function (job, kitten) {
+  unassignCraftJobIfEngineer(job, kitten) {
     if (job == "engineer" && kitten.engineerSpeciality) {
-      var craft = this.game.workshop.getCraft(kitten.engineerSpeciality);
+      const craft = this.game.workshop.getCraft(kitten.engineerSpeciality);
       if (craft && craft.value > 0) {
         craft.value--;
       }
     }
     kitten.engineerSpeciality = null; //ah sanity checks
-  },
+  }
 
-  clearCraftJobs: function () {
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
+  clearCraftJobs() {
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
       this.kittens[i].engineerSpeciality = null;
     }
-  },
+  }
 
   /**
    * Attempts to promote a given kitten either once or to a given rank.
@@ -4443,16 +4451,18 @@ dojo.declare("classes.village.KittenSim", null, {
    *      Returns -1 if the kitten was eligible for promotion, but we couldn't because we didn't have enough gold.
    *      Returns -2 if the kitten was not eligible for promotion at all (i.e. not enough exp).
    */
-  promote: function (kitten, rank) {
+  promote(kitten, rank) {
     if (!kitten) {
-      //Quietly do nothing if kitten is null
+      // Quietly do nothing if kitten is null
       return 0;
     }
+
     if (this.game.challenges.isActive("anarchy")) {
       return 0;
     }
-    var kittenRank = kitten.rank,
-      rankDiff;
+
+    const kittenRank = kitten.rank;
+    let rankDiff;
     if (typeof rank == "undefined") {
       rank = kitten.rank + 1;
       rankDiff = 1;
@@ -4468,12 +4478,12 @@ dojo.declare("classes.village.KittenSim", null, {
     }
 
     if (rankDiff <= 0) {
-      //Already reached the rank we want!
+      // Already reached the rank we want!
       return 0;
     }
 
-    var expToPromote = this.expToPromote(kittenRank, rank, kitten.exp);
-    var goldToPromote = this.goldToPromote(
+    const expToPromote = this.expToPromote(kittenRank, rank, kitten.exp);
+    const goldToPromote = this.goldToPromote(
       kittenRank,
       rank,
       this.game.resPool.get("gold").value,
@@ -4490,25 +4500,28 @@ dojo.declare("classes.village.KittenSim", null, {
     } else if (expToPromote[0] && !goldToPromote[0]) {
       return -1;
     }
-    //Else, the kitten wasn't eligible for promotion even by 1 rank.
+    // Else, the kitten wasn't eligible for promotion even by 1 rank.
     return -2;
-  },
+  }
 
-  expToPromote: function (rankBase, rankFinal, expNeeded) {
-    var expToPromote = 0;
-    for (var i = 0; i < rankFinal - rankBase; i++) {
+  /** @returns {[boolean, number]} */
+  expToPromote(rankBase, rankFinal, expNeeded) {
+    let expToPromote = 0;
+    for (let i = 0; i < rankFinal - rankBase; i++) {
       expToPromote += this.game.village.getRankExp(rankBase + i);
     }
+
     if (expToPromote > expNeeded) {
       return [false, 0];
     } else {
       return [true, expToPromote];
     }
-  },
+  }
 
-  goldToPromote: function (rankBase, rankFinal, goldNeeded) {
-    var goldToPromote = 0;
-    for (var i = 0; i < rankFinal - rankBase; i++) {
+  /** @returns {[boolean, number]} */
+  goldToPromote(rankBase, rankFinal, goldNeeded) {
+    let goldToPromote = 0;
+    for (let i = 0; i < rankFinal - rankBase; i++) {
       goldToPromote += 25 * (rankBase + i + 1);
     }
     if (goldToPromote > goldNeeded) {
@@ -4516,14 +4529,14 @@ dojo.declare("classes.village.KittenSim", null, {
     } else {
       return [true, goldToPromote];
     }
-  },
+  }
 
   /**
    * Checks whether we have met all the conditions to be able to promote a given kitten.
    * @param kitten A kitten object.
-   * @return A Boolean.
+   * @return {boolean}
    */
-  canPromote: function (kitten) {
+  canPromote(kitten) {
     if (
       typeof kitten !== "object" ||
       typeof kitten.exp !== "number" ||
@@ -4536,26 +4549,28 @@ dojo.declare("classes.village.KittenSim", null, {
     if (this.game.challenges.isActive("anarchy")) {
       return false;
     }
-    var expToPromote = this.game.village.getRankExp(kitten.rank);
-    var goldToPromote = 25 * (kitten.rank + 1);
+    const expToPromote = this.game.village.getRankExp(kitten.rank);
+    const goldToPromote = 25 * (kitten.rank + 1);
 
     return (
       kitten.exp >= expToPromote &&
       this.game.resPool.get("gold").value >= goldToPromote
     );
-  },
+  }
 
-  clearJobs: function (hard) {
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
-      var kitten = this.kittens[i];
+  clearJobs(hard) {
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
+      const kitten = this.kittens[i];
       if (hard || kitten.job != "engineer") {
         // only fire engineers if hard flag is passed
         kitten.job = null;
         kitten.engineerSpeciality = null;
       }
     }
-  },
-});
+  }
+}
+
+registerClass("classes.village.KittenSim", KittenSim);
 
 class LoadoutController {
   constructor(game) {
