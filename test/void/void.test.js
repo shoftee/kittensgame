@@ -1,4 +1,7 @@
-// Unit tests for classes.managers.VoidManager and classes.ui.RorshachWgt.
+// Unit tests for classes.managers.VoidManager and classes.ui.WRorshach —
+// the faction-dashboard widget on the space tab. The widget constructor is
+// deliberately empty (the game reference arrives via setGame from the tab
+// wiring), render builds the dashboard span, update blanks it.
 import { classes } from "../helpers/namespaces";
 import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
@@ -95,7 +98,7 @@ describe("classes.managers.VoidManager", () => {
   });
 });
 
-describe("classes.ui.RorshachWgt", () => {
+describe("classes.ui.WRorshach", () => {
   let restoreDojo;
 
   beforeEach(() => {
@@ -112,22 +115,39 @@ describe("classes.ui.RorshachWgt", () => {
     telemetry: { guid: "test-guid" },
   });
 
-  test("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.RorshachWgt");
+  const newWidget = () => {
+    const widget = new classes.ui.WRorshach();
+    widget.setGame(newGame());
+    return widget;
+  };
+
+  it("is registered under its dotted path", () => {
+    expectRegistered("classes.ui.WRorshach");
   });
 
-  test("constructor does NOT store game reference (current implementation)", () => {
-    const game = newGame();
-    const widget = new classes.ui.RorshachWgt(game);
+  it("starts with an empty children list from IChildrenAware", () => {
+    const widget = newWidget();
 
-    // The constructor is empty: constructor: function (game) {}
-    // IGameAware mixin should provide game property, but it's not set in constructor
+    expect(widget.children).toEqual([]);
+  });
+
+  it("constructor does not touch the game reference", () => {
+    const widget = new classes.ui.WRorshach();
+
     expect(widget.game).toBeNull();
   });
 
-  test("render creates DOM elements and stores factionDashboard", () => {
+  it("setGame stores the game reference", () => {
     const game = newGame();
-    const widget = new classes.ui.RorshachWgt(game);
+    const widget = new classes.ui.WRorshach();
+
+    widget.setGame(game);
+
+    expect(widget.game).toBe(game);
+  });
+
+  it("render creates DOM elements and stores factionDashboard", () => {
+    const widget = newWidget();
     const container = document.createElement("div");
 
     widget.render(container);
@@ -141,24 +161,40 @@ describe("classes.ui.RorshachWgt", () => {
     expect(widget.factionDashboard).toBe(span);
   });
 
-  test("update sets innerHTML on factionDashboard", () => {
-    const game = newGame();
-    const widget = new classes.ui.RorshachWgt(game);
+  it("update blanks the faction dashboard", () => {
+    const widget = newWidget();
     const container = document.createElement("div");
 
     widget.render(container);
+    widget.factionDashboard.innerHTML = "stale content";
     widget.update();
 
     expect(widget.factionDashboard.innerHTML).toBe("");
   });
 
-  test("implements IChildrenAware and IGameAware mixins", () => {
-    const game = newGame();
-    const widget = new classes.ui.RorshachWgt(game);
+  it("addChild pushes to the children list", () => {
+    const widget = newWidget();
+    const child = { render: jest.fn(), update: jest.fn() };
 
-    // Check that mixins are applied (they add certain methods/properties)
-    expect(typeof widget.render).toBe("function");
-    expect(typeof widget.update).toBe("function");
-    // Note: IGameAware mixin would normally set this.game, but constructor doesn't call it
+    widget.addChild(child);
+
+    expect(widget.children).toEqual([child]);
+  });
+
+  it("addChild throws on a null child", () => {
+    const widget = newWidget();
+
+    expect(() => widget.addChild(null)).toThrow("Child can't be null");
+  });
+
+  it("render does not propagate to children (the mixin's render is fully overridden)", () => {
+    const widget = newWidget();
+    const child = { render: jest.fn(), update: jest.fn() };
+    widget.addChild(child);
+    const container = document.createElement("div");
+
+    widget.render(container);
+
+    expect(child.render).not.toHaveBeenCalled();
   });
 });

@@ -59,26 +59,38 @@ registerClass("classes.managers.VoidManager", VoidManager);
 	}
 });*/
 
-dojo.declare(
-  "classes.ui.RorshachWgt",
-  [mixin.IChildrenAware, mixin.IGameAware],
-  {
-    constructor: function (game) {},
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WRorshach extends mixin.IChildrenAware {
+  /** @type {GamePage} */
+  game = null;
 
-    render: function (container) {
-      var div = dojo.create("div", null, container);
-      var factionDashboard = dojo.create("span", {}, div);
+  factionDashboard = null;
 
-      this.factionDashboard = factionDashboard;
-    },
+  constructor() {
+    super();
+  }
 
-    update: function () {
-      /*var msg = "Faction: " + (this.game.void.faction || "N/A") + "<br>";
-        msg += "GUID: " + this.game.telemetry.guid + "<br>";*/
+  /** @param {GamePage} game */
+  setGame(game) {
+    this.game = game;
+  }
 
-      var msg = "";
+  render(container) {
+    const div = dojo.create("div", null, container);
+    const factionDashboard = dojo.create("span", {}, div);
 
-      this.factionDashboard.innerHTML = msg;
-    },
-  },
-);
+    this.factionDashboard = factionDashboard;
+  }
+
+  update() {
+    /*var msg = "Faction: " + (this.game.void.faction || "N/A") + "<br>";
+      msg += "GUID: " + this.game.telemetry.guid + "<br>";*/
+
+    const msg = "";
+
+    this.factionDashboard.innerHTML = msg;
+  }
+}
+
+registerClass("classes.ui.WRorshach", WRorshach);

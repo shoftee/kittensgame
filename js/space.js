@@ -1708,9 +1708,9 @@ dojo.declare(
       this.aPanel.setVisible(false);
       this.addChild(this.aPanel);
 
-      var aWgt = new classes.ui.RorshachWgt(this.game);
-      aWgt.setGame(this.game);
-      this.aPanel.addChild(aWgt);
+      const rorshachWgt = new classes.ui.WRorshach(this.game);
+      rorshachWgt.setGame(this.game);
+      this.aPanel.addChild(rorshachWgt);
     },
 
     render: function (container) {

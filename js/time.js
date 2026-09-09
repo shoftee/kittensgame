@@ -2187,61 +2187,70 @@ registerClass(
   ChronoforgeBtnController,
 );
 
-dojo.declare(
-  "classes.ui.ChronoforgeWgt",
-  [mixin.IChildrenAware, mixin.IGameAware],
-  {
-    constructor: function (game) {
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WChronoforge extends mixin.IChildrenAware {
+  /** @type {GamePage} */
+  game = null;
+
+  /** @param {GamePage} game */
+  constructor(game) {
+    super();
+    this.game = game;
+
+    this.addChild(
+      new classes.ui.time.ShatterTCBtn(
+        {
+          name: $I("time.shatter.tc"),
+          description: $I("time.shatter.tc.desc"),
+          prices: [{ name: "timeCrystal", val: 1 }],
+          controller: new classes.ui.time.ShatterTCBtnController(game),
+        },
+        game,
+      ),
+    );
+    this.addChild(
+      new classes.ui.time.UseHeatBtn(
+        {
+          name: $I("time.use.heat"),
+          description: $I("time.use.heat.desc"),
+          controller: new classes.ui.time.UseHeatBtnController(game),
+        },
+        game,
+      ),
+    );
+
+    const controller = new classes.ui.time.ChronoforgeBtnController(game);
+    for (const i in game.time.chronoforgeUpgrades) {
+      const meta = game.time.chronoforgeUpgrades[i];
+
       this.addChild(
-        new classes.ui.time.ShatterTCBtn(
-          {
-            name: $I("time.shatter.tc"),
-            description: $I("time.shatter.tc.desc"),
-            prices: [{ name: "timeCrystal", val: 1 }],
-            controller: new classes.ui.time.ShatterTCBtnController(game),
-          },
+        new com.nuclearunicorn.game.ui.BuildingStackableBtn(
+          { id: meta.name, controller: controller },
           game,
         ),
       );
-      this.addChild(
-        new classes.ui.time.UseHeatBtn(
-          {
-            name: $I("time.use.heat"),
-            description: $I("time.use.heat.desc"),
-            controller: new classes.ui.time.UseHeatBtnController(game),
-          },
-          game,
-        ),
-      );
-      var controller = new classes.ui.time.ChronoforgeBtnController(game);
-      for (var i in game.time.chronoforgeUpgrades) {
-        var meta = game.time.chronoforgeUpgrades[i];
+    }
+  }
 
-        this.addChild(
-          new com.nuclearunicorn.game.ui.BuildingStackableBtn(
-            { id: meta.name, controller: controller },
-            game,
-          ),
-        );
-      }
-    },
+  /** @param {GamePage} game */
+  setGame(game) {
+    this.game = game;
+  }
 
-    render: function (container) {
-      var div = dojo.create("div", null, container);
+  render(container) {
+    const div = dojo.create("div", null, container);
 
-      var btnsContainer = dojo.create(
-        "div",
-        { style: { paddingTop: "20px" } },
-        div,
-      );
-      this.inherited(arguments, [btnsContainer]);
-    },
+    const btnsContainer = dojo.create(
+      "div",
+      { style: { paddingTop: "20px" } },
+      div,
+    );
+    super.render(btnsContainer);
+  }
+}
 
-    update: function () {
-      this.inherited(arguments);
-    },
-  },
-);
+registerClass("classes.ui.WChronoforge", WChronoforge);
 
 class VoidSpaceBtnController
   extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
@@ -2586,11 +2595,11 @@ dojo.declare("classes.ui.ResetWgt", [mixin.IChildrenAware, mixin.IGameAware], {
 dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
   container: null,
 
-  constructor: function (tabName) {
-    var timePanel = new com.nuclearunicorn.game.ui.Panel($I("tab.name.time"));
+  constructor: function (_tabName) {
+    const timePanel = new com.nuclearunicorn.game.ui.Panel($I("tab.name.time"));
     this.addChild(timePanel);
 
-    var timeWgt = new classes.ui.TimeControlWgt(this.game);
+    const timeWgt = new classes.ui.TimeControlWgt(this.game);
     timeWgt.setGame(this.game);
     timePanel.addChild(timeWgt);
 
@@ -2600,7 +2609,7 @@ dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
     this.resetPanel.setVisible(true);
     this.addChild(this.resetPanel);
 
-    var resetWgt = new classes.ui.ResetWgt(this.game);
+    const resetWgt = new classes.ui.ResetWgt(this.game);
     resetWgt.setGame(this.game);
     this.resetPanel.addChild(resetWgt);
 
@@ -2612,14 +2621,14 @@ dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
     this.cfPanel.setVisible(false);
     this.addChild(this.cfPanel);
 
-    var cforgeWgt = new classes.ui.ChronoforgeWgt(this.game);
-    cforgeWgt.setGame(this.game);
-    this.cfPanel.addChild(cforgeWgt);
+    const chronoforgeWgt = new classes.ui.WChronoforge(this.game);
+    chronoforgeWgt.setGame(this.game);
+    this.cfPanel.addChild(chronoforgeWgt);
 
     //add CF buttons
 
-    //Shater TC
-    //Crystal Hammer (better shattering effect)
+    // Shatter TC
+    // Crystal Hammer (better shattering effect)
 
     //--------------------------
 

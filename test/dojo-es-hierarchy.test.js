@@ -35,11 +35,8 @@ const DECLARE_CLASSES = [
   "classes.managers.VillageManager",
   "classes.managers.WorkshopManager",
   "classes.tab.TimeTab",
-  "classes.ui.ChronoforgeWgt",
-  "classes.ui.CryptotheologyWGT",
   "classes.ui.PactsWGT",
   "classes.ui.ResetWgt",
-  "classes.ui.RorshachWgt",
   "classes.ui.TimeControlWgt",
   "classes.ui.VoidSpaceWgt",
   "classes.village.ui.MapOverviewWgt",
@@ -68,7 +65,13 @@ function isEsClass(fn) {
 }
 
 function isDeclareClass(fn) {
-  return typeof fn === "function" && Boolean(fn._meta);
+  // Own property, not inherited: an ES class extending a still-declare base
+  // resolves `fn._meta` through its prototype chain (class __proto__ is the
+  // base constructor), and that would false-positive here.
+  return (
+    typeof fn === "function" &&
+    Object.prototype.hasOwnProperty.call(fn, "_meta")
+  );
 }
 
 // Resolves a dotted path in the com/classes/mixin namespaces.
@@ -129,7 +132,7 @@ describe("dojo/ES class hierarchy invariants", () => {
     // the harness leaves on declare classes that pass through this suite's
     // boot: spot-check the count instead of walking namespaces (a namespace
     // walk hangs under jest's module registry).
-    expect(DECLARE_CLASSES.length).toBeGreaterThan(35);
+    expect(DECLARE_CLASSES.length).toBeGreaterThan(32);
   });
 
   it("no declare class inherits from an ES class", () => {
