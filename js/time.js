@@ -2521,15 +2521,25 @@ class WVoidSpace extends mixin.IChildrenAware {
 
 registerClass("classes.ui.WVoidSpace", WVoidSpace);
 
-dojo.declare("classes.ui.ResetWgt", [mixin.IChildrenAware, mixin.IGameAware], {
-  constructor: function (game) {
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WReset extends mixin.IChildrenAware {
+  /** @type {GamePage} */
+  game = null;
+
+  resetDiv = null;
+
+  /** @param {GamePage} game  */
+  constructor(game) {
+    super();
+    this.game = game;
     this.addChild(
       new com.nuclearunicorn.game.ui.ButtonModern(
         {
           name: $I("menu.reset"),
           description: $I("time.reset.desc"),
           prices: [],
-          handler: function (btn) {
+          handler: function (_btn) {
             game.reset();
           },
           controller: new com.nuclearunicorn.game.ui.ButtonModernController(
@@ -2539,41 +2549,46 @@ dojo.declare("classes.ui.ResetWgt", [mixin.IChildrenAware, mixin.IGameAware], {
         game,
       ),
     );
-  },
+  }
 
-  render: function (container) {
-    var div = dojo.create("div", null, container);
+  /** @param {GamePage} game  */
+  setGame(game) {
+    this.game = game;
+  }
 
-    var btnsContainer = dojo.create(
+  render(container) {
+    const div = dojo.create("div", null, container);
+
+    const btnsContainer = dojo.create(
       "div",
       { style: { paddingTop: "20px" } },
       div,
     );
-    this.inherited(arguments, [btnsContainer]);
+    super.render(btnsContainer);
 
-    var resetDiv = dojo.create("div", { style: { paddingTop: "20px" } }, div);
+    const resetDiv = dojo.create("div", { style: { paddingTop: "20px" } }, div);
     this.resetDiv = resetDiv;
-  },
+  }
 
-  update: function () {
-    this.inherited(arguments);
+  update() {
+    super.update();
 
-    var msg = $I("time.reset.instructional");
+    let msg = $I("time.reset.instructional");
 
-    var _prestige = this.game.getResetPrestige();
-    var paragonPoints = _prestige.paragonPoints;
-    var karmaKittens = _prestige.karmaKittens;
+    const prestige = this.game.getResetPrestige();
+    const paragonPoints = prestige.paragonPoints;
+    const karmaKittens = prestige.karmaKittens;
 
-    var stripe = 5;
-    var karmaPointsPresent = this.game.getUnlimitedDR(
+    const stripe = 5;
+    const karmaPointsPresent = this.game.getUnlimitedDR(
       this.game.karmaKittens,
       stripe,
     );
-    var karmaPointsAfter = this.game.getUnlimitedDR(karmaKittens, stripe);
-    var karmaPoints =
+    const karmaPointsAfter = this.game.getUnlimitedDR(karmaKittens, stripe);
+    const karmaPoints =
       Math.floor((karmaPointsAfter - karmaPointsPresent) * 100) / 100;
 
-    var bonus = this.game.prestige.getResetBonusBreakdown(
+    const bonus = this.game.prestige.getResetBonusBreakdown(
       paragonPoints,
       karmaPoints,
     );
@@ -2609,8 +2624,10 @@ dojo.declare("classes.ui.ResetWgt", [mixin.IChildrenAware, mixin.IGameAware], {
     }
 
     this.resetDiv.innerHTML = msg;
-  },
-});
+  }
+}
+
+registerClass("classes.ui.WReset", WReset);
 
 dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
   container: null,
@@ -2629,7 +2646,7 @@ dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
     this.resetPanel.setVisible(true);
     this.addChild(this.resetPanel);
 
-    const resetWgt = new classes.ui.ResetWgt(this.game);
+    const resetWgt = new classes.ui.WReset(this.game);
     resetWgt.setGame(this.game);
     this.resetPanel.addChild(resetWgt);
 
