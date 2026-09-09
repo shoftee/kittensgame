@@ -1,5 +1,10 @@
 // Shared helpers for the religion refine-tears e2e tests.
-const { interceptCoinGecko, observeErrors, loadGame } = require("../helpers");
+const {
+  interceptCoinGecko,
+  observeErrors,
+  loadGame,
+  overrideGameEffects,
+} = require("../helpers");
 
 async function setupReligionTest(page) {
   await interceptCoinGecko(page);
@@ -20,8 +25,11 @@ async function openReligionTabWithRefineBtn(
   page,
   { sorrowValue = 0, sorrowMax = 1000 } = {},
 ) {
+  // Sorrow's cap is recomputed every tick (maxValue = 17 + blsLimit); raise
+  // blsLimit through the effect system so the requested cap survives:
+  await page.evaluate(overrideGameEffects, { blsLimit: sorrowMax - 17 });
   await page.evaluate(
-    ({ sorrowValue, sorrowMax }) => {
+    ({ sorrowValue }) => {
       const resPool = game.resPool.get("faith");
       resPool.value = 1;
 
@@ -32,16 +40,14 @@ async function openReligionTabWithRefineBtn(
 
       game.religion.getZU("blackPyramid").unlocked = true;
 
-      const sorrow = game.resPool.get("sorrow");
-      sorrow.value = sorrowValue;
-      sorrow.maxValue = sorrowMax;
+      game.resPool.get("sorrow").value = sorrowValue;
 
       game.resPool.get("tears").value = 1000000;
       game.opts.noConfirm = true;
       game.render();
       game.ui.render();
     },
-    { sorrowValue, sorrowMax },
+    { sorrowValue },
   );
 
   const religionTab = page.locator("a.tab.Religion");
@@ -69,24 +75,21 @@ function refineLinks(page) {
     .filter({ hasText: /^x(5|25|100)$/ });
 }
 
-// Set the sorrow/tear stores and re-render the UI. Only the given fields are
-// touched, so a test can adjust just the one it cares about.
-async function setStores(page, { sorrowValue, sorrowMax, tearsValue } = {}) {
+// Set the sorrow/tear stores and re-render the UI.
+//
+// The caller's sorrowMax is the *minimum* headroom, and sorrowValue ===
+// sorrowMax fills the store (the game clamps value to cap, so it stays full).
+async function setStores(page, { sorrowValue, sorrowMax, tearsValue }) {
+  await page.evaluate(overrideGameEffects, { blsLimit: sorrowMax });
   await page.evaluate(
-    ({ sorrowValue, sorrowMax, tearsValue }) => {
-      if (sorrowValue !== undefined) {
-        game.resPool.get("sorrow").value = sorrowValue;
-      }
-      if (sorrowMax !== undefined) {
-        game.resPool.get("sorrow").maxValue = sorrowMax;
-      }
-      if (tearsValue !== undefined) {
-        game.resPool.get("tears").value = tearsValue;
-      }
+    ({ sorrowValue, tearsValue }) => {
+      const sorrow = game.resPool.get("sorrow");
+      sorrow.value = Math.min(sorrowValue, sorrow.maxValue);
+      game.resPool.get("tears").value = tearsValue;
       game.render();
       game.ui.render();
     },
-    { sorrowValue, sorrowMax, tearsValue },
+    { sorrowValue, tearsValue },
   );
 }
 

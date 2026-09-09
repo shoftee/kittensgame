@@ -1,6 +1,6 @@
 // E2E: the toolbar energy icon and its tooltip.
 const { test, expect } = require("@playwright/test");
-const { loadGame } = require("../helpers");
+const { loadGame, overrideGameEffects } = require("../helpers");
 
 const icon = (page) =>
   page.locator("#headerToolbar .toolbarIcon.energy").first();
@@ -8,30 +8,18 @@ const energyText = (page) =>
   page.locator("#headerToolbar .toolbarIcon.energy .energyText");
 
 async function setEnergy(page, prod, cons, winterProd = prod) {
+  await page.evaluate(overrideGameEffects, {
+    energyProduction: prod,
+    energyConsumption: cons,
+  });
   await page.evaluate(
-    ([p, c, w]) => {
+    ([w]) => {
       game.science.get("electricity").researched = true;
-
-      // resPool.update() recomputes energyProd/energyCons from the effect
-      // system on every game tick (5/s), so assigning the fields directly
-      // gets clobbered within ~200ms. Feed the values through the effects
-      // instead so ticks recompute the same balance the test asserts on.
-      const origGetEffect = game.getEffect.bind(game);
-      game.getEffect = (effectName) => {
-        if (effectName === "energyProduction") {
-          return p;
-        }
-        if (effectName === "energyConsumption") {
-          return c;
-        }
-        return origGetEffect(effectName);
-      };
       game.resPool.energyWinterProd = w;
-
       game.render();
       game.ui.render();
     },
-    [prod, cons, winterProd],
+    [winterProd],
   );
 }
 

@@ -144,6 +144,21 @@ function expectConfirmDialog(page, expectedMessage, { accept = true } = {}) {
   });
 }
 
+// Override game effect values (see the tick-clobbering gotcha in AGENTS.md).
+//
+// INTENDED FOR page.evaluate — call as:
+//   await page.evaluate(overrideGameEffects, { blsLimit: 1000 });
+// It runs in the page against the global `game`. overrides:
+// { effectName: value, ... }; other effects pass through. The wrapper
+// replaces any previous one; each test gets a fresh page.
+function overrideGameEffects(effectOverrides) {
+  const realGetEffect = game.getEffect.bind(game);
+  game.getEffect = (name) =>
+    Object.prototype.hasOwnProperty.call(effectOverrides, name)
+      ? effectOverrides[name]
+      : realGetEffect(name);
+}
+
 module.exports = {
   observeErrors,
   loadGame,
@@ -158,4 +173,5 @@ module.exports = {
   unlockCraft,
   setupCraft,
   unlockCatnip,
+  overrideGameEffects,
 };
