@@ -21,11 +21,18 @@
     <script src="shims.js"></script>
 
     <!-- Global site tag (gtag.js) - Google Analytics. Not loaded on localhost (dev). -->
-    <script>
+    <script type="text/javascript">
+      var now = Date.now();
+      var host = window.location.hostname;
       var isLocalhost =
         window.location.protocol == "file:" ||
-        window.location.hostname == "localhost" ||
-        window.location.hostname == "127.0.0.1";
+        host == "localhost" ||
+        host == "127.0.0.1" ||
+        host.startsWith("192.168");
+      var invalidateCache = isLocalhost;
+    </script>
+
+    <script>
       if (!isLocalhost) {
         document.write(
           '<script async src="https://www.googletagmanager.com/gtag/js?id=G-0QBDX221PR"><\/script>',
@@ -37,10 +44,6 @@
         gtag("js", new Date());
         gtag("config", "G-0QBDX221PR");
       }
-    </script>
-
-    <script type="text/javascript">
-      var now = Date.now();
     </script>
 
     <script>
@@ -63,18 +66,6 @@
       var version = "1.6.1.0"; // fallback only; real value from version.json (stamped by metachrome release.ts)
       var buildRevision = 0;
 
-      var invalidateCache = false;
-
-      var host = window.location.hostname;
-      var isLocalhost =
-        window.location.protocol == "file:" ||
-        host == "localhost" ||
-        host == "127.0.0.1" ||
-        host.startsWith("192.168");
-      if (isLocalhost) {
-        invalidateCache = true;
-      }
-
       var loadingProgress = 0,
         progressMax = 0;
 
@@ -86,8 +77,11 @@
       ];
 
       function loadModuleScript(module, rev) {
-        loadModule(module);
+        updateLoadingProgress(module);
 
+        if (invalidateCache) {
+          rev += "_" + now;
+        }
         if (typeof module === "object" && module.es) {
           return import("./" + module.src + "?rev_=" + rev);
         }
@@ -103,7 +97,7 @@
         });
       }
 
-      function loadModule(module) {
+      function updateLoadingProgress(module) {
         var name = typeof module === "object" ? module.src : module;
         loadingProgress++;
         console.log("loading module " + name + "...");
@@ -130,154 +124,164 @@
         });
       }
 
-      function loadTheme(themeId, timestamp) {
-        return loadStylesheet("res/theme_" + themeId + ".css?_=" + timestamp);
+      function loadSchemeStylesheet(scheme, timestamp) {
+        return loadStylesheet("res/theme_" + scheme + ".css?_=" + timestamp);
       }
 
-      function bootGame() {
-        var channelSuffix = ""; // version now comes from version.json; .rN still from build.version.json
-        if (window.location.href.indexOf("alpha") >= 0) {
-          channelSuffix = "-&alpha;";
-        } else if (window.location.href.indexOf("beta") >= 0) {
-          channelSuffix = "-&beta;";
-        }
+      const bootModules = [
+        "core",
+        "js/resources",
+        "js/calendar",
+        "js/buildings",
+        "js/village",
+        "js/science",
+        "js/workshop",
+        "js/diplomacy",
+        "js/religion",
+        "js/achievements",
+        "js/settings",
 
+        { src: "src/react.ts", es: true },
+
+        //required for defining IReactAware, will be relied upon by js/space
+        "js/ui",
+
+        { src: "src/components/WMidPanel.tsx", es: true },
+        { src: "src/components/WLeftPanel.tsx", es: true },
+        { src: "src/components/WToolbar.tsx", es: true },
+        { src: "src/components/WQueue.tsx", es: true },
+        { src: "src/components/WChiral.tsx", es: true },
+
+        "js/space",
+        "js/prestige",
+        "js/time",
+        "js/stats",
+        "js/challenges",
+        "js/void",
+        "js/preview",
+        { src: "src/math.ts", es: true },
+        "game",
+
+        "js/toolbar",
+      ];
+
+      function bootGame() {
         $("#tooltip").hide();
 
-        var modules = [
-          "core",
-          "js/resources",
-          "js/calendar",
-          "js/buildings",
-          "js/village",
-          "js/science",
-          "js/workshop",
-          "js/diplomacy",
-          "js/religion",
-          "js/achievements",
-          "js/settings",
-
-          { src: "src/react.ts", es: true },
-
-          //required for defining IReactAware, will be relied upon by js/space
-          "js/ui",
-
-          { src: "src/components/WMidPanel.tsx", es: true },
-          { src: "src/components/WLeftPanel.tsx", es: true },
-          { src: "src/components/WToolbar.tsx", es: true },
-          { src: "src/components/WQueue.tsx", es: true },
-          { src: "src/components/WChiral.tsx", es: true },
-
-          "js/space",
-          "js/prestige",
-          "js/time",
-          "js/stats",
-          "js/challenges",
-          "js/void",
-          "js/preview",
-          { src: "src/math.ts", es: true },
-          "game",
-
-          "js/toolbar",
-        ];
-        progressMax = modules.length + 3;
+        progressMax = bootModules.length + 3;
         console.log("Loading...");
 
-        var savedTheme = null;
-        var uiData = LCstorage["com.nuclearunicorn.kittengame.ui"];
-        var uiSettings = uiData && JSON.parse(uiData);
-        if (uiSettings) {
-          // "default" has no theme_default.css — its styling lives in
-          // res/default.css; only real schemes have a file to load.
-          if (uiSettings.theme && uiSettings.theme !== "default") {
-            savedTheme = uiSettings.theme;
-            $("body").addClass("scheme_" + uiSettings.theme);
-          }
-        }
+        const savedScheme = applySavedScheme();
 
-        var def = $.getJSON("version.json?=" + now)
+        const versionStep = loadVersionInfo();
+        const stylesheetStep = Promise.all([
+          loadStylesheet("res/default.css?_=" + now),
+          savedScheme
+            ? loadSchemeStylesheet(savedScheme, now)
+            : Promise.resolve(),
+        ]);
+        const configStep = Promise.all([versionStep, stylesheetStep]).then(() =>
+          loadModuleScript("config", buildRevision),
+        );
+        const localeStep = configStep
+          .then(() => loadModuleScript("i18n", buildRevision))
+          .then(initLocale);
+        const moduleStep = localeStep.then(() =>
+          loadModuleChain(buildRevision),
+        );
+
+        moduleStep
+          .then(initGame)
+          .then(() => preloadUnselectedSchemes(savedScheme))
+          .catch(function (err) {
+            console.error(err);
+            console.trace();
+            $("#loadingProgressInfo").html(
+              "Loading failed — see the console (F12).",
+            );
+          });
+      }
+
+      function applySavedScheme() {
+        const uiData = LCstorage["com.nuclearunicorn.kittengame.ui"];
+        const uiSettings = uiData && JSON.parse(uiData);
+
+        // "default" has no theme_default.css — its styling lives in
+        // res/default.css; only real schemes have a file to load.
+        if (!uiSettings || !uiSettings.theme || uiSettings.theme == "default") {
+          return null;
+        }
+        $("body").addClass("scheme_" + uiSettings.theme);
+        return uiSettings.theme;
+      }
+
+      function loadVersionInfo() {
+        const fetchBuildVersion = () => $.getJSON("build.version.json?=" + now);
+
+        return $.getJSON("version.json?=" + now)
           .then(function (vjson) {
             window.KGVersion = vjson;
             version = vjson.version;
           })
-          .then(
-            function () {
-              return $.getJSON("build.version.json?=" + now);
-            },
-            function () {
-              return $.getJSON("build.version.json?=" + now);
-            },
-          )
+          .then(fetchBuildVersion, fetchBuildVersion)
           .then(function (json) {
             buildRevision = json.buildRevision;
             console.log("build revison is: " + buildRevision);
             $("#versionLink").html(
-              version + channelSuffix + ".r" + buildRevision,
+              version + channelSuffix() + ".r" + buildRevision,
             );
           });
+      }
 
-        def = Promise.all([
-          loadStylesheet("res/default.css?_=" + now),
-          savedTheme ? loadTheme(savedTheme, now) : Promise.resolve(),
-        ]).then(function () {
-          return loadModuleScript("config", buildRevision);
-        });
-        def.then(function () {
-          var schemes = new classes.KGConfig().statics.schemes;
-          for (var i = 0; i < schemes.length; ++i) {
-            //todo: skip theme if preloaded
-            if (!uiSettings || uiSettings.theme != schemes[i]) {
-              loadTheme(schemes[i], buildRevision);
-            }
+      function channelSuffix() {
+        if (window.location.href.indexOf("alpha") >= 0) {
+          return "-&alpha;";
+        }
+        if (window.location.href.indexOf("beta") >= 0) {
+          return "-&beta;";
+        }
+        return "";
+      }
+
+      function preloadUnselectedSchemes(savedScheme) {
+        const schemes = new classes.KGConfig().statics.schemes;
+        for (const scheme of schemes) {
+          if (scheme != savedScheme) {
+            loadSchemeStylesheet(scheme, buildRevision);
           }
-        });
+        }
+      }
 
-        def = def.then(function () {
-          return loadModuleScript("i18n", buildRevision);
+      function initLocale() {
+        console.log("Loading locale system");
+        return i18nLang.init(now).then(function () {
+          loadingMessages = [
+            $I("ui.loading.msg.0"),
+            $I("ui.loading.msg.1"),
+            $I("ui.loading.msg.2"),
+            $I("ui.loading.msg.3"),
+            $I("ui.loading.msg.4"),
+            $I("ui.loading.msg.5"),
+            $I("ui.loading.msg.6"),
+            $I("ui.loading.msg.7"),
+            $I("ui.loading.msg.8"),
+            $I("ui.loading.msg.9"),
+            $I("ui.loading.msg.10"),
+            $I("ui.loading.msg.11"),
+            $I("ui.loading.msg.12"),
+            $I("ui.loading.msg.13"),
+            $I("ui.loading.msg.14"),
+            $I("ui.loading.msg.15"),
+          ];
         });
-        def.then(function () {
-          console.log("Loading locale system");
-          var langPromise = i18nLang.init(now);
-          langPromise
-            .then(function () {
-              loadingMessages = [
-                $I("ui.loading.msg.0"),
-                $I("ui.loading.msg.1"),
-                $I("ui.loading.msg.2"),
-                $I("ui.loading.msg.3"),
-                $I("ui.loading.msg.4"),
-                $I("ui.loading.msg.5"),
-                $I("ui.loading.msg.6"),
-                $I("ui.loading.msg.7"),
-                $I("ui.loading.msg.8"),
-                $I("ui.loading.msg.9"),
-                $I("ui.loading.msg.10"),
-                $I("ui.loading.msg.11"),
-                $I("ui.loading.msg.12"),
-                $I("ui.loading.msg.13"),
-                $I("ui.loading.msg.14"),
-                $I("ui.loading.msg.15"),
-              ];
+      }
 
-              var loadChain = Promise.resolve();
-              for (var li = 0; li < modules.length; li++) {
-                (function (moduleName) {
-                  loadChain = loadChain.then(function () {
-                    return loadModuleScript(moduleName, buildRevision);
-                  });
-                })(modules[li]);
-              }
-              loadChain.then(initGame).catch(function (err) {
-                console.error(err);
-                $("#loadingProgressInfo").html(
-                  "Load failed: " + err.message + " — see the console (F12).",
-                );
-              });
-            })
-            .catch(function () {
-              console.log("Unable to load locales");
-            });
-        });
+      function loadModuleChain(rev) {
+        let chain = Promise.resolve();
+        for (const moduleName of bootModules) {
+          chain = chain.then(() => loadModuleScript(moduleName, rev));
+        }
+        return chain;
       }
 
       if (document.readyState === "loading") {

@@ -2,7 +2,11 @@
 // actually move, monotonically, while modules load; the status line must
 // show the localized messages; the container must hide once boot finishes.
 const { test, expect } = require("@playwright/test");
-const { interceptCoinGecko, waitForGame } = require("./helpers");
+const {
+  interceptCoinGecko,
+  waitForGame,
+  collectModuleUrls,
+} = require("./helpers");
 
 // Boot the game to completion and return the /res/ stylesheet URLs in
 // document order.
@@ -198,11 +202,12 @@ test.describe("index.html loading screen", () => {
 
     // Block default.css and the theme stylesheet: the chain must never
     // reach module loading, proving the CSS steps are awaited chain links.
-    await page.route("**/res/*.css*", (route) => route.abort());
+    await page.route("/res/*.css*", (route) => route.abort());
 
     const failed = [];
     page.on("requestfailed", (req) => {
-      if (req.url().includes("/res/") && req.url().includes(".css")) {
+      const url = new URL(req.url());
+      if (url.pathname.startsWith("/res/") && url.pathname.endsWith(".css")) {
         failed.push(req.url());
       }
     });
@@ -214,5 +219,45 @@ test.describe("index.html loading screen", () => {
     expect(await page.evaluate(() => !!window.gamePage)).toBe(false);
     await expect(page.locator("#loadingContainer")).toBeVisible();
     expect(failed.length).toBeGreaterThan(0);
+  });
+
+  test("a failed module load surfaces the error on the loading screen", async ({
+    page,
+  }) => {
+    await interceptCoinGecko(page);
+
+    // Block i18n.js: the chain must stop there and report the failure
+    // through the unified catch instead of hanging silently.
+    await page.route("/i18n.js*", (route) => route.abort());
+
+    await page.goto("/");
+    await page.waitForTimeout(3000);
+    expect(await page.evaluate(() => !!window.gamePage)).toBe(false);
+    await expect(page.locator("#loadingContainer")).toBeVisible();
+    await expect(page.locator("#loadingProgressInfo")).toContainText(
+      "Loading failed",
+    );
+  });
+
+  test("localhost cache-busting appends the boot timestamp to every module rev", async ({
+    page,
+  }) => {
+    await interceptCoinGecko(page);
+
+    const moduleUrls = collectModuleUrls(page);
+
+    await page.goto("/");
+    await waitForGame(page);
+
+    // Every module URL is rev_=buildRevision_<now>, where now is the page's
+    // boot timestamp — one value shared by all modules of the load.
+    expect(moduleUrls.length).toBeGreaterThan(0);
+    const bootNow = await page.evaluate(() => window.now);
+    const buildRevision = await page.evaluate(() => window.buildRevision);
+    const expected = "?rev_=" + buildRevision + "_" + bootNow;
+    for (const url of moduleUrls) {
+      expect(new URL(url).search).toBe(expected);
+    }
+    expect(await page.evaluate(() => window.invalidateCache)).toBe(true);
   });
 });

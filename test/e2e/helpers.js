@@ -159,11 +159,26 @@ function overrideGameEffects(effectOverrides) {
       : realGetEffect(name);
 }
 
+// Collect every module request URL (search string starting with ?rev_=)
+// made by `page` from this point on. Returns the live array; read it after
+// the boot completes.
+function collectModuleUrls(page) {
+  const urls = [];
+  page.on("request", (req) => {
+    const url = new URL(req.url());
+    if (url.search.startsWith("?rev_=")) {
+      urls.push(req.url());
+    }
+  });
+  return urls;
+}
+
 module.exports = {
   observeErrors,
   loadGame,
   waitForGame,
   interceptCoinGecko,
+  collectModuleUrls,
   BENIGN_ERRORS,
   expectNoRealErrors,
   round3,
