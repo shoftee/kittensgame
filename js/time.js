@@ -2460,59 +2460,66 @@ registerClass(
   FixCryochamberBtnController,
 );
 
-dojo.declare(
-  "classes.ui.VoidSpaceWgt",
-  [mixin.IChildrenAware, mixin.IGameAware],
-  {
-    constructor: function (game) {
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WVoidSpace extends mixin.IChildrenAware {
+  /** @type {GamePage} */
+  game = null;
+
+  /** @param {GamePage} game */
+  constructor(game) {
+    super();
+    this.game = game;
+    this.addChild(
+      new com.nuclearunicorn.game.ui.ButtonModern(
+        {
+          name: $I("time.fixCryochambers.label"),
+          description: $I("time.fixCryochambers.desc"),
+          // The prices field will be set when getPrices is called.
+          // prices: [
+          //  {name: "temporalFlux", val: 3000},
+          //  {name: "timeCrystal", val: 100},
+          //  {name: "void", val: 500}
+          // ],
+          controller: new classes.ui.time.FixCryochamberBtnController(game),
+        },
+        game,
+      ),
+    );
+
+    const controller = new classes.ui.time.VoidSpaceBtnController(game);
+    for (const i in game.time.voidspaceUpgrades) {
+      const meta = game.time.voidspaceUpgrades[i];
       this.addChild(
-        new com.nuclearunicorn.game.ui.ButtonModern(
+        new com.nuclearunicorn.game.ui.BuildingStackableBtn(
           {
-            name: $I("time.fixCryochambers.label"),
-            description: $I("time.fixCryochambers.desc"),
-            //The prices field will be set when getPrices is called.
-            /*prices: [
-				{name: "temporalFlux", val: 3000},
-				{name: "timeCrystal", val: 100},
-				{name: "void", val: 500}
-            ],*/
-            controller: new classes.ui.time.FixCryochamberBtnController(game),
+            id: meta.name,
+            controller: controller,
           },
           game,
         ),
       );
+    }
+  }
 
-      var controller = new classes.ui.time.VoidSpaceBtnController(game);
-      for (var i in game.time.voidspaceUpgrades) {
-        var meta = game.time.voidspaceUpgrades[i];
-        this.addChild(
-          new com.nuclearunicorn.game.ui.BuildingStackableBtn(
-            {
-              id: meta.name,
-              controller: controller,
-            },
-            game,
-          ),
-        );
-      }
-    },
+  /** @param {GamePage} game */
+  setGame(game) {
+    this.game = game;
+  }
 
-    render: function (container) {
-      var div = dojo.create("div", null, container);
+  render(container) {
+    const div = dojo.create("div", null, container);
 
-      var btnsContainer = dojo.create(
-        "div",
-        { style: { paddingTop: "20px" } },
-        div,
-      );
-      this.inherited(arguments, [btnsContainer]);
-    },
+    const btnsContainer = dojo.create(
+      "div",
+      { style: { paddingTop: "20px" } },
+      div,
+    );
+    super.render(btnsContainer);
+  }
+}
 
-    update: function () {
-      this.inherited(arguments);
-    },
-  },
-);
+registerClass("classes.ui.WVoidSpace", WVoidSpace);
 
 dojo.declare("classes.ui.ResetWgt", [mixin.IChildrenAware, mixin.IGameAware], {
   constructor: function (game) {
@@ -2651,9 +2658,9 @@ dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
     this.vsPanel.setVisible(false);
     this.addChild(this.vsPanel);
 
-    var vsWgt = new classes.ui.VoidSpaceWgt(this.game);
-    vsWgt.setGame(this.game);
-    this.vsPanel.addChild(vsWgt);
+    const voidSpaceWgt = new classes.ui.WVoidSpace(this.game);
+    voidSpaceWgt.setGame(this.game);
+    this.vsPanel.addChild(voidSpaceWgt);
   },
 
   render: function (content) {
