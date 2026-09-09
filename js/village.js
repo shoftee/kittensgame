@@ -3552,379 +3552,386 @@ class BiomeBtn extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("classes.ui.village.BiomeBtn", BiomeBtn);
 
-dojo.declare(
-  "classes.village.ui.MapOverviewWgt",
-  [mixin.IChildrenAware, mixin.IGameAware],
-  {
-    constructor: function (game) {
-      this.setGame(game);
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WMapOverview extends mixin.IChildrenAware {
+  /** @type {GamePage} */
+  game = null;
 
-      var biomes = game.village.map.getBiomes();
-      for (var i in biomes) {
-        var biome = biomes[i];
+  /** @param {GamePage} game  */
+  constructor(game) {
+    super();
+    this.game = game;
 
-        this.addChild(
-          new classes.ui.village.BiomeBtn(
-            {
-              id: biome.name,
-              name: biome.title,
-              description: biome.desc,
-              prices: [],
-              controller: new classes.ui.village.BiomeBtnController(game),
-            },
-            game,
-          ),
-        );
-      }
+    const biomes = game.village.map.getBiomes();
+    for (const i in biomes) {
+      const biome = biomes[i];
 
-      this.upgradeHQBtn = new com.nuclearunicorn.game.ui.ButtonModern(
-        {
-          name: $I("village.btn.upgradeHQ"),
-          description: $I("village.btn.upgradeHQ.desc"),
-          handler: dojo.hitch(this, function () {
-            //this.game.village.map.hqLevel++;
-          }),
-          prices: [{ name: "manpower", val: 250 }],
-          controller: new classes.village.ui.map.UpgradeHQController(this.game),
-        },
-        this.game,
-      );
-    },
-
-    render: function (container) {
-      var self = this;
-      var map = this.game.village.map;
-      var div = dojo.create("div", null, container);
-
-      var btnsContainer = dojo.create(
-        "div",
-        { style: { paddingTop: "20px" } },
-        div,
-      );
-      //this.upgradeExplorersBtn.render(btnsContainer);
-      this.upgradeHQBtn.render(btnsContainer);
-      //----------------------
-
-      var maps = map.maps;
-      var unlockedMapCount = 0;
-      for (var i = 0; i < maps.length; i++) {
-        if (maps[i].unlocked) {
-          unlockedMapCount++;
-        }
-      }
-
-      if (unlockedMapCount > 0) {
-        var _div = dojo.create(
-          "div",
-          { innerHTML: "Maps", style: { paddingBottom: "10px" } },
-          div,
-        );
-        this.mapsDiv = dojo.create("div", null, _div);
-
-        var currentMap = map.getMap(map.activeMapId);
-        dojo.create(
-          "div",
+      this.addChild(
+        new classes.ui.village.BiomeBtn(
           {
-            innerHTML:
-              "Current map: " +
-              currentMap.name +
-              "<br>" +
-              currentMap.description,
+            id: biome.name,
+            name: biome.title,
+            description: biome.desc,
+            prices: [],
+            controller: new classes.ui.village.BiomeBtnController(game),
           },
-          this.mapsDiv,
-        );
+          game,
+        ),
+      );
+    }
 
-        //Map selector (map is an aggregation of biomes)
-        var mapSelect = dojo.create(
-          "select",
-          { style: { float: "right" } },
-          this.mapsDiv,
-        );
+    this.upgradeHQBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+      {
+        name: $I("village.btn.upgradeHQ"),
+        description: $I("village.btn.upgradeHQ.desc"),
+        handler: dojo.hitch(this, function () {
+          //this.game.village.map.hqLevel++;
+        }),
+        prices: [{ name: "manpower", val: 250 }],
+        controller: new classes.village.ui.map.UpgradeHQController(this.game),
+      },
+      this.game,
+    );
+  }
 
-        for (var i = 0; i < maps.length; i++) {
-          var _map = maps[i];
-          if (!_map.unlocked) {
-            continue;
-          }
-          dojo.create(
-            "option",
-            {
-              value: _map.name,
-              innerHTML: _map.title,
-              selected: _map.name == map.activeMapId,
-            },
-            mapSelect,
-          );
-        }
-        dojo.connect(
-          mapSelect,
-          "onchange",
-          this.game.village.map,
-          function (event) {
-            var mapId = event.target.value;
-            self.game.village.map.setMap(mapId);
-            self.game.render(); //TODO: figure out proper update logic
-          },
-        );
+  /** @param {GamePage} game  */
+  setGame(game) {
+    this.game = game;
+  }
+
+  render(container) {
+    const self = this;
+    const map = this.game.village.map;
+    const containerDiv = dojo.create("div", null, container);
+
+    const btnsContainer = dojo.create(
+      "div",
+      { style: { paddingTop: "20px" } },
+      containerDiv,
+    );
+    //this.upgradeExplorersBtn.render(btnsContainer);
+    this.upgradeHQBtn.render(btnsContainer);
+    //----------------------
+
+    const maps = map.maps;
+    let unlockedMapCount = 0;
+    for (let i = 0; i < maps.length; i++) {
+      if (maps[i].unlocked) {
+        unlockedMapCount++;
       }
+    }
 
+    if (unlockedMapCount > 0) {
+      const mapsDiv = dojo.create(
+        "div",
+        { innerHTML: "Maps", style: { paddingBottom: "10px" } },
+        containerDiv,
+      );
+      this.mapsDiv = dojo.create("div", null, mapsDiv);
+
+      const currentMap = map.getMap(map.activeMapId);
       dojo.create(
         "div",
-        { innerHTML: "Biomes", style: { paddingBottom: "10px" } },
-        div,
-      );
-
-      this.teamDiv = dojo.create(
-        "div",
         {
-          innerHTML: "Explorers: Supplies []",
-        },
-        div,
-      );
-
-      this.explorerDiv = dojo.create(
-        "div",
-        { style: { display: "flex", width: "100%" } },
-        div,
-      );
-      var explorerMaxHp = map.getMaxHP().toFixed(0);
-      var explorerHpRatio = map.squad.hp / map.getMaxHP();
-      this.explorerLeftDiv = dojo.create(
-        "div",
-        {
-          style: { width: "50%" },
           innerHTML:
-            "Explorers:<br>HP: " +
-            this.game.getDisplayValueExt(map.squad.hp) +
-            "/" +
-            this.game.getDisplayValueExt(explorerMaxHp) +
-            "<div style='width:100%;height:4px;background:#333;margin-top:2px;'>" +
-            "<div style='width:" +
-            (explorerHpRatio * 100).toFixed(0) +
-            "%;height:100%;background:#4a4;'></div></div>" +
-            "<br>Stamina: " +
-            map.energy.toFixed(0) +
-            "/" +
-            map.getMaxEnergy().toFixed(0) +
-            " [eff:100%]" +
-            "<br>ATK: " +
-            map.squad.atk.toFixed(0) +
-            " | DEF: " +
-            map.squad.def.toFixed(0) +
-            " | AGI: " +
-            map.squad.agi.toFixed(0) +
-            " | STR: " +
-            map.squad.str.toFixed(0),
-          // + " | SPD: " + map.squad.spd.toFixed(0)
+            "Current map: " + currentMap.name + "<br>" + currentMap.description,
         },
-        this.explorerDiv,
+        this.mapsDiv,
       );
 
-      UIUtils.attachTooltip(
-        this.game,
-        this.explorerLeftDiv,
-        0,
-        150,
-        dojo.hitch(this, function () {
-          var biome = map.currentBiome
-            ? self.game.village.getBiome(map.currentBiome)
-            : null;
-          var tooltipContent = "You are currently not in combat";
-          if (biome && biome.fauna && biome.fauna.length) {
-            var fauna = biome.fauna[0];
-            var hitRate = map.getHitRate(map.squad, fauna);
-            var dodgeRate = 100 - map.getHitRate(fauna, map.squad);
-            var tooltipContent =
-              "Hit chance: " +
-              hitRate.toFixed(0) +
-              "%<br>" +
-              "Dodge chance: " +
-              dodgeRate.toFixed(0) +
-              "%";
-          }
-          return tooltipContent;
-        }),
+      //Map selector (map is an aggregation of biomes)
+      const mapSelect = dojo.create(
+        "select",
+        { style: { float: "right" } },
+        this.mapsDiv,
       );
 
-      this.explorerRightDiv = dojo.create(
-        "div",
-        {
-          style: { width: "50%" },
-        },
-        this.explorerDiv,
-      );
-
-      this.leaderDiv = dojo.create("div", null, div);
-
-      //'now exloring'
-      this.explorationDiv = dojo.create("div", null, div);
-      this.cancelExplorationLink = dojo.create(
-        "a",
-        {
-          href: "#",
-          innerHTML: "[Cancel]",
-        },
-        div,
-      );
-      dojo.connect(
-        this.cancelExplorationLink,
-        "onclick",
-        this,
-        this.cancelExploration,
-      );
-
-      var btnsContainer = dojo.create(
-        "div",
-        { style: { paddingTop: "20px" } },
-        div,
-      );
-
-      this.inherited(arguments, [btnsContainer]);
-    },
-
-    cancelExploration: function () {
-      var map = this.game.village.map;
-      map.currentBiome = null;
-    },
-
-    update: function () {
-      var map = this.game.village.map;
-      map.updateSquadStats();
-      var biome = map.currentBiome
-        ? this.game.village.getBiome(map.currentBiome)
-        : null;
-
-      if (biome) {
-        var toLevel = map.toLevel(biome);
-
-        var cpRemaining = toLevel - biome.cp;
-        var etaText = "";
-
-        var cpPerTick = this.game.village.map.getCPPerTick(biome);
-        var etaSeconds =
-          cpRemaining / (cpPerTick * this.game.getTicksPerSecondUI());
-        etaText = ", ETA: " + this.game.toDisplaySeconds(etaSeconds);
-
-        this.explorationDiv.innerHTML =
-          "Currently exploring: [" +
-          biome.title +
-          "], " +
-          ((biome.cp / toLevel) * 100).toFixed(0) +
-          "%" +
-          etaText;
-      } else {
-        this.explorationDiv.innerHTML = "";
-      }
-      dojo.style(this.cancelExplorationLink, "display", biome ? "" : "none");
-
-      var hpInfo = "<span class='hp'>" + map.squad.hp.toFixed(0) + "</span>";
-      if (map.squad.prevHp > map.squad.hp) {
-        hpInfo =
-          "<span class='hp flash-red'>" + map.squad.hp.toFixed(0) + "</span>";
-        map.squad.prevHp = map.squad.hp;
-      }
-
-      var efficiency = map.energy / map.getMaxEnergy();
-      map.squad.efficiency = efficiency;
-
-      dojo.style(this.teamDiv, "display", "none");
-      var leader = this.game.village.leader;
-      if (leader) {
-        var combatLvl = this.game.village.getCombatLevel(leader.combatExp);
-        var progress = this.game.village.getCombatExpProgress(leader.combatExp);
-        this.leaderDiv.innerHTML =
-          "<span>" +
-          $I("village.census.lbl.leader") +
-          ":</span> " +
-          this.game.village.getStyledName(leader, true) +
-          ", <span>Lvl</span> " +
-          combatLvl +
-          ", Exp: " +
-          this.game.getDisplayValueExt(progress.current) +
-          "/" +
-          this.game.getDisplayValueExt(progress.total) +
-          "";
-      } else {
-        this.leaderDiv.innerHTML =
-          "<span>" +
-          $I("village.census.lbl.leader") +
-          ":</span> " +
-          $I("village.census.lbl.noLeader");
-      }
-      this.explorerLeftDiv.innerHTML =
-        "Explorers:<br>HP: " +
-        hpInfo +
-        "/" +
-        map.getMaxHP().toFixed(0) +
-        "<div style='width:100%;height:4px;background:#333;margin-top:2px;'>" +
-        "<div style='width:" +
-        (Math.max(0, Math.min(1, map.squad.hp / map.getMaxHP())) * 100).toFixed(
-          0,
-        ) +
-        "%;height:100%;background:#4a4;'></div></div>" +
-        "<br>ATK: " +
-        map.squad.atk.toFixed(0) +
-        " | DEF: " +
-        map.squad.def.toFixed(0) +
-        " | AGI: " +
-        map.squad.agi.toFixed(0) +
-        " | STR: " +
-        map.squad.str.toFixed(0) +
-        //" | SPD: " + map.squad.spd.toFixed(0) +
-        "<br>Stamina: " +
-        map.energy.toFixed(0) +
-        "/" +
-        map.getMaxEnergy().toFixed(0) +
-        " [eff:" +
-        (efficiency * 100).toFixed() +
-        "%]";
-      this.explorerRightDiv.innerHTML = "";
-      if (biome && biome.fauna && biome.fauna.length) {
-        var fauna = biome.fauna[0];
-        var hpInfo =
-          "<span class='hp'>" +
-          this.game.getDisplayValueExt(fauna.hp) +
-          "</span>";
-        if (fauna.hp != fauna.prevHp) {
-          hpInfo =
-            "<span class='hp flash-red'>" +
-            this.game.getDisplayValueExt(fauna.hp) +
-            "</span>";
-          fauna.prevHp = fauna.hp;
+      for (let i = 0; i < maps.length; i++) {
+        const map = maps[i];
+        if (!map.unlocked) {
+          continue;
         }
-        var faunaMaxHp = fauna.maxHp || fauna.hp;
-        var faunaHpRatio = Math.max(0, Math.min(1, fauna.hp / faunaMaxHp));
-        this.explorerRightDiv.innerHTML =
-          fauna.title +
-          " lvl." +
-          fauna.level +
-          "<br>HP: " +
-          hpInfo +
+        dojo.create(
+          "option",
+          {
+            value: map.name,
+            innerHTML: map.title,
+            selected: map.name == map.activeMapId,
+          },
+          mapSelect,
+        );
+      }
+      dojo.connect(
+        mapSelect,
+        "onchange",
+        this.game.village.map,
+        function (event) {
+          const mapId = event.target.value;
+          self.game.village.map.setMap(mapId);
+          self.game.render(); //TODO: figure out proper update logic
+        },
+      );
+    }
+
+    dojo.create(
+      "div",
+      { innerHTML: "Biomes", style: { paddingBottom: "10px" } },
+      containerDiv,
+    );
+
+    this.teamDiv = dojo.create(
+      "div",
+      {
+        innerHTML: "Explorers: Supplies []",
+      },
+      containerDiv,
+    );
+
+    this.explorerDiv = dojo.create(
+      "div",
+      { style: { display: "flex", width: "100%" } },
+      containerDiv,
+    );
+    const explorerMaxHp = map.getMaxHP().toFixed(0);
+    const explorerHpRatio = map.squad.hp / map.getMaxHP();
+    this.explorerLeftDiv = dojo.create(
+      "div",
+      {
+        style: { width: "50%" },
+        innerHTML:
+          "Explorers:<br>HP: " +
+          this.game.getDisplayValueExt(map.squad.hp) +
           "/" +
-          this.game.getDisplayValueExt(faunaMaxHp) +
+          this.game.getDisplayValueExt(explorerMaxHp) +
           "<div style='width:100%;height:4px;background:#333;margin-top:2px;'>" +
           "<div style='width:" +
-          (faunaHpRatio * 100).toFixed(0) +
-          "%;height:100%;background:#a44;'></div></div>" +
+          (explorerHpRatio * 100).toFixed(0) +
+          "%;height:100%;background:#4a4;'></div></div>" +
+          "<br>Stamina: " +
+          map.energy.toFixed(0) +
+          "/" +
+          map.getMaxEnergy().toFixed(0) +
+          " [eff:100%]" +
           "<br>ATK: " +
-          fauna.atk.toFixed(0) +
+          map.squad.atk.toFixed(0) +
           " | DEF: " +
-          fauna.def.toFixed(0) +
+          map.squad.def.toFixed(0) +
           " | AGI: " +
-          fauna.agi.toFixed(0) +
+          map.squad.agi.toFixed(0) +
           " | STR: " +
-          fauna.str.toFixed(0) +
-          " | SPD: " +
-          fauna.spd.toFixed(0);
+          map.squad.str.toFixed(0),
+        // + " | SPD: " + map.squad.spd.toFixed(0)
+      },
+      this.explorerDiv,
+    );
+
+    UIUtils.attachTooltip(
+      this.game,
+      this.explorerLeftDiv,
+      0,
+      150,
+      dojo.hitch(this, function () {
+        const biome = map.currentBiome
+          ? self.game.village.getBiome(map.currentBiome)
+          : null;
+        let tooltipContent = "You are currently not in combat";
+        if (biome && biome.fauna && biome.fauna.length) {
+          const fauna = biome.fauna[0];
+          const hitRate = map.getHitRate(map.squad, fauna);
+          const dodgeRate = 100 - map.getHitRate(fauna, map.squad);
+          tooltipContent =
+            "Hit chance: " +
+            hitRate.toFixed(0) +
+            "%<br>" +
+            "Dodge chance: " +
+            dodgeRate.toFixed(0) +
+            "%";
+        }
+        return tooltipContent;
+      }),
+    );
+
+    this.explorerRightDiv = dojo.create(
+      "div",
+      {
+        style: { width: "50%" },
+      },
+      this.explorerDiv,
+    );
+
+    this.leaderDiv = dojo.create("div", null, containerDiv);
+
+    //'now exloring'
+    this.explorationDiv = dojo.create("div", null, containerDiv);
+    this.cancelExplorationLink = dojo.create(
+      "a",
+      {
+        href: "#",
+        innerHTML: "[Cancel]",
+      },
+      containerDiv,
+    );
+    dojo.connect(
+      this.cancelExplorationLink,
+      "onclick",
+      this,
+      this.cancelExploration,
+    );
+
+    const childBtnsContainer = dojo.create(
+      "div",
+      { style: { paddingTop: "20px" } },
+      containerDiv,
+    );
+
+    super.render(childBtnsContainer);
+  }
+
+  cancelExploration() {
+    const map = this.game.village.map;
+    map.currentBiome = null;
+  }
+
+  update() {
+    const map = this.game.village.map;
+    map.updateSquadStats();
+    const biome = map.currentBiome
+      ? this.game.village.getBiome(map.currentBiome)
+      : null;
+
+    if (biome) {
+      const toLevel = map.toLevel(biome);
+
+      const cpRemaining = toLevel - biome.cp;
+      let etaText = "";
+
+      const cpPerTick = this.game.village.map.getCPPerTick(biome);
+      const etaSeconds =
+        cpRemaining / (cpPerTick * this.game.getTicksPerSecondUI());
+      etaText = ", ETA: " + this.game.toDisplaySeconds(etaSeconds);
+
+      this.explorationDiv.innerHTML =
+        "Currently exploring: [" +
+        biome.title +
+        "], " +
+        ((biome.cp / toLevel) * 100).toFixed(0) +
+        "%" +
+        etaText;
+    } else {
+      this.explorationDiv.innerHTML = "";
+    }
+    dojo.style(this.cancelExplorationLink, "display", biome ? "" : "none");
+
+    let hpInfo = "<span class='hp'>" + map.squad.hp.toFixed(0) + "</span>";
+    if (map.squad.prevHp > map.squad.hp) {
+      hpInfo =
+        "<span class='hp flash-red'>" + map.squad.hp.toFixed(0) + "</span>";
+      map.squad.prevHp = map.squad.hp;
+    }
+
+    const efficiency = map.energy / map.getMaxEnergy();
+    map.squad.efficiency = efficiency;
+
+    dojo.style(this.teamDiv, "display", "none");
+    const leader = this.game.village.leader;
+    if (leader) {
+      const combatLvl = this.game.village.getCombatLevel(leader.combatExp);
+      const progress = this.game.village.getCombatExpProgress(leader.combatExp);
+      this.leaderDiv.innerHTML =
+        "<span>" +
+        $I("village.census.lbl.leader") +
+        ":</span> " +
+        this.game.village.getStyledName(leader, true) +
+        ", <span>Lvl</span> " +
+        combatLvl +
+        ", Exp: " +
+        this.game.getDisplayValueExt(progress.current) +
+        "/" +
+        this.game.getDisplayValueExt(progress.total) +
+        "";
+    } else {
+      this.leaderDiv.innerHTML =
+        "<span>" +
+        $I("village.census.lbl.leader") +
+        ":</span> " +
+        $I("village.census.lbl.noLeader");
+    }
+    this.explorerLeftDiv.innerHTML =
+      "Explorers:<br>HP: " +
+      hpInfo +
+      "/" +
+      map.getMaxHP().toFixed(0) +
+      "<div style='width:100%;height:4px;background:#333;margin-top:2px;'>" +
+      "<div style='width:" +
+      (Math.max(0, Math.min(1, map.squad.hp / map.getMaxHP())) * 100).toFixed(
+        0,
+      ) +
+      "%;height:100%;background:#4a4;'></div></div>" +
+      "<br>ATK: " +
+      map.squad.atk.toFixed(0) +
+      " | DEF: " +
+      map.squad.def.toFixed(0) +
+      " | AGI: " +
+      map.squad.agi.toFixed(0) +
+      " | STR: " +
+      map.squad.str.toFixed(0) +
+      //" | SPD: " + map.squad.spd.toFixed(0) +
+      "<br>Stamina: " +
+      map.energy.toFixed(0) +
+      "/" +
+      map.getMaxEnergy().toFixed(0) +
+      " [eff:" +
+      (efficiency * 100).toFixed() +
+      "%]";
+    this.explorerRightDiv.innerHTML = "";
+    if (biome && biome.fauna && biome.fauna.length) {
+      const fauna = biome.fauna[0];
+      let hpInfo =
+        "<span class='hp'>" +
+        this.game.getDisplayValueExt(fauna.hp) +
+        "</span>";
+      if (fauna.hp != fauna.prevHp) {
+        hpInfo =
+          "<span class='hp flash-red'>" +
+          this.game.getDisplayValueExt(fauna.hp) +
+          "</span>";
+        fauna.prevHp = fauna.hp;
       }
+      const faunaMaxHp = fauna.maxHp || fauna.hp;
+      const faunaHpRatio = Math.max(0, Math.min(1, fauna.hp / faunaMaxHp));
+      this.explorerRightDiv.innerHTML =
+        fauna.title +
+        " lvl." +
+        fauna.level +
+        "<br>HP: " +
+        hpInfo +
+        "/" +
+        this.game.getDisplayValueExt(faunaMaxHp) +
+        "<div style='width:100%;height:4px;background:#333;margin-top:2px;'>" +
+        "<div style='width:" +
+        (faunaHpRatio * 100).toFixed(0) +
+        "%;height:100%;background:#a44;'></div></div>" +
+        "<br>ATK: " +
+        fauna.atk.toFixed(0) +
+        " | DEF: " +
+        fauna.def.toFixed(0) +
+        " | AGI: " +
+        fauna.agi.toFixed(0) +
+        " | STR: " +
+        fauna.str.toFixed(0) +
+        " | SPD: " +
+        fauna.spd.toFixed(0);
+    }
 
-      //this.upgradeExplorersBtn.update();
-      this.upgradeHQBtn.update();
+    //this.upgradeExplorersBtn.update();
+    this.upgradeHQBtn.update();
 
-      this.inherited(arguments);
-    },
-  },
-);
+    super.update();
+  }
+}
+
+registerClass("classes.village.ui.WMapOverview", WMapOverview);
 
 //=================	MAP END =====================
 
@@ -7246,7 +7253,7 @@ dojo.declare(
       this.mapPanel.setVisible(isMapVisible);
 
       var mapPanelContainer = this.mapPanel.render(tabContainer);
-      this.mapWgt = new classes.village.ui.MapOverviewWgt(this.game);
+      this.mapWgt = new classes.village.ui.WMapOverview(this.game);
       this.mapWgt.render(mapPanelContainer);
 
       //----------------- happiness and things ----------------------
