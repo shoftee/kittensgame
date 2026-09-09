@@ -2964,15 +2964,25 @@ class CryptotheologyPanel extends com.nuclearunicorn.game.ui.Panel {
 
 registerClass("classes.ui.CryptotheologyPanel", CryptotheologyPanel);
 
-dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
-  updateInterval: 10, //Once every 2 sec
-  ticksSinceUpdate: 0,
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WPacts extends mixin.IChildrenAware {
+  // Once every 2 sec
+  updateInterval = 10;
 
-  constructor: function (game) {
-    var self = this;
-    var controller = new com.nuclearunicorn.game.ui.PactsBtnController(game);
-    game.religion.pactsManager.pacts.forEach(function (tu, i) {
-      var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
+  ticksSinceUpdate = 0;
+
+  /** @type {GamePage} */
+  game = null;
+
+  /** @param {GamePage} game */
+  constructor(game) {
+    super();
+    this.game = game;
+
+    const controller = new com.nuclearunicorn.game.ui.PactsBtnController(game);
+    game.religion.pactsManager.pacts.forEach((tu) => {
+      const button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
         {
           id: tu.name,
           name: tu.label,
@@ -2981,12 +2991,17 @@ dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
         },
         game,
       );
-      self.addChild(button);
+      this.addChild(button);
     });
-  },
+  }
 
-  render: function (container) {
-    var div = dojo.create("div", null, container);
+  /** @param {GamePage} game */
+  setGame(game) {
+    this.game = game;
+  }
+
+  render(container) {
+    const div = dojo.create("div", null, container);
     this.spanPactsInfo = dojo.create(
       "span",
       {
@@ -2995,7 +3010,7 @@ dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
       },
       div,
     );
-    var btnsContainer = dojo.create("div", null, div);
+    const btnsContainer = dojo.create("div", null, div);
     this.spanDeficitInfo = dojo.create(
       "span",
       {
@@ -3004,7 +3019,8 @@ dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
       },
       div,
     );
-    //Create this <span> inside an anonymous <div> to vertically separate it from the previous <span>.
+    // Create this <span> inside an anonymous <div> to
+    // vertically separate it from the previous <span>.
     this.spanDeficitKarma = dojo.create(
       "span",
       {
@@ -3014,14 +3030,14 @@ dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
       },
       dojo.create("div", null, div),
     );
-    this.inherited(arguments, [btnsContainer]);
+    super.render(btnsContainer);
     this.ticksSinceUpdate = 0;
-  },
+  }
 
-  update: function () {
-    this.inherited(arguments);
+  update() {
+    super.update();
 
-    //Update Pact-related text frequently, but not too often
+    // Update Pact-related text frequently, but not too often
     this.ticksSinceUpdate++;
     if (this.ticksSinceUpdate >= this.updateInterval) {
       this.spanPactsInfo.innerHTML =
@@ -3032,8 +3048,10 @@ dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
         this.game.religion.pactsManager.getPactsTextKarmaPunishment();
       this.ticksSinceUpdate = 0;
     }
-  },
-});
+  }
+}
+
+registerClass("classes.ui.WPacts", WPacts);
 
 class PactsPanel extends com.nuclearunicorn.game.ui.Panel {
   constructor() {
@@ -3815,7 +3833,7 @@ dojo.declare(
       this.addChild(pactsPanel);
       this.ptPanel = pactsPanel;
 
-      const pactsWgt = new classes.ui.PactsWGT(this.game);
+      const pactsWgt = new classes.ui.WPacts(this.game);
       pactsWgt.setGame(this.game);
       pactsPanel.addChild(pactsWgt);
     },
