@@ -2193,29 +2193,29 @@ registerClass("com.nuclearunicorn.game.village.Kitten", Kitten);
 //=========================================
 //				MAP WIDGETS
 //=========================================
-dojo.declare("classes.village.Map", null, {
-  game: null,
-  villageLevel: 0,
+class VillageMap {
+  game = null;
+  villageLevel = 0;
 
   /*% explored, affects your priceRatio */
   //TO BE IMPLEMENTED
-  exploredLevel: 0,
+  exploredLevel = 0;
 
   // point on map currently being explored
-  currentBiome: null,
-  lastBiome: null,
+  currentBiome = null;
+  lastBiome = null;
 
   //current map id
-  activeMapId: "cath",
+  activeMapId = "cath";
 
   //level of expedition squad
-  explorersLevel: 0,
+  explorersLevel = 0;
 
   //level of your supply depo
-  hqLevel: 0,
+  hqLevel = 0;
 
   //current explorer squad
-  squad: {
+  squad = {
     level: 1,
     hp: 50,
     prevHp: 50,
@@ -2224,39 +2224,40 @@ dojo.declare("classes.village.Map", null, {
     agi: 1,
     str: 1,
     spd: 1,
-  },
+  };
 
-  leaderStatIds: {
+  leaderStatIds = {
     atk: 0,
     def: 1,
     agi: 2,
     str: 3,
     spd: 4,
     hp: 5,
-  },
+  };
 
-  leaderStatConfigs: {
+  leaderStatConfigs = {
     atk: { base: 0, growth: 2.5, bias: 0.8 },
     def: { base: 0, growth: 1.25, bias: 0.8 },
     agi: { base: 0, growth: 1.25, bias: 0.8 },
     str: { base: 0, growth: 1.25, bias: 0.8 },
     spd: { base: 0, growth: 1.25, bias: 0.8 },
     hp: { base: 20, growth: 15, bias: 1.0 },
-  },
+  };
 
-  //Combat frame. Every tick frame is increased by X. There are 100 frames in a round, and every combatan can attack once per X fames adjusted for agi.
-  frame: 0,
+  // Combat frame. Every tick frame is increased by X.
+  // There are 100 frames in a round, and every combatant
+  // can attack once per X fames adjusted for agi.
+  frame = 0;
 
-  //energy/stamina/supplies of your exploration squad
-  energy: 70,
+  // energy/stamina/supplies of your exploration squad
+  energy = 70;
 
-  //TODO: in a long run you can probably have multiple maps and multiple expeditions
+  // TODO: in a long run you can probably have multiple maps and multiple expeditions
 
-  //biome fauna:
-  //none/neutral/agressive
-  //hp/
-
-  defaultFaunaNames: ["giant moth", "mantis", "slime mold"],
+  // biome fauna:
+  // none/neutral/agressive
+  // hp/
+  defaultFaunaNames = ["giant moth", "mantis", "slime mold"];
 
   /**
    * biome progression map
@@ -2283,8 +2284,8 @@ dojo.declare("classes.village.Map", null, {
    * level: current exploration level
    **/
 
-  //todo: aggregate biomes inline?
-  maps: [
+  // todo: aggregate biomes inline?
+  maps = [
     {
       name: "cath",
       title: "Cath",
@@ -2310,10 +2311,11 @@ dojo.declare("classes.village.Map", null, {
       biomes: ["cath", "redmoon"],
       unlocked: false,
     },
-  ],
+  ];
 
-  //TODO: should we use TabManager wrapper or perhaps separate metadata handling logic to MetaTable?
-  biomes: [
+  // TODO: should we use TabManager wrapper or perhaps
+  // separate metadata handling logic to MetaTable?
+  biomes = [
     {
       name: "village",
       title: "Village",
@@ -2389,7 +2391,7 @@ dojo.declare("classes.village.Map", null, {
       unlocks: {
         biomes: ["mountain"],
       },
-      evaluateLocks: function (game) {
+      evaluateLocks(game) {
         return (
           game.village.getBiomeLevel("plains") >= 5 ||
           game.village.getBiomeLevel("forest") >= 5
@@ -2442,7 +2444,7 @@ dojo.declare("classes.village.Map", null, {
       mobLevel: 30,
       faunaNames: ["bone spider"],
       unlocked: false,
-      evaluateLocks: function (game) {
+      evaluateLocks(game) {
         return (
           game.village.getBiomeLevel("forest") >= 25 &&
           game.village.getBiomeLevel("rainForest") >= 5
@@ -2476,7 +2478,7 @@ dojo.declare("classes.village.Map", null, {
         15: "Everything is so pale and white we don’t know what exactly is it made of. There are some red marking and drawings everywhere",
         20: "Why is this place called a citadel? You can see some system there. This place is a structure on its own, a ziggurat made of ziggurats.",
       },
-      evaluateLocks: function (game) {
+      evaluateLocks(game) {
         return game.village.getBiomeLevel("hills") >= 10;
       },
       unlocks: {
@@ -2498,7 +2500,7 @@ dojo.declare("classes.village.Map", null, {
       lore: {
         5: "TBD",
       },
-      evaluateLocks: function (game) {
+      evaluateLocks(game) {
         return game.village.getBiomeLevel("mountain") >= 25;
       },
     },
@@ -2513,7 +2515,7 @@ dojo.declare("classes.village.Map", null, {
       lore: {
         5: "An endless white desert with occasional red rock formations",
       },
-      evaluateLocks: function (game) {
+      evaluateLocks(game) {
         return game.village.getBiomeLevel("plains") >= 15;
       },
       effects: {
@@ -2549,7 +2551,7 @@ dojo.declare("classes.village.Map", null, {
       },
       unlocked: false,
     },
-    //space
+    // space
     {
       name: "cath",
       title: "Cath",
@@ -2569,22 +2571,22 @@ dojo.declare("classes.village.Map", null, {
       },
       unlocked: false,
     },
-  ],
+  ];
 
-  constructor: function (game) {
+  constructor(game) {
     this.game = game;
     this.resetMap();
-  },
+  }
 
-  init: function () {},
+  init() {}
 
-  resetMap: function () {
+  resetMap() {
     this.init();
-  },
+  }
 
-  //TODO: account for a signifficant penalty for late game biomes
-  //var toLevel = 100 * (1 + 1.1 * Math.pow((distance - 1), 2.8)) * Math.pow(data.level + 1, 1.18 + 0.1 * distance);
-  toLevel: function (biome) {
+  toLevel(biome) {
+    // TODO: account for a signifficant penalty for late game biomes
+    // const toLevel = 100 * (1 + 1.1 * Math.pow((distance - 1), 2.8)) * Math.pow(data.level + 1, 1.18 + 0.1 * distance);
     return (
       100 *
       (1 +
@@ -2592,33 +2594,33 @@ dojo.declare("classes.village.Map", null, {
           Math.pow((biome.on || 0) + 1, 1.18 + 0.1 * biome.terrainPenalty)) *
       biome.terrainPenalty
     );
-  },
+  }
 
-  getMap: function (name) {
-    for (var i in this.maps) {
-      var map = this.maps[i];
+  getMap(name) {
+    for (const i in this.maps) {
+      const map = this.maps[i];
       if (map.name == name) {
         return map;
       }
     }
     console.error("Could not find map data for '" + name + "'");
-  },
+  }
 
-  getBiomes: function () {
-    var mapId = this.activeMapId;
+  getBiomes() {
+    let mapId = this.activeMapId;
     if (!mapId) {
       mapId = "cath";
     }
-    var map = this.getMap(mapId);
+    const map = this.getMap(mapId);
     if (!map) {
       console.error("invalid map id: " + mapId);
       return [];
     }
-    //var biomeIds = map.biomes;
+    // const biomeIds = map.biomes;
     if (!map.biomeCached) {
-      var biomeCached = [];
-      for (var i in this.biomes) {
-        var biome = this.biomes[i];
+      const biomeCached = [];
+      for (const i in this.biomes) {
+        const biome = this.biomes[i];
         if (map.biomes.indexOf(biome.name) != -1) {
           biomeCached.push(biome);
         }
@@ -2626,20 +2628,20 @@ dojo.declare("classes.village.Map", null, {
       map.biomeCached = biomeCached;
     }
     return map.biomeCached;
-  },
+  }
 
-  setMap: function (mapId) {
+  setMap(mapId) {
     this.activeMapId = mapId;
-  },
+  }
 
   /**
    * Unlock every biome whose conditions are already satisfied.
    * Unlike the unlocks[] signal this does not depend on a level up event,
    * so biomes catch up on load or when unlock rules change.
    */
-  updateLocks: function () {
-    for (var i in this.biomes) {
-      var biome = this.biomes[i];
+  updateLocks() {
+    for (const i in this.biomes) {
+      const biome = this.biomes[i];
       if (
         !biome.unlocked &&
         biome.evaluateLocks &&
@@ -2648,42 +2650,43 @@ dojo.declare("classes.village.Map", null, {
         biome.unlocked = true;
       }
     }
-  },
+  }
 
-  update: function () {
+  update() {
     this.updateLocks();
 
-    for (var i in this.biomes) {
-      var biome = this.biomes[i];
+    for (const i in this.biomes) {
+      const biome = this.biomes[i];
       if (biome.name == "village") {
         this.game.globalEffectsCached["exploreRatio"] =
           0.1 * ((biome.on || 0) - 1);
       }
 
-      //todo: take it from the biome
-      var faunaNames = biome.faunaNames || this.defaultFaunaNames;
-      var faunaName = faunaNames[this.game.rand(faunaNames.length)];
+      // TODO: take it from the biome
+      const faunaNames = biome.faunaNames || this.defaultFaunaNames;
+      const faunaName = faunaNames[this.game.rand(faunaNames.length)];
 
-      //5% of chance to spawn enemy per tick
+      // 5% of chance to spawn enemy per tick
       if (!biome.fauna || !biome.fauna.length) {
-        var spawnChance = 1000 * (biome.faunaPenalty || 1.0);
+        const spawnChance = 1000 * (biome.faunaPenalty || 1.0);
         if (this.game.rand(10000) <= spawnChance) {
           biome.fauna = [this.createFauna(biome, faunaName)];
         }
       }
     }
-    for (var mi in this.maps) {
-      var _map = this.maps[mi];
-      if (_map.name == "space") {
-        _map.unlocked = this.game.space.getProgram("orbitalLaunch").on;
+    for (const mi in this.maps) {
+      const map = this.maps[mi];
+      if (map.name == "space") {
+        map.unlocked = this.game.space.getProgram("orbitalLaunch").on;
       }
     }
-    //always regenerate HP slowly
+
+    // always regenerate HP slowly
     if (this.squad.hp < this.getMaxHP()) {
       this.squad.hp += 0.1;
     }
 
-    //only regenerate stamina outside of the combat
+    // only regenerate stamina outside of the combat
     if (this.currentBiome) {
       this.explore(this.currentBiome);
     } else {
@@ -2691,33 +2694,34 @@ dojo.declare("classes.village.Map", null, {
         this.energy += 0.5;
       }
 
-      //cap eneergy and hp
+      // cap eneergy and hp
       if (this.energy > this.getMaxEnergy()) {
         this.energy = this.getMaxEnergy();
       }
-      this.squad.hp += 0.1; //TODO: scale the hp regeneration proportionally to the max HP
+      // TODO: scale the hp regeneration proportionally to the max HP
+      this.squad.hp += 0.1;
     }
 
     if (this.squad.hp > this.getMaxHP()) {
       this.squad.hp = this.getMaxHP();
     }
-  },
+  }
 
   /**
    * Roll a single fauna mob for a biome at its current exploration level (biome.on).
    * HP and mob level carry a +/-15% spawn jitter; pass deterministic=true to get the
    * un-jittered baseline (used by the balance simulator to read average stats).
    */
-  createFauna: function (biome, faunaName, deterministic) {
-    //use power law instead of exp law to avoid broken levels on biomes 20+
-    var powerLawMultiplier = biome.biomePenalty || 1.0;
-    var levelJitter = deterministic ? 1 : 1 + (Math.random() * 2 - 1) * 0.15;
-    var hpJitter = deterministic ? 1 : 1 + (Math.random() * 2 - 1) * 0.15;
+  createFauna(biome, faunaName, deterministic) {
+    // use power law instead of exp law to avoid broken levels on biomes 20+
+    const powerLawMultiplier = biome.biomePenalty || 1.0;
+    const levelJitter = deterministic ? 1 : 1 + (Math.random() * 2 - 1) * 0.15;
+    const hpJitter = deterministic ? 1 : 1 + (Math.random() * 2 - 1) * 0.15;
 
-    var offset = Math.round(
+    const offset = Math.round(
       biome.mobLevel * Math.pow(biome.on, 0.6 * powerLawMultiplier),
     );
-    var mobLevel = Math.round(
+    let mobLevel = Math.round(
       biome.mobLevel / 3 +
         (1.8 * Math.pow(biome.on, 1.5 * powerLawMultiplier) + offset) *
           levelJitter,
@@ -2726,7 +2730,7 @@ dojo.declare("classes.village.Map", null, {
       mobLevel = 1;
     }
 
-    var hp = Math.round(15 * Math.pow(mobLevel, 1.25) * hpJitter);
+    const hp = Math.round(15 * Math.pow(mobLevel, 1.25) * hpJitter);
     return {
       title: faunaName,
       level: mobLevel,
@@ -2740,16 +2744,16 @@ dojo.declare("classes.village.Map", null, {
       agi: Math.round(1.5 * Math.pow(mobLevel, 1.05)),
       spd: Math.round(1.5 * Math.pow(mobLevel, 1.05)),
     };
-  },
+  }
 
-  getMaxEnergy: function () {
+  getMaxEnergy() {
     return 70;
-  },
+  }
 
-  getMaxHP: function () {
-    var leader = this.game.village.leader;
+  getMaxHP() {
+    const leader = this.game.village.leader;
     if (leader && leader.seed !== undefined && leader.seed !== null) {
-      var lvl = this.game.village.getCombatLevel(leader.combatExp);
+      const lvl = this.game.village.getCombatLevel(leader.combatExp);
       return this.getStatAtLevel(
         leader.seed,
         lvl,
@@ -2758,39 +2762,39 @@ dojo.declare("classes.village.Map", null, {
       );
     }
     return 20;
-  },
+  }
 
-  getExplorationCost: function () {
+  getExplorationCost() {
     return 0.15 * Math.pow(this.hqLevel, 1.7);
-  },
+  }
 
-  getCPPerTick: function (biome) {
-    var exploreCost = this.getExplorationCost();
+  getCPPerTick(biome) {
+    const exploreCost = this.getExplorationCost();
 
-    var explorationMultiplier = 1;
-    var playerLvl = 1;
+    let explorationMultiplier = 1;
+    let playerLvl = 1;
 
-    var leader = this.game.village.leader;
+    const leader = this.game.village.leader;
     if (leader && biome.fauna && biome.fauna.length) {
       playerLvl = this.game.village.getCombatLevel(leader.combatExp);
     }
 
-    var maxFaunaLevel =
+    let maxFaunaLevel =
       biome.fauna && biome.fauna.length ? biome.fauna[0].level : 0;
-    for (var fi = 1; fi < biome.fauna.length; fi++) {
+    for (let fi = 1; biome.fauna && fi < biome.fauna.length; fi++) {
       if (biome.fauna[fi].level > maxFaunaLevel) {
         maxFaunaLevel = biome.fauna[fi].level;
       }
     }
-    var levelDiff = Math.max(0, maxFaunaLevel - playerLvl);
-    var drFactor = this.game.getUnlimitedDR(levelDiff, 8);
+    const levelDiff = Math.max(0, maxFaunaLevel - playerLvl);
+    const drFactor = this.game.getUnlimitedDR(levelDiff, 8);
     explorationMultiplier = Math.max(0, 1 - 0.25 - 0.75 * drFactor);
 
     return exploreCost * explorationMultiplier;
-  },
+  }
 
-  explore: function (biomeId) {
-    var biome = this.game.village.getBiome(biomeId);
+  explore(biomeId) {
+    const biome = this.game.village.getBiome(biomeId);
     if (!biome.val && biome.val !== 0) {
       biome.val = 0;
     }
@@ -2801,12 +2805,13 @@ dojo.declare("classes.village.Map", null, {
       biome.cp = 0;
     }
 
-    var exploreCost = this.getExplorationCost();
-    var catpower = this.game.resPool.get("manpower");
+    const exploreCost = this.getExplorationCost();
+    const catpower = this.game.resPool.get("manpower");
 
-    this.energy -= 0.1; // 10 ticks per day
+    // 10 ticks per day
+    this.energy -= 0.1;
     if (biome.fauna && biome.fauna.length) {
-      //todo: combat round timeout
+      // TODO: combat round timeout
       this.combat();
 
       if (this.squad.hp <= 0) {
@@ -2817,7 +2822,8 @@ dojo.declare("classes.village.Map", null, {
           "explore",
         );
       }
-      //return;	//do not explore further if obstacle encountered
+      //// do not explore further if obstacle encountered
+      //return;
     }
 
     if (this.energy <= 0) {
@@ -2826,14 +2832,14 @@ dojo.declare("classes.village.Map", null, {
       //this.game.msg("Your explorers have returned from expedition", "important", "explore");
     }
 
-    //get biome level price based on the terrain difficulty and current explored level
-    //var toLevel = 100;
-    var toLevel = this.toLevel(biome);
+    // get biome level price based on the terrain difficulty and current explored level
+    //const toLevel = 100;
+    const toLevel = this.toLevel(biome);
 
     if (catpower.value >= exploreCost) {
       catpower.value -= exploreCost;
 
-      var cpPerTick = this.getCPPerTick(biome);
+      const cpPerTick = this.getCPPerTick(biome);
       biome.cp += cpPerTick;
       //biome.cp = Math.min(biome.cp, toLevel);
 
@@ -2846,44 +2852,44 @@ dojo.declare("classes.village.Map", null, {
         }
       }
     }
-  },
+  }
 
-  combat: function () {
-    var biome = this.game.village.getBiome(this.currentBiome);
+  combat() {
+    const biome = this.game.village.getBiome(this.currentBiome);
 
     this.frame++;
     if (this.frame > 100) {
       this.frame = 0;
     }
 
-    //TODO: handle individual attacker speed
+    // TODO: handle individual attacker speed
     if (this.frame % 8 != 0) {
       return;
     }
 
-    for (var i in biome.fauna) {
-      var fauna = biome.fauna[i];
+    for (const i in biome.fauna) {
+      const fauna = biome.fauna[i];
 
-      /*var combatSpeed = 0.1;
-			if (fauna.hp > 0){
-				this.hp = this.hp - fauna.atk * combatSpeed;
-				fauna.hp -= 2  * combatSpeed;
-			}*/
+      // const combatSpeed = 0.1;
+      // if (fauna.hp > 0){
+      // 	this.hp = this.hp - fauna.atk * combatSpeed;
+      // 	fauna.hp -= 2  * combatSpeed;
+      // }
       this.attack(this.squad, fauna);
       this.attack(fauna, this.squad);
     }
-    var killedFauna = biome.fauna.filter(function (fauna) {
+    const killedFauna = biome.fauna.filter(function (fauna) {
       return fauna.hp <= 0;
     });
     biome.fauna = biome.fauna.filter(function (fauna) {
       return fauna.hp > 0;
     });
-    var leader = this.game.village.leader;
+    const leader = this.game.village.leader;
     if (leader && killedFauna.length) {
-      for (var i in killedFauna) {
-        var fauna = killedFauna[i];
-        var playerLvl = this.game.village.getCombatLevel(leader.combatExp);
-        var newExp = this.getKillExp(
+      for (const i in killedFauna) {
+        const fauna = killedFauna[i];
+        const playerLvl = this.game.village.getCombatLevel(leader.combatExp);
+        const newExp = this.getKillExp(
           playerLvl,
           this.squad.efficiency || 1.0,
           fauna.exp,
@@ -2895,7 +2901,7 @@ dojo.declare("classes.village.Map", null, {
           "combat",
         );
         leader.combatExp += newExp;
-        var newPlayerLvl = this.game.village.getCombatLevel(leader.combatExp);
+        const newPlayerLvl = this.game.village.getCombatLevel(leader.combatExp);
         if (newPlayerLvl > playerLvl) {
           this.game.msg(
             $I("village.explore.levelup", [newPlayerLvl]),
@@ -2905,13 +2911,13 @@ dojo.declare("classes.village.Map", null, {
         }
       }
     }
-  },
+  }
 
-  getHitRate: function (src, tgt) {
-    //formulas are courtesy of proto23
+  getHitRate(src, tgt) {
+    // Formulas are courtesy of proto23
     //return ((you.agl+agl_bonus/2)*you.efficiency())/((spd+global.current_m.agl+global.current_m.eva))*130+5;
-    var efficiency = src.efficiency ? src.efficiency : 1.0;
-    var hitRate =
+    const efficiency = src.efficiency ? src.efficiency : 1.0;
+    let hitRate =
       ((src.agi * efficiency) / /*tgt.spd */ +tgt.agi) /*+ tgt.evasion*/ * 130 +
       5;
 
@@ -2919,7 +2925,7 @@ dojo.declare("classes.village.Map", null, {
       hitRate = 100;
     }
     return hitRate;
-  },
+  }
 
   /**
    * Returns an EXP value that {src} will get for killing {tgt}
@@ -2927,42 +2933,41 @@ dojo.declare("classes.village.Map", null, {
    * @param {*} tgt
    * @returns
    */
-  getExp: function (src, tgt) {
-    /**
-		 * let df = 1; let ld = this.lvl-you.lvl; 
-		 * if(ld<0) df=Math.sqrt(Math.abs(ld))+Math.abs(ld)*.1*Math.abs(ld);
-    		giveExp(this.exp+(this.exp*this.lvl/10<<0)/df);
-		 */
+  getExp(src, tgt) {
+    // let df = 1; let ld = this.lvl-you.lvl;
+    // if (ld<0) df=Math.sqrt(Math.abs(ld))+Math.abs(ld)*.1*Math.abs(ld);
+    // giveExp(this.exp+(this.exp*this.lvl/10<<0)/df);
 
-    var levelDiff = tgt.level - src.level;
-    var df = 1;
+    const levelDiff = tgt.level - src.level;
+    let df = 1;
     if (levelDiff < 0) {
       df =
         Math.sqrt(Math.abs(levelDiff)) +
         Math.abs(levelDiff) * 0.1 * Math.abs(levelDiff);
     }
-    var exp = (((src.exp * tgt.lvl) / 10) << 0) / df;
+    const exp = (((src.exp * tgt.lvl) / 10) << 0) / df;
     return exp;
-  },
+  }
+
   /*
 		Simplified version of above method with additional penalty for efficiency and base exp multiplier
 		Courtesy of proto23
 	*/
-  getKillExp: function (playerLvl, efficiency, mobExp, mobLvl) {
-    //formulas are courtesy of proto23
+  getKillExp(playerLvl, efficiency, mobExp, mobLvl) {
+    // Formulas are courtesy of proto23
     return Math.max(
       1,
       Math.round(mobExp * (1 + mobLvl / 10) * (0.4 + efficiency * 0.6)) -
         (playerLvl - 1),
     );
-  },
+  }
 
   /**
    * A version of seeded rand that takes string as a seed (mainly used for multiple parameters)
    */
-  xmur3: function (str) {
-    var h = 1779033703 ^ str.length;
-    for (var i = 0; i < str.length; i++) {
+  xmur3(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
       h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
       h = (h << 13) | (h >>> 19);
     }
@@ -2971,52 +2976,52 @@ dojo.declare("classes.village.Map", null, {
       h = Math.imul(h ^ (h >>> 13), 3266489909);
       return (h ^= h >>> 16) >>> 0;
     };
-  },
+  }
 
-  getSeededStatRoll: function (seed, level, statIndex) {
+  getSeededStatRoll(seed, level, statIndex) {
     // xmur3 hash over a composite string key
-    var h = this.xmur3(seed + ":" + level + ":" + statIndex);
+    const h = this.xmur3(seed + ":" + level + ":" + statIndex);
     return (h() >>> 0) / 0xffffffff;
-  },
+  }
 
-  //TODO: just pick one seeded RNG method
-  rand: function (v) {
+  // TODO: just pick one seeded RNG method
+  rand(v) {
     v = Math.imul(v ^ (v >>> 16), 0x85ebca6b);
     v = Math.imul(v ^ (v >>> 13), 0xc2b2ae35);
     return ((v ^ (v >>> 16)) >>> 0) / 4294967296;
-  },
+  }
 
-  getStatAtLevel: function (seed, lvl, statID, cfg) {
-    //bake the randomness based on the stat id to make them grow differently
-    var statSeed = (seed ^ (statID * 0xdeadbeef)) >>> 0;
+  getStatAtLevel(seed, lvl, statID, cfg) {
+    // bake the randomness based on the stat id to make them grow differently
+    const statSeed = (seed ^ (statID * 0xdeadbeef)) >>> 0;
 
-    //bake macro level luck based on the stat seed
-    var macroLuck = 0.9 + this.rand(statSeed) * 0.2;
+    // bake macro level luck based on the stat seed
+    const macroLuck = 0.9 + this.rand(statSeed) * 0.2;
 
     // stat = base + (level * growthPerLevel * classModifier * macroLuck)
-    var curve = cfg.base + lvl * cfg.growth * cfg.bias * macroLuck;
+    const curve = cfg.base + lvl * cfg.growth * cfg.bias * macroLuck;
 
     // add a pseudo-random jitter based on the level
-    var jitterSeed = (statSeed ^ (lvl * 0x85ebca6b)) >>> 0;
-    var jitter = (this.rand(jitterSeed) - 0.5) * (cfg.growth * 0.5);
+    const jitterSeed = (statSeed ^ (lvl * 0x85ebca6b)) >>> 0;
+    const jitter = (this.rand(jitterSeed) - 0.5) * (cfg.growth * 0.5);
 
     return Math.floor(curve + jitter);
-  },
+  }
 
-  getLeaderCombatStats: function (leader) {
+  getLeaderCombatStats(leader) {
     if (!leader) {
       return null;
     }
-    var seed = leader.seed;
+    let seed = leader.seed;
 
     if (!seed) {
       seed = this.xmur3(leader.name + ":" + leader.surname);
     }
-    var lvl = this.game.village.getCombatLevel(leader.combatExp);
-    var stats = {};
-    for (var stat in this.leaderStatIds) {
-      var statID = this.leaderStatIds[stat];
-      var cfg = dojo.clone(this.leaderStatConfigs[stat]);
+    const lvl = this.game.village.getCombatLevel(leader.combatExp);
+    const stats = {};
+    for (const stat in this.leaderStatIds) {
+      const statID = this.leaderStatIds[stat];
+      const cfg = dojo.clone(this.leaderStatConfigs[stat]);
       if (!leader.trait) {
         cfg.bias += 0.05;
       }
@@ -3027,33 +3032,33 @@ dojo.declare("classes.village.Map", null, {
       }
     }
     return stats;
-  },
+  }
 
-  updateSquadStats: function () {
-    var leader = this.game.village.leader;
-    var stats = leader ? this.getLeaderCombatStats(leader) : null;
+  updateSquadStats() {
+    const leader = this.game.village.leader;
+    const stats = leader ? this.getLeaderCombatStats(leader) : null;
     if (stats) {
       this.squad.atk = stats.atk + this.game.getEffect("explorerAtk");
       this.squad.def = stats.def + this.game.getEffect("explorerDef");
       this.squad.agi = stats.agi;
       this.squad.str = stats.str;
       this.squad.spd = stats.spd;
-      var maxHp = stats.hp;
+      const maxHp = stats.hp;
       if (this.squad.hp > maxHp) {
         this.squad.hp = maxHp;
       }
     }
-  },
+  }
 
   /**
    * Combat stats for a given seed/level. Traitless kittens get a small bias bonus.
    * Pulled out of getLeaderCombatStats so it can be evaluated without a full leader.
    */
-  getCombatStatsAt: function (seed, lvl, hasTrait) {
-    var stats = {};
-    for (var stat in this.leaderStatIds) {
-      var statID = this.leaderStatIds[stat];
-      var cfg = dojo.clone(this.leaderStatConfigs[stat]);
+  getCombatStatsAt(seed, lvl, hasTrait) {
+    const stats = {};
+    for (const stat in this.leaderStatIds) {
+      const statID = this.leaderStatIds[stat];
+      const cfg = dojo.clone(this.leaderStatConfigs[stat]);
       if (!hasTrait) {
         cfg.bias += 0.05;
       }
@@ -3064,18 +3069,18 @@ dojo.declare("classes.village.Map", null, {
       }
     }
     return stats;
-  },
+  }
 
-  attack: function (src, tgt) {
-    //hit change
-    var hitChance = this.getHitRate(src, tgt);
+  attack(src, tgt) {
+    // hit change
+    const hitChance = this.getHitRate(src, tgt);
 
-    var efficiency = src.efficiency ? src.efficiency : 1;
-    var damage = Math.floor(
+    const efficiency = src.efficiency ? src.efficiency : 1;
+    let damage = Math.floor(
       src.str * efficiency +
         src.atk -
         (tgt.str + tgt.def) * (0.9 + Math.random() * 0.2),
-    ); //+-10% damage variation
+    ); // +-10% damage variation
 
     if (damage < 1) {
       damage = 1;
@@ -3089,24 +3094,24 @@ dojo.declare("classes.village.Map", null, {
         tgt.hp = 0;
       }
     }
-  },
+  }
 
-  grantBiomeRewards: function (biome) {
+  grantBiomeRewards(biome) {
     if (!biome.rewards) {
       return;
     }
-    var rewards = this.getBiomeRewards(biome);
-    for (var res in rewards) {
-      var amt = this.game.resPool.addResEvent(res, rewards[res]);
+    const rewards = this.getBiomeRewards(biome);
+    for (const res in rewards) {
+      const amt = this.game.resPool.addResEvent(res, rewards[res]);
       if (amt > 0) {
-        var resPool = this.game.resPool.get(res);
-        var name = resPool.title || res;
-        var msg =
+        const resPool = this.game.resPool.get(res);
+        const name = resPool.title || res;
+        let msg =
           "Your explorers have brought " +
           this.game.getDisplayValueExt(amt) +
           " " +
           name;
-        var type = null;
+        let type = null;
         if (res == "titanium" || res == "blueprint" || res == "relic") {
           msg += "!";
           type = "notice";
@@ -3114,9 +3119,9 @@ dojo.declare("classes.village.Map", null, {
         this.game.msg(msg, type, "explore");
       }
     }
-  },
+  }
 
-  onLevelUp: function (biome) {
+  onLevelUp(biome) {
     biome.cp = 0;
     if ((biome.on || 0) === (biome.val || 0)) {
       biome.on = (biome.on || 0) + 1;
@@ -3128,73 +3133,75 @@ dojo.declare("classes.village.Map", null, {
     }
 
     this.grantBiomeRewards(biome);
-  },
+  }
 
-  getBiomeRewards: function (biome) {
-    var rewards = biome.rewards;
-    var resources = {};
-    for (var i in rewards) {
-      var reward = rewards[i];
-      var resourcePassedNormalTradeAmount =
+  getBiomeRewards(biome) {
+    const rewards = biome.rewards;
+    const resources = {};
+    for (const i in rewards) {
+      const reward = rewards[i];
+      const resourcePassedNormalTradeAmount =
         this.game.math.binominalRandomInteger(1, reward.chance);
-      var fuzzedNormalAmount = this.game.diplomacy._fuzzGainedAmount(
+      const fuzzedNormalAmount = this.game.diplomacy._fuzzGainedAmount(
         resourcePassedNormalTradeAmount,
         reward.width,
       );
 
-      var multiplier = Math.pow(biome.val || 0, reward.multiplier | 1.2);
+      const multiplier = Math.pow(biome.val || 0, reward.multiplier | 1.2);
       resources[reward.name] = fuzzedNormalAmount * reward.value * multiplier;
     }
     return resources;
-  },
+  }
 
-  getExplorationPrice: function (x, y) {
-    var data = this.getTile(x, y),
+  getExplorationPrice(x, y) {
+    const data = this.getTile(x, y),
       explorePower = 1 * (1 + this.getExploreRatio()),
       price = explorePower * Math.pow(1.01, data.level);
 
     return price;
-  },
+  }
 
-  getExploreRatio: function () {
+  getExploreRatio() {
     return (this.villageLevel - 1) * 0.1;
-  },
+  }
 
-  getPriceReduction: function () {
+  getPriceReduction() {
     return Math.sqrt(this.exploredLevel - 1) * 0.00002;
-  },
+  }
 
-  updateEffectCached: function () {
+  updateEffectCached() {
     this.game.globalEffectsCached["mapPriceReduction"] =
       -this.getPriceReduction();
 
-    //update cached effects based on the explored biomes
-    for (var i in this.biomes) {
-      var biome = this.biomes[i];
+    // update cached effects based on the explored biomes
+    for (const i in this.biomes) {
+      const biome = this.biomes[i];
       if (!biome.unlocked) {
         continue;
       }
-      for (var effect in biome.effects) {
-        var effectVal = biome.effects[effect];
+      for (const effect in biome.effects) {
+        const effectVal = biome.effects[effect];
         this.game.globalEffectsCached[effect] += effectVal * (biome.on || 0);
       }
     }
-  },
+  }
 
-  save: function () {
+  save() {
     return {
       hqLevel: this.hqLevel,
       energy: this.energy,
       explorersLevel: this.explorersLevel,
     };
-  },
+  }
 
-  load: function (data) {
+  load(data) {
     this.hqLevel = data.hqLevel || 0;
     this.energy = data.energy || 100;
     this.explorersLevel = data.explorersLevel || 0;
-  },
-});
+  }
+}
+
+registerClass("classes.village.Map", VillageMap);
 
 class UpgradeHQController
   extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
