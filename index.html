@@ -26,11 +26,7 @@
     <script type="module" src="src/components/WQueue.tsx"></script>
     <script type="module" src="src/components/WChiral.tsx"></script>
 
-    <!-- config/i18n load first (static, dependency order); core and the game
-		     modules load dynamically after the locale is initialized (see boot). -->
     <script src="shims.js"></script>
-    <script src="config.js"></script>
-    <script src="i18n.js"></script>
 
     <!-- Global site tag (gtag.js) - Google Analytics. Not loaded on localhost (dev). -->
     <script>
@@ -102,24 +98,9 @@
         "mew~mew~mew~mew~mew~",
       ];
 
-      function loadModule(module) {
-        loadingProgress++;
-        console.log("loading module " + module + "...");
-        var progress = (loadingProgress / progressMax) * 100;
-        $("#loadingProgressBar").attr("value", progress);
-
-        var i = Math.floor(Math.random() * loadingMessages.length);
-        $("#loadingProgressInfo").html(
-          loadingMessages[i] + "...&nbsp(" + progress.toFixed() + "%)",
-        );
-        var rev = buildRevision;
-        if (invalidateCache) {
-          rev += "_" + Date.now();
-        }
-        return loadModuleScript(module, rev);
-      }
-
       function loadModuleScript(module, rev) {
+        loadModule(module);
+
         return new Promise(function (resolve, reject) {
           var script = document.createElement("script");
           script.src = module + ".js?rev_=" + rev;
@@ -132,14 +113,16 @@
         });
       }
 
-      function _import(module, def) {
-        if (!def) {
-          return loadModule(module);
-        } else {
-          return def.then(function () {
-            return loadModule(module);
-          });
-        }
+      function loadModule(module) {
+        loadingProgress++;
+        console.log("loading module " + module + "...");
+        var progress = (loadingProgress / progressMax) * 100;
+        $("#loadingProgressBar").attr("value", progress);
+
+        var i = Math.floor(Math.random() * loadingMessages.length);
+        $("#loadingProgressInfo").html(
+          loadingMessages[i] + "...&nbsp(" + progress.toFixed() + "%)",
+        );
       }
 
       function loadTheme(themeId, timestamp) {
@@ -222,6 +205,8 @@
               version + channelSuffix + ".r" + buildRevision,
             );
           });
+
+        def = loadModuleScript("config", buildRevision);
         def.then(function () {
           var schemes = new classes.KGConfig().statics.schemes;
           for (var i = 0; i < schemes.length; ++i) {
@@ -232,6 +217,9 @@
           }
         });
 
+        def = def.then(function () {
+          return loadModuleScript("i18n", buildRevision);
+        });
         def.then(function () {
           console.log("Loading locale system");
           var langPromise = i18nLang.init(now);
