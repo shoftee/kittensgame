@@ -1413,111 +1413,124 @@ class AccelerateTimeBtn extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("classes.ui.time.AccelerateTimeBtn", AccelerateTimeBtn);
 
-dojo.declare(
-  "classes.ui.TimeControlWgt",
-  [mixin.IChildrenAware, mixin.IGameAware],
-  {
-    constructor: function (game) {
-      this.addChild(
-        new classes.ui.time.AccelerateTimeBtn(
-          {
-            name: $I("time.AccelerateTimeBtn.label"),
-            description: $I("time.AccelerateTimeBtn.desc"),
-            prices: [],
-            controller: new classes.ui.time.AccelerateTimeBtnController(game),
-          },
-          game,
-        ),
-      );
-    },
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WTimeControl extends mixin.IChildrenAware {
+  /** @type {GamePage} */
+  game = null;
 
-    render: function (container) {
-      var div = dojo.create("div", null, container);
-      var timeSpan = dojo.create("span", null, div);
+  /** @param {GamePage} game */
+  constructor(game) {
+    super();
+    this.game = game;
+    this.addChild(
+      new classes.ui.time.AccelerateTimeBtn(
+        {
+          name: $I("time.AccelerateTimeBtn.label"),
+          description: $I("time.AccelerateTimeBtn.desc"),
+          prices: [],
+          controller: new classes.ui.time.AccelerateTimeBtnController(game),
+        },
+        game,
+      ),
+    );
+  }
 
-      this.timeSpan = timeSpan;
+  /** @param {GamePage} game */
+  setGame(game) {
+    this.game = game;
+  }
 
-      UIUtils.attachTooltip(
-        this.game,
-        this.timeSpan,
-        0,
-        200,
-        dojo.hitch(this, function () {
-          var tooltip = $I("time.flux.desc");
+  render(container) {
+    const div = dojo.create("div", null, container);
+    const timeSpan = dojo.create("span", null, div);
 
-          if (this.game.workshop.get("chronoforge").researched) {
-            tooltip += "<br>" + $I("time.chronoheat");
-          }
+    this.timeSpan = timeSpan;
 
-          return tooltip;
-        }),
-      );
+    UIUtils.attachTooltip(
+      this.game,
+      this.timeSpan,
+      0,
+      200,
+      dojo.hitch(this, function () {
+        let tooltip = $I("time.flux.desc");
 
-      var btnsContainer = dojo.create(
-        "div",
-        { style: { paddingTop: "20px" } },
-        div,
-      );
-      this.inherited(arguments, [btnsContainer]);
-    },
+        if (this.game.workshop.get("chronoforge").researched) {
+          tooltip += "<br>" + $I("time.chronoheat");
+        }
 
-    update: function () {
-      var temporalFlux = this.game.resPool.get("temporalFlux");
-      this.timeSpan.innerHTML =
-        $I("time.flux") +
-        ": " +
-        this.game.getDisplayValueExt(temporalFlux.value) +
-        " / " +
-        temporalFlux.maxValue;
+        return tooltip;
+      }),
+    );
 
-      var remainingTemporalFluxInSeconds =
-        temporalFlux.value / this.game.ticksPerSecond;
+    const btnsContainer = dojo.create(
+      "div",
+      { style: { paddingTop: "20px" } },
+      div,
+    );
+    super.render(btnsContainer);
+  }
+
+  update() {
+    const temporalFlux = this.game.resPool.get("temporalFlux");
+    this.timeSpan.innerHTML =
+      $I("time.flux") +
+      ": " +
+      this.game.getDisplayValueExt(temporalFlux.value) +
+      " / " +
+      temporalFlux.maxValue;
+
+    const remainingTemporalFluxInSeconds =
+      temporalFlux.value / this.game.ticksPerSecond;
+    this.timeSpan.innerHTML +=
+      " (" +
+      (remainingTemporalFluxInSeconds < 1
+        ? "0" + $I("unit.s")
+        : this.game.toDisplaySeconds(remainingTemporalFluxInSeconds)) +
+      " / " +
+      this.game.toDisplaySeconds(
+        temporalFlux.maxValue / this.game.ticksPerSecond,
+      ) +
+      ")";
+
+    if (this.game.workshop.get("chronoforge").researched) {
+      this.timeSpan.innerHTML += "<br>" + $I("time.heat") + ": ";
+      const heatMax = this.game.getEffect("heatMax");
+      if (this.game.time.heat > heatMax) {
+        // When innerHTML is appended with a HTML element,
+        // it must be completely (START + content + END) in
+        // one strike, otherwise the element is automatically
+        // closed before its content is appended
+        this.timeSpan.innerHTML +=
+          "<span style='color:red;'>" +
+          this.game.getDisplayValueExt(this.game.time.heat) +
+          "</span>";
+      } else {
+        this.timeSpan.innerHTML += this.game.getDisplayValueExt(
+          this.game.time.heat,
+        );
+      }
+      this.timeSpan.innerHTML += " / " + this.game.getDisplayValueExt(heatMax);
+
+      const heatPerSecond =
+        this.game.getEffect("heatPerTick") * this.game.ticksPerSecond;
+      const remainingHeatDissipationInSeconds =
+        this.game.time.heat / heatPerSecond;
       this.timeSpan.innerHTML +=
         " (" +
-        (remainingTemporalFluxInSeconds < 1
+        (remainingHeatDissipationInSeconds < 1
           ? "0" + $I("unit.s")
-          : this.game.toDisplaySeconds(remainingTemporalFluxInSeconds)) +
+          : this.game.toDisplaySeconds(remainingHeatDissipationInSeconds)) +
         " / " +
-        this.game.toDisplaySeconds(
-          temporalFlux.maxValue / this.game.ticksPerSecond,
-        ) +
+        this.game.toDisplaySeconds(heatMax / heatPerSecond) +
         ")";
+    }
 
-      if (this.game.workshop.get("chronoforge").researched) {
-        this.timeSpan.innerHTML += "<br>" + $I("time.heat") + ": ";
-        var heatMax = this.game.getEffect("heatMax");
-        if (this.game.time.heat > heatMax) {
-          // When innerHTML is appended with a HTML element, it must be completely (START + content + END) in one strike, otherwise the element is automatically closed before its content is appended
-          this.timeSpan.innerHTML +=
-            "<span style='color:red;'>" +
-            this.game.getDisplayValueExt(this.game.time.heat) +
-            "</span>";
-        } else {
-          this.timeSpan.innerHTML += this.game.getDisplayValueExt(
-            this.game.time.heat,
-          );
-        }
-        this.timeSpan.innerHTML +=
-          " / " + this.game.getDisplayValueExt(heatMax);
+    super.update();
+  }
+}
 
-        var heatPerSecond =
-          this.game.getEffect("heatPerTick") * this.game.ticksPerSecond;
-        var remainingHeatDissipationInSeconds =
-          this.game.time.heat / heatPerSecond;
-        this.timeSpan.innerHTML +=
-          " (" +
-          (remainingHeatDissipationInSeconds < 1
-            ? "0" + $I("unit.s")
-            : this.game.toDisplaySeconds(remainingHeatDissipationInSeconds)) +
-          " / " +
-          this.game.toDisplaySeconds(heatMax / heatPerSecond) +
-          ")";
-      }
-
-      this.inherited(arguments);
-    },
-  },
-);
+registerClass("classes.ui.WTimeControl", WTimeControl);
 
 class ShatterTCBtnController
   extends com.nuclearunicorn.game.ui.ButtonModernController
@@ -2599,7 +2612,7 @@ dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
     const timePanel = new com.nuclearunicorn.game.ui.Panel($I("tab.name.time"));
     this.addChild(timePanel);
 
-    const timeWgt = new classes.ui.TimeControlWgt(this.game);
+    const timeWgt = new classes.ui.WTimeControl(this.game);
     timeWgt.setGame(this.game);
     timePanel.addChild(timeWgt);
 
