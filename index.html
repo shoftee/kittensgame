@@ -41,11 +41,6 @@
 
     <script type="text/javascript">
       var now = Date.now();
-      $("<link />")
-        .attr("rel", "stylesheet")
-        .attr("type", "text/css")
-        .attr("href", "res/default.css?_=" + now)
-        .appendTo($("head"));
     </script>
 
     <script>
@@ -121,12 +116,22 @@
         );
       }
 
+      function loadStylesheet(href) {
+        return new Promise(function (resolve, reject) {
+          var link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = href;
+          link.onload = resolve;
+          link.onerror = function () {
+            console.error("unable to load stylesheet:", href);
+            reject(new Error("stylesheet load failed: " + href));
+          };
+          document.head.appendChild(link);
+        });
+      }
+
       function loadTheme(themeId, timestamp) {
-        $("<link />")
-          .attr("rel", "stylesheet")
-          .attr("type", "text/css")
-          .attr("href", "res/theme_" + themeId + ".css?_=" + timestamp)
-          .appendTo($("head"));
+        return loadStylesheet("res/theme_" + themeId + ".css?_=" + timestamp);
       }
 
       function bootGame() {
@@ -178,15 +183,15 @@
         progressMax = modules.length + 3;
         console.log("Loading...");
 
-        //------ preload theme id ---------
+        var savedTheme = null;
         var uiData = LCstorage["com.nuclearunicorn.kittengame.ui"];
         var uiSettings = uiData && JSON.parse(uiData);
         if (uiSettings) {
           // "default" has no theme_default.css — its styling lives in
           // res/default.css; only real schemes have a file to load.
           if (uiSettings.theme && uiSettings.theme !== "default") {
+            savedTheme = uiSettings.theme;
             $("body").addClass("scheme_" + uiSettings.theme);
-            loadTheme(uiSettings.theme, now);
           }
         }
 
@@ -211,7 +216,12 @@
             );
           });
 
-        def = loadModuleScript("config", buildRevision);
+        def = Promise.all([
+          loadStylesheet("res/default.css?_=" + now),
+          savedTheme ? loadTheme(savedTheme, now) : Promise.resolve(),
+        ]).then(function () {
+          return loadModuleScript("config", buildRevision);
+        });
         def.then(function () {
           var schemes = new classes.KGConfig().statics.schemes;
           for (var i = 0; i < schemes.length; ++i) {

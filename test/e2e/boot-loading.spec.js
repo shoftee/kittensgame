@@ -4,6 +4,48 @@
 const { test, expect } = require("@playwright/test");
 const { interceptCoinGecko, waitForGame } = require("./helpers");
 
+// Boot the game to completion and return the /res/ stylesheet URLs in
+// document order.
+async function bootAndListStylesheets(page) {
+  await interceptCoinGecko(page);
+  await page.goto("/");
+  await waitForGame(page);
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+      .map((l) => l.href)
+      .filter((href) => href.includes("/res/")),
+  );
+}
+
+// Record a loading-screen node's samples while the page boots. Pass an
+// attribute name to sample it (parsed as a number), or null to sample the
+// node's text content.
+function observeLoadingNode(page, id, attribute) {
+  return page.addInitScript(
+    ({ id, attribute }) => {
+      window.__samples = [];
+      document.addEventListener("DOMContentLoaded", () => {
+        const el = document.getElementById(id);
+        const record = () => {
+          window.__samples.push(
+            attribute === null
+              ? el.textContent
+              : Number(el.getAttribute(attribute)),
+          );
+        };
+        new MutationObserver(record).observe(el, {
+          attributes: true,
+          attributeFilter: attribute ? [attribute] : undefined,
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+      });
+    },
+    { id, attribute },
+  );
+}
+
 test.describe("index.html loading screen", () => {
   test("loading container hides and the game shows once boot finishes", async ({
     page,
@@ -22,25 +64,16 @@ test.describe("index.html loading screen", () => {
   test("progress bar advances with each loaded module, never backwards", async ({
     page,
   }) => {
+    await observeLoadingNode(page, "loadingProgressBar", "value");
+
     await interceptCoinGecko(page);
-
-    await page.addInitScript(() => {
-      window.__progressSamples = [];
-      document.addEventListener("DOMContentLoaded", () => {
-        const bar = document.getElementById("loadingProgressBar");
-        new MutationObserver(() => {
-          window.__progressSamples.push(Number(bar.getAttribute("value")));
-        }).observe(bar, { attributes: true, attributeFilter: ["value"] });
-      });
-    });
-
     await page.goto("/");
     await waitForGame(page);
 
     // The bar moves with every module load, in one direction. The actual
     // percentages are incidental (they depend on the module count) and are
     // not asserted.
-    const samples = await page.evaluate(() => window.__progressSamples);
+    const samples = await page.evaluate(() => window.__samples);
     expect(samples.length).toBeGreaterThan(1);
     for (let i = 1; i < samples.length; i++) {
       expect(samples[i]).toBeGreaterThan(samples[i - 1]);
@@ -50,23 +83,14 @@ test.describe("index.html loading screen", () => {
   test("status line cycles the loading messages while modules load", async ({
     page,
   }) => {
+    await observeLoadingNode(page, "loadingProgressInfo", null);
+
     await interceptCoinGecko(page);
-
-    await page.addInitScript(() => {
-      window.__statusSamples = [];
-      document.addEventListener("DOMContentLoaded", () => {
-        const el = document.getElementById("loadingProgressInfo");
-        new MutationObserver(() => {
-          window.__statusSamples.push(el.textContent);
-        }).observe(el, { childList: true, characterData: true, subtree: true });
-      });
-    });
-
     await page.goto("/");
     await waitForGame(page);
 
     // The placeholder text is replaced as soon as the first module loads.
-    const samples = await page.evaluate(() => window.__statusSamples);
+    const samples = await page.evaluate(() => window.__samples);
     expect(samples.length).toBeGreaterThan(0);
     expect(samples[0]).not.toBe("Setting up game engine...");
 
@@ -94,5 +118,101 @@ test.describe("index.html loading screen", () => {
     // alpha/beta channels, which these URLs never contain).
     const versionText = await page.locator("#versionLink").textContent();
     expect(versionText).toMatch(/^\d+\.\d+\.\d+\.\d+\.r\d+$/);
+  });
+
+  test("default theme styles the page and its stylesheet loads first", async ({
+    page,
+  }) => {
+    const bootSheets = await bootAndListStylesheets(page);
+
+    // default.css is the first boot stylesheet; the scheme pre-warm loads
+    // every theme_*.css later, after config resolves.
+    expect(bootSheets[0]).toContain("/res/default.css");
+
+    // After the save loads, the default scheme is applied canonically.
+    expect(await page.evaluate(() => document.body.className)).toContain(
+      "scheme_default",
+    );
+
+    // The page is styled by default.css: body resolves the :root variables.
+    const colors = await page.evaluate(() => {
+      const style = getComputedStyle(document.body);
+      return {
+        background: style.backgroundColor,
+        color: style.color,
+      };
+    });
+    expect(colors.background).toBe("rgb(255, 255, 255)");
+    expect(colors.color).toBe("rgb(0, 0, 0)");
+  });
+
+  test("saved theme loads its stylesheet and styles the page", async ({
+    page,
+  }) => {
+    // Save the dark theme through the game's own mechanism: a save with
+    // colorScheme is what survives the post-load updateOptions pass.
+    await interceptCoinGecko(page);
+    await page.goto("/");
+    await waitForGame(page);
+    await page.evaluate(() => {
+      game.toggleScheme("dark");
+      game.save();
+    });
+
+    const bootSheets = await (async () => {
+      await page.reload();
+      await waitForGame(page);
+      return page.evaluate(() =>
+        Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+          .map((l) => l.href)
+          .filter((href) => href.includes("/res/")),
+      );
+    })();
+
+    // The scheme class is on the body...
+    await expect(page.locator("body.scheme_dark")).toHaveCount(1);
+
+    // ...the theme stylesheet is present alongside default.css...
+    expect(bootSheets[0]).toContain("/res/default.css");
+    expect(
+      bootSheets.filter((href) => href.includes("/res/theme_dark.css")).length,
+    ).toBe(1);
+
+    // ...and the dark theme's variables actually apply: its page background
+    // is #201f1d, overriding default.css's white.
+    const colors = await page.evaluate(() => {
+      const style = getComputedStyle(document.body);
+      return {
+        background: style.backgroundColor,
+        cssVariable: style.getPropertyValue("--page-background-color").trim(),
+      };
+    });
+    expect(colors.background).toBe("rgb(32, 31, 29)");
+    expect(colors.cssVariable).toBe("#201f1d");
+  });
+
+  test("the CSS steps gate the loading chain before any module loads", async ({
+    page,
+  }) => {
+    await interceptCoinGecko(page);
+
+    // Block default.css and the theme stylesheet: the chain must never
+    // reach module loading, proving the CSS steps are awaited chain links.
+    await page.route("**/res/*.css*", (route) => route.abort());
+
+    const failed = [];
+    page.on("requestfailed", (req) => {
+      if (req.url().includes("/res/") && req.url().includes(".css")) {
+        failed.push(req.url());
+      }
+    });
+
+    await page.goto("/");
+    // Modules load only after the stylesheet step resolves; with it blocked,
+    // gamePage never appears and the loading screen stays up.
+    await page.waitForTimeout(3000);
+    expect(await page.evaluate(() => !!window.gamePage)).toBe(false);
+    await expect(page.locator("#loadingContainer")).toBeVisible();
+    expect(failed.length).toBeGreaterThan(0);
   });
 });
