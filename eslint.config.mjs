@@ -64,7 +64,14 @@ export default tseslint.config(
         $r: "readonly",
         i18nLang: "writable",
         UIUtils: "writable",
-        ButtonModernHelper: "writable",
+        ButtonModernHelper: "readonly",
+
+        // Ported React components exposed on window by src/components/*
+        WLeftPanel: "readonly",
+        WMidPanel: "readonly",
+        WToolbar: "readonly",
+        WQueue: "readonly",
+        WChiral: "readonly",
 
         config: "readonly",
         newrelic: "readonly",
