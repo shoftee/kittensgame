@@ -1,7 +1,6 @@
 // E2E coverage for the Stats tab's browser-only surface: the tab appears
 // once math is researched, and both group headers render with their real
-// i18n titles. The stat rows themselves are covered by the WStatsPanel and
-// StatsTab unit tests.
+// i18n titles.
 const { expect, test } = require("@playwright/test");
 const { loadGame } = require("../helpers");
 

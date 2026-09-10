@@ -54,6 +54,7 @@ export default tseslint.config(
         dojo: "readonly",
         React: "readonly",
         ReactDOM: "readonly",
+        createRoot: "readonly",
         $: "readonly",
         jQuery: "readonly",
 
@@ -72,7 +73,7 @@ export default tseslint.config(
         WToolbar: "readonly",
         WQueue: "readonly",
         WChiral: "readonly",
-        WStatsPanel: "readonly",
+        WStatsTab: "readonly",
         WAchievementsPanel: "readonly",
         WBadgesPanel: "readonly",
 

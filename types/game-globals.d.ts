@@ -121,6 +121,22 @@ interface ReligionManager {
   getAvailableUnicornSacrifices(): number;
 }
 
+interface Stat {
+  name: string;
+  title: string;
+  val: number | string;
+  unlocked: boolean;
+}
+
+interface StatGroup {
+  title: string;
+  group: Stat[];
+}
+
+interface StatsManager {
+  statGroups: StatGroup[];
+}
+
 interface GameOptions {
   highlightUnavailable: boolean;
   usePercentageConsumptionValues: boolean;
@@ -315,6 +331,7 @@ interface Game {
   bld: BuildingManager;
   space: SpaceManager;
   time: TimeManager;
+  stats: StatsManager;
 
   /** Attach the shared per-tick resource tooltip to a rendered row cell. */
   attachResourceTooltip(container: HTMLElement, resRef: GameResource): void;

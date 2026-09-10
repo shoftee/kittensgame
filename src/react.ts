@@ -12,6 +12,7 @@
  */
 import * as React from "react";
 import * as ReactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 import createClass from "create-react-class";
 
 // ---- window shims (dual-mode) ----
@@ -19,6 +20,7 @@ declare global {
   interface Window {
     React: typeof React;
     ReactDOM: typeof ReactDOM;
+    createRoot: typeof createRoot;
     $r: typeof React.createElement;
   }
 }
@@ -32,6 +34,7 @@ const ReactWithLegacy = Object.assign(React, {
 
 (window as Window).React = ReactWithLegacy;
 (window as Window).ReactDOM = ReactDOM;
+(window as Window).createRoot = createRoot;
 (window as Window).$r = React.createElement;
 
 export { React, ReactDOM };

@@ -1,5 +1,5 @@
 /* global
-    WStatsPanel
+    WStatsTab
 */
 
 dojo.declare(
@@ -246,45 +246,8 @@ dojo.declare(
 );
 
 class StatsTab extends com.nuclearunicorn.game.ui.tab {
-  constructor() {
-    // dojo chained the subclass ctor into the base with the SAME arguments,
-    // so the base ctor still received (opts, game) and set tabName/tabId.
-    // Forward everything to preserve that behavior.
-    super(...arguments);
-    this.container = null;
-  }
-
-  buildGroups() {
-    return this.game.stats.statGroups.map((statGroup) => ({
-      title: statGroup.title,
-      stats: statGroup.group.map((stat) => {
-        const isRunNumber = stat.name == "totalResets";
-        const displayVal = isRunNumber ? Number(stat.val) + 1 : stat.val;
-
-        const title = stat.unlocked ? stat.title : "???";
-        const value = stat.unlocked
-          ? typeof displayVal == "number"
-            ? this.game.getDisplayValueExt(displayVal)
-            : String(displayVal)
-          : "";
-
-        return { name: stat.name, title, value };
-      }),
-    }));
-  }
-
   render(container) {
-    this.container = container;
-    this.update();
-  }
-
-  update() {
-    React.render(
-      $r(WStatsPanel, {
-        groups: this.buildGroups(),
-      }),
-      this.container,
-    );
+    createRoot(container).render($r(WStatsTab, { game: this.game }));
   }
 }
 
