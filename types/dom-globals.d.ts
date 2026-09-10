@@ -8,7 +8,7 @@ declare global {
   const subscribe: (topic: string, fn: (game: unknown) => void) => unknown;
   const unsubscribe: (handle: unknown) => void;
 
-  const UIUtils: {
+  var UIUtils: {
     attachTooltip: (
       game: Game,
       container: HTMLElement,
@@ -18,7 +18,7 @@ declare global {
     ) => void;
   };
 
-  const ButtonModernHelper: {
+  var ButtonModernHelper: {
     getTooltipHTML: (controller: unknown, model: unknown) => string;
   };
 

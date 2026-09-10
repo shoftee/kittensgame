@@ -27,6 +27,16 @@ interface Building {
   val: number;
 }
 
+interface Planet {
+  name: string;
+  label: string;
+  routeDays: number;
+  /** True once the planet has been sent a mission. */
+  reached: boolean;
+  unlocked: boolean;
+  buildings?: Building[];
+}
+
 interface Season {
   name: string;
   modifiers: Record<string, number>;
@@ -199,6 +209,7 @@ interface BuildingManager {
 
 interface SpaceManager {
   getBuilding(name: string): Building;
+  getPlanet(name: string): Planet;
 }
 
 interface QueueOptions {
