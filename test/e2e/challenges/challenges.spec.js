@@ -1,5 +1,6 @@
-// E2E: the Challenges tab (classes.tab.ChallengesTab) — panel composition and
-// its apply-pending / show-effects buttons.
+// E2E: the Challenges tab (classes.tab.ChallengesTab) — panel composition,
+// its apply-pending / show-effects buttons, the per-challenge start buttons,
+// and the shared reset ("pending") message.
 const { test, expect } = require("@playwright/test");
 const {
   loadGame,
@@ -20,6 +21,21 @@ async function openChallengesTab(page) {
   });
   await page.locator("a.tab.Challenges").click();
   await expect(page.locator(".tabInner.Challenges")).toBeVisible();
+}
+
+// The challenge start buttons live inside the Challenges panel's content.
+function challengeBtn(page, name) {
+  return page
+    .locator(".tabInner.Challenges .panelContainer .btn")
+    .filter({ hasText: name });
+}
+
+// The reset message is the span the panel writes the pending count into.
+function resetMessage(page) {
+  return page
+    .locator(".tabInner.Challenges .panelContainer")
+    .filter({ has: page.locator(".title", { hasText: "Challenges" }) })
+    .locator("span", { hasText: "Pending challenges" });
 }
 
 test.describe("Challenges tab", () => {
@@ -119,28 +135,165 @@ test.describe("Challenges tab", () => {
     await expect(applyBtn).toBeVisible();
   });
 
-  test("show Challenge effects button is hidden when no effects are listed", async ({
+  test("apply pending button shows the count of two pending challenges", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      game.challenges.getChallenge("winterIsComing").pending = true;
+      game.challenges.getChallenge("anarchy").pending = true;
+      game.ui.render();
+    });
+    await openChallengesTab(page);
+
+    const applyBtn = page
+      .locator(".tabInner.Challenges .btn")
+      .filter({ hasText: "Apply Pending Changes (2)" });
+    await expect(applyBtn).toBeVisible();
+  });
+
+  test("renders a start button for each default-unlocked challenge", async ({
     page,
   }) => {
     await openChallengesTab(page);
 
-    const showEffectsBtn = page
-      .locator(".tabInner.Challenges .btn")
-      .filter({ hasText: "Show Challenge effects" });
-    await expect(showEffectsBtn).toHaveCount(1);
-    await expect(showEffectsBtn).not.toBeVisible();
+    for (const label of ["Iron Will", "Winter Has Come", "Anarchy"]) {
+      await expect(challengeBtn(page, label)).toBeVisible();
+    }
+
+    // A challenge locked by default has no visible start button.
+    await expect(challengeBtn(page, "Energy")).toBeHidden();
   });
 
-  test("renders one effects summary panel per challenge", async ({ page }) => {
+  test("shows a start button once a non-default challenge is unlocked", async ({
+    page,
+  }) => {
     await openChallengesTab(page);
+    await expect(challengeBtn(page, "Energy")).toBeHidden();
 
-    const challengeCount = await page.evaluate(
-      () => game.challenges.challenges.length,
+    await page.evaluate(() => {
+      game.challenges.getChallenge("energy").unlocked = true;
+      game.challengesTab.update();
+      game.ui.render();
+    });
+
+    await expect(challengeBtn(page, "Energy")).toBeVisible();
+  });
+
+  test("shows the pending reset message with the total count of multiple pending challenges", async ({
+    page,
+  }) => {
+    await openChallengesTab(page);
+    await page.evaluate(() => {
+      game.challenges.getChallenge("winterIsComing").pending = true;
+      game.challenges.getChallenge("anarchy").pending = true;
+      game.challengesTab.update();
+      game.ui.render();
+    });
+    await expect(resetMessage(page)).toHaveText(
+      "Pending challenges: 2. Your game will be reset in order to enable the challenge.",
     );
-    const panelCount = await page.evaluate(
-      () => game.challengesTab.challengeEffects.length,
+  });
+
+  test("appends the chronosphere note to the reset message when a chronosphere is built", async ({
+    page,
+  }) => {
+    await openChallengesTab(page);
+    await page.evaluate(() => {
+      game.challenges.getChallenge("winterIsComing").pending = true;
+      game.bld.get("chronosphere").val = 1;
+      game.challengesTab.update();
+      game.ui.render();
+    });
+    await expect(resetMessage(page)).toContainText(
+      "You won't gain reset bonus from chronospheres at the start of the next run. Instead resources will be put into reserves.",
     );
-    expect(panelCount).toBe(challengeCount);
+  });
+
+  test("shows the pending reset message and hides it once none are pending", async ({
+    page,
+  }) => {
+    await openChallengesTab(page);
+    await page.evaluate(() => {
+      game.challenges.getChallenge("winterIsComing").pending = true;
+      game.challengesTab.update();
+      game.ui.render();
+    });
+    await expect(resetMessage(page)).toHaveText(
+      "Pending challenges: 1. Your game will be reset in order to enable the challenge.",
+    );
+
+    await page.evaluate(() => {
+      game.challenges.getChallenge("winterIsComing").pending = false;
+      game.challengesTab.update();
+      game.ui.render();
+    });
+    await expect(resetMessage(page)).toBeHidden();
+  });
+
+  test("shows the pending marker on the per-challenge start button and toggles it off on click", async ({
+    page,
+  }) => {
+    await openChallengesTab(page);
+    const btn = challengeBtn(page, "Winter Has Come");
+    await expect(btn).toBeVisible();
+    await expect(btn).not.toContainText("(Pending)");
+
+    await btn.click();
+    await page.evaluate(() => {
+      game.challengesTab.update();
+      game.ui.render();
+    });
+    await expect(btn).toContainText("(Pending)");
+
+    await btn.click();
+    await page.evaluate(() => {
+      game.challengesTab.update();
+      game.ui.render();
+    });
+    await expect(btn).not.toContainText("(Pending)");
+  });
+
+  test("shows the pending marker on both buttons when two challenges are pending", async ({
+    page,
+  }) => {
+    await openChallengesTab(page);
+    await page.evaluate(() => {
+      game.challenges.getChallenge("winterIsComing").pending = true;
+      game.challenges.getChallenge("anarchy").pending = true;
+      game.challengesTab.update();
+      game.ui.render();
+    });
+    await expect(challengeBtn(page, "Winter Has Come")).toContainText(
+      "(Pending)",
+    );
+    await expect(challengeBtn(page, "Anarchy")).toContainText("(Pending)");
+  });
+
+  test("shows the completion count on a completed challenge", async ({
+    page,
+  }) => {
+    await openChallengesTab(page);
+    await page.evaluate(() => {
+      const c = game.challenges.getChallenge("winterIsComing");
+      c.on = 3;
+      c.researched = true;
+      game.challengesTab.update();
+      game.ui.render();
+    });
+    await expect(challengeBtn(page, "Winter Has Come")).toContainText("(3)");
+  });
+
+  test("shows the Active marker on the currently played challenge", async ({
+    page,
+  }) => {
+    await openChallengesTab(page);
+    await page.evaluate(() => {
+      const c = game.challenges.getChallenge("winterIsComing");
+      c.active = true;
+      game.challengesTab.update();
+      game.ui.render();
+    });
+    await expect(challengeBtn(page, "Winter Has Come")).toContainText("Active");
   });
 
   test.afterEach(async () => {
