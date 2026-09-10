@@ -4777,6 +4777,7 @@ class GamePage {
     this.religion.update();
     this.space.update();
     this.challenges.update();
+    this.stats.update();
 
     /*for (i in this.managers){
 		 if (this.managers[i].update){

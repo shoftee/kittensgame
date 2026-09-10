@@ -22,7 +22,7 @@ module.exports = {
       ],
     },
     {
-      test: ["src/*.js", "src/*.ts", "src/components/*.tsx"],
+      test: ["src/*.js", "src/*.ts", "src/**/*.ts", "src/**/*.tsx"],
       sourceType: "module",
       presets: [
         [

@@ -1,3 +1,7 @@
+/* global
+    WStatsPanel
+*/
+
 dojo.declare(
   "classes.managers.StatsManager",
   com.nuclearunicorn.core.TabManager,
@@ -214,6 +218,22 @@ dojo.declare(
       }
     },
 
+    update: function () {
+      var groups = [this.stats, this.statsCurrent];
+      for (var g = 0; g < groups.length; g++) {
+        var group = groups[g];
+        for (var i in group) {
+          var stat = group[i];
+          if (stat.calculate) {
+            stat.val = stat.calculate(this.game);
+          }
+          if (stat.val != 0) {
+            stat.unlocked = true;
+          }
+        }
+      }
+    },
+
     unlockAll: function () {
       for (var i in this.statsCurrent) {
         this.statsCurrent[i].unlocked = true;
@@ -234,73 +254,37 @@ class StatsTab extends com.nuclearunicorn.game.ui.tab {
     this.container = null;
   }
 
-  render(content) {
-    this.container = content;
+  buildGroups() {
+    return this.game.stats.statGroups.map((statGroup) => ({
+      title: statGroup.title,
+      stats: statGroup.group.map((stat) => {
+        const isRunNumber = stat.name == "totalResets";
+        const displayVal = isRunNumber ? Number(stat.val) + 1 : stat.val;
 
+        const title = stat.unlocked ? stat.title : "???";
+        const value = stat.unlocked
+          ? typeof displayVal == "number"
+            ? this.game.getDisplayValueExt(displayVal)
+            : String(displayVal)
+          : "";
+
+        return { name: stat.name, title, value };
+      }),
+    }));
+  }
+
+  render(container) {
+    this.container = container;
     this.update();
   }
 
   update() {
-    dojo.empty(this.container);
-
-    for (const idx in this.game.stats.statGroups) {
-      const statGroup = this.game.stats.statGroups[idx];
-
-      dojo.create(
-        "h1",
-        {
-          innerHTML: statGroup.title,
-        },
-        this.container,
-      );
-
-      const stats = statGroup.group;
-      const table = dojo.create(
-        "table",
-        { class: "statTable" },
-        this.container,
-      );
-
-      for (const i in stats) {
-        const stat = stats[i];
-
-        if (stat.calculate) {
-          stat.val = stat.calculate(this.game);
-        }
-
-        if (stat.val != 0) {
-          stat.unlocked = true;
-        }
-
-        if (stat.name == "totalResets") {
-          stat.val++;
-        }
-
-        const tr = dojo.create("tr", null, table);
-        dojo.create(
-          "td",
-          {
-            innerHTML: stat.unlocked ? stat.title : "???",
-          },
-          tr,
-        );
-        dojo.create(
-          "td",
-          {
-            innerHTML: stat.unlocked
-              ? typeof stat.val == "number"
-                ? this.game.getDisplayValueExt(stat.val)
-                : stat.val
-              : "",
-          },
-          tr,
-        );
-
-        if (stat.name == "totalResets") {
-          stat.val--;
-        }
-      }
-    }
+    React.render(
+      $r(WStatsPanel, {
+        groups: this.buildGroups(),
+      }),
+      this.container,
+    );
   }
 }
 

@@ -237,84 +237,130 @@ describe("classes.tab.StatsTab", () => {
     expect(tab.tabName).toBeUndefined();
   });
 
-  test("render stores container and calls update", () => {
-    const game = newGame();
+  test("render stores the container", () => {
     const tab = new classes.tab.StatsTab("statsTab");
-    tab.game = game;
     const container = document.createElement("div");
 
+    global.React = { render: () => {} };
+    global.$r = () => null;
+    global.WStatsPanel = () => null;
+
+    tab.game = newGame();
     tab.render(container);
 
     expect(tab.container).toBe(container);
-    expect(container.children.length).toBeGreaterThan(0);
   });
 
-  test("update renders stat groups with tables", () => {
-    const game = newGame();
+  test("update re-renders the panel", () => {
+    let rendered = 0;
     const tab = new classes.tab.StatsTab("statsTab");
-    tab.game = game;
-    const container = document.createElement("div");
-    tab.container = container;
+    global.React = { render: () => (rendered += 1) };
+    global.$r = () => null;
+    global.WStatsPanel = () => null;
+    tab.game = newGame();
+    tab.container = document.createElement("div");
 
     tab.update();
 
-    // Should have h1 for each group + table for each group
-    expect(container.children.length).toBe(4); // h1, table, h1, table
-    expect(container.children[0].tagName).toBe("H1");
-    expect(container.children[1].tagName).toBe("TABLE");
-    expect(container.children[2].tagName).toBe("H1");
-    expect(container.children[3].tagName).toBe("TABLE");
+    expect(rendered).toBe(1);
   });
 
-  test("update shows unlocked stats regardless of value", () => {
-    const game = newGame();
-    const tab = new classes.tab.StatsTab("statsTab");
-    tab.game = game;
-    const container = document.createElement("div");
-    tab.container = container;
+  describe("buildGroups", () => {
+    test("maps every stat of every group to a plain view row, in order", () => {
+      const game = newGame();
+      const tab = new classes.tab.StatsTab("statsTab");
+      tab.game = game;
 
-    // kittensDead has val: 0 but unlocked: true, so it WILL create a row
-    tab.update();
+      const groups = tab.buildGroups();
 
-    const table = container.children[1]; // first table
-    const rows = table.querySelectorAll("tr");
-    // Both totalKittens (val=10) and kittensDead (val=0, unlocked=true) create rows
-    expect(rows.length).toBe(2);
-  });
+      expect(groups.map((g) => g.title)).toEqual([
+        "All Stats",
+        "Current Stats",
+      ]);
+      expect(groups[0].stats).toEqual([
+        { name: "totalKittens", title: "Total Kittens", value: "10" },
+        { name: "kittensDead", title: "Kittens Dead", value: "0" },
+      ]);
+      expect(groups[1].stats).toEqual([
+        { name: "totalTrades", title: "Total Trades", value: "5" },
+      ]);
+    });
 
-  test("update handles calculate function in stats", () => {
-    const game = newGame();
-    let calculateCalled = false;
-    game.stats.statGroups[1].group[0].calculate = (_g) => {
-      calculateCalled = true;
-      return 42;
-    };
+    test("renders a locked stat as ??? with an empty value", () => {
+      const game = newGame();
+      game.stats.statGroups[0].group = [
+        {
+          name: "totalParagon",
+          title: "Total Paragon",
+          val: 3,
+          unlocked: false,
+        },
+      ];
+      const tab = new classes.tab.StatsTab("statsTab");
+      tab.game = game;
 
-    const tab = new classes.tab.StatsTab("statsTab");
-    tab.game = game;
-    const container = document.createElement("div");
-    tab.container = container;
+      const [group] = tab.buildGroups();
 
-    tab.update();
+      expect(group.stats).toEqual([
+        { name: "totalParagon", title: "???", value: "" },
+      ]);
+    });
 
-    expect(calculateCalled).toBe(true);
-  });
+    test("renders Run Number as val+1 without mutating the stored val", () => {
+      const game = newGame();
+      game.stats.statGroups[0].group = [
+        {
+          name: "totalResets",
+          title: "Run Number",
+          val: 5,
+          unlocked: true,
+        },
+      ];
+      const stat = game.stats.statGroups[0].group[0];
+      const tab = new classes.tab.StatsTab("statsTab");
+      tab.game = game;
 
-  test("update increments and decrements totalResets for display", () => {
-    const game = newGame();
-    game.stats.statGroups[0].group = [
-      { name: "totalResets", title: "Total Resets", val: 5, unlocked: true },
-    ];
+      const [group] = tab.buildGroups();
 
-    const tab = new classes.tab.StatsTab("statsTab");
-    tab.game = game;
-    const container = document.createElement("div");
-    tab.container = container;
+      expect(group.stats[0].value).toBe("6");
+      expect(stat.val).toBe(5);
+    });
 
-    tab.update();
+    test("passes non-number values through unformatted", () => {
+      const game = newGame();
+      game.stats.statGroups[0].group = [
+        {
+          name: "timePlayed",
+          title: "Time Played",
+          val: "1d 9h 20m",
+          unlocked: true,
+        },
+      ];
+      const tab = new classes.tab.StatsTab("statsTab");
+      tab.game = game;
 
-    const table = container.children[1];
-    const td = table.querySelector("td:last-child");
-    expect(td.innerHTML).toBe("6"); // incremented for display
+      const [group] = tab.buildGroups();
+
+      expect(group.stats[0].value).toBe("1d 9h 20m");
+    });
+
+    test("does not mutate unlocked state", () => {
+      const game = newGame();
+      game.stats.statGroups[0].group = [
+        {
+          name: "totalParagon",
+          title: "Total Paragon",
+          val: 3,
+          unlocked: false,
+        },
+      ];
+      const stat = game.stats.statGroups[0].group[0];
+      const tab = new classes.tab.StatsTab("statsTab");
+      tab.game = game;
+
+      tab.buildGroups();
+
+      expect(stat.unlocked).toBe(false);
+    });
   });
 });
