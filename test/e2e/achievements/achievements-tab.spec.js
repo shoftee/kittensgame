@@ -2,7 +2,7 @@
 // These exercise the REAL DOM rendering paths: AchievementsPanel, BadgesPanel, and AchTab.
 // Pure game-state logic tests belong in test/achievements.test.js (unit tests).
 const { test, expect } = require("@playwright/test");
-const { loadGame, interceptCoinGecko, observeErrors } = require("./helpers");
+const { loadGame, interceptCoinGecko, observeErrors } = require("../helpers");
 
 // Unlock an achievement to make the Achievements tab visible.
 async function unlockAchievement(page) {
@@ -107,7 +107,7 @@ test.describe("Achievements e2e", () => {
   });
 
   test.afterEach(() => {
-    const { expectNoRealErrors } = require("./helpers");
+    const { expectNoRealErrors } = require("../helpers");
     expectNoRealErrors(consoleErrors);
   });
 });

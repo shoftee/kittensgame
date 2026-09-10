@@ -73,6 +73,8 @@ export default tseslint.config(
         WQueue: "readonly",
         WChiral: "readonly",
         WStatsPanel: "readonly",
+        WAchievementsPanel: "readonly",
+        WBadgesPanel: "readonly",
 
         config: "readonly",
         newrelic: "readonly",
