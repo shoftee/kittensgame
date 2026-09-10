@@ -20,6 +20,10 @@ interface GameResource {
 
 interface GamePop {
   job: string?;
+  color?: number;
+  variety?: number;
+  fakeColor?: number;
+  fakeVariety?: number;
 }
 
 interface Building {
@@ -115,10 +119,15 @@ interface ChallengesManager {
   isActive(challengeId: string): boolean;
 }
 
+interface Pact {
+  val: number;
+}
+
 interface ReligionManager {
   faith: number;
   getHasUnlockedUnicornSacrifice(): boolean;
   getAvailableUnicornSacrifices(): number;
+  getPact(pactId: string): Pact;
 }
 
 interface Stat {
@@ -135,6 +144,32 @@ interface StatGroup {
 
 interface StatsManager {
   statGroups: StatGroup[];
+}
+
+interface Achievement {
+  name: string;
+  title: string;
+  description: string;
+  unlocked: boolean;
+  unethical?: boolean;
+  hidden?: boolean;
+  starCondition?: unknown;
+  starUnlocked?: boolean;
+  starDescription?: string;
+}
+
+interface Badge {
+  name: string;
+  title: string;
+  description: string;
+  unlocked: boolean;
+  fullyHidden?: boolean;
+}
+
+interface AchievementsManager {
+  achievements: Achievement[];
+  badges: Badge[];
+  hasUnlocked(): boolean;
 }
 
 interface GameOptions {
@@ -306,6 +341,7 @@ interface Game {
   getEffect(effectName: string): number;
   /** True while a read-only save preview is on screen. */
   isReadOnly(): boolean;
+  getFeatureFlag(flagId: string): boolean;
   science: ScienceManager;
   challenges: ChallengesManager;
   religion: ReligionManager;
@@ -332,6 +368,7 @@ interface Game {
   space: SpaceManager;
   time: TimeManager;
   stats: StatsManager;
+  achievements: AchievementsManager;
 
   /** Attach the shared per-tick resource tooltip to a rendered row cell. */
   attachResourceTooltip(container: HTMLElement, resRef: GameResource): void;

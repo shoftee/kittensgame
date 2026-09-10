@@ -72,16 +72,16 @@ test.describe("Badges panel e2e", () => {
   test("badges header shows real counts", async ({ page }) => {
     await openBadgesPanel(page);
 
-    const header = await page.evaluate(() => {
+    await page.evaluate(() => {
       window.gamePage.stats.getStat("totalResets").val = 50;
       window.gamePage.achievements.update();
       window.gamePage.updateModel();
       window.gamePage.render();
       window.gamePage.ui.render();
-      return document.querySelector(".badges-container .achievement-header")
-        .textContent;
     });
-    expect(header).toBe("Basges: 1 out of 20");
+
+    const header = page.locator(".badges-container .achievement-header");
+    await expect(header).toHaveText("Basges: 1 out of 20");
   });
 
   test("unlocked badge shows its title and description", async ({ page }) => {
