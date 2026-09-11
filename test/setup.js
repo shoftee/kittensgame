@@ -139,7 +139,6 @@ try {
   require("../src/math.ts");
   require("../game");
   require("../js/ui");
-  require("../js/toolbar");
 
   jest.spyOn(global.console, "log").mockImplementation(() => jest.fn());
   jest.spyOn(global.console, "trace").mockImplementation(() => jest.fn());
