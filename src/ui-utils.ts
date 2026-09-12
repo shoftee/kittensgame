@@ -1,6 +1,6 @@
 class UIUtils {
   static attachTooltip(
-    game: Game,
+    game: GamePage,
     container: HTMLElement,
     topPosition: number,
     leftPosition: number,
@@ -72,7 +72,7 @@ class UIUtils {
     return htmlProvider;
   }
 
-  static hideTooltip(game: Game) {
+  static hideTooltip(game: GamePage) {
     game.tooltipUpdateFunc = null;
     game.tooltipOwnerDomNode = null;
     dojo.style(dojo.byId("tooltip"), "display", "none");

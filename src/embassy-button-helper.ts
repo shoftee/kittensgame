@@ -18,7 +18,7 @@ class EmbassyButtonHelper {
       const diplomacyManager = controller.game.diplomacy;
       model.options.race = diplomacyManager.get(
         diplomacyManager.getCheapestEmbassy(),
-      );
+      )!;
       model.options.prices = model.options.race.embassyPrices;
     }
     // Some aspects of the metadata may have changed, so fetch the latest version of the model:
@@ -107,8 +107,8 @@ class EmbassyButtonHelper {
   // But we only show resources that are actually affected by embassies.  We also only show unlocked resources.
   static renderResourceChances(
     tooltip: HTMLElement,
-    game: EmbassyTooltipGame,
-    race: EmbassyRace,
+    game: GamePage,
+    race: Race,
   ) {
     // Build a list of each resource whose chance depends on embassies:
     const chancesToDisplay: EmbassyChanceLine[] = [];

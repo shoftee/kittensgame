@@ -9,16 +9,10 @@ import {
 import WLogin from "./WLogin";
 
 interface WToolbarProps {
-  game: typeof game;
+  game: GamePage;
 }
 
-declare global {
-  interface Window {
-    WToolbar: React.FC<WToolbarProps>;
-  }
-}
-
-const WToolbar: React.FC<WToolbarProps> = ({ game: g }) => {
+const WToolbar: React.FC<WToolbarProps> = ({ game }) => {
   const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
 
   React.useEffect(() => {
@@ -29,18 +23,24 @@ const WToolbar: React.FC<WToolbarProps> = ({ game: g }) => {
   }, []);
 
   const icons = [
-    <WToolbarFPS game={g} key="fps" />,
-    g.opts.disablePollution ? null : (
-      <WToolbarPollution game={g} key="pollution" />
+    <WToolbarFPS game={game} key="fps" />,
+    game.opts.disablePollution ? null : (
+      <WToolbarPollution game={game} key="pollution" />
     ),
-    <WToolbarHappiness game={g} key="happiness" />,
-    <WToolbarEnergy game={g} key="energy" />,
-    <WBLS game={g} key="bLS" />,
-    !g.isReadOnly() && <WLogin game={g} key="login" />,
+    <WToolbarHappiness game={game} key="happiness" />,
+    <WToolbarEnergy game={game} key="energy" />,
+    <WBLS game={game} key="bLS" />,
+    !game.isReadOnly() && <WLogin game={game} key="login" />,
   ];
 
   return <div className="icons-container">{icons}</div>;
 };
+
+declare global {
+  interface Window {
+    WToolbar: React.FC<WToolbarProps>;
+  }
+}
 
 window.WToolbar = WToolbar;
 

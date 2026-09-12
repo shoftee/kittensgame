@@ -1,7 +1,7 @@
 import * as React from "react";
 
 interface WStatsTabProps {
-  game: Game;
+  game: GamePage;
 }
 
 interface Row {

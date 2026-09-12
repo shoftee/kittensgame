@@ -64,11 +64,11 @@ async function reservedResourceRows(page) {
         .querySelector(".title")
         .textContent.includes("Reserves: Store Resources in a Safe Place"),
     );
-    const tables = panel.querySelectorAll("table");
-    if (tables.length === 0) {
+    const resourcesTable = panel.querySelector("td.craftStuffPanel table");
+    if (!resourcesTable) {
       return [];
     }
-    return Array.from(tables[0].querySelectorAll("tr")).map((tr) => ({
+    return Array.from(resourcesTable.querySelectorAll("tr")).map((tr) => ({
       cells: Array.from(tr.querySelectorAll("td")).map((td) =>
         td.textContent.trim(),
       ),

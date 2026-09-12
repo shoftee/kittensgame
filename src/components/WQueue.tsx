@@ -1,22 +1,22 @@
 import * as React from "react";
 
 interface WQueueItemProps {
+  game: GamePage;
   item: QueueItem;
   index: number;
   isLast: boolean;
   queueManager: QueueManager;
-  game: Game;
 }
 
 // One entry in the queue: its label/type/value, plus buttons to remove,
 // move up/down, or clear its count. Attaches the shared hover tooltip from
 // the item's model.
 const WQueueItem: React.FC<WQueueItemProps> = ({
+  game,
   item,
   index,
   isLast,
   queueManager,
-  game,
 }) => {
   const labelRef = React.useRef<HTMLSpanElement>(null);
 
@@ -125,7 +125,11 @@ const WQueueItem: React.FC<WQueueItemProps> = ({
   );
 };
 
-const WQueue: React.FC<{ game: typeof game }> = ({ game: g }) => {
+interface WQueueProps {
+  game: GamePage;
+}
+
+const WQueue: React.FC<WQueueProps> = ({ game }) => {
   const [typeId, setTypeId] = React.useState("buildings");
   const [itemIndex, setItemIndex] = React.useState<number | null>(null);
   const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
@@ -138,13 +142,13 @@ const WQueue: React.FC<{ game: typeof game }> = ({ game: g }) => {
   }, []);
 
   const typeIdState = typeId;
-  const options = g.time.queue.getQueueOptions(typeIdState);
+  const options = game.time.queue.getQueueOptions(typeIdState);
 
-  const queueLength = g.time.queue.queueLength();
-  const queueCap = g.time.queue.cap;
+  const queueLength = game.time.queue.queueLength();
+  const queueCap = game.time.queue.cap;
 
   const typeOptions = [];
-  const queueSources = g.time.queue.queueSourcesArr;
+  const queueSources = game.time.queue.queueSourcesArr;
   for (const source of queueSources) {
     typeOptions.push(
       <option key={source.name} value={source.name}>
@@ -166,12 +170,12 @@ const WQueue: React.FC<{ game: typeof game }> = ({ game: g }) => {
   }
 
   const toggleAlphabetical = () => {
-    g.time.queue.toggleAlphabeticalSort();
+    game.time.queue.toggleAlphabeticalSort();
     forceUpdate();
   };
 
   const queueItems: React.ReactNode[] = [];
-  const queueItemsList = g.time.queue.queueItems;
+  const queueItemsList = game.time.queue.queueItems;
   for (let i = 0; i < queueItemsList.length; i++) {
     const item = queueItemsList[i];
     if (!item) {
@@ -181,11 +185,11 @@ const WQueue: React.FC<{ game: typeof game }> = ({ game: g }) => {
     queueItems.push(
       <WQueueItem
         key={i}
+        game={game}
         item={item}
         index={i}
         isLast={i === queueItemsList.length - 1}
-        queueManager={g.time.queue}
-        game={g}
+        queueManager={game.time.queue}
       />,
     );
   }
@@ -196,7 +200,7 @@ const WQueue: React.FC<{ game: typeof game }> = ({ game: g }) => {
       indexToUse = 0;
     }
     if (indexToUse < options.length) {
-      g.time.queue.addToQueue(
+      game.time.queue.addToQueue(
         options[indexToUse].name,
         typeIdState,
         options[indexToUse].label,
@@ -212,7 +216,7 @@ const WQueue: React.FC<{ game: typeof game }> = ({ game: g }) => {
         value={typeIdState}
         onChange={(e) => {
           const t = e.target.value;
-          const opts = g.time.queue.getQueueOptions(t);
+          const opts = game.time.queue.getQueueOptions(t);
           setTypeId(t);
           setItemIndex(opts.length ? 0 : null);
         }}
@@ -230,7 +234,7 @@ const WQueue: React.FC<{ game: typeof game }> = ({ game: g }) => {
       <div className="alphabetical-toggle">
         <input
           type="checkbox"
-          checked={g.time.queue.alphabeticalSort}
+          checked={game.time.queue.alphabeticalSort}
           onClick={toggleAlphabetical}
           style={{ display: "inline-block" }}
         />
@@ -248,10 +252,6 @@ const WQueue: React.FC<{ game: typeof game }> = ({ game: g }) => {
     </div>
   );
 };
-
-interface WQueueProps {
-  game: typeof game;
-}
 
 declare global {
   interface Window {

@@ -4,7 +4,7 @@ import clsx from "clsx";
 import WToolbarIconContainer from "./WToolbarIconContainer";
 
 interface WLoginFormProps {
-  game: Game;
+  game: GamePage;
 }
 
 const WLoginForm: React.FC<WLoginFormProps> = ({ game }) => {
@@ -134,10 +134,10 @@ const WLoginForm: React.FC<WLoginFormProps> = ({ game }) => {
 };
 
 const WCloudSaveRecord: React.FC<{
+  game: GamePage;
   save: CloudSave;
-  game: Game;
   closeMenu?: () => void;
-}> = ({ save, game, closeMenu }) => {
+}> = ({ game, save, closeMenu }) => {
   const [showActions, setShowActions] = React.useState(false);
   const [isEditable, setIsEditable] = React.useState(false);
   const [linkCopied, setLinkCopied] = React.useState(false);
@@ -319,7 +319,7 @@ const WCloudSaveRecord: React.FC<{
   );
 };
 
-const WCloudSaves: React.FC<{ game: Game; closeMenu?: () => void }> = ({
+const WCloudSaves: React.FC<{ game: GamePage; closeMenu?: () => void }> = ({
   game,
   closeMenu,
 }) => {
@@ -399,7 +399,7 @@ const WCloudSaves: React.FC<{ game: Game; closeMenu?: () => void }> = ({
   );
 };
 
-const WLogin: React.FC<{ game: Game }> = ({ game }) => {
+const WLogin: React.FC<{ game: GamePage }> = ({ game }) => {
   const [isExpanded, setIsExpanded] = React.useState(false);
 
   const toggleExpanded = () => setIsExpanded(!isExpanded);

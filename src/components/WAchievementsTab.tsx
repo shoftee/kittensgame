@@ -16,7 +16,7 @@ interface BadgeRowView {
 }
 
 interface WAchievementsTabProps {
-  game: Game;
+  game: GamePage;
 }
 
 const WAchievementsTab: React.FC<WAchievementsTabProps> = ({ game }) => {
@@ -37,7 +37,7 @@ const WAchievementsTab: React.FC<WAchievementsTabProps> = ({ game }) => {
   );
 };
 
-function buildAchievementsBlock(game: Game) {
+function buildAchievementsBlock(game: GamePage) {
   let totalAchievements = 0;
   let completedAchievements = 0;
   let completedStars = 0;
@@ -117,7 +117,7 @@ function buildAchievementsBlock(game: Game) {
   );
 }
 
-function buildBadgesBlock(game: Game) {
+function buildBadgesBlock(game: GamePage) {
   let totalBadges = 0;
   let completedBadges = 0;
   const rows: BadgeRowView[] = [];
@@ -181,7 +181,7 @@ function* furColorClasses(row: BadgeRowView): IterableIterator<string> {
   }
 }
 
-function getLeaderFurColorAndVariety(game: Game): FurColorAndVariety {
+function getLeaderFurColorAndVariety(game: GamePage): FurColorAndVariety {
   const leader = game.village.leader;
   if (!leader) {
     return {};

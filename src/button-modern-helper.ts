@@ -1,5 +1,5 @@
 class ButtonModernHelper {
-  static getSellTooltip(game: TooltipGame, model: ButtonTooltipModel): string {
+  static getSellTooltip(game: GamePage, model: ButtonTooltipModel): string {
     const tooltip = dojo.create("div", { className: "tooltip-inner" }, null);
     dojo.create(
       "div",

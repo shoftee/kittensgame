@@ -2,7 +2,7 @@ import * as React from "react";
 import clsx from "clsx";
 
 interface WToolbarIconContainerProps {
-  game: typeof game;
+  game: GamePage;
   getTooltip?: () => string;
   className?: string;
   children?: React.ReactNode;

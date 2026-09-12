@@ -9,25 +9,12 @@ interface PriceLineModel {
   children?: (PriceLineModel & { indent: number })[];
 }
 
-/** The game surface the tooltip builders consume. */
-interface TooltipGame {
-  toDisplayPercentage(value: number): string;
-  resPool: {
-    get(name: string): {
-      title: string;
-      isRefundable(game: TooltipGame): boolean;
-    };
-  };
-  science: { get(id: string): { researched: boolean } };
-  opts: { disablePollution: boolean };
-}
-
 /** The controller surface getTooltipHTML consumes. */
 interface TooltipController {
   fetchModel(options: unknown): ButtonTooltipModel;
   fetchExtendedModel(model: ButtonTooltipModel): void;
   getDescription(model: ButtonTooltipModel): string;
-  game: TooltipGame;
+  game: GamePage;
 }
 
 /** The model slice the tooltip builders render. */
@@ -59,7 +46,7 @@ declare var UIUtils: {
 };
 
 declare var ButtonModernHelper: {
-  getSellTooltip(game: TooltipGame, model: ButtonTooltipModel): string;
+  getSellTooltip(game: GamePage, model: ButtonTooltipModel): string;
   getTooltipHTML(
     controller: TooltipController,
     model: ButtonTooltipModel,
@@ -76,53 +63,18 @@ declare var ButtonModernHelper: {
   ): void;
 };
 
-/** One sell offer on a race; chance feeds the embassy trade-chances section. */
-interface EmbassySellOptions {
-  name: string;
-  chance: number;
-  [key: string]: unknown;
-}
-
-/** The race surface the embassy tooltip builder consumes. */
-interface EmbassyRace {
-  embassyPrices: unknown[];
-  sells: EmbassySellOptions[];
-}
-
 /** The options slice the embassy tooltip builder reads and rewrites. */
 interface EmbassyTooltipOptions {
   recalculateCheapestRace?: boolean;
-  race: EmbassyRace;
+  race: Race;
   prices?: unknown;
-}
-
-/** The game surface the embassy tooltip builder consumes. */
-interface EmbassyTooltipGame {
-  devMode: boolean;
-  getDisplayValueExt(value: number): string;
-  resPool: {
-    get(name: string): { title: string; unlocked: boolean };
-  };
-  stats: {
-    getStatCurrent(name: string): { val: number };
-  };
-  diplomacy: {
-    get(name: string): EmbassyRace;
-    getCheapestEmbassy(): string;
-    getAmbassadorEffect(name: string): number;
-    getResourceTradeChance(
-      sellOptions: EmbassySellOptions,
-      race: EmbassyRace,
-    ): number;
-    getSpiceTradeChance(race: EmbassyRace): number;
-  };
 }
 
 /** The controller surface the embassy tooltip builder consumes. */
 interface EmbassyTooltipController {
   fetchModel(options: unknown): EmbassyButtonTooltipModel;
   fetchExtendedModel(model: EmbassyButtonTooltipModel): void;
-  game: EmbassyTooltipGame;
+  game: GamePage;
 }
 
 /** The model slice the embassy tooltip builder renders. */
@@ -136,11 +88,7 @@ declare var EmbassyButtonHelper: {
     controller: EmbassyTooltipController,
     model: EmbassyButtonTooltipModel,
   ): string;
-  renderResourceChances(
-    tooltip: HTMLElement,
-    game: EmbassyTooltipGame,
-    race: EmbassyRace,
-  ): void;
+  renderResourceChances(tooltip: HTMLElement, game: GamePage, race: Race): void;
 };
 
 interface Window {

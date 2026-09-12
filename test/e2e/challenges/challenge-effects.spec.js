@@ -49,14 +49,18 @@ async function tabUpdate(page) {
 }
 
 async function grabPanelRows(page, titlePart) {
-  return page.evaluate((title) => {
+  const handle = await page.waitForFunction((title) => {
     const panel = Array.from(
       document.querySelectorAll(".tabInner.Challenges .panelContainer"),
-    ).find((p) => p.querySelector(".title").textContent.includes(title));
+    ).find((p) => p.querySelector(".title")?.textContent.includes(title));
+    if (!panel) {
+      return null;
+    }
     return Array.from(panel.querySelectorAll("ul li")).map(
       (li) => li.textContent,
     );
   }, titlePart);
+  return handle.jsonValue();
 }
 
 test.describe("Challenge effects panels", () => {

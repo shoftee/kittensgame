@@ -137,7 +137,7 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
   );
 };
 
-// No memo: the game mutates resource objects in place, so React.memo's prop
+// No memo: the GamePage mutates resource objects in place, so React.memo's prop
 // comparator can't observe value changes. The classic shouldComponentUpdate is
 // a no-op (always re-renders), so a plain function component matches it.
 window.WCraftRow = WCraftRow;
