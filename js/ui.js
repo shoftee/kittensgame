@@ -143,6 +143,8 @@ class DesktopUI extends UISystem {
     this.tooltipUpdateFunc = null;
     /** The node the shared #tooltip is currently attached to. */
     this.tooltipOwnerDomNode = null;
+    /** React root rendering the shared #tooltip's payload. */
+    this.tooltipRoot = null;
 
     this.fontSize = null;
 
@@ -371,12 +373,16 @@ class DesktopUI extends UISystem {
 
     const setTooltipContent = () => {
       const payload = contentProvider();
-      React.render(
+      const element =
         typeof payload === "string"
           ? $r("div", { dangerouslySetInnerHTML: { __html: payload } })
-          : payload,
-        tooltip,
-      );
+          : payload;
+      if (!this.tooltipRoot) {
+        this.tooltipRoot = createRoot(tooltip);
+      }
+      ReactDOM.flushSync(() => {
+        this.tooltipRoot.render(element);
+      });
       return payload;
     };
 
