@@ -169,6 +169,26 @@ interface ResourcePrice {
 /** Per-job production modifiers, e.g. { wood: 0.018 } for woodcutters. */
 type JobModifiers = Record<string, number>;
 
+/**
+ * The core.js TabManager base class; every js/<x>.js manager inherits it
+ * (dojo.declare chain rooted at com.nuclearunicorn.core.TabManager), except
+ * the standalone DiplomacyManager. game/updateEffectCached/filterMetadata
+ * are inherited surface; the save-blob accessors are not on the base class -
+ * every manager implements its own, all with the same SaveData shape.
+ */
+interface TabManager {
+  game: GamePage;
+  updateEffectCached(): void;
+  save(saveData: SaveData): void;
+  load(saveData: SaveData): void;
+  /** Copies only the listed keys out of metadata rows before saving. */
+  filterMetadata(
+    metadata: object[],
+    keys: string[],
+    replacer?: MetadataReplacer,
+  ): FilteredMetadata[];
+}
+
 interface Job {
   name: string;
   modifiers: JobModifiers;
@@ -184,7 +204,7 @@ interface Tech {
   calculateEffects?(self: Tech, game: GamePage): void;
 }
 
-interface ScienceManager {
+interface ScienceManager extends TabManager {
   techs: Tech[];
   policies: Tech[];
   /** Panel filter flags (panel checkbox state). */
@@ -195,10 +215,9 @@ interface ScienceManager {
   get(researchId: string): Tech;
   /** Metadata lookup over policies; undefined when the id is unknown. */
   getPolicy(policyId: string): Tech | undefined;
-  updateEffectCached(): void;
 }
 
-interface ChallengesManager {
+interface ChallengesManager extends TabManager {
   isActive(challengeId: string): boolean;
   challenges: Challenge[];
   panelData: Record<string, PanelState>;
@@ -209,13 +228,6 @@ interface ChallengesManager {
   applyPending(isIronWillPending?: boolean): void;
   update(): void;
   onRunReset(): void;
-  updateEffectCached(): void;
-  /** Copies only the listed keys out of metadata rows before saving. */
-  filterMetadata(
-    metadata: object[],
-    keys: string[],
-    extra?: MetadataReplacer,
-  ): FilteredMetadata[];
 }
 
 interface Challenge {
@@ -275,7 +287,7 @@ interface PactsManager {
  */
 type MetadataReplacer = (key: string, value: unknown) => unknown;
 
-interface ReligionManager {
+interface ReligionManager extends TabManager {
   faith: number;
   faithRatio: number;
   getHasUnlockedUnicornSacrifice(): boolean;
@@ -285,7 +297,6 @@ interface ReligionManager {
   praise(event?: Event): void;
   sacrificeAllUnicorns(event?: Event): void;
   update(): void;
-  updateEffectCached(): void;
   /** Zodiac/Transcendence/Unicorn/RU upgrade lookups over the religion tables. */
   getTU(id: string): UpgradeMetadata | undefined;
   getRU(id: string): UpgradeMetadata | undefined;
@@ -301,11 +312,6 @@ interface ReligionManager {
   zigguratUpgrades: UpgradeMetadata[];
   religionUpgrades: UpgradeMetadata[];
   getZU(id: string): UpgradeMetadata | undefined;
-  filterMetadata(
-    metadata: object[],
-    keys: string[],
-    extra?: MetadataReplacer,
-  ): FilteredMetadata[];
   getCorruptionPerTick(pretendExistNecrocorn?: boolean): number;
   corruptionCached: CorruptionCache | null;
 }
@@ -384,7 +390,7 @@ interface StatGroup {
   group: Stat[];
 }
 
-interface StatsManager {
+interface StatsManager extends TabManager {
   stats: Stat[];
   statsCurrent: Stat[];
   statGroups: StatGroup[];
@@ -413,7 +419,7 @@ interface Badge {
   fullyHidden?: boolean;
 }
 
-interface AchievementsManager {
+interface AchievementsManager extends TabManager {
   achievements: Achievement[];
   badges: Badge[];
   hasUnlocked(): boolean;
@@ -436,7 +442,7 @@ interface GameOptions {
   [key: string]: unknown;
 }
 
-interface WorkshopManager {
+interface WorkshopManager extends TabManager {
   crafts: CraftRecipe[];
   upgrades: UpgradeMetadata[];
   /** Engineers assigned to this craft. */
@@ -458,7 +464,6 @@ interface WorkshopManager {
   ): void;
   craftAll(craftName: string): void;
   update(): void;
-  updateEffectCached(): void;
 }
 
 interface DiplomacyManager {
@@ -475,13 +480,10 @@ interface DiplomacyManager {
   getSpiceTradeChance(race: Race): number;
 }
 
-interface VillageManager {
+interface VillageManager extends TabManager {
   getKittens(): number;
   updateResourceProduction(): void;
-  updateEffectCached(): void;
   resetState(): void;
-  save(saveData: SaveData): void;
-  load(saveData: SaveData): void;
   updateHappines(): void;
   update(): void;
   getResProduction(): Record<string, number>;
@@ -541,20 +543,20 @@ interface CalendarManager {
   cycleEffectsBasics(effects: object, buildingName: string): void;
   cycleEffectsFestival(effects: object): void;
   resetState(): void;
-  save(saveData: SaveData): void;
-  load(saveData: SaveData): void;
   update(): void;
   tick(): void;
+  /** Plain class, not a TabManager subclass: owns its own blob accessors. */
+  save(saveData: SaveData): void;
+  load(saveData: SaveData): void;
   cryptoPrice: number;
   seasonsPerYear: number;
   day: number;
   year: number;
 }
 
-interface PrestigeManager {
+interface PrestigeManager extends TabManager {
   perks: UpgradeMetadata[];
   getPerk(perkId: string): UpgradeMetadata;
-  updateEffectCached(): void;
   getParagonProductionRatio(): number;
 }
 
@@ -585,7 +587,7 @@ interface UIManager {
   zoomDown(): void;
 }
 
-interface ResourcePool {
+interface ResourceManager extends TabManager {
   energyProd: number;
   energyCons: number;
   energyWinterProd: number;
@@ -609,8 +611,6 @@ interface ResourcePool {
   /** Stores the VillageManager back-reference (js/resources.js only keeps it). */
   setVillage(villageManager: VillageManager): void;
   resetState(): void;
-  save(saveData: SaveData): void;
-  load(saveData: SaveData): void;
   update(): void;
   updateMaxValueAll(): void;
   resConsHackForResTable(): void;
@@ -619,7 +619,7 @@ interface ResourcePool {
   createResource(name: string): GameResource;
 }
 
-interface BuildingManager {
+interface BuildingManager extends TabManager {
   buildingsData: Building[];
   cathPollution: number;
   pollutionEffects: Record<string, number>;
@@ -631,11 +631,10 @@ interface BuildingManager {
   get(name: string): Building;
   getBuildingExt(name: string): BuildingExt | undefined;
   update(): void;
-  updateEffectCached(): void;
   cacheCathPollutionPerTick(): void;
 }
 
-interface SpaceManager {
+interface SpaceManager extends TabManager {
   hideResearched?: boolean;
   programs: UpgradeMetadata[];
   /** Flat name list across all planets, rebuilt on update (js/space.js:1082). */
@@ -645,7 +644,6 @@ interface SpaceManager {
   getPlanet(name: string): Planet;
   getProgram(name: string): UpgradeMetadata | undefined;
   update(): void;
-  updateEffectCached(): void;
 }
 
 /** A named option row in a queue dropdown (also the queue-source shape). */
@@ -709,14 +707,13 @@ interface QueueManager {
   alphabeticalSort: boolean | undefined;
 }
 
-interface TimeManager {
+interface TimeManager extends TabManager {
   queue: QueueManager;
   isAccelerated: boolean;
   heat: number;
   /** Which shatter path to simulate (0 = direct, 1 = group cycles). */
   testShatter: number;
   updateQueue(): void;
-  updateEffectCached(): void;
   update(): void;
   gainTemporalFlux(timestamp: number): void;
   /** Void-space upgrade lookup; undefined when the id is unknown. */
@@ -725,12 +722,6 @@ interface TimeManager {
   getCFU(id: string): UpgradeMetadata | undefined;
   chronoforgeUpgrades: UpgradeMetadata[];
   voidspaceUpgrades: UpgradeMetadata[];
-  /** Copies only the listed keys out of metadata rows before saving. */
-  filterMetadata(
-    metadata: object[],
-    keys: string[],
-    extra?: MetadataReplacer,
-  ): FilteredMetadata[];
 }
 
 interface VillageTab {
@@ -872,7 +863,7 @@ interface GamePage {
   village: VillageManager;
   calendar: CalendarManager;
   ui: UIManager;
-  resPool: ResourcePool;
+  resPool: ResourceManager;
   bld: BuildingManager;
   space: SpaceManager;
   time: TimeManager;
