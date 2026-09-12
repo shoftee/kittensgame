@@ -100,11 +100,14 @@ declare var dojo: {
     pos?: string,
   ): HTMLElement;
   byId(id: string | HTMLElement): HTMLElement;
-  connect(
+  connect<T>(
     obj: any,
     event: string,
-    context: any,
-    method?: any,
+    context: T,
+    method?:
+      | ((this: T, ...args: any[]) => any)
+      | ((this: T, ...args: any[]) => any)[]
+      | string,
     dontFix?: boolean,
   ): any;
   disconnect(handle: any): void;
@@ -121,7 +124,10 @@ declare var dojo: {
     ...args: any[]
   ): (...args: any[]) => any;
   hitch(scope: object, method: string, ...args: any[]): (...args: any[]) => any;
-  partial(method: Function | string, ...args: any[]): (...args: any[]) => any;
+  partial<T>(
+    method: (this: T, ...args: any[]) => any,
+    ...args: any[]
+  ): (this: T, ...args: any[]) => any;
   animateProperty(args: any): any;
   isIE: number;
   version: {
