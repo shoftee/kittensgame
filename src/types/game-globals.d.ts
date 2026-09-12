@@ -624,6 +624,13 @@ interface PrestigeManager extends TabManager {
   getParagonProductionRatio(): number;
 }
 
+/**
+ * What a tooltip provider hands to the shared #tooltip. DesktopUI renders
+ * either form without inspecting the content; legacy producers keep
+ * returning HTML strings, React producers may return an element.
+ */
+type TooltipPayload = string | React.ReactNode;
+
 interface UIManager {
   /** Per-tick refresh hook for the shared #tooltip, set by attachTooltip. */
   tooltipUpdateFunc: (() => void) | null;
@@ -633,7 +640,7 @@ interface UIManager {
     container: HTMLElement,
     topPosition: number,
     leftPosition: number,
-    htmlProvider: () => string,
+    contentProvider: () => TooltipPayload,
   ): void;
   hideTooltip(): void;
   render(): void;

@@ -14,8 +14,10 @@ beforeEach(() => {
 function tooltipHarness() {
   // The wiring looks the #game and #tooltip nodes up through dojo.byId,
   // which the base mock returns undefined for; provide real nodes so the
-  // offsets and styles run against jsdom.
+  // offsets and styles run against jsdom. The shared node starts hidden,
+  // matching the boot's $("#tooltip").hide().
   const tooltipNode = document.createElement("div");
+  tooltipNode.style.display = "none";
   document.body.appendChild(tooltipNode);
   const gameNode = document.createElement("div");
   document.body.appendChild(gameNode);
@@ -50,7 +52,7 @@ describe("DesktopUI.attachTooltip", () => {
 
     expect(typeof ui.tooltipUpdateFunc).toBe("function");
     expect(ui.tooltipOwnerDomNode).toBe(container);
-    expect(tooltipNode.innerHTML).toBe("tooltip html");
+    expect(tooltipNode.textContent).toBe("tooltip html");
     expect(tooltipNode.style.display).toBe("");
   });
 
@@ -61,7 +63,7 @@ describe("DesktopUI.attachTooltip", () => {
     container.dispatchEvent(new MouseEvent("mouseover"));
 
     expect(ui.tooltipUpdateFunc).toBeDefined();
-    expect(tooltipNode.innerHTML).toBe("");
+    expect(tooltipNode.style.display).toBe("none");
   });
 
   it("hides the tooltip and clears the UI state on mouseout", () => {

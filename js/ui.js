@@ -365,52 +365,53 @@ class DesktopUI extends UISystem {
    *
    * @param {HTMLElement} container
    */
-  attachTooltip(container, topPosition, leftPosition, htmlProvider) {
+  attachTooltip(container, topPosition, leftPosition, contentProvider) {
     const gameNode = dojo.byId("game");
     const tooltip = dojo.byId("tooltip");
 
+    const setTooltipContent = () => {
+      const payload = contentProvider();
+      React.render(
+        typeof payload === "string"
+          ? $r("div", { dangerouslySetInnerHTML: { __html: payload } })
+          : payload,
+        tooltip,
+      );
+      return payload;
+    };
+
     const showTooltip = (e) => {
       e.stopPropagation();
-      this.tooltipUpdateFunc = () => {
-        tooltip.innerHTML = htmlProvider();
-      };
-      this.tooltipUpdateFunc();
+      this.tooltipUpdateFunc = setTooltipContent;
+      const payload = setTooltipContent();
 
       this.tooltipOwnerDomNode = container;
 
-      const pos = $(container).offset();
+      if (payload) {
+        dojo.style(tooltip, "display", "");
+      }
 
-      // Compensate tooltip position for game container offset.
-      const posGame = $(gameNode).offset();
-      pos.top -= posGame.top;
-      pos.left -= posGame.left;
+      const pageX = window.pageXOffset;
+      const pageY = window.pageYOffset;
+      const ownerRect = container.getBoundingClientRect();
+      const gameRect = gameNode.getBoundingClientRect();
+      const tooltipRect = tooltip.getBoundingClientRect();
 
-      pos.top += topPosition;
-      pos.left += leftPosition;
-
-      // Prevent tooltip from leaving the window area
-      // The 25 here is an arbitrary padding, so that the tooltip doesn't sit right on the window edge.
-      const maxTooltipTop =
-        $(window).scrollTop() +
-        $(window).height() -
-        $(tooltip).outerHeight() -
-        25;
-      const maxTooltipLeft =
-        $(window).scrollLeft() +
-        $(window).width() -
-        $(tooltip).outerWidth() -
-        25;
-
-      // Keep position inside expected bounds.
-      pos.top = Math.min(pos.top, maxTooltipTop);
-      pos.left = Math.min(pos.left, maxTooltipLeft);
+      const pos = TooltipPosition.compute({
+        owner: { top: ownerRect.top + pageY, left: ownerRect.left + pageX },
+        game: { top: gameRect.top + pageY, left: gameRect.left + pageX },
+        offsets: { top: topPosition, left: leftPosition },
+        tooltipSize: { width: tooltipRect.width, height: tooltipRect.height },
+        viewport: {
+          scrollX: pageX,
+          scrollY: pageY,
+          width: window.innerWidth,
+          height: window.innerHeight,
+        },
+      });
 
       dojo.style(tooltip, "top", pos.top + "px");
       dojo.style(tooltip, "left", pos.left + "px");
-
-      if (tooltip.innerHTML) {
-        dojo.style(tooltip, "display", "");
-      }
     };
 
     dojo.connect(container, "onmouseover", this, showTooltip);
@@ -429,7 +430,7 @@ class DesktopUI extends UISystem {
       }
     });
 
-    return htmlProvider;
+    return contentProvider;
   }
 
   hideTooltip() {

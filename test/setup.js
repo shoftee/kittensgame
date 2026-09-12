@@ -16,6 +16,7 @@
 
 try {
   global.React = require("../lib/react.min.js");
+  global.$r = React.createElement;
   global.$ = require("../lib/jQuery");
   // The browser exposes jQuery as both $ and jQuery; core.js's animate()
   // references the latter directly.
@@ -137,6 +138,7 @@ try {
   require("../js/void");
   require("../js/preview");
   require("../src/math.ts");
+  require("../src/tooltip-position.ts");
   require("../game");
   require("../js/ui");
 

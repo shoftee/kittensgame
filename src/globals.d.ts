@@ -53,4 +53,5 @@ interface TooltipController {
 interface Window {
   ButtonModernHelper: typeof ButtonModernHelper;
   EmbassyButtonHelper: typeof EmbassyButtonHelper;
+  TooltipPosition: typeof TooltipPosition;
 }
