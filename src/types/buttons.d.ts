@@ -78,6 +78,6 @@ declare namespace com.nuclearunicorn.game.ui {
     fetchModel(options: ButtonOptions): ButtonModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
-    buyItem(model: ButtonModel, event?: unknown): BuyItemResult;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 }

@@ -36,7 +36,7 @@ const WButton: React.FC<WButtonProps> = ({
     });
   };
 
-  const onClick = (event: unknown) => {
+  const onClick = (event: Event) => {
     if (game.isReadOnly()) {
       return;
     }
@@ -64,10 +64,10 @@ const WButton: React.FC<WButtonProps> = ({
         display: model.visible ? "block" : "none",
         ...(model.twoRow && { margin: "0 auto" }),
       }}
-      onClick={onClick}
+      onClick={(event) => onClick(event.nativeEvent)}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
-          onClick(event);
+          onClick(event.nativeEvent);
         }
       }}
     >

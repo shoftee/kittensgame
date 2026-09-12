@@ -135,7 +135,7 @@ interface Race {
   title: string;
   buys: GameResource[];
   sells: SellOptions[];
-  embassyPrices?: unknown[];
+  embassyPrices?: ResourcePrice[];
   energy?: number;
 }
 
@@ -214,7 +214,7 @@ interface ChallengesManager {
   filterMetadata(
     metadata: object[],
     keys: string[],
-    extra?: unknown,
+    extra?: MetadataReplacer,
   ): FilteredMetadata[];
 }
 
@@ -269,6 +269,12 @@ interface PactsManager {
   getNecrocornDeficitConsumptionModifier(): number;
 }
 
+/**
+ * filterMetadata's third parameter (core.js): a per-field serializer hook.
+ * Returning undefined drops the field from the saved copy.
+ */
+type MetadataReplacer = (key: string, value: unknown) => unknown;
+
 interface ReligionManager {
   faith: number;
   faithRatio: number;
@@ -298,7 +304,7 @@ interface ReligionManager {
   filterMetadata(
     metadata: object[],
     keys: string[],
-    extra?: unknown,
+    extra?: MetadataReplacer,
   ): FilteredMetadata[];
   getCorruptionPerTick(pretendExistNecrocorn?: boolean): number;
   corruptionCached: CorruptionCache | null;
@@ -333,8 +339,10 @@ interface UpgradeMetadata {
   heat?: number;
   isAutomationEnabled?: boolean | null;
   tier?: number;
+  /** Perk/challenge chains: type-keyed name lists fed to GamePage.unlock. */
+  unlocks?: Record<string, string[]>;
   /** RUs reprice themselves from the live game state. */
-  calculateEffects?(self: unknown, game: GamePage): void;
+  calculateEffects?(self: UpgradeMetadata, game: GamePage): void;
   [key: string]: unknown;
 }
 
@@ -392,7 +400,7 @@ interface Achievement {
   unlocked: boolean;
   unethical?: boolean;
   hidden?: boolean;
-  starCondition?: unknown;
+  starCondition?: () => boolean;
   starUnlocked?: boolean;
   starDescription?: string;
 }
@@ -463,8 +471,8 @@ interface DiplomacyManager {
   getCheapestEmbassy(): string;
   getMarkerCap(): number;
   onLeavingIW(): void;
-  getResourceTradeChance(sellOptions: unknown, race: unknown): number;
-  getSpiceTradeChance(race: unknown): number;
+  getResourceTradeChance(sellOptions: SellOptions, race: Race): number;
+  getSpiceTradeChance(race: Race): number;
 }
 
 interface VillageManager {
@@ -472,8 +480,8 @@ interface VillageManager {
   updateResourceProduction(): void;
   updateEffectCached(): void;
   resetState(): void;
-  save(saveData: unknown): void;
-  load(saveData: unknown): void;
+  save(saveData: SaveData): void;
+  load(saveData: SaveData): void;
   updateHappines(): void;
   update(): void;
   getResProduction(): Record<string, number>;
@@ -483,7 +491,8 @@ interface VillageManager {
   maxKittens: number;
   calculateKittensPerTick(): number;
   getFreeKittens(): number;
-  getEffectLeader(trait: string, defaultObject?: unknown): number;
+  /** Leader bonus for `trait` (a Trait name); computed from the live leader, ignoring defaultObject. */
+  getEffectLeader(trait: string, defaultObject?: number): number;
   huntAll(event?: Event): void;
   getHappinessFromKarma(): number;
   getUnhappiness(): number;
@@ -532,8 +541,8 @@ interface CalendarManager {
   cycleEffectsBasics(effects: object, buildingName: string): void;
   cycleEffectsFestival(effects: object): void;
   resetState(): void;
-  save(saveData: unknown): void;
-  load(saveData: unknown): void;
+  save(saveData: SaveData): void;
+  load(saveData: SaveData): void;
   update(): void;
   tick(): void;
   cryptoPrice: number;
@@ -557,20 +566,21 @@ interface UIManager {
   resetConsole(): void;
   updateOptions(): void;
   renderFilters(): void;
-  save(saveData: unknown): void;
-  load(saveData: unknown): void;
-  saveExport(encodedData: string, rawData: unknown): void;
+  /** UI state persists straight to localStorage; the save blob is not involved. */
+  save(): void;
+  load(): void;
+  saveExport(encodedData: string, rawData?: SaveData): void;
   update(): void;
   displayAutosave(): void;
   formatStackRow(label: string, value: string): string;
   unlockScheme(name: string): void;
   onLoad(): void;
   confirm(
-    title: unknown,
+    title: string,
     message: string,
     callbackOk: () => void,
     callbackCancel?: () => void,
-  ): unknown;
+  ): void;
   zoomUp(): void;
   zoomDown(): void;
 }
@@ -599,8 +609,8 @@ interface ResourcePool {
   /** Stores the VillageManager back-reference (js/resources.js only keeps it). */
   setVillage(villageManager: VillageManager): void;
   resetState(): void;
-  save(saveData: unknown): void;
-  load(saveData: unknown): void;
+  save(saveData: SaveData): void;
+  load(saveData: SaveData): void;
   update(): void;
   updateMaxValueAll(): void;
   resConsHackForResTable(): void;
@@ -628,7 +638,8 @@ interface BuildingManager {
 interface SpaceManager {
   hideResearched?: boolean;
   programs: UpgradeMetadata[];
-  spaceBuildingsMap: Record<string, UpgradeMetadata>;
+  /** Flat name list across all planets, rebuilt on update (js/space.js:1082). */
+  spaceBuildingsMap: string[];
   planets: Planet[];
   getBuilding(name: string): Building;
   getPlanet(name: string): Planet;
@@ -718,7 +729,7 @@ interface TimeManager {
   filterMetadata(
     metadata: object[],
     keys: string[],
-    extra?: unknown,
+    extra?: MetadataReplacer,
   ): FilteredMetadata[];
 }
 
@@ -839,11 +850,9 @@ interface GamePage {
   detailedChallengeInfo?: boolean;
   /** Seeded PRNG (0..maxExclusive). */
   rand(maxExclusive: number): number;
-  upgrade(list: Record<string, unknown[]>): void;
+  upgrade(list: Record<string, string[]>): void;
   /** Unlocks buildings/techs/etc by type-keyed name lists; mutates metadata. */
-  unlock(list: Record<string, unknown[]>): void;
-  unlock(list: unknown): void;
-  upgrade(list: unknown): void;
+  unlock(list: Record<string, string[]>): void;
   religion: ReligionManager;
   winterCatnipPerTick: number;
   /** Send all kittens without a job hunting; consumes catpower. */
