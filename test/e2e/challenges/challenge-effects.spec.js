@@ -48,6 +48,29 @@ async function tabUpdate(page) {
   });
 }
 
+// All effect panels as [{title, rows}] pairs, in DOM order. Panels still
+// waiting for content are omitted; a panel that never appears simply isn't
+// in the result, so assertions on it fail on the missing key.
+async function grabAllPanelRows(page) {
+  const handle = await page.waitForFunction(() => {
+    const panels = Array.from(
+      document.querySelectorAll(".tabInner.Challenges .panelContainer"),
+    );
+    if (panels.length === 0) {
+      return null;
+    }
+    return panels
+      .map((p) => ({
+        title: p.querySelector(".title")?.textContent,
+        rows: Array.from(p.querySelectorAll("ul li")).map(
+          (li) => li.textContent,
+        ),
+      }))
+      .filter((panel) => panel.rows.length > 0);
+  });
+  return handle.jsonValue();
+}
+
 async function grabPanelRows(page, titlePart) {
   const handle = await page.waitForFunction((title) => {
     const panel = Array.from(
@@ -194,18 +217,24 @@ test.describe("Challenge effects panels", () => {
     await btn.click();
     await tabUpdate(page);
 
-    expect(await grabPanelRows(page, "Winter Has Come")).toEqual([
-      "Cold chance: 5.00%",
-      "Cold winter catnip reduction: -2.00%",
-    ]);
-    expect(await grabPanelRows(page, "Anarchy")).toEqual([
-      "Kitten laziness: 55.00%",
-    ]);
-    expect(await grabPanelRows(page, "1000 years")).toEqual([
-      "Shatter TC cost reduction: -2.00%",
-      "Temporal press relocation cap: 10",
-      "Heat transfer efficiency: 10.00%",
-      "Heat compression: 5.00%",
+    expect(await grabAllPanelRows(page)).toEqual([
+      {
+        title: "Effects of Winter Has Come Challenge",
+        rows: ["Cold chance: 5.00%", "Cold winter catnip reduction: -2.00%"],
+      },
+      {
+        title: "Effects of Anarchy Challenge",
+        rows: ["Kitten laziness: 55.00%"],
+      },
+      {
+        title: "Effects of 1000 years Challenge",
+        rows: [
+          "Shatter TC cost reduction: -2.00%",
+          "Temporal press relocation cap: 10",
+          "Heat transfer efficiency: 10.00%",
+          "Heat compression: 5.00%",
+        ],
+      },
     ]);
   });
 
@@ -222,12 +251,15 @@ test.describe("Challenge effects panels", () => {
     await btn.click();
     await tabUpdate(page);
 
-    expect(await grabPanelRows(page, "Winter Has Come")).toEqual([
-      "Cold chance: 10.00%",
-      "Cold winter catnip reduction: -4.00%",
-    ]);
-    expect(await grabPanelRows(page, "Anarchy")).toEqual([
-      "Kitten laziness: 55.00%",
+    expect(await grabAllPanelRows(page)).toEqual([
+      {
+        title: "Effects of Winter Has Come Challenge",
+        rows: ["Cold chance: 10.00%", "Cold winter catnip reduction: -4.00%"],
+      },
+      {
+        title: "Effects of Anarchy Challenge",
+        rows: ["Kitten laziness: 55.00%"],
+      },
     ]);
   });
 
@@ -244,12 +276,15 @@ test.describe("Challenge effects panels", () => {
     await btn.click();
     await tabUpdate(page);
 
-    expect(await grabPanelRows(page, "Winter Has Come")).toEqual([
-      "Spring catnip bonus: 5.00%",
-      "Summer Solar Farm bonus: 5.00%",
-    ]);
-    expect(await grabPanelRows(page, "Anarchy")).toEqual([
-      "Kitten laziness: 55.00%",
+    expect(await grabAllPanelRows(page)).toEqual([
+      {
+        title: "Effects of Winter Has Come Challenge",
+        rows: ["Spring catnip bonus: 5.00%", "Summer Solar Farm bonus: 5.00%"],
+      },
+      {
+        title: "Effects of Anarchy Challenge",
+        rows: ["Kitten laziness: 55.00%"],
+      },
     ]);
   });
 
@@ -266,12 +301,18 @@ test.describe("Challenge effects panels", () => {
     await btn.click();
     await tabUpdate(page);
 
-    expect(await grabPanelRows(page, "Winter Has Come")).toEqual([
-      "Spring catnip bonus: 10.00%",
-      "Summer Solar Farm bonus: 10.00%",
-    ]);
-    expect(await grabPanelRows(page, "Anarchy")).toEqual([
-      "Master Kitten's skill effect: 40.00%",
+    expect(await grabAllPanelRows(page)).toEqual([
+      {
+        title: "Effects of Winter Has Come Challenge",
+        rows: [
+          "Spring catnip bonus: 10.00%",
+          "Summer Solar Farm bonus: 10.00%",
+        ],
+      },
+      {
+        title: "Effects of Anarchy Challenge",
+        rows: ["Master Kitten's skill effect: 40.00%"],
+      },
     ]);
   });
 
