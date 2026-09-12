@@ -15,8 +15,7 @@
  */
 
 try {
-  global.React = require("../lib/react.min.js");
-  global.$r = React.createElement;
+  require("../src/react.ts");
   global.$ = require("../lib/jQuery");
   // The browser exposes jQuery as both $ and jQuery; core.js's animate()
   // references the latter directly.
