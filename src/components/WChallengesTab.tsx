@@ -1,6 +1,6 @@
 import * as React from "react";
 import WButton from "./WButton";
-import clsx from "clsx";
+import WPanel from "./WPanel";
 
 interface ChallengeEffectRow {
   displayEffectName: string;
@@ -19,47 +19,12 @@ interface WChallengesTabProps {
 
 const MAX_KITTENS_TO_DISPLAY = 30;
 
-const PanelShell: React.FC<{
-  game: GamePage;
-  panelId: string;
-  title: string;
-  visible: boolean;
-  forceUpdate: () => void;
-  children?: React.ReactNode;
-}> = ({ game, panelId, title, visible, forceUpdate, children }) => {
-  const entry = game.challenges.panelData[panelId];
-  const collapsed = entry ? entry.collapsed : false;
-
-  const toggle = () => {
-    if (!game.challenges.panelData[panelId]) {
-      game.challenges.panelData[panelId] = { collapsed: false };
-    }
-    game.challenges.panelData[panelId].collapsed = !collapsed;
+function togglePanel(panel: PanelState, forceUpdate: () => void) {
+  return () => {
+    panel.collapsed = !panel.collapsed;
     forceUpdate();
   };
-
-  return (
-    <div className="panelContainer" style={{ display: visible ? "" : "none" }}>
-      <div
-        className={clsx("toggle", collapsed && "collapsed")}
-        tabIndex={0}
-        style={{ float: "right" }}
-        onClick={toggle}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            toggle();
-          }
-        }}
-      >
-        {collapsed ? "+" : "-"}
-      </div>
-      <div className="title">{title}</div>
-      <div className="container" style={{ display: collapsed ? "none" : "" }}>
-        {children}
-      </div>
-    </div>
-  );
-};
+}
 
 function buildChallengesPanel(game: GamePage, forceUpdate: () => void) {
   const controller = new classes.ui.ChallengeBtnController(game);
@@ -70,13 +35,14 @@ function buildChallengesPanel(game: GamePage, forceUpdate: () => void) {
     message += $I("challendge.btn.chronosphere.desc");
   }
 
+  const title = $I("challendge.panel.label");
+  const panel = game.challenges.panelData[title];
+
   return (
-    <PanelShell
-      game={game}
-      panelId={$I("challendge.panel.label")}
-      title={$I("challendge.panel.label")}
-      visible
-      forceUpdate={forceUpdate}
+    <WPanel
+      title={title}
+      collapsed={panel.collapsed}
+      onToggle={togglePanel(panel, forceUpdate)}
     >
       <span
         style={{
@@ -95,7 +61,7 @@ function buildChallengesPanel(game: GamePage, forceUpdate: () => void) {
           forceUpdate={forceUpdate}
         />
       ))}
-    </PanelShell>
+    </WPanel>
   );
 }
 
@@ -311,13 +277,15 @@ const WReservesPanel: React.FC<{
     },
   });
 
+  const title = $I("challendge.reserves.panel.label");
+  const panel = game.challenges.panelData[title];
+
   return (
-    <PanelShell
-      game={game}
-      panelId={$I("challendge.reserves.panel.label")}
-      title={$I("challendge.reserves.panel.label")}
+    <WPanel
+      title={title}
       visible={visible}
-      forceUpdate={forceUpdate}
+      collapsed={panel.collapsed}
+      onToggle={togglePanel(panel, forceUpdate)}
     >
       <span style={{ display: "inline-block", marginBottom: "16px" }}>
         {$I("challendge.reserves.panel.summary")}
@@ -355,7 +323,7 @@ const WReservesPanel: React.FC<{
           </tr>
         </tbody>
       </table>
-    </PanelShell>
+    </WPanel>
   );
 };
 
@@ -420,14 +388,14 @@ function buildEffectPanels(game: GamePage, forceUpdate: () => void) {
   return game.challenges.challenges.map((challenge) => {
     const rows = getChallengeEffectRows(game, challenge);
     const title = $I("challendge.effects.panel.label", [challenge.label]);
+    const panel = game.challenges.panelData[title];
     return (
-      <PanelShell
+      <WPanel
         key={challenge.name}
-        game={game}
-        panelId={title}
         title={title}
         visible={!!game.detailedChallengeInfo && rows.length > 0}
-        forceUpdate={forceUpdate}
+        collapsed={panel.collapsed}
+        onToggle={togglePanel(panel, forceUpdate)}
       >
         <ul style={{ marginTop: "0px", marginBottom: "0px" }}>
           {rows.map((row) => (
@@ -436,7 +404,7 @@ function buildEffectPanels(game: GamePage, forceUpdate: () => void) {
             </li>
           ))}
         </ul>
-      </PanelShell>
+      </WPanel>
     );
   });
 }
