@@ -1957,7 +1957,7 @@ class BuildingBtnController extends ButtonModernController {
         const self = this;
         let amtSold = 0;
         this.game.ui.confirm(
-          $("sell.all.confirmation.title"),
+          $I("sell.all.confirmation.title"),
           $I("sell.all.confirmation.msg"),
           function () {
             amtSold = self.sellInternal(model, end, true /*requireSellLink*/);
