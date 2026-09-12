@@ -334,6 +334,10 @@ interface Game {
     avg3: number;
     avg4: number;
   };
+  /** Per-tick refresh hook for the shared #tooltip, set by UIUtils.attachTooltip. */
+  tooltipUpdateFunc: (() => void) | null;
+  /** The node the shared #tooltip is currently attached to. */
+  tooltipOwnerDomNode: HTMLElement | null;
   /** Names of the prices of the currently selected building. */
   getRequiredResources(selectedBuilding: Building | null): string[];
   selectedBuilding: Building | null;

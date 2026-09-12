@@ -1,8 +1,4 @@
 // Unit tests for the WCraftRow React function component
-// (src/components/WCraftRow.tsx). Renders with the legacy sync
-// ReactDOM.render into jsdom (same rationale as w-craft-shortcut.test.js);
-// the four shortcut cells mount the real WCraftShortcut. UIUtils is stubbed
-// because the shared-tooltip wiring is browser-only (covered by e2e).
 const React = require("react");
 const ReactDOM = require("react-dom");
 const sim = require("./helpers/sim");
@@ -71,9 +67,6 @@ const cell = (container, selector) =>
 
 beforeEach(() => {
   game = sim.makeGame();
-  // The tooltip wiring (UIUtils/dojo) is browser-only and covered by e2e;
-  // stub it so the mount-time effect is a no-op here.
-  global.UIUtils = { attachTooltip: jest.fn(), hideTooltip: jest.fn() };
 });
 
 afterEach(() => {

@@ -134,8 +134,13 @@ describe("classes.managers.StatsManager", () => {
   test("getStat returns undefined for unknown stat", () => {
     const game = newGame();
     const manager = new classes.managers.StatsManager(game);
+    const consoleError = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
 
     expect(manager.getStat("nonexistent")).toBeUndefined();
+    expect(consoleError).toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 
   test("getStatCurrent calls calculate function if present", () => {

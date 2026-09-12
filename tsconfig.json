@@ -15,5 +15,5 @@
     "isolatedModules": true,
     "useDefineForClassFields": true
   },
-  "include": ["types/*.d.ts", "src/**/*.ts", "src/**/*.tsx"]
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

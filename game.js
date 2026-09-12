@@ -12,6 +12,9 @@
  */
 
 /**
+ * @typedef {{ms: number;avg: number;avg0: number;avg1: number;avg2: number;avg3: number;avg4: number;}} FpsDetails
+ */
+/**
  * One line of a resource breakdown tooltip.
  * @typedef {{name: any, type: string, value: any, forceDisplay?: boolean}} ResStackEntry
  */
@@ -2458,8 +2461,8 @@ class GamePage {
     this.id = containerId;
 
     // fps breakdows of a render cycle
-    /** @type {Record<string, number>} */
-    this.fps = {};
+    /** @type {FpsDetails} */
+    this.fps = { ms: 0, avg: 0, avg0: 0, avg1: 0, avg2: 0, avg3: 0, avg4: 0 };
     /** @type {any[]} */
     this.tabs = [];
     /** @type {any[]} */
