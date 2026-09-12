@@ -4466,7 +4466,7 @@ class GamePage {
     });
 
     // BIOME EXPLORATION
-    if (res.name == "manpower") {
+    if (res.name == "manpower" && this.village.map.currentBiome) {
       const biome = this.village.getBiome(this.village.map.currentBiome);
       if (biome) {
         const exploreCost = this.village.map.getExplorationCost();
