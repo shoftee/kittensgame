@@ -10,17 +10,42 @@ const sim = require("./helpers/sim");
 
 let game;
 
+let unmountWarningPinned = false;
+
 // Mount a shortcut and return its container. jsdom keeps it live so click
-// events flow through React's delegated handler.
+// events flow through React's delegated handler. The mounts go through the
+// legacy sync ReactDOM.render (createRoot's async scheduling crashes under
+// jest 26's jsdom teardown); React 18 prints a deprecation console.error for
+// it on every call, so pin and swallow it here.
 function mountShortcut(props) {
-  const container = document.createElement("div");
-  document.body.appendChild(container);
-  ReactDOM.render(React.createElement(WCraftShortcut, props), container);
-  return container;
+  const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    ReactDOM.render(React.createElement(WCraftShortcut, props), container);
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining("ReactDOM.render is no longer supported"),
+    );
+    return container;
+  } finally {
+    errorSpy.mockRestore();
+  }
 }
 
 function unmount(container) {
-  ReactDOM.unmountComponentAtNode(container);
+  const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    ReactDOM.unmountComponentAtNode(container);
+    // React 18 warns once per module instance, not per call.
+    if (!unmountWarningPinned) {
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("unmountComponentAtNode is deprecated"),
+      );
+      unmountWarningPinned = true;
+    }
+  } finally {
+    errorSpy.mockRestore();
+  }
   container.remove();
 }
 

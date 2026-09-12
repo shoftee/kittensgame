@@ -72,10 +72,15 @@ describe("classes.ui.btn.BuildingBtnModernController", () => {
 
     it("returns null when no building metadata accessor exists", () => {
       game.bld.getBuildingExt = jest.fn(() => null);
+      const warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
 
       expect(
         controller.getMetadata({ options: { building: "warehouse" } }),
       ).toBeNull();
+      expect(warnSpy).toHaveBeenCalledWith(
+        "Unable to get building metadata, invalid id or options:",
+        "warehouse",
+      );
     });
   });
 

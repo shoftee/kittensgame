@@ -10,15 +10,40 @@ const WCraftRow = require("../src/components/WCraftRow.tsx").default;
 // browser gets it from index.html's module script, jest needs this import.
 require("../src/components/WCraftShortcut.tsx");
 
+let unmountWarningPinned = false;
+
+// The mounts go through the legacy sync ReactDOM.render because createRoot's
+// async scheduling crashes under jest 26's jsdom teardown; React 18 prints a
+// deprecation console.error for it on every call, so pin and swallow it here.
 function mountRow(props) {
-  const container = document.createElement("div");
-  document.body.appendChild(container);
-  ReactDOM.render(React.createElement(WCraftRow, props), container);
-  return container;
+  const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    ReactDOM.render(React.createElement(WCraftRow, props), container);
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining("ReactDOM.render is no longer supported"),
+    );
+    return container;
+  } finally {
+    errorSpy.mockRestore();
+  }
 }
 
 function unmount(container) {
-  ReactDOM.unmountComponentAtNode(container);
+  const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    ReactDOM.unmountComponentAtNode(container);
+    // React 18 warns once per module instance, not per call.
+    if (!unmountWarningPinned) {
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("unmountComponentAtNode is deprecated"),
+      );
+      unmountWarningPinned = true;
+    }
+  } finally {
+    errorSpy.mockRestore();
+  }
   container.remove();
 }
 
