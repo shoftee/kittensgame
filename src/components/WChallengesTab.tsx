@@ -19,6 +19,70 @@ interface WChallengesTabProps {
 
 const MAX_KITTENS_TO_DISPLAY = 30;
 
+/**
+ * Plain action button: a label, a static description tooltip, visibility
+ * and a click handler. The classic ButtonController/WButton path is only
+ * worth its keep for buttons that reuse shared machinery (prices, effect
+ * tooltips); these carry none of it.
+ */
+const WActionButton: React.FC<{
+  game: GamePage;
+  name: string;
+  description: string;
+  visible: boolean;
+  onClick: () => void;
+}> = ({ game, name, description, visible, onClick }) => {
+  const domNodeRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (!domNodeRef.current) {
+      return;
+    }
+    UIUtils.attachTooltip(game, domNodeRef.current, 0, 300, () => {
+      const tooltip = dojo.create("div", { className: "tooltip-inner" }, null);
+      dojo.create(
+        "div",
+        { innerHTML: description, className: "desc" },
+        tooltip,
+      );
+      return tooltip.outerHTML;
+    });
+  }, []);
+
+  const onAction = () => {
+    if (game.isReadOnly()) {
+      return;
+    }
+    if (domNodeRef.current) {
+      const btnNode = jQuery(domNodeRef.current);
+      btnNode.animate({ opacity: 0.5 }, 70, () => {
+        btnNode.animate({ opacity: 1.0 }, 70);
+      });
+    }
+    onClick();
+  };
+
+  return (
+    <div
+      ref={domNodeRef}
+      tabIndex={0}
+      aria-description={description}
+      className="btn nosel modern"
+      style={{ position: "relative", display: visible ? "block" : "none" }}
+      onClick={onAction}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          onAction();
+        }
+      }}
+    >
+      <div className="btnContent" title="">
+        <span className="btnTitle" dangerouslySetInnerHTML={{ __html: name }} />
+      </div>
+    </div>
+  );
+};
+
 function togglePanel(panel: PanelState, forceUpdate: () => void) {
   return () => {
     panel.collapsed = !panel.collapsed;
@@ -66,29 +130,18 @@ function buildChallengesPanel(game: GamePage, forceUpdate: () => void) {
 }
 
 function buildApplyPendingButton(game: GamePage, forceUpdate: () => void) {
-  const controller = new com.nuclearunicorn.game.ui.ButtonController(game, {
-    updateVisible: function (model: ButtonModel) {
-      model.visible = game.challenges.getCountPending() > 0;
-    },
-    getName: function () {
-      return $I("challendge.applyPending.label", [
-        game.challenges.getCountPending(),
-      ]);
-    },
-  });
+  const numPending = game.challenges.getCountPending();
 
   return (
-    <WButton
+    <WActionButton
       game={game}
-      options={{
-        name: $I("challendge.applyPending.label"),
-        description: $I("challendge.applyPending.desc"),
-        handler: function () {
-          game.challenges.applyPending();
-        },
+      name={$I("challendge.applyPending.label", [numPending])}
+      description={$I("challendge.applyPending.desc")}
+      visible={numPending > 0}
+      onClick={() => {
+        game.challenges.applyPending();
+        forceUpdate();
       }}
-      controller={controller}
-      forceUpdate={forceUpdate}
     />
   );
 }
@@ -268,15 +321,6 @@ const WReservesPanel: React.FC<{
   const showReclaimInstructions =
     hasReserves && (game.challenges.anyChallengeActive() || game.ironWill);
 
-  const controller = new com.nuclearunicorn.game.ui.ButtonController(game, {
-    updateVisible: function (model: ButtonModel) {
-      model.visible =
-        !game.challenges.anyChallengeActive() &&
-        !game.ironWill &&
-        game.challenges.reserves.reservesExist();
-    },
-  });
-
   const title = $I("challendge.reserves.panel.label");
   const panel = game.challenges.panelData[title];
 
@@ -290,18 +334,17 @@ const WReservesPanel: React.FC<{
       <span style={{ display: "inline-block", marginBottom: "16px" }}>
         {$I("challendge.reserves.panel.summary")}
       </span>
-      <WButton
+      <WActionButton
         game={game}
-        options={{
-          name: $I("challendge.reclaimReserves.label"),
-          description: $I("challendge.reclaimReserves.desc"),
-          handler: function () {
-            game.challenges.reserves.addReserves();
-            game.ui.render();
-          },
+        name={$I("challendge.reclaimReserves.label")}
+        description={$I("challendge.reclaimReserves.desc")}
+        visible={
+          !game.challenges.anyChallengeActive() && !game.ironWill && hasReserves
+        }
+        onClick={() => {
+          game.challenges.reserves.addReserves();
+          game.ui.render();
         }}
-        controller={controller}
-        forceUpdate={forceUpdate}
       />
       <span
         style={{
@@ -355,31 +398,22 @@ function getChallengeEffectRows(
 }
 
 function buildShowEffectsButton(game: GamePage, forceUpdate: () => void) {
-  const controller = new com.nuclearunicorn.game.ui.ButtonController(game, {
-    updateVisible: function (model: ButtonModel) {
-      model.visible = game.challenges.challenges.some(
-        (challenge) => getChallengeEffectRows(game, challenge).length > 0,
-      );
-    },
-    getName: function () {
-      return game.detailedChallengeInfo
-        ? $I("challendge.effects.hide.label")
-        : $I("challendge.effects.show.label");
-    },
-  });
-
   return (
-    <WButton
+    <WActionButton
       game={game}
-      options={{
-        name: $I("challendge.effects.show.label"),
-        description: $I("challendge.effects.toggle.desc"),
-        handler: function () {
-          game.detailedChallengeInfo = !game.detailedChallengeInfo;
-        },
+      name={
+        game.detailedChallengeInfo
+          ? $I("challendge.effects.hide.label")
+          : $I("challendge.effects.show.label")
+      }
+      description={$I("challendge.effects.toggle.desc")}
+      visible={game.challenges.challenges.some(
+        (challenge) => getChallengeEffectRows(game, challenge).length > 0,
+      )}
+      onClick={() => {
+        game.detailedChallengeInfo = !game.detailedChallengeInfo;
+        forceUpdate();
       }}
-      controller={controller}
-      forceUpdate={forceUpdate}
     />
   );
 }
