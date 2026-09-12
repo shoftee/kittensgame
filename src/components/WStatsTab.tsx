@@ -49,12 +49,14 @@ const WStatsTab: React.FC<WStatsTabProps> = ({ game }) => {
         <React.Fragment key={group.title}>
           <h1 dangerouslySetInnerHTML={{ __html: group.title }} />
           <table className="statTable">
-            {group.stats.map((row) => (
-              <tr key={row.name}>
-                <td dangerouslySetInnerHTML={{ __html: row.title }} />
-                <td dangerouslySetInnerHTML={{ __html: row.value }} />
-              </tr>
-            ))}
+            <tbody>
+              {group.stats.map((row) => (
+                <tr key={row.name}>
+                  <td dangerouslySetInnerHTML={{ __html: row.title }} />
+                  <td dangerouslySetInnerHTML={{ __html: row.value }} />
+                </tr>
+              ))}
+            </tbody>
           </table>
         </React.Fragment>
       ))}
