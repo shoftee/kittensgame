@@ -7,7 +7,8 @@ interface GameResource {
   maxValue: number;
   calculatePerDay: number;
   calculateOnYear: number;
-  type: string;
+  /** One row of the resources.js resource table. */
+  type: "common" | "uncommon" | "rare" | "exotic";
   color: string;
   style: React.CSSProperties;
   value: number;
@@ -16,8 +17,11 @@ interface GameResource {
   name: string;
   craftable?: boolean;
   isHiddenFromCrafting: boolean;
-  /** Resource category tag (e.g. "baseMetal"); empty for untagged resources. */
-  tag?: string;
+  /**
+   * Craft-leader tag; getCraftRatio feeds it to getEffectLeader, which
+   * matches it against the leader's trait name.
+   */
+  tag?: "baseMetal" | "chemist" | "metallurgist";
   /** Set for resources that recompute every tick and skip the save file. */
   transient?: boolean;
   perTickCached?: number;
@@ -32,7 +36,8 @@ interface GameResource {
 }
 
 interface GamePop {
-  job: string?;
+  /** Job name; null while the kitten is jobless (village.js unassigns). */
+  job: string | null;
   /** Promotion tier; 0 is unranked (village.js initializes rank = 0). */
   rank?: number;
   /** Craft this engineer specialises in (workshop.js). */
@@ -68,7 +73,7 @@ interface Planet {
 }
 
 interface Season {
-  name: string;
+  name: "spring" | "summer" | "autumn" | "winter";
   modifiers: Record<string, number>;
 }
 
@@ -88,12 +93,28 @@ interface Squad {
   spd?: number;
 }
 
+/** Biome names, one per js/village.js Map.biomes row. */
+type BiomeName =
+  | "village"
+  | "plains"
+  | "hills"
+  | "forest"
+  | "boneForest"
+  | "rainForest"
+  | "mountain"
+  | "volcano"
+  | "desert"
+  | "bloodDesert"
+  | "swamp"
+  | "cath"
+  | "redmoon";
+
 /** The expedition map state (js/village.js Map). */
 interface VillageMap {
-  /** Biome id string; null before the first expedition (village.js:3260). */
-  lastBiome: string | null;
-  /** Biome id string; null unless an expedition is underway. */
-  currentBiome: string | null;
+  /** Last explored biome; null before the first expedition. */
+  lastBiome: BiomeName | null;
+  /** Biome under exploration; null unless an expedition is underway. */
+  currentBiome: BiomeName | null;
   squad: Squad;
   getMaxHP(): number;
 }
@@ -283,9 +304,17 @@ interface ReligionManager {
   corruptionCached: CorruptionCache | null;
 }
 
-/** A kitten trait row from the Kitten.traits static table (village.js). */
+/** One row of the js/village.js Kitten.traits table. */
 interface Trait {
-  name: string;
+  name:
+    | "scientist"
+    | "manager"
+    | "engineer"
+    | "merchant"
+    | "wise"
+    | "metallurgist"
+    | "chemist"
+    | "none";
   title: string;
 }
 
@@ -617,7 +646,21 @@ interface QueueOptions {
 /** One queue entry: a (type, name) pair stacked to `value` units. */
 interface QueueItem {
   name: string;
-  type: string;
+  /** Queue source id; one of the queueLabels keys (js/time.js). */
+  type:
+    | "buildings"
+    | "tech"
+    | "upgrades"
+    | "policies"
+    | "embassies"
+    | "religion"
+    | "zebraUpgrades"
+    | "spaceMission"
+    | "spaceBuilding"
+    | "zigguratUpgrades"
+    | "transcendenceUpgrades"
+    | "chronoforge"
+    | "voidSpace";
   label: string;
   value: number;
 }
@@ -705,12 +748,22 @@ type ResStack = (ResStackEntry | ResStack)[];
 /**
  * Display metadata for one effect. Every field is optional - a bare
  * `{title: ...}` is a valid meta, and getEffectMeta falls back to exactly that.
+ * `type` is the full set emitted by effectMeta() and the statics table;
+ * `calculation` marks effects that bypass proportional (LDR) scaling.
  */
 interface EffectMeta {
   title?: string;
   resName?: string;
-  type?: string;
-  calculation?: string;
+  type?:
+    | "ratio"
+    | "fixed"
+    | "perTick"
+    | "perDay"
+    | "perYear"
+    | "hidden"
+    | "energy"
+    | "integerRatio";
+  calculation?: "nonProportional";
 }
 
 /**
