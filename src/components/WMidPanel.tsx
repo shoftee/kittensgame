@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import WTooltip from "./WTooltip";
+import WHoverHelp from "./WHoverHelp";
 
 declare global {
   interface Window {
@@ -9,9 +9,9 @@ declare global {
 }
 
 const WMidPanel: React.FC = () => (
-  <WTooltip body={<div className="svg-icon question-mark" />}>
+  <WHoverHelp body={<div className="svg-icon question-mark" />}>
     <span dangerouslySetInnerHTML={{ __html: $I("mid.buildings.tip") }} />
-  </WTooltip>
+  </WHoverHelp>
 );
 
 window.WMidPanel = WMidPanel;

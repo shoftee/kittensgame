@@ -2,7 +2,7 @@ import * as React from "react";
 import clsx from "clsx";
 
 import WResourceRow from "./WResourceRow";
-import WTooltip from "./WTooltip";
+import WHoverHelp from "./WHoverHelp";
 
 interface WResourceTableProps {
   resources: GameResource[];
@@ -70,12 +70,12 @@ const WResourceTable: React.FC<WResourceTableProps> = ({
           >
             <div className="svg-icon gear" />
           </a>
-          <WTooltip
+          <WHoverHelp
             body={<div className="svg-icon question-mark" />}
             tabIndex={1}
           >
             {$I("left.resources.tip")}
-          </WTooltip>
+          </WHoverHelp>
         </div>
       </div>
       {!isCollapsed && (
