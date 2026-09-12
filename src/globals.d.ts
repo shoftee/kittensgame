@@ -22,32 +22,24 @@ interface EffectModel {
   displayEffectValue: string;
 }
 
-/** The model slice the tooltip builders render. */
-interface ButtonTooltipModel {
-  name: string;
-  options: ButtonOptions;
+/**
+ * The controller-built ButtonModel decorated with the fields the tooltip
+ * builders render (fetchExtendedModel attaches them to the same object).
+ */
+interface ButtonTooltipModel<
+  O extends ButtonOptions = ButtonOptions,
+> extends ButtonModel<O> {
   tooltipName?: boolean;
   metadata?: ButtonTooltipMetadata;
   priceModels?: PriceLineModel[];
   effectModels?: EffectModel[];
   flavor?: string;
-  refundPercentage: number;
-  /** Options-level prices; isTemporary marks non-refundable ones. */
-  prices?: (ResourcePrice & { isTemporary?: boolean })[];
 }
 
 /** The name/price node pair _renderPriceLine builds and returns. */
 interface PriceLineNodes {
   name: HTMLElement;
   price: HTMLElement;
-}
-
-/** The controller surface getTooltipHTML consumes. */
-interface TooltipController {
-  fetchModel(options: ButtonOptions): ButtonTooltipModel;
-  fetchExtendedModel(model: ButtonTooltipModel): void;
-  getDescription(model: ButtonTooltipModel): string;
-  game: GamePage;
 }
 
 interface Window {

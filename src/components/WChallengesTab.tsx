@@ -1,6 +1,8 @@
 import * as React from "react";
+
 import WButton from "./WButton";
 import WPanel from "./WPanel";
+import WTooltipContent from "./WTooltipContent";
 
 interface ChallengeEffectRow {
   displayEffectName: string;
@@ -34,21 +36,6 @@ const WActionButton: React.FC<{
 }> = ({ game, name, description, visible, onClick }) => {
   const domNodeRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
-    if (!domNodeRef.current) {
-      return;
-    }
-    game.ui.attachTooltip(domNodeRef.current, 0, 300, () => {
-      const tooltip = dojo.create("div", { className: "tooltip-inner" }, null);
-      dojo.create(
-        "div",
-        { innerHTML: description, className: "desc" },
-        tooltip,
-      );
-      return tooltip.outerHTML;
-    });
-  }, []);
-
   const onAction = () => {
     if (game.isReadOnly()) {
       return;
@@ -79,6 +66,14 @@ const WActionButton: React.FC<{
       <div className="btnContent" title="">
         <span className="btnTitle" dangerouslySetInnerHTML={{ __html: name }} />
       </div>
+      <WTooltipContent target={domNodeRef} left={300}>
+        <div className="tooltip-inner">
+          <div
+            className="desc"
+            dangerouslySetInnerHTML={{ __html: description }}
+          />
+        </div>
+      </WTooltipContent>
     </div>
   );
 };

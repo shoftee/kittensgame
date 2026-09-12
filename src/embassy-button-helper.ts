@@ -10,8 +10,8 @@ interface EmbassyChanceLine {
 class EmbassyButtonHelper {
   // This is a modified version of ButtonModernHelper.getTooltipHTML.
   static getTooltipHTML(
-    controller: EmbassyTooltipController,
-    model: EmbassyButtonTooltipModel,
+    controller: com.nuclearunicorn.game.ui.ButtonController,
+    model: ButtonTooltipModel<EmbassyTooltipOptions>,
   ): string {
     if (model.options.recalculateCheapestRace) {
       // Used for "cheapest embassy" queue option

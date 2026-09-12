@@ -33,7 +33,7 @@ class ButtonModernHelper {
   }
 
   static getTooltipHTML(
-    controller: TooltipController,
+    controller: com.nuclearunicorn.game.ui.ButtonController,
     model: ButtonTooltipModel,
   ): string {
     //Some aspects of the metadata may have changed, so fetch the latest version of the model:

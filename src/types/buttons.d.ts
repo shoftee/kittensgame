@@ -28,13 +28,13 @@ interface ButtonOptions {
 }
 
 /** The data model a controller builds from options and refreshes every tick. */
-interface ButtonModel {
+interface ButtonModel<O extends ButtonOptions> {
   name: string;
   description: string;
   type: string;
   visible: boolean;
   enabled: boolean;
-  options: ButtonOptions;
+  options: O;
   handler: ((event: Event) => void) | null;
   prices: ResourcePrice[];
   priceRatio: number | null;

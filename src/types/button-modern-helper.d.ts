@@ -2,7 +2,7 @@
 declare var ButtonModernHelper: {
   getSellTooltip(game: GamePage, model: ButtonTooltipModel): string;
   getTooltipHTML(
-    controller: TooltipController,
+    controller: com.nuclearunicorn.game.ui.ButtonController,
     model: ButtonTooltipModel,
   ): string;
   renderPrices(tooltip: HTMLElement, model: ButtonTooltipModel): void;

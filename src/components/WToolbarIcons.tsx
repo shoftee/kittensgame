@@ -1,5 +1,6 @@
-import * as React from "react";
 import clsx from "clsx";
+import * as React from "react";
+
 import { renderToStaticMarkup } from "react-dom/server";
 
 import WToolbarIconContainer from "./WToolbarIconContainer";
@@ -121,11 +122,7 @@ const WToolbarHappiness: React.FC<WToolbarIconsProps> = ({ game }) => {
   };
 
   return (
-    <WToolbarIconContainer
-      game={game}
-      getTooltip={getTooltip}
-      className="happiness"
-    >
+    <WToolbarIconContainer getTooltip={getTooltip} className="happiness">
       <div
         className="happinessText"
         dangerouslySetInnerHTML={{
@@ -186,7 +183,6 @@ const WToolbarEnergy: React.FC<WToolbarIconsProps> = ({ game }) => {
 
   return (
     <WToolbarIconContainer
-      game={game}
       getTooltip={getTooltip}
       className={"energy" + className}
     >
@@ -354,7 +350,6 @@ const WToolbarPollution: React.FC<WToolbarIconsProps> = ({ game }) => {
     };
     return (
       <WToolbarIconContainer
-        game={game}
         getTooltip={viewedTooltip}
         className={clsx("pollutionIcon", freshMessage && ["energy", "warning"])}
       >
@@ -391,7 +386,7 @@ const WToolbarFPS: React.FC<WToolbarIconsProps> = ({ game }) => {
     );
   };
   return (
-    <WToolbarIconContainer game={game} getTooltip={getTooltip}>
+    <WToolbarIconContainer getTooltip={getTooltip}>
       <div>{`fps: ${game.fps.ms} ms`}</div>
     </WToolbarIconContainer>
   );
@@ -408,7 +403,6 @@ const WBLS: React.FC<WToolbarIconsProps> = ({ game }) => {
   const getTooltip = () => $I("resources.sorrow.full");
   return (
     <WToolbarIconContainer
-      game={game}
       getTooltip={getTooltip}
       className={clsx("sorrow", isMax && "max")}
     >

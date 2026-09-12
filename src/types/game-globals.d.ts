@@ -821,15 +821,20 @@ interface QueueItemModel {
 }
 
 /** The controller+model pair a queue item resolves to. */
-interface QueueElementControllerAndModel {
-  controller: unknown;
-  model: QueueItemModel;
+interface QueueElementControllerAndModel<
+  O extends ButtonOptions = ButtonOptions,
+> {
+  controller: com.nuclearunicorn.game.ui.ButtonController;
+  model: ButtonTooltipModel<O>;
 }
 
 interface QueueManager {
   remove(index: number, amount: number): boolean;
   pushBack(index: number): void;
   pushFront(index: number): void;
+  getQueueElementControllerAndModel(
+    item: QueueItem & { type: "embassies" },
+  ): QueueElementControllerAndModel<EmbassyTooltipOptions>;
   getQueueElementControllerAndModel(
     item: QueueItem,
   ): QueueElementControllerAndModel;

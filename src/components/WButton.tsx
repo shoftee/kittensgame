@@ -1,6 +1,8 @@
 import clsx from "clsx";
 import * as React from "react";
 
+import WTooltipContent from "./WTooltipContent";
+
 interface WButtonProps {
   game: GamePage;
   options: ButtonOptions;
@@ -16,15 +18,6 @@ const WButton: React.FC<WButtonProps> = ({
 }) => {
   const domNodeRef = React.useRef<HTMLDivElement>(null);
   const model = controller.fetchModel(options);
-
-  React.useEffect(() => {
-    if (!domNodeRef.current) {
-      return;
-    }
-    game.ui.attachTooltip(domNodeRef.current, 0, 300, () =>
-      ButtonModernHelper.getTooltipHTML(controller, model),
-    );
-  }, []);
 
   const animate = () => {
     if (!domNodeRef.current) {
@@ -77,6 +70,9 @@ const WButton: React.FC<WButtonProps> = ({
           dangerouslySetInnerHTML={{ __html: model.name }}
         />
       </div>
+      <WTooltipContent target={domNodeRef} left={300}>
+        {() => ButtonModernHelper.getTooltipHTML(controller, model)}
+      </WTooltipContent>
     </div>
   );
 };

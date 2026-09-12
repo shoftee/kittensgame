@@ -1,5 +1,5 @@
-import * as React from "react";
 import clsx from "clsx";
+import * as React from "react";
 
 import WToolbarIconContainer from "./WToolbarIconContainer";
 
@@ -410,8 +410,15 @@ const WLogin: React.FC<{ game: GamePage }> = ({ game }) => {
   const lastBackup =
     (new Date().getTime() - game.lastBackup) / (1000 * 60 * 60 * 24);
 
+  const classes = clsx(
+    "kgnet-login-link",
+    game.server.userProfile
+      ? "status-indicator-online"
+      : "status-indicator-offline",
+    lastBackup >= 7 && "freshMessage",
+  );
   return (
-    <WToolbarIconContainer game={game}>
+    <WToolbarIconContainer>
       <div
         onClick={toggleExpanded}
         onKeyDown={(e) => {
@@ -428,13 +435,7 @@ const WLogin: React.FC<{ game: GamePage }> = ({ game }) => {
             toggleExpanded();
           }}
         >
-          <span
-            className={
-              "kgnet-login-link status-indicator-" +
-              (game.server.userProfile ? "online" : "offline") +
-              (lastBackup >= 7 ? " freshMessage" : "")
-            }
-          >
+          <span className={classes}>
             <div className="svg-icon user" />
             {game.server.userProfile
               ? $I("ui.kgnet.online")

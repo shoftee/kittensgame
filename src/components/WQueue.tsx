@@ -1,4 +1,7 @@
+import clsx from "clsx";
 import * as React from "react";
+
+import WTooltipContent from "./WTooltipContent";
 
 interface WQueueItemProps {
   game: GamePage;
@@ -19,32 +22,6 @@ const WQueueItem: React.FC<WQueueItemProps> = ({
   queueManager,
 }) => {
   const labelRef = React.useRef<HTMLSpanElement>(null);
-
-  const attachTooltip = () => {
-    const node = labelRef.current;
-    if (!node) {
-      return;
-    }
-    const controllerAndModel =
-      game.time.queue.getQueueElementControllerAndModel(item);
-    if (!controllerAndModel) {
-      return;
-    }
-    const controller = controllerAndModel.controller;
-    const model = controllerAndModel.model;
-    const tooltipHelperObj =
-      item.type === "embassies" ? EmbassyButtonHelper : ButtonModernHelper;
-    game.ui.attachTooltip(
-      node,
-      0,
-      200,
-      dojo.partial(tooltipHelperObj.getTooltipHTML, controller, model),
-    );
-  };
-
-  React.useEffect(() => {
-    attachTooltip();
-  }, [item]);
 
   const isStorageLimited = () => {
     const model = game.time.queue.getQueueElementModel(item);
@@ -113,13 +90,35 @@ const WQueueItem: React.FC<WQueueItemProps> = ({
   }
 
   return (
-    <div className={resourceIsLimited ? "limited" : ""}>
+    <div className={clsx(resourceIsLimited && "limited")}>
       {game.devMode ? "[" + item.type + "] - " : ""}
       <span ref={labelRef} className="queue-label">
         {item.label}
       </span>
       {item.value ? " " + item.value : ""}
       {buttons}
+      <WTooltipContent target={labelRef} left={200}>
+        {() => {
+          if (isEmbassyItem(item)) {
+            const resolved =
+              game.time.queue.getQueueElementControllerAndModel(item);
+            return resolved
+              ? EmbassyButtonHelper.getTooltipHTML(
+                  resolved.controller,
+                  resolved.model,
+                )
+              : "";
+          }
+          const resolved =
+            game.time.queue.getQueueElementControllerAndModel(item);
+          return resolved
+            ? ButtonModernHelper.getTooltipHTML(
+                resolved.controller,
+                resolved.model,
+              )
+            : "";
+        }}
+      </WTooltipContent>
     </div>
   );
 };
@@ -241,7 +240,7 @@ const WQueue: React.FC<WQueueProps> = ({ game }) => {
       </div>
 
       <div
-        className={queueLength >= queueCap ? "limited" : ""}
+        className={clsx(queueLength >= queueCap && "limited")}
         style={{ marginLeft: "30px" }}
       >
         <span>{$I("queue.length.indicator", [queueLength, queueCap])}</span>
@@ -256,6 +255,12 @@ declare global {
   interface Window {
     WQueue: React.FC<WQueueProps>;
   }
+}
+
+function isEmbassyItem(
+  item: QueueItem,
+): item is QueueItem & { type: "embassies" } {
+  return item.type === "embassies";
 }
 
 window.WQueue = WQueue;
