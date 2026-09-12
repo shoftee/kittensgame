@@ -7,7 +7,6 @@ import {
   installButtonViewStubs,
   renderButtonView,
 } from "../helpers/button-view";
-import UIUtils from "../../src/ui-utils";
 
 function buttonHarness({
   enabled = true,
@@ -328,9 +327,10 @@ describe("com.nuclearunicorn.game.ui.Button", () => {
       expect(controller.off).not.toHaveBeenCalled();
     });
 
-    it("attaches a link tooltip through UIUtils when given a provider", () => {
+    it("attaches a link tooltip through the UI when given a provider", () => {
       const { button } = buttonHarness();
-      const attachTooltip = jest.spyOn(UIUtils, "attachTooltip").mockClear();
+      const attachTooltip = button.game.ui.attachTooltip;
+      attachTooltip.mockClear();
       const provider = () => "link tooltip";
 
       const link = button.addLink(
@@ -340,13 +340,7 @@ describe("com.nuclearunicorn.game.ui.Button", () => {
 
       expect(link.linkHandler).toBeDefined();
       expect(attachTooltip).toHaveBeenCalledTimes(1);
-      expect(attachTooltip).toHaveBeenCalledWith(
-        button.game,
-        link.link,
-        0,
-        300,
-        provider,
-      );
+      expect(attachTooltip).toHaveBeenCalledWith(link.link, 0, 300, provider);
     });
   });
 

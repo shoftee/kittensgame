@@ -1447,8 +1447,7 @@ class WTimeControl extends mixin.IChildrenAware {
 
     this.timeSpan = timeSpan;
 
-    UIUtils.attachTooltip(
-      this.game,
+    this.game.ui.attachTooltip(
       this.timeSpan,
       0,
       200,

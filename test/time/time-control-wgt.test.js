@@ -72,7 +72,7 @@ describe("classes.ui.WTimeControl", () => {
   });
 
   it("render builds the flux span with a tooltip and children render into the button container", () => {
-    const { sut } = newWidgetHarness();
+    const { sut, game } = newWidgetHarness();
     const container = document.createElement("div");
 
     sut.render(container);
@@ -80,7 +80,7 @@ describe("classes.ui.WTimeControl", () => {
     const div = container.children[0];
     expect(sut.timeSpan.tagName).toBe("SPAN");
     expect(sut.timeSpan.parentElement).toBe(div);
-    expect(UIUtils.attachTooltip).toHaveBeenCalled();
+    expect(game.ui.attachTooltip).toHaveBeenCalled();
 
     const btnsContainer = div.children[1];
     expect(btnsContainer.style.paddingTop).toBe("20px");

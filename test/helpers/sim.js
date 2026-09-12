@@ -25,6 +25,10 @@ function makeGame() {
     setErrorHandler: jest.fn(),
   };
   game.setUI(new classes.ui.UISystem("gameContainerId"));
+  // The sim's UI is the bare UISystem base (DesktopUI is the page shell);
+  // tooltip wiring is out of scope for sim tests, so stub the two methods.
+  game.ui.attachTooltip = jest.fn();
+  game.ui.hideTooltip = jest.fn();
   jest.spyOn(Date, "now").mockReturnValue(FIXED_NOW);
   // the same bootstrap the no-save load path does (game.js:2185)
   game.resetState();

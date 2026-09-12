@@ -51,7 +51,6 @@ interface TooltipController {
 }
 
 interface Window {
-  UIUtils: typeof UIUtils;
   ButtonModernHelper: typeof ButtonModernHelper;
   EmbassyButtonHelper: typeof EmbassyButtonHelper;
 }

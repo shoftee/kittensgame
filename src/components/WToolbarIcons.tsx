@@ -8,7 +8,7 @@ interface WToolbarIconsProps {
   game: GamePage;
 }
 
-// The shared #tooltip consumes raw HTML strings (core.js UIUtils), so each
+// The shared #tooltip consumes raw HTML strings, so each
 // tooltip builds its content as a React element tree and serializes it.
 function renderTooltip(content: React.ReactNode): string {
   return renderToStaticMarkup(<>{content}</>);

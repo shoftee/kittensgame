@@ -64,7 +64,7 @@ export default tseslint.config(
         $I: "writable",
         $r: "readonly",
         i18nLang: "writable",
-        UIUtils: "writable",
+
         ButtonModernHelper: "readonly",
         EmbassyButtonHelper: "readonly",
 

@@ -139,6 +139,11 @@ class DesktopUI extends UISystem {
     this.calenderDivTooltip = null;
     this.calendarSignSpanTooltip = null;
 
+    /** Per-tick refresh hook for the shared #tooltip, set by attachTooltip. */
+    this.tooltipUpdateFunc = null;
+    /** The node the shared #tooltip is currently attached to. */
+    this.tooltipOwnerDomNode = null;
+
     this.fontSize = null;
 
     //current selected game tab
@@ -354,6 +359,85 @@ class DesktopUI extends UISystem {
     });
   }
 
+  /**
+   * Attaches onMouseOver/onMouseOut events to a given DOM node in order to display tooltip.
+   * All tooltips will reuse the same container.
+   *
+   * @param {HTMLElement} container
+   */
+  attachTooltip(container, topPosition, leftPosition, htmlProvider) {
+    const gameNode = dojo.byId("game");
+    const tooltip = dojo.byId("tooltip");
+
+    const showTooltip = (e) => {
+      e.stopPropagation();
+      this.tooltipUpdateFunc = () => {
+        tooltip.innerHTML = htmlProvider();
+      };
+      this.tooltipUpdateFunc();
+
+      this.tooltipOwnerDomNode = container;
+
+      const pos = $(container).offset();
+
+      // Compensate tooltip position for game container offset.
+      const posGame = $(gameNode).offset();
+      pos.top -= posGame.top;
+      pos.left -= posGame.left;
+
+      pos.top += topPosition;
+      pos.left += leftPosition;
+
+      // Prevent tooltip from leaving the window area
+      // The 25 here is an arbitrary padding, so that the tooltip doesn't sit right on the window edge.
+      const maxTooltipTop =
+        $(window).scrollTop() +
+        $(window).height() -
+        $(tooltip).outerHeight() -
+        25;
+      const maxTooltipLeft =
+        $(window).scrollLeft() +
+        $(window).width() -
+        $(tooltip).outerWidth() -
+        25;
+
+      // Keep position inside expected bounds.
+      pos.top = Math.min(pos.top, maxTooltipTop);
+      pos.left = Math.min(pos.left, maxTooltipLeft);
+
+      dojo.style(tooltip, "top", pos.top + "px");
+      dojo.style(tooltip, "left", pos.left + "px");
+
+      if (tooltip.innerHTML) {
+        dojo.style(tooltip, "display", "");
+      }
+    };
+
+    dojo.connect(container, "onmouseover", this, showTooltip);
+
+    dojo.connect(container, "onmouseout", this, () => {
+      this.hideTooltip();
+    });
+
+    dojo.connect(container, "onkeydown", this, (e) => {
+      if (e.code == "Space") {
+        e.stopPropagation();
+        e.preventDefault();
+
+        showTooltip(new Event("keydown"));
+        tooltip.focus();
+      }
+    });
+
+    return htmlProvider;
+  }
+
+  hideTooltip() {
+    this.tooltipUpdateFunc = null;
+    this.tooltipOwnerDomNode = null;
+    dojo.style(dojo.byId("tooltip"), "display", "none");
+  }
+
   setGame(game) {
     this.game = game;
 
@@ -362,7 +446,7 @@ class DesktopUI extends UISystem {
     // listeners don't ever get un-attached, which can cause noticeable lag when thousands of event listeners fire
     // simultaneously.  Un-attaching event listeners is hard because we're implementing them using anonymous functions.)
     //It needs to be created AFTER the game is created, so it can't happen in the DesktopUI#constructor.
-    UIUtils.attachTooltip(game, $("#undoBtn")[0], -30, -30, function () {
+    game.ui.attachTooltip($("#undoBtn")[0], -30, -30, function () {
       var undoState = game.undoChange;
       if (undoState) {
         return undoState.getEventDescription(undoState.events[0]);
@@ -371,7 +455,7 @@ class DesktopUI extends UISystem {
       return "";
     });
 
-    UIUtils.attachTooltip(game, $("#schemeTip")[0], 0, 20, function () {
+    game.ui.attachTooltip($("#schemeTip")[0], 0, 20, function () {
       return (
         "<div class='option-tooltip'>" + $I("ui.option.scheme.tip") + "</div>"
       );
@@ -473,8 +557,7 @@ class DesktopUI extends UISystem {
 
     if (!this.calenderDivTooltip) {
       var calendarDiv = dojo.byId("calendarDiv");
-      this.calenderDivTooltip = UIUtils.attachTooltip(
-        game,
+      this.calenderDivTooltip = game.ui.attachTooltip(
         calendarDiv,
         0,
         200,
@@ -504,8 +587,7 @@ class DesktopUI extends UISystem {
 
     if (!this.calendarSignSpanTooltip) {
       var calendarSignSpan = dojo.byId("calendarSign");
-      this.calendarSignSpanTooltip = UIUtils.attachTooltip(
-        game,
+      this.calendarSignSpanTooltip = game.ui.attachTooltip(
         calendarSignSpan,
         0,
         60,
@@ -722,17 +804,17 @@ class DesktopUI extends UISystem {
 
     //this.toolbar.update();
 
-    if (this.game.ticks % 5 == 0 && this.game.tooltipUpdateFunc) {
-      this.game.tooltipUpdateFunc();
+    if (this.game.ticks % 5 == 0 && this.tooltipUpdateFunc) {
+      this.tooltipUpdateFunc();
     }
 
     // clear tooltips/highlights if their owning element doesn't exist
     // anymore. if an element disappears (i.e. is removed from the DOM),
     // its onmouseout handler does not fire, so the highlights/tooltips
     // would get stuck.
-    if (this.game.tooltipOwnerDomNode) {
-      if (!document.contains(this.game.tooltipOwnerDomNode)) {
-        UIUtils.hideTooltip(this.game);
+    if (this.tooltipOwnerDomNode) {
+      if (!document.contains(this.tooltipOwnerDomNode)) {
+        this.hideTooltip();
       }
     }
     if (this.game.selectedBuildingDomNode) {

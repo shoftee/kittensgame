@@ -85,7 +85,7 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
   };
 
   // Hover tooltip showing the craft prices (shared #tooltip via
-  // UIUtils.attachTooltip). The content is a React component serialized for
+  // game.ui.attachTooltip). The content is a React component serialized for
   // the shared tooltip's HTML provider.
   React.useEffect(() => {
     if (craftPercent === 1) {
@@ -100,13 +100,7 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
           craftPercent={craftPercent}
         />,
       );
-      UIUtils.attachTooltip(
-        game,
-        node.firstChild as HTMLElement,
-        0,
-        60,
-        () => html,
-      );
+      game.ui.attachTooltip(node.firstChild as HTMLElement, 0, 60, () => html);
     }
   }, [recipe, craftPercent, craftFixed, res]);
 

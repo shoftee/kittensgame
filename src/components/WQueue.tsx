@@ -34,8 +34,7 @@ const WQueueItem: React.FC<WQueueItemProps> = ({
     const model = controllerAndModel.model;
     const tooltipHelperObj =
       item.type === "embassies" ? EmbassyButtonHelper : ButtonModernHelper;
-    UIUtils.attachTooltip(
-      game,
+    game.ui.attachTooltip(
       node,
       0,
       200,

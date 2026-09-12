@@ -21,7 +21,7 @@ const WButton: React.FC<WButtonProps> = ({
     if (!domNodeRef.current) {
       return;
     }
-    UIUtils.attachTooltip(game, domNodeRef.current, 0, 300, () =>
+    game.ui.attachTooltip(domNodeRef.current, 0, 300, () =>
       ButtonModernHelper.getTooltipHTML(controller, model),
     );
   }, []);

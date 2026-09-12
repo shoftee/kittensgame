@@ -625,6 +625,17 @@ interface PrestigeManager extends TabManager {
 }
 
 interface UIManager {
+  /** Per-tick refresh hook for the shared #tooltip, set by attachTooltip. */
+  tooltipUpdateFunc: (() => void) | null;
+  /** The node the shared #tooltip is currently attached to. */
+  tooltipOwnerDomNode: HTMLElement | null;
+  attachTooltip(
+    container: HTMLElement,
+    topPosition: number,
+    leftPosition: number,
+    htmlProvider: () => string,
+  ): void;
+  hideTooltip(): void;
   render(): void;
   isEffectMultiplierEnabled(): boolean;
   checkForUpdates(): void;
@@ -939,10 +950,6 @@ interface GamePage {
   isLocalhost: boolean;
   /** Per-frame render timing. */
   fps: FpsDetails;
-  /** Per-tick refresh hook for the shared #tooltip, set by UIUtils.attachTooltip. */
-  tooltipUpdateFunc: (() => void) | null;
-  /** The node the shared #tooltip is currently attached to. */
-  tooltipOwnerDomNode: HTMLElement | null;
   /** Names of the prices of the currently selected building. */
   getRequiredResources(selectedBuilding: Building | null): string[];
   selectedBuilding: Building | null;

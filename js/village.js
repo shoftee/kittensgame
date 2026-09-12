@@ -3726,8 +3726,7 @@ class WMapOverview extends mixin.IChildrenAware {
       this.explorerDiv,
     );
 
-    UIUtils.attachTooltip(
-      this.game,
+    this.game.ui.attachTooltip(
       this.explorerLeftDiv,
       0,
       150,
@@ -6424,8 +6423,7 @@ class Census {
       governmentDiv,
     );
     dojo.style(this.expDiv, "margin-bottom", "1lh");
-    UIUtils.attachTooltip(
-      this.game,
+    this.game.ui.attachTooltip(
       this.expDiv,
       0,
       150,
@@ -7289,8 +7287,7 @@ dojo.declare(
         tr,
       );
 
-      UIUtils.attachTooltip(
-        this.game,
+      this.game.ui.attachTooltip(
         statsTd,
         0,
         200,

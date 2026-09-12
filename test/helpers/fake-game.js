@@ -74,6 +74,8 @@ export function createFakeGame(overrides = {}) {
       isEffectMultiplierEnabled: jest.fn(() => false),
       confirm: jest.fn(),
       unlockScheme: jest.fn(),
+      attachTooltip: jest.fn(),
+      hideTooltip: jest.fn(),
     },
     getEffect: jest.fn(() => 0),
     getEffectMeta: jest.fn(() => ({ calculation: "linear" })),

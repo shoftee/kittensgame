@@ -1279,7 +1279,7 @@ class Button extends com.nuclearunicorn.core.Control {
     dojo.place(link, this.getButtonContent());
 
     if (tooltipHtmlProvider) {
-      UIUtils.attachTooltip(this.game, link, 0, 300, tooltipHtmlProvider);
+      this.game.ui.attachTooltip(link, 0, 300, tooltipHtmlProvider);
     }
 
     return {
@@ -1715,7 +1715,7 @@ class ButtonModern extends com.nuclearunicorn.game.ui.Button {
   attachTooltip(htmlProvider) {
     const container = this.domNode;
 
-    UIUtils.attachTooltip(this.game, container, 0, 300, htmlProvider);
+    this.game.ui.attachTooltip(container, 0, 300, htmlProvider);
   }
 
   updateTooltip(container, tooltip, htmlProvider) {

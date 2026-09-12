@@ -33,6 +33,8 @@ describe("classes.managers.SettingsManager", () => {
     },
     ui: {
       updateOptions: jest.fn(),
+      attachTooltip: jest.fn(),
+      hideTooltip: jest.fn(),
     },
   });
 
@@ -320,6 +322,8 @@ describe("com.nuclearunicorn.game.ui.tab.SettingsTab", () => {
     },
     ui: {
       updateOptions: jest.fn(),
+      attachTooltip: jest.fn(),
+      hideTooltip: jest.fn(),
     },
   });
 

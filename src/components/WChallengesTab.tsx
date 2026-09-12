@@ -38,7 +38,7 @@ const WActionButton: React.FC<{
     if (!domNodeRef.current) {
       return;
     }
-    UIUtils.attachTooltip(game, domNodeRef.current, 0, 300, () => {
+    game.ui.attachTooltip(domNodeRef.current, 0, 300, () => {
       const tooltip = dojo.create("div", { className: "tooltip-inner" }, null);
       dojo.create(
         "div",

@@ -9,7 +9,7 @@ interface WToolbarIconContainerProps {
 }
 
 // The wrapper for a single toolbar status icon. Attaches the hover tooltip
-// (shared #tooltip via UIUtils.attachTooltip) once the icon is mounted.
+// (shared #tooltip via game.ui.attachTooltip) once the icon is mounted.
 const WToolbarIconContainer: React.FC<WToolbarIconContainerProps> = ({
   game,
   getTooltip,
@@ -20,7 +20,7 @@ const WToolbarIconContainer: React.FC<WToolbarIconContainerProps> = ({
 
   React.useEffect(() => {
     if (getTooltip && containerRef.current) {
-      UIUtils.attachTooltip(game, containerRef.current, 0, 100, getTooltip);
+      game.ui.attachTooltip(containerRef.current, 0, 100, getTooltip);
     }
   }, [game, getTooltip]);
 
