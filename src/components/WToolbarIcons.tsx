@@ -1,18 +1,10 @@
 import clsx from "clsx";
 import * as React from "react";
 
-import { renderToStaticMarkup } from "react-dom/server";
-
 import WToolbarIconContainer from "./WToolbarIconContainer";
 
 interface WToolbarIconsProps {
   game: GamePage;
-}
-
-// The shared #tooltip consumes raw HTML strings, so each
-// tooltip builds its content as a React element tree and serializes it.
-function renderTooltip(content: React.ReactNode): string {
-  return renderToStaticMarkup(<>{content}</>);
 }
 
 const WToolbarHappiness: React.FC<WToolbarIconsProps> = ({ game }) => {
@@ -118,7 +110,7 @@ const WToolbarHappiness: React.FC<WToolbarIconsProps> = ({ game }) => {
         </React.Fragment>,
       );
     }
-    return renderTooltip(lines);
+    return lines;
   };
 
   return (
@@ -178,7 +170,7 @@ const WToolbarEnergy: React.FC<WToolbarIconsProps> = ({ game }) => {
         </React.Fragment>,
       );
     }
-    return renderTooltip(lines);
+    return lines;
   };
 
   return (
@@ -202,7 +194,7 @@ const WToolbarPollution: React.FC<WToolbarIconsProps> = ({ game }) => {
   // The message comparison runs in the render body, so setFreshMessage here
   // is the documented derive-state-from-props pattern — safe because it is
   // conditional and terminating.
-  // TODO(shoftee): the highlight is driven by diffing a serialized HTML
+  // TODO(shoftee): the highlight is driven by diffing a joined message
   // string. Compare the underlying domain values (level shown, warning
   // level, trend branch) directly instead, and build the tooltip only for
   // display; this drops the render-path string building entirely.
@@ -217,52 +209,37 @@ const WToolbarPollution: React.FC<WToolbarIconsProps> = ({ game }) => {
     );
   };
 
-  // Pure: reads game state and returns tooltip content without side
-  // effects. `includeCO2` controls the live CO₂ row. On the display path
-  // (hover) it is included; on the highlight-diff path below it must stay
-  // excluded, since the ppm value drifts every tick and would make the diff
+  // Pure: reads game state and returns the tooltip's message segments.
+  // `includeCO2` controls the live CO₂ row. On the display path (hover) it
+  // is included; on the highlight-diff path below it must stay excluded,
+  // since the ppm value drifts every tick and would make the diff
   // fire on every render.
-  const getTooltipContent = (includeCO2: boolean) => {
-    const lines: React.ReactNode[] = [];
+  const getContentSegments = (includeCO2: boolean): string[] => {
+    const segments: string[] = [];
     const eqPol = game.bld.getEquilibriumPollution();
     const eqPolLvl = game.bld.getPollutionLevel(eqPol);
     const pollution = game.bld.cathPollution;
     const polLvl = game.bld.getPollutionLevel();
     const polLvlShow = game.bld.getPollutionLevel(pollution * 2);
     if (polLvl >= 4) {
-      lines.push(
-        <React.Fragment key="levels">
-          {$I("pollution.level1")}
-          <br />
-          {$I("pollution.level2")}
-          <br />
-          {$I("pollution.level3", [game.villageTab.getVillageTitle()])}
-          <br />
-          {$I("pollution.level4")}
-        </React.Fragment>,
+      segments.push(
+        $I("pollution.level1"),
+        $I("pollution.level2"),
+        $I("pollution.level3", [game.villageTab.getVillageTitle()]),
+        $I("pollution.level4"),
       );
     } else if (polLvlShow == 3 || polLvl == 3) {
-      lines.push(
-        <React.Fragment key="levels">
-          {$I("pollution.level1")}
-          <br />
-          {$I("pollution.level2")}
-          <br />
-          {$I("pollution.level3", [game.villageTab.getVillageTitle()])}
-        </React.Fragment>,
+      segments.push(
+        $I("pollution.level1"),
+        $I("pollution.level2"),
+        $I("pollution.level3", [game.villageTab.getVillageTitle()]),
       );
     } else if (polLvlShow == 2) {
-      lines.push(
-        <React.Fragment key="levels">
-          {$I("pollution.level1")}
-          <br />
-          {$I("pollution.level2")}
-        </React.Fragment>,
-      );
+      segments.push($I("pollution.level1"), $I("pollution.level2"));
     } else if (polLvlShow == 1) {
-      lines.push($I("pollution.level1"));
+      segments.push($I("pollution.level1"));
     } else {
-      lines.push($I("pollution.level0"));
+      segments.push($I("pollution.level0"));
     }
 
     const warnLvl = game.bld.getPollutionLevel(pollution * 4);
@@ -272,65 +249,49 @@ const WToolbarPollution: React.FC<WToolbarIconsProps> = ({ game }) => {
       warnLvl > polLvlShow &&
       warnLvl <= eqPolLvl
     ) {
-      lines.push(
-        <React.Fragment key="warning">
-          <br />
-          {$I("pollution.level" + warnLvl + ".warning")}
-        </React.Fragment>,
-      );
+      segments.push($I("pollution.level" + warnLvl + ".warning"));
     }
     if (pollution * 1.5 < eqPol || eqPolLvl > polLvl) {
-      lines.push(
-        <React.Fragment key="trend">
-          <br />
-          {$I("pollution.increasing")}
-        </React.Fragment>,
-      );
+      segments.push($I("pollution.increasing"));
     } else if (
       pollution >= 0 &&
       game.bld.cathPollutionPerTick <= 0 &&
       eqPolLvl < polLvl
     ) {
-      lines.push(
-        <React.Fragment key="trend">
-          <br />
-          {$I("pollution.cleaning")}
-        </React.Fragment>,
-      );
+      segments.push($I("pollution.cleaning"));
     } else if (eqPolLvl == polLvl && eqPol > 0) {
-      lines.push(
-        <React.Fragment key="trend">
-          <br />
-          {$I("pollution.equilibrium")}
-        </React.Fragment>,
-      );
+      segments.push($I("pollution.equilibrium"));
     } else {
-      lines.push(
-        <React.Fragment key="trend">
-          <br />
-          {$I("pollution.pristine")}
-        </React.Fragment>,
-      );
+      segments.push($I("pollution.pristine"));
     }
     if (includeCO2) {
-      lines.push(
-        <React.Fragment key="co2">
-          <br />
-          CO₂:{" "}
-          {game.science.get("ecology")?.researched
+      segments.push(
+        "CO₂: " +
+          (game.science.get("ecology")?.researched
             ? getPollutionMod()
-            : $I("pollution.unspecified")}
-        </React.Fragment>,
+            : $I("pollution.unspecified")),
       );
     }
-    return renderTooltip(lines);
+    return segments;
   };
+
+  const segmentsToNodes = (segments: string[]): React.ReactNode =>
+    segments.map((segment, i) =>
+      i === 0 ? (
+        segment
+      ) : (
+        <React.Fragment key={i}>
+          <br />
+          {segment}
+        </React.Fragment>
+      ),
+    );
 
   // Compare old and new message to check if icon needs to be highlighted.
   // No CO2 value because it's (pretty much) constantly changing.
   // This copy is never displayed — see the TODO above on replacing the
   // string diff with a domain-value diff.
-  const message = getTooltipContent(false);
+  const message = getContentSegments(false).join("\n");
   if (messageRef.current != message) {
     setFreshMessage(messageRef.current != "");
     messageRef.current = message;
@@ -340,13 +301,13 @@ const WToolbarPollution: React.FC<WToolbarIconsProps> = ({ game }) => {
     game.bld.cathPollution > 100000 ||
     game.science.get("ecology")?.researched
   ) {
-    // getTooltipContent wrapper for the hover path only.
+    // getContentSegments wrapper for the hover path only.
     // Appends the live CO₂ row and clears the fresh highlight,
     // since the user has now seen the message. Runs on hover only,
     // never from the render body above.
     const viewedTooltip = () => {
       setFreshMessage(false);
-      return getTooltipContent(true);
+      return segmentsToNodes(getContentSegments(true));
     };
     return (
       <WToolbarIconContainer

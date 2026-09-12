@@ -4,7 +4,7 @@ import * as React from "react";
 import WTooltipContent from "./WTooltipContent";
 
 interface WToolbarIconContainerProps {
-  getTooltip?: () => string;
+  getTooltip?: () => TooltipPayload;
   className?: string;
   children?: React.ReactNode;
 }
