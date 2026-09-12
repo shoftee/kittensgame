@@ -285,19 +285,38 @@ test.describe("Challenge effects panels", () => {
     await btn.click();
     await tabUpdate(page);
 
-    const lockedPanel = await page.evaluate(() => {
-      const panels = Array.from(
-        document.querySelectorAll(".tabInner.Challenges .panelContainer"),
-      );
-      return panels.filter(
-        (p) =>
-          p
-            .querySelector(".title")
-            .textContent.includes("Effects of Iron Will Challenge") &&
-          p.querySelectorAll("ul li").length === 0,
-      ).length;
+    const iwEffectsPanel = page
+      .locator(".tabInner.Challenges .panelContainer")
+      .filter({ hasText: "Effects of Iron Will Challenge" });
+    // Iron Will defines no effects, so the panel renders with zero rows.
+    await expect(iwEffectsPanel.locator("ul li")).toHaveCount(0);
+    // Locked challenge: rows.length is 0, so the panel is display:none.
+    await expect(iwEffectsPanel).toBeHidden();
+  });
+
+  test("fresh game keeps Iron Will active and its effects panel empty", async ({
+    page,
+  }) => {
+    // A fresh game boots in Iron Will mode (no kittens, no housing) and
+    // ChallengesManager.update copies game.ironWill into the challenge row
+    // on every tick, so the button reads "(Active)" even though the player
+    // never entered it. Iron Will defines no effects, so its effects panel
+    // must stay empty.
+    await page.evaluate(() => {
+      // what a loaded non-IW save would restore
+      game.challenges.getChallenge("ironWill").active = false;
+      game.challenges.update(); // the copy the tick loop performs
+      game.challengesTab.update();
+      game.ui.render();
     });
-    expect(lockedPanel).toBe(1);
+    const iwButton = page
+      .locator(".tabInner.Challenges .btn")
+      .filter({ hasText: "Iron Will" });
+    await expect(iwButton).toContainText("(Active)");
+    const iwPanel = page
+      .locator(".tabInner.Challenges .panelContainer")
+      .filter({ hasText: "Effects of Iron Will Challenge" });
+    await expect(iwPanel.locator("ul li")).toHaveCount(0);
   });
 
   test("stacked completions compress through LDR at the limit", async ({
