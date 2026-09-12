@@ -1,15 +1,15 @@
 // eslint-disable-next-line no-var
 declare var ButtonModernHelper: {
-  getSellTooltip(game: GamePage, model: unknown): string;
-  getTooltipHTML(controller: unknown, model: unknown): string;
-  renderPrices(tooltip: HTMLElement, model: unknown): void;
-  _renderPriceLine(
-    tooltip: HTMLElement,
-    price: unknown,
-  ): { name: HTMLElement; price: HTMLElement };
+  getSellTooltip(game: GamePage, model: ButtonTooltipModel): string;
+  getTooltipHTML(
+    controller: TooltipController,
+    model: ButtonTooltipModel,
+  ): string;
+  renderPrices(tooltip: HTMLElement, model: ButtonTooltipModel): void;
+  _renderPriceLine(tooltip: HTMLElement, price: PriceLineModel): PriceLineNodes;
   renderEffects(
     tooltip: HTMLElement,
-    effects: unknown[],
+    effects: EffectModel[],
     hideTitle?: boolean,
   ): void;
 };

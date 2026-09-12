@@ -1,9 +1,8 @@
 // eslint-disable-next-line no-var
 declare var EmbassyButtonHelper: {
-  getTooltipHTML(controller: GamePage, model: unknown): string;
-  renderResourceChances(
-    tooltip: HTMLElement,
-    game: GamePage,
-    race: unknown,
-  ): void;
+  getTooltipHTML(
+    controller: EmbassyTooltipController,
+    model: EmbassyButtonTooltipModel,
+  ): string;
+  renderResourceChances(tooltip: HTMLElement, game: GamePage, race: Race): void;
 };

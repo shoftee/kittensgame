@@ -12,39 +12,6 @@
  */
 
 /**
- * @typedef {{ms: number;avg: number;avg0: number;avg1: number;avg2: number;avg3: number;avg4: number;}} FpsDetails
- */
-/**
- * One line of a resource breakdown tooltip.
- * @typedef {{name: any, type: string, value: any, forceDisplay?: boolean}} ResStackEntry
- */
-/**
- * A resource breakdown, as consumed by `processResourcePerTickStack`. Entries
- * nest: an element that is itself an array is rendered as an indented sub-stack.
- * @typedef {(ResStackEntry | ResStack)[]} ResStack
- */
-/**
- * Display metadata for one effect. Every field is optional - a bare `{title: ...}`
- * is a valid meta, and `getEffectMeta` falls back to exactly that.
- * @typedef {{title?: string, resName?: string, type?: string, calculation?: string}} EffectMeta
- */
-/**
- * A parsed save blob. Every manager owns a top level key and is free to put
- * whatever it likes under it, so this stays an open record; `saveVersion` is the
- * only field game.js itself reads.
- * @typedef {{saveVersion?: number} & Record<string, any>} SaveData
- */
-/**
- * One undoable game action, as recorded by `UndoChange#addEvent`.
- * @typedef {{managerId: string, data: any, description: string}} UndoEvent
- */
-/**
- * A recurring callback registered with `Timer#addEvent`. `phase` counts down once
- * per tick; the handler fires and the phase resets when it reaches zero.
- * @typedef {{handler: () => void, frequency: number, phase: number}} TimerEvent
- */
-
-/**
  * dojo.declare hands back a constructor *value*, not a TypeScript class, so the
  * bare name cannot be used in a type position. These aliases give each captured
  * class an instance type under the same name - the type and the var live in

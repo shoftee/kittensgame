@@ -52,6 +52,11 @@ interface Building {
   calculateEffects?(self: Building, game: GamePage): void;
 }
 
+/** The meta-cache wrapper getBuildingExt returns (classes.BuildingMeta). */
+interface BuildingExt {
+  meta: Building;
+}
+
 interface Planet {
   name: string;
   label: string;
@@ -72,15 +77,24 @@ interface Biome {
   title: string;
 }
 
+/** The expedition squad readout (js/village.js Map.squad). */
+interface Squad {
+  hp: number;
+  efficiency?: number;
+  atk?: number;
+  def?: number;
+  agi?: number;
+  str?: number;
+  spd?: number;
+}
+
 /** The expedition map state (js/village.js Map). */
 interface VillageMap {
   /** Biome id string; null before the first expedition (village.js:3260). */
   lastBiome: string | null;
   /** Biome id string; null unless an expedition is underway. */
   currentBiome: string | null;
-  squad: {
-    hp: number;
-  };
+  squad: Squad;
   getMaxHP(): number;
 }
 
@@ -180,12 +194,7 @@ interface ChallengesManager {
     metadata: object[],
     keys: string[],
     extra?: unknown,
-  ): {
-    val?: number;
-    on?: number;
-    isAutomationEnabled?: boolean | null;
-    [key: string]: unknown;
-  }[];
+  ): FilteredMetadata[];
 }
 
 interface Challenge {
@@ -209,7 +218,7 @@ interface PanelState {
 
 interface ReserveKitten extends GamePop {
   name: string;
-  trait: { title: string };
+  trait: Trait;
 }
 
 interface ReservesManager {
@@ -233,6 +242,12 @@ interface Pact {
   val: number;
 }
 
+/** The pact-table holder on ReligionManager (js/religion.js PactsManager). */
+interface PactsManager {
+  pacts: Pact[];
+  getNecrocornDeficitConsumptionModifier(): number;
+}
+
 interface ReligionManager {
   faith: number;
   faithRatio: number;
@@ -245,47 +260,73 @@ interface ReligionManager {
   update(): void;
   updateEffectCached(): void;
   /** Zodiac/Transcendence/Unicorn/RU upgrade lookups over the religion tables. */
-  getTU(
-    id: string,
-  ):
-    | { val?: number; on?: number; researched?: boolean; tier?: number }
-    | undefined;
-  getRU(id: string):
-    | {
-        val: number;
-        on: number;
-        calculateEffects?(self: unknown, game: GamePage): void;
-      }
-    | undefined;
+  getTU(id: string): UpgradeMetadata | undefined;
+  getRU(id: string): UpgradeMetadata | undefined;
   getApocryphaResetBonus(bonusRatio?: number): number;
   getApocryphaBonus(): number;
   getSolarRevolutionRatio(): number;
   getHGScalingBonus(): number;
-  pactsManager: {
-    pacts: Pact[];
-    getNecrocornDeficitConsumptionModifier(): number;
-  };
+  /** PactsManager back-reference (js/religion.js owns the pact tables). */
+  pactsManager: PactsManager;
   corruption: number;
   transcendenceTier: number;
-  transcendenceUpgrades: { [key: string]: unknown }[];
-  zigguratUpgrades: { name: string }[];
-  religionUpgrades: { name: string }[];
-  getZU(
-    id: string,
-  ): { val?: number; on?: number; researched?: boolean } | undefined;
+  transcendenceUpgrades: UpgradeMetadata[];
+  zigguratUpgrades: UpgradeMetadata[];
+  religionUpgrades: UpgradeMetadata[];
+  getZU(id: string): UpgradeMetadata | undefined;
   filterMetadata(
     metadata: object[],
     keys: string[],
     extra?: unknown,
-  ): { [key: string]: unknown }[];
+  ): FilteredMetadata[];
   getCorruptionPerTick(pretendExistNecrocorn?: boolean): number;
-  /**
-   * Corruption modifier list for the necrocorn breakdown; an ARRAY that also
-   * carries summary fields (finalCorruptionPerTick etc.); null when uncached.
-   */
-  corruptionCached:
-    (CorruptionModifier[] & { finalCorruptionPerTick?: number }) | null;
+  corruptionCached: CorruptionCache | null;
 }
+
+/** A kitten trait row from the Kitten.traits static table (village.js). */
+interface Trait {
+  name: string;
+  title: string;
+}
+
+/**
+ * Generic upgrade metadata row as stored in the religion/time/space tables
+ * (zigguratUpgrades, religionUpgrades, transcendenceUpgrades, voidspace,
+ * chronoforge). Every table carries name/val/on; the rest is per-family.
+ * getMeta-lookups return undefined when the id is unknown.
+ */
+interface UpgradeMetadata {
+  name: string;
+  val?: number;
+  on?: number;
+  researched?: boolean;
+  unlocked?: boolean;
+  heat?: number;
+  isAutomationEnabled?: boolean | null;
+  tier?: number;
+  /** RUs reprice themselves from the live game state. */
+  calculateEffects?(self: unknown, game: GamePage): void;
+  [key: string]: unknown;
+}
+
+/**
+ * filterMetadata's output shape: the requested keys copied off a metadata
+ * row, so val/on/isAutomationEnabled are the common ones.
+ */
+interface FilteredMetadata {
+  val?: number;
+  on?: number;
+  isAutomationEnabled?: boolean | null;
+  [key: string]: unknown;
+}
+
+/**
+ * Corruption modifier list for the necrocorn breakdown; an ARRAY that also
+ * carries summary fields (finalCorruptionPerTick etc.); null when uncached.
+ */
+type CorruptionCache = CorruptionModifier[] & {
+  finalCorruptionPerTick?: number;
+};
 
 /** One additive/multiplicative corruption effect row. */
 type CorruptionModifier = {
@@ -360,17 +401,15 @@ interface GameOptions {
 
 interface WorkshopManager {
   crafts: CraftRecipe[];
-  upgrades: { name: string; researched: boolean; unlocked?: boolean }[];
+  upgrades: UpgradeMetadata[];
   /** Engineers assigned to this craft. */
   getEffectEngineer(resName: string, afterCraft?: boolean): number;
   getCraftPrice(recipe: CraftRecipe): ResourcePrice[];
   getCraftAllCount(craftName: string): number;
   getCraft(craftName: string): CraftRecipe;
   /** Workshop upgrade metadata lookup. */
-  get(id: string): { researched: boolean; unlocked?: boolean };
-  getZebraUpgrade(
-    name: string,
-  ): { researched: boolean; unlocked?: boolean } | undefined;
+  get(id: string): UpgradeMetadata;
+  getZebraUpgrade(name: string): UpgradeMetadata | undefined;
   getConsumptionEngineers(craft?: CraftRecipe): Record<string, number>;
   hideResearched?: boolean;
   craft(
@@ -411,14 +450,7 @@ interface VillageManager {
   getResProduction(): Record<string, number>;
   getResConsumption(): Record<string, number>;
   /** KittenSim instance (js/village.js); owns the kitten array. */
-  sim: {
-    kittens: GamePop[];
-    maxKittens: number;
-    nextKittenProgress: number;
-    sortKittensByExp(): void;
-    sortKittensByFavorite(): void;
-    [key: string]: unknown;
-  };
+  sim: KittenSim;
   maxKittens: number;
   calculateKittensPerTick(): number;
   getFreeKittens(): number;
@@ -437,11 +469,27 @@ interface VillageManager {
   getStyledName(kitten: GamePop, isLeaderPanel: boolean): string;
   /** Metadata lookup; undefined when the job name is unknown. */
   getJob(jobName: string): Job | undefined;
-  loadoutController: {
-    loadouts: Loadout[];
-    toggleDefaultLoadouts(): void;
-  };
+  loadoutController: LoadoutController;
   jobs: Job[];
+}
+
+/** The village loadout list holder (js/village.js LoadoutController). */
+interface LoadoutController {
+  loadouts: Loadout[];
+  toggleDefaultLoadouts(): void;
+}
+
+/**
+ * The kitten simulation on VillageManager (js/village.js KittenSim). The
+ * index signature is deliberate: kitten logic reads many ad-hoc fields.
+ */
+interface KittenSim {
+  kittens: GamePop[];
+  maxKittens: number;
+  nextKittenProgress: number;
+  sortKittensByExp(): void;
+  sortKittensByFavorite(): void;
+  [key: string]: unknown;
 }
 
 interface CalendarManager {
@@ -466,17 +514,8 @@ interface CalendarManager {
 }
 
 interface PrestigeManager {
-  perks: {
-    name: string;
-    researched: boolean;
-    reserve?: boolean;
-    unlocks?: unknown[];
-  }[];
-  getPerk(perkId: string): {
-    researched: boolean;
-    reserve?: boolean;
-    unlocks?: unknown[];
-  };
+  perks: UpgradeMetadata[];
+  getPerk(perkId: string): UpgradeMetadata;
   updateEffectCached(): void;
   getParagonProductionRatio(): number;
 }
@@ -551,7 +590,7 @@ interface BuildingManager {
   getPollutionLevel(basePolution?: number): number;
   cathPollutionPerTick: number;
   get(name: string): Building;
-  getBuildingExt(name: string): { meta: Building } | undefined;
+  getBuildingExt(name: string): BuildingExt | undefined;
   update(): void;
   updateEffectCached(): void;
   cacheCathPollutionPerTick(): void;
@@ -559,50 +598,52 @@ interface BuildingManager {
 
 interface SpaceManager {
   hideResearched?: boolean;
-  programs: { name: string }[];
-  spaceBuildingsMap: Record<string, { name: string }>;
+  programs: UpgradeMetadata[];
+  spaceBuildingsMap: Record<string, UpgradeMetadata>;
   planets: Planet[];
   getBuilding(name: string): Building;
   getPlanet(name: string): Planet;
-  getProgram(name: string): { on: number; val: number } | undefined;
+  getProgram(name: string): UpgradeMetadata | undefined;
   update(): void;
   updateEffectCached(): void;
 }
 
+/** A named option row in a queue dropdown (also the queue-source shape). */
 interface QueueOptions {
   name: string;
   label: string;
 }
 
-interface QueueSource {
-  name: string;
-  label: string;
-}
-
+/** One queue entry: a (type, name) pair stacked to `value` units. */
 interface QueueItem {
-  name: name;
-  type: type;
-  label: label;
-  value: amtToQueue;
+  name: string;
+  type: string;
+  label: string;
+  value: number;
 }
 
 interface QueueItemModel {
   prices: ResourcePrice[];
 }
 
+/** The controller+model pair a queue item resolves to. */
+interface QueueElementControllerAndModel {
+  controller: unknown;
+  model: QueueItemModel;
+}
+
 interface QueueManager {
   remove(index: number, amount: number): boolean;
   pushBack(index: number): void;
   pushFront(index: number): void;
-  getQueueElementControllerAndModel(item: QueueItem): {
-    controller: unknown;
-    model: QueueItemModel;
-  };
+  getQueueElementControllerAndModel(
+    item: QueueItem,
+  ): QueueElementControllerAndModel;
   getQueueElementModel(item: QueueItem): QueueItemModel;
   getQueueOptions(typeIdState: string): QueueOptions[];
   queueLength(): number;
   cap: number;
-  queueSourcesArr: QueueSource[];
+  queueSourcesArr: QueueOptions[];
   toggleAlphabeticalSort(): void;
   queueItems: QueueItem[];
   addToQueue(
@@ -625,31 +666,17 @@ interface TimeManager {
   update(): void;
   gainTemporalFlux(timestamp: number): void;
   /** Void-space upgrade lookup; undefined when the id is unknown. */
-  getVSU(id: string): { val: number; on?: number } | undefined;
+  getVSU(id: string): UpgradeMetadata | undefined;
   /** Chronoforge upgrade lookup; undefined when the id is unknown. */
-  getCFU(id: string):
-    | {
-        val: number;
-        on: number;
-        heat?: number;
-        unlocked?: boolean;
-        researched?: boolean;
-        isAutomationEnabled?: boolean | null;
-      }
-    | undefined;
-  chronoforgeUpgrades: { name: string; [key: string]: unknown }[];
-  voidspaceUpgrades: { [key: string]: unknown }[];
+  getCFU(id: string): UpgradeMetadata | undefined;
+  chronoforgeUpgrades: UpgradeMetadata[];
+  voidspaceUpgrades: UpgradeMetadata[];
   /** Copies only the listed keys out of metadata rows before saving. */
   filterMetadata(
     metadata: object[],
     keys: string[],
     extra?: unknown,
-  ): {
-    val?: number;
-    on?: number;
-    isAutomationEnabled?: boolean | null;
-    [key: string]: unknown;
-  }[];
+  ): FilteredMetadata[];
 }
 
 interface VillageTab {
@@ -657,6 +684,69 @@ interface VillageTab {
   visible: boolean;
   evaluateLocks(): boolean;
   updateTab(): void;
+}
+
+/** One line of a resource breakdown tooltip (game.js). */
+interface ResStackEntry {
+  name: string;
+  type: string;
+  value: number;
+  /** Keeps a zero/empty line visible in the breakdown. */
+  forceDisplay?: boolean;
+}
+
+/**
+ * A resource breakdown, as consumed by game.js's processResourcePerTickStack.
+ * Entries nest: an element that is itself an array is rendered as an
+ * indented sub-stack.
+ */
+type ResStack = (ResStackEntry | ResStack)[];
+
+/**
+ * Display metadata for one effect. Every field is optional - a bare
+ * `{title: ...}` is a valid meta, and getEffectMeta falls back to exactly that.
+ */
+interface EffectMeta {
+  title?: string;
+  resName?: string;
+  type?: string;
+  calculation?: string;
+}
+
+/**
+ * A parsed save blob. Every manager owns a top level key and is free to put
+ * whatever it likes under it; the values are the save file's own JSON, so
+ * they index as any. `saveVersion` is the only field game.js itself reads.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SaveData = { saveVersion?: number } & Record<string, any>;
+
+/** One undoable game action, as recorded by UndoChange#addEvent. */
+interface UndoEvent {
+  managerId: string;
+  data: unknown;
+  description: string;
+}
+
+/**
+ * A recurring callback registered with Timer#addEvent. `phase` counts down
+ * once per tick; the handler fires and the phase resets when it reaches zero.
+ */
+interface TimerEvent {
+  handler: () => void;
+  frequency: number;
+  phase: number;
+}
+
+/** Per-frame render timing counters, also declared by game.js's load path. */
+interface FpsDetails {
+  ms: number;
+  avg: number;
+  avg0: number;
+  avg1: number;
+  avg2: number;
+  avg3: number;
+  avg4: number;
 }
 
 interface GamePage {
@@ -668,15 +758,8 @@ interface GamePage {
   lastBackup: number;
   villageTab: VillageTab;
   isLocalhost: boolean;
-  fps: {
-    ms: number;
-    avg: number;
-    avg0: number;
-    avg1: number;
-    avg2: number;
-    avg3: number;
-    avg4: number;
-  };
+  /** Per-frame render timing. */
+  fps: FpsDetails;
   /** Per-tick refresh hook for the shared #tooltip, set by UIUtils.attachTooltip. */
   tooltipUpdateFunc: (() => void) | null;
   /** The node the shared #tooltip is currently attached to. */
