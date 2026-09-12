@@ -52,13 +52,13 @@ interface TooltipController {
 
 declare var UIUtils: {
   attachTooltip(
-    game: Game,
+    game: GamePage,
     container: HTMLElement,
     topPosition?: number,
     leftPosition?: number,
     htmlProvider?: () => string,
   ): void;
-  hideTooltip(game: Game): void;
+  hideTooltip(game: GamePage): void;
 };
 
 declare var ButtonModernHelper: {
