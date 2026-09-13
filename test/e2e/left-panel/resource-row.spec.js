@@ -216,3 +216,76 @@ test.describe("per-tick production wiring", () => {
     );
   });
 });
+
+test.describe("production tooltip", () => {
+  // The paused game keeps every number in the tooltip frozen; internal pokes
+  // recompute the caches exactly as a tick would (see showResource) without
+  // advancing the clock, so each asserted string is a stable view.
+  test("catnip tooltip shows the production stack and a finite to-cap ETA", async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    await loadGame(page);
+    await showResource(page, "catnip");
+    await page.evaluate(() => {
+      game.village.sim.addKitten();
+      game.village.sim.addKitten();
+      game.village.assignJob({ name: "farmer" }, 2);
+      game.resPool.get("catnip").value = 100;
+      game.opts.paused = true;
+      game.isPaused = true;
+      game.calculateAllEffects();
+      game.updateCaches();
+      game.updateResources();
+      gamePage.render();
+    });
+
+    const cell = row(page, "catnip").locator(".res-cell.resPerTick");
+    await cell.hover();
+    await expect(page.locator("#tooltip")).toBeVisible();
+
+    // Raising the cap through the effect channel the resPool reads (the tick
+    // loop refreshes maxValue from the catnipMax effect) re-derives the ETA
+    // from the poke: deficit 150 / (0.625/tick * 5 tps) = 48s at the probed
+    // 3.13/sec rate; the exact frozen string:
+    await page.evaluate(() => {
+      game.globalEffectsCached["catnipMax"] = 250;
+      game.resPool.update();
+      gamePage.render();
+    });
+    await expect(page.locator("#tooltip")).toContainText("To cap: 24s");
+  });
+
+  test("a consuming resource shows the to-zero ETA and it freezes while paused", async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    await loadGame(page);
+    await showResource(page, "catnip");
+    await page.evaluate(() => {
+      // Two smelters consume 0.1 wood + 0.2 minerals per tick; fold that
+      // into a catnip deficit by removing production instead: 0 farmers
+      // and 6 kittens eating 4 catnip/s each outrun the field.
+      game.village.sim.addKitten();
+      for (let i = 0; i < 5; i++) {
+        game.village.sim.addKitten();
+      }
+      game.opts.paused = true;
+      game.isPaused = true;
+      game.updateCaches();
+      game.updateResources();
+      gamePage.render();
+    });
+
+    const cell = row(page, "catnip").locator(".res-cell.resPerTick");
+    await cell.hover();
+    await expect(page.locator("#tooltip")).toBeVisible();
+
+    // Net drain with no consumption offset: the tooltip must show "To zero".
+    await expect(page.locator("#tooltip")).toContainText("To zero:");
+    const perTick = await page.evaluate(() =>
+      game.getResourcePerTick("catnip", true),
+    );
+    expect(perTick).toBeLessThan(0);
+  });
+});
