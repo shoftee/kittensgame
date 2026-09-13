@@ -129,6 +129,11 @@ test.describe("building button tooltip", () => {
         game.workshop.getCraft(craft).unlocked = true;
       }
       game.resPool.get("titanium").value = 30;
+      // The raw-component limit asterisks depend on maxValue, which starts at
+      // 0 on a fresh game and is only recomputed by the tick loop. Settle the
+      // limits here so the asterisks below are deterministic, not a race with
+      // the first in-flight tick.
+      game.resPool.updateMaxValueAll();
       gamePage.render();
       game.ui.render();
     });
@@ -165,20 +170,22 @@ test.describe("building button tooltip", () => {
     );
 
     // Steel is craftable and unlocked too, so it unrolls into coal/iron.
-    // Neither has storage on a fresh game, so no limit asterisks.
+    // On a fresh game both raw components' per-craft amounts (100 each) exceed
+    // their settled storage caps (coal 60, iron 50), so the limit asterisk
+    // pins on the required total.
     await expectPriceBlock(blocks.nth(3), "+ steel", "", "0 / 75", "noRes");
     await expectPriceBlock(
       blocks.nth(4),
       "&nbsp;&nbsp;&nbsp;coal",
       "rawRes",
-      "0 / 7500",
+      "0 / 7500*",
       "noRes",
     );
     await expectPriceBlock(
       blocks.nth(5),
       "&nbsp;&nbsp;&nbsp;iron",
       "rawRes",
-      "0 / 7500",
+      "0 / 7500*",
       "noRes",
     );
 
