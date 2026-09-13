@@ -123,11 +123,7 @@ const WQueueItem: React.FC<WQueueItemProps> = ({
   );
 };
 
-interface WQueueProps {
-  game: GamePage;
-}
-
-const WQueue: React.FC<WQueueProps> = ({ game }) => {
+const WQueue: React.FC = () => {
   const [typeId, setTypeId] = React.useState("buildings");
   const [itemIndex, setItemIndex] = React.useState<number | null>(null);
   const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
@@ -253,7 +249,7 @@ const WQueue: React.FC<WQueueProps> = ({ game }) => {
 
 declare global {
   interface Window {
-    WQueue: React.FC<WQueueProps>;
+    WQueue: React.FC;
   }
 }
 

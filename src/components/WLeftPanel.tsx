@@ -3,17 +3,13 @@ import WResourceTable from "./WResourceTable";
 import WPins from "./WPins";
 import WCraftTable from "./WCraftTable";
 
-interface WLeftPanelProps {
-  game: GamePage;
-}
-
 declare global {
   interface Window {
-    WLeftPanel: React.FC<WLeftPanelProps>;
+    WLeftPanel: React.FC;
   }
 }
 
-const WLeftPanel: React.FC<WLeftPanelProps> = ({ game }) => {
+const WLeftPanel: React.FC = () => {
   const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
 
   React.useEffect(() => {

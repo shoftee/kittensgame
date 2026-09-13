@@ -25,14 +25,11 @@ const requireSlot = (id: string): HTMLElement => {
 
 const WApp: React.FC<WAppProps> = ({ game }) => (
   <>
-    {createPortal(
-      <WLeftPanel game={game} />,
-      requireSlot("leftColumnViewport"),
-    )}
+    {createPortal(<WLeftPanel />, requireSlot("leftColumnViewport"))}
     {createPortal(<WMidPanel />, requireSlot("midColumnViewport"))}
     {game.getFeatureFlag("QUEUE") &&
-      createPortal(<WQueue game={game} />, requireSlot("queueViewport"))}
-    {createPortal(<WToolbar game={game} />, requireSlot("headerToolbar"))}
+      createPortal(<WQueue />, requireSlot("queueViewport"))}
+    {createPortal(<WToolbar />, requireSlot("headerToolbar"))}
   </>
 );
 

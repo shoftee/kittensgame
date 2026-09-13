@@ -8,11 +8,7 @@ import {
 } from "./WToolbarIcons";
 import WLogin from "./WLogin";
 
-interface WToolbarProps {
-  game: GamePage;
-}
-
-const WToolbar: React.FC<WToolbarProps> = ({ game }) => {
+const WToolbar: React.FC = () => {
   const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
 
   React.useEffect(() => {
@@ -38,7 +34,7 @@ const WToolbar: React.FC<WToolbarProps> = ({ game }) => {
 
 declare global {
   interface Window {
-    WToolbar: React.FC<WToolbarProps>;
+    WToolbar: React.FC;
   }
 }
 
