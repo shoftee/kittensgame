@@ -1,44 +1,46 @@
+import clsx from "clsx";
 import * as React from "react";
 
 class ButtonModernHelper {
-  static getSellTooltip(game: GamePage, model: ButtonTooltipModel): string {
-    const tooltip = dojo.create("div", { className: "tooltip-inner" }, null);
-    dojo.create(
-      "div",
-      {
-        innerHTML: $I("btn.sell.tooltip", [
-          game.toDisplayPercentage(model.refundPercentage) + "%",
-        ]),
-        className: "desc",
-      },
-      tooltip,
+  static getSellTooltip(
+    game: GamePage,
+    model: ButtonTooltipModel,
+  ): React.ReactElement {
+    return (
+      <div className="tooltip-inner">
+        <div
+          className="desc"
+          dangerouslySetInnerHTML={{
+            __html: $I("btn.sell.tooltip", [
+              game.toDisplayPercentage(model.refundPercentage) + "%",
+            ]),
+          }}
+        />
+        {model.prices.map((price, i) => {
+          const res = game.resPool.get(price.name);
+          if (price.isTemporary || !res.isRefundable(game)) {
+            return (
+              <div
+                className="desc small"
+                key={i}
+                dangerouslySetInnerHTML={{
+                  __html: $I("btn.sell.res.not.refundable", [res.title]),
+                }}
+              />
+            );
+          }
+          return null;
+        })}
+      </div>
     );
-
-    //Enumerate which prices cannot be refunded
-    if (Array.isArray(model.prices)) {
-      model.prices.forEach(function (price) {
-        const res = game.resPool.get(price.name);
-        if (price.isTemporary || !res.isRefundable(game)) {
-          dojo.create(
-            "div",
-            {
-              className: "desc small",
-              innerHTML: $I("btn.sell.res.not.refundable", [res.title]),
-            },
-            tooltip,
-          );
-        }
-      });
-    }
-
-    return tooltip.outerHTML;
   }
 
   static getTooltipHTML(
     controller: com.nuclearunicorn.game.ui.ButtonController,
     model: ButtonTooltipModel,
   ): React.ReactElement {
-    //Some aspects of the metadata may have changed, so fetch the latest version of the model:
+    // Some aspects of the metadata may have changed,
+    // so fetch the latest version of the model:
     model = controller.fetchModel(model.options);
     controller.fetchExtendedModel(model);
 
@@ -69,12 +71,13 @@ class ButtonModernHelper {
           }
           dangerouslySetInnerHTML={{ __html: controller.getDescription(model) }}
         />
-        {metadata && typeof metadata.isAutomationEnabled == "boolean" ? (
+        {metadata && typeof metadata.isAutomationEnabled === "boolean" ? (
           <div
-            className={
-              "desc small" +
-              (metadata.isAutomationEnabled ? " auto-on" : " auto-off")
-            }
+            className={clsx(
+              "desc",
+              "small",
+              metadata.isAutomationEnabled ? "auto-on" : "auto-off",
+            )}
           >
             {metadata.isAutomationEnabled
               ? $I("btn.aon.tooltip")
@@ -128,31 +131,7 @@ class ButtonModernHelper {
   }
 
   static renderPriceLine(price: PriceLineModel, key: React.Key) {
-    const indent = (price as PriceLineModel & { indent?: number }).indent || 0;
-    return (
-      <React.Fragment key={key}>
-        <div className="price-block" style={{ overflow: "hidden" }}>
-          <span
-            className={indent ? "rawRes" : ""}
-            style={{ float: "left", paddingRight: "10px" }}
-          >
-            {"\u00a0".repeat(3 * indent)}
-            {price.title}
-          </span>
-          <span
-            className={price.hasResources ? "" : "noRes"}
-            style={{ float: "right" }}
-          >
-            {price.displayValue}
-          </span>
-        </div>
-        {price.children
-          ? price.children.map((child, i) =>
-              ButtonModernHelper.renderPriceLine(child, key + "-" + i),
-            )
-          : null}
-      </React.Fragment>
-    );
+    return buildPriceLineRecursive(price, 0, key);
   }
 
   static renderEffects(
@@ -189,6 +168,37 @@ class ButtonModernHelper {
       </React.Fragment>
     );
   }
+}
+
+function buildPriceLineRecursive(
+  price: PriceLineModel,
+  indent: number,
+  key: React.Key,
+) {
+  return (
+    <React.Fragment key={key}>
+      <div className="price-block" style={{ overflow: "hidden" }}>
+        <span
+          className={clsx(indent && "rawRes")}
+          style={{ float: "left", paddingRight: "10px" }}
+        >
+          {"\xa0".repeat(3 * indent)}
+          {price.title}
+        </span>
+        <span
+          className={clsx(!price.hasResources && "noRes")}
+          style={{ float: "right" }}
+        >
+          {price.displayValue}
+        </span>
+      </div>
+      {price.children
+        ? price.children.map((child, i) =>
+            buildPriceLineRecursive(child, indent + 1, key + "-" + i),
+          )
+        : null}
+    </React.Fragment>
+  );
 }
 
 window.ButtonModernHelper = ButtonModernHelper;

@@ -1,6 +1,6 @@
 // eslint-disable-next-line no-var
 declare var ButtonModernHelper: {
-  getSellTooltip(game: GamePage, model: ButtonTooltipModel): string;
+  getSellTooltip(game: GamePage, model: ButtonTooltipModel): React.ReactElement;
   getTooltipHTML(
     controller: com.nuclearunicorn.game.ui.ButtonController,
     model: ButtonTooltipModel,

@@ -90,6 +90,51 @@ test.describe("Building sell button e2e", () => {
     expect(woodAfter).toBe(woodBefore + priceAtOne * 0.5);
   });
 
+  test("sell link tooltip states the refund percentage and marks non-refundable costs", async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    await page.locator("a.tab.Bonfire").click();
+    await expect(page.locator(".tabInner.Bonfire")).toBeVisible();
+
+    await hutButton(page).click();
+    await hutButton(page).click();
+    await hutSellLink(page).hover();
+    await expect(page.locator("#tooltip")).toBeVisible();
+    // The default refundPercentage is 0.5:
+    await expect(page.locator("#tooltip")).toHaveText(
+      "Sell to recover 50% of its cost.",
+    );
+
+    // Calciner costs oil, which is isNotRefundable -> warning line.
+    await page.evaluate(() => {
+      const calciner = game.bld.get("calciner");
+      calciner.unlockable = true;
+      calciner.unlocked = true;
+      calciner.val = 1;
+      calciner.on = 1;
+      for (const name of ["oil", "titanium", "steel", "blueprint"]) {
+        game.resPool.get(name).unlocked = true;
+      }
+      gamePage.render();
+      game.ui.render();
+    });
+    const calcinerSellLink = page
+      .locator(".bldGroupContainer .btn")
+      .filter({ hasText: /^Calciner/ })
+      .first()
+      .locator("a")
+      .filter({ hasText: "sell" });
+    await calcinerSellLink.hover();
+    const inner = page.locator("#tooltip .tooltip-inner");
+    await expect(inner.locator(".desc")).toHaveText(
+      "Sell to recover 50% of its cost.",
+    );
+    await expect(inner.locator(".desc.small")).toHaveText(
+      "(oil cannot be refunded)",
+    );
+  });
+
   test.afterEach(() => {
     expectNoRealErrors(consoleErrors);
   });

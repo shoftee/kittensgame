@@ -6,7 +6,7 @@ interface PriceLineModel {
   title: string;
   displayValue: string;
   hasResources?: boolean;
-  children?: (PriceLineModel & { indent: number })[];
+  children?: PriceLineModel[];
 }
 
 /** The automation/pollution/limited flags the tooltip renders rows for. */
