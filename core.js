@@ -1716,10 +1716,6 @@ class ButtonModern extends com.nuclearunicorn.game.ui.Button {
     this.game.ui.attachTooltip(container, 0, 300, htmlProvider);
   }
 
-  updateTooltip(container, tooltip, htmlProvider) {
-    tooltip.innerHTML = dojo.hitch(this, htmlProvider)();
-  }
-
   renderLinks() {
     //do nothing, implement me
   }

@@ -86,17 +86,6 @@ describe("com.nuclearunicorn.game.ui.ButtonModern", () => {
     });
   });
 
-  describe("updateTooltip", () => {
-    it("renders the provider into the tooltip node", () => {
-      const { button } = buttonModernHarness();
-      const tooltip = document.createElement("div");
-
-      button.updateTooltip(null, tooltip, () => "fresh html");
-
-      expect(tooltip.innerHTML).toBe("fresh html");
-    });
-  });
-
   describe("resource hover", () => {
     it("selects the model on mouseover when the model opts in", () => {
       const { button, model, game } = buttonModernHarness({
