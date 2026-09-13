@@ -1,0 +1,41 @@
+import * as React from "react";
+import { createPortal } from "react-dom";
+import WLeftPanel from "./WLeftPanel";
+import WMidPanel from "./WMidPanel";
+import WQueue from "./WQueue";
+import WToolbar from "./WToolbar";
+
+interface WAppProps {
+  game: GamePage;
+}
+
+declare global {
+  interface Window {
+    WApp: React.FC<WAppProps>;
+  }
+}
+
+const requireSlot = (id: string): HTMLElement => {
+  const slot = document.getElementById(id);
+  if (!slot) {
+    throw new Error(`missing mount point #${id}`);
+  }
+  return slot;
+};
+
+const WApp: React.FC<WAppProps> = ({ game }) => (
+  <>
+    {createPortal(
+      <WLeftPanel game={game} />,
+      requireSlot("leftColumnViewport"),
+    )}
+    {createPortal(<WMidPanel />, requireSlot("midColumnViewport"))}
+    {game.getFeatureFlag("QUEUE") &&
+      createPortal(<WQueue game={game} />, requireSlot("queueViewport"))}
+    {createPortal(<WToolbar game={game} />, requireSlot("headerToolbar"))}
+  </>
+);
+
+window.WApp = WApp;
+
+export default WApp;

@@ -169,6 +169,8 @@ class DesktopUI extends UISystem {
 
     this.dirtyComponents = [];
 
+    this.appRoot = null;
+
     dojo.connect($("html")[0], "onclick", this, function () {
       this.game.stats.getStat("totalClicks").val += 1;
     });
@@ -768,34 +770,31 @@ class DesktopUI extends UISystem {
         .text($I("console.intro"));
     }
 
-    React.render(
-      $r(WLeftPanel, {
-        game: this.game,
-      }),
-      document.getElementById("leftColumnViewport"),
-    );
+    if (!this.appRoot) {
+      // portals append to their slot rather than replacing its content, so
+      // clear the static placeholders once before the first mount
+      [
+        "headerToolbar",
+        "leftColumnViewport",
+        "midColumnViewport",
+        "queueViewport",
+      ].forEach((id) => {
+        const slot = document.getElementById(id);
+        if (slot) {
+          slot.innerHTML = "";
+        }
+      });
 
-    React.render(
-      $r(WMidPanel, {
-        game: this.game,
-      }),
-      document.getElementById("midColumnViewport"),
-    );
-
-    if (this.game.getFeatureFlag("QUEUE")) {
-      React.render(
-        $r(WQueue, {
-          game: this.game,
-        }),
-        document.getElementById("queueViewport"),
-      );
+      const container = document.createElement("div");
+      container.style.display = "contents";
+      document.body.appendChild(container);
+      this.appRoot = createRoot(container);
     }
 
-    React.render(
-      $r(WToolbar, {
+    this.appRoot.render(
+      $r(WApp, {
         game: this.game,
       }),
-      document.getElementById("headerToolbar"),
     );
   }
 

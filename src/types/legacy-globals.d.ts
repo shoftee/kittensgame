@@ -96,6 +96,7 @@ declare var game: any;
 declare var gamePage: any;
 declare var $r: any;
 declare var React: any;
+declare var createRoot: typeof import("react-dom/client").createRoot;
 declare var unsafeWindow: any;
 
 /** lz-string (vendored) — save blob compression */
