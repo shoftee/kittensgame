@@ -143,3 +143,43 @@ test("a queued item from the tech source shows its label", async ({ page }) => {
     page.locator("#queueViewport .queue-container .queue-label"),
   ).toHaveCount(1);
 });
+
+test("hovering a queued field's label shows its tooltip", async ({ page }) => {
+  test.setTimeout(60000);
+  await loadGame(page);
+  await openQueue(page);
+  await unlockField(page);
+
+  await page.locator("#queueViewport .queue-container button").first().click();
+  await page.waitForFunction(
+    () => game.time.queue.queueItems.some((i) => i != null),
+    null,
+    { timeout: 15000 },
+  );
+
+  const label = page
+    .locator("#queueViewport .queue-container .queue-label")
+    .filter({ hasText: "Field" })
+    .first();
+  await expect(label).toBeVisible();
+  await label.hover();
+  await expect(page.locator("#tooltip")).toBeVisible();
+
+  // The resolved building button's tooltip: description, the affordable
+  // catnip price, the effect line and the flavor. Values probed from the
+  // real render (11.20 = the second field's price; the queue item's own
+  // first field was bought during setup).
+  const inner = page.locator("#tooltip .tooltip-inner");
+  expect(await inner.locator(".desc").innerHTML()).toBe(
+    "Plant some catnip to grow in the village. Fields have +50% production in Spring and -75% production in Winter",
+  );
+  await expect(inner.locator(".price-block")).toHaveCount(1);
+  await expect(inner.locator(".price-block span").nth(0)).toHaveText("catnip");
+  await expect(inner.locator(".price-block span").nth(1)).toHaveText("11.20");
+  await expect(inner.locator(".effectName")).toHaveText(
+    "Catnip production: 0.63/sec",
+  );
+  await expect(inner.locator(".flavor")).toHaveText(
+    "'Nip as far as the eye can see.",
+  );
+});
