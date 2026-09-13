@@ -38,25 +38,28 @@ function getIsResInMainTable(
 }
 
 function getSpecialClassName(resourceAmount: number) {
-  let specialClass = "";
-  if (resourceAmount === 420) {
-    specialClass = " blaze";
-  } else if (resourceAmount === 666) {
-    specialClass = " hail";
-  } else if (resourceAmount === 777 || resourceAmount === 7777) {
-    specialClass = " pray";
-  } else if (resourceAmount === 1337) {
-    specialClass = " leet";
-  } else if (resourceAmount === 888 || resourceAmount === 8888) {
-    specialClass = " lucky";
-  } else if (resourceAmount === 42) {
-    specialClass = " cosmic";
-  } else if (resourceAmount === 69) {
-    specialClass = " nice";
-  } else if (resourceAmount === 404) {
-    specialClass = " notfound";
+  switch (resourceAmount) {
+    case 42:
+      return "cosmic";
+    case 69:
+      return "nice";
+    case 404:
+      return "notfound";
+    case 420:
+      return "blaze";
+    case 666:
+      return "hail";
+    case 777:
+    case 7777:
+      return "pray";
+    case 888:
+    case 8888:
+      return "lucky";
+    case 1337:
+      return "leet";
+    default:
+      return;
   }
-  return specialClass;
 }
 
 // A resource row in the left-column resource table. The classic component had
