@@ -1668,8 +1668,6 @@ registerClass(
   ButtonModernController,
 );
 
-// ButtonModernHelper moved to src/button-modern-helper.ts (ES module).
-
 /*
  * Restyled button with slightly more sophisticated tooltip mechanism
  */

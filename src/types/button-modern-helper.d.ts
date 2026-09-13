@@ -4,12 +4,8 @@ declare var ButtonModernHelper: {
   getTooltipHTML(
     controller: com.nuclearunicorn.game.ui.ButtonController,
     model: ButtonTooltipModel,
-  ): string;
-  renderPrices(tooltip: HTMLElement, model: ButtonTooltipModel): void;
-  _renderPriceLine(tooltip: HTMLElement, price: PriceLineModel): PriceLineNodes;
-  renderEffects(
-    tooltip: HTMLElement,
-    effects: EffectModel[],
-    hideTitle?: boolean,
-  ): void;
+  ): React.ReactElement;
+  renderPrices(prices: PriceLineModel[]): React.ReactNode;
+  renderPriceLine(price: PriceLineModel, key: React.Key): React.ReactElement;
+  renderEffects(effects: EffectModel[], hideTitle?: boolean): React.ReactNode;
 };

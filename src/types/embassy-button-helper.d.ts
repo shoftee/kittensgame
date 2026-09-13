@@ -3,8 +3,18 @@ declare var EmbassyButtonHelper: {
   getTooltipHTML(
     controller: com.nuclearunicorn.game.ui.ButtonController,
     model: ButtonTooltipModel<EmbassyTooltipOptions>,
+  ): React.ReactElement;
+  renderResourceChances(game: GamePage, race: Race): React.ReactNode;
+  getDevChanceLineHtml(
+    game: GamePage,
+    chanceLine: {
+      title: string;
+      chance: number;
+      originalChance?: number;
+      multi?: number;
+    },
+    ambassadorBonus: number,
   ): string;
-  renderResourceChances(tooltip: HTMLElement, game: GamePage, race: Race): void;
 };
 
 /** The options slice the embassy tooltip builder reads and rewrites. */

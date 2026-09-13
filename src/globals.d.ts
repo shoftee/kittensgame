@@ -36,12 +36,6 @@ interface ButtonTooltipModel<
   flavor?: string;
 }
 
-/** The name/price node pair _renderPriceLine builds and returns. */
-interface PriceLineNodes {
-  name: HTMLElement;
-  price: HTMLElement;
-}
-
 interface Window {
   ButtonModernHelper: typeof ButtonModernHelper;
   EmbassyButtonHelper: typeof EmbassyButtonHelper;

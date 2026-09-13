@@ -158,7 +158,7 @@ try {
     getSellTooltip: jest.fn(),
     getTooltipHTML: jest.fn(),
     renderPrices: jest.fn(),
-    _renderPriceLine: jest.fn(),
+    renderPriceLine: jest.fn(),
     renderEffects: jest.fn(),
   };
   global.EmbassyButtonHelper = {
