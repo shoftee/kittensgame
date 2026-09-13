@@ -1211,8 +1211,6 @@ class Button extends com.nuclearunicorn.core.Control {
 
       this.tooltip = tooltip;
       this.tooltipPricesNodes = tooltipPricesNodes;
-
-      console.log("this after render", this);
     }
   }
 

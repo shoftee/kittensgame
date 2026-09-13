@@ -16,6 +16,16 @@
 
 try {
   require("../src/react.ts");
+
+  // React 18 only enables act() in an explicit test environment.
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+  // Production status logs ("Loading server settings...", "Game saved", the
+  // simulated autosave during long tick runs) are jest output noise; tests
+  // that assert a log spy console.log themselves. Assigned directly because
+  // restoreAllMocks in individual suites would resurrect a spy here.
+  console.log = () => {};
+
   global.$ = require("../lib/jQuery");
   // The browser exposes jQuery as both $ and jQuery; core.js's animate()
   // references the latter directly.

@@ -1,9 +1,12 @@
 // Unit tests for the WResourceRow React function component (src/components/
 // WResourceRow.tsx). The component renders through react-dom/server against
 // the real jest game bootstrapped in setup.js; assertions are on the DOM
-// structure (classes, cell text, title attributes) the e2e suite checks.
+// structure (classes, cell text, title attributes) the e2e suite checks. The
+// tooltip-attach tests use a client root so effects actually run.
 const WResourceRow = require("../src/components/WResourceRow.tsx").default;
 const React = require("react");
+const { act } = require("react");
+const { createRoot } = require("react-dom/client");
 const { renderToStaticMarkup } = require("react-dom/server");
 const sim = require("./helpers/sim");
 
@@ -347,6 +350,78 @@ describe("WResourceRow (unit)", () => {
     it("shows the title over the name", () => {
       const body = doc(renderRow(makeResource("catnip", { title: "Catnip" })));
       expect(nameCell(body).textContent).toBe("Catnip");
+    });
+  });
+
+  describe("per-tick tooltip attach", () => {
+    async function mountRow(resource) {
+      const props = {
+        resource: resource,
+        isEditMode: false,
+        isHighlighted: false,
+        showHiddenResources: false,
+        isTemporalParadox: false,
+      };
+      const container = document.createElement("div");
+      document.body.appendChild(container);
+      const root = createRoot(container);
+      await act(async () => {
+        root.render(React.createElement(WResourceRow, props));
+      });
+      return {
+        container: container,
+        rerender: async () => {
+          await act(async () => {
+            root.render(React.createElement(WResourceRow, props));
+          });
+        },
+        unmount: async () => {
+          await act(async () => {
+            root.unmount();
+          });
+          container.remove();
+        },
+      };
+    }
+
+    it("attaches the tooltip when the row becomes visible after mount", async () => {
+      const attachSpy = jest
+        .spyOn(global.game, "attachResourceTooltip")
+        .mockImplementation(() => {});
+      const res = makeResource("catnip", { visible: false });
+      const row = await mountRow(res);
+
+      expect(attachSpy).not.toHaveBeenCalled();
+
+      res.visible = true;
+      await row.rerender();
+      expect(attachSpy).toHaveBeenCalledTimes(1);
+
+      await row.rerender();
+      expect(attachSpy).toHaveBeenCalledTimes(1);
+
+      await row.unmount();
+    });
+
+    it("attaches to a fresh cell after the row reappears", async () => {
+      const attachSpy = jest
+        .spyOn(global.game, "attachResourceTooltip")
+        .mockImplementation(() => {});
+      const res = makeResource("catnip");
+      const row = await mountRow(res);
+
+      expect(attachSpy).toHaveBeenCalledTimes(1);
+      const firstCell = row.container.querySelector(".resPerTick");
+
+      res.visible = false;
+      await row.rerender();
+      res.visible = true;
+      await row.rerender();
+
+      expect(attachSpy).toHaveBeenCalledTimes(2);
+      expect(row.container.querySelector(".resPerTick")).not.toBe(firstCell);
+
+      await row.unmount();
     });
   });
 });

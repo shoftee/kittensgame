@@ -2,6 +2,7 @@
 // hideTooltip) — the per-container event wiring (mouseover shows, mouseout
 // hides, Space re-shows) and the UI-side state (tooltipUpdateFunc,
 // tooltipOwnerDomNode).
+import { act } from "react";
 import { classes } from "../helpers/namespaces";
 import { installDojoStubs } from "../helpers/dojo";
 
@@ -48,7 +49,9 @@ describe("DesktopUI.attachTooltip", () => {
     const { ui, container, tooltipNode } = tooltipHarness();
 
     ui.attachTooltip(container, 0, 0, () => "tooltip html");
-    container.dispatchEvent(new MouseEvent("mouseover"));
+    act(() => {
+      container.dispatchEvent(new MouseEvent("mouseover"));
+    });
 
     expect(typeof ui.tooltipUpdateFunc).toBe("function");
     expect(ui.tooltipOwnerDomNode).toBe(container);
@@ -60,7 +63,9 @@ describe("DesktopUI.attachTooltip", () => {
     const { ui, container, tooltipNode } = tooltipHarness();
 
     ui.attachTooltip(container, 0, 0, () => "");
-    container.dispatchEvent(new MouseEvent("mouseover"));
+    act(() => {
+      container.dispatchEvent(new MouseEvent("mouseover"));
+    });
 
     expect(ui.tooltipUpdateFunc).toBeDefined();
     expect(tooltipNode.style.display).toBe("none");
@@ -70,7 +75,9 @@ describe("DesktopUI.attachTooltip", () => {
     const { ui, container, tooltipNode } = tooltipHarness();
 
     ui.attachTooltip(container, 0, 0, () => "html");
-    container.dispatchEvent(new MouseEvent("mouseover"));
+    act(() => {
+      container.dispatchEvent(new MouseEvent("mouseover"));
+    });
     container.dispatchEvent(new MouseEvent("mouseout"));
 
     expect(ui.tooltipUpdateFunc).toBeNull();
@@ -82,11 +89,15 @@ describe("DesktopUI.attachTooltip", () => {
     const { ui, container, tooltipNode } = tooltipHarness();
 
     ui.attachTooltip(container, 0, 0, () => "html");
-    container.dispatchEvent(new MouseEvent("mouseover"));
+    act(() => {
+      container.dispatchEvent(new MouseEvent("mouseover"));
+    });
     container.dispatchEvent(new MouseEvent("mouseout"));
 
     const event = new KeyboardEvent("keydown", { code: "Space" });
-    container.dispatchEvent(event);
+    act(() => {
+      container.dispatchEvent(event);
+    });
 
     expect(ui.tooltipUpdateFunc).not.toBeNull();
     expect(tooltipNode.style.display).toBe("");
@@ -96,7 +107,9 @@ describe("DesktopUI.attachTooltip", () => {
     const { ui, container } = tooltipHarness();
 
     ui.attachTooltip(container, 0, 0, () => "html");
-    container.dispatchEvent(new MouseEvent("mouseover"));
+    act(() => {
+      container.dispatchEvent(new MouseEvent("mouseover"));
+    });
     container.dispatchEvent(new MouseEvent("mouseout"));
     container.dispatchEvent(new KeyboardEvent("keydown", { code: "Enter" }));
 
@@ -111,7 +124,9 @@ describe("DesktopUI.attachTooltip", () => {
     bare.tooltipOwnerDomNode = null;
     bare.attachTooltip(container, 0, 0, () => "html");
     tooltipNode.innerHTML = "sized content";
-    container.dispatchEvent(new MouseEvent("mouseover"));
+    act(() => {
+      container.dispatchEvent(new MouseEvent("mouseover"));
+    });
 
     const top = Number.parseInt(tooltipNode.style.top, 10);
     expect(top).toBeLessThan(window.innerHeight);

@@ -72,13 +72,17 @@ describe("classes.managers.SettingsManager", () => {
       .mockImplementation(() => {});
 
     // Add an invalid setting
-    manager.settingsArr.push({ name: 123, defaultValue: true });
+    const invalidSetting = { name: 123, defaultValue: true };
+    manager.settingsArr.push(invalidSetting);
     manager.registerSettings();
 
     expect(consoleError).toHaveBeenCalledWith(
       "Cannot register a setting because its name was invalid!",
     );
     consoleError.mockRestore();
+
+    // settingsArr is shared across instances, so drop the entry again.
+    manager.settingsArr.splice(manager.settingsArr.indexOf(invalidSetting), 1);
   });
 
   test("registerSettings skips invalid settings (non-boolean defaultValue)", () => {
@@ -88,16 +92,20 @@ describe("classes.managers.SettingsManager", () => {
       .spyOn(console, "error")
       .mockImplementation(() => {});
 
-    manager.settingsArr.push({
+    const invalidSetting = {
       name: "invalidSetting",
       defaultValue: "notBoolean",
-    });
+    };
+    manager.settingsArr.push(invalidSetting);
     manager.registerSettings();
 
     expect(consoleError).toHaveBeenCalledWith(
       'Cannot register setting "invalidSetting" because its default value was invalid!',
     );
     consoleError.mockRestore();
+
+    // settingsArr is shared across instances, so drop the entry again.
+    manager.settingsArr.splice(manager.settingsArr.indexOf(invalidSetting), 1);
   });
 
   test("resetState resets all settings to default values", () => {
