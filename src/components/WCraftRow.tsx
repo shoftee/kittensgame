@@ -14,6 +14,18 @@ declare global {
   }
 }
 
+function getIsHidden(res: GameResource) {
+  return res.name == "wood" ? res.isHiddenFromCrafting : res.isHidden;
+}
+
+function setIsHidden(res: GameResource, hidden: boolean) {
+  if (res.name === "wood") {
+    res.isHiddenFromCrafting = hidden;
+  } else {
+    res.isHidden = hidden;
+  }
+}
+
 // The four craft shortcuts: 1%, 5%, 10%, and craft-all. The id is the CSS
 // class fragment each cell gets (craft-1pc / craft-5pc / craft-10pc / all).
 const CRAFT_SHORTCUTS = [
@@ -28,22 +40,17 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
   isEditMode,
   isHighlighted: isHighlighted,
 }) => {
-  const getIsVisible = (r: GameResource) => {
-    // Wood is special: it appears twice (resource + craft table) separately.
-    return r.name === "wood" ? !r.isHiddenFromCrafting : !r.isHidden;
-  };
+  const perTickNodeRef = React.useRef<HTMLDivElement>(null);
+  const attachedNodeRef = React.useRef<HTMLElement | null>(null);
 
   const getIsResInCraftTable = (res: GameResource, isEditMode: boolean) => {
     const recipe = game.workshop.getCraft(res.name);
     const hasVisibility = res.unlocked && recipe.unlocked;
-    if (!hasVisibility || (!getIsVisible(res) && !isEditMode)) {
+    if (!hasVisibility || (getIsHidden(res) && !isEditMode)) {
       return false;
     }
     return true;
   };
-
-  const perTickNodeRef = React.useRef<HTMLDivElement>(null);
-  const attachedNodeRef = React.useRef<HTMLElement | null>(null);
 
   // The row is also rendered while its craft is locked (null output), so the
   // tooltip must (re-)attach whenever the value cell actually appears, not
@@ -81,16 +88,9 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
 
   const resVal = game.getDisplayValueExt(res.value);
 
-  const toggleView = () => {
-    if (res.name === "wood") {
-      res.isHiddenFromCrafting = !res.isHiddenFromCrafting;
-    } else {
-      res.isHidden = !res.isHidden;
-    }
-  };
   const onClickName = (e: React.MouseEvent) => {
     if (isEditMode || e.ctrlKey) {
-      toggleView();
+      setIsHidden(res, !getIsHidden(res));
     }
   };
 
@@ -108,9 +108,8 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
         <div className="res-cell">
           <input
             type="checkbox"
-            checked={getIsVisible(res)}
-            onClick={toggleView}
-            onChange={() => {}}
+            checked={!getIsHidden(res)}
+            onChange={(e) => setIsHidden(res, !e.target.checked)}
             style={{ display: "inline-block" }}
           />
         </div>

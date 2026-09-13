@@ -62,6 +62,10 @@ function getSpecialClassName(resourceAmount: number) {
   }
 }
 
+function setIsHidden(resName: string, hidden: boolean) {
+  game.resPool.setResourceIsHidden(resName, hidden);
+}
+
 // A resource row in the left-column resource table. The classic component had
 // a shouldComponentUpdate that re-rendered only while the row was visible in
 // the main table; here the parent re-renders every tick and propagates the
@@ -197,12 +201,9 @@ const WResourceRow: React.FC<WResourceRowProps> = (props) => {
     );
   }
 
-  const toggleView = () => {
-    game.resPool.setResourceIsHidden(res.name, !res.isHidden);
-  };
   const onClickName = (e: React.MouseEvent) => {
     if (isEditMode || e.ctrlKey || e.metaKey) {
-      toggleView();
+      setIsHidden(res.name, !res.isHidden);
     }
   };
 
@@ -230,10 +231,7 @@ const WResourceRow: React.FC<WResourceRowProps> = (props) => {
             type="checkbox"
             checked={getIsVisible(res)}
             title={"Toggle " + $I("resources." + res.name + ".title")}
-            onClick={toggleView}
-            // Added because React complains about untracked checkboxes otherwise.
-            // TODO(shoftee): address this at some point
-            onChange={() => {}}
+            onChange={(e) => setIsHidden(res.name, !e.target.checked)}
             style={{ display: "inline-block" }}
           />
         </div>
