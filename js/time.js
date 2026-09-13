@@ -2767,8 +2767,8 @@ class QueueManager {
     ];
   }
 
-  toggleAlphabeticalSort() {
-    this.alphabeticalSort = !this.alphabeticalSort;
+  setAlphabeticalSort(value) {
+    this.alphabeticalSort = value;
   }
 
   /**

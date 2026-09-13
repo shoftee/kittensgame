@@ -843,7 +843,7 @@ interface QueueManager {
   queueLength(): number;
   cap: number;
   queueSourcesArr: QueueOptions[];
-  toggleAlphabeticalSort(): void;
+  setAlphabeticalSort(value: boolean): void;
   queueItems: QueueItem[];
   addToQueue(
     name: string,

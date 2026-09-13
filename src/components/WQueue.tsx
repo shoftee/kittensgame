@@ -167,8 +167,8 @@ const WQueue: React.FC<WQueueProps> = ({ game }) => {
     itemOptions.push(<option key="empty">-</option>);
   }
 
-  const toggleAlphabetical = () => {
-    game.time.queue.toggleAlphabeticalSort();
+  const setAlphabeticalSort = (e: React.ChangeEvent<HTMLInputElement>) => {
+    game.time.queue.setAlphabeticalSort(e.target.checked);
     forceUpdate();
   };
 
@@ -233,7 +233,7 @@ const WQueue: React.FC<WQueueProps> = ({ game }) => {
         <input
           type="checkbox"
           checked={game.time.queue.alphabeticalSort}
-          onClick={toggleAlphabetical}
+          onChange={setAlphabeticalSort}
           style={{ display: "inline-block" }}
         />
         {$I("queue.alphabeticalToggle")}

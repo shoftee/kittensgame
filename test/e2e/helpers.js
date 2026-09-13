@@ -115,7 +115,6 @@ const BENIGN_ERRORS = [
   "google.com",
   "CoinGecko",
   "ERR_CONNECTION_REFUSED",
-  "Warning:",
   "KGNet request failed: GET /user/ status: 0 error",
 ];
 

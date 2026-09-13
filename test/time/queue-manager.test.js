@@ -1224,14 +1224,15 @@ describe("classes.queue.manager", () => {
     });
   });
 
-  describe("toggleAlphabeticalSort", () => {
-    it("flips the sort flag", () => {
+  describe("setAlphabeticalSort", () => {
+    it("sets the sort flag to the given value", () => {
       const { sut } = queueHarness();
-      const initial = sut.alphabeticalSort;
 
-      sut.toggleAlphabeticalSort();
+      sut.setAlphabeticalSort(false);
+      expect(sut.alphabeticalSort).toBe(false);
 
-      expect(sut.alphabeticalSort).toBe(!initial);
+      sut.setAlphabeticalSort(true);
+      expect(sut.alphabeticalSort).toBe(true);
     });
   });
 });
