@@ -1,6 +1,6 @@
 // E2E: the queue panel (WQueue) lets the player add and manage queue items.
 const { test, expect } = require("@playwright/test");
-const { loadGame } = require("./helpers");
+const { loadGame, unlockCatnip } = require("./helpers");
 
 // Open the right-hand Queue tab so the queue panel is visible and clickable.
 async function openQueue(page) {
@@ -148,6 +148,7 @@ test("hovering a queued field's label shows its tooltip", async ({ page }) => {
   test.setTimeout(60000);
   await loadGame(page);
   await openQueue(page);
+  await unlockCatnip(page);
   await unlockField(page);
 
   await page.locator("#queueViewport .queue-container button").first().click();
@@ -165,17 +166,18 @@ test("hovering a queued field's label shows its tooltip", async ({ page }) => {
   await label.hover();
   await expect(page.locator("#tooltip")).toBeVisible();
 
-  // The resolved building button's tooltip: description, the affordable
-  // catnip price, the effect line and the flavor. Values probed from the
-  // real render (11.20 = the second field's price; the queue item's own
-  // first field was bought during setup).
+  // The resolved building button's tooltip: description, the catnip price,
+  // the effect line and the flavor. Catnip is unlocked here (as it always
+  // is by the time fields can be queued), but the fresh game has no
+  // kittens and no stored catnip, so the price renders unaffordable as
+  // "0 / 10".
   const inner = page.locator("#tooltip .tooltip-inner");
   expect(await inner.locator(".desc").innerHTML()).toBe(
     "Plant some catnip to grow in the village. Fields have +50% production in Spring and -75% production in Winter",
   );
   await expect(inner.locator(".price-block")).toHaveCount(1);
   await expect(inner.locator(".price-block span").nth(0)).toHaveText("catnip");
-  await expect(inner.locator(".price-block span").nth(1)).toHaveText("11.20");
+  await expect(inner.locator(".price-block span").nth(1)).toHaveText("0 / 10");
   await expect(inner.locator(".effectName")).toHaveText(
     "Catnip production: 0.63/sec",
   );

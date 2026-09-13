@@ -127,7 +127,9 @@ test.describe("Building sell button e2e", () => {
       .filter({ hasText: "sell" });
     await calcinerSellLink.hover();
     const inner = page.locator("#tooltip .tooltip-inner");
-    await expect(inner.locator(".desc")).toHaveText(
+    // ".desc" alone would strict-match both the refund line and the
+    // smaller non-refundable note below it.
+    await expect(inner.locator(".desc:not(.small)")).toHaveText(
       "Sell to recover 50% of its cost.",
     );
     await expect(inner.locator(".desc.small")).toHaveText(
