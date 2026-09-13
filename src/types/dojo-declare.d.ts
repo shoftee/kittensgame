@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-function-type */
 /* eslint-disable @typescript-eslint/no-empty-object-type */
 /* eslint-disable no-var */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -124,10 +123,22 @@ declare var dojo: {
     ...args: any[]
   ): (...args: any[]) => any;
   hitch(scope: object, method: string, ...args: any[]): (...args: any[]) => any;
-  partial<T>(
-    method: (this: T, ...args: any[]) => any,
-    ...args: any[]
-  ): (this: T, ...args: any[]) => any;
+  /**
+   * Binds the leading arguments of `method`, dojo.partial-style: the
+   * returned function forwards call-time arguments after the bound ones.
+   * `P` is inferred from the bound arguments, `R` is what remains of
+   * `method`'s parameter list, so the result is a function of exactly the
+   * unbound parameters (zero parameters when everything was bound).
+   */
+  partial<
+    This,
+    P extends readonly unknown[],
+    R extends readonly unknown[],
+    Ret,
+  >(
+    method: (this: This, ...args: [...P, ...R]) => Ret,
+    ...bound: P
+  ): (this: This, ...args: R) => Ret;
   animateProperty(args: any): any;
   isIE: number;
   version: {
