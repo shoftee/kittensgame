@@ -1050,25 +1050,7 @@ registerClass("classes.ui.ChallengeBtnController", ChallengeBtnController);
 
 class ChallengesTab extends com.nuclearunicorn.game.ui.tab {
   render(container) {
-    // The React panels key their collapse state in challenges.panelData by
-    // the i18n'd titles used in WChallengesTab; the entries must exist by
-    // render time, so the classic renderer seeds them here.
-    // TODO: key panelData by stable ids instead of i18n'd display strings —
-    // a label change orphans the collapse state and desyncs the seeder.
-    const panelData = this.game.challenges.panelData;
-    const panelIds = [
-      $I("challendge.panel.label"),
-      $I("challendge.reserves.panel.label"),
-    ];
-    for (const challenge of this.game.challenges.challenges) {
-      panelIds.push($I("challendge.effects.panel.label", [challenge.label]));
-    }
-    for (const panelId of panelIds) {
-      if (!panelData[panelId]) {
-        panelData[panelId] = { collapsed: false };
-      }
-    }
-    createRoot(container).render($r(WChallengesTab, { game: this.game }));
+    renderSync(createRoot(container), $r(WChallengesTab));
   }
 }
 

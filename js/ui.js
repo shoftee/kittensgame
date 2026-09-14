@@ -794,11 +794,7 @@ class DesktopUI extends UISystem {
       this.appRoot = createRoot(container);
     }
 
-    this.appRoot.render(
-      $r(WApp, {
-        game: this.game,
-      }),
-    );
+    renderSync(this.appRoot, $r(WApp, { game: this.game }));
   }
 
   //---------------------------------------------------------------
@@ -1442,3 +1438,13 @@ class DesktopUI extends UISystem {
 }
 
 registerClass("classes.ui.DesktopUI", DesktopUI);
+
+// Classic code mounts React components and reads the DOM right after, but
+// React 18 commits root.render() asynchronously. Force a synchronous commit
+// so the classic render contract (DOM is updated when render() returns)
+// holds, the way DesktopUI's tooltip root already renders.
+function renderSync(root, element) {
+  ReactDOM.flushSync(() => {
+    root.render(element);
+  });
+}

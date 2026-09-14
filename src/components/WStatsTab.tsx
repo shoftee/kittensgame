@@ -1,9 +1,5 @@
 import * as React from "react";
 
-interface WStatsTabProps {
-  game: GamePage;
-}
-
 interface Row {
   name: string;
   title: string;
@@ -15,7 +11,7 @@ interface Group {
   stats: Row[];
 }
 
-const WStatsTab: React.FC<WStatsTabProps> = ({ game }) => {
+const WStatsTab: React.FC = () => {
   const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
 
   React.useEffect(() => {

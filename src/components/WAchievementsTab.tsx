@@ -2,6 +2,7 @@ import * as React from "react";
 import clsx from "clsx";
 
 import WPanel from "./WPanel";
+import useRegisteredPanel from "./useRegisteredPanel";
 
 interface FurColorAndVariety {
   color?: string;
@@ -17,17 +18,7 @@ interface BadgeRowView {
   furColor?: FurColorAndVariety;
 }
 
-interface WAchievementsTabProps {
-  game: GamePage;
-  achievementsPanel: Panel;
-  badgesPanel: Panel;
-}
-
-const WAchievementsTab: React.FC<WAchievementsTabProps> = ({
-  game,
-  achievementsPanel,
-  badgesPanel,
-}) => {
+const WAchievementsTab: React.FC = () => {
   const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
 
   React.useEffect(() => {
@@ -36,6 +27,15 @@ const WAchievementsTab: React.FC<WAchievementsTabProps> = ({
       unsubscribe(handle);
     };
   }, []);
+
+  const achievementsPanel = useRegisteredPanel(
+    game.achievements,
+    $I("achievements.panel.label"),
+  );
+  const badgesPanel = useRegisteredPanel(
+    game.achievements,
+    $I("badges.panel.label"),
+  );
 
   // Mirrors Panel.collapse: the panel object owns its runtime collapsed
   // flag, and onToggle lets the manager's registerPanel hook mirror it

@@ -244,7 +244,7 @@ dojo.declare(
 
 class StatsTab extends com.nuclearunicorn.game.ui.tab {
   render(container) {
-    createRoot(container).render($r(WStatsTab, { game: this.game }));
+    renderSync(createRoot(container), $r(WStatsTab, { game: this.game }));
   }
 }
 

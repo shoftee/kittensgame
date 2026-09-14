@@ -693,29 +693,7 @@ registerClass("classes.managers.Achievements", Achievements);
 
 class AchTab extends com.nuclearunicorn.game.ui.tab {
   render(container) {
-    // The whole-tab component renders the classic Panel shells as React;
-    // register the two shells with the manager the way the classic
-    // AchievementsPanel/BadgesPanel did via the Panel constructor, so
-    // TabManager.registerPanel owns the seed/restore/write-back of the
-    // collapse state in achievements.panelData.
-    const makePanelState = () => ({
-      collapsed: false,
-      onToggle: function () {},
-    });
-    const achievementsPanel = makePanelState();
-    const badgesPanel = makePanelState();
-    this.game.achievements.registerPanel(
-      $I("achievements.panel.label"),
-      achievementsPanel,
-    );
-    this.game.achievements.registerPanel($I("badges.panel.label"), badgesPanel);
-    createRoot(container).render(
-      $r(WAchievementsTab, {
-        game: this.game,
-        achievementsPanel: achievementsPanel,
-        badgesPanel: badgesPanel,
-      }),
-    );
+    renderSync(createRoot(container), $r(WAchievementsTab));
   }
 }
 

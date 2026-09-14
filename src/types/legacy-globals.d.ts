@@ -42,6 +42,9 @@ interface JqXhrLike<T = any> {
 }
 
 /** jQuery 3.6 (lib/jQuery.js), typed at the call sites the port uses. */
+declare var $: JQueryGlobal;
+declare var jQuery: JQueryGlobal;
+
 interface JQueryGlobal {
   (el: Window | HTMLDocument | HTMLElement): JQueryNode;
   (selector: string, context?: JQueryNode): JQueryNode;
@@ -97,33 +100,10 @@ interface JQueryNode {
 
 /** i18n */
 declare function $I(key: string, args?: any[]): string;
-
-/** jQuery (vendored) */
-declare var $: JQueryGlobal;
-declare var jQuery: JQueryGlobal;
+declare var i18nLang: any;
 
 /** localStorage wrapper (may be a stub object on old IE) */
 declare var LCstorage: { [key: string]: any };
-
-/** Legacy namespace trees populated by dojo.declare("com...."/"classes....") */
-declare var com: any;
-declare var classes: any;
-declare var mixin: any;
-
-/** game entry points / misc globals referenced across files */
-declare var game: any;
-declare var gamePage: any;
-declare var $r: any;
-declare var React: any;
-
-/** Ported React components exposed on window by src/components/* (see eslint globals) */
-declare var i18nLang: any;
-declare var WApp: any;
-declare var WChallengesTab: any;
-declare var WAchievementsTab: any;
-declare var WStatsTab: any;
-declare var createRoot: typeof import("react-dom/client").createRoot;
-declare var unsafeWindow: any;
 
 /** lz-string (vendored) — save blob compression */
 declare var LZString: {
@@ -133,6 +113,34 @@ declare var LZString: {
   decompressFromUTF16(input: string): string;
 };
 
+/** Legacy namespace trees populated by dojo.declare("com...."/"classes....") */
+declare var com: any;
+declare var classes: any;
+declare var mixin: any;
+
+declare var registerClass: (className: string, cls: any) => void;
+
+/** game entry points / misc globals referenced across files */
+declare var game: any;
+declare var gamePage: any;
+
+/** Ported React components exposed on window by src/components/* (see eslint globals) */
+declare var unsafeWindow: any;
+/** React plus the legacy members src/react.ts grafts onto it for classic code (render/unmountComponentAtNode/findDOMNode/createClass). */
+declare var React: typeof import("react") &
+  typeof import("react-dom") & {
+    createClass: typeof import("create-react-class");
+  };
+declare var $r: typeof React.createElement;
+declare var ReactDOM: typeof import("react-dom");
+declare var createRoot: typeof import("react-dom/client").createRoot;
+
+/** Components already migrated to React.FC */
+declare var WApp: any;
+declare var WChallengesTab: any;
+declare var WAchievementsTab: any;
+declare var WStatsTab: any;
+
 /** mitt (vendored, lib/mitt.js) — tiny pub/sub bus */
 declare var mitt: <T = any>(
   all?: Map<string, any>,
@@ -141,8 +149,6 @@ declare var mitt: <T = any>(
   off(type: string, handler?: (event: T) => void): void;
   emit(type: string, event?: T): void;
 };
-
-declare var registerClass: (className: string, cls: any) => void;
 
 interface Window {
   /** New Relic browser agent; absent unless the page was served with it */
