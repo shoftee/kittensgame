@@ -282,6 +282,12 @@ interface TabManager {
     keys: string[],
     replacer?: MetadataReplacer,
   ): FilteredMetadata[];
+  /** Collapse-state mirror, keyed by panel title; written by registerPanel's onToggle hook. */
+  panelData: Record<string, Panel>;
+  /**
+   * Registers a panel with the manager. When panels are toggled, panel.onToggle will be called.
+   */
+  registerPanel(id: string, panel: Panel): void;
 }
 
 interface Job {
@@ -320,7 +326,6 @@ interface ScienceManager extends TabManager {
 interface ChallengesManager extends TabManager {
   isActive(challengeId: string): boolean;
   challenges: Challenge[];
-  panelData: Record<string, PanelState>;
   reserves: ReservesManager;
   getChallenge(challengeId: string): Challenge;
   anyChallengeActive(): boolean;
@@ -345,8 +350,9 @@ interface Challenge {
   totalEffectsCached?: Record<string, number>;
 }
 
-interface PanelState {
+interface Panel {
   collapsed: boolean;
+  onToggle(collapsed: boolean): void;
 }
 
 interface ReserveKitten extends GamePop {

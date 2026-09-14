@@ -1,6 +1,8 @@
 import * as React from "react";
 import clsx from "clsx";
 
+import WPanel from "./WPanel";
+
 interface FurColorAndVariety {
   color?: string;
   variety?: string;
@@ -17,9 +19,15 @@ interface BadgeRowView {
 
 interface WAchievementsTabProps {
   game: GamePage;
+  achievementsPanel: Panel;
+  badgesPanel: Panel;
 }
 
-const WAchievementsTab: React.FC<WAchievementsTabProps> = ({ game }) => {
+const WAchievementsTab: React.FC<WAchievementsTabProps> = ({
+  game,
+  achievementsPanel,
+  badgesPanel,
+}) => {
   const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
 
   React.useEffect(() => {
@@ -29,10 +37,34 @@ const WAchievementsTab: React.FC<WAchievementsTabProps> = ({ game }) => {
     };
   }, []);
 
+  // Mirrors Panel.collapse: the panel object owns its runtime collapsed
+  // flag, and onToggle lets the manager's registerPanel hook mirror it
+  // into panelData so re-created panels restore their state.
+  const collapsePanel = (panel: Panel, collapsed: boolean) => () => {
+    panel.collapsed = collapsed;
+    panel.onToggle(collapsed);
+    forceUpdate();
+  };
+
   return (
     <>
-      {buildAchievementsBlock(game)}
-      {buildBadgesBlock(game)}
+      <WPanel
+        title={$I("achievements.panel.label")}
+        collapsed={achievementsPanel.collapsed}
+        onToggle={collapsePanel(
+          achievementsPanel,
+          !achievementsPanel.collapsed,
+        )}
+      >
+        {buildAchievementsBlock(game)}
+      </WPanel>
+      <WPanel
+        title={$I("badges.panel.label")}
+        collapsed={badgesPanel.collapsed}
+        onToggle={collapsePanel(badgesPanel, !badgesPanel.collapsed)}
+      >
+        {buildBadgesBlock(game)}
+      </WPanel>
     </>
   );
 };

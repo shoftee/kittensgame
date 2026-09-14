@@ -78,7 +78,7 @@ const WActionButton: React.FC<{
   );
 };
 
-function togglePanel(panel: PanelState, forceUpdate: () => void) {
+function togglePanel(panel: Panel, forceUpdate: () => void) {
   return () => {
     panel.collapsed = !panel.collapsed;
     forceUpdate();
