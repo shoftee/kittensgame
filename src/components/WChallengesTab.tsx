@@ -1,9 +1,10 @@
 import * as React from "react";
 
+import useRegisteredPanel from "./useRegisteredPanel";
+import useUiUpdate from "./useUiUpdate";
 import WButton from "./WButton";
 import WPanel from "./WPanel";
 import WTooltipContent from "./WTooltipContent";
-import useRegisteredPanel from "./useRegisteredPanel";
 
 interface ChallengeEffectRow {
   displayEffectName: string;
@@ -449,14 +450,7 @@ function buildEffectPanels(game: GamePage, forceUpdate: () => void) {
 }
 
 const WChallengesTab: React.FC = () => {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+  const forceUpdate = useUiUpdate();
 
   return (
     <>

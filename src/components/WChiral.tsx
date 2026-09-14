@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import useUiUpdate from "./useUiUpdate";
+
 // A small text-shell command parser (port of the classic dojo class Bash).
 interface BashCommands {
   [key: string]: { exec?: () => void };
@@ -115,14 +117,7 @@ const WTerminal: React.FC<WTerminalProps> = ({ onSubmit }) => {
 };
 
 const WChiral: React.FC<{ game: GamePage }> = ({ game }) => {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+  useUiUpdate();
 
   const sendCommand = (command: string) => {
     game.server.sendCommand(command);

@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import * as React from "react";
 
+import useUiUpdate from "./useUiUpdate";
 import WTooltipContent from "./WTooltipContent";
 
 interface WQueueItemProps {
@@ -126,14 +127,7 @@ const WQueueItem: React.FC<WQueueItemProps> = ({
 const WQueue: React.FC = () => {
   const [typeId, setTypeId] = React.useState("buildings");
   const [itemIndex, setItemIndex] = React.useState<number | null>(null);
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+  const forceUpdate = useUiUpdate();
 
   const typeIdState = typeId;
   const options = game.time.queue.getQueueOptions(typeIdState);

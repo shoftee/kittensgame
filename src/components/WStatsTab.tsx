@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import useUiUpdate from "./useUiUpdate";
+
 interface Row {
   name: string;
   title: string;
@@ -12,14 +14,7 @@ interface Group {
 }
 
 const WStatsTab: React.FC = () => {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+  useUiUpdate();
 
   const groups: Group[] = game.stats.statGroups.map((statGroup) => ({
     title: statGroup.title,

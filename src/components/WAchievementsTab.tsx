@@ -1,8 +1,9 @@
-import * as React from "react";
 import clsx from "clsx";
+import * as React from "react";
 
-import WPanel from "./WPanel";
 import useRegisteredPanel from "./useRegisteredPanel";
+import useUiUpdate from "./useUiUpdate";
+import WPanel from "./WPanel";
 
 interface FurColorAndVariety {
   color?: string;
@@ -19,14 +20,7 @@ interface BadgeRowView {
 }
 
 const WAchievementsTab: React.FC = () => {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+  const forceUpdate = useUiUpdate();
 
   const achievementsPanel = useRegisteredPanel(
     game.achievements,

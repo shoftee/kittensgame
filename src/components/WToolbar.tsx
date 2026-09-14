@@ -1,4 +1,7 @@
 import * as React from "react";
+
+import useUiUpdate from "./useUiUpdate";
+import WLogin from "./WLogin";
 import {
   WToolbarHappiness,
   WToolbarEnergy,
@@ -6,17 +9,9 @@ import {
   WToolbarFPS,
   WBLS,
 } from "./WToolbarIcons";
-import WLogin from "./WLogin";
 
 const WToolbar: React.FC = () => {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+  useUiUpdate();
 
   const icons = [
     <WToolbarFPS game={game} key="fps" />,

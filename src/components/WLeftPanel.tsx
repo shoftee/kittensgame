@@ -1,4 +1,6 @@
 import * as React from "react";
+
+import useUiUpdate from "./useUiUpdate";
 import WResourceTable from "./WResourceTable";
 import WPins from "./WPins";
 import WCraftTable from "./WCraftTable";
@@ -10,14 +12,7 @@ declare global {
 }
 
 const WLeftPanel: React.FC = () => {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+  useUiUpdate();
 
   const getResources = (): GameResource[] => {
     const resPool: GameResource[] = [];
