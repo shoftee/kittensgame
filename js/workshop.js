@@ -1,3 +1,4 @@
+// @ts-check
 dojo.declare(
   "classes.managers.WorkshopManager",
   com.nuclearunicorn.core.TabManager,

@@ -1,7 +1,4 @@
-/* global
-    WStatsTab
-*/
-
+// @ts-check
 dojo.declare(
   "classes.managers.StatsManager",
   com.nuclearunicorn.core.TabManager,

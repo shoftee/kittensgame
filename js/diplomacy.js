@@ -1,7 +1,9 @@
+// @ts-check
 /**
  * Diplomacy
  */
 dojo.declare("classes.managers.DiplomacyManager", null, {
+  id: null,
   game: null,
 
   defaultGoldCost: 15,
@@ -1684,6 +1686,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
   },
 
   //isHodl settles the sale at the pre-switch price, see getCryptoPrice
+  /** @this {DiplomacyManager} */
   sellBcoin: function (isHodl) {
     var amt =
       this.game.resPool.get("blackcoin").value *
@@ -1938,7 +1941,7 @@ class CrashBcoinButtonController
 
   updateEnabled(model) {
     super.updateEnabled(model);
-    model.enabled &= this.game.calendar.getCryptoPrice() > 550;
+    model.enabled &&= this.game.calendar.getCryptoPrice() > 550;
   }
 
   fetchExtendedModel(model) {

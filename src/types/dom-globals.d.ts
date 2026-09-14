@@ -9,5 +9,5 @@ declare global {
   const unsubscribe: (handle: unknown) => void;
 
   /** React.createElement, re-exposed by src/react.ts for classic call sites. */
-  const $r: typeof React.createElement;
+  declare var $r: typeof React.createElement;
 }

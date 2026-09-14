@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * dojo bridge for react components, use this sparringly
  * (TODO: consider using HOC for boilerplate like)
@@ -72,17 +73,17 @@ class UISystem {
 
   updateOptions() {}
 
-  unlockScheme(name) {}
+  unlockScheme(_name) {}
 
   relockSchemes() {}
 
-  notifyLogEvent(logmsg) {}
+  notifyLogEvent(_logmsg) {}
 
-  confirm(title, msg, callbackOk, callbackCancel) {}
+  confirm(_title, _msg, _callbackOk, _callbackCancel) {}
 
-  openPopupPage(pageName) {}
+  openPopupPage(_pageName) {}
 
-  pulse(node) {}
+  pulse(_node) {}
 
   displayAutosave() {}
 
@@ -92,7 +93,7 @@ class UISystem {
 
   renderConsoleLog() {}
 
-  saveExport(encodedData) {}
+  saveExport(_encodedData) {}
 
   observeCallback() {}
 
@@ -138,6 +139,7 @@ class DesktopUI extends UISystem {
     this.toolbar = null;
     this.calenderDivTooltip = null;
     this.calendarSignSpanTooltip = null;
+    this.logMessagesToFade = null;
 
     /** Per-tick refresh hook for the shared #tooltip, set by attachTooltip. */
     this.tooltipUpdateFunc = null;
@@ -328,7 +330,7 @@ class DesktopUI extends UISystem {
         //left arrow, right arrow
         var visibleTabs = [];
         var activeTabIndex = 0;
-        for (var i = 0; i < this.game.tabs.length; i++) {
+        for (let i = 0; i < this.game.tabs.length; i++) {
           var tab = this.game.tabs[i];
           if (tab.visible) {
             if (tab.tabId == this.game.ui.activeTabId) {
@@ -349,7 +351,7 @@ class DesktopUI extends UISystem {
         keybind.name != this.game.ui.activeTabId
       ) {
         // If a keybound is found and the tab isn't current
-        for (var i = 0; i < this.game.tabs.length; i++) {
+        for (let i = 0; i < this.game.tabs.length; i++) {
           if (
             this.game.tabs[i].tabId === keybind.name &&
             this.game.tabs[i].visible
@@ -499,7 +501,7 @@ class DesktopUI extends UISystem {
 
     var visibleTabs = [];
 
-    for (var i = 0; i < game.tabs.length; i++) {
+    for (let i = 0; i < game.tabs.length; i++) {
       var tab = game.tabs[i];
       tab.domNode = null;
       if (tab.visible) {
@@ -507,7 +509,7 @@ class DesktopUI extends UISystem {
       }
     }
 
-    for (var i = 0; i < visibleTabs.length; i++) {
+    for (let i = 0; i < visibleTabs.length; i++) {
       var tab = visibleTabs[i];
 
       tab.updateTab();
@@ -546,7 +548,7 @@ class DesktopUI extends UISystem {
       }
     }
 
-    for (var i = 0; i < game.tabs.length; i++) {
+    for (let i = 0; i < game.tabs.length; i++) {
       var tab = game.tabs[i];
 
       if (this.activeTabId == tab.tabId) {
@@ -583,6 +585,7 @@ class DesktopUI extends UISystem {
               tooltip += "<br>";
             }
 
+            /** @type {any} */
             var trueYear = Math.trunc(this.trueYear());
             if (trueYear > displayThreshold) {
               trueYear = trueYear.toLocaleString();
@@ -1037,7 +1040,7 @@ class DesktopUI extends UISystem {
     var notationSelect = $("#notationSelector");
     notationSelect.empty();
     var notations = new classes.KGConfig().statics.notations;
-    for (var i in notations) {
+    for (const i in notations) {
       $("<option />")
         .attr("value", notations[i])
         .text($I("opts.notation." + notations[i]))
@@ -1220,6 +1223,7 @@ class DesktopUI extends UISystem {
   _createFilter(filter, fId, filtersDiv) {
     var id = "filter-" + fId;
 
+    /** @type {any} */
     var checkbox = dojo.create(
       "input",
       {

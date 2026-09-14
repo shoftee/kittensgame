@@ -1,3 +1,4 @@
+// @ts-check
 dojo.declare(
   "classes.managers.TimeManager",
   com.nuclearunicorn.core.TabManager,
@@ -333,7 +334,7 @@ dojo.declare(
             daysOffsetLeft = 0;
             break;
           }
-          if (result[1] & redshiftQueueWorked) {
+          if (result[1] && redshiftQueueWorked) {
             var daysNeeded = result[0]; // + 5; //let's have a little bit more days in case steamwork automation messes things up.
             if (daysNeeded < 1) {
               //There are legitimate cases in which the number of days needed would be less than 1.
@@ -787,14 +788,14 @@ dojo.declare(
       cal.day = 0;
       cal.season = 0;
 
-      for (var i = 0; i < amt; i++) {
+      for (let i = 0; i < amt; i++) {
         var remainingDaysInCurrentYear =
           i == 0 ? remainingDaysInFirstYear : daysPerYear;
         var remainingTicksInCurrentYear =
           remainingDaysInCurrentYear * cal.ticksPerDay;
 
         // Space ETA
-        for (var j in game.space.planets) {
+        for (const j in game.space.planets) {
           var planet = game.space.planets[j];
           if (planet.unlocked && !planet.reached) {
             planet.routeDays = Math.max(
@@ -808,7 +809,7 @@ dojo.declare(
         if (shatterTCGain > 0) {
           // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
           var limits = {};
-          for (var j = 0; j < game.resPool.resources.length; j++) {
+          for (let j = 0; j < game.resPool.resources.length; j++) {
             var res = game.resPool.resources[j];
             limits[res.name] = Math.max(
               res.value,
@@ -924,7 +925,7 @@ dojo.declare(
         if (shatterTCGain > 0) {
           // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
           var limits = {};
-          for (var j = 0; j < game.resPool.resources.length; j++) {
+          for (let j = 0; j < game.resPool.resources.length; j++) {
             var res = game.resPool.resources[j];
             limits[res.name] = Math.max(
               res.value,
@@ -944,7 +945,7 @@ dojo.declare(
               remainingTicksInCurrentCycle * shatterTCGain,
             );
           }
-          for (var j = 0; j < game.resPool.resources.length; j++) {
+          for (let j = 0; j < game.resPool.resources.length; j++) {
             var res = game.resPool.resources[j];
             res.value = Math.min(res.value, limits[res.name]);
           }
@@ -1066,7 +1067,7 @@ dojo.declare(
           cal.yearsPerCycle - cal.cycleYear,
           maxYearsShattered,
         );
-        for (j = 1; j < cal.cyclesPerEra; j++) {
+        for (let j = 1; j < cal.cyclesPerEra; j++) {
           remainingCyclesYears[(cal.cycle + j) % 10] += Math.min(
             cal.yearsPerCycle,
             maxYearsShattered,
@@ -1095,7 +1096,7 @@ dojo.declare(
           // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
           var limits = {};
           var delta = {};
-          for (var j = 0; j < game.resPool.resources.length; j++) {
+          for (let j = 0; j < game.resPool.resources.length; j++) {
             var res = game.resPool.resources[j];
             var resLimit = Math.max(
               res.value,
@@ -1119,7 +1120,7 @@ dojo.declare(
               ticksInCurrentCycle * shatterTCGain,
             );
           }
-          for (var j = 0; j < game.resPool.resources.length; j++) {
+          for (let j = 0; j < game.resPool.resources.length; j++) {
             var res = game.resPool.resources[j];
             /*
                     if resource can be destroyed by ai:
@@ -1186,9 +1187,7 @@ dojo.declare(
         remainingDaysInFirstYear = cal.daysPerSeason * cal.seasonsPerYear;
       }
       if (maxYearsShattered < 0) {
-        console.error(
-          "max years shattered negative " + toString(maxYearsShattered),
-        );
+        console.error("max years shattered negative " + maxYearsShattered);
       }
       cal.year += maxYearsShattered;
       cal.onNewYears(endYear == cal.year, maxYearsShattered, false);
@@ -2703,7 +2702,7 @@ class QueueManager {
   /** @type {GamePage} */
   game = null;
   alphabeticalSort = true;
-  /** @type {{ name: name, type: type, label: label, value: amtToQueue }[]} */
+  /** @type {QueueItem[]} */
   queueItems = [];
   cap = 0;
   baseCap = 3;
@@ -3057,10 +3056,9 @@ class QueueManager {
    * }]
    *
    * @param {*} type: queue type (buildings, upgrades, etc.). See game.time.queue.queueSources
-   * @returns {{name:string, label:string}[]}
+   * @returns {QueueOptions[]}
    */
   getQueueOptionsUnsorted(type) {
-    /** @type {{name:string, label:string}[]} */
     const options = [];
     switch (type) {
       case "buildings": {
@@ -3306,12 +3304,6 @@ class QueueManager {
     }
   }
 
-  listDrop(_event) {
-    //this.queueItems.pop();
-    this.dropLastItem();
-    this.showList();
-  }
-
   getQueueElementModel(el) {
     const controllerAndModel = this.getQueueElementControllerAndModel(el);
     if (controllerAndModel) {
@@ -3326,6 +3318,7 @@ class QueueManager {
       return;
     }
 
+    /** @type {any} */
     let props = {
       id: itemMetaRaw.name,
       isInQueue: true,

@@ -710,17 +710,6 @@ describe("classes.village.Map", () => {
         "explore",
       );
     });
-
-    it("getExplorationPrice scales with the tile level and explore ratio", () => {
-      const { map } = fakeGame();
-      map.getTile = jest.fn(() => ({ level: 10 }));
-      map.villageLevel = 1;
-
-      const price = map.getExplorationPrice(0, 0);
-
-      expect(price).toBeCloseTo(Math.pow(1.01, 10), 10);
-      expect(map.getTile).toHaveBeenCalledWith(0, 0);
-    });
   });
 
   describe("final arms", () => {

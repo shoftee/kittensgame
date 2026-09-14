@@ -1,3 +1,4 @@
+// @ts-check
 dojo.declare(
   "classes.managers.ResourceManager",
   com.nuclearunicorn.core.TabManager,
@@ -615,7 +616,7 @@ dojo.declare(
         res.value = 0;
         res.unlocked = false;
         if (!res.isRefundable) {
-          res.isRefundable = function (game) {
+          res.isRefundable = function (_game) {
             return !this.isNotRefundable;
           };
         }
@@ -749,10 +750,12 @@ dojo.declare(
       }
     },
 
+    /** @this {ResourceManager} */
     addResPerTick: function (name, value) {
       return this.addRes(this.get(name), value, false);
     },
 
+    /** @this {ResourceManager} */
     addResEvent: function (name, value) {
       return this.addRes(this.get(name), value, true);
     },
@@ -784,7 +787,7 @@ dojo.declare(
       }
 
       // Remove from resources now to calculate others actions with updated resources
-      for (var i in from) {
+      for (const i in from) {
         this.addResPerTick(from[i].res, -from[i].amt * amt);
       }
 

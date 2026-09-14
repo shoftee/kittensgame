@@ -1,7 +1,12 @@
+// @ts-check
 /**
  * Calendar class. Manages time, seasons and random events of the game
  */
+/** @type {CalendarManager} */
 class Calendar {
+  /**
+   * @param {GamePage} game
+   */
   constructor(game, displayElement) {
     this.seasons = [
       {
@@ -1290,7 +1295,7 @@ class Calendar {
     if (this.year % 1000 === 0) {
       this.game.resPool.addResEvent("paragon", 1);
       this.game.stats.getStat("totalParagon").val++;
-      var kittens = this.game.resPool.get("kittens").value;
+      var _kittens = this.game.resPool.get("kittens").value;
 
       // holy genocide karma effect
       this.game.religion.pactsManager.pactsMilleniumKarmaKittens(1);
@@ -1517,6 +1522,3 @@ class Calendar {
   }
 }
 registerClass("com.nuclearunicorn.game.Calendar", Calendar);
-
-class Event {}
-registerClass("com.nuclearunicorn.game.calendar.Event", Event);

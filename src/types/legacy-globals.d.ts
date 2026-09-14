@@ -43,29 +43,48 @@ interface JqXhrLike<T = any> {
 
 /** jQuery 3.6 (lib/jQuery.js), typed at the call sites the port uses. */
 interface JQueryGlobal {
-  (el: Window | HTMLElement | string): JQueryNode;
-  (selector: string): JQueryNode;
+  (el: Window | HTMLDocument | HTMLElement): JQueryNode;
+  (selector: string, context?: JQueryNode): JQueryNode;
   Deferred(): any;
   ajax<T = any>(settings: JQueryAjaxSettings): JqXhrLike<T>;
   extend(bool, any, any);
+  getJSON(url: string);
 }
 
 interface JQueryNode {
   hide(): void;
   show(): void;
   val(): string;
+  val(newValue: unknown): void;
+  last(): JQueryNode;
   get(index: number): Element;
-  attr(key: string, value: any): void;
+
+  attr(key: string, value: any): JQueryNode;
+  removeAttr(key: string): void;
   is(selector: string): boolean;
-  html(html: string): void;
-  animate<HTMLElement_1 extends HTMLElement = HTMLElement>(
-    node: HTMLElement_1,
-  ): JQueryNode;
+  text(text: string): JQueryNode;
+  html(html: string): JQueryNode;
+  empty(): JQueryNode;
+  css(key: string, value: string): JQueryNode;
+  addClass(className: string): JQueryNode;
+  removeClass(className?: string): JQueryNode;
+  toggleClass(className: string, state: boolean): JQueryNode;
+  detach(): JQueryNode;
+  appendTo(selector: string): JQueryNode;
+  appendTo(selector: JQueryNode): JQueryNode;
+
+  animate<E extends HTMLElement = HTMLElement>(node: E): JQueryNode;
   animate(
     props: Record<string, number | string>,
     duration?: number,
     complete?: () => void,
   ): JQueryNode;
+
+  on(events: string, handler: (e: any) => any): JQueryNode;
+  click(handler: (e: MouseEvent) => any): JQueryNode;
+  unbind(): JQueryNode;
+  select(): JQueryNode;
+
   toggle(boolean);
   offset();
   scrollTop();
@@ -96,6 +115,13 @@ declare var game: any;
 declare var gamePage: any;
 declare var $r: any;
 declare var React: any;
+
+/** Ported React components exposed on window by src/components/* (see eslint globals) */
+declare var i18nLang: any;
+declare var WApp: any;
+declare var WChallengesTab: any;
+declare var WAchievementsTab: any;
+declare var WStatsTab: any;
 declare var createRoot: typeof import("react-dom/client").createRoot;
 declare var unsafeWindow: any;
 

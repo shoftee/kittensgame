@@ -1,6 +1,4 @@
-/* global
-    WAchievementsTab
-*/
+// @ts-check
 
 // TODO(shoftee): rename to AchievementsManager
 class Achievements extends com.nuclearunicorn.core.TabManager {

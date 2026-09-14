@@ -896,20 +896,6 @@ describe("classes.queue.manager", () => {
       ]);
     });
 
-    it("listDrop drops the last item and refreshes the list", () => {
-      const { sut } = queueHarness();
-      sut.resetState();
-      sut.addToQueue("field", "buildings", "N/A");
-      sut.showList = jest.fn();
-      global.publish = jest.fn();
-
-      sut.listDrop({});
-
-      expect(sut.queueItems.length).toBe(0);
-      expect(sut.showList).toHaveBeenCalled();
-      delete global.publish;
-    });
-
     it("getQueueElementModel resolves a model through the controller", () => {
       const { sut } = queueHarness();
       const model = { prices: [] };

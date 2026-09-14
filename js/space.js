@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Behold the bringer of light!
  */
@@ -1075,17 +1076,17 @@ dojo.declare(
         });
       }
       // Keep default route days to reset state after reset or load
-      for (var i in this.planets) {
+      for (const i in this.planets) {
         this.planets[i].routeDaysDefault = this.planets[i].routeDays;
       }
       this.setEffectsCachedExisting();
 
       // Cache spaceBuildingsMap
-      for (var i = 0; i < this.planets.length; i++) {
+      for (let i = 0; i < this.planets.length; i++) {
         var spaceBuildings = this.planets[i].buildings.map(function (building) {
           return building.name;
         });
-        for (var j = 0; j < spaceBuildings.length; j++) {
+        for (let j = 0; j < spaceBuildings.length; j++) {
           this.spaceBuildingsMap.push(spaceBuildings[j]);
         }
       }
@@ -1184,7 +1185,7 @@ dojo.declare(
     },
 
     update: function () {
-      for (var i in this.planets) {
+      for (const i in this.planets) {
         var planet = this.planets[i];
 
         if (!planet.reached && planet.unlocked) {
@@ -1202,7 +1203,7 @@ dojo.declare(
           }
         }
 
-        for (var j in planet.buildings) {
+        for (const j in planet.buildings) {
           var bld = planet.buildings[j];
 
           if (!bld.unlocked && planet.reached) {
@@ -1210,7 +1211,7 @@ dojo.declare(
               bld.unlocked = true;
             } else if (bld.requiredTech) {
               var isUnlocked = true;
-              for (var i = bld.requiredTech.length - 1; i >= 0; i--) {
+              for (let i = bld.requiredTech.length - 1; i >= 0; i--) {
                 var tech = this.game.science.get(bld.requiredTech[i]);
                 if (!tech.researched) {
                   isUnlocked = false;
