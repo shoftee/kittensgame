@@ -83,7 +83,7 @@ test.describe("building button tooltip", () => {
       game.resPool.get("wood").value = 2;
       game.opts.paused = true;
       game.isPaused = true;
-      gamePage.render();
+      game.render();
       game.ui.render();
     });
   }
@@ -96,7 +96,7 @@ test.describe("building button tooltip", () => {
       hut.unlockable = true;
       hut.unlocked = true;
       game.resPool.get("wood").value = 2;
-      gamePage.render();
+      game.render();
       game.ui.render();
     });
 
@@ -134,7 +134,7 @@ test.describe("building button tooltip", () => {
       // limits here so the asterisks below are deterministic, not a race with
       // the first in-flight tick.
       game.resPool.updateMaxValueAll();
-      gamePage.render();
+      game.render();
       game.ui.render();
     });
 
@@ -225,7 +225,7 @@ test.describe("building button tooltip", () => {
       game.village.sim.addKitten();
       game.village.sim.addKitten();
       game.village.assignJob({ name: "woodcutter" }, 2);
-      gamePage.render();
+      game.render();
     });
     // Cache refresh: exactly what a tick does before the UI update.
     await refreshRates(page);

@@ -21,7 +21,7 @@ async function showResource(page, name) {
     game.bld.get("barn").on += 50;
     game.calculateAllEffects();
     game.updateCaches();
-    gamePage.render();
+    game.render();
   }, name);
 }
 
@@ -65,7 +65,7 @@ test.describe("row visibility", () => {
       const res = game.resPool.get("catnip");
       res.unlocked = true;
       res.visible = false;
-      gamePage.render();
+      game.render();
     });
 
     await expect(page.locator(".res-row.resource_catnip")).toHaveCount(0);
@@ -83,7 +83,7 @@ test.describe("row visibility", () => {
       res.unlocked = true;
       res.visible = true;
       game.workshop.getCraft("blueprint").unlocked = true;
-      gamePage.render();
+      game.render();
     });
 
     await expect(page.locator(".res-row.resource_blueprint")).toHaveCount(0);
@@ -98,7 +98,7 @@ test.describe("row cells", () => {
     await showResource(page, "catnip");
     await page.evaluate(() => {
       game.resPool.get("catnip").value = 123;
-      gamePage.render();
+      game.render();
     });
 
     const catnipRow = row(page, "catnip");
@@ -175,7 +175,7 @@ test.describe("weather modifier", () => {
     // Its gate needs the cached per-tick to be non-zero.
     await page.evaluate(() => {
       game.updateResources();
-      gamePage.render();
+      game.render();
     });
     const cell = row(page, "catnip").locator(".res-cell").last();
     await expect(cell).toHaveText(/^[[+-]/); // [+12%] / [-8%] style
@@ -209,7 +209,7 @@ test.describe("per-tick production wiring", () => {
       sattelite.unlocked = true;
       game.calculateAllEffects();
       game.updateCaches();
-      gamePage.render();
+      game.render();
     });
     await expect(row(page, "starchart").locator(".resPerTick")).toHaveText(
       /\/s$/,
@@ -237,7 +237,7 @@ test.describe("production tooltip", () => {
       game.calculateAllEffects();
       game.updateCaches();
       game.updateResources();
-      gamePage.render();
+      game.render();
     });
 
     const cell = row(page, "catnip").locator(".res-cell.resPerTick");
@@ -251,7 +251,7 @@ test.describe("production tooltip", () => {
     await page.evaluate(() => {
       game.globalEffectsCached["catnipMax"] = 250;
       game.resPool.update();
-      gamePage.render();
+      game.render();
     });
     await expect(page.locator("#tooltip")).toContainText("To cap: 24s");
   });
@@ -274,7 +274,7 @@ test.describe("production tooltip", () => {
       game.isPaused = true;
       game.updateCaches();
       game.updateResources();
-      gamePage.render();
+      game.render();
     });
 
     const cell = row(page, "catnip").locator(".res-cell.resPerTick");

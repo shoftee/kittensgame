@@ -4,10 +4,10 @@
 // Build a workshop so the craft table renders (its gate).
 async function buildWorkshop(page) {
   await page.evaluate(() => {
-    const ws = window.gamePage.bld.get("workshop");
+    const ws = game.bld.get("workshop");
     if (ws) {
       ws.on = 1;
-      window.gamePage.render();
+      game.render();
     }
   });
 }
@@ -15,17 +15,17 @@ async function buildWorkshop(page) {
 // Unlock a craftable resource + its recipe so a craft row renders.
 async function unlockCraft(page, resName) {
   await page.evaluate((r) => {
-    const res = window.gamePage.resPool.get(r);
+    const res = game.resPool.get(r);
     if (res) {
       res.unlocked = true;
       res.visible = true;
       res.value = 0;
     }
-    const c = window.gamePage.workshop.getCraft(r);
+    const c = game.workshop.getCraft(r);
     if (c) {
       c.unlocked = true;
     }
-    window.gamePage.render();
+    game.render();
   }, resName);
 }
 
@@ -82,10 +82,7 @@ async function loadGame(page) {
 
 async function waitForGame(page) {
   await page.waitForFunction(
-    () =>
-      window.gamePage &&
-      window.gamePage.calendar &&
-      typeof window.gamePage.calendar.day === "number",
+    () => game && game.calendar && typeof game.calendar.day === "number",
     null,
     {
       timeout: 30000,

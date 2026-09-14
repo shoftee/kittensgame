@@ -34,7 +34,7 @@ test.describe("craft row resource tooltip", () => {
       const workshop = game.bld.get("workshop");
       workshop.val = 1;
       workshop.on = 1;
-      gamePage.render();
+      game.render();
     });
     await expect(slabRow).toHaveCount(0);
 
@@ -43,7 +43,7 @@ test.describe("craft row resource tooltip", () => {
       const slab = game.resPool.get("slab");
       slab.unlocked = true;
       slab.value = 10;
-      gamePage.render();
+      game.render();
     });
 
     const valueCell = slabRow.locator(".res-cell.resource-value");

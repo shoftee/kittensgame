@@ -43,7 +43,7 @@ async function setPinnedRace(page, raceIdx, pinned) {
         return null;
       }
       race.pinned = p;
-      gamePage.render();
+      game.render();
       return race.title;
     },
     [raceIdx, pinned],
@@ -59,7 +59,7 @@ async function setPinnedLoadout(page, title) {
     loadout.title = t;
     loadout.pinned = true;
     ctrl.loadouts.push(loadout);
-    gamePage.render();
+    game.render();
   }, title);
 }
 
@@ -138,7 +138,7 @@ test.describe("pinned races", () => {
       game.resPool.addResEvent("gold", 1e6);
       game.resPool.addResEvent("manpower", 1e6);
       race.pinned = true;
-      gamePage.render();
+      game.render();
       return {
         title: race.title,
         buy: race.buys[0].name,

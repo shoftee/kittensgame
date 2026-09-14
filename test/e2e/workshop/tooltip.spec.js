@@ -53,7 +53,7 @@ test.describe("craft button tooltip", () => {
       for (const craft of ["slab", "steel", "concrate"]) {
         game.workshop.getCraft(craft).unlocked = true;
       }
-      gamePage.render();
+      game.render();
     });
 
     await hoverCraftButton(page, "^Concrete$");
@@ -106,7 +106,7 @@ test.describe("craft button tooltip", () => {
       for (const craft of ["eludium", "alloy", "steel"]) {
         game.workshop.getCraft(craft).unlocked = true;
       }
-      gamePage.render();
+      game.render();
     });
 
     await hoverCraftButton(page, "^Eludium$");

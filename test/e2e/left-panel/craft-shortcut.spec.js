@@ -8,11 +8,11 @@ const { loadGame, setupCraft } = require("../helpers");
 // Grant catnip so the craft shortcuts are affordable (wood costs 100 catnip).
 async function grantCatnip(page) {
   await page.evaluate(() => {
-    const catnip = window.gamePage.resPool.get("catnip");
+    const catnip = game.resPool.get("catnip");
     if (catnip) {
       catnip.value = 100000;
     }
-    window.gamePage.render();
+    game.render();
   });
 }
 

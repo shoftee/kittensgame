@@ -116,7 +116,7 @@ test.describe("Building sell button e2e", () => {
       for (const name of ["oil", "titanium", "steel", "blueprint"]) {
         game.resPool.get(name).unlocked = true;
       }
-      gamePage.render();
+      game.render();
       game.ui.render();
     });
     const calcinerSellLink = page

@@ -13,11 +13,11 @@ const {
 
 async function openAchievementsPanel(page) {
   await page.evaluate(() => {
-    window.gamePage.resPool.get("unicorns").value = 1;
-    window.gamePage.achievements.unlockAchievement("unicornConspiracy");
-    window.gamePage.updateModel();
-    window.gamePage.render();
-    window.gamePage.ui.render();
+    game.resPool.get("unicorns").value = 1;
+    game.achievements.unlockAchievement("unicornConspiracy");
+    game.updateModel();
+    game.render();
+    game.ui.render();
   });
   await page.waitForFunction(
     () => document.querySelector("a.tab.Achievements") !== null,
@@ -66,10 +66,10 @@ test.describe("Achievements panel e2e", () => {
     await openAchievementsPanel(page);
 
     await page.evaluate(() => {
-      window.gamePage.achievements.unlockAchievement("youMonster");
-      window.gamePage.updateModel();
-      window.gamePage.render();
-      window.gamePage.ui.render();
+      game.achievements.unlockAchievement("youMonster");
+      game.updateModel();
+      game.render();
+      game.ui.render();
     });
 
     const header = await page.evaluate(() => {
@@ -88,10 +88,10 @@ test.describe("Achievements panel e2e", () => {
     await openAchievementsPanel(page);
 
     await page.evaluate(() => {
-      window.gamePage.achievements.unlockAchievement("youMonster");
-      window.gamePage.updateModel();
-      window.gamePage.render();
-      window.gamePage.ui.render();
+      game.achievements.unlockAchievement("youMonster");
+      game.updateModel();
+      game.render();
+      game.ui.render();
     });
 
     const unethical = await page.evaluate(() => {
@@ -111,11 +111,11 @@ test.describe("Achievements panel e2e", () => {
     await openAchievementsPanel(page);
 
     await page.evaluate(() => {
-      window.gamePage.achievements.unlockAchievement("spaceOddity");
-      window.gamePage.achievements.unlockStarAchievement("spaceOddity");
-      window.gamePage.updateModel();
-      window.gamePage.render();
-      window.gamePage.ui.render();
+      game.achievements.unlockAchievement("spaceOddity");
+      game.achievements.unlockStarAchievement("spaceOddity");
+      game.updateModel();
+      game.render();
+      game.ui.render();
     });
 
     const star = await page.evaluate(() => {
@@ -182,10 +182,10 @@ test.describe("Achievements panel e2e", () => {
     });
 
     await page.evaluate(() => {
-      window.gamePage.achievements.unlockAchievement("theElderLegacy");
-      window.gamePage.updateModel();
-      window.gamePage.render();
-      window.gamePage.ui.render();
+      game.achievements.unlockAchievement("theElderLegacy");
+      game.updateModel();
+      game.render();
+      game.ui.render();
     });
 
     const after = await page.evaluate(() => {

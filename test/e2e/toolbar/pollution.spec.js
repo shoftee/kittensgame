@@ -64,7 +64,7 @@ test("pollution icon highlights on message change and clears on view", async ({
   await page.evaluate(() => {
     game.science.get("ecology").researched = true;
     game.bld.cathPollution = 50000;
-    gamePage.render();
+    game.render();
   });
 
   const icon = page.locator("#headerToolbar .toolbarIcon.pollutionIcon");
@@ -76,7 +76,7 @@ test("pollution icon highlights on message change and clears on view", async ({
   // small bump changes no message text; jump far enough to flip branches.
   await page.evaluate(() => {
     game.bld.cathPollution = 15000000;
-    gamePage.render();
+    game.render();
   });
   await expect(icon).toHaveClass(/energy warning/, { timeout: 15000 });
 
@@ -96,7 +96,7 @@ test("pollution icon highlights on message change and clears on view", async ({
   // come back.
   await page.evaluate(() => {
     game.bld.cathPollution = 50000;
-    gamePage.render();
+    game.render();
   });
   await expect(icon).toHaveClass(/energy warning/, { timeout: 15000 });
 });
