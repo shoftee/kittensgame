@@ -20,39 +20,6 @@
  */
 
 var $r = React.createElement;
-class IReactAware {
-  constructor(component, game) {
-    this.component = component;
-    this.game = game;
-    this.container = null;
-  }
-
-  render(container) {
-    this.game.ui.dirtyComponents.push(this);
-
-    React.render(
-      $r(this.component, {
-        game: this.game,
-      }),
-      container,
-    );
-
-    this.container = container;
-    return container;
-  }
-
-  update() {}
-
-  //does not seem to be called automatically
-  destroy() {
-    if (!this.container) {
-      throw "Integrity failure, trying to unmount component on an empty container";
-    }
-    React.unmountComponentAtNode(this.container);
-  }
-}
-
-registerClass("mixin.IReactAware", IReactAware);
 
 /**
  * Class that provides an abstraction layer for UI/model communication
@@ -169,9 +136,13 @@ class DesktopUI extends UISystem {
       new classes.KGConfig().statics.schemes,
     );
 
-    this.dirtyComponents = [];
-
     this.appRoot = null;
+
+    // Persistent per-tab DOM: the tab bar is rebuilt in place, content divs
+    // stay mounted (hidden tabs freeze instead of being destroyed).
+    this.tabBarDiv = null;
+    this.tabContainers = {};
+    this.tabDirty = {};
 
     dojo.connect($("html")[0], "onclick", this, function () {
       this.game.stats.getStat("totalClicks").val += 1;
@@ -481,18 +452,29 @@ class DesktopUI extends UISystem {
 
     var container = dojo.byId(this.containerId);
 
-    //unmount everything that relies on the container
-    for (var i in this.dirtyComponents) {
-      this.dirtyComponents[i].destroy();
+    // The static boot-failure fallback lives in the UI container; the first
+    // successful render proves the game drew, so it goes away. A boot that
+    // fails before this keeps the advice on screen.
+    var bootFallback = dojo.byId("bootFallback");
+    if (bootFallback) {
+      dojo.destroy(bootFallback);
     }
-    this.dirtyComponents = [];
-    dojo.empty(container);
 
-    var tabNavigationDiv = dojo.create(
-      "div",
-      { className: "tabsContainer" },
-      container,
-    );
+    // The tab bar is rebuilt in place, but each tab's content div is created
+    // once and kept mounted: hidden tabs freeze instead of being destroyed,
+    // so classic panel state and React component state survive tab switches.
+    var tabNavigationDiv = this.tabBarDiv;
+    if (!tabNavigationDiv) {
+      tabNavigationDiv = dojo.create(
+        "div",
+        { className: "tabsContainer" },
+        container,
+      );
+      this.tabBarDiv = tabNavigationDiv;
+      this.tabContainers = {};
+      this.tabDirty = {};
+    }
+    dojo.empty(tabNavigationDiv);
 
     //TODO: remove hardcoded id?
     //this.toolbar.render(dojo.byId("headerToolbar"));
@@ -536,8 +518,7 @@ class DesktopUI extends UISystem {
         "onclick",
         this,
         dojo.partial(function (tab) {
-          this.activeTabId = tab.tabId;
-          this.render();
+          this.switchTab(tab);
 
           this.game.telemetry.logRouteChange(tab.tabId);
         }, tab),
@@ -548,21 +529,58 @@ class DesktopUI extends UISystem {
       }
     }
 
+    // Ensure every visible tab has its persistent content div, show the
+    // active one and hide the rest. Hidden tabs keep their DOM.
     for (let i = 0; i < game.tabs.length; i++) {
       var tab = game.tabs[i];
 
-      if (this.activeTabId == tab.tabId) {
-        var divContainer = dojo.create(
+      if (!tab.visible) {
+        continue;
+      }
+
+      var tabContainer = this.tabContainers[tab.tabId];
+      if (!tabContainer) {
+        tabContainer = dojo.create(
           "div",
           {
             className: "tabInner " + tab.tabId,
           },
           container,
         );
+        this.tabContainers[tab.tabId] = tabContainer;
+      }
 
-        tab.render(divContainer);
+      dojo.style(
+        tabContainer,
+        "display",
+        tab.tabId == this.activeTabId ? "" : "none",
+      );
+    }
 
+    // The active tab's content always rebuilds: ui.render() means "state
+    // changed, repaint from scratch" for every caller (unlocks, option
+    // changes, save imports). Hidden tabs were marked dirty instead and
+    // rebuild on their next activation; only switchTab skips the rebuild.
+    for (let i = 0; i < game.tabs.length; i++) {
+      var tab = game.tabs[i];
+
+      if (tab.tabId == this.activeTabId) {
+        var activeContainer = this.tabContainers[tab.tabId];
+        if (tab.release) {
+          tab.release();
+        }
+        dojo.empty(activeContainer);
+        delete this.tabDirty[tab.tabId];
+        tab.render(activeContainer);
         break;
+      }
+    }
+
+    // Everything but the active tab may have missed this structural change
+    // and rebuilds on its next activation.
+    for (var tabId in this.tabContainers) {
+      if (tabId != this.activeTabId) {
+        this.tabDirty[tabId] = true;
       }
     }
 
@@ -795,6 +813,45 @@ class DesktopUI extends UISystem {
     }
 
     renderSync(this.appRoot, $r(WApp, { game: this.game }));
+  }
+
+  /**
+   * Activates a tab without the full render(): the tab's persistent content
+   * div is shown, a dirty or empty one rebuilds, and ui.update() refreshes
+   * it. React component state survives switches between clean tabs.
+   */
+  switchTab(tab) {
+    if (this.activeTabId == tab.tabId) {
+      return;
+    }
+    this.activeTabId = tab.tabId;
+
+    dojo.query("a.tab", this.tabBarDiv).removeClass("activeTab");
+    dojo.addClass(tab.domNode, "activeTab");
+
+    for (var i = 0; i < this.game.tabs.length; i++) {
+      var other = this.game.tabs[i];
+      var otherContainer = this.tabContainers[other.tabId];
+      if (otherContainer) {
+        dojo.style(
+          otherContainer,
+          "display",
+          other.tabId == tab.tabId ? "" : "none",
+        );
+      }
+    }
+
+    var tabContainer = this.tabContainers[tab.tabId];
+    if (this.tabDirty[tab.tabId] || !tabContainer.hasChildNodes()) {
+      if (tab.release) {
+        tab.release();
+      }
+      dojo.empty(tabContainer);
+      delete this.tabDirty[tab.tabId];
+      tab.render(tabContainer);
+    }
+
+    this.update();
   }
 
   //---------------------------------------------------------------

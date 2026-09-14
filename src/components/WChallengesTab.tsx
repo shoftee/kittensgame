@@ -450,7 +450,7 @@ function buildEffectPanels(game: GamePage, forceUpdate: () => void) {
 }
 
 const WChallengesTab: React.FC = () => {
-  const forceUpdate = useUiUpdate();
+  const forceUpdate = useUiUpdate(() => game.ui.activeTabId === "Challenges");
 
   return (
     <>

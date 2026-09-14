@@ -14,7 +14,7 @@ interface Group {
 }
 
 const WStatsTab: React.FC = () => {
-  useUiUpdate();
+  useUiUpdate(() => game.ui.activeTabId === "Stats");
 
   const groups: Group[] = game.stats.statGroups.map((statGroup) => ({
     title: statGroup.title,

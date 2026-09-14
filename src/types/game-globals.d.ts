@@ -761,6 +761,8 @@ interface PrestigeManager extends TabManager {
 type TooltipPayload = string | React.ReactNode;
 
 interface UIManager {
+  /** The id of the currently displayed tab. */
+  activeTabId: string;
   /** Per-tick refresh hook for the shared #tooltip, set by attachTooltip. */
   tooltipUpdateFunc: (() => void) | null;
   /** The node the shared #tooltip is currently attached to. */

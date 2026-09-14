@@ -4,9 +4,10 @@
 const { test, expect } = require("@playwright/test");
 const {
   loadGame,
-  observeErrors,
   interceptCoinGecko,
+  observeErrors,
   expectNoRealErrors,
+  unlockVillageTab,
 } = require("../helpers");
 
 const WOODCUTTER_BTN = "Woodcutter";
@@ -14,15 +15,12 @@ const WOODCUTTER_BTN = "Woodcutter";
 // Unlock the Village tab and populate the settlement so job buttons render
 // with their assign links (they need free kittens and job capacity).
 async function setupVillage(page) {
+  await unlockVillageTab(page);
   await page.evaluate(() => {
-    game.resPool.get("kittens").unlocked = true;
-    game.ironWill = false;
-    game.unlock({ tabs: ["village"] });
     for (let i = 0; i < 10; i++) {
       game.village.sim.addKitten();
     }
     game.render();
-    game.ui.render();
   });
   await page.locator("a.tab.Village").click();
   await expect(page.locator(".tabInner.Village")).toBeVisible();

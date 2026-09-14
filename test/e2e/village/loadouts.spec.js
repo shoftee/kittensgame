@@ -8,25 +8,20 @@ const {
   observeErrors,
   interceptCoinGecko,
   expectNoRealErrors,
+  unlockVillageTab,
 } = require("../helpers");
 
 const LOADOUT_PANEL = ".loadout";
 
 async function setupLoadouts(page) {
+  await unlockVillageTab(page);
   await page.evaluate(() => {
     game.prestige.getPerk("engeneering").researched = true;
-    // The Village tab's evaluateLocks requires a kitten signal:
-    game.resPool.get("kittens").unlocked = true;
-    // The job panel (and the loadout buttons inside it) is hidden in
-    // iron-will games with no kittens:
-    game.ironWill = false;
     // Skip the delete-confirmation dialog in the delete test:
     game.opts.noConfirm = true;
-    game.unlock({ tabs: ["village"] });
     // Default loadouts are opt-in; seed them so buttons exist:
     game.village.loadoutController.toggleDefaultLoadouts();
     game.render();
-    game.ui.render();
   });
   await page.locator("a.tab.Village").click();
   await expect(page.locator(".tabInner.Village")).toBeVisible();
@@ -56,12 +51,7 @@ test.describe("Loadout buttons e2e", () => {
   test("loadout panel is hidden without the engineering perk", async ({
     page,
   }) => {
-    await page.evaluate(() => {
-      game.resPool.get("kittens").unlocked = true;
-      game.unlock({ tabs: ["village"] });
-      game.render();
-      game.ui.render();
-    });
+    await unlockVillageTab(page);
     await page.locator("a.tab.Village").click();
     await expect(page.locator(".tabInner.Village")).toBeVisible();
 

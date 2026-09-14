@@ -20,7 +20,7 @@ interface BadgeRowView {
 }
 
 const WAchievementsTab: React.FC = () => {
-  const forceUpdate = useUiUpdate();
+  const forceUpdate = useUiUpdate(() => game.ui.activeTabId === "Achievements");
 
   const achievementsPanel = useRegisteredPanel(
     game.achievements,

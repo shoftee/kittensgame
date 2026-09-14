@@ -140,6 +140,29 @@ function expectConfirmDialog(page, expectedMessage, { accept = true } = {}) {
   });
 }
 
+// Unlock arbitrary tabs by tabId (case-insensitive, see GamePage.getTab) and
+// repaint. Any state the tabs gate on (research, resources) must be set up
+// in a separate evaluate BEFORE calling this.
+async function unlockTab(page, tabIds) {
+  await page.evaluate((ids) => {
+    game.unlock({ tabs: ids });
+    game.render();
+  }, tabIds);
+}
+
+// Unlock the Village tab with its job panel. The tab's evaluateLocks
+// (village.js) needs an unlock signal — unlocking the kittens resource is
+// the cheapest; fresh games boot iron-willed and the job panel is hidden in
+// iron-will games, so ironWill is cleared too.
+async function unlockVillageTab(page) {
+  await page.evaluate(() => {
+    game.resPool.get("kittens").unlocked = true;
+    game.ironWill = false;
+    game.unlock({ tabs: ["village"] });
+    game.render();
+  });
+}
+
 // Override game effect values (see the tick-clobbering gotcha in AGENTS.md).
 //
 // INTENDED FOR page.evaluate — call as:
@@ -184,5 +207,7 @@ module.exports = {
   unlockCraft,
   setupCraft,
   unlockCatnip,
+  unlockTab,
+  unlockVillageTab,
   overrideGameEffects,
 };

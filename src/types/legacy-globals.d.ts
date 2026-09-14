@@ -126,11 +126,7 @@ declare var gamePage: any;
 
 /** Ported React components exposed on window by src/components/* (see eslint globals) */
 declare var unsafeWindow: any;
-/** React plus the legacy members src/react.ts grafts onto it for classic code (render/unmountComponentAtNode/findDOMNode/createClass). */
-declare var React: typeof import("react") &
-  typeof import("react-dom") & {
-    createClass: typeof import("create-react-class");
-  };
+declare var React: typeof import("react");
 declare var $r: typeof React.createElement;
 declare var ReactDOM: typeof import("react-dom");
 declare var createRoot: typeof import("react-dom/client").createRoot;
