@@ -37,7 +37,6 @@ async function unlockPacts(page) {
     game.religion.getPact("pactOfCleansing").unlocked = true;
     game.unlock({ tabs: ["religion"] });
     game.render();
-    game.ui.render();
   });
   await page.locator("a.tab.Religion").click();
 }
@@ -61,7 +60,6 @@ test.describe("Pacts panel e2e", () => {
     await page.evaluate(() => {
       game.unlock({ tabs: ["religion"] });
       game.render();
-      game.ui.render();
     });
     await page.locator("a.tab.Religion").click();
 

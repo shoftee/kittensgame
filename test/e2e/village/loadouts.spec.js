@@ -138,7 +138,6 @@ test.describe("Loadout buttons e2e", () => {
         new com.nuclearunicorn.game.village.Loadout(game),
       );
       game.render();
-      game.ui.render();
     });
     const titles = await page.evaluate(() =>
       game.village.loadoutController.loadouts.map((l) => l.title),

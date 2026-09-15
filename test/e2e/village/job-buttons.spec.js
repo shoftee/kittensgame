@@ -76,7 +76,6 @@ test.describe("Job button e2e", () => {
     await page.evaluate(() => {
       game.village.assignJob({ name: "woodcutter" }, 3);
       game.render();
-      game.ui.render();
     });
 
     await jobButton(page, WOODCUTTER_BTN)

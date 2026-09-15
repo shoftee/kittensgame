@@ -22,7 +22,6 @@ async function openSpaceTab(page) {
   await page.evaluate(() => {
     game.unlock({ tabs: ["space"] });
     game.render();
-    game.ui.render();
   });
   await page.locator("a.tab.Space").click();
   await expect(page.locator(".tabInner.Space")).toBeVisible();

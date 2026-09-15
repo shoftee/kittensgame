@@ -49,7 +49,6 @@ test.describe("Refine Tears button", () => {
       game.resPool.get("tears").value = 2000000;
       game.resPool.get("sorrow").value = 0;
       game.render();
-      game.ui.render();
     });
 
     const links = refineLinks(page);
@@ -70,7 +69,6 @@ test.describe("Refine Tears button", () => {
       await page.evaluate(() => {
         game.resPool.get("sorrow").value = 0;
         game.render();
-        game.ui.render();
       });
       await batchCase.click(refineTearsButton(page));
       expect(await page.evaluate(() => game.resPool.get("sorrow").value)).toBe(

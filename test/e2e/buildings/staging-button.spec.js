@@ -46,7 +46,6 @@ test.describe("Buildings staging button e2e", () => {
       bld.stages[1].stageUnlocked = false;
       game.opts.noConfirm = true;
       game.render();
-      game.ui.render();
     });
 
     await expect(warehouseButton(page)).toBeVisible();

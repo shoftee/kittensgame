@@ -11,7 +11,6 @@ async function setLoggedIn(page) {
     game.server.userProfile = { id: "test_user", email: "a@b.com" };
     game.lastBackup = Date.now();
     game.render();
-    game.ui.render();
   });
 }
 
@@ -20,7 +19,6 @@ async function setLastBackup(page, daysAgo) {
   await page.evaluate((d) => {
     game.lastBackup = Date.now() - d * 24 * 60 * 60 * 1000;
     game.render();
-    game.ui.render();
   }, daysAgo);
 }
 
@@ -163,7 +161,6 @@ test("the login popup lists the profile and cloud saves when logged in", async (
       },
     ];
     game.render();
-    game.ui.render();
   });
 
   await loginLink(page).click();

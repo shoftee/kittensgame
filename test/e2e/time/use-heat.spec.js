@@ -24,7 +24,6 @@ async function setupChronoforge(page) {
     // The link sizes from the blast furnace's stored heat (100/shatter):
     game.time.getCFU("blastFurnace").heat = 500; // 5 shatters' worth
     game.render();
-    game.ui.render();
   });
   await page.locator("a.tab.Time").click();
   await expect(page.locator(".tabInner.Time")).toBeVisible();
@@ -79,7 +78,6 @@ test.describe("Use heat button e2e", () => {
     await page.evaluate(() => {
       game.time.getCFU("blastFurnace").heat = 0;
       game.render();
-      game.ui.render();
     });
 
     await expect(useHeatButton(page)).toBeVisible();

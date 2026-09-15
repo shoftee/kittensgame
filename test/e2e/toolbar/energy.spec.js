@@ -17,7 +17,6 @@ async function setEnergy(page, prod, cons, winterProd = prod) {
       game.science.get("electricity").researched = true;
       game.resPool.energyWinterProd = w;
       game.render();
-      game.ui.render();
     },
     [winterProd],
   );

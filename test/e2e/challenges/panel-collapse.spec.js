@@ -76,7 +76,6 @@ test.describe("Challenges panel collapse e2e", () => {
     await page.evaluate(() => {
       game.challenges.reserves.reserveResources = { catnip: 10 };
       game.render();
-      game.ui.render();
     });
 
     await expect(challengesPanel(page).locator(".toggle")).toHaveText("+");

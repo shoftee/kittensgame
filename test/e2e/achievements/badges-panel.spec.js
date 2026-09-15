@@ -17,7 +17,6 @@ async function openBadgesPanel(page) {
     game.achievements.update();
     game.updateModel();
     game.render();
-    game.ui.render();
   });
   await page.waitForFunction(
     () => document.querySelector("a.tab.Achievements") !== null,
@@ -77,7 +76,6 @@ test.describe("Badges panel e2e", () => {
       game.achievements.update();
       game.updateModel();
       game.render();
-      game.ui.render();
     });
 
     const header = page.locator(".badges-container .achievement-header");
@@ -92,7 +90,6 @@ test.describe("Badges panel e2e", () => {
       game.achievements.update();
       game.updateModel();
       game.render();
-      game.ui.render();
     });
 
     const lotus = await page.evaluate(() => {
@@ -124,7 +121,6 @@ test.describe("Badges panel e2e", () => {
       game.achievements.unlockBadge("fantasticFurColor");
       game.updateModel();
       game.render();
-      game.ui.render();
     });
 
     const furClass = await page.evaluate(() => {

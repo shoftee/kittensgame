@@ -23,7 +23,6 @@ async function openWorkshopTab(page) {
     // workshop exists.
     game.workshopTab.visible = true;
     game.render();
-    game.ui.render();
   });
 
   const tab = page.locator("a.tab.Workshop");

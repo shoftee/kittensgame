@@ -27,7 +27,6 @@ async function openAchievementsTab(page) {
     game.achievements.update();
     game.updateModel();
     game.render();
-    game.ui.render();
   });
   await page.waitForFunction(
     () => document.querySelector("a.tab.Achievements") !== null,
@@ -130,7 +129,6 @@ test.describe("Achievements panel shells e2e", () => {
     // must restore the collapsed state into the fresh shells.
     await page.evaluate(() => {
       game.render();
-      game.ui.render();
     });
 
     await expect(achievementsPanel(page).locator(".toggle")).toHaveText("+");

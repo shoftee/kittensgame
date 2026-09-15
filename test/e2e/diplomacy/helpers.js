@@ -84,7 +84,6 @@ async function unlockRace(page, raceName, options = {}) {
       }
       game.diplomacyTab.visible = true;
       game.render();
-      game.ui.render();
     },
     { raceName, options },
   );

@@ -84,7 +84,6 @@ test.describe("building button tooltip", () => {
       game.opts.paused = true;
       game.isPaused = true;
       game.render();
-      game.ui.render();
     });
   }
 
@@ -97,7 +96,6 @@ test.describe("building button tooltip", () => {
       hut.unlocked = true;
       game.resPool.get("wood").value = 2;
       game.render();
-      game.ui.render();
     });
 
     await openHutTooltip(page);
@@ -135,7 +133,6 @@ test.describe("building button tooltip", () => {
       // the first in-flight tick.
       game.resPool.updateMaxValueAll();
       game.render();
-      game.ui.render();
     });
 
     const mansionButton = page

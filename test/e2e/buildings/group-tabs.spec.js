@@ -29,7 +29,6 @@ test.describe("Bonfire building group tabs e2e", () => {
       game.bld.get("library").unlocked = true;
       game.bld.get("barn").unlocked = true;
       game.render();
-      game.ui.render();
     });
     await page.locator("a.tab.Bonfire").click();
     await expect(page.locator(".tabInner.Bonfire")).toBeVisible();
