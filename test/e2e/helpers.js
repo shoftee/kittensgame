@@ -80,6 +80,17 @@ async function loadGame(page) {
   await waitForGame(page);
 }
 
+// Load the game in the given page with a specific save blob seeded into
+// localStorage before any page script runs (so game.load() picks it up at
+// boot). Pass a fixture from test/res/, e.g. loadSavedGame(page, save2).
+async function loadSavedGame(page, saveBlob) {
+  await page.addInitScript((blob) => {
+    window.localStorage.setItem("com.nuclearunicorn.kittengame.savedata", blob);
+  }, saveBlob);
+  await page.goto("/");
+  await waitForGame(page);
+}
+
 async function waitForGame(page) {
   await page.waitForFunction(
     () => game && game.calendar && typeof game.calendar.day === "number",
@@ -195,6 +206,7 @@ function collectModuleUrls(page) {
 module.exports = {
   observeErrors,
   loadGame,
+  loadSavedGame,
   waitForGame,
   interceptCoinGecko,
   collectModuleUrls,
