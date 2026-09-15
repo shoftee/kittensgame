@@ -7011,7 +7011,7 @@ dojo.declare(
     promoteKittensBtn: null,
     redeemGiftBtn: null,
 
-    constructor: function (tabName, game) {
+    constructor: function (_opts, game) {
       this.game = game;
 
       this.advModeButtons = [];
@@ -7515,15 +7515,6 @@ dojo.declare(
     },
 
     updateTab: function () {
-      this.tabName = this.getVillageTitle();
-      var freeKittens = this.game.village.getFreeKittens();
-      if (freeKittens > 0) {
-        this.tabName +=
-          " <span class='genericWarning'>(" +
-          this.game.getDisplayValueExt(freeKittens, false, false, 0) +
-          ")</span>";
-      }
-      //consider broadcasting wildcard ui/update
       publish("ui/refreshTabNames", [this.game]);
     },
 

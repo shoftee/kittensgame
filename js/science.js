@@ -3101,7 +3101,7 @@ dojo.declare(
       }
     },
 
-    constructor: function (tabName, game) {
+    constructor: function (_opts, game) {
       this.game = game;
     },
 

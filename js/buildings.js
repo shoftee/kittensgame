@@ -4182,7 +4182,7 @@ dojo.declare(
     //Filters pulling their buildings from every group instead of just their own, see getBuildingGroups
     aggregateGroups: ["all", "available", "allEnabled", "togglable", "iw"],
 
-    constructor: function (_tabName) {
+    constructor: function (_opts) {
       this.bldGroups = [];
     },
 

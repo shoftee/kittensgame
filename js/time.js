@@ -2630,7 +2630,7 @@ registerClass("classes.ui.WReset", WReset);
 dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
   container: null,
 
-  constructor: function (_tabName) {
+  constructor: function (_opts) {
     const timePanel = new com.nuclearunicorn.game.ui.Panel($I("tab.name.time"));
     this.addChild(timePanel);
 

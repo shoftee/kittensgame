@@ -2484,7 +2484,7 @@ dojo.declare(
     tradeRatioSpan: null,
     sharkMerchantsSpan: null,
 
-    constructor: function (tabName, game) {
+    constructor: function (_opts, game) {
       this.game = game;
 
       this.racePanels = [];
@@ -2945,10 +2945,6 @@ dojo.declare(
     },
 
     updateTab: function () {
-      this.tabName = $I("tab.name.trade");
-      if (this.game.diplomacy.get("leviathans").unlocked) {
-        this.tabName += $I("common.warning");
-      }
       publish("ui/refreshTabNames", [this.game]);
     },
   },

@@ -3593,7 +3593,7 @@ dojo.declare(
 
     consumptionTd: null,
 
-    constructor: function (tabName, game) {
+    constructor: function (_opts, game) {
       this.game = game;
 
       this.craftBtns = [];
@@ -3909,14 +3909,6 @@ dojo.declare(
     },
 
     updateTab: function () {
-      this.tabName = $I("tab.name.workshop");
-      var freeEngineers = this.game.village.getFreeEngineers();
-      if (freeEngineers > 0) {
-        this.tabName +=
-          " <span class='genericWarning'>(" +
-          this.game.getDisplayValueExt(freeEngineers, false, false, 0) +
-          ")</span>";
-      }
       publish("ui/refreshTabNames", [this.game]);
     },
   },

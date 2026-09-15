@@ -675,6 +675,7 @@ interface VillageManager extends TabManager {
   maxKittens: number;
   calculateKittensPerTick(): number;
   getFreeKittens(): number;
+  getFreeEngineers(): number;
   /** Leader bonus for `trait` (a Trait name); computed from the live leader, ignoring defaultObject. */
   getEffectLeader(trait: string, defaultObject?: number): number;
   huntAll(event?: Event): void;
