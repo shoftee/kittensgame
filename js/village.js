@@ -7523,9 +7523,6 @@ dojo.declare(
           this.game.getDisplayValueExt(freeKittens, false, false, 0) +
           ")</span>";
       }
-      if (this.domNode) {
-        this.domNode.innerHTML = this.tabName;
-      }
       //consider broadcasting wildcard ui/update
       publish("ui/refreshTabNames", [this.game]);
     },

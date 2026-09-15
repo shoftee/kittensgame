@@ -138,9 +138,9 @@ class DesktopUI extends UISystem {
 
     this.appRoot = null;
 
-    // Persistent per-tab DOM: the tab bar is rebuilt in place, content divs
+    // Persistent per-tab DOM: the tab bar is a React root, content divs
     // stay mounted (hidden tabs freeze instead of being destroyed).
-    this.tabBarDiv = null;
+    this.tabBarRoot = null;
     this.tabContainers = {};
     this.tabDirty = {};
 
@@ -460,21 +460,17 @@ class DesktopUI extends UISystem {
       dojo.destroy(bootFallback);
     }
 
-    // The tab bar is rebuilt in place, but each tab's content div is created
+    // The tab bar is rendered by WTabBar; each tab's content div is created
     // once and kept mounted: hidden tabs freeze instead of being destroyed,
     // so classic panel state and React component state survive tab switches.
-    var tabNavigationDiv = this.tabBarDiv;
-    if (!tabNavigationDiv) {
-      tabNavigationDiv = dojo.create(
-        "div",
-        { className: "tabsContainer" },
-        container,
-      );
-      this.tabBarDiv = tabNavigationDiv;
+    if (!this.tabBarRoot) {
+      const slot = document.createElement("div");
+      slot.style.display = "contents";
+      container.appendChild(slot);
+      this.tabBarRoot = createRoot(slot);
       this.tabContainers = {};
       this.tabDirty = {};
     }
-    dojo.empty(tabNavigationDiv);
 
     //TODO: remove hardcoded id?
     //this.toolbar.render(dojo.byId("headerToolbar"));
@@ -495,39 +491,9 @@ class DesktopUI extends UISystem {
       var tab = visibleTabs[i];
 
       tab.updateTab();
-      var tabLink = dojo.create(
-        "a",
-        {
-          href: "#",
-          innerHTML: tab.tabName,
-          className: "tab " + tab.tabId,
-          style: {
-            whiteSpace: "nowrap",
-          },
-        },
-        tabNavigationDiv,
-      );
-      tab.domNode = tabLink;
-
-      if (this.activeTabId == tab.tabId) {
-        dojo.addClass(tabLink, "activeTab");
-      }
-
-      dojo.connect(
-        tabLink,
-        "onclick",
-        this,
-        dojo.partial(function (tab) {
-          this.switchTab(tab);
-
-          this.game.telemetry.logRouteChange(tab.tabId);
-        }, tab),
-      );
-
-      if (i < visibleTabs.length - 1) {
-        dojo.create("span", { innerHTML: " | " }, tabNavigationDiv);
-      }
     }
+
+    renderSync(this.tabBarRoot, $r(WTabBar));
 
     // Ensure every visible tab has its persistent content div, show the
     // active one and hide the rest. Hidden tabs keep their DOM.
@@ -821,13 +787,14 @@ class DesktopUI extends UISystem {
    * it. React component state survives switches between clean tabs.
    */
   switchTab(tab) {
+    this.game.telemetry.logRouteChange(tab.tabId);
+
     if (this.activeTabId == tab.tabId) {
       return;
     }
     this.activeTabId = tab.tabId;
 
-    dojo.query("a.tab", this.tabBarDiv).removeClass("activeTab");
-    dojo.addClass(tab.domNode, "activeTab");
+    renderSync(this.tabBarRoot, $r(WTabBar));
 
     for (var i = 0; i < this.game.tabs.length; i++) {
       var other = this.game.tabs[i];
@@ -899,44 +866,6 @@ class DesktopUI extends UISystem {
 
       if (tab.tabId == this.activeTabId) {
         tab.update();
-      }
-    }
-    if (this.game.village.leader) {
-      dojo
-        .query("a.tab.traitLeaderBonus")
-        .removeClass(
-          "traitLeaderBonus engineer metallurgist chemist merchant manager scientist wise",
-        );
-      switch (this.game.village.leader.trait.name) {
-        case "engineer": // Crafting bonuses
-          dojo
-            .query("a.tab.Workshop")
-            .addClass("traitLeaderBonus" + " engineer");
-          break;
-        case "metallurgist":
-          dojo
-            .query("a.tab.Workshop")
-            .addClass("traitLeaderBonus" + " metallurgist");
-          break;
-        case "chemist":
-          dojo
-            .query("a.tab.Workshop")
-            .addClass("traitLeaderBonus" + " chemist");
-          break;
-        case "merchant": // Trading bonus
-          dojo.query("a.tab.Trade").addClass("traitLeaderBonus" + " merchant");
-          break;
-        case "manager": // Hunting bonus
-          dojo.query("a.tab.Village").addClass("traitLeaderBonus" + " manager");
-          break;
-        case "scientist": // Science prices bonus
-          dojo
-            .query("a.tab.Science")
-            .addClass("traitLeaderBonus" + " scientist");
-          break;
-        case "wise": // Religion bonus
-          dojo.query("a.tab.Religion").addClass("traitLeaderBonus" + " wise");
-          break;
       }
     }
   }

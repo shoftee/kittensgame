@@ -81,6 +81,7 @@ export default tseslint.config(
         WAchievementsTab: "readonly",
         WChallengesTab: "readonly",
         WButton: "readonly",
+        WTabBar: "readonly",
         WApp: "readonly",
 
         config: "readonly",

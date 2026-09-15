@@ -3596,9 +3596,6 @@ class QueueTab extends com.nuclearunicorn.game.ui.tab {
 
     this.tabName += "(" + queueManager.queueLength() + ")";
 
-    if (this.domNode) {
-      this.domNode.innerHTML = this.tabName;
-    }
     publish("ui/refreshTabNames", [this.game]);
   }
 }

@@ -3917,9 +3917,6 @@ dojo.declare(
           this.game.getDisplayValueExt(freeEngineers, false, false, 0) +
           ")</span>";
       }
-      if (this.domNode) {
-        this.domNode.innerHTML = this.tabName;
-      }
       publish("ui/refreshTabNames", [this.game]);
     },
   },

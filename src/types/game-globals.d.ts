@@ -763,6 +763,8 @@ type TooltipPayload = string | React.ReactNode;
 interface UIManager {
   /** The id of the currently displayed tab. */
   activeTabId: string;
+  /** Fast-path tab activation used by the tab bar links. */
+  switchTab(tab: TabView): void;
   /** Per-tick refresh hook for the shared #tooltip, set by attachTooltip. */
   tooltipUpdateFunc: (() => void) | null;
   /** The node the shared #tooltip is currently attached to. */
@@ -1150,6 +1152,7 @@ interface GamePage {
   diplomacy: DiplomacyManager;
   village: VillageManager;
   calendar: CalendarManager;
+  tabs: TabView[];
   ui: UIManager;
   resPool: ResourceManager;
   bld: BuildingManager;

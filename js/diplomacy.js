@@ -2949,9 +2949,7 @@ dojo.declare(
       if (this.game.diplomacy.get("leviathans").unlocked) {
         this.tabName += $I("common.warning");
       }
-      if (this.domNode) {
-        this.domNode.innerHTML = this.tabName;
-      }
+      publish("ui/refreshTabNames", [this.game]);
     },
   },
 );

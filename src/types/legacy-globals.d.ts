@@ -133,6 +133,7 @@ declare var createRoot: typeof import("react-dom/client").createRoot;
 
 /** Components already migrated to React.FC */
 declare var WApp: any;
+declare var WTabBar: any;
 declare var WChallengesTab: any;
 declare var WAchievementsTab: any;
 declare var WStatsTab: any;
