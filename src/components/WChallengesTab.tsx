@@ -1,6 +1,5 @@
 import * as React from "react";
 
-import useRegisteredPanel from "./useRegisteredPanel";
 import useUiUpdate from "./useUiUpdate";
 import WButton from "./WButton";
 import WPanel from "./WPanel";
@@ -76,38 +75,7 @@ const WActionButton: React.FC<{
   );
 };
 
-interface WChallengesTabPanelProps {
-  title: string;
-  forceUpdate: () => void;
-  visible?: boolean;
-  children: React.ReactNode;
-}
-
-const WChallengesTabPanel: React.FC<WChallengesTabPanelProps> = ({
-  title,
-  forceUpdate,
-  visible = true,
-  children,
-}) => {
-  const panel = useRegisteredPanel(game.challenges, title);
-
-  return (
-    <WPanel
-      title={title}
-      visible={visible}
-      collapsed={panel.collapsed}
-      onToggle={() => {
-        panel.collapsed = !panel.collapsed;
-        panel.onToggle(panel.collapsed);
-        forceUpdate();
-      }}
-    >
-      {children}
-    </WPanel>
-  );
-};
-
-function buildChallengesPanel(game: GamePage, forceUpdate: () => void) {
+function buildChallengesPanel(forceUpdate: () => void) {
   const controller = new classes.ui.ChallengeBtnController(game);
   const numPending = game.challenges.getCountPending();
 
@@ -117,10 +85,7 @@ function buildChallengesPanel(game: GamePage, forceUpdate: () => void) {
   }
 
   return (
-    <WChallengesTabPanel
-      title={$I("challendge.panel.label")}
-      forceUpdate={forceUpdate}
-    >
+    <WPanel manager={game.challenges} title={$I("challendge.panel.label")}>
       <span
         style={{
           display: numPending > 0 ? "inline-block" : "none",
@@ -138,11 +103,11 @@ function buildChallengesPanel(game: GamePage, forceUpdate: () => void) {
           forceUpdate={forceUpdate}
         />
       ))}
-    </WChallengesTabPanel>
+    </WPanel>
   );
 }
 
-function buildApplyPendingButton(game: GamePage, forceUpdate: () => void) {
+function buildApplyPendingButton(forceUpdate: () => void) {
   const numPending = game.challenges.getCountPending();
 
   return (
@@ -304,10 +269,7 @@ function buildReservedKittens(game: GamePage, kittenRows: ReserveKittenRow[]) {
   );
 }
 
-const WReservesPanel: React.FC<{
-  game: GamePage;
-  forceUpdate: () => void;
-}> = ({ game, forceUpdate }) => {
+const WReservesPanel: React.FC = () => {
   const reserves = game.challenges.reserves;
   const kittenRows = React.useMemo<ReserveKittenRow[]>(() => {
     const fractured =
@@ -335,10 +297,10 @@ const WReservesPanel: React.FC<{
     hasReserves && (game.challenges.anyChallengeActive() || game.ironWill);
 
   return (
-    <WChallengesTabPanel
+    <WPanel
+      manager={game.challenges}
       title={$I("challendge.reserves.panel.label")}
       visible={visible}
-      forceUpdate={forceUpdate}
     >
       <span style={{ display: "inline-block", marginBottom: "16px" }}>
         {$I("challendge.reserves.panel.summary")}
@@ -375,7 +337,7 @@ const WReservesPanel: React.FC<{
           </tr>
         </tbody>
       </table>
-    </WChallengesTabPanel>
+    </WPanel>
   );
 };
 
@@ -406,7 +368,7 @@ function getChallengeEffectRows(
   return rows;
 }
 
-function buildShowEffectsButton(game: GamePage, forceUpdate: () => void) {
+function buildShowEffectsButton(forceUpdate: () => void) {
   return (
     <WActionButton
       game={game}
@@ -427,15 +389,15 @@ function buildShowEffectsButton(game: GamePage, forceUpdate: () => void) {
   );
 }
 
-function buildEffectPanels(game: GamePage, forceUpdate: () => void) {
+function buildEffectPanels() {
   return game.challenges.challenges.map((challenge) => {
     const rows = getChallengeEffectRows(game, challenge);
     return (
-      <WChallengesTabPanel
+      <WPanel
         key={challenge.name}
+        manager={game.challenges}
         title={$I("challendge.effects.panel.label", [challenge.label])}
         visible={!!game.detailedChallengeInfo && rows.length > 0}
-        forceUpdate={forceUpdate}
       >
         <ul style={{ marginTop: "0px", marginBottom: "0px" }}>
           {rows.map((row) => (
@@ -444,7 +406,7 @@ function buildEffectPanels(game: GamePage, forceUpdate: () => void) {
             </li>
           ))}
         </ul>
-      </WChallengesTabPanel>
+      </WPanel>
     );
   });
 }
@@ -454,13 +416,13 @@ const WChallengesTab: React.FC = () => {
 
   return (
     <>
-      {buildChallengesPanel(game, forceUpdate)}
+      {buildChallengesPanel(forceUpdate)}
       <div style={{ marginBottom: "15px" }} />
-      {buildApplyPendingButton(game, forceUpdate)}
-      <WReservesPanel game={game} forceUpdate={forceUpdate} />
+      {buildApplyPendingButton(forceUpdate)}
+      <WReservesPanel />
       <div style={{ marginBottom: "15px" }} />
-      {buildShowEffectsButton(game, forceUpdate)}
-      {buildEffectPanels(game, forceUpdate)}
+      {buildShowEffectsButton(forceUpdate)}
+      {buildEffectPanels()}
     </>
   );
 };

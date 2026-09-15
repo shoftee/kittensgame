@@ -1,7 +1,6 @@
 import clsx from "clsx";
 import * as React from "react";
 
-import useRegisteredPanel from "./useRegisteredPanel";
 import useUiUpdate from "./useUiUpdate";
 import WPanel from "./WPanel";
 
@@ -20,43 +19,17 @@ interface BadgeRowView {
 }
 
 const WAchievementsTab: React.FC = () => {
-  const forceUpdate = useUiUpdate(() => game.ui.activeTabId === "Achievements");
-
-  const achievementsPanel = useRegisteredPanel(
-    game.achievements,
-    $I("achievements.panel.label"),
-  );
-  const badgesPanel = useRegisteredPanel(
-    game.achievements,
-    $I("badges.panel.label"),
-  );
-
-  // Mirrors Panel.collapse: the panel object owns its runtime collapsed
-  // flag, and onToggle lets the manager's registerPanel hook mirror it
-  // into panelData so re-created panels restore their state.
-  const collapsePanel = (panel: Panel, collapsed: boolean) => () => {
-    panel.collapsed = collapsed;
-    panel.onToggle(collapsed);
-    forceUpdate();
-  };
+  useUiUpdate(() => game.ui.activeTabId === "Achievements");
 
   return (
     <>
       <WPanel
+        manager={game.achievements}
         title={$I("achievements.panel.label")}
-        collapsed={achievementsPanel.collapsed}
-        onToggle={collapsePanel(
-          achievementsPanel,
-          !achievementsPanel.collapsed,
-        )}
       >
         {buildAchievementsBlock(game)}
       </WPanel>
-      <WPanel
-        title={$I("badges.panel.label")}
-        collapsed={badgesPanel.collapsed}
-        onToggle={collapsePanel(badgesPanel, !badgesPanel.collapsed)}
-      >
+      <WPanel manager={game.achievements} title={$I("badges.panel.label")}>
         {buildBadgesBlock(game)}
       </WPanel>
     </>
