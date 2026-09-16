@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import useUiUpdate from "./useUiUpdate";
+import { useUiUpdate } from "./hooks";
 import WResourceTable from "./WResourceTable";
 import WPins from "./WPins";
 import WCraftTable from "./WCraftTable";

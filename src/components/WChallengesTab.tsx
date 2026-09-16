@@ -1,9 +1,9 @@
 import * as React from "react";
 
-import useUiUpdate from "./useUiUpdate";
+import { useButtonController, useUiUpdate } from "./hooks";
 import WButton from "./WButton";
 import WPanel from "./WPanel";
-import WTooltipContent from "./WTooltipContent";
+import WActionButton from "./WActionButton";
 
 interface ChallengeEffectRow {
   displayEffectName: string;
@@ -18,65 +18,12 @@ interface ReserveKittenRow {
 
 const MAX_KITTENS_TO_DISPLAY = 30;
 
-/**
- * Plain action button: a label, a static description tooltip, visibility
- * and a click handler. The classic ButtonController/WButton path is only
- * worth its keep for buttons that reuse shared machinery (prices, effect
- * tooltips); these carry none of it.
- */
-const WActionButton: React.FC<{
-  game: GamePage;
-  name: string;
-  description: string;
-  visible: boolean;
-  onClick: () => void;
-}> = ({ game, name, description, visible, onClick }) => {
-  const domNodeRef = React.useRef<HTMLDivElement>(null);
-
-  const onAction = () => {
-    if (game.isReadOnly()) {
-      return;
-    }
-    if (domNodeRef.current) {
-      const btnNode = jQuery(domNodeRef.current);
-      btnNode.animate({ opacity: 0.5 }, 70, () => {
-        btnNode.animate({ opacity: 1.0 }, 70);
-      });
-    }
-    onClick();
-  };
-
-  return (
-    <div
-      ref={domNodeRef}
-      tabIndex={0}
-      aria-description={description}
-      className="btn nosel modern"
-      style={{ position: "relative", display: visible ? "block" : "none" }}
-      onClick={onAction}
-      onKeyDown={(event) => {
-        if (event.key === "Enter") {
-          onAction();
-        }
-      }}
-    >
-      <div className="btnContent" title="">
-        <span className="btnTitle" dangerouslySetInnerHTML={{ __html: name }} />
-      </div>
-      <WTooltipContent target={domNodeRef} left={300}>
-        <div className="tooltip-inner">
-          <div
-            className="desc"
-            dangerouslySetInnerHTML={{ __html: description }}
-          />
-        </div>
-      </WTooltipContent>
-    </div>
+const WChallengesPanel: React.FC<{ forceUpdate: () => void }> = ({
+  forceUpdate,
+}) => {
+  const controller = useButtonController(
+    () => new classes.ui.ChallengeBtnController(game),
   );
-};
-
-function buildChallengesPanel(forceUpdate: () => void) {
-  const controller = new classes.ui.ChallengeBtnController(game);
   const numPending = game.challenges.getCountPending();
 
   let message = $I("challendge.panel.pending", [numPending]);
@@ -97,7 +44,6 @@ function buildChallengesPanel(forceUpdate: () => void) {
       {game.challenges.challenges.map((challenge) => (
         <WButton
           key={challenge.name}
-          game={game}
           options={{ id: challenge.name }}
           controller={controller}
           forceUpdate={forceUpdate}
@@ -105,14 +51,13 @@ function buildChallengesPanel(forceUpdate: () => void) {
       ))}
     </WPanel>
   );
-}
+};
 
 function buildApplyPendingButton(forceUpdate: () => void) {
   const numPending = game.challenges.getCountPending();
 
   return (
     <WActionButton
-      game={game}
       name={$I("challendge.applyPending.label", [numPending])}
       description={$I("challendge.applyPending.desc")}
       visible={numPending > 0}
@@ -306,7 +251,6 @@ const WReservesPanel: React.FC = () => {
         {$I("challendge.reserves.panel.summary")}
       </span>
       <WActionButton
-        game={game}
         name={$I("challendge.reclaimReserves.label")}
         description={$I("challendge.reclaimReserves.desc")}
         visible={
@@ -371,7 +315,6 @@ function getChallengeEffectRows(
 function buildShowEffectsButton(forceUpdate: () => void) {
   return (
     <WActionButton
-      game={game}
       name={
         game.detailedChallengeInfo
           ? $I("challendge.effects.hide.label")
@@ -390,6 +333,8 @@ function buildShowEffectsButton(forceUpdate: () => void) {
 }
 
 function buildEffectPanels() {
+  const displayEffects = !!game.detailedChallengeInfo;
+
   return game.challenges.challenges.map((challenge) => {
     const rows = getChallengeEffectRows(game, challenge);
     return (
@@ -397,7 +342,7 @@ function buildEffectPanels() {
         key={challenge.name}
         manager={game.challenges}
         title={$I("challendge.effects.panel.label", [challenge.label])}
-        visible={!!game.detailedChallengeInfo && rows.length > 0}
+        visible={displayEffects && rows.length > 0}
       >
         <ul style={{ marginTop: "0px", marginBottom: "0px" }}>
           {rows.map((row) => (
@@ -416,7 +361,7 @@ const WChallengesTab: React.FC = () => {
 
   return (
     <>
-      {buildChallengesPanel(forceUpdate)}
+      <WChallengesPanel forceUpdate={forceUpdate} />
       <div style={{ marginBottom: "15px" }} />
       {buildApplyPendingButton(forceUpdate)}
       <WReservesPanel />

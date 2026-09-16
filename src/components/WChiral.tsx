@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import useUiUpdate from "./useUiUpdate";
+import { useUiUpdate } from "./hooks";
 
 // A small text-shell command parser (port of the classic dojo class Bash).
 interface BashCommands {

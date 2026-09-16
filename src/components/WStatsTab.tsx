@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import useUiUpdate from "./useUiUpdate";
+import { useUiUpdate } from "./hooks";
 
 interface Row {
   name: string;

@@ -1,7 +1,7 @@
 import * as React from "react";
 import clsx from "clsx";
 
-import useRegisteredPanel from "./useRegisteredPanel";
+import { useRegisteredPanel } from "./hooks";
 
 interface WPanelProps {
   /** Owning tab manager; registers this shell's collapse state on it. */

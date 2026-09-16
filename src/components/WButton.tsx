@@ -4,17 +4,22 @@ import * as React from "react";
 import WTooltipContent from "./WTooltipContent";
 
 interface WButtonProps {
-  game: GamePage;
   options: ButtonOptions;
   controller: com.nuclearunicorn.game.ui.ButtonController;
   forceUpdate: () => void;
+  /**
+   * In-button links (the classic renderLinks contract): link models derived
+   * from the fetched model, rendered floated right of the title. Clicks run
+   * the link's handler through the same animate/guard flow as the button.
+   */
+  links?: (model: ButtonModel<ButtonOptions>) => ButtonLinkModel[];
 }
 
 const WButton: React.FC<WButtonProps> = ({
-  game,
   options,
   controller,
   forceUpdate,
+  links,
 }) => {
   const domNodeRef = React.useRef<HTMLDivElement>(null);
   const model = controller.fetchModel(options);
@@ -69,6 +74,33 @@ const WButton: React.FC<WButtonProps> = ({
           className="btnTitle"
           dangerouslySetInnerHTML={{ __html: model.name }}
         />
+        {(links?.(model) ?? [])
+          .filter((link) => link.visible !== false)
+          .map((link, i) => (
+            <a
+              key={i}
+              href="#"
+              className={clsx(link.title.length > 4 && "small", link.cssClass)}
+              style={{
+                paddingLeft: "2px",
+                float: "right",
+                cursor: "pointer",
+              }}
+              title={link.tooltip}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (game.isReadOnly()) {
+                  return;
+                }
+                animate();
+                link.handler(event.nativeEvent);
+                forceUpdate();
+              }}
+            >
+              {link.title}
+            </a>
+          ))}
       </div>
       <WTooltipContent target={domNodeRef} left={300}>
         {() => ButtonModernHelper.getTooltipHTML(controller, model)}

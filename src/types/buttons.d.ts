@@ -14,6 +14,17 @@ interface ResourcePrice {
   isTemporary?: boolean;
 }
 
+/** A small in-button link (toggle, use-all, shatter amount) built by fetchModel. */
+interface ButtonLinkModel {
+  title: string;
+  cssClass?: string;
+  /** Native title attribute text. */
+  tooltip?: string;
+  handler: (event: Event) => void;
+  /** Undefined renders; false hides the link. */
+  visible?: boolean;
+}
+
 /** Per-button option fields accepted by any button controller. */
 interface ButtonOptions {
   id?: string;
@@ -44,6 +55,8 @@ interface ButtonModel<O extends ButtonOptions> {
   resourceIsLimited: string;
   multiplyEffects: boolean;
   isInQueue: boolean;
+  /** AccelerateTimeBtnController's on/off toggle link. */
+  toggle?: ButtonLinkModel;
 }
 
 declare namespace com.nuclearunicorn.game.ui {
