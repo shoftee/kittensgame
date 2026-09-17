@@ -528,6 +528,20 @@ td.resLimitWarn,
   width: 264px;
 }
 
+.btn.modern.clicked {
+  animation: btn-click-pulse 140ms ease-in-out;
+}
+
+@keyframes btn-click-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
 .btn.modern:hover {
   border-color: #777;
   background: #f9f9f9;

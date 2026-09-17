@@ -17,19 +17,18 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
   links,
 }: WButtonProps<O>) => {
   const domNodeRef = React.useRef<HTMLDivElement>(null);
+  const [clicked, setClicked] = React.useState(false);
 
   const animate = () => {
-    if (!domNodeRef.current) {
-      return;
-    }
-    const btnNode = jQuery(domNodeRef.current);
-    btnNode.animate({ opacity: 0.5 }, 70, () => {
-      btnNode.animate({ opacity: 1.0 }, 70);
-    });
+    setClicked(true);
   };
 
-  const onClick = (event: Event) => {
-    if (game.isReadOnly()) {
+  const onAnimateEnd = () => {
+    setClicked(false);
+  };
+
+  const activate = (event: Event) => {
+    if (game.isReadOnly() || !model.enabled) {
       return;
     }
     animate();
@@ -47,16 +46,18 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
         "modern",
         !model.enabled && "disabled",
         model.resourceIsLimited && "limited",
+        clicked && "clicked",
       )}
       style={{
         position: "relative",
         display: model.visible ? "block" : "none",
         ...(model.twoRow && { margin: "0 auto" }),
       }}
-      onClick={(event) => onClick(event.nativeEvent)}
+      onAnimationEnd={onAnimateEnd}
+      onClick={(event) => activate(event.nativeEvent)}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
-          onClick(event.nativeEvent);
+          activate(event.nativeEvent);
         }
       }}
     >
