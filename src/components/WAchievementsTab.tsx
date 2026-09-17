@@ -18,6 +18,20 @@ interface BadgeRowView {
   furColor?: FurColorAndVariety;
 }
 
+interface AchievementStarView {
+  unlocked: boolean;
+  description: string;
+}
+
+interface AchievementRowView {
+  name: string;
+  unlocked: boolean;
+  unethical: boolean;
+  title: string;
+  description: string;
+  star?: AchievementStarView;
+}
+
 const WAchievementsTab: React.FC = () => {
   useUiUpdate(() => game.ui.activeTabId === "Achievements");
 
@@ -41,7 +55,7 @@ function buildAchievementsBlock(game: GamePage) {
   let completedAchievements = 0;
   let completedStars = 0;
   let totalStars = 0;
-  const rows = [];
+  const rows: AchievementRowView[] = [];
   for (const ach of game.achievements.achievements) {
     if (!ach.unlocked && ach.hidden) {
       continue;
@@ -65,9 +79,12 @@ function buildAchievementsBlock(game: GamePage) {
       unethical: !!ach.unethical,
       title: ach.title,
       description: ach.description,
-      hasStar,
-      starUnlocked: hasStar ? !!ach.starUnlocked : false,
-      starDescription: hasStar ? ach.starDescription || "" : "",
+      star: hasStar
+        ? {
+            unlocked: !!ach.starUnlocked,
+            description: ach.starDescription || "",
+          }
+        : undefined,
     });
   }
 
@@ -76,17 +93,13 @@ function buildAchievementsBlock(game: GamePage) {
     totalAchievements,
   ]);
   const starsText =
-    "&#9733;".repeat(completedStars) +
-    "&#9734;".repeat(totalStars - completedStars);
+    "★".repeat(completedStars) + "☆".repeat(totalStars - completedStars);
 
   return (
     <div>
       <div className="achievement-header">
         {header}
-        <span
-          className="star"
-          dangerouslySetInnerHTML={{ __html: starsText }}
-        />
+        <span className="star">{starsText}</span>
       </div>
       <div>
         {rows.map((row) => (
@@ -95,19 +108,18 @@ function buildAchievementsBlock(game: GamePage) {
             className={clsx(
               "achievement",
               row.unlocked && ["unlocked", row.unethical && "unethical"],
-              row.starUnlocked && "starUnlocked",
+              row.star?.unlocked && "starUnlocked",
             )}
             title={row.unlocked ? row.description : "???"}
           >
             {row.unlocked ? row.title : "???"}
-            {row.hasStar ? (
+            {row.star ? (
               <div
                 className="star"
-                title={row.starUnlocked ? row.starDescription : "???"}
-                dangerouslySetInnerHTML={{
-                  __html: row.starUnlocked ? "&#9733;" : "&#9734;",
-                }}
-              />
+                title={row.star.unlocked ? row.star.description : "???"}
+              >
+                {row.star.unlocked ? "★" : "☆"}
+              </div>
             ) : null}
           </span>
         ))}
