@@ -52,35 +52,32 @@ const WChallengesPanel: React.FC = () => {
   const controller = useButtonController(
     () => new classes.ui.ChallengeBtnController(game),
   );
-  const numPending = game.challenges.getCountPending();
 
-  let message = $I("challendge.panel.pending", [numPending]);
-  if (game.bld.get("chronosphere").val > 0) {
-    message += $I("challendge.btn.chronosphere.desc");
-  }
+  const numPending = game.challenges.getCountPending();
+  const hasChronospheres = game.bld.get("chronosphere").val > 0;
 
   return (
     <ForceUpdateProvider forceUpdate={forceUpdate}>
       <WPanel manager={game.challenges} title={$I("challendge.panel.label")}>
-        <span
-          style={{
-            display: numPending > 0 ? "inline-block" : "none",
-            marginBottom: "16px",
-          }}
-        >
-          {message}
-        </span>
-        {game.challenges.challenges.map((challenge) => (
-          <WChallengeButton
-            key={challenge.name}
-            challenge={challenge}
-            controller={controller}
-          />
-        ))}
+        <div className="challenges-body">
+          <div className="challenges-buttons">
+            {game.challenges.challenges.map((challenge) => (
+              <WChallengeButton
+                key={challenge.name}
+                challenge={challenge}
+                controller={controller}
+              />
+            ))}
+          </div>
+          <div className="apply-challenges" hidden={numPending === 0}>
+            <p>{$I("challendge.panel.pending", [numPending])}</p>
+            {hasChronospheres && (
+              <p>{$I("challendge.btn.chronosphere.desc")}</p>
+            )}
+            <WApplyPendingButton />
+          </div>
+        </div>
       </WPanel>
-      <div className="challenges-actions">
-        <WApplyPendingButton />
-      </div>
     </ForceUpdateProvider>
   );
 };

@@ -2621,6 +2621,17 @@ p.m0 {
   padding-top: 20px;
 }
 
-.challenges-actions {
-  margin: 15px 0;
+.challenges-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.apply-challenges {
+  flex: 1;
+
+  > p {
+    margin-top: 0;
+    margin-bottom: 0.5em;
+  }
 }
