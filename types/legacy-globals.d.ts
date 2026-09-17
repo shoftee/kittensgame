@@ -126,9 +126,7 @@ declare var gamePage: any;
 
 /** Ported React components exposed on window by src/components/* (see eslint globals) */
 declare var unsafeWindow: any;
-declare var React: typeof import("react");
 declare var $r: typeof React.createElement;
-declare var ReactDOM: typeof import("react-dom");
 declare var createRoot: typeof import("react-dom/client").createRoot;
 
 /** Components already migrated to React.FC */

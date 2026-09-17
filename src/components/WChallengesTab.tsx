@@ -112,9 +112,7 @@ function getReservedResourceStyle(res: GameResource): React.CSSProperties {
     style.color = res.color;
   }
   if (res.style) {
-    for (const styleKey in res.style) {
-      style[styleKey] = res.style[styleKey];
-    }
+    Object.assign(style, res.style);
   }
   return style as React.CSSProperties;
 }
