@@ -18,7 +18,7 @@
     "skipLibCheck": true
   },
   "include": [
-    "src/types/**/*.d.ts",
+    "types/**/*.d.ts",
     "shims.js",
     "core.js",
     "config.js",

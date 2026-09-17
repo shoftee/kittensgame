@@ -1012,7 +1012,7 @@ interface TimeManager extends TabManager {
   update(): void;
   gainTemporalFlux(timestamp: number): void;
   /** Void-space upgrade lookup; undefined when the id is unknown. */
-  getVSU(id: string): UpgradeMetadata | undefined;
+  getVSU(id: string): VoidspaceUpgradeMetadata | undefined;
   /** Chronoforge upgrade lookup; undefined when the id is unknown. */
   getCFU(id: string): ChronoforgeUpgradeMetadata | undefined;
   chronoforgeUpgrades: ChronoforgeUpgradeMetadata[];
@@ -1099,6 +1099,11 @@ interface FpsDetails {
   avg4: number;
 }
 
+interface ResetPrestige {
+  karmaKittens: number;
+  paragonPoints: number;
+}
+
 interface GamePage {
   devMode: boolean;
   /** Append a message to the game log. */
@@ -1120,6 +1125,13 @@ interface GamePage {
     effectValue: number | undefined,
     showIfZero: boolean,
   ): EffectDisplayParams | null;
+
+  reset(): void;
+  getResetPrestige(): ResetPrestige;
+  karmaKittens: number;
+  getUnlimitedDR(karmaKittens: number, stripe: number): number;
+  _getBonusZebras(): number;
+
   /** True while a read-only save preview is on screen. */
   isReadOnly(): boolean;
   getFeatureFlag(flagId: string): boolean;
@@ -1166,6 +1178,7 @@ interface GamePage {
   attachResourceTooltip(container: HTMLElement, resRef: GameResource): void;
   getResourcePerTick(resName: string, withConversion: boolean): number;
   getTicksPerSecondUI(): number;
+  ticksPerSecond: number;
   getResourcePerTickConvertion(resName: string): number;
   getDisplayValueExt(
     value: number,
@@ -1181,6 +1194,7 @@ interface GamePage {
     precision?: number,
     precisionFixed?: boolean,
   ): string;
+  toDisplaySeconds(seconds: number): string;
 }
 
 /** The booted game (implicit global from index.html's initGame). */

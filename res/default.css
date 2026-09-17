@@ -2549,3 +2549,74 @@ body.preview-mode #queueViewport {
 body.preview-mode .btn.small-text span {
   font-size: 100%;
 }
+
+/* Modern after this point */
+p.m0 {
+  margin: 0;
+}
+
+.temporalFluxContainer {
+  .name::after {
+    content: ": ";
+  }
+
+  .heatReadout .overheat {
+    color: red;
+  }
+}
+
+.progressReadout {
+  & .maximumValue::before {
+    content: " / ";
+  }
+
+  &.time {
+    &::before {
+      content: " (";
+    }
+    &::after {
+      content: ")";
+    }
+  }
+}
+
+.resetInstructions {
+  ul {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .resourceReadout {
+    .name::after {
+      content: ": ";
+    }
+
+    .bonus ul.details {
+      color: gray;
+      display: inline;
+
+      &::before {
+        content: " (";
+      }
+
+      &::after {
+        content: ")";
+      }
+
+      > li {
+        display: inline;
+      }
+
+      > li:not(:first-child) {
+        &::before {
+          content: ", ";
+        }
+      }
+    }
+  }
+}
+
+.timeAccelerationContainer {
+  padding-top: 20px;
+}

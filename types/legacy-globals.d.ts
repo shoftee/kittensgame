@@ -99,7 +99,7 @@ interface JQueryNode {
 }
 
 /** i18n */
-declare function $I(key: string, args?: any[]): string;
+declare function $I(key: string, args?: unknown[]): string;
 declare var i18nLang: any;
 
 /** localStorage wrapper (may be a stub object on old IE) */
@@ -135,6 +135,7 @@ declare var createRoot: typeof import("react-dom/client").createRoot;
 declare var WApp: any;
 declare var WTabBar: any;
 declare var WChallengesTab: any;
+declare var WTimeTab: any;
 declare var WAchievementsTab: any;
 declare var WStatsTab: any;
 
@@ -146,6 +147,13 @@ declare var mitt: <T = any>(
   off(type: string, handler?: (event: T) => void): void;
   emit(type: string, event?: T): void;
 };
+
+declare const md5: (s: string) => string;
+declare const subscribe: (
+  topic: string,
+  fn: (game: unknown) => void,
+) => unknown;
+declare const unsubscribe: (handle: unknown) => void;
 
 interface Window {
   /** New Relic browser agent; absent unless the page was served with it */

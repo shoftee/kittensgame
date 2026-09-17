@@ -11,9 +11,9 @@ import WTooltipContent from "./WTooltipContent";
 const WActionButton: React.FC<{
   name: string;
   description: string;
-  visible: boolean;
+  visible?: boolean;
   onClick: () => void;
-}> = ({ name, description, visible, onClick }) => {
+}> = ({ name, description, visible = true, onClick }) => {
   const domNodeRef = React.useRef<HTMLDivElement>(null);
 
   const onAction = () => {

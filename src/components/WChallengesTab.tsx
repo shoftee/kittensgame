@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { useButtonController, useUiUpdate } from "./hooks";
+import { useButtonController, useForceUpdate, useUiUpdate } from "./hooks";
 import WButton from "./WButton";
 import WPanel from "./WPanel";
 import WActionButton from "./WActionButton";
@@ -18,9 +18,8 @@ interface ReserveKittenRow {
 
 const MAX_KITTENS_TO_DISPLAY = 30;
 
-const WChallengesPanel: React.FC<{ forceUpdate: () => void }> = ({
-  forceUpdate,
-}) => {
+const WChallengesPanel: React.FC = () => {
+  const forceUpdate = useForceUpdate();
   const controller = useButtonController(
     () => new classes.ui.ChallengeBtnController(game),
   );
@@ -41,14 +40,22 @@ const WChallengesPanel: React.FC<{ forceUpdate: () => void }> = ({
       >
         {message}
       </span>
-      {game.challenges.challenges.map((challenge) => (
-        <WButton
-          key={challenge.name}
-          options={{ id: challenge.name }}
-          controller={controller}
-          forceUpdate={forceUpdate}
-        />
-      ))}
+      {game.challenges.challenges.map((challenge) => {
+        const model = controller.fetchModel({ id: challenge.name });
+        controller.fetchExtendedModel(model);
+
+        return (
+          <WButton
+            key={challenge.name}
+            model={model}
+            onAction={(event) => {
+              controller.buyItem(model, event);
+              forceUpdate();
+            }}
+            tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+          />
+        );
+      })}
     </WPanel>
   );
 };
@@ -361,7 +368,7 @@ const WChallengesTab: React.FC = () => {
 
   return (
     <>
-      <WChallengesPanel forceUpdate={forceUpdate} />
+      <WChallengesPanel />
       <div style={{ marginBottom: "15px" }} />
       {buildApplyPendingButton(forceUpdate)}
       <WReservesPanel />

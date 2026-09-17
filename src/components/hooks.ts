@@ -20,7 +20,7 @@ function useUiUpdate(
   isVisible?: () => boolean,
   ...extraTopics: string[]
 ): () => void {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
+  const forceUpdate = useForceUpdate();
 
   const isVisibleRef = React.useRef(isVisible);
   isVisibleRef.current = isVisible;
@@ -50,6 +50,17 @@ function useUiUpdate(
     };
   }, []);
 
+  return forceUpdate;
+}
+
+/**
+ * Re-render the calling component on demand, with no event subscriptions.
+ * For leaf components whose only refresh needs are their own click handlers:
+ * the tick-driven re-render comes from the subscribing tab-level ancestor,
+ * and this returns the immediate-feedback handle for the action path.
+ */
+function useForceUpdate(): () => void {
+  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
   return forceUpdate;
 }
 
@@ -99,4 +110,10 @@ function useRegisteredPanel(manager: TabManager, title: string): Panel {
   });
 }
 
-export { useButtonController, usePerMount, useRegisteredPanel, useUiUpdate };
+export {
+  useButtonController,
+  useForceUpdate,
+  usePerMount,
+  useRegisteredPanel,
+  useUiUpdate,
+};

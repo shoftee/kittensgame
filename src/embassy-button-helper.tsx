@@ -24,7 +24,9 @@ class EmbassyButtonHelper {
       model.options.prices = model.options.race.embassyPrices;
     }
     // Some aspects of the metadata may have changed, so fetch the latest version of the model:
-    model = controller.fetchModel(model.options);
+    model = controller.fetchModel(
+      model.options,
+    ) as ButtonTooltipModel<EmbassyTooltipOptions>;
     controller.fetchExtendedModel(model);
 
     const prices = model.priceModels;
