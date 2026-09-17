@@ -7,7 +7,7 @@ class Calendar {
   /**
    * @param {GamePage} game
    */
-  constructor(game, displayElement) {
+  constructor(game) {
     this.seasons = [
       {
         name: "spring",
@@ -244,11 +244,9 @@ class Calendar {
 
     this.cryptoPrice = 1000;
 
-    this.observeBtn = null;
     this.observeRemainingTime = 0;
 
     this.game = game;
-    this.displayElement = displayElement;
 
     this.seasonsPerYear = this.seasons.length;
     this.yearsPerCycle = this.cycleYearColors.length;
@@ -256,10 +254,6 @@ class Calendar {
   }
 
   observeClear() {
-    if (this.observeBtn && this.observeBtn.remove) {
-      this.observeBtn.remove();
-    }
-    this.observeBtn = null;
     this.observeRemainingTime = 0;
 
     this.game.ui.observeClear();
@@ -611,15 +605,6 @@ class Calendar {
         } else {
           this.observeClear();
           this.game.msg($I("calendar.msg.event"), "", "astronomicalEvent");
-          var node = document.getElementById("observeButton");
-          this.observeBtn = document.createElement("input");
-          this.observeBtn.id = "observeBtn";
-          this.observeBtn.type = "button";
-          this.observeBtn.value = $I("navbar.observe");
-          node.appendChild(this.observeBtn);
-
-          dojo.connect(this.observeBtn, "onclick", this, this.observeHandler);
-
           this.observeRemainingTime = this.game.ironWill ? 600 : 300;
 
           this.game.ui.observeCallback(this.observeHandler);

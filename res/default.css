@@ -586,6 +586,31 @@ td.resLimitWarn,
   color: #ff3030;
 }
 
+.cycle-title {
+  text-align: center;
+  clear: both;
+}
+
+.cycle-title.with-effects {
+  border-bottom: 1px solid gray;
+  padding-bottom: 4px;
+}
+
+.cycle-effects-title {
+  text-align: center;
+  padding-top: 4px;
+}
+
+.cycle-effect-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+}
+
+.cycle-effect-mod {
+  padding-left: 6px;
+}
+
 .tabInner {
   margin-bottom: 20px;
   padding: 15px;
@@ -979,6 +1004,28 @@ h1 {
 
 #calendarDiv {
   white-space: nowrap;
+}
+
+#calendarSign,
+#calendarDiv {
+  cursor: pointer;
+}
+
+/* Cycle sign colors, one per cycle year (calendar.cycleYearColor order). */
+#calendarSign.cycle-year-0 {
+  color: #a00000;
+}
+#calendarSign.cycle-year-1 {
+  color: #dba901;
+}
+#calendarSign.cycle-year-2 {
+  color: #14cd61;
+}
+#calendarSign.cycle-year-3 {
+  color: #01a9db;
+}
+#calendarSign.cycle-year-4 {
+  color: #9a2efe;
 }
 
 .right-tab-header {

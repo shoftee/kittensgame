@@ -66,8 +66,6 @@ class UISystem {
 
   observeClear() {}
 
-  updateCalendar() {}
-
   updateLanguage() {}
 
   updateNotation() {}
@@ -104,8 +102,6 @@ class DesktopUI extends UISystem {
     super();
     this.containerId = containerId;
     this.toolbar = null;
-    this.calenderDivTooltip = null;
-    this.calendarSignSpanTooltip = null;
     this.logMessagesToFade = null;
 
     /** Per-tick refresh hook for the shared #tooltip, set by attachTooltip. */
@@ -544,196 +540,6 @@ class DesktopUI extends UISystem {
       }
     }
 
-    if (!this.calenderDivTooltip) {
-      var calendarDiv = dojo.byId("calendarDiv");
-      this.calenderDivTooltip = game.ui.attachTooltip(
-        calendarDiv,
-        0,
-        200,
-        dojo.hitch(game.calendar, function () {
-          var tooltip = "";
-          var displayThreshold = 100000;
-          if (this.year > displayThreshold) {
-            tooltip =
-              $I("calendar.year.tooltip") + " " + this.year.toLocaleString();
-          }
-
-          if (game.science.get("paradoxalKnowledge").researched) {
-            if (this.year > displayThreshold) {
-              tooltip += "<br>";
-            }
-
-            /** @type {any} */
-            var trueYear = Math.trunc(this.trueYear());
-            if (trueYear > displayThreshold) {
-              trueYear = trueYear.toLocaleString();
-            }
-            tooltip += $I("calendar.trueYear") + " " + trueYear;
-          }
-          return tooltip;
-        }),
-      );
-    }
-
-    if (!this.calendarSignSpanTooltip) {
-      var calendarSignSpan = dojo.byId("calendarSign");
-      this.calendarSignSpanTooltip = game.ui.attachTooltip(
-        calendarSignSpan,
-        0,
-        60,
-        dojo.hitch(game.calendar, function () {
-          var cycle = this.cycles[this.cycle];
-          if (!cycle) {
-            return "";
-          }
-
-          var tooltip = dojo.create(
-            "div",
-            { className: "button_tooltip" },
-            null,
-          );
-
-          var cycleSpan = dojo.create(
-            "div",
-            {
-              innerHTML:
-                cycle.title +
-                " (" +
-                $I("calendar.year") +
-                " " +
-                this.cycleYear +
-                ")",
-              style: { textAlign: "center", clear: "both" },
-            },
-            tooltip,
-          );
-
-          // Cycle Effects
-          if (game.prestige.getPerk("numerology").researched) {
-            dojo.style(cycleSpan, "borderBottom", "1px solid gray");
-            dojo.style(cycleSpan, "paddingBottom", "4px");
-
-            dojo.create(
-              "div",
-              {
-                innerHTML: $I("cycle.effects.title") + ":",
-                style: { textAlign: "center", paddingTop: "4px" },
-              },
-              tooltip,
-            );
-
-            var effects = cycle.effects;
-
-            for (var effect in effects) {
-              var effectItemNode = dojo.create("div", null, tooltip);
-
-              var effectMeta = game.getEffectMeta(effect);
-              var effectTitle = effectMeta.title + ":";
-
-              dojo.create(
-                "span",
-                {
-                  innerHTML: effectTitle,
-                  style: {
-                    float: "left",
-                    fontSize: "16px",
-                  },
-                },
-                effectItemNode,
-              );
-
-              var effectMod = effects[effect] > 1 ? "+" : "";
-              effectMod += ((effects[effect] - 1) * 100).toFixed(0) + "%";
-
-              dojo.create(
-                "span",
-                {
-                  innerHTML: effectMod,
-                  style: {
-                    float: "right",
-                    fontSize: "16px",
-                    paddingLeft: "6px",
-                  },
-                },
-                effectItemNode,
-              );
-
-              dojo.create(
-                "span",
-                {
-                  innerHTML: "&nbsp;",
-                  style: { clear: "both" },
-                },
-                effectItemNode,
-              );
-            }
-          }
-
-          if (
-            game.prestige.getPerk("numeromancy").researched &&
-            this.festivalDays
-          ) {
-            // Cycle Festival Effects
-            dojo.create(
-              "div",
-              {
-                innerHTML: $I("cycle.effects.festival.title"),
-                style: { textAlign: "center" },
-              },
-              tooltip,
-            );
-
-            var effects = cycle.festivalEffects;
-
-            for (var effect in effects) {
-              var effectItemNode = dojo.create("div", null, tooltip);
-
-              var effectMeta = game.getEffectMeta(effect);
-              var effectTitle = effectMeta.title + ":";
-
-              dojo.create(
-                "span",
-                {
-                  innerHTML: effectTitle,
-                  style: {
-                    float: "left",
-                    fontSize: "16px",
-                  },
-                },
-                effectItemNode,
-              );
-
-              var effectMod = effects[effect] > 1 ? "+" : "";
-              effectMod += ((effects[effect] - 1) * 100).toFixed(0) + "%";
-
-              dojo.create(
-                "span",
-                {
-                  innerHTML: effectMod,
-                  style: {
-                    float: "right",
-                    fontSize: "16px",
-                    paddingLeft: "6px",
-                  },
-                },
-                effectItemNode,
-              );
-
-              dojo.create(
-                "span",
-                {
-                  innerHTML: "&nbsp;",
-                  style: { clear: "both" },
-                },
-                effectItemNode,
-              );
-            }
-          }
-          return tooltip.outerHTML;
-        }),
-      );
-    }
-
     midColumn.scrollTop = scrollPosition;
     this.update();
 
@@ -833,7 +639,6 @@ class DesktopUI extends UISystem {
     this.updateTabs();
     this.updateFastHunt();
     this.updateFastPraise();
-    this.updateCalendar();
     this.updateUndoButton();
     this.updateAdvisors();
 
@@ -901,53 +706,6 @@ class DesktopUI extends UISystem {
       }
     }
   }
-
-  updateCalendar() {
-    var calendar = this.game.calendar;
-    var seasonTitle = calendar.getCurSeasonTitle();
-    var hasCalendarTech = this.game.science.get("calendar").researched;
-
-    var calendarDiv = dojo.byId("calendarDiv");
-    if (hasCalendarTech) {
-      var mod = "";
-      if (calendar.weather) {
-        mod = " (" + $I("calendar.weather." + calendar.weather) + ")";
-      }
-
-      var year = calendar.year;
-      if (year > 100000) {
-        year = this.game.getDisplayValueExt(year, false, false, 0);
-      }
-
-      calendarDiv.innerHTML = $I("calendar.year.full", [
-        year.toLocaleString(),
-        seasonTitle + mod,
-        Math.floor(calendar.day),
-      ]);
-      document.title =
-        $I("navbar.title") +
-        " - " +
-        $I("calendar.year.full", [
-          this.game.getDisplayValueExt(calendar.year),
-          seasonTitle,
-          Math.floor(calendar.day),
-        ]);
-
-      if (this.game.ironWill && calendar.observeBtn) {
-        document.title = "[EVENT!]" + document.title;
-      }
-
-      var calendarSignSpan = dojo.byId("calendarSign");
-      var cycle = calendar.cycles[calendar.cycle];
-      if (cycle && this.game.science.get("astronomy").researched) {
-        calendarSignSpan.style.color = calendar.cycleYearColor();
-        calendarSignSpan.innerHTML = cycle.glyph + " ";
-      }
-    } else {
-      calendarDiv.textContent = seasonTitle;
-    }
-  }
-  //--------------------------------------------
 
   updateUndoButton() {
     var undoState = this.game.undoChange;

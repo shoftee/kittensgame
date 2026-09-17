@@ -715,13 +715,31 @@ interface KittenSim {
   [key: string]: unknown;
 }
 
+interface Cycle {
+  name: string;
+  title: string;
+  glyph: string;
+  uglyph: string;
+  effects: Record<string, number>;
+  festivalEffects: Record<string, number>;
+}
+
 interface CalendarManager {
   festivalDays: number;
   daysPerSeason: number;
   ticksPerDay: number;
+  season: number;
+  cycle: number;
+  cycleYear: number;
+  cycles: Cycle[];
+  weather: "warm" | "cold" | null;
+  observeRemainingTime: number;
   getCurSeason(): Season;
   getCurSeasonTitle(): string;
   getCurSeasonTitleShorten(): string;
+  cycleYearColor(): string;
+  trueYear(): number;
+  observeHandler(): void;
   getWeatherMod(res: GameResource): number;
   cycleEffectsBasics(effects: object, buildingName: string): void;
   cycleEffectsFestival(effects: object): void;
@@ -1120,6 +1138,7 @@ interface GamePage {
   selectedBuilding: Building | null;
   /** Cached global effect value, 0 when absent. */
   getEffect(effectName: string): number;
+  getEffectMeta(effectName: string): EffectMeta;
   getEffectDisplayParams(
     effectName: string,
     effectValue: number | undefined,

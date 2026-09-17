@@ -1,5 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
+import WCalendar from "./WCalendar";
 import WLeftPanel from "./WLeftPanel";
 import WMidPanel from "./WMidPanel";
 import WQueue from "./WQueue";
@@ -25,6 +26,7 @@ const requireSlot = (id: string): HTMLElement => {
 
 const WApp: React.FC<WAppProps> = ({ game }) => (
   <>
+    {createPortal(<WCalendar />, requireSlot("calendarViewport"))}
     {createPortal(<WLeftPanel />, requireSlot("leftColumnViewport"))}
     {createPortal(<WMidPanel />, requireSlot("midColumnViewport"))}
     {game.getFeatureFlag("QUEUE") &&
