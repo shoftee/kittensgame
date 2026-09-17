@@ -523,21 +523,15 @@ class DesktopUI extends UISystem {
       );
     }
 
-    // The active tab's content always rebuilds: ui.render() means "state
-    // changed, repaint from scratch" for every caller (unlocks, option
-    // changes, save imports). Hidden tabs were marked dirty instead and
-    // rebuild on their next activation; only switchTab skips the rebuild.
+    // The active tab re-renders on every ui.render(); legacy tabs rebuild
+    // their DOM, React-rendered tabs reconcile in place. Hidden tabs were
+    // marked dirty instead and re-render on their next activation; only
+    // switchTab skips the re-render.
     for (let i = 0; i < game.tabs.length; i++) {
       var tab = game.tabs[i];
 
       if (tab.tabId == this.activeTabId) {
-        var activeContainer = this.tabContainers[tab.tabId];
-        if (tab.release) {
-          tab.release();
-        }
-        dojo.empty(activeContainer);
-        delete this.tabDirty[tab.tabId];
-        tab.render(activeContainer);
+        this.rebuildTabContent(tab);
         break;
       }
     }
@@ -810,15 +804,27 @@ class DesktopUI extends UISystem {
 
     var tabContainer = this.tabContainers[tab.tabId];
     if (this.tabDirty[tab.tabId] || !tabContainer.hasChildNodes()) {
+      this.rebuildTabContent(tab);
+    }
+
+    this.update();
+  }
+
+  /**
+   * Re-renders one tab's content. Legacy tabs rebuild their DOM from
+   * scratch; React-rendered tabs reconcile in place through their cached
+   * root.
+   */
+  rebuildTabContent(tab) {
+    var tabContainer = this.tabContainers[tab.tabId];
+    if (!tab.reactRoot) {
       if (tab.release) {
         tab.release();
       }
       dojo.empty(tabContainer);
-      delete this.tabDirty[tab.tabId];
-      tab.render(tabContainer);
     }
-
-    this.update();
+    delete this.tabDirty[tab.tabId];
+    tab.render(tabContainer);
   }
 
   //---------------------------------------------------------------
