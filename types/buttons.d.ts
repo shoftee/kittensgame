@@ -20,6 +20,12 @@ interface ButtonOptions {
   isInQueue?: boolean;
 }
 
+/** The options slice the embassy tooltip builder reads and rewrites. */
+interface EmbassyTooltipOptions extends ButtonOptions {
+  recalculateCheapestRace?: boolean;
+  race: Race;
+}
+
 /** The data model a controller builds from options and refreshes every tick. */
 interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
   name: string;
@@ -70,6 +76,41 @@ interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
   toggleAutomationLink?: ButtonLinkModel;
   showSellLink?: boolean;
   hasSellLink?: boolean;
+}
+
+/** One rendered price line; children are unrolled sub-components. */
+interface PriceLineModel {
+  title: string;
+  displayValue: string;
+  hasResources?: boolean;
+  children?: PriceLineModel[];
+}
+
+/** The automation/pollution/limited flags the tooltip renders rows for. */
+interface ButtonTooltipMetadata {
+  isAutomationEnabled?: boolean;
+  effects?: Record<string, number>;
+  almostLimited?: boolean;
+}
+
+/** One rendered effect row in the tooltip's effects section. */
+interface EffectModel {
+  displayEffectName: string;
+  displayEffectValue: string;
+}
+
+/**
+ * The controller-built ButtonModel decorated with the fields the tooltip
+ * builders render (fetchExtendedModel attaches them to the same object).
+ */
+interface ButtonTooltipModel<
+  O extends ButtonOptions = ButtonOptions,
+> extends ButtonModel<O> {
+  tooltipName?: boolean;
+  metadata?: ButtonTooltipMetadata;
+  priceModels?: PriceLineModel[];
+  effectModels?: EffectModel[];
+  flavor?: string;
 }
 
 /** A small in-button link (toggle, use-all, shatter amount) built by fetchModel. */

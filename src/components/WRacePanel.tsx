@@ -216,7 +216,7 @@ const WEmbassyButton: React.FC<{ race: Race }> = ({ race }) => {
   const model = controller.fetchModel({
     prices: race.embassyPrices,
     race,
-  } as EmbassyTooltipOptions);
+  });
 
   const pinLink: ButtonLinkModel = {
     title: race.pinned ? "[v]" : "[ ]",
@@ -236,12 +236,7 @@ const WEmbassyButton: React.FC<{ race: Race }> = ({ race }) => {
     <WButton
       model={model}
       onAction={(event) => controller.buyItem(model, event)}
-      tooltip={() =>
-        EmbassyButtonHelper.getTooltipHTML(
-          controller,
-          model as ButtonTooltipModel<EmbassyTooltipOptions>,
-        )
-      }
+      tooltip={() => EmbassyButtonHelper.getTooltipHTML(controller, model)}
       links={[pinLink]}
     />
   );
@@ -261,7 +256,7 @@ const WAutoPinnedButton: React.FC<{ race: Race }> = ({ race }) => {
       race.autoPinned = !race.autoPinned;
       forceUpdate();
     },
-  } as ButtonOptions);
+  });
 
   const pinLink: ButtonLinkModel = {
     title: race.pinned ? "[v]" : "[ ]",

@@ -23,15 +23,14 @@ class EmbassyButtonHelper {
       )!;
       model.options.prices = model.options.race.embassyPrices;
     }
+    const options = model.options;
     // Some aspects of the metadata may have changed, so fetch the latest version of the model:
-    model = controller.fetchModel(
-      model.options,
-    ) as ButtonTooltipModel<EmbassyTooltipOptions>;
-    controller.fetchExtendedModel(model);
+    const freshModel: ButtonTooltipModel = controller.fetchModel(options);
+    controller.fetchExtendedModel(freshModel);
 
-    const prices = model.priceModels;
-    const effects = model.effectModels;
-    const flavor = model.flavor;
+    const prices = freshModel.priceModels;
+    const effects = freshModel.effectModels;
+    const flavor = freshModel.flavor;
     const hasDetails =
       prices || effects || (flavor && flavor != "") ? true : false;
 
@@ -42,10 +41,10 @@ class EmbassyButtonHelper {
 
     return (
       <div className="tooltip-inner">
-        {model.tooltipName ? (
+        {freshModel.tooltipName ? (
           <div
             className="tooltip-divider"
-            dangerouslySetInnerHTML={{ __html: model.name }}
+            dangerouslySetInnerHTML={{ __html: freshModel.name }}
           />
         ) : null}
         <div
@@ -53,7 +52,7 @@ class EmbassyButtonHelper {
           style={
             hasDetails ? { paddingBottom: "8px" } : { paddingBottom: "4px" }
           }
-          dangerouslySetInnerHTML={{ __html: model.description }}
+          dangerouslySetInnerHTML={{ __html: freshModel.description }}
         />
         {hasDetails ? (
           <React.Fragment>
@@ -66,7 +65,7 @@ class EmbassyButtonHelper {
                 {effects ? ButtonModernHelper.renderEffects(effects) : null}
                 {EmbassyButtonHelper.renderResourceChances(
                   controller.game,
-                  model.options.race,
+                  options.race,
                 )}
               </React.Fragment>
             ) : null}

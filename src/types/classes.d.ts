@@ -93,7 +93,9 @@ declare namespace classes.diplomacy.ui {
 
     game: GamePage;
     controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): ButtonModel;
+    fetchModel(
+      options: EmbassyTooltipOptions,
+    ): ButtonModel<EmbassyTooltipOptions>;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
@@ -104,7 +106,9 @@ declare namespace classes.diplomacy.ui {
 
     game: GamePage;
     controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): ButtonModel;
+    fetchModel(
+      options: ButtonOptions & { race: Race },
+    ): ButtonModel<ButtonOptions & { race: Race }>;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;

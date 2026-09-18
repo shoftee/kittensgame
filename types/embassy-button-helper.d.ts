@@ -16,9 +16,3 @@ declare var EmbassyButtonHelper: {
     ambassadorBonus: number,
   ): string;
 };
-
-/** The options slice the embassy tooltip builder reads and rewrites. */
-interface EmbassyTooltipOptions extends ButtonOptions {
-  recalculateCheapestRace?: boolean;
-  race: Race;
-}
