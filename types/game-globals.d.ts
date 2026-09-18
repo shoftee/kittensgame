@@ -37,13 +37,22 @@ interface GameResource {
 }
 
 interface GamePopTrait {
-  name: string;
+  name:
+    | "scientist"
+    | "manager"
+    | "engineer"
+    | "merchant"
+    | "wise"
+    | "metallurgist"
+    | "chemist"
+    | "none";
   title: string;
 }
 
 interface GamePop {
-  exp: number;
+  name: string;
   trait: GamePopTrait;
+  exp: number;
   rand(length: number): number;
   isLeader: boolean;
   /** Job name; null while the kitten is jobless (village.js unassigns). */
@@ -355,18 +364,13 @@ interface Panel {
   onToggle(collapsed: boolean): void;
 }
 
-interface ReserveKitten extends GamePop {
-  name: string;
-  trait: Trait;
-}
-
 interface ReservesManager {
   /**
    * Amount per reserved resource; number-typed because the only writer is
    * calculateReserveResources, but loaded unvalidated from the save file.
    */
   reserveResources: Record<string, number>;
-  reserveKittens: ReserveKitten[];
+  reserveKittens: GamePop[];
   reserveCryochambers: number;
   reservesExist(): boolean;
   addReserves(): void;
@@ -525,7 +529,7 @@ interface ZigguratUpgradeMetadata extends UpgradeMetadata {
   limitBuild: boolean;
   effectsPreDeficit: unknown[];
   getEffectiveValue(game: GamePage): number;
-  updateEffects(self: ZigguratUpgradeMetadata, game: GamePage);
+  updateEffects(self: ZigguratUpgradeMetadata, game: GamePage): void;
 }
 
 /**
@@ -615,6 +619,7 @@ interface GameOptions {
   noConfirm?: boolean;
   disableTelemetry?: boolean;
   notation?: string;
+  compressSaveFile?: boolean;
   [key: string]: unknown;
 }
 

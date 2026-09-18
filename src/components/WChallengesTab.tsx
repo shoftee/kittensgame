@@ -15,7 +15,7 @@ interface ChallengeEffectRow {
 }
 
 interface ReserveKittenRow {
-  kitten: ReserveKitten;
+  kitten: GamePop;
   traitLabel: string;
   rank: number;
 }

@@ -50,8 +50,9 @@ interface JQueryGlobal {
   (selector: string, context?: JQueryNode): JQueryNode;
   Deferred(): any;
   ajax<T = any>(settings: JQueryAjaxSettings): JqXhrLike<T>;
-  extend(bool, any, any);
-  getJSON(url: string);
+  extend<T>(target: T, source: S): T & S;
+  extend<T, S>(deep: true, target: T, source: S): T & S;
+  getJSON<T = any>(url: string): JqXhrLike<T>;
 }
 
 interface JQueryNode {
@@ -88,14 +89,8 @@ interface JQueryNode {
   unbind(): JQueryNode;
   select(): JQueryNode;
 
-  toggle(boolean);
-  offset();
-  scrollTop();
-  height(): number;
-  outerHeight(): number;
-  scrollLeft();
-  width(): number;
-  outerWidth(): number;
+  toggle(): JQueryNode;
+  toggle(display: boolean): JQueryNode;
 }
 
 /** i18n */
@@ -119,10 +114,6 @@ declare var classes: any;
 declare var mixin: any;
 
 declare var registerClass: (className: string, cls: any) => void;
-
-/** game entry points / misc globals referenced across files */
-declare var game: any;
-declare var gamePage: any;
 
 /** Ported React components exposed on window by src/components/* (see eslint globals) */
 declare var unsafeWindow: any;
