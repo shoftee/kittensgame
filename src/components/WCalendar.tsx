@@ -76,14 +76,6 @@ const WCalendar: React.FC = () => {
   );
 };
 
-const requireSlot = (id: string): HTMLElement => {
-  const slot = document.getElementById(id);
-  if (!slot) {
-    throw new Error(`missing mount point #${id}`);
-  }
-  return slot;
-};
-
 function buildYearLine(game: GamePage, hasCalendarTech: boolean): string {
   const calendar = game.calendar;
   const seasonTitle = calendar.getCurSeasonTitle();
