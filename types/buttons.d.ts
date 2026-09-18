@@ -74,9 +74,10 @@ interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
 
 /** A small in-button link (toggle, use-all, shatter amount) built by fetchModel. */
 interface ButtonLinkModel {
+  /** Misleading name, actually the button text. */
   title: string;
   cssClass?: string;
-  /** Native title attribute text. */
+  /** Misleading name, actually assigned to the 'title' attribute of the link */
   tooltip?: string;
   handler: (event: Event) => void;
   /** Undefined renders; false hides the link. */
