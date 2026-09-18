@@ -1011,7 +1011,7 @@ h1 {
   cursor: pointer;
 }
 
-/* Cycle sign colors, one per cycle year (calendar.cycleYearColor order). */
+/* Cycle sign colors, one per cycle year (WCalendar applies cycle-year-<calendar.cycleYear>). */
 #calendarSign.cycle-year-0 {
   color: #a00000;
 }

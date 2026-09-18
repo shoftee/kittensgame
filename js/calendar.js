@@ -47,14 +47,6 @@ class Calendar {
       },
     ];
 
-    this.cycleYearColors = [
-      "#A00000",
-      "#DBA901",
-      "#14CD61",
-      "#01A9DB",
-      "#9A2EFE",
-    ];
-
     // Charon, Umbra (black hole), Yarn (terraformable?), Helios (Sun), Cath, Redmoon (Cath satellite), Dune, Piscine, Terminus (ice giant), Kairo (dwarf planet)
     this.cycles = [
       {
@@ -249,7 +241,7 @@ class Calendar {
     this.game = game;
 
     this.seasonsPerYear = this.seasons.length;
-    this.yearsPerCycle = this.cycleYearColors.length;
+    this.yearsPerCycle = 5;
     this.cyclesPerEra = this.cycles.length;
   }
 
@@ -336,10 +328,6 @@ class Calendar {
   render() {}
 
   update() {}
-
-  cycleYearColor() {
-    return this.cycleYearColors[this.cycleYear];
-  }
 
   cycleEffectsBasics(effects, building_name) {
     if (this.game.prestige.getPerk("numerology").researched) {

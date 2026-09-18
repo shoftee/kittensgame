@@ -737,7 +737,6 @@ interface CalendarManager {
   getCurSeason(): Season;
   getCurSeasonTitle(): string;
   getCurSeasonTitleShorten(): string;
-  cycleYearColor(): string;
   trueYear(): number;
   observeHandler(): void;
   getWeatherMod(res: GameResource): number;
