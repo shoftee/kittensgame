@@ -10,13 +10,6 @@ const {
 
 const tradeBtn = (page) => page.locator(".trade-race .right .trade").first();
 
-const autoPinnedBtn = (page) =>
-  page
-    .locator(
-      ".trade-race .right .modern:has-text('Turn on auto-pin'), .trade-race .right .modern:has-text('Turn off auto-pin')",
-    )
-    .first();
-
 async function setupDiplomacyTest(page) {
   await interceptCoinGecko(page);
   const consoleErrors = observeErrors(page);
@@ -39,7 +32,7 @@ async function waitForTradeRaceElement(page, selector) {
   );
 }
 
-async function unlockRace(page, raceName, options = {}) {
+async function unlockRaces(page, raceNames, options = {}) {
   // Stabilize the requested caps through the effect system before setting
   // them (see overrideGameEffects).
   if (options.maxValues) {
@@ -54,20 +47,25 @@ async function unlockRace(page, raceName, options = {}) {
     );
   }
   await page.evaluate(
-    ({ raceName, options }) => {
-      const race = game.diplomacy.get(raceName);
-      race.unlocked = true;
-      if (options.embassyLevel !== undefined) {
-        race.embassyLevel = options.embassyLevel;
-      }
-      if (options.duration !== undefined) {
-        race.duration = options.duration;
-      }
-      if (options.pinned !== undefined) {
-        race.pinned = options.pinned;
-      }
-      if (options.autoPinned !== undefined) {
-        race.autoPinned = options.autoPinned;
+    ({ raceNames, options }) => {
+      for (const raceName of raceNames) {
+        const race = game.diplomacy.get(raceName);
+        race.unlocked = true;
+        if (options.embassyLevel !== undefined) {
+          race.embassyLevel = options.embassyLevel;
+        }
+        if (options.duration !== undefined) {
+          race.duration = options.duration;
+        }
+        if (options.energy !== undefined) {
+          race.energy = options.energy;
+        }
+        if (options.pinned !== undefined) {
+          race.pinned = options.pinned;
+        }
+        if (options.autoPinned !== undefined) {
+          race.autoPinned = options.autoPinned;
+        }
       }
       if (options.resources) {
         for (const [resName, value] of Object.entries(options.resources)) {
@@ -85,16 +83,20 @@ async function unlockRace(page, raceName, options = {}) {
       game.diplomacyTab.visible = true;
       game.render();
     },
-    { raceName, options },
+    { raceNames, options },
   );
+}
+
+async function unlockRace(page, raceName, options = {}) {
+  await unlockRaces(page, [raceName], options);
 }
 
 module.exports = {
   setupDiplomacyTest,
   openTradeTab,
   waitForTradeRaceElement,
+  unlockRaces,
   unlockRace,
   expectNoRealErrors,
   tradeBtn,
-  autoPinnedBtn,
 };

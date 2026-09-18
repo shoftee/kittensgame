@@ -124,6 +124,7 @@ declare var createRoot: typeof import("react-dom/client").createRoot;
 declare var WApp: any;
 declare var WTabBar: any;
 declare var WChallengesTab: any;
+declare var WTradeTab: any;
 declare var WTimeTab: any;
 declare var WAchievementsTab: any;
 declare var WStatsTab: any;

@@ -86,3 +86,41 @@ declare namespace classes.ui {
     }
   }
 }
+
+declare namespace classes.diplomacy.ui {
+  declare class EmbassyButtonController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): ButtonModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+  }
+
+  declare class AutoPinnedButtonController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): ButtonModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+  }
+}
+
+declare namespace classes.trade.ui {
+  declare class SendExplorersButtonController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): ButtonModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    clickHandler(model: ButtonModel, event?: Event): void;
+  }
+}

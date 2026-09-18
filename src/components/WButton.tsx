@@ -8,6 +8,7 @@ interface WButtonProps<O extends ButtonOptions> {
   onAction: (event: Event) => void;
   tooltip?: () => TooltipPayload;
   links?: ButtonLinkModel[];
+  className?: string;
 }
 
 const WButton = <O extends ButtonOptions = ButtonOptions>({
@@ -15,6 +16,7 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
   onAction,
   tooltip,
   links,
+  className,
 }: WButtonProps<O>) => {
   const domNodeRef = React.useRef<HTMLDivElement>(null);
   const [clicked, setClicked] = React.useState(false);
@@ -47,6 +49,7 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
         !model.enabled && "disabled",
         model.resourceIsLimited && "limited",
         clicked && "clicked",
+        className,
       )}
       style={{
         position: "relative",
@@ -58,6 +61,16 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           activate(event.nativeEvent);
+        }
+      }}
+      onMouseEnter={() => {
+        if (model.hasResourceHover && domNodeRef.current) {
+          game.setSelectedObject(model, domNodeRef.current);
+        }
+      }}
+      onMouseLeave={() => {
+        if (model.hasResourceHover) {
+          game.clearSelectedObject();
         }
       }}
     >

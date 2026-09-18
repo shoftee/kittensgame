@@ -274,26 +274,3 @@ describe("classes.diplomacy.ui.EmbassyButtonController", () => {
     });
   });
 });
-
-describe("classes.diplomacy.ui.EmbassyButton", () => {
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.diplomacy.ui.EmbassyButton");
-  });
-
-  it("stores the race from options", () => {
-    const restore = installDojoStubs("create");
-    try {
-      const game = createFakeGame();
-      const button = new classes.diplomacy.ui.EmbassyButton(
-        {
-          race: { title: "Sharks", pinned: false, embassyLevel: 1 },
-          controller: new classes.diplomacy.ui.EmbassyButtonController(game),
-        },
-        game,
-      );
-      expect(button.race.title).toBe("Sharks");
-    } finally {
-      restore();
-    }
-  });
-});

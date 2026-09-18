@@ -36,7 +36,10 @@ interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
   highlightUnavailable: boolean;
   resourceIsLimited: boolean;
   multiplyEffects: boolean;
-  isInQueue: boolean | undefined;
+  /** Highlights the priced resources in the left panel while hovered. */
+  hasResourceHover?: boolean;
+  /** Used for tooltip rendering (queued embassies) */
+  isInQueue: boolean;
 }
 
 /** AccelerateTimeBtnController's on/off toggle link. */

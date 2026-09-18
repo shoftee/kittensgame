@@ -236,11 +236,21 @@ interface Race {
   name: string;
   title: string;
   pinned: boolean;
-  buys: GameResource[];
+  /** Price-shaped rows ({name, val}); [0] is the caravan cost resource. */
+  buys: ResourcePrice[];
   sells: SellOptions[];
   unlocked: boolean;
   embassyPrices?: ResourcePrice[];
+  /** Relation value in [-1, 1]; see DiplomacyManager.getFinalStanding. */
+  standing: number;
+  embassyLevel: number;
+  /** Leviathans only: trade charge accumulated by feeding the elders. */
   energy?: number;
+  /** Leviathans only: days until they leave; 0 while absent. */
+  duration: number;
+  /** Leviathans only: pin the elders automatically on arrival. */
+  autoPinned?: boolean;
+  collapsed: boolean;
 }
 
 interface TradePin {
@@ -317,6 +327,8 @@ interface Tech {
 
 interface Policy extends Tech {
   blocked: boolean;
+  /** Relation policies recompute this on each description render. */
+  lastCalculatedBonus?: number;
 }
 
 interface ScienceManager extends TabManager {
@@ -357,6 +369,8 @@ interface Challenge {
   effects: Record<string, number>;
   /** Per-effect values as of the last updateEffectCached pass; empty before the challenge is entered. */
   totalEffectsCached?: Record<string, number>;
+  /** Pacifism only: completed-pacifism trade ratio bonus; 0 while inactive. */
+  getTradeBonusEffect?(game: GamePage): number;
 }
 
 interface Panel {
@@ -611,6 +625,7 @@ interface AchievementsManager extends TabManager {
 interface GameOptions {
   highlightUnavailable?: boolean;
   usePercentageConsumptionValues?: boolean;
+  showNonApplicableButtons?: boolean;
   usePerSecondValues?: boolean;
   usePercentageResourceValues?: boolean;
   /** Hides the pollution toolbar icon (setting: "This one is a lie"). */
@@ -663,6 +678,25 @@ interface DiplomacyManager {
   onLeavingIW(): void;
   getResourceTradeChance(sellOptions: SellOptions, race: Race): number;
   getSpiceTradeChance(race: Race): number;
+  /** Tradepost/merchant-leader trade ratio (without the +1 base). */
+  getTradeRatio(): number;
+  getTradeVolume(): number;
+  getManpowerCost(): number;
+  getGoldCost(): number;
+  /** Largest caravan count the stock affords; undefined when it cannot trade. */
+  getMaxTradeAmt(race: Race): number | undefined;
+  hasMultipleResources(race: Race, amt: number): boolean;
+  isValidTrade(sell: SellOptions, race: Race): boolean;
+  getFinalStanding(race: Race): number;
+  calculateTradeBonusFromPolicies(raceName: string, game: GamePage): number;
+  calculateTradeBonusFromChallenges(game: GamePage): number;
+  trade(race: Race): void;
+  tradeMultiple(race: Race, amt: number): void;
+  feedElders(amtRequested: number): void;
+  buyBcoin(): void;
+  sellBcoin(isHodl?: boolean): void;
+  /** Unlocks one race (deterministic gates first, then random); null on failure. */
+  unlockRandomRace(): Race | null;
 }
 
 interface VillageManager extends TabManager {
@@ -746,7 +780,8 @@ interface CalendarManager {
   getWeatherMod(res: GameResource): number;
   cycleEffectsBasics(effects: object, buildingName: string): void;
   cycleEffectsFestival(effects: object): void;
-  getCryptoPrice(isHodl: boolean): number;
+  getCryptoPrice(isHodl?: boolean): number;
+  correctCryptoPrice(): void;
   resetState(): void;
   update(): void;
   tick(): void;
@@ -1150,6 +1185,9 @@ interface GamePage {
 
   reset(): void;
   getResetPrestige(): ResetPrestige;
+  /** Tracks the hovered price-having object for left-panel highlighting. */
+  setSelectedObject(object: unknown, domNode?: HTMLElement): void;
+  clearSelectedObject(): void;
   karmaKittens: number;
   getUnlimitedDR(karmaKittens: number, stripe: number): number;
   _getBonusZebras(): number;
@@ -1217,6 +1255,7 @@ interface GamePage {
     precisionFixed?: boolean,
   ): string;
   toDisplaySeconds(seconds: number): string;
+  toDisplayDays(daysRaw: number): string;
 }
 
 /** The booted game (implicit global from index.html's initGame). */
