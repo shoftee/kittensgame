@@ -52,7 +52,6 @@ class Calendar {
       {
         name: "charon",
         title: $I("space.planet.charon.label"),
-        glyph: "&#9049;",
         uglyph: "⍙",
         effects: {
           "moonOutpost-unobtainiumPerTickSpace": 0.9,
@@ -67,7 +66,6 @@ class Calendar {
       {
         name: "umbra",
         title: $I("space.planet.umbra.label"),
-        glyph: "&#9062;",
         uglyph: "⍦",
         effects: {
           "hydrofracturer-oilPerTickAutoprodSpace": 0.75,
@@ -84,7 +82,6 @@ class Calendar {
       {
         name: "yarn",
         title: $I("space.planet.yarn.label"),
-        glyph: "&#9063;",
         uglyph: "⍧",
         effects: {
           "hydroponics-catnipRatio": 2,
@@ -97,7 +94,6 @@ class Calendar {
       {
         name: "helios",
         title: $I("space.planet.helios.label"),
-        glyph: "&#8978;",
         uglyph: "⌒",
         effects: {
           "cryostation-woodMax": 0.9,
@@ -118,7 +114,6 @@ class Calendar {
       {
         name: "cath",
         title: $I("space.planet.cath.label"),
-        glyph: "&#9022;",
         uglyph: "⌾",
         effects: {
           "spaceStation-scienceRatio": 1.5,
@@ -134,7 +129,6 @@ class Calendar {
       {
         name: "redmoon",
         title: $I("space.planet.moon.label"),
-        glyph: "&#9052;",
         uglyph: "⍜",
         effects: {
           "moonOutpost-unobtainiumPerTickSpace": 1.2,
@@ -147,7 +141,6 @@ class Calendar {
       {
         name: "dune",
         title: $I("space.planet.dune.label"),
-        glyph: "&#9067;",
         uglyph: "⍫",
         effects: {
           "hydrofracturer-oilPerTickAutoprodSpace": 1.5,
@@ -161,7 +154,6 @@ class Calendar {
       {
         name: "piscine",
         title: $I("space.planet.piscine.label"),
-        glyph: "&#9096;",
         uglyph: "⎈",
         effects: {
           "hydroponics-catnipRatio": 0.5,
@@ -174,7 +166,6 @@ class Calendar {
       {
         name: "terminus",
         title: $I("space.planet.terminus.label"),
-        glyph: "&#9053;",
         uglyph: "⍝",
         effects: {
           "cryostation-woodMax": 1.2,
@@ -194,7 +185,6 @@ class Calendar {
       {
         name: "kairo",
         title: $I("space.planet.kairo.label"),
-        glyph: "&#8483;",
         uglyph: "℣",
         effects: {
           "spaceStation-scienceRatio": 0.75,

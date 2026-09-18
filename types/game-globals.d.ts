@@ -718,7 +718,6 @@ interface KittenSim {
 interface Cycle {
   name: string;
   title: string;
-  glyph: string;
   uglyph: string;
   effects: Record<string, number>;
   festivalEffects: Record<string, number>;
