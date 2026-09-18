@@ -1,11 +1,11 @@
 import React from "react";
-import { useButtonController, useForceUpdate } from "./hooks";
+import { usePerMount, useForceUpdate } from "./hooks";
 import WPanel from "./WPanel";
 import WButton from "./WButton";
 
 const WFixCryochamberButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new classes.ui.time.FixCryochamberBtnController(game),
   );
 
@@ -30,7 +30,7 @@ const WFixCryochamberButton: React.FC = () => {
 
 const WVoidSpaceUpgradeButton: React.FC<{ id: string }> = ({ id }) => {
   const forceUpdate = useForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new classes.ui.time.VoidSpaceBtnController(game),
   );
 

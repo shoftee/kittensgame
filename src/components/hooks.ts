@@ -76,18 +76,6 @@ function usePerMount<T>(create: () => T): T {
 }
 
 /**
- * usePerMount for button controllers: accepts any ButtonController subtype
- * and returns that subtype. Controllers must be per-mount singletons (the
- * classic view owns one for its lifetime) while models stay per-render —
- * WButton re-fetches them on every render.
- */
-function useButtonController<
-  T extends com.nuclearunicorn.game.ui.ButtonController,
->(create: () => T): T {
-  return usePerMount(create);
-}
-
-/**
  * Creates the state adapter for one WPanel shell and registers it with the
  * owning tab manager. TabManager.registerPanel seeds manager.panelData if
  * absent, restores the persisted collapsed flag into the fresh adapter, and
@@ -110,10 +98,4 @@ function useRegisteredPanel(manager: TabManager, title: string): Panel {
   });
 }
 
-export {
-  useButtonController,
-  useForceUpdate,
-  usePerMount,
-  useRegisteredPanel,
-  useUiUpdate,
-};
+export { useForceUpdate, usePerMount, useRegisteredPanel, useUiUpdate };

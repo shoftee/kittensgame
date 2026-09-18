@@ -2,11 +2,11 @@ import * as React from "react";
 
 import { ForceUpdateProvider } from "./ForceUpdateContext";
 import WRacePanel from "./WRacePanel";
-import { useButtonController, useUiUpdate } from "./hooks";
+import { usePerMount, useUiUpdate } from "./hooks";
 import WButton from "./WButton";
 
 const WSendExplorersButton: React.FC = () => {
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new classes.trade.ui.SendExplorersButtonController(game),
   );
 

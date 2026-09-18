@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { useButtonController, useForceUpdate, useUiUpdate } from "./hooks";
+import { usePerMount, useForceUpdate, useUiUpdate } from "./hooks";
 import {
   ForceUpdateProvider,
   useContextForceUpdate,
@@ -49,7 +49,7 @@ const WChallengeButton: React.FC<WChallengeButtonProps> = ({
 
 const WChallengesPanel: React.FC = () => {
   const forceUpdate = useForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new classes.ui.ChallengeBtnController(game),
   );
 

@@ -2,7 +2,7 @@ import * as React from "react";
 import clsx from "clsx";
 
 import { useContextForceUpdate } from "./ForceUpdateContext";
-import { useButtonController } from "./hooks";
+import { usePerMount } from "./hooks";
 import WButton from "./WButton";
 
 interface TradeLineView {
@@ -178,7 +178,7 @@ function buildLeviathansInfo(): LeviathansInfoView {
 
 const WTradeButton: React.FC<{ race: Race }> = ({ race }) => {
   const forceUpdate = useContextForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new com.nuclearunicorn.game.ui.TradeButtonController(game),
   );
 
@@ -209,7 +209,7 @@ const WTradeButton: React.FC<{ race: Race }> = ({ race }) => {
 
 const WEmbassyButton: React.FC<{ race: Race }> = ({ race }) => {
   const forceUpdate = useContextForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new classes.diplomacy.ui.EmbassyButtonController(game),
   );
 
@@ -249,7 +249,7 @@ const WEmbassyButton: React.FC<{ race: Race }> = ({ race }) => {
 
 const WAutoPinnedButton: React.FC<{ race: Race }> = ({ race }) => {
   const forceUpdate = useContextForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new classes.diplomacy.ui.AutoPinnedButtonController(game),
   );
 
@@ -289,7 +289,7 @@ const WAutoPinnedButton: React.FC<{ race: Race }> = ({ race }) => {
 
 const WFeedEldersButton: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new com.nuclearunicorn.game.ui.ButtonModernController(game),
   );
 
@@ -321,7 +321,7 @@ const WBcoinTradeButton: React.FC<{
   trade: () => void;
 }> = ({ labelKey, descriptionKey, trade }) => {
   const forceUpdate = useContextForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new com.nuclearunicorn.game.ui.ButtonModernController(game),
   );
 
@@ -344,7 +344,7 @@ const WBcoinTradeButton: React.FC<{
 
 const WCrashBcoinButton: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new com.nuclearunicorn.game.ui.CrashBcoinButtonController(game),
   );
 

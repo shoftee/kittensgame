@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import * as React from "react";
 
-import { useButtonController, useForceUpdate } from "./hooks";
+import { usePerMount, useForceUpdate } from "./hooks";
 import WButton from "./WButton";
 import WPanel from "./WPanel";
 import WTooltipContent from "./WTooltipContent";
@@ -66,7 +66,7 @@ function displayHeat(): React.ReactNode {
 
 const WTimeAccelerationButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new classes.ui.time.AccelerateTimeBtnController(game),
   );
 

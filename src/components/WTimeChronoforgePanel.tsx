@@ -1,11 +1,11 @@
 import React from "react";
-import { useButtonController, useForceUpdate } from "./hooks";
+import { usePerMount, useForceUpdate } from "./hooks";
 import WPanel from "./WPanel";
 import WButton from "./WButton";
 
 const WShatterButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new classes.ui.time.ShatterTCBtnController(game),
   );
 
@@ -41,7 +41,7 @@ const WShatterButton: React.FC = () => {
 
 const WUseHeatButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new classes.ui.time.UseHeatBtnController(game),
   );
 
@@ -74,7 +74,7 @@ const WUseHeatButton: React.FC = () => {
 
 const WChronoforgeUpgradeButton: React.FC<{ id: string }> = ({ id }) => {
   const forceUpdate = useForceUpdate();
-  const controller = useButtonController(
+  const controller = usePerMount(
     () => new classes.ui.time.ChronoforgeBtnController(game),
   );
 
