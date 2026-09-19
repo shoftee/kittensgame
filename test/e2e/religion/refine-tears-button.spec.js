@@ -57,9 +57,6 @@ test.describe("Refine Tears button", () => {
     expect(sorrowAfter).toBe(100);
   });
 
-  // A direct click on the button body (not a quantity link) falls through to
-  // the controller buyItem: plain click refines 1, Ctrl-click refines
-  // game.opts.batchSize. Sorrow is the observable quantity.
   for (const batchCase of defaultAndCtrlBatchCases("refines by button click")) {
     test(batchCase.name, async ({ page }) => {
       await page.evaluate(() => {
@@ -80,7 +77,6 @@ test.describe("Refine Tears button", () => {
       tearsValue: 100000,
     });
 
-    // The premise of this test: the sorrow store is genuinely at its cap.
     const sorrow = await page.evaluate(() => {
       const s = game.resPool.get("sorrow");
       return { value: s.value, max: s.maxValue };
@@ -88,7 +84,6 @@ test.describe("Refine Tears button", () => {
     expect(sorrow).toEqual({ value: 1000, max: 1000 });
 
     await expect(refineTearsButton(page)).toBeVisible();
-    // The links stay in the DOM but are hidden (display:none) by update().
     for (const link of await refineLinks(page).all()) {
       await expect(link).not.toBeVisible();
     }
