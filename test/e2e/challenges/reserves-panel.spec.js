@@ -5,7 +5,12 @@
 // types. The reclaim button and reclaim-instructions text gate on challenge
 // state.
 const { expect, test } = require("@playwright/test");
-const { loadGame, observeErrors, expectNoRealErrors } = require("../helpers");
+const {
+  loadGame,
+  observeErrors,
+  expectNoRealErrors,
+  interceptCoinGecko,
+} = require("../helpers");
 
 async function openChallengesTab(page) {
   await page.evaluate(() => {
@@ -81,16 +86,7 @@ test.describe("Reserves panel", () => {
   let consoleErrors;
 
   test.beforeEach(async ({ page }) => {
-    await page.route(
-      (url) =>
-        url.hostname === "api.coingecko.com" &&
-        url.pathname === "/api/v3/simple/price",
-      (route) =>
-        route.fulfill({
-          contentType: "application/json",
-          body: JSON.stringify({ bitcoin: { usd: 63918 } }),
-        }),
-    );
+    await interceptCoinGecko(page);
     consoleErrors = observeErrors(page);
     await loadGame(page);
     await openChallengesTab(page);

@@ -9,6 +9,7 @@ const {
   interceptCoinGecko,
   observeErrors,
   expectNoRealErrors,
+  tick,
 } = require("../helpers");
 
 async function openChallengesTab(page) {
@@ -33,19 +34,8 @@ async function setChallenges(page, states) {
       challenge.active = state.active ?? false;
       challenge.calculateEffects(challenge, game);
     }
-    game.challenges.updateEffectCached();
-    game.challengesTab.update();
-    game.ui.render();
   }, states);
-}
-
-// Run one classic tab update pass — what the tick loop does after the
-// button handler flips detailedChallengeInfo.
-async function tabUpdate(page) {
-  await page.evaluate(() => {
-    game.challengesTab.update();
-    game.ui.render();
-  });
+  await page.evaluate(tick);
 }
 
 // All effect panels as [{title, rows}] pairs, in DOM order. Panels still
@@ -124,7 +114,8 @@ test.describe("Challenge effects panels", () => {
 
     await expect(showBtn).toBeVisible();
     await showBtn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
+
     await expect(
       page
         .locator(".tabInner.Challenges .btn")
@@ -145,14 +136,16 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await showBtn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
+
     const hideBtn = page
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Hide Challenge effects" });
     await expect(hideBtn).toBeVisible();
 
     await hideBtn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
+
     await expect(
       page
         .locator(".tabInner.Challenges .btn")
@@ -174,7 +167,7 @@ test.describe("Challenge effects panels", () => {
     await setChallenges(page, { winterIsComing: { on: 1 } });
     await expect(showBtn).toBeVisible();
     await showBtn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     const winterPanel = page
       .locator(".tabInner.Challenges .panelContainer")
@@ -209,7 +202,7 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     expect(await grabPanelRows(page, "Winter Has Come")).toEqual([
       "Spring catnip bonus: 5.00%",
@@ -228,7 +221,7 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     expect(await grabPanelRows(page, "Winter Has Come")).toEqual([
       "Cold chance: 5.00%",
@@ -248,7 +241,7 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     expect(await grabAllPanelRows(page)).toEqual([
       {
@@ -282,7 +275,7 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     expect(await grabAllPanelRows(page)).toEqual([
       {
@@ -307,7 +300,7 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     expect(await grabAllPanelRows(page)).toEqual([
       {
@@ -332,7 +325,7 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     expect(await grabAllPanelRows(page)).toEqual([
       {
@@ -357,40 +350,40 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
-    const iwEffectsPanel = page
+    const ironWillPanel = page
       .locator(".tabInner.Challenges .panelContainer")
       .filter({ hasText: "Effects of Iron Will Challenge" });
     // Iron Will defines no effects, so the panel renders with zero rows.
-    await expect(iwEffectsPanel.locator("ul li")).toHaveCount(0);
+    await expect(ironWillPanel.locator("ul li")).toHaveCount(0);
     // Locked challenge: rows.length is 0, so the panel is display:none.
-    await expect(iwEffectsPanel).toBeHidden();
+    await expect(ironWillPanel).toBeHidden();
   });
 
-  test("fresh game keeps Iron Will active and its effects panel empty", async ({
-    page,
-  }) => {
-    // A fresh game boots in Iron Will mode (no kittens, no housing) and
-    // ChallengesManager.update copies game.ironWill into the challenge row
-    // on every tick, so the button reads "(Active)" even though the player
-    // never entered it. Iron Will defines no effects, so its effects panel
-    // must stay empty.
+  test("fresh game keeps Iron Will active", async ({ page }) => {
     await page.evaluate(() => {
-      // what a loaded non-IW save would restore
       game.challenges.getChallenge("ironWill").active = false;
-      game.challenges.update(); // the copy the tick loop performs
-      game.challengesTab.update();
-      game.ui.render();
     });
-    const iwButton = page
+    await page.evaluate(tick);
+
+    const ironWillButton = page
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Iron Will" });
-    await expect(iwButton).toContainText("(Active)");
-    const iwPanel = page
-      .locator(".tabInner.Challenges .panelContainer")
-      .filter({ hasText: "Effects of Iron Will Challenge" });
-    await expect(iwPanel.locator("ul li")).toHaveCount(0);
+    await expect(ironWillButton).toContainText("(Active)");
+  });
+
+  test("Iron Will effects panel is not shown", async ({ page }) => {
+    await setChallenges(page, { winterIsComing: { on: 1 } });
+    const btn = page
+      .locator(".tabInner.Challenges .btn")
+      .filter({ hasText: "Show Challenge effects" });
+    await btn.click();
+    await page.evaluate(tick);
+
+    const titles = (await grabAllPanelRows(page)).map((p) => p.title);
+    expect(titles).toContain("Effects of Winter Has Come Challenge");
+    expect(titles).not.toContain("Effects of Iron Will Challenge");
   });
 
   test("stacked completions compress through LDR at the limit", async ({
@@ -401,7 +394,7 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     expect(await grabPanelRows(page, "Winter Has Come")).toEqual([
       "Spring catnip bonus: 175.00%",
@@ -417,7 +410,7 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     expect(await grabPanelRows(page, "Pacifism")).toEqual([
       "Weapon efficiency: -100.00%",
@@ -437,7 +430,7 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     expect(await grabPanelRows(page, "Anarchy")).toEqual([
       "Kitten laziness: 60.00%",
@@ -454,7 +447,7 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     expect(await grabPanelRows(page, "1000 years")).toEqual([
       "Shatter TC cost reduction: -2.00%",
@@ -474,7 +467,7 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     expect(await grabPanelRows(page, "Atheism")).toEqual(["Happiness: -0.50"]);
   });
@@ -494,7 +487,7 @@ test.describe("Challenge effects panels", () => {
       .locator(".tabInner.Challenges .btn")
       .filter({ hasText: "Show Challenge effects" });
     await btn.click();
-    await tabUpdate(page);
+    await page.evaluate(tick);
 
     expect(await grabPanelRows(page, "Atheism")).toEqual([
       "Max Culture: 1.00",

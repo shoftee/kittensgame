@@ -8,11 +8,7 @@ async function setupBuildingsTest(page) {
   return consoleErrors;
 }
 
-// Unlock and re-stage the warehouse building (a built-in two-stage building:
-// Warehouse -> Spaceport) so its staging button renders, then force a
-// re-render. This mirrors a real in-game settlement of the warehouse; the
-// unlock can happen at any point as long as the view re-renders after.
-// stage is the building's stage index (0 = base Warehouse, 1 = Spaceport).
+// stage: 0 = base Warehouse, 1 = Spaceport.
 async function setWarehouseStage(page, stage) {
   await setWarehouse(
     page,
@@ -23,10 +19,8 @@ async function setWarehouseStage(page, stage) {
   );
 }
 
-// Enable the built-in automation toggle on the warehouse so its
-// toggleAutomationLink renders (the "stage hack": isAutomationEnabled is a
-// boolean living on the building's meta). Built units (val) control whether
-// the link is enabled.
+// isAutomationEnabled lives on the building meta ("stage hack"); val controls
+// whether the link is enabled.
 async function setWarehouseAutomation(page, enabled, val = 1) {
   await setWarehouse(
     page,
@@ -39,9 +33,6 @@ async function setWarehouseAutomation(page, enabled, val = 1) {
   );
 }
 
-// The warehouse staging button. Warehouse has two stages (Warehouse then
-// Spaceport), so match either label to keep the locator stable across an
-// upgrade/downgrade.
 function warehouseButton(page) {
   return page
     .locator(".bldGroupContainer .btn")
@@ -49,10 +40,6 @@ function warehouseButton(page) {
     .first();
 }
 
-// The stage link(s) rendered inside the warehouse button. Only staged
-// buildings emit these; addLink renders them as <a href="#"> elements with a
-// caret (upgrade) or v (downgrade) glyph. The base BuildingStackableBtn also
-// renders batch buy/sell links (+25/-all/etc), so scope to the stage glyphs.
 function stageLinks(page) {
   return warehouseButton(page)
     .locator("a[href='#']")
@@ -61,9 +48,6 @@ function stageLinks(page) {
     });
 }
 
-// The automation toggle link rendered inside the warehouse button, labelled
-// A (on) or * (off). Distinct from the ^/v stage links and the batch buy/sell
-// links.
 function automationLink(page) {
   return warehouseButton(page)
     .locator("a[href='#']")
@@ -72,10 +56,8 @@ function automationLink(page) {
     });
 }
 
-// Shared warehouse setup: sets the building state the tick loop requires to
-// keep the button visible (BuildingManager.update() reverts `unlocked` every
-// tick unless `unlockable` is set), applies the caller's per-test overrides,
-// and re-renders.
+// unlockable must be set: BuildingManager.update() reverts unlocked each tick
+// otherwise.
 async function setWarehouse(page, apply, args = {}) {
   await page.evaluate(
     ({ apply, args }) => {

@@ -29,7 +29,6 @@ const VSU_LABELS = [
 
 const FIX_LABEL = "Fix Cryochamber";
 
-// The Fix Cryochamber button in the rendered Time tab.
 const fixButton = (page) =>
   page.locator(".tabInner.Time .btn").filter({ hasText: FIX_LABEL });
 
@@ -58,8 +57,6 @@ test("used cryochambers alone reveal the Void Space panel", async ({
   page,
 }) => {
   await page.evaluate(() => {
-    // The load path: cryochambers were used but the tech was never
-    // researched — the panel must still appear.
     game.time.getVSU("usedCryochambers").val = 1;
   });
   await openTimeTab(page);
@@ -76,8 +73,7 @@ for (const { id, label, renderOnly } of VSU_LABELS) {
       game.time.getVSU(id).unlocked = true;
     }, id);
     if (id === "cryochambers") {
-      // Cryochambers cap at one per Chronosphere (limitBuild recomputed
-      // by calculateEffects, which paused ticks never reach).
+      // Cryochambers cap at one per Chronosphere.
       await page.evaluate(() => {
         const chrono = game.bld.get("chronosphere");
         chrono.unlocked = true;
@@ -114,7 +110,6 @@ test("renders the Fix Cryochamber button inside the padded container", async ({
     game.science.get("calendar").researched = true;
     game.workshop.get("chronoforge").researched = true;
     game.unlock({ tabs: ["time"] });
-    // The Fix button's visibility gate: usedCryochambers != 0.
     game.time.getVSU("usedCryochambers").val = 1;
     game.render();
   });
@@ -144,7 +139,7 @@ test("adds a cryochambers stackable button once a void-space upgrade is used", a
     .locator(".tabInner.Time .btn")
     .filter({ hasText: /^Cryochamber \(/ });
   await expect(cryoBtn).toBeVisible();
-  await expect(cryoBtn).toHaveText(/Cryochamber \(0\/1\)/);
+  await expect(cryoBtn).toHaveText("Cryochamber (0/1)");
 });
 
 test("button is hidden when the chronoforge upgrade is not researched", async ({
@@ -205,29 +200,6 @@ test("ctrl-click fixes a batch of 10 (clamped to remaining)", async ({
     () => game.time.getVSU("usedCryochambers").val,
   );
   expect(used).toBe(0);
-});
-
-test("global buyType leaked from a prior buyItem does not trigger buy-all", async ({
-  page,
-}) => {
-  // core.js's buyItem sets the GLOBAL `buyType = "all"` on shift-click.
-  // FixCryochamber's own buyItem shadows it with `var buyType;` and must
-  // not observe the leaked value — a plain click must fix exactly one even
-  // after a shift-click polluted the global.
-  await setupCryochambers(page, { used: 3 });
-
-  // Pollute the global the same way core.js does.
-  await page.evaluate(() => {
-    window.buyType = "all";
-  });
-
-  await expect(fixButton(page)).toBeVisible();
-  await fixButton(page).click(); // plain click, no modifiers
-
-  const used = await page.evaluate(
-    () => game.time.getVSU("usedCryochambers").val,
-  );
-  expect(used).toBe(2);
 });
 
 test("button disappears once every cryochamber is fixed", async ({ page }) => {

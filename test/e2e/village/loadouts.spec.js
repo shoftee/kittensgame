@@ -39,6 +39,31 @@ const pinLink = (page, title) =>
 const editRootLink = (page, title) =>
   loadoutButton(page, title).locator("a.saveLink").first();
 
+const loadoutTitles = (page) =>
+  page.evaluate(() =>
+    game.village.loadoutController.loadouts.map((l) => l.title),
+  );
+
+async function seedJobs(page) {
+  await page.evaluate(() => {
+    for (let i = 0; i < 4; i++) {
+      game.village.sim.addKitten();
+    }
+    game.village.assignJob({ name: "woodcutter" }, 2);
+    game.village.assignJob({ name: "farmer" }, 2);
+  });
+}
+
+async function deleteLoadout(page, title) {
+  const saveLink = loadoutButton(page, title).locator("a.saveLink");
+  const deleteLink = loadoutButton(page, title)
+    .locator("a.dropdown-link")
+    .filter({ hasText: /^X$/ });
+  await saveLink.hover();
+  await expect(deleteLink).toBeVisible();
+  await deleteLink.click();
+}
+
 test.describe("Loadout buttons e2e", () => {
   let consoleErrors;
 
@@ -63,10 +88,7 @@ test.describe("Loadout buttons e2e", () => {
   }) => {
     await setupLoadouts(page);
 
-    // Default loadouts ship with the game (Balanced, Farming, ...):
-    const titles = await page.evaluate(() =>
-      game.village.loadoutController.loadouts.map((l) => l.title),
-    );
+    const titles = await loadoutTitles(page);
     expect(titles.length).toBeGreaterThan(0);
 
     for (const title of titles.slice(0, 2)) {
@@ -80,9 +102,7 @@ test.describe("Loadout buttons e2e", () => {
     page,
   }) => {
     await setupLoadouts(page);
-    const titles = await page.evaluate(() =>
-      game.village.loadoutController.loadouts.map((l) => l.title),
-    );
+    const titles = await loadoutTitles(page);
     const title = titles[0];
 
     await expect(pinLink(page, title)).toHaveText("[ ]");
@@ -102,19 +122,10 @@ test.describe("Loadout buttons e2e", () => {
     page,
   }) => {
     await setupLoadouts(page);
-    const titles = await page.evaluate(() =>
-      game.village.loadoutController.loadouts.map((l) => l.title),
-    );
+    const titles = await loadoutTitles(page);
     const title = titles[0];
 
-    // Add kittens and assign jobs so the saved snapshot is non-trivial:
-    await page.evaluate(() => {
-      for (let i = 0; i < 4; i++) {
-        game.village.sim.addKitten();
-      }
-      game.village.assignJob({ name: "woodcutter" }, 2);
-      game.village.assignJob({ name: "farmer" }, 2);
-    });
+    await seedJobs(page);
 
     await editRootLink(page, title).click();
 
@@ -139,22 +150,11 @@ test.describe("Loadout buttons e2e", () => {
       );
       game.render();
     });
-    const titles = await page.evaluate(() =>
-      game.village.loadoutController.loadouts.map((l) => l.title),
-    );
+    const titles = await loadoutTitles(page);
     const title = titles[titles.length - 1];
     await expect(loadoutButton(page, title)).toBeVisible();
 
-    // Open the edit dropdown, then click the "X" (delete) entry (noConfirm is
-    // on by default in tests, so no confirmation dialog appears). Dropdown
-    // entries render as a.dropdown-link and carry only their title text:
-    const saveLink = loadoutButton(page, title).locator("a.saveLink");
-    const deleteLink = loadoutButton(page, title)
-      .locator("a.dropdown-link")
-      .filter({ hasText: /^X$/ });
-    await saveLink.hover();
-    await expect(deleteLink).toBeVisible();
-    await deleteLink.click();
+    await deleteLoadout(page, title);
 
     await expect(loadoutButton(page, title)).toHaveCount(0);
   });

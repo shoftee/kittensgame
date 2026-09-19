@@ -37,9 +37,13 @@ test.describe("mid panel tooltip", () => {
 
     const content = tooltipContent(page);
     await expect(content).toBeVisible();
-    // Key phrases from the mid.buildings.tip i18n string.
-    await expect(content).toContainText("Ctrl+click");
-    await expect(content).toContainText("Shift+click to buy/sell all");
+    expect(await content.innerHTML()).toBe(
+      "<span>Ctrl+click to buy/sell multiple buildings (meta+click on macOS). " +
+        "Shift+click to buy/sell all buildings.<br>You can set the batch size " +
+        "for ctrl+click in the game options.<br><br>Hold shift to see total " +
+        "effects of all buildings.<br><br>Use `Tab` to select building, " +
+        "`Enter` to buy it and `Space` to see detailed tooltip.</span>",
+    );
   });
 
   test("moving the mouse away hides the tooltip again", async ({ page }) => {
@@ -53,8 +57,7 @@ test.describe("mid panel tooltip", () => {
   test("tooltip opens on Enter while the tooltip block is focused", async ({
     page,
   }) => {
-    // The classic onKeyDown toggles on Enter, but only when the tooltip-block
-    // itself is the focused element (the icon div inside is not focusable).
+    // The icon div is not focusable; focus the tooltip block itself.
     const block = page.locator("#midColumnViewport .tooltip-block");
     await block.focus();
     await page.keyboard.press("Enter");

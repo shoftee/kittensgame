@@ -44,7 +44,6 @@ test.describe("Diplomacy trade button e2e", () => {
     await links.nth(0).click();
     await page.waitForTimeout(200);
     const woodAfter = await page.evaluate(() => game.resPool.get("wood").value);
-    // Wood should increase (but may be capped by maxValue)
     expect(woodAfter).toBeGreaterThan(woodBefore.value);
   });
 
@@ -58,7 +57,6 @@ test.describe("Diplomacy trade button e2e", () => {
     await links.nth(1).click();
     await page.waitForTimeout(200);
     const woodAfter = await page.evaluate(() => game.resPool.get("wood").value);
-    // Wood should increase (but may be capped by maxValue)
     expect(woodAfter).toBeGreaterThan(woodBefore.value);
   });
 
@@ -74,7 +72,6 @@ test.describe("Diplomacy trade button e2e", () => {
     await links.nth(2).click();
     await page.waitForTimeout(200);
     const woodAfter = await page.evaluate(() => game.resPool.get("wood").value);
-    // Wood should increase (but may be capped by maxValue)
     expect(woodAfter).toBeGreaterThan(woodBefore.value);
   });
 
@@ -125,12 +122,6 @@ test.describe("Diplomacy trade button e2e", () => {
     });
   });
 
-  // With 10000 gold / manpower / minerals and a lizard embassy:
-  //   each trade costs 75 gold, 100 manpower, 1000 minerals, pays ~500 wood
-  //   getMaxTradeAmt = min(10000/75, 10000/100, 10000/1000) = 100 trades
-  // so 'all' = 100 trades (~50000 wood), 'half' = 50 (~25000), 'fifth' = 20
-  // (~10000), each +/- ~4% seasonal fuzz on the wood payout. We assert each
-  // link as its own test.
   for (const { link, index, trades, expected } of [
     { link: "all", index: 0, trades: 100, expected: 50000 },
     { link: "half", index: 1, trades: 50, expected: 25000 },
@@ -144,11 +135,6 @@ test.describe("Diplomacy trade button e2e", () => {
         maxValues: { wood: 100000 },
       });
 
-      // Reset the pool, re-render the trade button (rebinding the half/fifth
-      // handlers to the fresh amounts), then fire the link and read wood, all
-      // in one evaluate. Re-render matters: the half/fifth handlers close over
-      // trade amounts computed at update-time from the pool, so they'd
-      // otherwise target the drained state.
       const wood = await page.evaluate((linkIndex) => {
         const links = document.querySelectorAll(".trade-race .right .trade a");
         const wood = game.resPool.get("wood");
@@ -161,7 +147,6 @@ test.describe("Diplomacy trade button e2e", () => {
         return wood.value;
       }, index);
 
-      // Trade fuzz has std dev ~4% of yield; ±10% is a safe tolerance.
       expectApprox(wood, expected, 0.1);
     });
   }
@@ -188,8 +173,6 @@ test.describe("Diplomacy trade button e2e", () => {
       await btn.hover();
       await expect(page.locator("#tooltip")).toBeVisible();
 
-      // minerals are the lizard trade cost (1000) but the player has only 500,
-      // so the minerals line is unaffordable: it renders `value / price` with .noRes.
       const mineralsLine = page
         .locator("#tooltip .price-block")
         .filter({ has: page.locator("span", { hasText: "minerals" }) });
@@ -199,10 +182,6 @@ test.describe("Diplomacy trade button e2e", () => {
     test("marks an over-cap cost with the limit-issue star", async ({
       page,
     }) => {
-      // The player has 500 of the 1000 required minerals, and the storage
-      // cap (300) is below the cost. The line is unaffordable (renders
-      // `value / price` with .noRes) and over-cap, so the `*` limit-issue
-      // marker is appended.
       const btn = await openTradeButton(page, {
         resources: { gold: 10000, manpower: 10000, minerals: 500 },
         maxValues: {
@@ -230,8 +209,6 @@ test.describe("Diplomacy trade button e2e", () => {
       await btn.hover();
       await expect(page.locator("#tooltip")).toBeVisible();
 
-      // minerals (cost 1000) are affordable at 100000, so the line renders the
-      // bare price with no value/price fraction and no `.noRes` class.
       const mineralsLine = page
         .locator("#tooltip .price-block")
         .filter({ has: page.locator("span", { hasText: "minerals" }) });
@@ -250,7 +227,6 @@ test.describe("Diplomacy trade button e2e", () => {
       });
       const links = btn.locator("a");
 
-      // Default (off): x50/50% and x20/20% as already asserted elsewhere.
       await expect(links.nth(1)).toContainText("x50");
       await expect(links.nth(2)).toContainText("x20");
 
@@ -272,8 +248,6 @@ test.describe("Diplomacy trade button e2e", () => {
     }) => {
       const btn = await openTradeForLizards(page, LIZARD_RESOURCES_MAX);
 
-      // The trade costs gold, manpower (catpower), and minerals. All three
-      // should be highlighted in the resource panel while hovering.
       await btn.hover();
       for (const name of ["gold", "manpower", "minerals"]) {
         await expect(page.locator(`.res-row.resource_${name}`)).toHaveClass(
@@ -307,8 +281,6 @@ test.describe("Diplomacy trade button e2e", () => {
   });
 
   test.describe("showNonApplicableButtons", () => {
-    // Poor resources: ~6 trades max, so half (50) and fifth (25) are never
-    // affordable on their own.
     const POOR = { gold: 100, manpower: 500, minerals: 6000 };
 
     test("hides the half and fifth links when unaffordable by default", async ({
