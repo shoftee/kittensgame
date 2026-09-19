@@ -81,7 +81,7 @@ describe("classes.managers.SettingsManager", () => {
     );
     consoleError.mockRestore();
 
-    // settingsArr is shared across instances, so drop the entry again.
+    // Drop the entry again to keep this instance's settingsArr clean.
     manager.settingsArr.splice(manager.settingsArr.indexOf(invalidSetting), 1);
   });
 
@@ -104,7 +104,7 @@ describe("classes.managers.SettingsManager", () => {
     );
     consoleError.mockRestore();
 
-    // settingsArr is shared across instances, so drop the entry again.
+    // Drop the entry again to keep this instance's settingsArr clean.
     manager.settingsArr.splice(manager.settingsArr.indexOf(invalidSetting), 1);
   });
 

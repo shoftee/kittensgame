@@ -15,12 +15,15 @@
  * How to use:
  * If you want to GET or SET the value of a setting, just directly read/modify game.opts[optionName].
  */
-dojo.declare(
-  "classes.managers.SettingsManager",
-  com.nuclearunicorn.core.TabManager,
-  {
-    //We inherit from TabManager for a few reasons, one of them being that we can just plug this
-    // into the existing TabManager system & some features will work with minimal extra code overhead.
+class SettingsManager extends com.nuclearunicorn.core.TabManager {
+  //We inherit from TabManager for a few reasons, one of them being that we can just plug this
+  // into the existing TabManager system & some features will work with minimal extra code overhead.
+
+  constructor(game) {
+    super();
+
+    /** @type {GamePage} */
+    this.game = game;
 
     /**
      * Array of every option that the SettingManager is aware of.
@@ -47,7 +50,7 @@ dojo.declare(
      * 	onChange - function(game, oldValue, newValue) - Side effect to run when the player changes this setting.
      * 		Only fires on a genuine change, so game start & resets don't trigger it.
      */
-    settingsArr: [
+    this.settingsArr = [
       {
         name: "useWorkers",
         defaultValue: true,
@@ -214,149 +217,146 @@ dojo.declare(
         defaultValue: false,
         devModeOnly: true,
       },
-    ],
+    ];
 
-    game: null,
+    this.registerSettings();
+  }
 
-    constructor: function (game) {
-      this.game = game;
-      this.registerSettings();
-    },
-
-    /**
-     * For each setting that this class knows about, this function initializes that setting.
-     * This function also does some error-checking--if it finds an invalid setting definition,
-     * it'll write an appropriate error to the console & skip registering that particular one,
-     * but it'll continue working on the others.
-     * 		i.e. Having one bad setting in there won't break anything else.
-     */
-    registerSettings: function () {
-      this.forEach(function (setting) {
-        //Enforce that each setting has a name.  We require that it be a valid JS string.
-        if (typeof setting.name !== "string") {
-          console.error(
-            "Cannot register a setting because its name was invalid!",
-          );
-          return;
-        }
-        //Enforce that a default value must be EXPLICITLY defined.
-        if (typeof setting.defaultValue !== "boolean") {
-          console.error(
-            'Cannot register setting "' +
-              setting.name +
-              '" because its default value was invalid!',
-          );
-          return;
-        }
-        this.set(setting, setting.defaultValue);
-      }, this);
-    },
-
-    /**
-     * Reverts ALL game-options to their default values.
-     */
-    resetState: function () {
-      this.forEach(function (setting) {
-        this.set(setting, setting.defaultValue);
-      }, this);
-    },
-
-    /**
-     * Doesn't actually do anything currently--existing code in game.js already handles this functionality.
-     * @param saveData - Object which is used by the game's save/load system to store data.
-     */
-    save: function (saveData) {},
-
-    /**
-     * At the moment, all this function does is handle situations when a particular option is stored
-     * in one part of saveData in an old version of the game, but in newer versions of the game it's
-     * expected to be in a different part of saveData.
-     * Existing code in game.js already handles the main functionality of changing the game-state
-     * based on what is stored in the saveData object.
-     * @param saveData - Object which is used by the game's save/load system to store data.
-     */
-    load: function (saveData) {
-      //Move game.useWorkers -> game.opts.useWorkers
-      if (saveData.game && typeof saveData.game.useWorkers !== "undefined") {
-        if (!saveData.game.opts) {
-          saveData.game.opts = {};
-        }
-        saveData.game.opts.useWorkers = saveData.game.useWorkers;
+  /**
+   * For each setting that this class knows about, this function initializes that setting.
+   * This function also does some error-checking--if it finds an invalid setting definition,
+   * it'll write an appropriate error to the console & skip registering that particular one,
+   * but it'll continue working on the others.
+   * 		i.e. Having one bad setting in there won't break anything else.
+   */
+  registerSettings() {
+    this.forEach(function (setting) {
+      //Enforce that each setting has a name.  We require that it be a valid JS string.
+      if (typeof setting.name !== "string") {
+        console.error(
+          "Cannot register a setting because its name was invalid!",
+        );
+        return;
       }
-    },
-
-    /**
-     * Works very similarly to forEach on an array, which executes the callback on all elements in the array.
-     * But this is a SettingsManager.  Our forEach executes the callback on all of the game options we know about.
-     * For information about the parameters, do an internet search for "JavaScript array forEach" or similar.
-     */
-    forEach: function (callbackFn, thisArg) {
-      this.settingsArr.forEach(callbackFn, thisArg);
-    },
-
-    /**
-     * Reads the current value of a setting without modifying it.
-     * @param setting - Specifies which setting to change.
-     * 		Can be either a settings metadata object OR a string containing the name of the setting.
-     * @return The current value of that setting.  It's supposed to be a boolean.
-     */
-    get: function (setting) {
-      var settingName = typeof setting === "object" ? setting.name : setting;
-      return this.game.opts[settingName];
-    },
-
-    /**
-     * Changes the value of a setting.
-     * @param setting - Specifies which setting to change.
-     * 		Can be either a settings metadata object OR a string containing the name of the setting.
-     * @param newValue - What we want to change that option to.  It's supposed to be a boolean.
-     */
-    set: function (setting, newValue) {
-      var settingName = typeof setting === "object" ? setting.name : setting;
-      var meta =
-        typeof setting === "object" ? setting : this.getSetting(settingName);
-      var oldValue = this.game.opts[settingName];
-      this.game.opts[settingName] = newValue;
-
-      //Only trigger when option changes. Registration & resets assign over an undefined opt, not a change
-      if (
-        meta &&
-        meta.onChange &&
-        oldValue !== undefined &&
-        oldValue !== newValue
-      ) {
-        meta.onChange(this.game, oldValue, newValue);
+      //Enforce that a default value must be EXPLICITLY defined.
+      if (typeof setting.defaultValue !== "boolean") {
+        console.error(
+          'Cannot register setting "' +
+            setting.name +
+            '" because its default value was invalid!',
+        );
+        return;
       }
-    },
+      this.set(setting, setting.defaultValue);
+    }, this);
+  }
 
-    /**
-     * Retrieves the metadata object for a particular option, given its name.
-     * If it wasn't found, writes an error to the console.
-     * @param name - string - The name of the setting
-     * @return A reference to a settings object
-     */
-    getSetting: function (name) {
-      return this.getMeta(name, this.settingsArr);
-    },
+  /**
+   * Reverts ALL game-options to their default values.
+   */
+  resetState() {
+    this.forEach(function (setting) {
+      this.set(setting, setting.defaultValue);
+    }, this);
+  }
 
-    /**
-     * In a perfect world, I'd have wanted ALL reading/writing involving settings to be done through
-     * the SettingsManager#get or #set functions, respectively.  The thing is, a large chunk of the code
-     * is built upon using game.opts, & game.opts is still used for the non-boolean options that our
-     * SettingsManager doesn't manage, so I cannot justify removing game.opts entirely.
-     * I cannot justify changing every single line of code in both the KG repo & the KGM repo
-     * that currently references game.opts to instead call a method of game.settings.
-     * If we don't remove game.opts, that means we're keeping it around, & if we're keeping it around,
-     * we might as well support it.  So, although one COULD call SettingsManager#get or SettingsManaget#set,
-     * for the foreseeable future, it's easier to use game.opts, & things will still work well anyways.
-     *
-     * It might be nice to extend SettingsManager functionality someday so it also tracks the game's
-     * non-boolean options.  However, adding an entire new manager to the game is rather difficult,
-     * & as a result it's made by brain tired, so I won't do it today.
-     * The majority of the game's settings are boolean flags anyways, so my focus is on booleans.
-     */
-  },
-);
+  /**
+   * Doesn't actually do anything currently--existing code in game.js already handles this functionality.
+   * @param saveData - Object which is used by the game's save/load system to store data.
+   */
+  save(saveData) {}
+
+  /**
+   * At the moment, all this function does is handle situations when a particular option is stored
+   * in one part of saveData in an old version of the game, but in newer versions of the game it's
+   * expected to be in a different part of saveData.
+   * Existing code in game.js already handles the main functionality of changing the game-state
+   * based on what is stored in the saveData object.
+   * @param saveData - Object which is used by the game's save/load system to store data.
+   */
+  load(saveData) {
+    //Move game.useWorkers -> game.opts.useWorkers
+    if (saveData.game && typeof saveData.game.useWorkers !== "undefined") {
+      if (!saveData.game.opts) {
+        saveData.game.opts = {};
+      }
+      saveData.game.opts.useWorkers = saveData.game.useWorkers;
+    }
+  }
+
+  /**
+   * Works very similarly to forEach on an array, which executes the callback on all elements in the array.
+   * But this is a SettingsManager.  Our forEach executes the callback on all of the game options we know about.
+   * For information about the parameters, do an internet search for "JavaScript array forEach" or similar.
+   */
+  forEach(callbackFn, thisArg) {
+    this.settingsArr.forEach(callbackFn, thisArg);
+  }
+
+  /**
+   * Reads the current value of a setting without modifying it.
+   * @param setting - Specifies which setting to change.
+   * 		Can be either a settings metadata object OR a string containing the name of the setting.
+   * @return The current value of that setting.  It's supposed to be a boolean.
+   */
+  get(setting) {
+    const settingName = typeof setting === "object" ? setting.name : setting;
+    return this.game.opts[settingName];
+  }
+
+  /**
+   * Changes the value of a setting.
+   * @param setting - Specifies which setting to change.
+   * 		Can be either a settings metadata object OR a string containing the name of the setting.
+   * @param newValue - What we want to change that option to.  It's supposed to be a boolean.
+   */
+  set(setting, newValue) {
+    const settingName = typeof setting === "object" ? setting.name : setting;
+    const meta =
+      typeof setting === "object" ? setting : this.getSetting(settingName);
+    const oldValue = this.game.opts[settingName];
+    this.game.opts[settingName] = newValue;
+
+    //Only trigger when option changes. Registration & resets assign over an undefined opt, not a change
+    if (
+      meta &&
+      meta.onChange &&
+      oldValue !== undefined &&
+      oldValue !== newValue
+    ) {
+      meta.onChange(this.game, oldValue, newValue);
+    }
+  }
+
+  /**
+   * Retrieves the metadata object for a particular option, given its name.
+   * If it wasn't found, writes an error to the console.
+   * @param name - string - The name of the setting
+   * @return A reference to a settings object
+   */
+  getSetting(name) {
+    return this.getMeta(name, this.settingsArr);
+  }
+
+  /**
+   * In a perfect world, I'd have wanted ALL reading/writing involving settings to be done through
+   * the SettingsManager#get or #set functions, respectively.  The thing is, a large chunk of the code
+   * is built upon using game.opts, & game.opts is still used for the non-boolean options that our
+   * SettingsManager doesn't manage, so I cannot justify removing game.opts entirely.
+   * I cannot justify changing every single line of code in both the KG repo & the KGM repo
+   * that currently references game.opts to instead call a method of game.settings.
+   * If we don't remove game.opts, that means we're keeping it around, & if we're keeping it around,
+   * we might as well support it.  So, although one COULD call SettingsManager#get or SettingsManaget#set,
+   * for the foreseeable future, it's easier to use game.opts, & things will still work well anyways.
+   *
+   * It might be nice to extend SettingsManager functionality someday so it also tracks the game's
+   * non-boolean options.  However, adding an entire new manager to the game is rather difficult,
+   * & as a result it's made by brain tired, so I won't do it today.
+   * The majority of the game's settings are boolean flags anyways, so my focus is on booleans.
+   */
+}
+
+registerClass("classes.managers.SettingsManager", SettingsManager);
 
 /**
  * Rather than being a true "tab" in the same way that Village or Space or Achievements are tabs,
