@@ -1,11 +1,12 @@
 // @ts-check
-dojo.declare(
-  "classes.managers.StatsManager",
-  com.nuclearunicorn.core.TabManager,
-  {
-    game: null,
+class StatsManager extends com.nuclearunicorn.core.TabManager {
+  constructor(game) {
+    super();
 
-    stats: [
+    /** @type {GamePage} */
+    this.game = game;
+
+    this.stats = [
       {
         name: "totalKittens",
         title: $I("stats.kittens.total"),
@@ -106,9 +107,9 @@ dojo.declare(
         },
         unlocked: false,
       },
-    ],
+    ];
 
-    statsCurrent: [
+    this.statsCurrent = [
       {
         name: "totalTrades",
         title: $I("stats.trades.current"),
@@ -147,100 +148,92 @@ dojo.declare(
         },
         unlocked: false,
       },
-    ],
+    ];
 
-    statGroups: null,
+    this.statGroups = [
+      {
+        group: this.stats,
+        title: $I("stats.group.all"),
+      },
+      {
+        group: this.statsCurrent,
+        title: $I("stats.group.current"),
+      },
+    ];
+  }
 
-    constructor: function (game) {
-      this.game = game;
+  resetState() {
+    for (let i = 0; i < this.stats.length; i++) {
+      const stat = this.stats[i];
+      stat.val = 0;
+      stat.unlocked = stat.defaultUnlocked || false;
+    }
 
-      this.statGroups = [
-        {
-          group: this.stats,
-          title: $I("stats.group.all"),
-        },
-        {
-          group: this.statsCurrent,
-          title: $I("stats.group.current"),
-        },
-      ];
-    },
+    for (let i = 0; i < this.statsCurrent.length; i++) {
+      const stat = this.statsCurrent[i];
+      stat.val = 0;
+      stat.unlocked = stat.defaultUnlocked || false;
+    }
+  }
 
-    resetState: function () {
-      for (var i = 0; i < this.stats.length; i++) {
-        var stat = this.stats[i];
-        stat.val = 0;
-        stat.unlocked = stat.defaultUnlocked || false;
-      }
+  save(saveData) {
+    saveData.stats = this.filterMetadata(this.stats, ["name", "val"]);
+    saveData.statsCurrent = this.filterMetadata(this.statsCurrent, [
+      "name",
+      "val",
+    ]);
+  }
 
-      for (i = 0; i < this.statsCurrent.length; i++) {
-        var stat = this.statsCurrent[i];
-        stat.val = 0;
-        stat.unlocked = stat.defaultUnlocked || false;
-      }
-    },
+  load(saveData) {
+    this.loadMetadata(this.stats, saveData.stats, "stats");
+    this.loadMetadata(this.statsCurrent, saveData.statsCurrent, "statsCurrent");
+  }
 
-    save: function (saveData) {
-      saveData.stats = this.filterMetadata(this.stats, ["name", "val"]);
-      saveData.statsCurrent = this.filterMetadata(this.statsCurrent, [
-        "name",
-        "val",
-      ]);
-    },
+  getStat(name) {
+    return this.getMeta(name, this.stats);
+  }
 
-    load: function (saveData) {
-      this.loadMetadata(this.stats, saveData.stats, "stats");
-      this.loadMetadata(
-        this.statsCurrent,
-        saveData.statsCurrent,
-        "statsCurrent",
-      );
-    },
+  getStatCurrent(name) {
+    const stat = this.getMeta(name, this.statsCurrent);
+    if (stat.calculate) {
+      stat.val = /** @type {number} */ (stat.calculate(this.game));
+    }
+    return stat;
+  }
 
-    getStat: function (name) {
-      return this.getMeta(name, this.stats);
-    },
+  resetStatsCurrent() {
+    for (const i in this.statsCurrent) {
+      this.statsCurrent[i].val = 0;
+    }
+  }
 
-    getStatCurrent: function (name) {
-      var stat = this.getMeta(name, this.statsCurrent);
-      if (stat.calculate) {
-        stat.val = stat.calculate(this.game);
-      }
-      return stat;
-    },
-
-    resetStatsCurrent: function () {
-      for (var i in this.statsCurrent) {
-        this.statsCurrent[i].val = 0;
-      }
-    },
-
-    update: function () {
-      var groups = [this.stats, this.statsCurrent];
-      for (var g = 0; g < groups.length; g++) {
-        var group = groups[g];
-        for (var i in group) {
-          var stat = group[i];
-          if (stat.calculate) {
-            stat.val = stat.calculate(this.game);
-          }
-          if (stat.val != 0) {
-            stat.unlocked = true;
-          }
+  update() {
+    const groups = [this.stats, this.statsCurrent];
+    for (let g = 0; g < groups.length; g++) {
+      const group = groups[g];
+      for (const i in group) {
+        const stat = group[i];
+        if (stat.calculate) {
+          stat.val = /** @type {number} */ (stat.calculate(this.game));
+        }
+        if (stat.val != 0) {
+          stat.unlocked = true;
         }
       }
-    },
+    }
+  }
 
-    unlockAll: function () {
-      for (var i in this.statsCurrent) {
-        this.statsCurrent[i].unlocked = true;
-      }
-      for (var i in this.stats) {
-        this.stats[i].unlocked = true;
-      }
-    },
-  },
-);
+  unlockAll() {
+    for (const i in this.statsCurrent) {
+      this.statsCurrent[i].unlocked = true;
+    }
+    for (const i in this.stats) {
+      this.stats[i].unlocked = true;
+    }
+  }
+}
+
+registerClass("classes.managers.StatsManager", StatsManager);
 
 class StatsTab extends com.nuclearunicorn.game.ui.tab {
   render(container) {

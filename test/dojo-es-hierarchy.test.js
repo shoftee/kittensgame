@@ -30,7 +30,6 @@ const DECLARE_CLASSES = [
   "classes.managers.ScienceManager",
   "classes.managers.SettingsManager",
   "classes.managers.SpaceManager",
-  "classes.managers.StatsManager",
   "classes.managers.TimeManager",
   "classes.managers.VillageManager",
   "classes.managers.WorkshopManager",

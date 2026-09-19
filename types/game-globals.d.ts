@@ -351,6 +351,7 @@ interface ChallengesManager extends TabManager {
   getChallenge(challengeId: string): Challenge;
   anyChallengeActive(): boolean;
   getCountPending(): number;
+  getCountCompletions(): number;
   applyPending(isIronWillPending?: boolean): void;
   update(): void;
   onRunReset(): void;
@@ -576,7 +577,9 @@ interface Stat {
   name: string;
   title: string;
   val: number;
-  unlocked: boolean;
+  unlocked?: boolean;
+  defaultUnlocked?: boolean;
+  calculate?: (game: GamePage) => number | string;
 }
 
 interface StatGroup {
