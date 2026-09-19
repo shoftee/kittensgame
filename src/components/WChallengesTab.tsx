@@ -321,7 +321,7 @@ function getChallengeEffectRows(
   if (!challenge.unlocked) {
     return rows;
   }
-  for (const effectName in challenge.effects) {
+  for (const effectName in challenge.effects || {}) {
     const displayParams = game.getEffectDisplayParams(
       effectName,
       challenge.totalEffectsCached
