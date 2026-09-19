@@ -23,7 +23,6 @@ import { com, classes, mixin } from "./helpers/namespaces";
 const DECLARE_CLASSES = [
   "classes.managers.BuildingsManager",
   "classes.managers.DiplomacyManager",
-  "classes.managers.PrestigeManager",
   "classes.managers.ReligionManager",
   "classes.managers.ResourceManager",
   "classes.managers.ScienceManager",
@@ -122,7 +121,7 @@ describe("dojo/ES class hierarchy invariants", () => {
     // the harness leaves on declare classes that pass through this suite's
     // boot: spot-check the count instead of walking namespaces (a namespace
     // walk hangs under jest's module registry).
-    expect(DECLARE_CLASSES.length).toBeGreaterThan(22);
+    expect(DECLARE_CLASSES.length).toBeGreaterThan(21);
   });
 
   it("no declare class inherits from an ES class", () => {

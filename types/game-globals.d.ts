@@ -526,6 +526,9 @@ interface UpgradeMetadata {
   on?: number;
   researched?: boolean;
   unlocked?: boolean;
+  defaultUnlocked?: boolean;
+  /** Prestige bookkeeping: paragon cost spent on researched perks (js/prestige.js). */
+  paragon?: number;
   heat?: number;
   isAutomationEnabled?: boolean | null;
   tier?: number;
@@ -797,6 +800,8 @@ interface CalendarManager {
   season: number;
   cycle: number;
   cycleYear: number;
+  /** Years since the dark-future beginning; negative before it starts. */
+  darkFutureYears(withImpedance?: boolean): number;
   cycles: Cycle[];
   weather: "warm" | "cold" | null;
   observeRemainingTime: number;
