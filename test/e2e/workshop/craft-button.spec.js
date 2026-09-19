@@ -25,7 +25,7 @@ test.describe("Workshop craft button", () => {
     page,
   }) => {
     const button = woodenBeamButton(page);
-    await expect(button).toBeVisible({ timeout: 15000 });
+    await expect(button).toBeVisible();
     await expect(button).toContainText(/Wooden Beam/);
   });
 
@@ -35,7 +35,7 @@ test.describe("Workshop craft button", () => {
     // With no resources, the button is enabled=false → the `.disabled` class
     // is applied by the base button update path (which setEnabled hooks into).
     const button = woodenBeamButton(page);
-    await expect(button).toHaveClass(/disabled/, { timeout: 15000 });
+    await expect(button).toHaveClass(/disabled/);
   });
 
   test("shows assign and unassign engineer links once mechanization is researched", async ({
@@ -47,7 +47,7 @@ test.describe("Workshop craft button", () => {
     });
 
     const links = woodenBeamButton(page).locator("a[href='#']");
-    await expect(links).toHaveCount(2, { timeout: 15000 });
+    await expect(links).toHaveCount(2);
     await expect(links.nth(0)).toHaveText("[-]");
     await expect(links.nth(1)).toHaveText("[+]");
   });

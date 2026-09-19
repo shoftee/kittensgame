@@ -47,13 +47,11 @@ test.describe("craft row resource tooltip", () => {
     });
 
     const valueCell = slabRow.locator(".res-cell.resource-value");
-    await valueCell.waitFor({ state: "visible", timeout: 15000 });
+    await valueCell.waitFor({ state: "visible" });
     await valueCell.hover();
 
     // attachResourceTooltip bolds the attached cell while hovered; without
     // the attach the hover is inert.
-    await expect(valueCell).toHaveAttribute("style", /font-weight:\s*bold/, {
-      timeout: 15000,
-    });
+    await expect(valueCell).toHaveAttribute("style", /font-weight:\s*bold/);
   });
 });

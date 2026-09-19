@@ -21,7 +21,6 @@ async function openBadgesPanel(page) {
   await page.waitForFunction(
     () => document.querySelector("a.tab.Achievements") !== null,
     null,
-    { timeout: 10000 },
   );
   const achTabBtn = page.locator("a.tab.Achievements");
   await achTabBtn.click();

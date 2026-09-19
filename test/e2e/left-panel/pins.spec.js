@@ -71,7 +71,7 @@ test.describe("pinned races", () => {
     expect(title).not.toBeNull();
 
     const pin = tradePin(page, title);
-    await expect(pin).toBeVisible({ timeout: 15000 });
+    await expect(pin).toBeVisible();
 
     // Lizards buy minerals and sell wood; the row must be their buy icon,
     // then the arrow, then their sell icon.
@@ -163,7 +163,7 @@ test.describe("pinned races and loadouts together", () => {
     expect(raceTitle).not.toBeNull();
     await setPinnedLoadout(page, "Mixed Loadout");
 
-    await expect(tradePin(page, raceTitle)).toBeVisible({ timeout: 15000 });
+    await expect(tradePin(page, raceTitle)).toBeVisible();
     await expect(loadoutPin(page, "Set loadout Mixed Loadout")).toBeVisible();
 
     // Both pins live inside the single Trade collapsible panel.
@@ -185,9 +185,7 @@ test.describe("pinned loadouts", () => {
     await setPinnedLoadout(page, "Test Loadout");
 
     // left.loadout.do renders as "Set loadout <title>".
-    await expect(loadoutPin(page, "Set loadout Test Loadout")).toBeVisible({
-      timeout: 15000,
-    });
+    await expect(loadoutPin(page, "Set loadout Test Loadout")).toBeVisible();
   });
 
   test("clicking a pinned loadout applies it: clears leader and jobs", async ({

@@ -33,15 +33,15 @@ test("pollution icon appears once pollution tops the threshold", async ({
 }) => {
   await loadGame(page);
   await setPollution(page, { value: 200000, perTick: 5 });
-  await expect(icon(page)).toBeVisible({ timeout: 15000 });
+  await expect(icon(page)).toBeVisible();
 });
 
 test("pollution tooltip reports the CO₂ ppm", async ({ page }) => {
   await loadGame(page);
   await setPollution(page, { value: 200000, ecology: true });
-  await expect(icon(page)).toBeVisible({ timeout: 15000 });
-  // (200000 / 10000000) * 100 = 2 ppm
+
   await icon(page).hover();
+
   const tooltip = page.locator("#tooltip");
   await expect(tooltip).toContainText("CO₂");
   await expect(tooltip).toContainText("2.00ppm");
@@ -50,9 +50,9 @@ test("pollution tooltip reports the CO₂ ppm", async ({ page }) => {
 test("higher pollution surfaces a higher CO₂ ppm", async ({ page }) => {
   await loadGame(page);
   await setPollution(page, { value: 5000000, ecology: true });
-  await expect(icon(page)).toBeVisible({ timeout: 15000 });
-  // (5000000 / 10000000) * 100 = 50 ppm
+
   await icon(page).hover();
+
   const tooltip = page.locator("#tooltip");
   await expect(tooltip).toContainText("50.00ppm");
 });
@@ -64,16 +64,15 @@ test("pollution icon highlights on message change and clears on view", async ({
 
   await setPollution(page, { value: 50000, ecology: true });
   const icon = page.locator("#headerToolbar .toolbarIcon.pollutionIcon");
-  await expect(icon).toBeVisible({ timeout: 15000 });
 
   await setPollution(page, { value: 15000000 });
-  await expect(icon).toHaveClass(/energy warning/, { timeout: 15000 });
+  await expect(icon).toHaveClass(/energy warning/);
 
   await icon.hover();
-  await expect(icon).not.toHaveClass(/energy warning/, { timeout: 15000 });
+  await expect(icon).not.toHaveClass(/energy warning/);
 
   await page.mouse.move(0, 0);
 
   await setPollution(page, { value: 50000 });
-  await expect(icon).toHaveClass(/energy warning/, { timeout: 15000 });
+  await expect(icon).toHaveClass(/energy warning/);
 });

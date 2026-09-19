@@ -25,7 +25,7 @@ async function hoverCraftButton(page, label) {
     .locator(".btn.nosel.modern")
     .filter({ hasText: new RegExp("^" + label + "$") })
     .first();
-  await expect(button).toBeVisible({ timeout: 15000 });
+  await expect(button).toBeVisible();
   await button.hover();
   await expect(page.locator("#tooltip")).toBeVisible();
 }

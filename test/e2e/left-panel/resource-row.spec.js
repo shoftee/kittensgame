@@ -37,17 +37,13 @@ test.describe("row visibility", () => {
       .filter({ hasText: "Gather catnip" })
       .first()
       .click();
-    await page.waitForFunction(
-      () => {
-        const c = game.resPool.get("catnip");
-        return c && c.value >= 1;
-      },
-      null,
-      { timeout: 15000 },
-    );
+    await page.waitForFunction(() => {
+      const c = game.resPool.get("catnip");
+      return c && c.value >= 1;
+    }, null);
 
     const catnipRow = page.locator(".res-row.resource_catnip").first();
-    await expect(catnipRow).toBeVisible({ timeout: 15000 });
+    await expect(catnipRow).toBeVisible();
     await expect(catnipRow.locator(".res-cell.resAmount")).not.toBeEmpty();
   });
 

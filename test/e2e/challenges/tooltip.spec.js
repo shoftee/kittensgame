@@ -46,7 +46,7 @@ test.describe("challenge button tooltip", () => {
       .locator(".tabInner.Challenges .panelContainer .btn")
       .filter({ hasText: "Anarchy" })
       .first();
-    await expect(anarchyBtn).toBeVisible({ timeout: 15000 });
+    await expect(anarchyBtn).toBeVisible();
     await anarchyBtn.hover();
     await expect(page.locator("#tooltip")).toBeVisible();
 

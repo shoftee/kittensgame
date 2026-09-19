@@ -92,9 +92,6 @@ async function waitForGame(page) {
   await page.waitForFunction(
     () => game && game.calendar && typeof game.calendar.day === "number",
     null,
-    {
-      timeout: 30000,
-    },
   );
 }
 

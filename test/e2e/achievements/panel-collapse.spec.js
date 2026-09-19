@@ -29,7 +29,6 @@ async function openAchievementsTab(page) {
   await page.waitForFunction(
     () => document.querySelector("a.tab.Achievements") !== null,
     null,
-    { timeout: 10000 },
   );
   await page.locator("a.tab.Achievements").click();
   await expect(page.locator("a.tab.Achievements")).toHaveClass(/activeTab/);

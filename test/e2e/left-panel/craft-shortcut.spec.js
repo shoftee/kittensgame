@@ -30,21 +30,17 @@ test("clicking the 1% craft shortcut crafts a fraction of all", async ({
   await setupCraft(page, "wood");
   await grantCatnip(page);
   const woodRow = page.locator(".res-row.craft.resource_wood").first();
-  await expect(woodRow).toBeVisible({ timeout: 15000 });
+  await expect(woodRow).toBeVisible();
 
   const before = await page.evaluate(() => ({
     wood: game.resPool.get("wood").value,
     catnip: game.resPool.get("catnip").value,
   }));
   await woodRow.locator(".craft-link.craft-1pc").click();
-  await page.waitForFunction(
-    (prev) => {
-      const w = game.resPool.get("wood").value;
-      return w > prev;
-    },
-    before.wood,
-    { timeout: 15000 },
-  );
+  await page.waitForFunction((prev) => {
+    const w = game.resPool.get("wood").value;
+    return w > prev;
+  }, before.wood);
   const after = await page.evaluate(() => ({
     wood: game.resPool.get("wood").value,
     catnip: game.resPool.get("catnip").value,
@@ -61,7 +57,7 @@ test("craft shortcut tooltip shows the recipe price rows", async ({ page }) => {
   // Steel needs coal + iron: hovering its shortcut lists both prices.
   await setupCraft(page, "steel");
   const steelRow = page.locator(".res-row.craft.resource_steel").first();
-  await expect(steelRow).toBeVisible({ timeout: 15000 });
+  await expect(steelRow).toBeVisible();
   await steelRow.locator(".craft-link.craft-1pc").hover();
   await expect.poll(() => tooltipHtml(page)).toContain("coal");
   await expect.poll(() => tooltipHtml(page)).toContain("iron");
@@ -73,7 +69,7 @@ test("craftAll shortcut has no price tooltip", async ({ page }) => {
   await setupCraft(page, "wood");
   await grantCatnip(page);
   const woodRow = page.locator(".res-row.craft.resource_wood").first();
-  await expect(woodRow).toBeVisible({ timeout: 15000 });
+  await expect(woodRow).toBeVisible();
 
   // A price tooltip was left by an earlier hover? The craftAll cell must
   // not attach one of its own: hover it and the tooltip stays empty.
@@ -89,7 +85,7 @@ test("craft shortcut tooltip changes when switching resource", async ({
   // Steel tooltip: coal + iron rows.
   await setupCraft(page, "steel");
   const steelRow = page.locator(".res-row.craft.resource_steel").first();
-  await expect(steelRow).toBeVisible({ timeout: 15000 });
+  await expect(steelRow).toBeVisible();
   await steelRow.locator(".craft-link.craft-1pc").hover();
   await expect.poll(() => tooltipHtml(page)).toContain("coal");
 
@@ -97,7 +93,7 @@ test("craft shortcut tooltip changes when switching resource", async ({
   await setupCraft(page, "wood");
   await grantCatnip(page);
   const woodRow = page.locator(".res-row.craft.resource_wood").first();
-  await expect(woodRow).toBeVisible({ timeout: 15000 });
+  await expect(woodRow).toBeVisible();
   await woodRow.locator(".craft-link.craft-1pc").hover();
   await expect.poll(() => tooltipHtml(page)).toContain("catnip");
   await expect.poll(() => tooltipHtml(page)).not.toContain("coal");

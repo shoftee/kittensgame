@@ -20,7 +20,7 @@ async function openWorkshopTab(page) {
   });
 
   const tab = page.locator("a.tab.Workshop");
-  await tab.waitFor({ state: "visible", timeout: 15000 });
+  await tab.waitFor({ state: "visible" });
   await tab.click();
   return tab;
 }

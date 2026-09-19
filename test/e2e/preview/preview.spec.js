@@ -105,7 +105,7 @@ test.describe.skip("save preview mode", () => {
       "options-link",
       "devModeButton",
     ]) {
-      await expect(page.locator(`#${id}`)).toHaveCount(0, { timeout: 10000 });
+      await expect(page.locator(`#${id}`)).toHaveCount(0);
     }
     await expect(page.locator("#logLink")).toBeAttached();
   });

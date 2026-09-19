@@ -14,7 +14,7 @@ async function openScienceTab(page) {
     game.render();
   });
   const tab = page.locator("a.tab.Science");
-  await tab.waitFor({ state: "visible", timeout: 15000 });
+  await tab.waitFor({ state: "visible" });
   await tab.click();
   await expect(page.locator(".tabInner.Science")).toBeVisible();
 }

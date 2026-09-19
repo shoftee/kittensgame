@@ -49,7 +49,7 @@ async function openReligionTabWithRefineBtn(
   );
 
   const religionTab = page.locator("a.tab.Religion");
-  await religionTab.waitFor({ state: "visible", timeout: 15000 });
+  await religionTab.waitFor({ state: "visible" });
   await religionTab.click();
   return religionTab;
 }

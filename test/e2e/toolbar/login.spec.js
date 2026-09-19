@@ -37,7 +37,7 @@ test("clicking the login indicator opens the login popup", async ({ page }) => {
 
   await loginLink(page).click();
 
-  await expect(popup(page)).toBeVisible({ timeout: 15000 });
+  await expect(popup(page)).toBeVisible();
   await expect(popup(page).locator(".last-backup")).toContainText(
     "Last backup:",
   );
@@ -59,7 +59,7 @@ test("the login popup shows how old the last backup is", async ({ page }) => {
   await setLastBackup(page, 3);
 
   await loginLink(page).click();
-  await expect(popup(page)).toBeVisible({ timeout: 15000 });
+  await expect(popup(page)).toBeVisible();
   await expect(popup(page).locator(".last-backup")).toContainText(
     "3.0 days ago",
   );
@@ -70,7 +70,7 @@ test("the login popup warns when the last backup is old", async ({ page }) => {
   await setLastBackup(page, 10);
 
   await loginLink(page).click();
-  await expect(popup(page)).toBeVisible({ timeout: 15000 });
+  await expect(popup(page)).toBeVisible();
   // A backup older than 7 days shows the hazard warning spans.
   await expect(popup(page).locator(".last-backup .hazard")).toHaveCount(2);
   await expect(popup(page).locator(".last-backup")).toContainText(
@@ -82,7 +82,7 @@ test("the login popup closes on Escape", async ({ page }) => {
   await loadGame(page);
 
   await loginLink(page).click();
-  await expect(popup(page)).toBeVisible({ timeout: 15000 });
+  await expect(popup(page)).toBeVisible();
 
   await page.keyboard.press("Escape");
   await expect(popup(page)).toBeHidden();
@@ -94,7 +94,7 @@ test("clicking the login indicator again closes the login popup", async ({
   await loadGame(page);
 
   await loginLink(page).click();
-  await expect(popup(page)).toBeVisible({ timeout: 15000 });
+  await expect(popup(page)).toBeVisible();
 
   await loginLink(page).click();
   await expect(popup(page)).toBeHidden();
@@ -128,7 +128,7 @@ test("submitting the login form with a valid response puts the toolbar online", 
 
   await loadGame(page);
   await loginLink(page).click();
-  await expect(popup(page)).toBeVisible({ timeout: 15000 });
+  await expect(popup(page)).toBeVisible();
 
   await page.fill("#kgnet-email", "a@b.com");
   await page.fill("#kgnet-password", "secret");
@@ -137,7 +137,7 @@ test("submitting the login form with a valid response puts the toolbar online", 
   // The fulfilled profile is applied and the indicator flips online.
   await expect(
     page.locator("#headerToolbar .kgnet-login-link.status-indicator-online"),
-  ).toBeVisible({ timeout: 15000 });
+  ).toBeVisible();
   await expect(
     page.locator("#headerToolbar .kgnet-login-link.status-indicator-online"),
   ).toContainText("Online");
@@ -163,7 +163,7 @@ test("the login popup lists the profile and cloud saves when logged in", async (
   });
 
   await loginLink(page).click();
-  await expect(popup(page)).toBeVisible({ timeout: 15000 });
+  await expect(popup(page)).toBeVisible();
 
   await expect(popup(page).locator(".userProfile")).toContainText("test_user");
   await expect(popup(page).locator(".link.logout")).toBeVisible();
@@ -178,14 +178,12 @@ test("logging out clears the user profile", async ({ page }) => {
   await setLoggedIn(page);
 
   await loginLink(page).click();
-  await expect(popup(page)).toBeVisible({ timeout: 15000 });
+  await expect(popup(page)).toBeVisible();
 
   await popup(page).locator(".link.logout").click();
-  await page.waitForFunction(() => game.server.userProfile === null, null, {
-    timeout: 15000,
-  });
+  await page.waitForFunction(() => game.server.userProfile === null, null);
 
   await expect(
     page.locator("#headerToolbar .kgnet-login-link.status-indicator-offline"),
-  ).toBeVisible({ timeout: 15000 });
+  ).toBeVisible();
 });

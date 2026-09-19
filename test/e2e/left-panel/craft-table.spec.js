@@ -20,7 +20,7 @@ test("craft table renders craft rows once a resource is unlocked", async ({
   const woodRow = page
     .locator(".res-table.craftTable .res-row.craft", { hasText: "wood" })
     .first();
-  await expect(woodRow).toBeVisible({ timeout: 15000 });
+  await expect(woodRow).toBeVisible();
   await expect(woodRow.locator(".resource-name")).toHaveText("wood");
 
   // Craft shortcut cells (1pc / 5pc / 10pc / all) are present.

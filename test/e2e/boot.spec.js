@@ -21,16 +21,16 @@ test("game boots and UI mounts", async ({ page }) => {
   // The mid panel renders its question-mark tooltip icon.
   await expect(
     page.locator("#midColumnViewport .svg-icon.question-mark"),
-  ).toHaveCount(1, { timeout: 10000 });
+  ).toHaveCount(1);
 
   // The Bonfire (main) panel renders the two starting game buttons:
   // Gather catnip and Refine catnip.
   await expect(
     page.locator(".tabInner.Bonfire .btn", { hasText: "Gather catnip" }),
-  ).toHaveCount(1, { timeout: 10000 });
+  ).toHaveCount(1);
   await expect(
     page.locator(".tabInner.Bonfire .btn", { hasText: "Refine catnip" }),
-  ).toHaveCount(1, { timeout: 10000 });
+  ).toHaveCount(1);
 
   // Key DOM ids the code relies on are present.
   for (const id of [
@@ -43,7 +43,7 @@ test("game boots and UI mounts", async ({ page }) => {
     "pauseBtn",
     "saveTooltip",
   ]) {
-    await expect(page.locator("#" + id)).toHaveCount(1, { timeout: 5000 });
+    await expect(page.locator("#" + id)).toHaveCount(1);
   }
 
   await waitForGame(page);

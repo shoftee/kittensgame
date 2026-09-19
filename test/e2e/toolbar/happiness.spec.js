@@ -20,7 +20,7 @@ async function grantKittens(page, n) {
 test("happiness icon appears once kittens exceed 5", async ({ page }) => {
   await loadGame(page);
   await grantKittens(page, 10);
-  await expect(icon(page)).toBeVisible({ timeout: 15000 });
+  await expect(icon(page)).toBeVisible();
   await expect(text(page)).toHaveText("62%");
 });
 
@@ -46,7 +46,7 @@ test("happiness tooltip lists karma when karma is positive", async ({
     game.village.getHappinessFromKarma = () => 25;
     game.render();
   });
-  await expect(icon(page)).toBeVisible({ timeout: 15000 });
+  await expect(icon(page)).toBeVisible();
   await icon(page).hover();
   await expect(page.locator("#tooltip")).toContainText("Karma: +25%");
 });
@@ -60,7 +60,7 @@ test("happiness tooltip lists festival days during a festival", async ({
     game.calendar.festivalDays = 3;
     game.render();
   });
-  await expect(icon(page)).toBeVisible({ timeout: 15000 });
+  await expect(icon(page)).toBeVisible();
   await icon(page).hover();
   await expect(page.locator("#tooltip")).toContainText("Festival: +30%");
 });
@@ -74,7 +74,7 @@ test("happiness tooltip lists rare resources once one is held", async ({
     game.resPool.get("titanium").value = 5;
     game.render();
   });
-  await expect(icon(page)).toBeVisible({ timeout: 15000 });
+  await expect(icon(page)).toBeVisible();
   await icon(page).hover();
   await expect(page.locator("#tooltip")).toContainText("Rare resources");
 });
@@ -86,7 +86,7 @@ test("happiness tooltip accounts for overpopulation", async ({ page }) => {
     game.village.getOverpopulation = () => 2;
     game.render();
   });
-  await expect(icon(page)).toBeVisible({ timeout: 15000 });
+  await expect(icon(page)).toBeVisible();
   await icon(page).hover();
   await expect(page.locator("#tooltip")).toContainText("Homelessness");
 });

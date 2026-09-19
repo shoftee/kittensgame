@@ -26,7 +26,7 @@ test.describe("Refine Tears button", () => {
     page,
   }) => {
     const button = refineTearsButton(page);
-    await expect(button).toBeVisible({ timeout: 15000 });
+    await expect(button).toBeVisible();
     await expect(button).toContainText(/^Refine Tears/);
 
     const links = refineLinks(page);
@@ -48,7 +48,7 @@ test.describe("Refine Tears button", () => {
     });
 
     const links = refineLinks(page);
-    await expect(links.nth(0)).toBeVisible({ timeout: 15000 });
+    await expect(links.nth(0)).toBeVisible();
     await links.nth(0).click();
 
     const sorrowAfter = await page.evaluate(
