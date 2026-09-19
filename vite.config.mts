@@ -11,7 +11,8 @@ export default defineConfig({
   },
   esbuild: {
     // Transform JSX in src/**/*.{ts,tsx}. Automatic runtime (react-jsx) means
-    // components don't need `import React`; matches tsconfig jsx: react-jsx.
+    // components don't need `import React`; this must override tsconfig's
+    // "jsx": "preserve", or esbuild serves raw JSX and Vite 500s on the module.
     jsx: "automatic",
   },
 });
