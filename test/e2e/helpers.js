@@ -189,6 +189,12 @@ function overrideGameEffects(effectOverrides) {
       : realGetEffect(name);
 }
 
+function tick() {
+  game.updateCaches();
+  game.update();
+  game.render();
+}
+
 // Collect every module request URL (search string starting with ?rev_=)
 // made by `page` from this point on. Returns the live array; read it after
 // the boot completes.
@@ -222,4 +228,5 @@ module.exports = {
   unlockTab,
   unlockVillageTab,
   overrideGameEffects,
+  tick,
 };

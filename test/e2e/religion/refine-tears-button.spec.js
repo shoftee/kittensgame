@@ -85,16 +85,13 @@ test.describe("Refine Tears button", () => {
     });
 
     // The premise of this test: the sorrow store is genuinely at its cap.
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const sorrow = game.resPool.get("sorrow");
-          return { value: sorrow.value, max: sorrow.maxValue };
-        }),
-      )
-      .toEqual({ value: 1000, max: 1000 });
+    const sorrow = await page.evaluate(() => {
+      const s = game.resPool.get("sorrow");
+      return { value: s.value, max: s.maxValue };
+    });
+    expect(sorrow).toEqual({ value: 1000, max: 1000 });
 
-    await expect(refineTearsButton(page)).toBeVisible({ timeout: 15000 });
+    await expect(refineTearsButton(page)).toBeVisible();
     // The links stay in the DOM but are hidden (display:none) by update().
     for (const link of await refineLinks(page).all()) {
       await expect(link).not.toBeVisible();

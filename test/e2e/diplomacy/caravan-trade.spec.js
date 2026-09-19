@@ -47,7 +47,10 @@ test.describe("Diplomacy caravan trade e2e", () => {
   test("sending a caravan pays the base costs and lands the spring wood range", async ({
     page,
   }) => {
-    const btn = await openCaravanTrade(page, "lizards", LIZARD_WALLET);
+    const btn = await openCaravanTrade(page, "lizards", {
+      ...LIZARD_WALLET,
+      standing: 0,
+    });
 
     await clickCaravanButton(btn);
 

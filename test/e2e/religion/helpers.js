@@ -4,6 +4,7 @@ const {
   observeErrors,
   loadGame,
   overrideGameEffects,
+  tick,
 } = require("../helpers");
 
 async function setupReligionTest(page) {
@@ -75,20 +76,16 @@ function refineLinks(page) {
 }
 
 // Set the sorrow/tear stores and re-render the UI.
-//
-// The caller's sorrowMax is the *minimum* headroom, and sorrowValue ===
-// sorrowMax fills the store (the game clamps value to cap, so it stays full).
 async function setStores(page, { sorrowValue, sorrowMax, tearsValue }) {
-  await page.evaluate(overrideGameEffects, { blsLimit: sorrowMax });
+  await page.evaluate(overrideGameEffects, { blsLimit: sorrowMax - 17 });
   await page.evaluate(
     ({ sorrowValue, tearsValue }) => {
-      const sorrow = game.resPool.get("sorrow");
-      sorrow.value = Math.min(sorrowValue, sorrow.maxValue);
+      game.resPool.get("sorrow").value = sorrowValue;
       game.resPool.get("tears").value = tearsValue;
-      game.render();
     },
     { sorrowValue, tearsValue },
   );
+  await page.evaluate(tick);
 }
 
 // Return the two named case descriptors for a button's default-vs-Ctrl-batch

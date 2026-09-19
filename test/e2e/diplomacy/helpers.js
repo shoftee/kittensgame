@@ -57,6 +57,9 @@ async function unlockRaces(page, raceNames, options = {}) {
         if (options.duration !== undefined) {
           race.duration = options.duration;
         }
+        if (options.standing !== undefined) {
+          race.standing = options.standing;
+        }
         if (options.energy !== undefined) {
           race.energy = options.energy;
         }
