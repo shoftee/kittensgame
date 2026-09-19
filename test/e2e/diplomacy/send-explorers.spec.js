@@ -10,7 +10,7 @@ const {
 
 const exploreBtn = (page) => page.locator(".btn.modern.explore").first();
 
-const ALL_NON_HIDDEN_RACES = [
+const ALL_EXPLORER_RACES = [
   "lizards",
   "sharks",
   "griffins",
@@ -110,7 +110,7 @@ test.describe("Diplomacy send explorers button e2e", () => {
   test("failure with every race met refunds 950 manpower and logs the end hint", async ({
     page,
   }) => {
-    await unlockRaces(page, ALL_NON_HIDDEN_RACES, {
+    await unlockRaces(page, ALL_EXPLORER_RACES, {
       resources: { manpower: 1000 },
       maxValues: { manpower: 5000 },
     });
@@ -126,6 +126,83 @@ test.describe("Diplomacy send explorers button e2e", () => {
     await expect(page.locator("#gameLog")).toContainText(
       "Your explorers failed to find anyone. *** Maybe there are no more civilizations left? ***",
     );
+  });
+
+  test("failure hints about culture when only the nagas are left", async ({
+    page,
+  }) => {
+    await unlockRaces(page, ["lizards", "sharks", "griffins"], {
+      resources: { manpower: 1000 },
+      maxValues: { manpower: 5000 },
+    });
+    await openTradeTab(page);
+    const btn = exploreBtn(page);
+    await btn.waitFor();
+
+    await btn.click();
+
+    expect(await page.evaluate(() => game.resPool.get("manpower").value)).toBe(
+      950,
+    );
+    await expect(page.locator("#gameLog")).toContainText(
+      "Your explorers failed to find anyone. *** Maybe you are not cultural enough. ***",
+    );
+  });
+
+  test("failure hints about reaching other continents when only the zebras are left", async ({
+    page,
+  }) => {
+    await unlockRaces(page, ["lizards", "sharks", "griffins", "nagas"], {
+      resources: { manpower: 1000 },
+      maxValues: { manpower: 5000 },
+    });
+    await openTradeTab(page);
+    const btn = exploreBtn(page);
+    await btn.waitFor();
+
+    await btn.click();
+
+    expect(await page.evaluate(() => game.resPool.get("manpower").value)).toBe(
+      950,
+    );
+    await expect(page.locator("#gameLog")).toContainText(
+      "Your explorers failed to find anyone. *** Maybe you should try to reach other continents. ***",
+    );
+  });
+
+  test("a ship unlocks the zebras with their caravanserai and policies", async ({
+    page,
+  }) => {
+    await unlockRaces(page, ["lizards", "sharks", "griffins"], {
+      resources: { manpower: 1000, ship: 1 },
+      maxValues: { manpower: 5000 },
+    });
+    await openTradeTab(page);
+    const btn = exploreBtn(page);
+    await btn.waitFor();
+
+    await btn.click();
+
+    expect(
+      await page.evaluate(() => game.diplomacy.get("zebras").unlocked),
+    ).toBe(true);
+    expect(
+      await page.evaluate(() => game.workshop.get("caravanserai").unlocked),
+    ).toBe(true);
+    expect(
+      await page.evaluate(
+        () => game.science.getPolicy("zebraRelationsAppeasement").unlocked,
+      ),
+    ).toBe(true);
+    expect(
+      await page.evaluate(
+        () => game.science.getPolicy("zebraRelationsBellicosity").unlocked,
+      ),
+    ).toBe(true);
+    await expect(page.locator("#gameLog")).toContainText(
+      "You've found a new civilization!",
+    );
+    await expect(page.locator(".trade-race")).toHaveCount(4);
   });
 
   test.afterEach(() => {
