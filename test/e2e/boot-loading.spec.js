@@ -173,10 +173,8 @@ test.describe("index.html loading screen", () => {
       );
     })();
 
-    // The scheme class is on the body...
     await expect(page.locator("body.scheme_dark")).toHaveCount(1);
 
-    // ...the theme stylesheet is present alongside default.css...
     expect(bootSheets[0]).toContain("/res/default.css");
     expect(
       bootSheets.filter((href) => href.includes("/res/theme_dark.css")).length,

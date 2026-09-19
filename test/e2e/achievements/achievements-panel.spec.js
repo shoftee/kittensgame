@@ -74,7 +74,6 @@ test.describe("Achievements panel e2e", () => {
       const el = document.querySelector(
         ".tabInner.Achievements .achievement-header",
       );
-      // The header node's text excludes the star span child.
       return el.firstChild.textContent;
     });
     expect(header).toBe("Achievements: 1 out of 26");

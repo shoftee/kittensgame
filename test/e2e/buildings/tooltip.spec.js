@@ -127,10 +127,6 @@ test.describe("building button tooltip", () => {
         game.workshop.getCraft(craft).unlocked = true;
       }
       game.resPool.get("titanium").value = 30;
-      // The raw-component limit asterisks depend on maxValue, which starts at
-      // 0 on a fresh game and is only recomputed by the tick loop. Settle the
-      // limits here so the asterisks below are deterministic, not a race with
-      // the first in-flight tick.
       game.resPool.updateMaxValueAll();
       game.render();
     });

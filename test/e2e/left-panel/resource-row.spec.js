@@ -29,7 +29,6 @@ test.describe("row visibility", () => {
   test("a fresh game starts with an empty resource list", async ({ page }) => {
     await loadGame(page);
 
-    // No resource rows render at the start (nothing is unlocked/visible yet).
     await expect(page.locator(".res-table [role='row']")).toHaveCount(0);
   });
 
@@ -118,7 +117,6 @@ test.describe("edit mode", () => {
       page.locator(".res-row .res-cell input[type='checkbox']"),
     ).toHaveCount(0);
 
-    // Enter edit mode through the table's own gear toggle.
     await page.locator(".res-toolbar.right .link").first().click();
     await expect(
       page.locator(".res-row .res-cell input[type='checkbox']").first(),
@@ -244,10 +242,8 @@ test.describe("production tooltip", () => {
     await cell.hover();
     await expect(page.locator("#tooltip")).toBeVisible();
 
-    // Raising the cap through the effect channel the resPool reads (the tick
-    // loop refreshes maxValue from the catnipMax effect) re-derives the ETA
-    // from the poke: deficit 150 / (0.625/tick * 5 tps) = 48s at the probed
-    // 3.13/sec rate; the exact frozen string:
+    // deficit 150 / (0.625/tick * 5 tps) = 48s at the probed 3.13/sec rate;
+    // the exact frozen string:
     await page.evaluate(() => {
       game.globalEffectsCached["catnipMax"] = 250;
       game.resPool.update();

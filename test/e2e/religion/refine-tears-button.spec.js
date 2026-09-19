@@ -40,10 +40,6 @@ test.describe("Refine Tears button", () => {
   test("refines tears into sorrow when a quantity link is clicked", async ({
     page,
   }) => {
-    // Lift the BLS cap via the effect system so sorrow can hold 100: the
-    // tick recomputes maxValue = 17 + blsLimit every tick, and the wrapped
-    // getEffect keeps the recomputed cap high (and weep none of it away).
-    // Refining x100 pays 10000 tears × 100 = 1,000,000 tears.
     await page.evaluate(overrideGameEffects, { blsLimit: 1000 });
     await page.evaluate(() => {
       game.resPool.get("tears").value = 2000000;
@@ -53,7 +49,7 @@ test.describe("Refine Tears button", () => {
 
     const links = refineLinks(page);
     await expect(links.nth(0)).toBeVisible({ timeout: 15000 });
-    await links.nth(0).click(); // x100 (links render right-float, x100 first)
+    await links.nth(0).click();
 
     const sorrowAfter = await page.evaluate(
       () => game.resPool.get("sorrow").value,

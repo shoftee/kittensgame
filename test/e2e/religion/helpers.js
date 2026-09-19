@@ -26,8 +26,6 @@ async function openReligionTabWithRefineBtn(
   page,
   { sorrowValue = 0, sorrowMax = 1000 } = {},
 ) {
-  // Sorrow's cap is recomputed every tick (maxValue = 17 + blsLimit); raise
-  // blsLimit through the effect system so the requested cap survives:
   await page.evaluate(overrideGameEffects, { blsLimit: sorrowMax - 17 });
   await page.evaluate(
     ({ sorrowValue }) => {

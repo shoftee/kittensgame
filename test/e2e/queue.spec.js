@@ -91,7 +91,6 @@ test("adding an item to the queue shows its label", async ({ page }) => {
     { timeout: 15000 },
   );
 
-  // Exactly one field queued.
   await expect(
     page.locator("#queueViewport .queue-container .queue-label"),
   ).toHaveCount(1);

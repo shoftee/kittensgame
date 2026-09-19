@@ -15,7 +15,6 @@ test("game boots and UI mounts", async ({ page }) => {
 
   await loadGame(page);
 
-  // The React mounts happened (ui.js render()).
   await expect(page.locator("#leftColumnViewport")).not.toBeEmpty();
   await expect(page.locator("#headerToolbar")).not.toBeEmpty();
 

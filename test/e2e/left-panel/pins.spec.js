@@ -120,8 +120,6 @@ test.describe("pinned races", () => {
   }) => {
     await loadGame(page);
 
-    // Fund the trade costs and capture the buy/sell pools before the trade.
-    // Caps are raised naturally (barns) first: game ticks clamp values to cap.
     const before = await page.evaluate(() => {
       const races = game.diplomacy.races.filter(
         (r) => r.buys && r.sells && r.buys.length && r.sells.length,
@@ -151,7 +149,6 @@ test.describe("pinned races", () => {
     await tradePin(page, before.title).click();
 
     const after = await readTradeRes(page, before.buy, before.sell);
-    // tradeAll pays the buy cost and yields at least one sell resource.
     expect(after.buy).toBeLessThan(before.buyValue);
     expect(after.sell).toBeGreaterThan(before.sellValue);
   });

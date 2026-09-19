@@ -99,7 +99,6 @@ test.describe("Religion multi-link views e2e", () => {
       () => game.resPool.get("unicorns").value,
     );
     expect(unicornsAfter).toBeLessThan(unicornsBefore);
-    // Sacrificing unicorns produces tears:
     expect(
       await page.evaluate(() => game.resPool.get("tears").value),
     ).toBeGreaterThan(0);
@@ -109,9 +108,6 @@ test.describe("Religion multi-link views e2e", () => {
     page,
   }) => {
     await setupReligion(page);
-    // The x100 link needs sorrow headroom (sorrow.value <= maxValue - 100);
-    // the cap is recomputed every tick from blsLimit, so raise it via the
-    // effect system:
     await page.evaluate(overrideGameEffects, { blsLimit: 1000 });
     await page.evaluate(() => {
       // Refine tears is gated on the blackPyramid ziggurat upgrade:
@@ -141,7 +137,6 @@ test.describe("Religion multi-link views e2e", () => {
     await expect
       .poll(() => page.evaluate(() => game.resPool.get("tears").value))
       .toBeLessThan(tearsBefore);
-    // Refining tears produces sorrow:
     expect(
       await page.evaluate(() => game.resPool.get("sorrow").value),
     ).toBeGreaterThan(0);

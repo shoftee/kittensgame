@@ -33,8 +33,6 @@ async function waitForTradeRaceElement(page, selector) {
 }
 
 async function unlockRaces(page, raceNames, options = {}) {
-  // Stabilize the requested caps through the effect system before setting
-  // them (see overrideGameEffects).
   if (options.maxValues) {
     await page.evaluate(
       overrideGameEffects,

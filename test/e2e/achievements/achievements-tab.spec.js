@@ -80,7 +80,6 @@ test.describe("Achievements e2e", () => {
   }) => {
     await setupAchievementsTab(page);
 
-    // Check if panel content renders (AchievementsPanel.render should be called)
     const panelContent = await page.locator(".tabInner.Achievements").count();
     expect(panelContent).toBeGreaterThan(0);
   });
@@ -88,7 +87,6 @@ test.describe("Achievements e2e", () => {
   test("Badges panel renders content when tab is active", async ({ page }) => {
     await unlockBadgeAndTab(page);
 
-    // Check if badges panel content renders (BadgesPanel.render should be called)
     const badgesContainer = await page.locator(".badges-container").count();
     expect(badgesContainer).toBeGreaterThan(0);
   });
@@ -96,7 +94,6 @@ test.describe("Achievements e2e", () => {
   test("Achievements header shows correct counts", async ({ page }) => {
     await setupAchievementsTab(page);
 
-    // Check achievements header exists and shows count (first header block)
     const header = page
       .locator(".tabInner.Achievements .achievement-header")
       .filter({ hasText: "Achievements:" });

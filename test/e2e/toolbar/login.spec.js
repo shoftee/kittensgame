@@ -96,7 +96,6 @@ test("clicking the login indicator again closes the login popup", async ({
   await loginLink(page).click();
   await expect(popup(page)).toBeVisible({ timeout: 15000 });
 
-  // Clicking the indicator toggles the popup shut.
   await loginLink(page).click();
   await expect(popup(page)).toBeHidden();
 });

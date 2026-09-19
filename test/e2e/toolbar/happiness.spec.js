@@ -7,7 +7,6 @@ const icon = (page) =>
 const text = (page) =>
   page.locator("#headerToolbar .toolbarIcon.happiness .happinessText");
 
-// Grant the running game N kittens via the sim so getKittens() reflects them.
 async function grantKittens(page, n) {
   await page.evaluate((count) => {
     for (let i = 0; i < count; i++) {

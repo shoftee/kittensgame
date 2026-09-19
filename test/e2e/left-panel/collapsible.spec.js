@@ -14,7 +14,6 @@ test("left column collapsible panel toggles collapse", async ({ page }) => {
   // Initially expanded: the toggle shows the .svg-icon.down icon (no text).
   await expect(collapse.locator(".svg-icon.down")).toHaveCount(1);
 
-  // Click it: the panel collapses and the toggle flips to ">(title)" text.
   await collapse.click();
   await expect(collapse).toHaveText(/^>\(/);
   await expect(collapse.locator(".svg-icon.down")).toHaveCount(0);

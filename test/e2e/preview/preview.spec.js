@@ -66,21 +66,17 @@ test.describe.skip("save preview mode", () => {
       }),
     });
 
-    // The banner is shown with the cloud label and an exit link.
     const banner = page.locator("#previewBanner");
     await expect(banner).toBeVisible();
     await expect(banner.locator(".preview-badge")).toHaveText(BANNER_BADGE);
     await expect(banner.locator(".preview-title")).toHaveText("My Space Age");
     await expect(banner.locator(".preview-exit")).toHaveText(BANNER_EXIT);
 
-    // The game itself booted from the shared blob.
     const catnip = await page.evaluate(() => game.resPool.get("catnip").value);
     expect(catnip).toBeCloseTo(1234.5, 6);
 
-    // The body carries the preview-mode class.
     await expect(page.locator("body.preview-mode")).toHaveCount(1);
 
-    // The game runs read-only.
     expect(await page.evaluate(() => game.isReadOnly())).toBe(true);
   });
 
