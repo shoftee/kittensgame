@@ -180,4 +180,49 @@ describe("classes.managers.StatsManager", () => {
     expect(manager.stats[0].unlocked).toBe(true);
     expect(manager.statsCurrent[0].unlocked).toBe(true);
   });
+
+  it("update recalculates calculated stats and unlocks nonzero values", () => {
+    const game = newGame();
+    const sut = new classes.managers.StatsManager(game);
+    game.stats = sut;
+
+    game.religion.transcendenceTier = 3;
+    game.challenges.getCountCompletions = () => 2;
+    sut.getStat("totalYears").val = 100;
+    sut.getStat("totalKittens").val = 50;
+
+    sut.update();
+
+    expect(sut.getStat("averageKittens").val).toBe(50);
+    expect(sut.getStat("averageKittens").unlocked).toBe(true);
+    expect(sut.getStat("transcendenceTier").val).toBe(3);
+    expect(sut.getStat("transcendenceTier").unlocked).toBe(true);
+    expect(sut.getStat("totalChallengesCompleted").val).toBe(2);
+    expect(sut.getStat("totalChallengesCompleted").unlocked).toBe(true);
+  });
+
+  it("update keeps zero-valued and plain stats locked", () => {
+    const game = newGame();
+    const sut = new classes.managers.StatsManager(game);
+    game.stats = sut;
+
+    sut.update();
+
+    expect(sut.getStat("averageKittens").val).toBe(0);
+    expect(sut.getStat("averageKittens").unlocked).toBe(false);
+    expect(sut.getStat("totalParagon").unlocked).toBe(false);
+    expect(sut.getStatCurrent("totalCrafts").unlocked).toBe(false);
+  });
+
+  it("update stores the formatted display string for timePlayed", () => {
+    const game = newGame();
+    const sut = new classes.managers.StatsManager(game);
+    game.stats = sut;
+
+    sut.update();
+
+    const timePlayed = sut.getStatCurrent("timePlayed");
+    expect(timePlayed.val).toBe("8000000s");
+    expect(timePlayed.unlocked).toBe(true);
+  });
 });
