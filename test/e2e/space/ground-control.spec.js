@@ -9,14 +9,7 @@ const {
   interceptCoinGecko,
   expectNoRealErrors,
 } = require("../helpers");
-const { openSpaceTab } = require("./helpers");
-
-const gcPanel = (page) =>
-  page
-    .locator(".tabInner.Space .panelContainer")
-    .filter({ has: page.locator(".title", { hasText: "Ground Control" }) });
-
-const gcButtonTitles = (page) => gcPanel(page).locator(".btn .btnTitle");
+const { openSpaceTab, gcPanel, gcButtonTitles } = require("./helpers");
 
 test.describe("Space tab ground control e2e", () => {
   let consoleErrors;
@@ -78,6 +71,60 @@ test.describe("Space tab ground control e2e", () => {
       "Hide complete missions",
     );
     expect(await gameFlag(page)).toBe(false);
+  });
+
+  test("checking the box hides completed missions only, leaving in-flight ones visible", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const orbitalLaunch = game.space.getProgram("orbitalLaunch");
+      orbitalLaunch.val = 1;
+      orbitalLaunch.on = 1;
+      const moonMission = game.space.getProgram("moonMission");
+      moonMission.unlocked = true;
+      moonMission.val = 1;
+      moonMission.on = 0;
+    });
+    await openSpaceTab(page);
+
+    const orbitalLaunch = gcButtonTitles(page).filter({
+      hasText: "Orbital Launch",
+    });
+    const moonMission = gcButtonTitles(page).filter({
+      hasText: "Moon Mission",
+    });
+    await expect(orbitalLaunch).toBeVisible();
+    await expect(moonMission).toBeVisible();
+
+    await page.click("#toggleResearched");
+
+    expect(await gameFlag(page)).toBe(true);
+    await expect(page.locator("#toggleResearched")).toBeChecked();
+    await expect(orbitalLaunch).toBeHidden();
+    await expect(moonMission).toBeVisible();
+  });
+
+  test("the hide-complete flag survives a save and reload", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const orbitalLaunch = game.space.getProgram("orbitalLaunch");
+      orbitalLaunch.val = 1;
+      orbitalLaunch.on = 1;
+    });
+    await openSpaceTab(page);
+    await page.click("#toggleResearched");
+    expect(await gameFlag(page)).toBe(true);
+
+    await page.evaluate(() => game.save());
+    await loadGame(page);
+    await openSpaceTab(page);
+
+    await expect(page.locator("#toggleResearched")).toBeChecked();
+    expect(await gameFlag(page)).toBe(true);
+    await expect(
+      gcButtonTitles(page).filter({ hasText: "Orbital Launch" }),
+    ).toBeHidden();
   });
 
   test("checking the box hides completed missions and re-renders checked", async ({
