@@ -50,6 +50,52 @@ test.describe("Building button views e2e", () => {
     expect(woodAfter).toBe(500 - hutPrice);
   });
 
+  test("stocking the price enables a previously unaffordable building button", async ({
+    page,
+  }) => {
+    await setupBonfire(page);
+    await page.evaluate(() => {
+      game.resPool.get("wood").value = 2;
+      game.render();
+    });
+
+    await page.locator("a.tab.Bonfire").click();
+    await expect(page.locator(".tabInner.Bonfire")).toBeVisible();
+
+    // 2 wood of the 5 needed: the hut button renders but cannot be clicked:
+    await expect(hutButton(page)).toBeVisible();
+    await expect(hutButton(page)).toHaveClass(/disabled/);
+
+    await page.evaluate(() => {
+      game.resPool.get("wood").value = 5;
+      game.render();
+    });
+
+    await expect(hutButton(page)).not.toHaveClass(/disabled/);
+    await hutButton(page).click();
+    expect(await page.evaluate(() => game.bld.get("hut").val)).toBe(1);
+  });
+
+  test("hut button title tracks the next kitten's birth progress", async ({
+    page,
+  }) => {
+    await setupBonfire(page);
+    await page.evaluate(() => {
+      game.village.sim.addKitten();
+      game.village.sim.addKitten();
+      game.village.sim.maxKittens = game.bld.get("hut").val * 2;
+      game.village.sim.nextKittenProgress = 0.5;
+      game.render();
+    });
+
+    await page.locator("a.tab.Bonfire").click();
+    await expect(page.locator(".tabInner.Bonfire")).toBeVisible();
+
+    await expect(hutButton(page).locator(".btnTitle")).toContainText(
+      "Hut [50%]",
+    );
+  });
+
   test("policy button click researches the policy", async ({ page }) => {
     await page.evaluate(() => {
       game.resPool.get("culture").value = 10000;
