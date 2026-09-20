@@ -75,6 +75,26 @@ test.describe("Dynamic tab titles e2e", () => {
     expect(await htmlOf(page, "Village")).toBe("Small Village");
   });
 
+  test("village link shows Outpost with no kittens", async ({ page }) => {
+    expect(await htmlOf(page, "Village")).toBe("Outpost");
+  });
+
+  test("village link renames to Village at 16 kittens", async ({ page }) => {
+    await addKittens(page, 16);
+
+    expect(await htmlOf(page, "Village")).toBe(
+      'Village <span class="genericWarning">(16)</span>',
+    );
+  });
+
+  test("village link renames to Settlement at 31 kittens", async ({ page }) => {
+    await addKittens(page, 31);
+
+    expect(await htmlOf(page, "Village")).toBe(
+      'Settlement <span class="genericWarning">(31)</span>',
+    );
+  });
+
   test("workshop link shows the free-engineers badge span", async ({
     page,
   }) => {
