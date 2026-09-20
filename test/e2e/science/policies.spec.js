@@ -5,7 +5,11 @@ const {
   policiesPanel,
   panelBtn,
 } = require("./helpers");
-const { expectNoRealErrors, expectConfirmDialog } = require("../helpers");
+const {
+  expectNoRealErrors,
+  expectConfirmDialog,
+  expectLogMessage,
+} = require("../helpers");
 
 const POLICY_CONFIRM_MSG =
   "Are you sure? You cannot tiptoe away from the grasp of your history.\nPolicy effects are permanent, and you cannot switch policies until you reset.";
@@ -109,6 +113,38 @@ test.describe("Science policies panel", () => {
       10000,
     );
     await expect(liberty).not.toContainText("(Complete)");
+  });
+
+  test("theocracy research is blocked while a non-priest leads", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      game.resPool.get("catnip").value = 1000000;
+      for (let i = 0; i < 2; i++) {
+        game.village.sim.addKitten();
+      }
+      game.village.assignJob({ name: "woodcutter" }, 1);
+      game.village.makeLeader(
+        game.village.sim.kittens.find((k) => k.job === "woodcutter"),
+      );
+      game.resPool.get("culture").value = 200000;
+      game.science.getPolicy("theocracy").unlocked = true;
+    });
+    await openScienceTab(page);
+
+    await panelBtn(page, policiesPanel(page), "Order of the Stars").click();
+
+    expect(
+      await page.evaluate(() => game.science.getPolicy("theocracy").researched),
+    ).toBe(false);
+    expect(await page.evaluate(() => game.resPool.get("culture").value)).toBe(
+      200000,
+    );
+    expect(await page.evaluate(() => Boolean(game.village.leader))).toBe(true);
+    await expectLogMessage(
+      page,
+      "Order of the Stars can only be researched if your leader is a Priest",
+    );
   });
 
   test("blocked policy shows the blocked marker", async ({ page }) => {
