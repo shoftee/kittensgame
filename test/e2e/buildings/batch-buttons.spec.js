@@ -1,6 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const { setupBuildingsTest } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
+const { expectNoRealErrors, expectLogMessage } = require("../helpers");
 
 const hutButton = (page) =>
   page.locator(".bldGroupContainer .btn").filter({ hasText: /^Hut/ }).first();
@@ -47,10 +47,9 @@ test.describe("Building batch buttons e2e", () => {
     const result = await page.evaluate(() => ({
       huts: game.bld.get("hut").val,
       wood: game.resPool.get("wood").value,
-      message: game.console.messages.at(-2).text,
     }));
     expect(result.huts).toBe(4);
-    expect(result.message).toBe("Hut x4 constructed.");
+    await expectLogMessage(page, "Hut x4 constructed.");
     expect(result.wood).toBeCloseTo(873.125, 6);
   });
 
@@ -66,10 +65,9 @@ test.describe("Building batch buttons e2e", () => {
     const result = await page.evaluate(() => ({
       huts: game.bld.get("hut").val,
       wood: game.resPool.get("wood").value,
-      message: game.console.messages.at(-2).text,
     }));
     expect(result.huts).toBe(6);
-    expect(result.message).toBe("Hut x6 constructed.");
+    await expectLogMessage(page, "Hut x6 constructed.");
     expect(result.wood).toBe(189.53125);
     expect(result.wood).toBeGreaterThan(0);
   });
