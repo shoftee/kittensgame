@@ -8,6 +8,12 @@ async function setupWorkshopTest(page) {
   return consoleErrors;
 }
 
+async function pauseGame(page) {
+  await page.evaluate(() => {
+    game.isPaused = true;
+  });
+}
+
 async function openWorkshopTab(page) {
   await page.evaluate(() => {
     const ws = game.bld.get("workshop");
@@ -25,7 +31,21 @@ async function openWorkshopTab(page) {
   return tab;
 }
 
+const craftButton = (page, label) =>
+  page
+    .locator(".btn.nosel.modern")
+    .filter({ hasText: new RegExp("^" + label) })
+    .first();
+
+const panelByTitle = (page, title) =>
+  page
+    .locator(".tabInner.Workshop .panelContainer")
+    .filter({ has: page.locator(".title", { hasText: title }) });
+
 module.exports = {
   setupWorkshopTest,
+  pauseGame,
   openWorkshopTab,
+  craftButton,
+  panelByTitle,
 };
