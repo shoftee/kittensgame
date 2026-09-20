@@ -871,17 +871,17 @@ dojo.declare(
     /**
      * Sets the specified kitten to be the leader, removing the previous leader if there was one.
      * If we are in the Anarchy challenge, removes the leader.
+     * If the Order of the Stars policy is active, ensures new leader is a priest.
      * @param kitten Optional.  If it's a kitten object, that kitten becomes the leader.  Otherwise, the leader is removed.
      */
     makeLeader: function (kitten) {
       var game = this.game;
-      if (this.leader) {
-        //Remove the previous leader
-        this.leader.isLeader = false;
-      }
-
       if (game.challenges.isActive("anarchy") || !kitten) {
         //Anarchy, or no leader is specified
+        if (this.leader) {
+          //Remove the previous leader
+          this.leader.isLeader = false;
+        }
         this.leader = null;
         return;
       }
@@ -898,6 +898,10 @@ dojo.declare(
         return;
       }
 
+      if (this.leader) {
+        //Remove the previous leader
+        this.leader.isLeader = false;
+      }
       kitten.isLeader = true;
       this.leader = kitten;
     },
