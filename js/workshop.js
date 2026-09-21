@@ -3507,6 +3507,16 @@ class CraftButton extends com.nuclearunicorn.game.ui.ButtonModern {
     this.craftName = opts.craft;
   }
 
+  update() {
+    super.update();
+
+    if (this.model.craft.value > 0) {
+      dojo.addClass(this.domNode, "craftOn");
+    } else {
+      dojo.removeClass(this.domNode, "craftOn");
+    }
+  }
+
   setEnabled(enabled) {
     super.setEnabled(enabled);
 
@@ -3581,86 +3591,26 @@ registerClass(
   ZebraUpgradeButtonController,
 );
 
-class Workshop extends com.nuclearunicorn.game.ui.tab {
-  tdTop = null;
-
-  craftBtns = null;
-
-  resTd = null;
-
-  consumptionTd = null;
-
-  constructor(opts, game) {
-    super(opts, game);
+class WorkshopUpgradesPanel extends com.nuclearunicorn.game.ui.Panel {
+  constructor(game) {
+    super($I("workshop.upgradePanel.label"), game.workshop);
     this.game = game;
-
-    this.craftBtns = [];
   }
 
-  render(tabContainer) {
-    this.craftBtns = [];
-    this.buttons = [];
-
-    const div = dojo.create("div", { style: { float: "left" } }, tabContainer);
-    dojo.create(
-      "span",
-      {
-        innerHTML: $I("workshop.craft.effectiveness", [
-          this.game.getDisplayValueExt(
-            100 * this.game.getCraftRatio(),
-            false,
-            false,
-            0,
-          ),
-        ]),
-      },
-      div,
+  createBtn(upgrade) {
+    const controller = new com.nuclearunicorn.game.ui.UpgradeButtonController(
+      this.game,
     );
-
-    //--------------------------------------------------------------------
-    const divCombobox = dojo.create(
-      "div",
-      { style: { height: "20px" } },
-      tabContainer,
+    return new com.nuclearunicorn.game.ui.BuildingResearchBtn(
+      { id: upgrade.name, controller: controller },
+      this.game,
     );
-    const divRight = dojo.create(
-      "div",
-      { style: { float: "right" } },
-      divCombobox,
-    );
+  }
 
-    const groupCheckbox = dojo.create(
-      "input",
-      {
-        id: "toggleResearched",
-        type: "checkbox",
-        checked: this.game.workshop.hideResearched,
-      },
-      divRight,
-    );
+  render(container) {
+    this.children = [];
 
-    dojo.connect(groupCheckbox, "onclick", this, function () {
-      this.game.workshop.hideResearched = !this.game.workshop.hideResearched;
-
-      dojo.empty(tabContainer);
-      this.render(tabContainer);
-    });
-
-    dojo.create(
-      "label",
-      {
-        innerHTML: $I("workshop.toggleResearched.label"),
-        for: "toggleResearched",
-      },
-      divRight,
-    );
-    //---------------------------------------------------------------------
-
-    const upgradePanel = new com.nuclearunicorn.game.ui.Panel(
-      $I("workshop.upgradePanel.label"),
-      this.game.workshop,
-    );
-    const upgradeContent = upgradePanel.render(tabContainer);
+    const content = super.render(container);
 
     for (let i = 0; i < this.game.workshop.upgrades.length; i++) {
       const upgrade = this.game.workshop.upgrades[i];
@@ -3670,19 +3620,34 @@ class Workshop extends com.nuclearunicorn.game.ui.tab {
       btn.updateEnabled();
       btn.updateVisible();
 
-      this.addButton(btn);
-      btn.render(upgradeContent);
+      btn.render(content);
+      this.addChild(btn);
     }
+  }
+}
 
-    //------------------------------------------
+registerClass("classes.workshop.ui.UpgradesPanel", WorkshopUpgradesPanel);
 
-    const craftPanel = new com.nuclearunicorn.game.ui.Panel(
-      $I("workshop.craftPanel.label"),
-      this.game.workshop,
-    );
-    const craftContent = craftPanel.render(tabContainer);
+class WorkshopCraftPanel extends com.nuclearunicorn.game.ui.Panel {
+  tdTop = null;
 
-    const table = dojo.create("table", {}, craftContent);
+  resTd = null;
+
+  consumptionTd = null;
+
+  constructor(game) {
+    super($I("workshop.craftPanel.label"), game.workshop);
+    this.game = game;
+  }
+
+  render(container) {
+    this.children = [];
+
+    this.setVisible(this.game.science.get("construction").researched);
+
+    const content = super.render(container);
+
+    const table = dojo.create("table", {}, content);
     const row1 = dojo.create("tr", { height: "1px" }, table);
 
     //buttons go there
@@ -3718,29 +3683,7 @@ class Workshop extends com.nuclearunicorn.game.ui.tab {
 
       craftBtn.render(td);
 
-      this.craftBtns.push(craftBtn);
-    }
-
-    //---------------------------------------------------------------------
-
-    const zebraUpgradesPanel = new com.nuclearunicorn.game.ui.Panel(
-      $I("workshop.zebraUpgradesPanel.label"),
-      this.game.workshop,
-    );
-    if (this.game.bld.getBuildingExt("zebraWorkshop").meta.val > 0) {
-      const zebraContent = zebraUpgradesPanel.render(tabContainer);
-
-      for (let i = 0; i < this.game.workshop.zebraUpgrades.length; i++) {
-        const zebraUpgrade = this.game.workshop.zebraUpgrades[i];
-
-        const zebraUpgradeButton = this.createZebraUpgradeBtn(zebraUpgrade);
-
-        zebraUpgradeButton.updateEnabled();
-        zebraUpgradeButton.updateVisible();
-
-        this.addButton(zebraUpgradeButton);
-        zebraUpgradeButton.render(zebraContent);
-      }
+      this.addChild(craftBtn);
     }
 
     //resources go there
@@ -3764,13 +3707,6 @@ class Workshop extends com.nuclearunicorn.game.ui.tab {
     if (Object.keys(this.game.workshop.getConsumptionEngineers()).length) {
       this.renderConsumption(this.consumptionTd);
     }
-
-    //----------------
-    if (!this.game.science.get("construction").researched) {
-      craftPanel.setVisible(false);
-    }
-
-    this.update();
   }
 
   renderResources(container) {
@@ -3853,37 +3789,8 @@ class Workshop extends com.nuclearunicorn.game.ui.tab {
     }
   }
 
-  createBtn(upgrade) {
-    const controller = new com.nuclearunicorn.game.ui.UpgradeButtonController(
-      this.game,
-    );
-    return new com.nuclearunicorn.game.ui.BuildingResearchBtn(
-      { id: upgrade.name, controller: controller },
-      this.game,
-    );
-  }
-
-  createZebraUpgradeBtn(upgrade) {
-    const controller =
-      new com.nuclearunicorn.game.ui.ZebraUpgradeButtonController(this.game);
-    return new com.nuclearunicorn.game.ui.BuildingResearchBtn(
-      { id: upgrade.name, controller: controller },
-      this.game,
-    );
-  }
-
   update() {
     super.update();
-
-    for (let i = this.craftBtns.length - 1; i >= 0; i--) {
-      const craftBtn = this.craftBtns[i];
-      craftBtn.update();
-      if (craftBtn.model.craft.value > 0) {
-        dojo.addClass(craftBtn.domNode, "craftOn");
-      } else {
-        dojo.removeClass(craftBtn.domNode, "craftOn");
-      }
-    }
 
     if (this.resTd) {
       this.renderResources(this.resTd);
@@ -3906,8 +3813,136 @@ class Workshop extends com.nuclearunicorn.game.ui.tab {
     } else {
       this.tdTop.innerHTML = "";
     }
+  }
+}
 
-    this.updateTab();
+registerClass("classes.workshop.ui.CraftPanel", WorkshopCraftPanel);
+
+class WorkshopZebraUpgradesPanel extends com.nuclearunicorn.game.ui.Panel {
+  constructor(game) {
+    super($I("workshop.zebraUpgradesPanel.label"), game.workshop);
+    this.game = game;
+  }
+
+  createZebraUpgradeBtn(upgrade) {
+    const controller =
+      new com.nuclearunicorn.game.ui.ZebraUpgradeButtonController(this.game);
+    return new com.nuclearunicorn.game.ui.BuildingResearchBtn(
+      { id: upgrade.name, controller: controller },
+      this.game,
+    );
+  }
+
+  render(container) {
+    this.children = [];
+
+    const content = super.render(container);
+
+    for (let i = 0; i < this.game.workshop.zebraUpgrades.length; i++) {
+      const zebraUpgrade = this.game.workshop.zebraUpgrades[i];
+
+      const zebraUpgradeButton = this.createZebraUpgradeBtn(zebraUpgrade);
+
+      zebraUpgradeButton.updateEnabled();
+      zebraUpgradeButton.updateVisible();
+
+      zebraUpgradeButton.render(content);
+      this.addChild(zebraUpgradeButton);
+    }
+  }
+}
+
+registerClass(
+  "classes.workshop.ui.ZebraUpgradesPanel",
+  WorkshopZebraUpgradesPanel,
+);
+
+class Workshop extends com.nuclearunicorn.game.ui.tab {
+  upgradesPanel = null;
+
+  craftPanel = null;
+
+  zebraUpgradesPanel = null;
+
+  constructor(opts, game) {
+    super(opts, game);
+    this.game = game;
+
+    this.upgradesPanel = new WorkshopUpgradesPanel(this.game);
+    this.addChild(this.upgradesPanel);
+
+    this.craftPanel = new WorkshopCraftPanel(this.game);
+    this.addChild(this.craftPanel);
+
+    this.zebraUpgradesPanel = new WorkshopZebraUpgradesPanel(this.game);
+    this.addChild(this.zebraUpgradesPanel);
+  }
+
+  render(tabContainer) {
+    const div = dojo.create("div", { style: { float: "left" } }, tabContainer);
+    dojo.create(
+      "span",
+      {
+        innerHTML: $I("workshop.craft.effectiveness", [
+          this.game.getDisplayValueExt(
+            100 * this.game.getCraftRatio(),
+            false,
+            false,
+            0,
+          ),
+        ]),
+      },
+      div,
+    );
+
+    //--------------------------------------------------------------------
+    const divCombobox = dojo.create(
+      "div",
+      { style: { height: "20px" } },
+      tabContainer,
+    );
+    const divRight = dojo.create(
+      "div",
+      { style: { float: "right" } },
+      divCombobox,
+    );
+
+    const groupCheckbox = dojo.create(
+      "input",
+      {
+        id: "toggleResearched",
+        type: "checkbox",
+        checked: this.game.workshop.hideResearched,
+      },
+      divRight,
+    );
+
+    dojo.connect(groupCheckbox, "onclick", this, function () {
+      this.game.workshop.hideResearched = !this.game.workshop.hideResearched;
+
+      dojo.empty(tabContainer);
+      this.render(tabContainer);
+    });
+
+    dojo.create(
+      "label",
+      {
+        innerHTML: $I("workshop.toggleResearched.label"),
+        for: "toggleResearched",
+      },
+      divRight,
+    );
+    //---------------------------------------------------------------------
+
+    this.upgradesPanel.render(tabContainer);
+
+    this.craftPanel.render(tabContainer);
+
+    if (this.game.bld.getBuildingExt("zebraWorkshop").meta.val > 0) {
+      this.zebraUpgradesPanel.render(tabContainer);
+    }
+
+    this.update();
   }
 
   updateTab() {
