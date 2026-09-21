@@ -78,6 +78,26 @@ interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
   hasSellLink?: boolean;
 }
 
+/** The sacrifice/refine transform buttons' links, rebuilt on every fetchModel. */
+interface TransformBtnModel extends ButtonModel<ButtonOptions> {
+  fifthLink: ButtonLinkModel;
+  halfLink: ButtonLinkModel;
+  allLink: ButtonLinkModel;
+}
+
+/** The quantity link data RefineTearsBtnController emits; the view owns the handler. */
+interface RefineTearsLinkModel {
+  title: string;
+  visible: boolean;
+  count: number;
+}
+
+interface RefineTearsBtnModel extends ButtonModel<ButtonOptions> {
+  fiveLink: RefineTearsLinkModel;
+  twentyFiveLink: RefineTearsLinkModel;
+  hundredLink: RefineTearsLinkModel;
+}
+
 /** One rendered price line; children are unrolled sub-components. */
 interface PriceLineModel {
   title: string;
@@ -180,4 +200,62 @@ declare namespace com.nuclearunicorn.game.ui {
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
+
+  /** The controller surface behind the praise/adore/transcend buttons. */
+  export interface ButtonModernController extends ButtonController {}
+
+  export interface PraiseBtnController extends ButtonModernController {}
+
+  export interface ResetFaithBtnController extends ButtonModernController {}
+
+  export interface TranscendBtnController extends ButtonModernController {}
+
+  /** The controller surface the religion tab's stackable buttons rely on. */
+  export interface BuildingStackableBtnController extends ButtonModernController {
+    fetchModel(options: ButtonOptions): BuildingBtnModel;
+    sell(event: Event, model: ButtonModel): number;
+    hasSellLink(model: ButtonModel): boolean;
+    off(model: ButtonModel, amt?: number): void;
+    on(model: ButtonModel, amt?: number): void;
+    offAll(model: ButtonModel): void;
+    onAll(model: ButtonModel): void;
+  }
+
+  export interface ReligionBtnController extends BuildingStackableBtnController {}
+
+  export interface ZigguratBtnController extends BuildingStackableBtnController {}
+
+  export interface PactsBtnController extends BuildingStackableBtnController {}
+}
+
+/** The controller surface behind the unicorn sacrifice / TC refine buttons. */
+interface TransformBtnControllerLike
+  extends com.nuclearunicorn.game.ui.ButtonController {
+  fetchModel(options: ButtonOptions): TransformBtnModel;
+  hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
+  getCanAfford(model: ButtonModel): number;
+  transform(
+    model: ButtonModel,
+    divider: number,
+    event?: Event,
+    callback?: (result: boolean) => void,
+  ): void;
+  transformFixed(
+    model: ButtonModel,
+    amt: number,
+    event?: Event,
+    callback?: (result: boolean) => void,
+  ): void;
+}
+
+/** The controller surface behind the refine-tears button. */
+interface RefineTearsBtnControllerLike
+  extends com.nuclearunicorn.game.ui.ButtonController {
+  fetchModel(options: ButtonOptions): RefineTearsBtnModel;
+  buyItem(
+    model: ButtonModel,
+    event?: Event | null,
+    count?: number,
+  ): BuyItemResult;
+  hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
 }

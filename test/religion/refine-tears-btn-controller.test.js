@@ -104,18 +104,14 @@ describe("classes.ui.religion.RefineTearsBtnController", () => {
       expect(model.hundredLink.title).toBe("x100");
     });
 
-    it("builds links that buy their count on click", () => {
-      jest.spyOn(controller, "buyItem").mockImplementation(() => {});
+    it("emits the buyable count on each link for the view to wire up", () => {
       const model = controller.fetchModel({
         prices: [{ name: "tears", val: 10000 }],
       });
 
-      const event = {};
-      const btn = { update: jest.fn() };
-      model.hundredLink.handler.call(btn, event);
-
-      expect(controller.buyItem).toHaveBeenCalledWith(model, null, 100);
-      expect(btn.update).toHaveBeenCalled();
+      expect(model.fiveLink.count).toBe(5);
+      expect(model.twentyFiveLink.count).toBe(25);
+      expect(model.hundredLink.count).toBe(100);
     });
   });
 

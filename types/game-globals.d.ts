@@ -444,6 +444,7 @@ interface Pact {
   label: string;
   description: string;
   unlocked: boolean;
+  researched?: boolean;
   prices: ResourcePrice[];
   effects: PactEffects;
   calculateEffects(): void;
@@ -463,6 +464,9 @@ interface Pact {
 interface PactsManager {
   pacts: Pact[];
   getNecrocornDeficitConsumptionModifier(): number;
+  getPactsTextSum(): string;
+  getPactsTextDeficit(): string;
+  getPactsTextKarmaPunishment(): string;
 }
 
 /**
@@ -481,6 +485,11 @@ interface ReligionManager extends TabManager {
   praise(event?: Event): void;
   sacrificeAllUnicorns(event?: Event): void;
   update(): void;
+  resetFaith(bonusRatio: number, withConfirmation?: boolean): void;
+  transcend(): void;
+  _getTranscendNextPrice(): number;
+  /** Ziggurat panel's long-lived sacrifice controller (js/religion.js ctor). */
+  unicornSacController: TransformBtnControllerLike;
   /** Zodiac/Transcendence/Unicorn/RU upgrade lookups over the religion tables. */
   getTU(id: string): UpgradeMetadata | undefined;
   getRU(id: string): UpgradeMetadata | undefined;
@@ -532,10 +541,15 @@ interface UpgradeMetadata {
   heat?: number;
   isAutomationEnabled?: boolean | null;
   tier?: number;
+  /** Stackable-table buttons fetch these from the metadata, not options. */
+  prices?: ResourcePrice[];
+  description?: string;
   /** Perk/challenge chains: type-keyed name lists fed to GamePage.unlock. */
   unlocks?: Record<string, string[]>;
-  /** RUs reprice themselves from the live game state. */
+  /** RU reprice and TU unlock rules recomputed from the live game state. */
   calculateEffects?(self: UpgradeMetadata, game: GamePage): void;
+  /** Tier gates (mausoleum, darkParacosm) rechecked on transcend/load. */
+  evaluateLocks?(game: GamePage): boolean;
   [key: string]: unknown;
 }
 

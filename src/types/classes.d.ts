@@ -1,4 +1,21 @@
 declare namespace classes.ui {
+  declare class TranscendenceBtnController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): BuildingBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    sell(event: Event, model: ButtonModel): number;
+    hasSellLink(model: ButtonModel): boolean;
+    off(model: ButtonModel, amt?: number): void;
+    on(model: ButtonModel, amt?: number): void;
+    offAll(model: ButtonModel): void;
+    onAll(model: ButtonModel): void;
+  }
+
   declare class ChallengeBtnController {
     constructor(game: GamePage);
 
@@ -84,6 +101,63 @@ declare namespace classes.ui {
       getDescription(model: ButtonModel): string;
       buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     }
+  }
+}
+
+declare namespace classes.ui.religion {
+  interface TransformBtnControllerOpts {
+    updateVisible?(this: TransformBtnController, model: ButtonModel): void;
+    gainedResource?: string;
+    gainMultiplier?(this: TransformBtnController): number;
+    applyAtGain?(this: TransformBtnController, priceCount: number): void;
+    overcapMsgID?: string;
+    logTextID?: string;
+    logfilterID?: string;
+  }
+
+  declare class TransformBtnController {
+    constructor(game: GamePage, controllerOpts?: TransformBtnControllerOpts);
+
+    game: GamePage;
+    controllerOpts: TransformBtnControllerOpts;
+    fetchModel(options: ButtonOptions): TransformBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
+    getCanAfford(model: ButtonModel): number;
+    transform(
+      model: ButtonModel,
+      divider: number,
+      event?: Event,
+      callback?: (result: boolean) => void,
+    ): void;
+    transformFixed(
+      model: ButtonModel,
+      amt: number,
+      event?: Event,
+      callback?: (result: boolean) => void,
+    ): void;
+  }
+
+  interface RefineTearsBtnControllerOpts {
+    updateVisible?(this: RefineTearsBtnController, model: ButtonModel): void;
+  }
+
+  declare class RefineTearsBtnController {
+    constructor(game: GamePage, controllerOpts?: RefineTearsBtnControllerOpts);
+
+    game: GamePage;
+    controllerOpts: RefineTearsBtnControllerOpts;
+    fetchModel(options: ButtonOptions): RefineTearsBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(
+      model: ButtonModel,
+      event?: Event | null,
+      count?: number,
+    ): BuyItemResult;
+    hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
   }
 }
 
