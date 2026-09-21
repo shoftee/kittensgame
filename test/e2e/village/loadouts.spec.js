@@ -9,9 +9,8 @@ const {
   interceptCoinGecko,
   expectNoRealErrors,
   unlockVillageTab,
+  expectConfirmDialog,
 } = require("../helpers");
-
-const LOADOUT_PANEL = ".loadout";
 
 async function setupLoadouts(page) {
   await unlockVillageTab(page);
@@ -27,8 +26,10 @@ async function setupLoadouts(page) {
   await expect(page.locator(".tabInner.Village")).toBeVisible();
 }
 
+const loadoutWidget = (page) => page.locator(".loadout");
+
 const loadoutButton = (page, title) =>
-  page.locator(`${LOADOUT_PANEL} .btn`).filter({ hasText: title }).first();
+  loadoutWidget(page).locator(".btn").filter({ hasText: title }).first();
 
 const pinLink = (page, title) =>
   loadoutButton(page, title)
@@ -80,7 +81,7 @@ test.describe("Loadout buttons e2e", () => {
     await page.locator("a.tab.Village").click();
     await expect(page.locator(".tabInner.Village")).toBeVisible();
 
-    await expect(page.locator(LOADOUT_PANEL)).toHaveCSS("visibility", "hidden");
+    await expect(loadoutWidget(page)).toHaveCSS("visibility", "hidden");
   });
 
   test("renders a button per loadout with a pin link and edit dropdown", async ({
@@ -157,6 +158,24 @@ test.describe("Loadout buttons e2e", () => {
     await deleteLoadout(page, title);
 
     await expect(loadoutButton(page, title)).toHaveCount(0);
+  });
+
+  test("delete-all wipes every loadout after a confirmation dialog", async ({
+    page,
+  }) => {
+    await setupLoadouts(page);
+
+    const before = await loadoutTitles(page);
+    expect(before.length).toBeGreaterThan(0);
+
+    expectConfirmDialog(page, "Are you sure you want to delete ALL loadouts?");
+    await loadoutWidget(page)
+      .locator("a.loadoutHref")
+      .filter({ hasText: "Delete all loadouts" })
+      .click();
+
+    await expect(loadoutWidget(page).locator(".btn")).toHaveCount(0);
+    expect(await loadoutTitles(page)).toEqual([]);
   });
 
   test.afterEach(() => {

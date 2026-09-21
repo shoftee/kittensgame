@@ -21,7 +21,6 @@ function resPoolWith({ manpower, culture, parchment }) {
 function gameWithResources(resources) {
   const game = createFakeGame();
   game.resPool = resPoolWith(resources);
-  game.villageTab = { holdFestival: jest.fn() };
   return game;
 }
 
@@ -122,7 +121,7 @@ describe("classes.village.ui.FestivalButtonController", () => {
 
       model.x10Link.handler(null, callback);
 
-      expect(game.villageTab.holdFestival).toHaveBeenCalledWith(10);
+      expect(game.village.holdFestival).toHaveBeenCalledWith(10);
       expect(game.resPool.addResEvent).toHaveBeenCalledWith("manpower", -15000);
       expect(game.resPool.addResEvent).toHaveBeenCalledWith("culture", -50000);
       expect(game.resPool.addResEvent).toHaveBeenCalledWith(
@@ -142,7 +141,7 @@ describe("classes.village.ui.FestivalButtonController", () => {
 
       model.x10Link.handler(null, callback);
 
-      expect(game.villageTab.holdFestival).not.toHaveBeenCalled();
+      expect(game.village.holdFestival).not.toHaveBeenCalled();
       expect(game.resPool.addResEvent).not.toHaveBeenCalled();
       expect(callback).toHaveBeenCalledWith(false);
     });
@@ -161,7 +160,7 @@ describe("classes.village.ui.FestivalButtonController", () => {
 
       model.x100Link.handler(null, callback);
 
-      expect(game.villageTab.holdFestival).toHaveBeenCalledWith(100);
+      expect(game.village.holdFestival).toHaveBeenCalledWith(100);
       expect(game.resPool.addResEvent).toHaveBeenCalledWith(
         "manpower",
         -150000,

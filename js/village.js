@@ -6771,6 +6771,7 @@ class CensusPanel extends com.nuclearunicorn.game.ui.Panel {
   constructor(name, village, game) {
     super(name, village);
 
+    this.game = game;
     this.census = new classes.ui.village.Census(game);
     // If true, we will re-render the census panel
     this.needsRefresh = false;
@@ -6783,6 +6784,7 @@ class CensusPanel extends com.nuclearunicorn.game.ui.Panel {
   }
 
   update() {
+    this.setVisible(this.game.science.get("civil").researched);
     if (this.needsRefresh) {
       this.census.render(this.contentDiv);
       this.needsRefresh = false;
@@ -6939,7 +6941,7 @@ class FestivalButtonController extends VillageButtonController {
           callback(false);
           return;
         }
-        self.game.villageTab.holdFestival(holdQuantity);
+        self.game.village.holdFestival(holdQuantity);
         self.game.resPool.addResEvent("manpower", -1500 * holdQuantity);
         self.game.resPool.addResEvent("culture", -5000 * holdQuantity);
         self.game.resPool.addResEvent("parchment", -2500 * holdQuantity);
@@ -6996,26 +6998,16 @@ class FestivalButton extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("classes.village.ui.FestivalButton", FestivalButton);
 
-/**
- * Village tab to manage jobs
- */
-class Village extends com.nuclearunicorn.game.ui.tab {
+class VillageJobsPanel extends com.nuclearunicorn.game.ui.Panel {
   tdTop = null;
 
-  advModeButtons = null;
+  deleteAllLoadoutHref = null;
+  toggleDefaultLoadoutHref = null;
+  createLoadoutHref = null;
 
-  //---- buttons in the Management panel ----
-  huntBtn = null;
-  festivalBtn = null;
-  optimizeJobsBtn = null;
-  promoteKittensBtn = null;
-  redeemGiftBtn = null;
-
-  constructor(opts, game) {
-    super(opts, game);
+  constructor(game) {
+    super($I("village.panel.job"), game.village);
     this.game = game;
-
-    this.advModeButtons = [];
   }
 
   createJobBtn(job, game) {
@@ -7048,19 +7040,14 @@ class Village extends com.nuclearunicorn.game.ui.tab {
     return btn;
   }
 
-  render(tabContainer) {
-    this.advModeButtons = [];
-    this.buttons = [];
+  render(container) {
+    this.children = [];
 
-    this.jobsPanel = new com.nuclearunicorn.game.ui.Panel(
-      $I("village.panel.job"),
-      this.game.village,
-    );
     if (this.game.ironWill && !this.game.village.getKittens()) {
-      this.jobsPanel.setVisible(false);
+      this.setVisible(false);
     }
 
-    const jobsPanelContainer = this.jobsPanel.render(tabContainer);
+    const content = super.render(container);
 
     const table = dojo.create(
       "table",
@@ -7070,7 +7057,7 @@ class Village extends com.nuclearunicorn.game.ui.tab {
           width: "100%",
         },
       },
-      jobsPanelContainer,
+      content,
     );
 
     const loadoutDiv = dojo.create(
@@ -7082,7 +7069,7 @@ class Village extends com.nuclearunicorn.game.ui.tab {
           width: "50%",
         },
       },
-      jobsPanelContainer,
+      content,
     );
 
     //-----------------------------------------------------------
@@ -7094,8 +7081,8 @@ class Village extends com.nuclearunicorn.game.ui.tab {
       btn.updateEnabled();
       btn.updateVisible();
 
-      btn.render(jobsPanelContainer);
-      this.addButton(btn);
+      btn.render(content);
+      this.addChild(btn);
     }
 
     const clearJobsBtn = new com.nuclearunicorn.game.ui.ButtonModern(
@@ -7122,8 +7109,8 @@ class Village extends com.nuclearunicorn.game.ui.tab {
       },
       this.game,
     );
-    clearJobsBtn.render(jobsPanelContainer);
-    this.addButton(clearJobsBtn);
+    clearJobsBtn.render(content);
+    this.addChild(clearJobsBtn);
 
     //------------------------------------------------------------
 
@@ -7144,7 +7131,7 @@ class Village extends com.nuclearunicorn.game.ui.tab {
       btn.updateVisible();
 
       btn.render(loadoutDiv);
-      this.addButton(btn);
+      this.addChild(btn);
     }
 
     this.deleteAllLoadoutHref = dojo.create(
@@ -7201,7 +7188,7 @@ class Village extends com.nuclearunicorn.game.ui.tab {
           clear: "both",
         },
       },
-      jobsPanelContainer,
+      content,
     );
 
     //------------------------------------------------------------
@@ -7247,37 +7234,64 @@ class Village extends com.nuclearunicorn.game.ui.tab {
       dojo.style(this.deleteAllLoadoutHref, "display", "none");
       dojo.style(this.toggleDefaultLoadoutHref, "display", "none");
     }
+  }
 
-    //--------------------------	map ---------------------------
-    const isMapVisible =
-      this.game.getFeatureFlag("VILLAGE_MAP") &&
-      this.game.science.get("archery").researched; /* &&
-			this.game.resPool.get("paragon").value >= 5*/
+  update() {
+    super.update();
 
-    //TOOD: make all panels IChildAware?
-    this.mapPanel = new com.nuclearunicorn.game.ui.Panel(
-      "Map",
-      this.game.village,
-    );
-    this.mapPanel.setVisible(isMapVisible);
+    if (this.tdTop) {
+      this.tdTop.innerHTML =
+        $I("village.general.free.kittens.label") +
+        ": " +
+        this.game.village.getFreeKittens() +
+        " / " +
+        this.game.village.getDiligentKittens();
+    }
 
-    const mapPanelContainer = this.mapPanel.render(tabContainer);
-    this.mapWgt = new classes.village.ui.WMapOverview(this.game);
-    this.mapWgt.render(mapPanelContainer);
+    const jobsHidden = this.game.ironWill && !this.game.village.getKittens();
+    this.setVisible(!jobsHidden);
+  }
+}
 
-    //----------------- happiness and things ----------------------
+registerClass("classes.village.ui.JobsPanel", VillageJobsPanel);
 
-    this.statisticsPanel = new com.nuclearunicorn.game.ui.Panel(
-      $I("village.panel.management"),
-      this.game.village,
-    );
+class VillageMapPanel extends com.nuclearunicorn.game.ui.Panel {
+  constructor(game) {
+    super("Map", game.village);
+
+    const mapWgt = new classes.village.ui.WMapOverview(game);
+    this.addChild(mapWgt);
+  }
+}
+
+registerClass("classes.village.ui.MapPanel", VillageMapPanel);
+
+class VillageManagementPanel extends com.nuclearunicorn.game.ui.Panel {
+  //---- buttons in the Management panel ----
+  huntBtn = null;
+  festivalBtn = null;
+  optimizeJobsBtn = null;
+  promoteKittensBtn = null;
+  redeemGiftBtn = null;
+
+  happinessStats = null;
+
+  constructor(game) {
+    super($I("village.panel.management"), game.village);
+    this.game = game;
+  }
+
+  render(container) {
+    this.children = [];
+
     if (
       this.game.village.getKittens() < 5 &&
       this.game.resPool.get("zebras").value == 0
     ) {
-      this.statisticsPanel.setVisible(false);
+      this.setVisible(false);
     }
-    const statPanelContainer = this.statisticsPanel.render(tabContainer);
+
+    const content = super.render(container);
 
     const advVillageTable = dojo.create(
       "table",
@@ -7286,10 +7300,8 @@ class Village extends com.nuclearunicorn.game.ui.tab {
           width: "100%",
         },
       },
-      statPanelContainer,
+      content,
     );
-
-    this.advVillageTable = advVillageTable;
 
     const tr = dojo.create("tr", {}, advVillageTable);
     const statsTd = dojo.create(
@@ -7317,7 +7329,7 @@ class Village extends com.nuclearunicorn.game.ui.tab {
         name: $I("village.btn.hunters"),
         description: $I("village.btn.hunters.desc"),
         handler: dojo.hitch(this, function () {
-          this.sendHunterSquad();
+          this.game.village.sendHunters();
         }),
         prices: [{ name: "manpower", val: manpowerCost }],
         controller: new classes.village.ui.HuntButtonController(this.game),
@@ -7325,7 +7337,7 @@ class Village extends com.nuclearunicorn.game.ui.tab {
       this.game,
     );
     huntBtn.render(controlsTd);
-    this.huntBtn = huntBtn;
+    this.addChild(huntBtn);
 
     //festival
     const festivalBtn = new classes.village.ui.FestivalButton(
@@ -7333,7 +7345,7 @@ class Village extends com.nuclearunicorn.game.ui.tab {
         name: $I("village.btn.festival"),
         description: $I("village.btn.festival.desc"),
         handler: dojo.hitch(this, function () {
-          this.holdFestival(1);
+          this.game.village.holdFestival(1);
         }),
         prices: [
           { name: "manpower", val: 1500 },
@@ -7345,7 +7357,7 @@ class Village extends com.nuclearunicorn.game.ui.tab {
       this.game,
     );
     festivalBtn.render(controlsTd);
-    this.festivalBtn = festivalBtn;
+    this.addChild(festivalBtn);
 
     //manage
     const optimizeJobsBtn = new com.nuclearunicorn.game.ui.ButtonModern(
@@ -7366,7 +7378,7 @@ class Village extends com.nuclearunicorn.game.ui.tab {
       this.game,
     );
     optimizeJobsBtn.render(controlsTd);
-    this.optimizeJobsBtn = optimizeJobsBtn;
+    this.addChild(optimizeJobsBtn);
 
     //promote
     const promoteKittensBtn = new com.nuclearunicorn.game.ui.ButtonModern(
@@ -7392,7 +7404,7 @@ class Village extends com.nuclearunicorn.game.ui.tab {
       this.game,
     );
     promoteKittensBtn.render(controlsTd);
-    this.promoteKittensBtn = promoteKittensBtn;
+    this.addChild(promoteKittensBtn);
 
     //redeemGift
     //var config = new classes.KGConfig();
@@ -7424,33 +7436,11 @@ class Village extends com.nuclearunicorn.game.ui.tab {
       this.game,
     );
     redeemGiftBtn.render(controlsTd);
-    this.redeemGiftBtn = redeemGiftBtn;
-
-    //--------------- bureaucracy ------------------
-    this.censusPanel = new com.nuclearunicorn.game.ui.CensusPanel(
-      $I("village.panel.census"),
-      this.game.village,
-      this.game,
-    );
-    if (!this.game.science.get("civil").researched) {
-      this.censusPanel.setVisible(false);
-    }
-    this.censusPanel.render(tabContainer);
-
-    this.update();
+    this.addChild(redeemGiftBtn);
   }
 
   update() {
     super.update();
-
-    if (this.tdTop) {
-      this.tdTop.innerHTML =
-        $I("village.general.free.kittens.label") +
-        ": " +
-        this.game.village.getFreeKittens() +
-        " / " +
-        this.game.village.getDiligentKittens();
-    }
 
     if (this.happinessStats) {
       const happiness = this.game.village.happiness * 100;
@@ -7471,45 +7461,70 @@ class Village extends com.nuclearunicorn.game.ui.tab {
         this.game.toDisplayDays(festivalDays);
     }
 
-    if (this.statisticsPanel) {
-      this.statisticsPanel.setVisible(
-        this.game.village.getKittens() >= 5 ||
-          this.game.resPool.get("zebras").value > 0,
-      );
-    }
+    this.setVisible(
+      this.game.village.getKittens() >= 5 ||
+        this.game.resPool.get("zebras").value > 0,
+    );
+  }
+}
 
-    if (this.huntBtn) {
-      this.huntBtn.update();
-    }
-    if (this.festivalBtn) {
-      this.festivalBtn.update();
-    }
-    if (this.optimizeJobsBtn) {
-      this.optimizeJobsBtn.update();
-    }
-    if (this.promoteKittensBtn) {
-      this.promoteKittensBtn.update();
-    }
-    if (this.redeemGiftBtn) {
-      this.redeemGiftBtn.update();
-    }
+registerClass("classes.village.ui.ManagementPanel", VillageManagementPanel);
 
-    if (this.mapPanel) {
-      this.mapPanel.update();
-    }
-    if (this.mapWgt) {
-      this.mapWgt.update();
-    }
+/**
+ * Village tab to manage jobs
+ */
+class Village extends com.nuclearunicorn.game.ui.tab {
+  jobsPanel = null;
 
-    //update kitten stats
+  mapPanel = null;
 
-    if (this.censusPanel) {
-      const hasCivilService = this.game.science.get("civil").researched;
-      this.censusPanel.setVisible(hasCivilService);
-      this.censusPanel.update();
-    }
-    const jobsHidden = this.game.ironWill && !this.game.village.getKittens();
-    this.jobsPanel.setVisible(!jobsHidden);
+  statisticsPanel = null;
+
+  censusPanel = null;
+
+  constructor(opts, game) {
+    super(opts, game);
+    this.game = game;
+
+    this.jobsPanel = new VillageJobsPanel(this.game);
+    this.addChild(this.jobsPanel);
+
+    this.mapPanel = new VillageMapPanel(this.game);
+    this.addChild(this.mapPanel);
+
+    this.statisticsPanel = new VillageManagementPanel(this.game);
+    this.addChild(this.statisticsPanel);
+
+    this.censusPanel = new com.nuclearunicorn.game.ui.CensusPanel(
+      $I("village.panel.census"),
+      this.game.village,
+      this.game,
+    );
+    this.addChild(this.censusPanel);
+  }
+
+  render(tabContainer) {
+    this.jobsPanel.render(tabContainer);
+
+    //--------------------------	map ---------------------------
+    const isMapVisible =
+      this.game.getFeatureFlag("VILLAGE_MAP") &&
+      this.game.science.get("archery").researched; /* &&
+			this.game.resPool.get("paragon").value >= 5*/
+
+    //TOOD: make all panels IChildAware?
+    this.mapPanel.setVisible(isMapVisible);
+    this.mapPanel.render(tabContainer);
+
+    this.statisticsPanel.render(tabContainer);
+
+    this.censusPanel.render(tabContainer);
+
+    this.update();
+  }
+
+  update() {
+    super.update();
 
     this.updateTab();
   }
@@ -7598,14 +7613,6 @@ class Village extends com.nuclearunicorn.game.ui.tab {
     }
   }
 
-  sendHunterSquad() {
-    this.game.village.sendHunters();
-  }
-
-  holdFestival(amt) {
-    this.game.village.holdFestival(amt);
-  }
-
   /**
    * The next time we perform a UI update, the census will be re-rendered from scratch instead of merely updated.
    */
@@ -7613,10 +7620,6 @@ class Village extends com.nuclearunicorn.game.ui.tab {
     if (this.censusPanel) {
       this.censusPanel.needsRefresh = true;
     }
-  }
-
-  rand(ratio) {
-    return Math.floor(Math.random() * ratio);
   }
 }
 
