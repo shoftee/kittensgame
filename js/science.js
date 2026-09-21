@@ -2792,6 +2792,8 @@ class PolicyPanel extends com.nuclearunicorn.game.ui.Panel {
   toggleBlockedSpan = null;
 
   render(container) {
+    this.children = [];
+
     const content = super.render(container);
     const msgBox = dojo.create(
       "span",
@@ -2959,10 +2961,35 @@ registerClass(
 );
 
 class LibraryTab extends com.nuclearunicorn.game.ui.tab {
+  policyPanel = null;
+
   metaphysicsPanel = null;
 
+  techButtons = null;
+
+  constructor(opts, game) {
+    super(opts, game);
+    this.game = game;
+
+    this.techButtons = [];
+
+    this.policyPanel = new classes.ui.PolicyPanel(
+      $I("policy.panel.label"),
+      this.game.science,
+    );
+    this.policyPanel.game = this.game;
+    this.addChild(this.policyPanel);
+
+    this.metaphysicsPanel = new classes.ui.PrestigePanel(
+      $I("prestige.panel.label"),
+      this.game.prestige,
+    );
+    this.metaphysicsPanel.game = this.game;
+    this.addChild(this.metaphysicsPanel);
+  }
+
   render(tabContainer) {
-    this.buttons = [];
+    this.techButtons = [];
 
     const hasCivil = this.game.science.get("civil");
 
@@ -3011,13 +3038,8 @@ class LibraryTab extends com.nuclearunicorn.game.ui.tab {
 
     dojo.create("tr", null, table);
 
-    const tdTop = dojo.create(
-      "td",
-      { colspan: 2 },
-      dojo.create("tr", null, table),
-    );
-
-    this.tdTop = tdTop;
+    // Empty header cell; keeps the tech table's column layout stable.
+    dojo.create("td", { colspan: 2 }, dojo.create("tr", null, table));
 
     const tr = dojo.create("tr", null, table); /*,
 			tdLeft = dojo.create("td", null, tr),
@@ -3031,24 +3053,15 @@ class LibraryTab extends com.nuclearunicorn.game.ui.tab {
       btn.updateVisible();
       btn.updateEnabled();
 
-      this.addButton(btn);
+      this.techButtons.push(btn);
       btn.render(tr);
     }
 
     //-------------- policies ----------------
 
-    this.policyPanel = new classes.ui.PolicyPanel(
-      $I("policy.panel.label"),
-      this.game.science,
-    );
-    this.policyPanel.game = this.game;
-    // this.policyPanel.policyToggleBlocked = this.game.science.policyToggleBlocked;
-    // this.policyPanel.policyToggleResearched = this.game.science.policyToggleResearched;
     this.policyPanel.render(tabContainer);
 
     //------------ metaphysics ----------------
-    this.metaphysicsPanel = null;
-
     let showMetaphysics =
       this.game.science.get("metaphysics").researched &&
       this.game.resPool.get("paragon").value > 0;
@@ -3063,11 +3076,6 @@ class LibraryTab extends com.nuclearunicorn.game.ui.tab {
     }
 
     if (showMetaphysics) {
-      this.metaphysicsPanel = new classes.ui.PrestigePanel(
-        $I("prestige.panel.label"),
-        this.game.prestige,
-      );
-      this.metaphysicsPanel.game = this.game;
       this.metaphysicsPanel.render(tabContainer);
     }
     if (this.game.detailedPollutionInfo) {
@@ -3083,12 +3091,9 @@ class LibraryTab extends com.nuclearunicorn.game.ui.tab {
   update() {
     super.update();
 
-    if (this.metaphysicsPanel) {
-      this.metaphysicsPanel.update();
-    }
-    if (this.policyPanel) {
-      this.policyPanel.update();
-    }
+    this.techButtons.forEach((e) => {
+      e.update();
+    });
     //detailedPollutionInfo is temporary tag. Don't replace lines belov with i18n lines!
     if (this.game.detailedPollutionInfo) {
       if (this.detailedPollutionInfo) {

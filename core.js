@@ -2910,7 +2910,6 @@ registerClass("com.nuclearunicorn.game.ui.Panel", Panel);
  */
 class Tab extends com.nuclearunicorn.game.ui.ContentRowRenderer {
   game = null;
-  buttons = null;
 
   tabId = null;
   tabName = null;
@@ -2933,15 +2932,11 @@ class Tab extends com.nuclearunicorn.game.ui.ContentRowRenderer {
     super();
     this.tabName = opts.name;
     this.tabId = opts.id;
-    this.buttons = [];
 
     this.game = game;
   }
 
   render(tabContainer) {
-    this.children.forEach(function (e, i) {
-      e.render(tabContainer);
-    });
     this.initRenderer(tabContainer);
   }
 
@@ -2949,26 +2944,9 @@ class Tab extends com.nuclearunicorn.game.ui.ContentRowRenderer {
     this.children.forEach(function (e, i) {
       e.update();
     });
-
-    /*--------------------------
-		Todo: this stuff is really deprecated, move it to the BLDv2 tab?
-		---------------------------*/
-    for (let i = 0; i < this.buttons.length; i++) {
-      const button = this.buttons[i];
-      button.update();
-    }
   }
 
   updateTab() {}
-
-  /*--------------------------
-	 This stuff is deprecated to
-	 ---------------------------*/
-  addButton(button) {
-    button.game = this.game;
-    button.tab = this;
-    this.buttons.push(button);
-  }
 }
 
 registerClass("com.nuclearunicorn.game.ui.tab", Tab);
