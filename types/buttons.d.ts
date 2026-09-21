@@ -125,6 +125,8 @@ interface ButtonLinkModel {
   handler: (event: Event) => void;
   /** Undefined renders; false hides the link. */
   visible?: boolean;
+  /** React tooltip payload; rendered through WTooltipContent when set. */
+  tooltipPayload?: () => TooltipPayload;
 }
 
 /** Why a buy succeeded or failed; see ButtonController.buyItem in core.js. */
@@ -164,6 +166,16 @@ declare namespace com.nuclearunicorn.game.ui {
     game: GamePage;
     controllerOpts: ButtonControllerOpts;
     fetchModel(options: ButtonOptions): ButtonModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+  }
+
+  /** Missions on the Space tab's Ground Control panel (js/space.js). */
+  export interface SpaceProgramBtnController {
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): BuildingBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;

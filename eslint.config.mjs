@@ -90,6 +90,7 @@ export default tseslint.config(
         WChallengesTab: "readonly",
         WTradeTab: "readonly",
         WTimeTab: "readonly",
+        WSpaceTab: "readonly",
         WButton: "readonly",
         WTabBar: "readonly",
         WApp: "readonly",

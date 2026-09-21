@@ -109,8 +109,10 @@ interface WButtonLinkProps {
 }
 
 const WButtonLink: React.FC<WButtonLinkProps> = ({ link, animate }) => {
+  const domNodeRef = React.useRef<HTMLAnchorElement>(null);
   return (
     <a
+      ref={domNodeRef}
       href="#"
       className={clsx(link.title.length > 4 && "small", link.cssClass)}
       style={{
@@ -130,6 +132,11 @@ const WButtonLink: React.FC<WButtonLinkProps> = ({ link, animate }) => {
       }}
     >
       {link.title}
+      {link.tooltipPayload && (
+        <WTooltipContent target={domNodeRef} left={300}>
+          {link.tooltipPayload}
+        </WTooltipContent>
+      )}
     </a>
   );
 };
