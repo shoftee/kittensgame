@@ -2922,6 +2922,9 @@ class Tab extends com.nuclearunicorn.game.ui.ContentRowRenderer {
   }
 
   render(tabContainer) {
+    this.children.forEach(function (e, i) {
+      e.render(tabContainer);
+    });
     this.initRenderer(tabContainer);
   }
 

@@ -4090,7 +4090,7 @@ class ReligionTab extends com.nuclearunicorn.game.ui.tab {
     }
     this.ctPanel.render(container);
     this.ptPanel.render(container);
-    super.render(container);
+    this.initRenderer(container);
     this.update();
   }
 
