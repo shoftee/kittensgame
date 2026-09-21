@@ -2908,55 +2908,70 @@ registerClass("com.nuclearunicorn.game.ui.Panel", Panel);
 /**
  * Tab
  */
-dojo.declare(
-  "com.nuclearunicorn.game.ui.tab",
-  [com.nuclearunicorn.game.ui.ContentRowRenderer, mixin.IChildrenAware],
-  {
-    game: null,
-    buttons: null,
+class Tab extends com.nuclearunicorn.game.ui.ContentRowRenderer {
+  game = null;
+  buttons = null;
 
-    tabId: null,
-    tabName: null,
-    domNode: null,
-    visible: true,
+  tabId = null;
+  tabName = null;
+  domNode = null;
+  visible = true;
 
-    constructor: function (opts, game) {
-      this.tabName = opts.name;
-      this.tabId = opts.id;
-      this.buttons = [];
+  // IChildrenAware absorbed: JS classes cannot extend two bases, and every
+  // declare subclass of tab is converted, so the mixin's contract lives
+  // here as plain members.
+  children = [];
 
-      this.game = game;
-    },
+  addChild(child) {
+    if (!child) {
+      throw "Child can't be null";
+    }
+    this.children.push(child);
+  }
 
-    render: function (tabContainer) {
-      this.inherited(arguments);
-      this.initRenderer(tabContainer);
-    },
+  constructor(opts, game) {
+    super();
+    this.tabName = opts.name;
+    this.tabId = opts.id;
+    this.buttons = [];
 
-    update: function () {
-      this.inherited(arguments);
+    this.game = game;
+  }
 
-      /*--------------------------
-		Todo: this stuff is really deprecated, move it to the BLDv2 tab?
-		---------------------------*/
-      for (var i = 0; i < this.buttons.length; i++) {
-        var button = this.buttons[i];
-        button.update();
-      }
-    },
+  render(tabContainer) {
+    this.children.forEach(function (e, i) {
+      e.render(tabContainer);
+    });
+    this.initRenderer(tabContainer);
+  }
 
-    updateTab: function () {},
+  update() {
+    this.children.forEach(function (e, i) {
+      e.update();
+    });
 
     /*--------------------------
+		Todo: this stuff is really deprecated, move it to the BLDv2 tab?
+		---------------------------*/
+    for (let i = 0; i < this.buttons.length; i++) {
+      const button = this.buttons[i];
+      button.update();
+    }
+  }
+
+  updateTab() {}
+
+  /*--------------------------
 	 This stuff is deprecated to
 	 ---------------------------*/
-    addButton: function (button) {
-      button.game = this.game;
-      button.tab = this;
-      this.buttons.push(button);
-    },
-  },
-);
+  addButton(button) {
+    button.game = this.game;
+    button.tab = this;
+    this.buttons.push(button);
+  }
+}
+
+registerClass("com.nuclearunicorn.game.ui.tab", Tab);
 
 /**
  * Tooltip utils.
