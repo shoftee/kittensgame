@@ -9,7 +9,7 @@ const {
   zigguratPanel,
   panelButton,
 } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
+const { expectNoRealErrors, overrideGameEffects, tick } = require("../helpers");
 
 const UNICORN_TOMB = "Unicorn Tomb";
 const IVORY_TOWER = "Ivory Tower";
@@ -52,7 +52,6 @@ test.describe("Ziggurat upgrades", () => {
     });
 
     const tomb = panelButton(page, zigguratPanel, UNICORN_TOMB);
-    await expect(tomb).toBeVisible();
     await tomb.click();
 
     expect(await page.evaluate(() => game.resPool.get("ivory").value)).toBe(0);
@@ -62,32 +61,30 @@ test.describe("Ziggurat upgrades", () => {
     );
     expect(tombMeta.val).toBe(1);
     expect(tombMeta.on).toBe(1);
-    await expect(tomb).toContainText("(1)");
+    await expect(tomb).toHaveText("Unicorn Tomb(1)");
 
-    expect(
-      await page.evaluate(() => game.religion.getZU("ivoryTower").unlocked),
-    ).toBe(true);
-    await expect(panelButton(page, zigguratPanel, IVORY_TOWER)).toBeVisible();
+    await expect(panelButton(page, zigguratPanel, IVORY_TOWER)).toHaveText(
+      "Ivory Tower",
+    );
   });
 
   test("marker button shows its corruption progress next to the level", async ({
     page,
   }) => {
+    await page.evaluate(overrideGameEffects, { corruptionRatio: 0 });
     await page.evaluate(() => {
       const marker = game.religion.getZU("marker");
       marker.unlocked = true;
       marker.val = 1;
       marker.on = 1;
+      game.resPool.get("alicorn").value = 1;
       game.religion.corruption = 0.05;
       game.render();
     });
-
-    const expectedProgress = await page.evaluate(() =>
-      game.toDisplayPercentage(game.religion.corruption, 0, true),
-    );
+    await page.evaluate(tick);
 
     await expect(panelButton(page, zigguratPanel, MARKER)).toContainText(
-      `[${expectedProgress}%] (1)`,
+      "[4%] (1)",
     );
   });
 });
