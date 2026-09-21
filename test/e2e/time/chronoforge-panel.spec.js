@@ -115,6 +115,77 @@ for (const [id, label] of Object.entries(CFU_LABELS)) {
   });
 }
 
+test("togglable upgrades render +/- links that adjust the active count", async ({
+  page,
+}) => {
+  await seedUpgrades(page);
+  await page.evaluate(() => {
+    const meta = game.time.getCFU("timeBoiler");
+    meta.unlocked = true;
+    meta.val = 1;
+    meta.on = 1;
+  });
+  await openTimeTab(page);
+
+  const boiler = panel(page, "Chronoforge")
+    .locator(".btn.modern")
+    .filter({ hasText: "Time Boiler" });
+  await expect(boiler.locator(".btnTitle .amt")).toHaveText("(1)");
+  await expect(boiler).toHaveClass(/bldEnabled/);
+
+  const offRoot = boiler.locator("a.off1Link");
+  const addRoot = boiler.locator("a.add1Link");
+  await expect(offRoot).toHaveText("-");
+  await expect(addRoot).toHaveText("+");
+  await expect(addRoot).not.toHaveClass(/enabled/);
+
+  await offRoot.click();
+  await expect(boiler.locator(".btnTitle .amt")).toHaveText("(0/1)");
+  await expect(boiler).not.toHaveClass(/bldEnabled/);
+  await expect(addRoot).toHaveClass(/enabled/);
+
+  await addRoot.click();
+  await expect(boiler.locator(".btnTitle .amt")).toHaveText("(1)");
+  await expect(boiler).toHaveClass(/bldEnabled/);
+});
+
+test("the +/- roots open dropdowns with the batch and all links", async ({
+  page,
+}) => {
+  await seedUpgrades(page);
+  await page.evaluate(() => {
+    const meta = game.time.getCFU("timeBoiler");
+    meta.unlocked = true;
+    meta.val = 1;
+    meta.on = 1;
+  });
+  await openTimeTab(page);
+
+  const boiler = panel(page, "Chronoforge")
+    .locator(".btn.modern")
+    .filter({ hasText: "Time Boiler" });
+
+  const offContent = boiler.locator(".linkContent").first();
+  const addContent = boiler.locator(".linkContent").nth(1);
+  await expect(offContent).toBeHidden();
+  await expect(addContent).toBeHidden();
+
+  await boiler.locator("a.off1Link").hover();
+  await expect(offContent).toBeVisible();
+  await expect(offContent.locator("a.dropdown-link")).toHaveText([
+    "-25",
+    "-all",
+  ]);
+  await expect(addContent).toBeHidden();
+
+  await boiler.locator("a.add1Link").hover();
+  await expect(addContent).toBeVisible();
+  await expect(addContent.locator("a.dropdown-link")).toHaveText([
+    "+25",
+    "+all",
+  ]);
+});
+
 test("combusting a time crystal feeds the heat readout", async ({ page }) => {
   await page.evaluate(() => {
     game.isPaused = true;

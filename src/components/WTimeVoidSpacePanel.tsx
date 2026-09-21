@@ -1,7 +1,8 @@
 import React from "react";
+import clsx from "clsx";
 import { usePerMount, useForceUpdate } from "./hooks";
 import WPanel from "./WPanel";
-import WButton from "./WButton";
+import WButton, { buildTogglableLinkLists } from "./WButton";
 
 const WFixCryochamberButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
@@ -39,6 +40,7 @@ const WVoidSpaceUpgradeButton: React.FC<{ id: string }> = ({ id }) => {
   return (
     <WButton
       model={model}
+      className={clsx(model.togglable && model.metadata.on > 0 && "bldEnabled")}
       onAction={(event) => {
         const result = controller.buyItem(model, event);
         if (result.itemBought) {
@@ -46,7 +48,10 @@ const WVoidSpaceUpgradeButton: React.FC<{ id: string }> = ({ id }) => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={model.toggleAutomationLink ? [model.toggleAutomationLink] : []}
+      links={[
+        ...buildTogglableLinkLists(model, controller, forceUpdate),
+        ...(model.toggleAutomationLink ? [model.toggleAutomationLink] : []),
+      ]}
     />
   );
 };

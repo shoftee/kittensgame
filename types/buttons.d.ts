@@ -117,6 +117,8 @@ interface ButtonTooltipModel<
 interface ButtonLinkModel {
   /** Misleading name, actually the button text. */
   title: string;
+  /** List links only: drives the `<id>Link` CSS class on the root anchor. */
+  id?: string;
   cssClass?: string;
   /** Misleading name, actually assigned to the 'title' attribute of the link */
   tooltip?: string;

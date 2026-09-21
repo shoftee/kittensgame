@@ -7,7 +7,8 @@ interface WButtonProps<O extends ButtonOptions> {
   model: ButtonModel<O>;
   onAction: (event: Event) => void;
   tooltip?: () => TooltipPayload;
-  links?: ButtonLinkModel[];
+  /** Flat links render inline; nested arrays render as hover link lists. */
+  links?: Array<ButtonLinkModel | ButtonLinkModel[]>;
   className?: string;
 }
 
@@ -79,11 +80,13 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
           className="btnTitle"
           dangerouslySetInnerHTML={{ __html: model.name }}
         />
-        {(links ?? [])
-          .filter((link) => link.visible !== false)
-          .map((link, i) => (
-            <WButtonLink key={i} link={link} animate={animate} />
-          ))}
+        {(links ?? []).map((entry, i) =>
+          Array.isArray(entry) ? (
+            <WLinkList key={i} links={entry} />
+          ) : entry.visible !== false ? (
+            <WButtonLink key={i} link={entry} animate={animate} />
+          ) : null,
+        )}
       </div>
       {tooltip && (
         <WTooltipContent target={domNodeRef} left={300}>
@@ -131,6 +134,136 @@ const WButtonLink: React.FC<WButtonLinkProps> = ({ link, animate }) => {
   );
 };
 
+interface WLinkListProps {
+  links: ButtonLinkModel[];
+}
+
+const WLinkList: React.FC<WLinkListProps> = ({ links }) => {
+  const rootRef = React.useRef<HTMLAnchorElement>(null);
+  const [open, setOpen] = React.useState(false);
+  const [left, setLeft] = React.useState<number>();
+
+  React.useEffect(() => {
+    if (rootRef.current) {
+      setLeft(rootRef.current.offsetLeft);
+    }
+  });
+
+  if (!links.length) {
+    return null;
+  }
+
+  const onLinkClick = (link: ButtonLinkModel) => (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (game.isReadOnly()) {
+      return;
+    }
+    link.handler(event.nativeEvent);
+  };
+
+  return (
+    <div
+      style={{ float: "right" }}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <a
+        ref={rootRef}
+        href="#"
+        className={clsx(links[0].id && links[0].id + "Link", links[0].cssClass)}
+        style={{ display: "block", float: "right" }}
+        title={links[0].tooltip ?? links[0].title}
+        onClick={onLinkClick(links[0])}
+      >
+        {links[0].title}
+      </a>
+      <div
+        className="linkContent"
+        style={{
+          display: open ? "block" : "none",
+          position: "absolute",
+          float: "right",
+          marginTop: "35px",
+          zIndex: 100,
+          ...(left !== undefined && { left }),
+        }}
+      >
+        {links.slice(1).map((link, i) => (
+          <a
+            key={i}
+            href="#"
+            className="dropdown-link"
+            style={{ display: "block" }}
+            title={link.tooltip ?? link.title}
+            onClick={onLinkClick(link)}
+          >
+            {link.title}
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+interface TogglableButtonController {
+  off(model: BuildingBtnModel, amt?: number): void;
+  on(model: BuildingBtnModel, amt?: number): void;
+  offAll(model: BuildingBtnModel): void;
+  onAll(model: BuildingBtnModel): void;
+}
+
+function buildTogglableLinkLists(
+  model: BuildingBtnModel,
+  controller: TogglableButtonController,
+  forceUpdate: () => void,
+): Array<ButtonLinkModel | ButtonLinkModel[]> {
+  if (!model.togglable) {
+    return [];
+  }
+  const meta = model.metadata;
+  const act =
+    (action: () => void) =>
+    (_event: Event): void => {
+      action();
+      forceUpdate();
+    };
+  return [
+    [
+      { id: "off1", title: "-", handler: act(() => controller.off(model)) },
+      {
+        id: "off25",
+        title: "-25",
+        handler: act(() => controller.off(model, 25)),
+      },
+      {
+        id: "offAll",
+        title: "-" + $I("btn.all.minor"),
+        handler: act(() => controller.offAll(model)),
+      },
+    ],
+    [
+      {
+        id: "add1",
+        title: "+",
+        cssClass: meta.on < meta.val ? "enabled" : undefined,
+        handler: act(() => controller.on(model)),
+      },
+      {
+        id: "add25",
+        title: "+25",
+        handler: act(() => controller.on(model, 25)),
+      },
+      {
+        id: "add",
+        title: "+" + $I("btn.all.minor"),
+        handler: act(() => controller.onAll(model)),
+      },
+    ],
+  ];
+}
+
 window.WButton = WButton;
 
+export { buildTogglableLinkLists };
 export default WButton;

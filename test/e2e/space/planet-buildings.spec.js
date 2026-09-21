@@ -220,4 +220,33 @@ test.describe("Space planet buildings e2e", () => {
       undoEvent: "Undo selling 1x Space Elevator.",
     });
   });
+
+  test("togglable space buildings render +/- links that adjust the active count", async ({
+    page,
+  }) => {
+    await reachPlanet(page, "cath", PLANET_TECHS.cath);
+    await page.evaluate(() => {
+      const meta = game.space.getBuilding("sattelite");
+      meta.val = 1;
+      meta.on = 1;
+      game.tick();
+    });
+    await openSpaceTab(page);
+
+    const satellite = planetBuildings(page, "Cath").filter({
+      hasText: "Satellite",
+    });
+    await expect(satellite.locator(".btnTitle .amt")).toHaveText("(1)");
+
+    const offRoot = satellite.locator("a.off1Link");
+    const addRoot = satellite.locator("a.add1Link");
+    await expect(offRoot).toHaveText("-");
+    await expect(addRoot).toHaveText("+");
+
+    await offRoot.click();
+    await expect(satellite.locator(".btnTitle .amt")).toHaveText("(0/1)");
+
+    await addRoot.click();
+    await expect(satellite.locator(".btnTitle .amt")).toHaveText("(1)");
+  });
 });
