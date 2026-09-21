@@ -61,6 +61,16 @@ function loadMap() {
     return "$" + key + "$";
   };
 
+  global.registerClass = function registerClass(className, cls) {
+    const parts = className.split(".");
+    let obj = globalThis;
+    for (let i = 0; i < parts.length - 1; i++) {
+      obj = obj[parts[i]] || (obj[parts[i]] = {});
+    }
+    obj[parts[parts.length - 1]] = cls;
+    cls.prototype.declaredClass = className;
+  };
+
   // Superclasses / mixins referenced by the dojo.declare calls in village.js.
   // We only instantiate Map, so these can stay empty.
   dojo.declare("com.nuclearunicorn.core.TabManager", null, {});
