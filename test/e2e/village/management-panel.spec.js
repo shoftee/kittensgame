@@ -7,7 +7,6 @@ const {
   interceptCoinGecko,
   observeErrors,
   expectNoRealErrors,
-  overrideGameEffects,
   tick,
 } = require("../helpers");
 const { addKittens, openVillageTab, villagePanel } = require("./helpers");
@@ -32,17 +31,14 @@ test.describe("Management panel e2e", () => {
   });
 
   test("reveals the happiness readout at 5 kittens", async ({ page }) => {
-    // Pin happiness at 62% through the effect system so the tick cannot
-    // recompute it mid-assertion (5 kittens incur no population penalty).
-    await page.evaluate(overrideGameEffects, { happiness: -38 });
-    await page.evaluate(tick);
     await addKittens(page, 5);
     await openVillageTab(page);
+    await page.evaluate(tick);
 
     await expect(managementPanel(page)).toBeVisible();
     await expect(
       managementPanel(page).locator("td", { hasText: "Happiness" }),
-    ).toHaveText("Happiness:  62%");
+    ).toHaveText("Happiness:  90%");
   });
 
   test("shows the festival duration line while a festival runs", async ({
