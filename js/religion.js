@@ -3845,6 +3845,18 @@ class ReligionTab extends com.nuclearunicorn.game.ui.tab {
     const pactsWgt = new classes.ui.WPacts(this.game);
     pactsWgt.setGame(this.game);
     pactsPanel.addChild(pactsWgt);
+
+    this.zigguratPanel = new com.nuclearunicorn.game.ui.Panel(
+      $I("religion.panel.ziggurat.label"),
+      this.game.religion,
+    );
+    this.addChild(this.zigguratPanel);
+
+    this.religionPanel = new com.nuclearunicorn.game.ui.Panel(
+      $I("religion.panel.orderOfTheSun.label"),
+      this.game.religion,
+    );
+    this.addChild(this.religionPanel);
   }
 
   render(container) {
@@ -3856,11 +3868,7 @@ class ReligionTab extends com.nuclearunicorn.game.ui.tab {
 
     const zigguratCount = game.bld.get("ziggurat").on;
     if (zigguratCount > 0) {
-      const zigguratPanel = new com.nuclearunicorn.game.ui.Panel(
-        $I("religion.panel.ziggurat.label"),
-        game.religion,
-      );
-      const content = zigguratPanel.render(container);
+      const content = this.zigguratPanel.render(container);
 
       const sacrificeBtn = new classes.ui.religion.MultiLinkBtn(
         {
@@ -3974,11 +3982,7 @@ class ReligionTab extends com.nuclearunicorn.game.ui.tab {
 
     if (!game.challenges.isActive("atheism")) {
       //------------------- religion -------------------
-      const religionPanel = new com.nuclearunicorn.game.ui.Panel(
-        $I("religion.panel.orderOfTheSun.label"),
-        game.religion,
-      );
-      const content = religionPanel.render(container);
+      const content = this.religionPanel.render(container);
 
       const faithCount = dojo.create(
         "span",
@@ -4082,6 +4086,8 @@ class ReligionTab extends com.nuclearunicorn.game.ui.tab {
         this.rUpgradeButtons.push(button);
       }
     }
+    this.ctPanel.render(container);
+    this.ptPanel.render(container);
     super.render(container);
     this.update();
   }
