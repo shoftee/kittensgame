@@ -113,6 +113,14 @@ declare var com: any;
 declare var classes: any;
 declare var mixin: any;
 
+declare namespace mixin {
+  /** Contract for classes that receive the GamePage via setGame(). */
+  export interface IGameAware {
+    game: GamePage;
+    setGame(game: GamePage): void;
+  }
+}
+
 declare var registerClass: (className: string, cls: any) => void;
 
 /** Ported React components exposed on window by src/components/* (see eslint globals) */

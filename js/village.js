@@ -3564,8 +3564,9 @@ class BiomeBtn extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("classes.ui.village.BiomeBtn", BiomeBtn);
 
-// IGameAware absorbed: JS classes cannot extend two bases, and the game
-// reference arrives via setGame from the tab wiring.
+/**
+ * @implements {mixin.IGameAware}
+ */
 class WMapOverview extends mixin.IChildrenAware {
   /** @type {GamePage} */
   game = null;

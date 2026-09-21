@@ -2725,15 +2725,6 @@ dojo.declare("com.nuclearunicorn.game.ui.ContentRowRenderer", null, {
   },
 });
 
-dojo.declare("mixin.IGameAware", null, {
-  /** @type {GamePage} */
-  game: null,
-
-  setGame: function (game) {
-    this.game = game;
-  },
-});
-
 dojo.declare("mixin.IChildrenAware", null, {
   children: null,
 
@@ -2778,9 +2769,6 @@ class Panel extends com.nuclearunicorn.game.ui.ContentRowRenderer {
   toggle = null;
   contentDiv = null;
 
-  // IChildrenAware absorbed: JS classes cannot extend two bases, and every
-  // declare subclass of Panel is converted, so the mixin's contract lives
-  // here as plain members.
   children = [];
 
   addChild(child) {
@@ -2916,9 +2904,6 @@ class Tab extends com.nuclearunicorn.game.ui.ContentRowRenderer {
   domNode = null;
   visible = true;
 
-  // IChildrenAware absorbed: JS classes cannot extend two bases, and every
-  // declare subclass of tab is converted, so the mixin's contract lives
-  // here as plain members.
   children = [];
 
   addChild(child) {

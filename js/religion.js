@@ -2918,8 +2918,9 @@ registerClass(
   RefineTearsBtnController,
 );
 
-// IGameAware absorbed: JS classes cannot extend two bases, and the game
-// reference arrives via setGame from the tab wiring.
+/**
+ * @implements {mixin.IGameAware}
+ */
 class WCryptotheology extends mixin.IChildrenAware {
   /** @type {GamePage} */
   game = null;
@@ -2975,8 +2976,9 @@ class CryptotheologyPanel extends com.nuclearunicorn.game.ui.Panel {
 
 registerClass("classes.ui.CryptotheologyPanel", CryptotheologyPanel);
 
-// IGameAware absorbed: JS classes cannot extend two bases, and the game
-// reference arrives via setGame from the tab wiring.
+/**
+ * @implements {mixin.IGameAware}
+ */
 class WPacts extends mixin.IChildrenAware {
   // Once every 2 sec
   updateInterval = 10;

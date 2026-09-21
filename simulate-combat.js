@@ -74,7 +74,6 @@ function loadMap() {
   dojo.declare("com.nuclearunicorn.game.ui.Panel", null, {});
   dojo.declare("com.nuclearunicorn.game.ui.tab", null, {});
   dojo.declare("mixin.IChildrenAware", null, {});
-  dojo.declare("mixin.IGameAware", null, {});
 
   require(path.join(ROOT, "js/village.js"));
 
