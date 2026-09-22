@@ -1394,7 +1394,7 @@ body.scheme_catnip {
 /* default width: 60px; */
 /* default max-width: 85px; */
 /* } */
-.scheme_catnip .res-row.hidden .res-cell.resource-name {
+.scheme_catnip .res-row.resHidden .res-cell.resource-name {
   text-decoration: none !important; /* default text-decoration: underline; */
   /* default text-decoration-style: dotted; */
 }

@@ -1331,7 +1331,7 @@
 /* default width: 60px; */
 /* default max-width: 85px; */
 /* } */
-.scheme_tombstone .res-row.hidden .res-cell.resource-name {
+.scheme_tombstone .res-row.resHidden .res-cell.resource-name {
   text-decoration: none !important; /* default text-decoration: underline; */
   /* default text-decoration-style: dotted; */
 }

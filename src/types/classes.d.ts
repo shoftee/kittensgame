@@ -243,3 +243,73 @@ declare namespace classes.trade.ui {
     clickHandler(model: ButtonModel, event?: Event): void;
   }
 }
+
+declare namespace classes.village.ui {
+  /** Plain-priced village buttons (manage/promote/unwrap). */
+  declare class VillageButtonController {
+    constructor(game: GamePage, controllerOpts?: ButtonControllerOpts);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): ButtonModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+  }
+
+  /** The Send hunters button (js/village.js). */
+  declare class HuntButtonController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): HuntBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+  }
+
+  /** The Hold Festival button (js/village.js). */
+  declare class FestivalButtonController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): FestivalBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+  }
+}
+
+declare namespace classes.village.ui.map {
+  /** The Upgrade HQ stackable button on the map overview (js/village.js). */
+  declare class UpgradeHQController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): BuildingBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+  }
+}
+
+declare namespace classes.ui.village {
+  /** The explore-map biome buttons (js/village.js). */
+  declare class BiomeBtnController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): BiomeBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    off(model: BiomeBtnModel, amt?: number): void;
+    on(model: BiomeBtnModel, amt?: number): void;
+    offAll(model: BiomeBtnModel): void;
+    onAll(model: BiomeBtnModel): void;
+  }
+}

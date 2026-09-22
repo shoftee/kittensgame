@@ -20,6 +20,10 @@ interface ButtonOptions {
   isInQueue?: boolean;
   /** CraftButtonController: the craft recipe name (js/workshop.js). */
   craft?: string;
+  /** JobButtonController: the job name (js/village.js). */
+  job?: string;
+  /** LoadoutButtonController: the loadout (js/village.js). */
+  loadout?: Loadout;
 }
 
 /** The options slice the embassy tooltip builder reads and rewrites. */
@@ -103,6 +107,38 @@ interface RefineTearsLinkModel {
   count: number;
 }
 
+/** The village job button's live job plus assign/unassign link lists. */
+interface JobBtnModel extends ButtonModel<ButtonOptions & { job: string }> {
+  job: Job;
+  unassignLinks: ButtonLinkModel[];
+  assignLinks: ButtonLinkModel[];
+}
+
+/** The loadout button's edit-links list and pin link. */
+interface LoadoutBtnModel extends ButtonModel<
+  ButtonOptions & { loadout: Loadout }
+> {}
+
+/** The hunt button's squad-count links, rebuilt on every fetchModel. */
+interface HuntBtnModel extends ButtonModel<ButtonOptions> {
+  fifthLink: ButtonLinkModel;
+  halfLink: ButtonLinkModel;
+  allLink: ButtonLinkModel;
+}
+
+/** The festival button's multi-hold links, rebuilt on every fetchModel. */
+interface FestivalBtnModel extends ButtonModel<ButtonOptions> {
+  x10Link: ButtonLinkModel;
+  x100Link: ButtonLinkModel;
+}
+
+/** The biome button's live biome plus its togglable flag. */
+interface BiomeBtnModel extends ButtonModel<ButtonOptions> {
+  biome: Biome;
+  metadata: Biome;
+  togglable: boolean;
+}
+
 interface RefineTearsBtnModel extends ButtonModel<ButtonOptions> {
   fiveLink: RefineTearsLinkModel;
   twentyFiveLink: RefineTearsLinkModel;
@@ -153,7 +189,7 @@ interface ButtonLinkModel {
   cssClass?: string;
   /** Misleading name, actually assigned to the 'title' attribute of the link */
   tooltip?: string;
-  handler: (event: Event) => void;
+  handler: (event: Event, callback?: (result: boolean) => void) => void;
   /** Undefined renders; false hides the link. */
   visible?: boolean;
   /** React tooltip payload; rendered through WTooltipContent when set. */
@@ -257,7 +293,30 @@ declare namespace com.nuclearunicorn.game.ui {
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     assignCraftJob(model: CraftBtnModel, value: number): void;
-    unassignCraftJob(model: CraftBtnModel, value: number): void;
+    unassignCraftJob(model: ButtonModel, value: number): void;
+  }
+
+  /** Village job buttons (js/village.js). */
+  export interface JobButtonController extends ButtonModernController {
+    fetchModel(options: ButtonOptions & { job: string }): JobBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    assignJobs(model: JobBtnModel, amt: number): void;
+    assignAllJobs(model: JobBtnModel): void;
+    unassignJobs(model: JobBtnModel, amt: number): void;
+    unassignAllJobs(model: JobBtnModel): void;
+  }
+
+  /** Village loadout buttons (js/village.js). */
+  export interface LoadoutButtonController extends ButtonModernController {
+    fetchModel(options: ButtonOptions & { loadout: Loadout }): LoadoutBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    saveLoadout(loadout: Loadout): void;
+    renameLoadout(loadout: Loadout): void;
+    deleteLoadout(loadout: Loadout): void;
   }
 
   export interface ReligionBtnController extends BuildingStackableBtnController {}

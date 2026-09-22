@@ -160,6 +160,30 @@ test.describe("Loadout buttons e2e", () => {
     await expect(loadoutButton(page, title)).toHaveCount(0);
   });
 
+  test("single delete asks for confirmation when confirmations are on", async ({
+    page,
+  }) => {
+    await setupLoadouts(page);
+    await page.evaluate(() => {
+      game.opts.noConfirm = false;
+      game.village.loadoutController.loadouts.push(
+        new com.nuclearunicorn.game.village.Loadout(game),
+      );
+      game.render();
+    });
+    const titles = await loadoutTitles(page);
+    const title = titles[titles.length - 1];
+    await expect(loadoutButton(page, title)).toBeVisible();
+
+    expectConfirmDialog(
+      page,
+      `Are you sure you want to delete the ${title} loadout?`,
+    );
+    await deleteLoadout(page, title);
+
+    await expect(loadoutButton(page, title)).toHaveCount(0);
+  });
+
   test("delete-all wipes every loadout after a confirmation dialog", async ({
     page,
   }) => {

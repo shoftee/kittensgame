@@ -222,7 +222,7 @@ const WResourceRow: React.FC<WResourceRowProps> = (props) => {
         `resource_${res.name}`,
         hasLeaderBonus && "resLeaderBonus",
         isHighlighted && "highlited", // TODO(shoftee): for the love of god fix this typo
-        !res.visible && "hidden",
+        !res.visible && "resHidden",
       )}
     >
       {isEditMode ? (

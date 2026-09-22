@@ -1,7 +1,7 @@
-// E2E: the Census panel on the Village tab (classes.ui.village.Census).
+// E2E: the Census panel on the Village tab (WVillageCensusPanel).
 // Gated on the civil service tech; lists kittens with per-kitten actions
-// (unassign, leader flag, promote), supports job filtering, and hides the
-// government row under anarchy.
+// (unassign, leader flag, promote), supports job/trait filtering, sorting,
+// and pagination, and hides the government row under anarchy.
 const { test, expect } = require("@playwright/test");
 const {
   loadGame,
@@ -16,8 +16,13 @@ const { addKittens, openVillageTab, villagePanel } = require("./helpers");
 
 const censusPanel = (page) => villagePanel(page, "Census");
 const censusBlocks = (page) => censusPanel(page).locator(".census-block");
+const traitSelect = (page) =>
+  censusPanel(page).locator(".censusFilters select").nth(0);
 const jobSelect = (page) =>
   censusPanel(page).locator(".censusFilters select").nth(1);
+const sortSelect = (page) =>
+  censusPanel(page).locator(".censusFilters select").nth(2);
+const pageLabel = (page) => censusPanel(page).getByText(/Page \d+ of \d+/);
 
 const POLICY_CONFIRM_MSG =
   "Are you sure? You cannot tiptoe away from the grasp of your history.\nPolicy effects are permanent, and you cannot switch policies until you reset.";
@@ -92,6 +97,83 @@ test.describe("Census panel e2e", () => {
     await expect(censusBlocks(page)).toHaveCount(1);
   });
 
+  test("the trait filter narrows the listing to matching kittens", async ({
+    page,
+  }) => {
+    await openCensus(page, 2);
+    const sharedTraitTitle = await page.evaluate(() => {
+      const [first, second] = game.village.sim.kittens;
+      second.trait = first.trait;
+      return first.trait.title;
+    });
+
+    await traitSelect(page).selectOption({ label: sharedTraitTitle });
+    await expect(censusBlocks(page)).toHaveCount(2);
+
+    await page.evaluate(() => {
+      const [first, second] = game.village.sim.kittens;
+      const otherTrait = com.nuclearunicorn.game.village.Kitten.traits.find(
+        (t) => t.name !== first.trait.name,
+      );
+      game.village.traits.unshift(otherTrait);
+      second.trait = otherTrait;
+    });
+    await expect(censusBlocks(page)).toHaveCount(1);
+  });
+
+  test("the favorites sort puts the favorited kitten first", async ({
+    page,
+  }) => {
+    await openCensus(page, 3);
+    const favoriteName = await page.evaluate(() => {
+      const kitten = game.village.sim.kittens[0];
+      kitten.favorite = true;
+      return kitten.name + " " + kitten.surname;
+    });
+
+    await sortSelect(page).selectOption({ label: "Favorites" });
+    await expect(censusBlocks(page).first()).toContainText(favoriteName);
+  });
+
+  test("pagination pages through the kitten list", async ({ page }) => {
+    await openCensus(page, 15);
+
+    await expect(pageLabel(page)).toHaveText(/Page 1 of 2/);
+    await expect(censusBlocks(page)).toHaveCount(10);
+    await expect(censusPanel(page).locator("a.previousHref")).toBeHidden();
+    await expect(censusPanel(page).locator("a.nextHref")).toBeVisible();
+
+    const firstName = await censusBlocks(page).first().textContent();
+
+    await censusPanel(page).locator("a.nextHref").click();
+    await expect(pageLabel(page)).toHaveText(/Page 2 of 2/);
+    await expect(censusBlocks(page)).toHaveCount(5);
+    await expect(censusPanel(page).locator("a.nextHref")).toBeHidden();
+
+    const secondName = await censusBlocks(page).first().textContent();
+    expect(secondName).not.toBe(firstName);
+
+    await censusPanel(page).locator("a.previousHref").click();
+    await expect(pageLabel(page)).toHaveText(/Page 1 of 2/);
+    await expect(censusBlocks(page).first()).toContainText(firstName);
+
+    await censusPanel(page).locator("a.nextHref").click();
+    await censusPanel(page).locator("a.firstHref").click();
+    await expect(pageLabel(page)).toHaveText(/Page 1 of 2/);
+
+    await censusPanel(page).locator("a.lastHref").click();
+    await expect(pageLabel(page)).toHaveText(/Page 2 of 2/);
+  });
+
+  test("an empty census explains itself", async ({ page }) => {
+    await openCensus(page, 0);
+
+    await expect(censusBlocks(page)).toHaveCount(0);
+    await expect(
+      censusPanel(page).getByText("There are no kittens"),
+    ).toBeVisible();
+  });
+
   test("the unassign link releases a kitten from its job", async ({ page }) => {
     await openCensus(page, 3);
     await page.evaluate(() => {
@@ -118,6 +200,87 @@ test.describe("Census panel e2e", () => {
     await expect(
       censusPanel(page).locator(".currentLeader").first(),
     ).toContainText("Leader:");
+  });
+
+  test("every block shows the outline flag while the village has no leader", async ({
+    page,
+  }) => {
+    await openCensus(page, 3);
+
+    await expect(censusBlocks(page).locator(".leaderHref")).toHaveText([
+      "⚐",
+      "⚐",
+      "⚐",
+    ]);
+  });
+
+  test("the filled flag marks the leader kitten", async ({ page }) => {
+    await openCensus(page, 3);
+    const leaderName = await page.evaluate(() => {
+      const named = [
+        ["Alpha", "One"],
+        ["Beta", "Two"],
+        ["Gamma", "Three"],
+      ];
+      for (const [i, kitten] of game.village.sim.kittens.entries()) {
+        kitten.name = named[i][0];
+        kitten.surname = named[i][1];
+      }
+      game.village.makeLeader(game.village.sim.kittens[0]);
+      game.render();
+      return "Alpha One";
+    });
+
+    await expect(
+      censusBlocks(page).filter({ hasText: leaderName }).locator(".leaderHref"),
+    ).toHaveText("⚑");
+    await expect(
+      censusBlocks(page)
+        .filter({ hasNot: page.locator(`text=${leaderName}`) })
+        .locator(".leaderHref"),
+    ).toHaveText(["⚐", "⚐"]);
+  });
+
+  test("the filled flag follows leadership when it transfers", async ({
+    page,
+  }) => {
+    await openCensus(page, 3);
+    await page.evaluate(() => {
+      const named = [
+        ["Alpha", "One"],
+        ["Beta", "Two"],
+        ["Gamma", "Three"],
+      ];
+      for (const [i, kitten] of game.village.sim.kittens.entries()) {
+        kitten.name = named[i][0];
+        kitten.surname = named[i][1];
+      }
+      game.render();
+    });
+
+    await censusBlocks(page)
+      .filter({ hasText: "Alpha One" })
+      .locator(".leaderHref")
+      .click();
+    await expect(
+      censusBlocks(page)
+        .filter({ hasText: "Alpha One" })
+        .locator(".leaderHref"),
+    ).toHaveText("⚑");
+
+    await censusBlocks(page)
+      .filter({ hasText: "Beta Two" })
+      .locator(".leaderHref")
+      .click();
+
+    await expect(
+      censusBlocks(page).filter({ hasText: "Beta Two" }).locator(".leaderHref"),
+    ).toHaveText("⚑");
+    await expect(
+      censusBlocks(page)
+        .filter({ hasText: "Alpha One" })
+        .locator(".leaderHref"),
+    ).toHaveText("⚐");
   });
 
   test("a non-priest cannot take leadership under theocracy", async ({
@@ -303,6 +466,26 @@ test.describe("Census panel e2e", () => {
       )
       .toBe(1);
     expect(await page.evaluate(() => game.resPool.get("gold").value)).toBe(75);
+  });
+
+  test("the promote link displays the rank threshold as a whole number", async ({
+    page,
+  }) => {
+    await openCensus(page, 2);
+    await page.evaluate(() => {
+      const kitten = game.village.sim.kittens[0];
+      kitten.name = "Alpha";
+      kitten.surname = "One";
+      game.village.makeLeader(kitten);
+      game.village.leader.rank = 3;
+      game.village.leader.exp = 5000;
+      game.resPool.get("gold").value = 100;
+      game.render();
+    });
+
+    await expect(
+      censusPanel(page).getByText("Promote (2680 exp, 100 gold)"),
+    ).toBeVisible();
   });
 
   test("anarchy drops the government row and the leader flags", async ({
