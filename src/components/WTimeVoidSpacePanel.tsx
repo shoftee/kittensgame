@@ -2,7 +2,7 @@ import React from "react";
 import clsx from "clsx";
 import { usePerMount, useForceUpdate } from "./hooks";
 import WPanel from "./WPanel";
-import WButton, { buildTogglableLinkLists } from "./WButton";
+import WButton, { buildTogglableLinkLists, withFeedback } from "./WButton";
 
 const WFixCryochamberButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
@@ -50,7 +50,9 @@ const WVoidSpaceUpgradeButton: React.FC<{ id: string }> = ({ id }) => {
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
       links={[
         ...buildTogglableLinkLists(model, controller, forceUpdate),
-        ...(model.toggleAutomationLink ? [model.toggleAutomationLink] : []),
+        ...(model.toggleAutomationLink
+          ? [withFeedback(model.toggleAutomationLink, forceUpdate)]
+          : []),
       ]}
     />
   );
