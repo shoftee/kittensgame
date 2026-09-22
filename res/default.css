@@ -229,6 +229,11 @@ select > option {
   color: var(--text-color);
 }
 
+.btn.twoRow {
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .btn:hover {
   cursor: pointer;
 }

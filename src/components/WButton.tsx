@@ -49,13 +49,13 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
         "modern",
         !model.enabled && "disabled",
         model.resourceIsLimited && "limited",
+        model.twoRow && "twoRow",
         clicked && "clicked",
         className,
       )}
       style={{
         position: "relative",
         display: model.visible ? "block" : "none",
-        ...(model.twoRow && { margin: "0 auto" }),
       }}
       onAnimationEnd={onAnimateEnd}
       onClick={(event) => activate(event.nativeEvent)}
