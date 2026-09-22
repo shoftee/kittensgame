@@ -82,7 +82,7 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
         />
         {(links ?? []).map((entry, i) =>
           Array.isArray(entry) ? (
-            <WLinkList key={i} links={entry} />
+            <WDropdownLink key={i} links={entry} />
           ) : entry.visible !== false ? (
             <WButtonLink key={i} link={entry} animate={animate} />
           ) : null,
@@ -141,11 +141,11 @@ const WButtonLink: React.FC<WButtonLinkProps> = ({ link, animate }) => {
   );
 };
 
-interface WLinkListProps {
+interface WDropdownLinkProps {
   links: ButtonLinkModel[];
 }
 
-const WLinkList: React.FC<WLinkListProps> = ({ links }) => {
+const WDropdownLink: React.FC<WDropdownLinkProps> = ({ links }) => {
   const rootRef = React.useRef<HTMLAnchorElement>(null);
   const [open, setOpen] = React.useState(false);
   const [left, setLeft] = React.useState<number>();
