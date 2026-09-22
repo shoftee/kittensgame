@@ -2492,7 +2492,7 @@ class GamePage {
 
     const tabRegistry = [
       {
-        class: com.nuclearunicorn.game.ui.tab.BuildingsModern,
+        class: com.nuclearunicorn.game.ui.tab.Buildings,
         name: "buildings.tabName",
         id: "Bonfire",
         prop: "bldTab",

@@ -141,6 +141,7 @@ declare var WSpaceTab: any;
 declare var WReligionTab: any;
 declare var WWorkshopTab: any;
 declare var WVillageTab: any;
+declare var WBuildingsTab: any;
 
 /** mitt (vendored, lib/mitt.js) — tiny pub/sub bus */
 declare var mitt: <T = any>(

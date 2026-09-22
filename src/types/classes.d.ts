@@ -313,3 +313,52 @@ declare namespace classes.ui.village {
     onAll(model: BiomeBtnModel): void;
   }
 }
+
+declare namespace classes.ui.btn {
+  /** Stackable Bonfire building buttons (js/buildings.js). */
+  declare class BuildingBtnModernController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): BuildingBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    sell(event: Event, model: ButtonModel): number;
+    hasSellLink(model: ButtonModel): boolean;
+    off(model: ButtonModel, amt?: number): void;
+    on(model: ButtonModel, amt?: number): void;
+    offAll(model: ButtonModel): void;
+    onAll(model: ButtonModel): void;
+  }
+
+  /** Staged-building buttons with stage/automation links (js/buildings.js). */
+  declare class StagingBldBtnController extends BuildingBtnModernController {}
+}
+
+declare namespace classes.game.ui {
+  /** The Gather catnip core button (js/buildings.js). */
+  declare class GatherCatnipButtonController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): ButtonModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+  }
+
+  /** The Refine catnip core button with its x100 link (js/buildings.js). */
+  declare class RefineCatnipButtonController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): RefineCatnipBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+  }
+}

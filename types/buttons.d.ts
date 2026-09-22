@@ -24,6 +24,8 @@ interface ButtonOptions {
   job?: string;
   /** LoadoutButtonController: the loadout (js/village.js). */
   loadout?: Loadout;
+  /** BuildingBtnModernController: the building name (js/buildings.js). */
+  building?: string;
 }
 
 /** The options slice the embassy tooltip builder reads and rewrites. */
@@ -82,6 +84,13 @@ interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
   toggleAutomationLink?: ButtonLinkModel;
   showSellLink?: boolean;
   hasSellLink?: boolean;
+  /** Staged-building stage switch links (js/buildings.js). */
+  stageLinks?: ButtonLinkModel[];
+}
+
+/** RefineCatnipButtonController's bulk-refine link (js/buildings.js). */
+interface RefineCatnipBtnModel extends ButtonModel<ButtonOptions> {
+  x100Link: ButtonLinkModel;
 }
 
 /** The craft-button model's engineer-assignment link lists (js/workshop.js). */

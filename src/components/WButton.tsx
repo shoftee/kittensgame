@@ -270,7 +270,20 @@ function buildTogglableLinkLists(
   ];
 }
 
+function withFeedback(
+  link: ButtonLinkModel,
+  forceUpdate: () => void,
+): ButtonLinkModel {
+  return {
+    ...link,
+    handler: (event) => {
+      link.handler(event);
+      forceUpdate();
+    },
+  };
+}
+
 window.WButton = WButton;
 
-export { buildTogglableLinkLists };
+export { buildTogglableLinkLists, withFeedback };
 export default WButton;

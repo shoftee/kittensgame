@@ -142,11 +142,14 @@ test.describe("Tab switching e2e", () => {
     await instrument(page);
 
     await page.evaluate(() => game.ui.render());
-    // The active classic tab is rebuilt from scratch: node identity changes.
-    expect(await contentUnchanged(page, "Bonfire")).toBe(false);
+    // The active tab re-renders through its cached React root: the render
+    // runs, and the tree reconciles in place keeping node identity.
+    const activeRenders = await page.evaluate(() => window.__renders);
+    expect(activeRenders.Bonfire).toBe(1);
+    expect(await contentUnchanged(page, "Bonfire")).toBe(true);
 
-    // The hidden React tab was dirtied; its switch re-renders through the
-    // cached root, which reconciles in place and keeps node identity.
+    // The hidden tab was dirtied; its switch re-renders through the cached
+    // root, which also reconciles in place and keeps node identity.
     await switchTo(page, "Village");
     const renders = await page.evaluate(() => window.__renders);
     expect(renders.Village).toBe(1);
