@@ -5,7 +5,7 @@ import WTooltipContent from "./WTooltipContent";
 
 interface WButtonProps<O extends ButtonOptions> {
   model: ButtonModel<O>;
-  onAction: (event: Event) => void;
+  onAction: (event: MouseEvent | KeyboardEvent) => void;
   tooltip?: () => TooltipPayload;
   /** Flat links render inline; nested arrays render as hover link lists. */
   links?: Array<ButtonLinkModel | ButtonLinkModel[]>;
@@ -30,7 +30,7 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
     setClicked(false);
   };
 
-  const activate = (event: Event) => {
+  const activate = (event: MouseEvent | KeyboardEvent) => {
     if (game.isReadOnly() || !model.enabled) {
       return;
     }
