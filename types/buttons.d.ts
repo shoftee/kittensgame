@@ -18,6 +18,8 @@ interface ButtonOptions {
   type?: string;
   twoRow?: boolean;
   isInQueue?: boolean;
+  /** CraftButtonController: the craft recipe name (js/workshop.js). */
+  craft?: string;
 }
 
 /** The options slice the embassy tooltip builder reads and rewrites. */
@@ -76,6 +78,15 @@ interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
   toggleAutomationLink?: ButtonLinkModel;
   showSellLink?: boolean;
   hasSellLink?: boolean;
+}
+
+/** The craft-button model's engineer-assignment link lists (js/workshop.js). */
+interface CraftBtnModel extends ButtonModel<ButtonOptions> {
+  /** The CraftRecipe this button crafts. */
+  craft: CraftRecipe;
+  /** [-]/[+]/[-25]/[+25]/... engineer assignment links; empty without mechanization. */
+  assignCraftLinks: ButtonLinkModel[];
+  unassignCraftLinks: ButtonLinkModel[];
 }
 
 /** The sacrifice/refine transform buttons' links, rebuilt on every fetchModel. */
@@ -219,6 +230,31 @@ declare namespace com.nuclearunicorn.game.ui {
     on(model: ButtonModel, amt?: number): void;
     offAll(model: ButtonModel): void;
     onAll(model: ButtonModel): void;
+  }
+
+  /** One-shot research buttons (core.js BuildingNotStackableBtnController). */
+  export interface BuildingNotStackableBtnController extends ButtonModernController {
+    fetchModel(options: ButtonOptions): BuildingBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    onPurchase(model: ButtonModel): void;
+  }
+
+  /** Workshop upgrade research buttons (js/workshop.js). */
+  export interface UpgradeButtonController extends BuildingNotStackableBtnController {}
+
+  /** Zebra-outpost upgrade research buttons (js/workshop.js). */
+  export interface ZebraUpgradeButtonController extends BuildingNotStackableBtnController {}
+
+  /** Craft buttons with engineer assignment (js/workshop.js). */
+  export interface CraftButtonController extends ButtonModernController {
+    fetchModel(options: ButtonOptions): CraftBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    assignCraftJob(model: CraftBtnModel, value: number): void;
+    unassignCraftJob(model: CraftBtnModel, value: number): void;
   }
 
   export interface ReligionBtnController extends BuildingStackableBtnController {}

@@ -92,6 +92,7 @@ export default tseslint.config(
         WTimeTab: "readonly",
         WSpaceTab: "readonly",
         WReligionTab: "readonly",
+        WWorkshopTab: "readonly",
         WButton: "readonly",
         WTabBar: "readonly",
         WApp: "readonly",

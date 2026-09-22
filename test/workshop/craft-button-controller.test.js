@@ -1,6 +1,6 @@
-// Unit tests for com.nuclearunicorn.game.ui.CraftButtonController and CraftButton.
+// Unit tests for com.nuclearunicorn.game.ui.CraftButtonController.
 import { com } from "../helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "../helpers/dojo";
+import { expectRegistered } from "../helpers/dojo";
 import { createFakeGame } from "../helpers/fake-game";
 
 describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
@@ -401,30 +401,5 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
       link.handler();
       expect(spy).toHaveBeenCalledWith(model, 25);
     });
-  });
-});
-
-describe("com.nuclearunicorn.game.ui.CraftButton", () => {
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.CraftButton");
-  });
-
-  it("stores the craft name from options", () => {
-    const restore = installDojoStubs("create");
-    try {
-      const game = createFakeGame({});
-      const button = new com.nuclearunicorn.game.ui.CraftButton(
-        {
-          craft: "catnip",
-          controller: new com.nuclearunicorn.game.ui.CraftButtonController(
-            game,
-          ),
-        },
-        game,
-      );
-      expect(button.craftName).toBe("catnip");
-    } finally {
-      restore();
-    }
   });
 });

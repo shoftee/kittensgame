@@ -273,7 +273,17 @@ interface Loadout {
 
 interface CraftRecipe {
   name: string;
+  label?: string;
+  description?: string;
   unlocked: boolean;
+  /** Engineers assigned to this craft. */
+  value?: number;
+  /** Auto-craft progress, 0..1 (workshop.fastforward). */
+  progress?: number;
+  progressHandicap?: number;
+  /** Cached storage-limit flags maintained by craftByEngineers. */
+  isLimited?: boolean;
+  isLimitedAmt?: boolean;
 }
 
 interface ResourcePrice {
@@ -760,6 +770,7 @@ interface VillageManager extends TabManager {
   calculateKittensPerTick(): number;
   getFreeKittens(): number;
   getFreeEngineers(): number;
+  getWorkerKittens(jobName: string): number;
   /** Leader bonus for `trait` (a Trait name); computed from the live leader, ignoring defaultObject. */
   getEffectLeader(trait: string, defaultObject?: number): number;
   huntAll(event?: Event): void;
@@ -1247,6 +1258,7 @@ interface GamePage {
   /** Move praised faith into the worship pool. */
   praise(event: Event): void;
   getResCraftRatio(name: string): number;
+  getCraftRatio(tag?: string): number;
   /** Craft `value` batches of the resource, paying prices. */
   craft(resName: string, value: number): void;
   /** Craft as many batches as the stock affords. */
