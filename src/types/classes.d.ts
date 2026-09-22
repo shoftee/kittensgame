@@ -1,4 +1,26 @@
 declare namespace classes.ui {
+  declare class PolicyBtnController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): BuildingBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+  }
+
+  declare class PrestigeBtnController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): BuildingBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+  }
+
   declare class TranscendenceBtnController {
     constructor(game: GamePage);
 

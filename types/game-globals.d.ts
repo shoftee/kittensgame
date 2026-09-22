@@ -488,6 +488,8 @@ type MetadataReplacer = (key: string, value: unknown) => unknown;
 interface ReligionManager extends TabManager {
   faith: number;
   faithRatio: number;
+  activeHolyGenocide: number;
+  turnHGOff(): void;
   getHasUnlockedUnicornSacrifice(): boolean;
   sacrificeUnicornsToTarget(amount: number): number;
   getAvailableUnicornSacrifices(): number;
@@ -861,6 +863,8 @@ interface ResetBonusBreakdown {
 interface PrestigeManager extends TabManager {
   perks: UpgradeMetadata[];
   getPerk(perkId: string): UpgradeMetadata;
+  /** Metaphysics panel filter flag (panel checkbox state). */
+  hideResearched?: boolean;
   getParagonProductionRatio(): number;
   getResetBonusBreakdown(
     paragonPoints: number,
@@ -981,6 +985,7 @@ interface BuildingManager extends TabManager {
   unrollBuildingGroups(groups: BuildingGroup[]): string[];
   /** Degrades catnip into wood (js/buildings.js:3454). */
   refineCatnip(): void;
+  getDetailedPollutionInfo(): string;
 }
 
 /** One entry of the getBuildingGroups result (js/buildings.js:2748). */
@@ -1245,6 +1250,9 @@ interface GamePage {
   ironWill: boolean;
   /** Whether the per-challenge effects panels are shown. */
   detailedChallengeInfo?: boolean;
+  /** Whether the science tab's pollution readout is shown. */
+  detailedPollutionInfo?: boolean;
+  discardParagon(): void;
   /** Seeded PRNG (0..maxExclusive). */
   rand(maxExclusive: number): number;
   upgrade(list: Record<string, string[]>): void;

@@ -136,6 +136,7 @@ declare var WTradeTab: any;
 declare var WTimeTab: any;
 declare var WAchievementsTab: any;
 declare var WStatsTab: any;
+declare var WScienceTab: any;
 declare var WSpaceTab: any;
 declare var WReligionTab: any;
 declare var WWorkshopTab: any;

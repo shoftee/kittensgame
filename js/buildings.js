@@ -2772,7 +2772,7 @@ dojo.declare(
           buildings: [],
         });
 
-        if (game.ironWill && game.libraryTab.visible) {
+        if (game.ironWill && game.scienceTab.visible) {
           groupsArr.push({
             name: "iw",
             title: $I("ui.filter.ironWill"),

@@ -244,6 +244,9 @@ declare namespace com.nuclearunicorn.game.ui {
   /** Workshop upgrade research buttons (js/workshop.js). */
   export interface UpgradeButtonController extends BuildingNotStackableBtnController {}
 
+  /** Science tech research buttons (js/science.js). */
+  export interface TechButtonController extends BuildingNotStackableBtnController {}
+
   /** Zebra-outpost upgrade research buttons (js/workshop.js). */
   export interface ZebraUpgradeButtonController extends BuildingNotStackableBtnController {}
 

@@ -86,6 +86,7 @@ export default tseslint.config(
         WQueue: "readonly",
         WChiral: "readonly",
         WStatsTab: "readonly",
+        WScienceTab: "readonly",
         WAchievementsTab: "readonly",
         WChallengesTab: "readonly",
         WTradeTab: "readonly",

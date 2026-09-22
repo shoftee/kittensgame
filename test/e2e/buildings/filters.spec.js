@@ -117,7 +117,7 @@ test.describe("Bonfire building filter views e2e", () => {
     // tab is visible:
     await page.evaluate(() => {
       game.ironWill = true;
-      game.libraryTab.visible = true;
+      game.scienceTab.visible = true;
       game.render();
     });
     await groupTabs(page).filter({ hasText: "IW" }).click();
