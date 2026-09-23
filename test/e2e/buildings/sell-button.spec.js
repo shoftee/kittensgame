@@ -1,5 +1,5 @@
 // E2E: the sell link on stackable building buttons (Bonfire tab). The link
-// is a ButtonModern renderLink (core.js renderLinks, title from
+// is a renderLink on the building button (core.js renderLinks, title from
 // btn.sell.minor) that calls controller.sell -> sellInternal: decrements
 // metadata.val, refunds prices at model.refundPercentage, re-renders.
 const { test, expect } = require("@playwright/test");

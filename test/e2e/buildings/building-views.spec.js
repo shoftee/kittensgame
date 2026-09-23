@@ -1,7 +1,6 @@
-// E2E: the building button views in real tabs. BuildingStackableBtn is the
-// view behind stackable building buttons (Bonfire tab); BuildingResearchBtn
-// is the view behind policy buttons (Library tab). Both were converted to ES
-// classes; these specs exercise the click flows end-to-end.
+// E2E: building button click flows in real tabs. Stackable building buttons
+// (Bonfire tab) and policy buttons (Library tab) are rendered by the React
+// building/policy panels; these specs exercise the click flows end-to-end.
 const { test, expect } = require("@playwright/test");
 const {
   loadGame,

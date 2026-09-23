@@ -2,8 +2,8 @@
 //
 // The classic tree builds this hierarchy with ES classes and registerClass:
 // ButtonController -> (building/tech/religion/...)
-// subclass controllers, with the parallel Button -> ButtonModern -> subclass
-// views. Namespaces here are TYPE-ONLY (interfaces only) so they merge with
+// subclass controllers, consumed by the React button views. Namespaces here
+// are TYPE-ONLY (interfaces only) so they merge with
 // the loose `declare var com: any` in legacy-globals.d.ts without turning
 // every unchecked com.* member access into an error.
 
