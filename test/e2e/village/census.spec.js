@@ -102,21 +102,27 @@ test.describe("Census panel e2e", () => {
   }) => {
     await openCensus(page, 2);
     const sharedTraitTitle = await page.evaluate(() => {
+      const traitByName = (name) =>
+        com.nuclearunicorn.game.village.Kitten.traits.find(
+          (t) => t.name === name,
+        );
+      const manager = traitByName("manager");
+      const scientist = traitByName("scientist");
       const [first, second] = game.village.sim.kittens;
-      second.trait = first.trait;
-      return first.trait.title;
+      first.trait = manager;
+      second.trait = manager;
+      game.village.traits = [manager, scientist];
+      return manager.title;
     });
 
     await traitSelect(page).selectOption({ label: sharedTraitTitle });
     await expect(censusBlocks(page)).toHaveCount(2);
 
     await page.evaluate(() => {
-      const [first, second] = game.village.sim.kittens;
-      const otherTrait = com.nuclearunicorn.game.village.Kitten.traits.find(
-        (t) => t.name !== first.trait.name,
+      const second = game.village.sim.kittens[1];
+      second.trait = com.nuclearunicorn.game.village.Kitten.traits.find(
+        (t) => t.name === "scientist",
       );
-      game.village.traits.unshift(otherTrait);
-      second.trait = otherTrait;
     });
     await expect(censusBlocks(page)).toHaveCount(1);
   });
