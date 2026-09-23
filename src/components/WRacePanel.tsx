@@ -285,7 +285,7 @@ const WAutoPinnedButton: React.FC<{ race: Race }> = ({ race }) => {
 const WFeedEldersButton: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
   const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.ButtonModernController(game),
+    () => new com.nuclearunicorn.game.ui.ButtonController(game),
   );
 
   const model = controller.fetchModel({
@@ -317,7 +317,7 @@ const WBcoinTradeButton: React.FC<{
 }> = ({ labelKey, descriptionKey, trade }) => {
   const forceUpdate = useContextForceUpdate();
   const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.ButtonModernController(game),
+    () => new com.nuclearunicorn.game.ui.ButtonController(game),
   );
 
   const model = controller.fetchModel({

@@ -697,7 +697,7 @@ class PrestigeBtnController
 registerClass("classes.ui.PrestigeBtnController", PrestigeBtnController);
 
 class BurnParagonBtnController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   updateVisible(model) {
     model.visible = this.game.resPool.get("paragon").value > 0;
@@ -707,7 +707,7 @@ class BurnParagonBtnController
 registerClass("classes.ui.BurnParagonBtnController", BurnParagonBtnController);
 
 class turnHGOffButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   updateVisible(model) {
     model.visible =

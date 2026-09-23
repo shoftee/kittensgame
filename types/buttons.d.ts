@@ -1,7 +1,7 @@
 // Button / ButtonController type hierarchy.
 //
 // The classic tree builds this hierarchy with ES classes and registerClass:
-// ButtonController -> ButtonModernController -> (building/tech/religion/...)
+// ButtonController -> (building/tech/religion/...)
 // subclass controllers, with the parallel Button -> ButtonModern -> subclass
 // views. Namespaces here are TYPE-ONLY (interfaces only) so they merge with
 // the loose `declare var com: any` in legacy-globals.d.ts without turning
@@ -257,17 +257,14 @@ declare namespace com.nuclearunicorn.game.ui {
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
-  /** The controller surface behind the praise/adore/transcend buttons. */
-  export interface ButtonModernController extends ButtonController {}
+  export interface PraiseBtnController extends ButtonController {}
 
-  export interface PraiseBtnController extends ButtonModernController {}
+  export interface ResetFaithBtnController extends ButtonController {}
 
-  export interface ResetFaithBtnController extends ButtonModernController {}
-
-  export interface TranscendBtnController extends ButtonModernController {}
+  export interface TranscendBtnController extends ButtonController {}
 
   /** The controller surface the religion tab's stackable buttons rely on. */
-  export interface BuildingStackableBtnController extends ButtonModernController {
+  export interface BuildingStackableBtnController extends ButtonController {
     fetchModel(options: ButtonOptions): BuildingBtnModel;
     sell(event: Event, model: ButtonModel): number;
     hasSellLink(model: ButtonModel): boolean;
@@ -278,7 +275,7 @@ declare namespace com.nuclearunicorn.game.ui {
   }
 
   /** One-shot research buttons (core.js BuildingNotStackableBtnController). */
-  export interface BuildingNotStackableBtnController extends ButtonModernController {
+  export interface BuildingNotStackableBtnController extends ButtonController {
     fetchModel(options: ButtonOptions): BuildingBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
@@ -296,7 +293,7 @@ declare namespace com.nuclearunicorn.game.ui {
   export interface ZebraUpgradeButtonController extends BuildingNotStackableBtnController {}
 
   /** Craft buttons with engineer assignment (js/workshop.js). */
-  export interface CraftButtonController extends ButtonModernController {
+  export interface CraftButtonController extends ButtonController {
     fetchModel(options: ButtonOptions): CraftBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
@@ -306,7 +303,7 @@ declare namespace com.nuclearunicorn.game.ui {
   }
 
   /** Village job buttons (js/village.js). */
-  export interface JobButtonController extends ButtonModernController {
+  export interface JobButtonController extends ButtonController {
     fetchModel(options: ButtonOptions & { job: string }): JobBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
@@ -318,7 +315,7 @@ declare namespace com.nuclearunicorn.game.ui {
   }
 
   /** Village loadout buttons (js/village.js). */
-  export interface LoadoutButtonController extends ButtonModernController {
+  export interface LoadoutButtonController extends ButtonController {
     fetchModel(options: ButtonOptions & { loadout: Loadout }): LoadoutBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;

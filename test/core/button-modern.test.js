@@ -12,9 +12,8 @@ import {
 function buttonModernHarness({ hasResourceHover = false } = {}) {
   const rendered = renderButtonView(
     com.nuclearunicorn.game.ui.ButtonModern,
-    com.nuclearunicorn.game.ui.ButtonModernController,
+    com.nuclearunicorn.game.ui.ButtonController,
     { prices: [], name: "Gizmo" },
-
     {
       beforeFetch: (controller, game) => {
         game.setSelectedObject = jest.fn();

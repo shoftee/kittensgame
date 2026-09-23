@@ -1757,7 +1757,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
 });
 
 class CrashBcoinButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   defaults() {
     const result = super.defaults();
@@ -1841,7 +1841,7 @@ registerClass(
 ----------------------------------------- */
 
 class TradeButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   defaults() {
     const result = super.defaults();
@@ -2019,7 +2019,7 @@ registerClass(
  ----------------------------------------- */
 
 class AutoPinnedButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   defaults(...args) {
     const result = super.defaults(...args);
@@ -2054,7 +2054,7 @@ registerClass(
 ----------------------------------------- */
 
 class SendExplorersButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   defaults() {
     const result = super.defaults();

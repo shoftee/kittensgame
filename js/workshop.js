@@ -3259,7 +3259,7 @@ registerClass(
 );
 
 class CraftButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   defaults() {
     const result = super.defaults();

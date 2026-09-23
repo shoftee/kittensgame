@@ -1246,9 +1246,7 @@ describe("game", () => {
     const handlerFunction = function (model) {
       handlerResult = model.name;
     };
-    let controller = new com.nuclearunicorn.game.ui.ButtonModernController(
-      game,
-    );
+    let controller = new com.nuclearunicorn.game.ui.ButtonController(game);
     let model = controller.fetchModel({
       name: "A",
       prices: [],

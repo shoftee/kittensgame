@@ -64,9 +64,9 @@ describe("com.nuclearunicorn.game.ui.LoadoutButtonController", () => {
     expectRegistered("com.nuclearunicorn.game.ui.LoadoutButtonController");
   });
 
-  it("inherits from ButtonModernController", () => {
+  it("inherits from ButtonController", () => {
     expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonModernController,
+      com.nuclearunicorn.game.ui.ButtonController,
     );
   });
 

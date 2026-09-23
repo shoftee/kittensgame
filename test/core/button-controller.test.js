@@ -17,10 +17,12 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
   });
 
   describe("getName", () => {
-    it("returns model.options.name when controllerOpts.getName is undefined", () => {
+    it("wraps model.options.name in a label when controllerOpts.getName is undefined", () => {
       const model = { options: { name: "Test Button" } };
       const name = controller.getName(model);
-      expect(name).toBe("Test Button");
+      expect(name).toBe(
+        '<div class="label"><span class="label-content">Test Button</span></div>',
+      );
     });
 
     it("returns controllerOpts.getName result when defined", () => {
@@ -112,20 +114,6 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
       controller.updateVisible(model);
       expect(model.visible).toBe(false); // unchanged
     });
-  });
-});
-
-describe("com.nuclearunicorn.game.ui.ButtonModernController", () => {
-  let game;
-  let controller;
-
-  beforeEach(() => {
-    game = createFakeGame();
-    controller = new com.nuclearunicorn.game.ui.ButtonModernController(game);
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.ButtonModernController");
   });
 
   describe("defaults", () => {

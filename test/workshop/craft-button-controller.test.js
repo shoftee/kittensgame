@@ -78,9 +78,9 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     expectRegistered("com.nuclearunicorn.game.ui.CraftButtonController");
   });
 
-  it("inherits from ButtonModernController", () => {
+  it("inherits from ButtonController", () => {
     expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonModernController,
+      com.nuclearunicorn.game.ui.ButtonController,
     );
   });
 
@@ -151,7 +151,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     it("defers to the inherited name without mechanization", () => {
       game.science.get.mockReturnValue({ researched: false });
       const inheritedSpy = jest.spyOn(
-        com.nuclearunicorn.game.ui.ButtonModernController.prototype,
+        com.nuclearunicorn.game.ui.ButtonController.prototype,
         "getName",
       );
       inheritedSpy.mockReturnValue("plain-name");

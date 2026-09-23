@@ -74,9 +74,9 @@ describe("classes.ui.religion.RefineTearsBtnController", () => {
     expectRegistered("classes.ui.religion.RefineTearsBtnController");
   });
 
-  it("inherits from ButtonModernController", () => {
+  it("inherits from ButtonController", () => {
     expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonModernController,
+      com.nuclearunicorn.game.ui.ButtonController,
     );
   });
 

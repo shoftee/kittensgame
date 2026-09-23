@@ -2445,9 +2445,7 @@ registerClass(
   TranscendenceBtnController,
 );
 
-class PraiseBtnController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
-{
+class PraiseBtnController extends com.nuclearunicorn.game.ui.ButtonController {
   getName(model) {
     if (this.game.religion.faithRatio > 0) {
       const progressDisplayed = this.game.getDisplayValueExt(
@@ -2475,7 +2473,7 @@ registerClass(
 );
 
 class ResetFaithBtnController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   getName(model) {
     const ttPlus1 = this.game.religion.transcendenceTier + 1;
@@ -2500,7 +2498,7 @@ registerClass(
 );
 
 class TranscendBtnController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   getName(model) {
     return (
@@ -2528,7 +2526,7 @@ registerClass(
 );
 
 class TransformBtnController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   defaults() {
     const result = super.defaults(...arguments);
@@ -2783,7 +2781,7 @@ registerClass(
 );
 
 class RefineTearsBtnController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   defaults(...args) {
     const result = super.defaults(...args);

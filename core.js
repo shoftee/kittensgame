@@ -684,19 +684,6 @@ class ButtonController {
     return model;
   }
 
-  fetchExtendedModel(model) {
-    const prices = model.prices;
-    const priceModels = [];
-
-    if (prices) {
-      for (let i = 0; i < prices.length; i++) {
-        const price = prices[i];
-        priceModels.push(this.createPriceLineModel(model, price));
-      }
-    }
-    model.priceModels = priceModels;
-  }
-
   initModel(options) {
     const mdl = this.defaults();
     mdl.options = options;
@@ -717,6 +704,9 @@ class ButtonController {
       twoRow: null,
       refundPercentage: 0.5,
       // ---
+      simplePrices: true,
+      hasResourceHover: false,
+      tooltipName: false,
       highlightUnavailable: false,
       resourceIsLimited: "",
       multiplyEffects: false,
@@ -725,16 +715,24 @@ class ButtonController {
     };
   }
 
-  /** @returns {any} */
-  createPriceLineModel(_model, price) {
-    const res = this.game.resPool.get(price.name);
-    return {
-      title: res.title || res.name,
-      name: price.name,
-      val: price.val,
-      progress: res.value / price.val,
-      displayValue: this.game.getDisplayValueExt(price.val),
-    };
+  getFlavor(_model) {
+    return undefined;
+  }
+
+  getEffects(_model) {
+    return undefined;
+  }
+
+  getTotalEffects(_model) {
+    return undefined;
+  }
+
+  getNextEffectValue(_model, _effectName) {
+    return undefined;
+  }
+
+  createPriceLineModel(model, price) {
+    return this._createPriceLineModel(price, model.simplePrices);
   }
 
   hasResources(model, prices) {
@@ -776,7 +774,11 @@ class ButtonController {
     if (this.controllerOpts.getName) {
       return this.controllerOpts.getName.apply(this, arguments);
     }
-    return model.options.name;
+    return (
+      '<div class="label"><span class="label-content">' +
+      model.options.name +
+      "</span></div>"
+    );
   }
 
   getDescription(model) {
@@ -950,6 +952,216 @@ class ButtonController {
       } else {
         // No refund at all
       }
+    }
+  }
+
+  _createPriceLineModel(price, simplePrices, indent) {
+    const res = this.game.resPool.get(price.name);
+    const hasRes = res.value >= price.val;
+
+    let hasLimitIssue =
+      res.maxValue &&
+      ((price.val > res.maxValue && !indent) || price.baseVal > res.maxValue);
+    if (price.val == Infinity && !indent) {
+      hasLimitIssue = true; //The player can't have infinite of any resource.
+    }
+    const asterisk = hasLimitIssue ? "*" : ""; //mark limit issues with asterisk
+
+    let displayValue =
+      hasRes || simplePrices
+        ? this.game.getDisplayValueExt(price.val)
+        : this.game.getDisplayValueExt(res.value) +
+          " / " +
+          this.game.getDisplayValueExt(price.val) +
+          asterisk;
+    const resPerTick = this.game.getResourcePerTick(res.name, true);
+    let eta = 0;
+    if (!hasRes && resPerTick > 0 && !simplePrices) {
+      eta =
+        (price.val - res.value) /
+        (resPerTick * this.game.getTicksPerSecondUI());
+      if (eta >= 1) {
+        displayValue += " (" + this.game.toDisplaySeconds(eta) + ")";
+      }
+    }
+
+    if (!indent) {
+      indent = 0;
+    }
+
+    const result = {
+      title: res.title || res.name,
+      name: price.name,
+      val: price.val,
+      hasResources: hasRes,
+      displayValue: displayValue,
+      indent: indent,
+      eta: eta,
+      hasLimitIssue: hasLimitIssue,
+    };
+
+    // unroll prices to the raw resources
+    if (!hasRes && res.craftable && !simplePrices && res.name != "wood") {
+      const craft = this.game.workshop.getCraft(res.name);
+      const diff = price.val - res.value;
+      // Only unroll if we've unlocked the craft; don't unroll infinite prices
+      if (craft.unlocked && isFinite(diff)) {
+        const craftRatio = this.game.getResCraftRatio(res.name);
+        result.title = "+ " + result.title;
+        result.children = [];
+
+        const components = this.game.workshop.getCraftPrice(craft);
+        for (const j in components) {
+          // Round up to the nearest craftable amount
+          let val = Math.ceil((components[j].val * diff) / (1 + craftRatio));
+          const remainder = val % components[j].val;
+          if (remainder != 0 && isFinite(remainder)) {
+            val += components[j].val - remainder;
+          }
+
+          const comp = {
+            name: components[j].name,
+            val: val,
+            baseVal: components[j].val,
+          };
+
+          const compResult = this._createPriceLineModel(
+            comp,
+            simplePrices,
+            indent + 1,
+          );
+          result.children.push(compResult);
+        }
+      }
+    }
+
+    return result;
+  }
+
+  fetchExtendedModel(model) {
+    model.priceModels = this._buildPriceModels(model);
+    model.flavor = this.getFlavor(model);
+    this.updateEffectModels(model);
+  }
+
+  _buildPriceModels(model) {
+    const prices = model.prices;
+    const priceModels = [];
+
+    if (prices) {
+      for (let i = 0; i < prices.length; i++) {
+        const price = prices[i];
+        priceModels.push(this.createPriceLineModel(model, price));
+      }
+    }
+    return priceModels;
+  }
+
+  updateEffectModels(model) {
+    const effectsList = this.getEffects(model);
+    model.effectModels = [];
+    if (!effectsList || Object.keys(effectsList).length === 0) {
+      return;
+    }
+
+    //-----------------------------------------
+    let displayEffects = effectsList;
+    const isEffectMultiplierEnabled =
+      model.multiplyEffects && this.game.ui.isEffectMultiplierEnabled();
+    if (isEffectMultiplierEnabled) {
+      displayEffects = this.getTotalEffects(model) || effectsList;
+    }
+    for (const effectName in effectsList) {
+      const effectMeta = this.game.getEffectMeta(effectName);
+      let effectValue = displayEffects[effectName];
+      if (
+        !isEffectMultiplierEnabled &&
+        effectMeta.calculation !== "nonProportional"
+      ) {
+        const nextEffectValue = this.getNextEffectValue(model, effectName);
+        if (nextEffectValue) {
+          effectValue =
+            nextEffectValue * (model.metadata.on + 1) -
+            effectValue * model.metadata.on;
+        }
+      }
+
+      const displayParams = this.game.getEffectDisplayParams(
+        effectName,
+        effectValue,
+        false /*showIfZero*/,
+      );
+      //The function might have returned null if this is the type of effect that's supposed to be hidden.
+      if (displayParams) {
+        model.effectModels.push(displayParams);
+      }
+    }
+  }
+
+  isPrecraftAvailable(model) {
+    for (const i in model.prices) {
+      const price = model.prices[i];
+      if (price.name == "wood") {
+        if (this.game.village.getKittens() == 0) {
+          //(We don't want any kittens starving to death.)
+          return true;
+        }
+        //Else, treat wood as non-craftable
+        continue;
+      }
+      if (price.name == "tears") {
+        return true;
+      }
+      const res = this.game.resPool.get(price.name);
+      if (res.craftable) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  //craftWood: also convert catnip into the wood shortfall (long-press precraft). Off by default
+  //since crafting wood while kittens are present risks catnip starvation.
+  precraft(model, craftWood) {
+    this.fetchExtendedModel(model);
+    for (const i in model.priceModels) {
+      const price = model.priceModels[i];
+      this._precraftRes(price, craftWood);
+    }
+  }
+
+  _precraftRes(price, craftWood) {
+    if (price.children) {
+      for (const i in price.children) {
+        this._precraftRes(price.children[i], craftWood);
+      }
+    }
+
+    const game = this.game;
+    if (game.resPool.isStorageLimited([price])) {
+      //Do not precraft if we cannot afford it anyways
+      return;
+    }
+    const res = game.resPool.get(price.name);
+    const amt = price.val - res.value;
+    if (amt <= 0) {
+      return;
+    }
+    if (res.name == "wood" && game.village.getKittens() > 0 && !craftWood) {
+      //Don't craft wood if we have kittens, as there's risk of causing starvation
+      return;
+    }
+    if (res.craftable && game.workshop.getCraft(res.name).unlocked) {
+      const baseAmt = amt / (1 + game.getResCraftRatio(res.name));
+      game.workshop.craft(
+        res.name,
+        baseAmt,
+        false /*no undo*/,
+        true /*force all*/,
+      );
+    }
+    if (res.name == "tears" && game.religion.getHasUnlockedUnicornSacrifice()) {
+      game.religion.sacrificeUnicornsToTarget(amt);
     }
   }
 }
@@ -1424,250 +1636,6 @@ class Button extends com.nuclearunicorn.core.Control {
 
 registerClass("com.nuclearunicorn.game.ui.Button", Button);
 
-class ButtonModernController extends ButtonController {
-  defaults() {
-    const result = super.defaults();
-
-    result.simplePrices = true;
-    result.hasResourceHover = false;
-    result.tooltipName = false;
-    return result;
-  }
-
-  getFlavor(_model) {
-    return undefined;
-  }
-
-  getEffects(_model) {
-    return undefined;
-  }
-
-  getTotalEffects(_model) {
-    return undefined;
-  }
-
-  getNextEffectValue(_model, _effectName) {
-    return undefined;
-  }
-
-  createPriceLineModel(model, price) {
-    return this._createPriceLineModel(price, model.simplePrices);
-  }
-
-  _createPriceLineModel(price, simplePrices, indent) {
-    const res = this.game.resPool.get(price.name);
-    const hasRes = res.value >= price.val;
-
-    let hasLimitIssue =
-      res.maxValue &&
-      ((price.val > res.maxValue && !indent) || price.baseVal > res.maxValue);
-    if (price.val == Infinity && !indent) {
-      hasLimitIssue = true; //The player can't have infinite of any resource.
-    }
-    const asterisk = hasLimitIssue ? "*" : ""; //mark limit issues with asterisk
-
-    let displayValue =
-      hasRes || simplePrices
-        ? this.game.getDisplayValueExt(price.val)
-        : this.game.getDisplayValueExt(res.value) +
-          " / " +
-          this.game.getDisplayValueExt(price.val) +
-          asterisk;
-    const resPerTick = this.game.getResourcePerTick(res.name, true);
-    let eta = 0;
-    if (!hasRes && resPerTick > 0 && !simplePrices) {
-      eta =
-        (price.val - res.value) /
-        (resPerTick * this.game.getTicksPerSecondUI());
-      if (eta >= 1) {
-        displayValue += " (" + this.game.toDisplaySeconds(eta) + ")";
-      }
-    }
-
-    if (!indent) {
-      indent = 0;
-    }
-
-    const result = {
-      title: res.title || res.name,
-      name: price.name,
-      val: price.val,
-      hasResources: hasRes,
-      displayValue: displayValue,
-      indent: indent,
-      eta: eta,
-      hasLimitIssue: hasLimitIssue,
-    };
-
-    // unroll prices to the raw resources
-    if (!hasRes && res.craftable && !simplePrices && res.name != "wood") {
-      const craft = this.game.workshop.getCraft(res.name);
-      const diff = price.val - res.value;
-      // Only unroll if we've unlocked the craft; don't unroll infinite prices
-      if (craft.unlocked && isFinite(diff)) {
-        const craftRatio = this.game.getResCraftRatio(res.name);
-        result.title = "+ " + result.title;
-        result.children = [];
-
-        const components = this.game.workshop.getCraftPrice(craft);
-        for (const j in components) {
-          // Round up to the nearest craftable amount
-          let val = Math.ceil((components[j].val * diff) / (1 + craftRatio));
-          const remainder = val % components[j].val;
-          if (remainder != 0 && isFinite(remainder)) {
-            val += components[j].val - remainder;
-          }
-
-          const comp = {
-            name: components[j].name,
-            val: val,
-            baseVal: components[j].val,
-          };
-
-          const compResult = this._createPriceLineModel(
-            comp,
-            simplePrices,
-            indent + 1,
-          );
-          result.children.push(compResult);
-        }
-      }
-    }
-
-    return result;
-  }
-
-  fetchExtendedModel(model) {
-    super.fetchExtendedModel(model);
-    model.flavor = this.getFlavor(model);
-    this.updateEffectModels(model);
-  }
-
-  updateEffectModels(model) {
-    const effectsList = this.getEffects(model);
-    model.effectModels = [];
-    if (!effectsList || Object.keys(effectsList).length === 0) {
-      return;
-    }
-
-    //-----------------------------------------
-    let displayEffects = effectsList;
-    const isEffectMultiplierEnabled =
-      model.multiplyEffects && this.game.ui.isEffectMultiplierEnabled();
-    if (isEffectMultiplierEnabled) {
-      displayEffects = this.getTotalEffects(model) || effectsList;
-    }
-    for (const effectName in effectsList) {
-      const effectMeta = this.game.getEffectMeta(effectName);
-      let effectValue = displayEffects[effectName];
-      if (
-        !isEffectMultiplierEnabled &&
-        effectMeta.calculation !== "nonProportional"
-      ) {
-        const nextEffectValue = this.getNextEffectValue(model, effectName);
-        if (nextEffectValue) {
-          effectValue =
-            nextEffectValue * (model.metadata.on + 1) -
-            effectValue * model.metadata.on;
-        }
-      }
-
-      const displayParams = this.game.getEffectDisplayParams(
-        effectName,
-        effectValue,
-        false /*showIfZero*/,
-      );
-      //The function might have returned null if this is the type of effect that's supposed to be hidden.
-      if (displayParams) {
-        model.effectModels.push(displayParams);
-      }
-    }
-  }
-
-  isPrecraftAvailable(model) {
-    for (const i in model.prices) {
-      const price = model.prices[i];
-      if (price.name == "wood") {
-        if (this.game.village.getKittens() == 0) {
-          //(We don't want any kittens starving to death.)
-          return true;
-        }
-        //Else, treat wood as non-craftable
-        continue;
-      }
-      if (price.name == "tears") {
-        return true;
-      }
-      const res = this.game.resPool.get(price.name);
-      if (res.craftable) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  //craftWood: also convert catnip into the wood shortfall (long-press precraft). Off by default
-  //since crafting wood while kittens are present risks catnip starvation.
-  precraft(model, craftWood) {
-    this.fetchExtendedModel(model);
-    for (const i in model.priceModels) {
-      const price = model.priceModels[i];
-      this._precraftRes(price, craftWood);
-    }
-  }
-
-  _precraftRes(price, craftWood) {
-    if (price.children) {
-      for (const i in price.children) {
-        this._precraftRes(price.children[i], craftWood);
-      }
-    }
-
-    const game = this.game;
-    if (game.resPool.isStorageLimited([price])) {
-      //Do not precraft if we cannot afford it anyways
-      return;
-    }
-    const res = game.resPool.get(price.name);
-    const amt = price.val - res.value;
-    if (amt <= 0) {
-      return;
-    }
-    if (res.name == "wood" && game.village.getKittens() > 0 && !craftWood) {
-      //Don't craft wood if we have kittens, as there's risk of causing starvation
-      return;
-    }
-    if (res.craftable && game.workshop.getCraft(res.name).unlocked) {
-      const baseAmt = amt / (1 + game.getResCraftRatio(res.name));
-      game.workshop.craft(
-        res.name,
-        baseAmt,
-        false /*no undo*/,
-        true /*force all*/,
-      );
-    }
-    if (res.name == "tears" && game.religion.getHasUnlockedUnicornSacrifice()) {
-      game.religion.sacrificeUnicornsToTarget(amt);
-    }
-  }
-
-  getName(model) {
-    if (this.controllerOpts.getName) {
-      return this.controllerOpts.getName.apply(this, arguments);
-    }
-    const name =
-      '<div class="label"><span class="label-content">' +
-      model.options.name +
-      "</span></div>";
-    return name;
-  }
-}
-
-registerClass(
-  "com.nuclearunicorn.game.ui.ButtonModernController",
-  ButtonModernController,
-);
-
 /*
  * Restyled button with slightly more sophisticated tooltip mechanism
  */
@@ -1747,7 +1715,7 @@ class ButtonModern extends com.nuclearunicorn.game.ui.Button {
 
 registerClass("com.nuclearunicorn.game.ui.ButtonModern", ButtonModern);
 
-class BuildingBtnController extends ButtonModernController {
+class BuildingBtnController extends ButtonController {
   initModel(options) {
     const model = super.initModel(options);
     model.metadata = this.getMetadata(model);

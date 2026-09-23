@@ -3733,7 +3733,7 @@ dojo.declare(
 );
 
 class GatherCatnipButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   buyItem(_model, _event) {
     const self = this;
@@ -3763,7 +3763,7 @@ registerClass(
 );
 
 class RefineCatnipButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   fetchModel(options) {
     const model = super.fetchModel(options);

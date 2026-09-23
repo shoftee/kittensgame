@@ -3270,9 +3270,7 @@ registerClass(
   UpgradeHQController,
 );
 
-class BiomeBtnController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
-{
+class BiomeBtnController extends com.nuclearunicorn.game.ui.ButtonController {
   fetchModel(options) {
     if (!this.biome) {
       this.biome = this.game.village.getBiome(options.id);
@@ -4843,7 +4841,7 @@ class Loadout {
 registerClass("com.nuclearunicorn.game.village.Loadout", Loadout);
 
 class LoadoutButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   defaults() {
     const result = super.defaults(...arguments);
@@ -4938,9 +4936,7 @@ registerClass(
   LoadoutButtonController,
 );
 
-class JobButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
-{
+class JobButtonController extends com.nuclearunicorn.game.ui.ButtonController {
   defaults() {
     const result = super.defaults();
     result.tooltipName = true;
@@ -5127,7 +5123,7 @@ registerClass(
 );
 
 class VillageButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   defaults() {
     const result = super.defaults();
