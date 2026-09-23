@@ -2,7 +2,7 @@ import React from "react";
 import clsx from "clsx";
 import { usePerMount, useForceUpdate } from "./hooks";
 import WPanel from "./WPanel";
-import WButton, { buildTogglableLinkLists, withFeedback } from "./WButton";
+import WButton, { buildTogglableSegmentLists, withFeedback } from "./WButton";
 
 const WShatterButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
@@ -16,13 +16,13 @@ const WShatterButton: React.FC = () => {
     prices: [{ name: "timeCrystal", val: 1 }],
   });
 
-  const links = [
+  const segments = [
     model.tenErasLink,
     model.previousCycleLink,
     model.nextCycleLink,
   ];
   if (model.customLink) {
-    links.push(model.customLink);
+    segments.push(model.customLink);
   }
 
   return (
@@ -35,7 +35,7 @@ const WShatterButton: React.FC = () => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={links}
+      segments={segments}
     />
   );
 };
@@ -51,11 +51,11 @@ const WUseHeatButton: React.FC = () => {
     description: $I("time.use.heat.desc"),
   });
 
-  const links: ButtonLinkModel[] = [
+  const segments: ButtonSegmentModel[] = [
     { ...model.useAllLink, cssClass: "rightestLink" },
   ];
   if (model.customLink) {
-    links.push(model.customLink);
+    segments.push(model.customLink);
   }
 
   return (
@@ -68,7 +68,7 @@ const WUseHeatButton: React.FC = () => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={links}
+      segments={segments}
     />
   );
 };
@@ -92,8 +92,8 @@ const WChronoforgeUpgradeButton: React.FC<{ id: string }> = ({ id }) => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={[
-        ...buildTogglableLinkLists(model, controller, forceUpdate),
+      segments={[
+        ...buildTogglableSegmentLists(model, controller, forceUpdate),
         ...(model.toggleAutomationLink
           ? [withFeedback(model.toggleAutomationLink, forceUpdate)]
           : []),

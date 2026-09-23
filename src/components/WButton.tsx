@@ -7,8 +7,8 @@ interface WButtonProps<O extends ButtonOptions> {
   model: ButtonModel<O>;
   onAction: (event: MouseEvent | KeyboardEvent) => void;
   tooltip?: () => TooltipPayload;
-  /** Flat links render inline; nested arrays render as hover link lists. */
-  links?: Array<ButtonLinkModel | ButtonLinkModel[]>;
+  /** Flat segments render inline; nested arrays render as hover segment lists. */
+  segments?: Array<ButtonSegmentModel | ButtonSegmentModel[]>;
   className?: string;
 }
 
@@ -16,7 +16,7 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
   model,
   onAction,
   tooltip,
-  links,
+  segments,
   className,
 }: WButtonProps<O>) => {
   const domNodeRef = React.useRef<HTMLDivElement>(null);
@@ -80,11 +80,11 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
           className="btnTitle"
           dangerouslySetInnerHTML={{ __html: model.name }}
         />
-        {(links ?? []).map((entry, i) =>
+        {(segments ?? []).map((entry, i) =>
           Array.isArray(entry) ? (
-            <WDropdownLink key={i} links={entry} />
+            <WDropdownSegment key={i} segments={entry} />
           ) : entry.visible !== false ? (
-            <WButtonLink key={i} link={entry} animate={animate} />
+            <WButtonSegment key={i} segment={entry} animate={animate} />
           ) : null,
         )}
       </div>
@@ -103,24 +103,27 @@ declare global {
   }
 }
 
-interface WButtonLinkProps {
-  link: ButtonLinkModel;
+interface WButtonSegmentProps {
+  segment: ButtonSegmentModel;
   animate: () => void;
 }
 
-const WButtonLink: React.FC<WButtonLinkProps> = ({ link, animate }) => {
+const WButtonSegment: React.FC<WButtonSegmentProps> = ({
+  segment,
+  animate,
+}) => {
   const domNodeRef = React.useRef<HTMLAnchorElement>(null);
   return (
     <a
       ref={domNodeRef}
       href="#"
-      className={clsx(link.title.length > 4 && "small", link.cssClass)}
+      className={clsx(segment.title.length > 4 && "small", segment.cssClass)}
       style={{
         paddingLeft: "2px",
         float: "right",
         cursor: "pointer",
       }}
-      title={link.tooltip}
+      title={segment.tooltip}
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -128,24 +131,24 @@ const WButtonLink: React.FC<WButtonLinkProps> = ({ link, animate }) => {
           return;
         }
         animate();
-        link.handler(event.nativeEvent);
+        segment.handler(event.nativeEvent);
       }}
     >
-      {link.title}
-      {link.tooltipPayload && (
+      {segment.title}
+      {segment.tooltipPayload && (
         <WTooltipContent target={domNodeRef} left={300}>
-          {link.tooltipPayload}
+          {segment.tooltipPayload}
         </WTooltipContent>
       )}
     </a>
   );
 };
 
-interface WDropdownLinkProps {
-  links: ButtonLinkModel[];
+interface WDropdownSegmentProps {
+  segments: ButtonSegmentModel[];
 }
 
-const WDropdownLink: React.FC<WDropdownLinkProps> = ({ links }) => {
+const WDropdownSegment: React.FC<WDropdownSegmentProps> = ({ segments }) => {
   const rootRef = React.useRef<HTMLAnchorElement>(null);
   const [open, setOpen] = React.useState(false);
   const [left, setLeft] = React.useState<number>();
@@ -156,18 +159,19 @@ const WDropdownLink: React.FC<WDropdownLinkProps> = ({ links }) => {
     }
   });
 
-  if (!links.length) {
+  if (!segments.length) {
     return null;
   }
 
-  const onLinkClick = (link: ButtonLinkModel) => (event: React.MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    if (game.isReadOnly()) {
-      return;
-    }
-    link.handler(event.nativeEvent);
-  };
+  const onSegmentClick =
+    (segment: ButtonSegmentModel) => (event: React.MouseEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (game.isReadOnly()) {
+        return;
+      }
+      segment.handler(event.nativeEvent);
+    };
 
   return (
     <div
@@ -178,12 +182,15 @@ const WDropdownLink: React.FC<WDropdownLinkProps> = ({ links }) => {
       <a
         ref={rootRef}
         href="#"
-        className={clsx(links[0].id && links[0].id + "Link", links[0].cssClass)}
+        className={clsx(
+          segments[0].id && segments[0].id + "Link",
+          segments[0].cssClass,
+        )}
         style={{ display: "block", float: "right" }}
-        title={links[0].tooltip ?? links[0].title}
-        onClick={onLinkClick(links[0])}
+        title={segments[0].tooltip ?? segments[0].title}
+        onClick={onSegmentClick(segments[0])}
       >
-        {links[0].title}
+        {segments[0].title}
       </a>
       <div
         className="linkContent"
@@ -196,16 +203,16 @@ const WDropdownLink: React.FC<WDropdownLinkProps> = ({ links }) => {
           ...(left !== undefined && { left }),
         }}
       >
-        {links.slice(1).map((link, i) => (
+        {segments.slice(1).map((segment, i) => (
           <a
             key={i}
             href="#"
             className="dropdown-link"
             style={{ display: "block" }}
-            title={link.tooltip ?? link.title}
-            onClick={onLinkClick(link)}
+            title={segment.tooltip ?? segment.title}
+            onClick={onSegmentClick(segment)}
           >
-            {link.title}
+            {segment.title}
           </a>
         ))}
       </div>
@@ -220,11 +227,11 @@ interface TogglableButtonController {
   onAll(model: BuildingBtnModel): void;
 }
 
-function buildTogglableLinkLists(
+function buildTogglableSegmentLists(
   model: BuildingBtnModel,
   controller: TogglableButtonController,
   forceUpdate: () => void,
-): Array<ButtonLinkModel | ButtonLinkModel[]> {
+): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
   if (!model.togglable) {
     return [];
   }
@@ -271,13 +278,13 @@ function buildTogglableLinkLists(
 }
 
 function withFeedback(
-  link: ButtonLinkModel,
+  segment: ButtonSegmentModel,
   forceUpdate: () => void,
-): ButtonLinkModel {
+): ButtonSegmentModel {
   return {
-    ...link,
+    ...segment,
     handler: (event) => {
-      link.handler(event);
+      segment.handler(event);
       forceUpdate();
     },
   };
@@ -285,5 +292,5 @@ function withFeedback(
 
 window.WButton = WButton;
 
-export { buildTogglableLinkLists, withFeedback };
+export { buildTogglableSegmentLists, withFeedback };
 export default WButton;

@@ -21,18 +21,18 @@ const WCraftButton: React.FC<WCraftButtonProps> = ({ craft, controller }) => {
     prices: game.workshop.getCraftPrice(craft),
   });
 
-  const links: Array<ButtonLinkModel | ButtonLinkModel[]> = [
-    model.unassignCraftLinks.map((link) => ({
-      ...link,
+  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [
+    model.unassignCraftLinks.map((segment) => ({
+      ...segment,
       handler: (event: Event) => {
-        link.handler(event);
+        segment.handler(event);
         forceUpdate();
       },
     })),
-    model.assignCraftLinks.map((link) => ({
-      ...link,
+    model.assignCraftLinks.map((segment) => ({
+      ...segment,
       handler: (event: Event) => {
-        link.handler(event);
+        segment.handler(event);
         forceUpdate();
       },
     })),
@@ -53,7 +53,7 @@ const WCraftButton: React.FC<WCraftButtonProps> = ({ craft, controller }) => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={links}
+      segments={segments}
     />
   );
 };

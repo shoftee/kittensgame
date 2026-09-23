@@ -58,39 +58,39 @@ interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
 
 /** AccelerateTimeBtnController's on/off toggle link. */
 interface AccelerateTimeBtnModel extends ButtonModel<ButtonOptions> {
-  toggle: ButtonLinkModel;
+  toggle: ButtonSegmentModel;
 }
 
 /** ShatterTCBtnController's cycle-jump links, rebuilt on every fetchModel. */
 interface ShatterTCBtnModel extends ButtonModel<ButtonOptions> {
-  tenErasLink: ButtonLinkModel;
-  previousCycleLink: ButtonLinkModel;
-  nextCycleLink: ButtonLinkModel;
+  tenErasLink: ButtonSegmentModel;
+  previousCycleLink: ButtonSegmentModel;
+  nextCycleLink: ButtonSegmentModel;
   /** Present only while the shatterYearBoost effect is non-zero. */
-  customLink?: ButtonLinkModel;
+  customLink?: ButtonSegmentModel;
 }
 
 /** UseHeatBtnController's use-all link (plus the optional custom shatter link). */
 interface UseHeatBtnModel extends ButtonModel<ButtonOptions> {
-  useAllLink: ButtonLinkModel;
-  customLink?: ButtonLinkModel;
+  useAllLink: ButtonSegmentModel;
+  customLink?: ButtonSegmentModel;
 }
 
 /** Model fields the building-button controllers attach in fetchModel. */
 interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
   metadata: any;
   togglable?: boolean;
-  togglableOnOffLink?: ButtonLinkModel;
-  toggleAutomationLink?: ButtonLinkModel;
+  togglableOnOffLink?: ButtonSegmentModel;
+  toggleAutomationLink?: ButtonSegmentModel;
   showSellLink?: boolean;
   hasSellLink?: boolean;
   /** Staged-building stage switch links (js/buildings.js). */
-  stageLinks?: ButtonLinkModel[];
+  stageLinks?: ButtonSegmentModel[];
 }
 
 /** RefineCatnipButtonController's bulk-refine link (js/buildings.js). */
 interface RefineCatnipBtnModel extends ButtonModel<ButtonOptions> {
-  x100Link: ButtonLinkModel;
+  x100Link: ButtonSegmentModel;
 }
 
 /** The craft-button model's engineer-assignment link lists (js/workshop.js). */
@@ -98,19 +98,19 @@ interface CraftBtnModel extends ButtonModel<ButtonOptions> {
   /** The CraftRecipe this button crafts. */
   craft: CraftRecipe;
   /** [-]/[+]/[-25]/[+25]/... engineer assignment links; empty without mechanization. */
-  assignCraftLinks: ButtonLinkModel[];
-  unassignCraftLinks: ButtonLinkModel[];
+  assignCraftLinks: ButtonSegmentModel[];
+  unassignCraftLinks: ButtonSegmentModel[];
 }
 
 /** The sacrifice/refine transform buttons' links, rebuilt on every fetchModel. */
 interface TransformBtnModel extends ButtonModel<ButtonOptions> {
-  fifthLink: ButtonLinkModel;
-  halfLink: ButtonLinkModel;
-  allLink: ButtonLinkModel;
+  fifthLink: ButtonSegmentModel;
+  halfLink: ButtonSegmentModel;
+  allLink: ButtonSegmentModel;
 }
 
 /** The quantity link data RefineTearsBtnController emits; the view owns the handler. */
-interface RefineTearsLinkModel {
+interface RefineTearsSegmentModel {
   title: string;
   visible: boolean;
   count: number;
@@ -119,8 +119,8 @@ interface RefineTearsLinkModel {
 /** The village job button's live job plus assign/unassign link lists. */
 interface JobBtnModel extends ButtonModel<ButtonOptions & { job: string }> {
   job: Job;
-  unassignLinks: ButtonLinkModel[];
-  assignLinks: ButtonLinkModel[];
+  unassignLinks: ButtonSegmentModel[];
+  assignLinks: ButtonSegmentModel[];
 }
 
 /** The loadout button's edit-links list and pin link. */
@@ -130,15 +130,15 @@ interface LoadoutBtnModel extends ButtonModel<
 
 /** The hunt button's squad-count links, rebuilt on every fetchModel. */
 interface HuntBtnModel extends ButtonModel<ButtonOptions> {
-  fifthLink: ButtonLinkModel;
-  halfLink: ButtonLinkModel;
-  allLink: ButtonLinkModel;
+  fifthLink: ButtonSegmentModel;
+  halfLink: ButtonSegmentModel;
+  allLink: ButtonSegmentModel;
 }
 
 /** The festival button's multi-hold links, rebuilt on every fetchModel. */
 interface FestivalBtnModel extends ButtonModel<ButtonOptions> {
-  x10Link: ButtonLinkModel;
-  x100Link: ButtonLinkModel;
+  x10Link: ButtonSegmentModel;
+  x100Link: ButtonSegmentModel;
 }
 
 /** The biome button's live biome plus its togglable flag. */
@@ -149,9 +149,9 @@ interface BiomeBtnModel extends ButtonModel<ButtonOptions> {
 }
 
 interface RefineTearsBtnModel extends ButtonModel<ButtonOptions> {
-  fiveLink: RefineTearsLinkModel;
-  twentyFiveLink: RefineTearsLinkModel;
-  hundredLink: RefineTearsLinkModel;
+  fiveLink: RefineTearsSegmentModel;
+  twentyFiveLink: RefineTearsSegmentModel;
+  hundredLink: RefineTearsSegmentModel;
 }
 
 /** One rendered price line; children are unrolled sub-components. */
@@ -190,7 +190,7 @@ interface ButtonTooltipModel<
 }
 
 /** A small in-button link (toggle, use-all, shatter amount) built by fetchModel. */
-interface ButtonLinkModel {
+interface ButtonSegmentModel {
   /** Misleading name, actually the button text. */
   title: string;
   /** List links only: drives the `<id>Link` CSS class on the root anchor. */

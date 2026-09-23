@@ -6,7 +6,7 @@ import {
   useContextForceUpdate,
 } from "./ForceUpdateContext";
 import { usePerMount, useUiUpdate } from "./hooks";
-import WButton, { buildTogglableLinkLists, withFeedback } from "./WButton";
+import WButton, { buildTogglableSegmentLists, withFeedback } from "./WButton";
 
 const AGGREGATE_GROUPS = ["all", "available", "allEnabled", "togglable", "iw"];
 
@@ -15,7 +15,7 @@ const hasVisibleBuildings = (group: BuildingGroup): boolean =>
   group.buildings.some((name) => game.bld.get(name).unlocked);
 
 interface WCoreButtonProps {
-  model: ButtonModel<ButtonOptions> & { x100Link?: ButtonLinkModel };
+  model: ButtonModel<ButtonOptions> & { x100Link?: ButtonSegmentModel };
   controller:
     | classes.game.ui.GatherCatnipButtonController
     | classes.game.ui.RefineCatnipButtonController;
@@ -24,9 +24,9 @@ interface WCoreButtonProps {
 const WCoreButton: React.FC<WCoreButtonProps> = ({ model, controller }) => {
   const forceUpdate = useContextForceUpdate();
 
-  const links: ButtonLinkModel[] = [];
+  const segments: ButtonSegmentModel[] = [];
   if (model.x100Link) {
-    links.push(withFeedback(model.x100Link, forceUpdate));
+    segments.push(withFeedback(model.x100Link, forceUpdate));
   }
 
   return (
@@ -39,7 +39,7 @@ const WCoreButton: React.FC<WCoreButtonProps> = ({ model, controller }) => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={links}
+      segments={segments}
     />
   );
 };
@@ -55,9 +55,9 @@ const WBuildingButton: React.FC<WBuildingButtonProps> = ({
 }) => {
   const forceUpdate = useContextForceUpdate();
 
-  const links: Array<ButtonLinkModel | ButtonLinkModel[]> = [];
+  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [];
   if (model.showSellLink) {
-    links.push({
+    segments.push({
       title: $I("btn.sell.minor"),
       handler: (event) => {
         controller.sell(event, model);
@@ -66,16 +66,16 @@ const WBuildingButton: React.FC<WBuildingButtonProps> = ({
       tooltipPayload: () => ButtonModernHelper.getSellTooltip(game, model),
     });
   }
-  links.push(...buildTogglableLinkLists(model, controller, forceUpdate));
+  segments.push(...buildTogglableSegmentLists(model, controller, forceUpdate));
   if (model.togglableOnOffLink) {
-    links.push(withFeedback(model.togglableOnOffLink, forceUpdate));
+    segments.push(withFeedback(model.togglableOnOffLink, forceUpdate));
   }
   if (model.toggleAutomationLink) {
-    links.push(withFeedback(model.toggleAutomationLink, forceUpdate));
+    segments.push(withFeedback(model.toggleAutomationLink, forceUpdate));
   }
   if (model.stageLinks) {
-    links.push(
-      ...model.stageLinks.map((link) => withFeedback(link, forceUpdate)),
+    segments.push(
+      ...model.stageLinks.map((segment) => withFeedback(segment, forceUpdate)),
     );
   }
 
@@ -98,7 +98,7 @@ const WBuildingButton: React.FC<WBuildingButtonProps> = ({
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={links}
+      segments={segments}
     />
   );
 };

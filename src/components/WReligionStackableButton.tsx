@@ -2,7 +2,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { useContextForceUpdate } from "./ForceUpdateContext";
-import { buildTogglableLinkLists } from "./WButton";
+import { buildTogglableSegmentLists } from "./WButton";
 import WButton from "./WButton";
 
 const WReligionStackableButton: React.FC<{
@@ -16,9 +16,9 @@ const WReligionStackableButton: React.FC<{
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel(options);
 
-  const links: Array<ButtonLinkModel | ButtonLinkModel[]> = [];
+  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [];
   if (model.hasSellLink) {
-    links.push({
+    segments.push({
       title: $I("btn.sell.minor"),
       handler: (event) => {
         controller.sell(event, model);
@@ -27,7 +27,7 @@ const WReligionStackableButton: React.FC<{
       tooltipPayload: () => ButtonModernHelper.getSellTooltip(game, model),
     });
   }
-  links.push(...buildTogglableLinkLists(model, controller, forceUpdate));
+  segments.push(...buildTogglableSegmentLists(model, controller, forceUpdate));
 
   return (
     <WButton
@@ -41,7 +41,7 @@ const WReligionStackableButton: React.FC<{
         forceUpdate();
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={links}
+      segments={segments}
     />
   );
 };

@@ -21,7 +21,7 @@ const WTransformButton: React.FC<{
         forceUpdate();
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={[model.allLink, model.halfLink, model.fifthLink]}
+      segments={[model.allLink, model.halfLink, model.fifthLink]}
     />
   );
 };
@@ -33,16 +33,18 @@ const WRefineTearsButton: React.FC<{
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel(options);
 
-  const links = [model.hundredLink, model.twentyFiveLink, model.fiveLink].map(
-    (link) => ({
-      title: link.title,
-      visible: link.visible,
-      handler: () => {
-        controller.buyItem(model, null, link.count);
-        forceUpdate();
-      },
-    }),
-  );
+  const segments = [
+    model.hundredLink,
+    model.twentyFiveLink,
+    model.fiveLink,
+  ].map((segment) => ({
+    title: segment.title,
+    visible: segment.visible,
+    handler: () => {
+      controller.buyItem(model, null, segment.count);
+      forceUpdate();
+    },
+  }));
 
   return (
     <WButton
@@ -52,7 +54,7 @@ const WRefineTearsButton: React.FC<{
         forceUpdate();
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={links}
+      segments={segments}
     />
   );
 };

@@ -46,7 +46,7 @@ const WBiomeButton: React.FC<{ biome: Biome }> = ({ biome }) => {
     prices: [],
   });
 
-  const links: Array<ButtonLinkModel | ButtonLinkModel[]> = [
+  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [
     [
       {
         id: "off1",
@@ -126,7 +126,7 @@ const WBiomeButton: React.FC<{ biome: Biome }> = ({ biome }) => {
           </div>
         );
       }}
-      links={links}
+      segments={segments}
     />
   );
 };

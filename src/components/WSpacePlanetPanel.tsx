@@ -2,7 +2,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { useContextForceUpdate } from "./ForceUpdateContext";
-import { buildTogglableLinkLists } from "./WButton";
+import { buildTogglableSegmentLists } from "./WButton";
 import { usePerMount } from "./hooks";
 import WButton from "./WButton";
 import WPanel from "./WPanel";
@@ -19,9 +19,9 @@ const WPlanetBuildingButton: React.FC<WPlanetBuildingButtonProps> = ({
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel({ id });
 
-  const links: Array<ButtonLinkModel | ButtonLinkModel[]> = [];
+  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [];
   if (model.hasSellLink) {
-    links.push({
+    segments.push({
       title: $I("btn.sell.minor"),
       handler: (event) => {
         controller.sell(event, model);
@@ -30,7 +30,7 @@ const WPlanetBuildingButton: React.FC<WPlanetBuildingButtonProps> = ({
       tooltipPayload: () => ButtonModernHelper.getSellTooltip(game, model),
     });
   }
-  links.push(...buildTogglableLinkLists(model, controller, forceUpdate));
+  segments.push(...buildTogglableSegmentLists(model, controller, forceUpdate));
 
   return (
     <WButton
@@ -49,7 +49,7 @@ const WPlanetBuildingButton: React.FC<WPlanetBuildingButtonProps> = ({
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={links}
+      segments={segments}
     />
   );
 };

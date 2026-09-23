@@ -116,7 +116,7 @@ function buildTradeLinks(
   race: Race,
   tradeMax: number | undefined,
   forceUpdate: () => void,
-): ButtonLinkModel[] {
+): ButtonSegmentModel[] {
   const half = tradeMax === undefined ? NaN : Math.floor(tradeMax / 2);
   const fifth = tradeMax === undefined ? NaN : Math.floor(tradeMax / 5);
   const usePercentage = game.opts.usePercentageConsumptionValues === true;
@@ -198,7 +198,7 @@ const WTradeButton: React.FC<{ race: Race }> = ({ race }) => {
       className="trade"
       onAction={(event) => controller.buyItem(model, event)}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={buildTradeLinks(
+      segments={buildTradeLinks(
         race,
         game.diplomacy.getMaxTradeAmt(race),
         forceUpdate,
@@ -218,7 +218,7 @@ const WEmbassyButton: React.FC<{ race: Race }> = ({ race }) => {
     race,
   });
 
-  const pinLink: ButtonLinkModel = {
+  const pinLink: ButtonSegmentModel = {
     title: race.pinned ? "[v]" : "[ ]",
     tooltip: race.pinned
       ? $I("trade.embassy.pinned")
@@ -237,7 +237,7 @@ const WEmbassyButton: React.FC<{ race: Race }> = ({ race }) => {
       model={model}
       onAction={(event) => controller.buyItem(model, event)}
       tooltip={() => EmbassyButtonHelper.getTooltipHTML(controller, model)}
-      links={[pinLink]}
+      segments={[pinLink]}
     />
   );
 };
@@ -258,7 +258,7 @@ const WAutoPinnedButton: React.FC<{ race: Race }> = ({ race }) => {
     },
   });
 
-  const pinLink: ButtonLinkModel = {
+  const pinLink: ButtonSegmentModel = {
     title: race.pinned ? "[v]" : "[ ]",
     tooltip: race.pinned
       ? $I("trade.embassy.pinned")
@@ -277,7 +277,7 @@ const WAutoPinnedButton: React.FC<{ race: Race }> = ({ race }) => {
       model={model}
       onAction={(event) => controller.buyItem(model, event)}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={[pinLink]}
+      segments={[pinLink]}
     />
   );
 };

@@ -67,14 +67,15 @@ const WVillageManagementPanel: React.FC = () => {
     ],
   });
   const festivalLink = (
-    link: ButtonLinkModel,
+    segment: ButtonSegmentModel,
     rightmost: boolean,
-  ): ButtonLinkModel => ({
-    title: link.title,
-    visible: link.visible,
-    cssClass: link.visible !== false && rightmost ? "rightestLink" : undefined,
+  ): ButtonSegmentModel => ({
+    title: segment.title,
+    visible: segment.visible,
+    cssClass:
+      segment.visible !== false && rightmost ? "rightestLink" : undefined,
     handler: () => {
-      link.handler(new Event("click"), (result: boolean) => {
+      segment.handler(new Event("click"), (result: boolean) => {
         if (result) {
           forceUpdate();
         }
@@ -144,14 +145,14 @@ const WVillageManagementPanel: React.FC = () => {
                 tooltip={() =>
                   ButtonModernHelper.getTooltipHTML(huntController, huntModel)
                 }
-                links={[
+                segments={[
                   huntModel.allLink,
                   huntModel.halfLink,
                   huntModel.fifthLink,
-                ].map((link) => ({
-                  ...link,
+                ].map((segment) => ({
+                  ...segment,
                   handler: (event: Event) => {
-                    link.handler(event);
+                    segment.handler(event);
                     forceUpdate();
                   },
                 }))}
@@ -173,7 +174,7 @@ const WVillageManagementPanel: React.FC = () => {
                     festivalModel,
                   )
                 }
-                links={[
+                segments={[
                   festivalLink(festivalModel.x100Link, true),
                   festivalLink(festivalModel.x10Link, false),
                 ]}

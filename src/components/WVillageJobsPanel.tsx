@@ -14,10 +14,10 @@ const WJobButton: React.FC<{
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel({ name: job.title, job: job.name });
 
-  const wrapLink = (link: ButtonLinkModel): ButtonLinkModel => ({
-    ...link,
+  const wrapLink = (segment: ButtonSegmentModel): ButtonSegmentModel => ({
+    ...segment,
     handler: () => {
-      link.handler(new Event("click"));
+      segment.handler(new Event("click"));
       forceUpdate();
     },
   });
@@ -38,7 +38,7 @@ const WJobButton: React.FC<{
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={[
+      segments={[
         model.unassignLinks.map(wrapLink),
         model.assignLinks.map(wrapLink),
       ]}
@@ -58,7 +58,7 @@ const WLoadoutButton: React.FC<{
   }
   const model = controller.fetchModel({ name: btnName, loadout });
 
-  const editLinks: ButtonLinkModel[] = [
+  const editLinks: ButtonSegmentModel[] = [
     {
       id: "save",
       title: $I("village.btn.loadout.save"),
@@ -92,7 +92,7 @@ const WLoadoutButton: React.FC<{
       },
     },
   ];
-  const pinLink: ButtonLinkModel = {
+  const pinLink: ButtonSegmentModel = {
     title: loadout.pinned ? "[v]" : "[ ]",
     handler: () => {
       loadout.pinned = !loadout.pinned;
@@ -108,7 +108,7 @@ const WLoadoutButton: React.FC<{
         forceUpdate();
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      links={[editLinks, pinLink]}
+      segments={[editLinks, pinLink]}
     />
   );
 };
