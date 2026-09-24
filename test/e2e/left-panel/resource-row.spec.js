@@ -3,7 +3,13 @@
 // here (real clicks, the table's gear toggle, live game data); all pure
 // rendering branches are unit-tested in test/w-resource-row.test.js.
 const { test, expect } = require("@playwright/test");
-const { loadGame, overrideGameEffects, tick } = require("../helpers");
+const {
+  loadGame,
+  overrideGameEffects,
+  tick,
+  observeErrors,
+  expectNoRealErrors,
+} = require("../helpers");
 
 const row = (page, name) => page.locator(".res-row.resource_" + name).first();
 
@@ -96,6 +102,38 @@ test.describe("row cells", () => {
     await expect(catnipRow).toBeVisible();
     await expect(catnipRow.locator(".resAmount")).toHaveText(/123/);
     await expect(catnipRow.locator(".maxRes")).toHaveText("/255K");
+  });
+});
+
+test.describe("row highlighting", () => {
+  let consoleErrors;
+
+  test.beforeEach(async ({ page }) => {
+    consoleErrors = observeErrors(page);
+    await loadGame(page);
+  });
+
+  test("setting the selected object highlights its priced resources, clearing unhighlights them", async ({
+    page,
+  }) => {
+    await showResource(page, "wood");
+    await showResource(page, "minerals");
+
+    await page.evaluate(() => {
+      game.setSelectedObject(game.bld.get("logHouse"));
+    });
+    await expect(row(page, "wood")).toHaveClass(/highlited/);
+    await expect(row(page, "minerals")).toHaveClass(/highlited/);
+
+    await page.evaluate(() => {
+      game.clearSelectedObject();
+    });
+    await expect(row(page, "wood")).not.toHaveClass(/highlited/);
+    await expect(row(page, "minerals")).not.toHaveClass(/highlited/);
+  });
+
+  test.afterEach(() => {
+    expectNoRealErrors(consoleErrors);
   });
 });
 
