@@ -1,11 +1,10 @@
 // E2E: the diplomacy embassy button's pin indicator.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupDiplomacyTest,
   openTradeTab,
   waitForTradeRaceElement,
   unlockRace,
-  expectNoRealErrors,
 } = require("./helpers");
 
 // The embassy button is the .modern in .trade-race .right that is NOT the
@@ -16,10 +15,8 @@ const embassyBtn = (page) =>
 const pinLink = (page) => embassyBtn(page).locator("a").first();
 
 test.describe("Diplomacy embassy button e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupDiplomacyTest(page);
+    await setupDiplomacyTest(page);
   });
 
   async function openEmbassyForLizards(page, options = {}) {
@@ -74,9 +71,5 @@ test.describe("Diplomacy embassy button e2e", () => {
     expect(
       await page.evaluate(() => game.diplomacy.get("lizards").pinned),
     ).toBe(false);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

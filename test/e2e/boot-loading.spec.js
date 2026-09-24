@@ -1,17 +1,12 @@
 // E2E coverage for the index.html loading screen: the progress bar must
 // actually move, monotonically, while modules load; the status line must
 // show the localized messages; the container must hide once boot finishes.
-const { test, expect } = require("@playwright/test");
-const {
-  interceptCoinGecko,
-  waitForGame,
-  collectModuleUrls,
-} = require("./helpers");
+const { test, expect } = require("./fixtures");
+const { waitForGame, collectModuleUrls } = require("./helpers");
 
 // Boot the game to completion and return the /res/ stylesheet URLs in
 // document order.
 async function bootAndListStylesheets(page) {
-  await interceptCoinGecko(page);
   await page.goto("/");
   await waitForGame(page);
   return page.evaluate(() =>
@@ -54,8 +49,6 @@ test.describe("index.html loading screen", () => {
   test("loading container hides and the game shows once boot finishes", async ({
     page,
   }) => {
-    await interceptCoinGecko(page);
-
     await page.goto("/");
     await waitForGame(page);
 
@@ -70,7 +63,6 @@ test.describe("index.html loading screen", () => {
   }) => {
     await observeLoadingNode(page, "loadingProgressBar", "value");
 
-    await interceptCoinGecko(page);
     await page.goto("/");
     await waitForGame(page);
 
@@ -89,7 +81,6 @@ test.describe("index.html loading screen", () => {
   }) => {
     await observeLoadingNode(page, "loadingProgressInfo", null);
 
-    await interceptCoinGecko(page);
     await page.goto("/");
     await waitForGame(page);
 
@@ -113,8 +104,6 @@ test.describe("index.html loading screen", () => {
   });
 
   test("version link is populated from version.json", async ({ page }) => {
-    await interceptCoinGecko(page);
-
     await page.goto("/");
     await waitForGame(page);
 
@@ -155,7 +144,6 @@ test.describe("index.html loading screen", () => {
   }) => {
     // Save the dark theme through the game's own mechanism: a save with
     // colorScheme is what survives the post-load updateOptions pass.
-    await interceptCoinGecko(page);
     await page.goto("/");
     await waitForGame(page);
     await page.evaluate(() => {
@@ -193,56 +181,54 @@ test.describe("index.html loading screen", () => {
     expect(colors.cssVariable).toBe("#201f1d");
   });
 
-  test("the CSS steps gate the loading chain before any module loads", async ({
-    page,
-  }) => {
-    await interceptCoinGecko(page);
+  test(
+    "the CSS steps gate the loading chain before any module loads",
+    { tag: "@allow-console-errors" },
+    async ({ page }) => {
+      // Block default.css and the theme stylesheet: the chain must never
+      // reach module loading, proving the CSS steps are awaited chain links.
+      await page.route("/res/*.css*", (route) => route.abort());
 
-    // Block default.css and the theme stylesheet: the chain must never
-    // reach module loading, proving the CSS steps are awaited chain links.
-    await page.route("/res/*.css*", (route) => route.abort());
+      const failed = [];
+      page.on("requestfailed", (req) => {
+        const url = new URL(req.url());
+        if (url.pathname.startsWith("/res/") && url.pathname.endsWith(".css")) {
+          failed.push(req.url());
+        }
+      });
 
-    const failed = [];
-    page.on("requestfailed", (req) => {
-      const url = new URL(req.url());
-      if (url.pathname.startsWith("/res/") && url.pathname.endsWith(".css")) {
-        failed.push(req.url());
-      }
-    });
+      await page.goto("/");
+      // Modules load only after the stylesheet step resolves; with it blocked,
+      // initGame never runs, so the #game container stays hidden and the
+      // loading screen stays up.
+      await page.waitForTimeout(3000);
+      await expect(page.locator("#game")).toBeHidden();
+      await expect(page.locator("#loadingContainer")).toBeVisible();
+      expect(failed.length).toBeGreaterThan(0);
+    },
+  );
 
-    await page.goto("/");
-    // Modules load only after the stylesheet step resolves; with it blocked,
-    // initGame never runs, so the #game container stays hidden and the
-    // loading screen stays up.
-    await page.waitForTimeout(3000);
-    await expect(page.locator("#game")).toBeHidden();
-    await expect(page.locator("#loadingContainer")).toBeVisible();
-    expect(failed.length).toBeGreaterThan(0);
-  });
+  test(
+    "a failed module load surfaces the error on the loading screen",
+    { tag: "@allow-console-errors" },
+    async ({ page }) => {
+      // Block i18n.js: the chain must stop there and report the failure
+      // through the unified catch instead of hanging silently.
+      await page.route("/i18n.js*", (route) => route.abort());
 
-  test("a failed module load surfaces the error on the loading screen", async ({
-    page,
-  }) => {
-    await interceptCoinGecko(page);
-
-    // Block i18n.js: the chain must stop there and report the failure
-    // through the unified catch instead of hanging silently.
-    await page.route("/i18n.js*", (route) => route.abort());
-
-    await page.goto("/");
-    await page.waitForTimeout(3000);
-    await expect(page.locator("#game")).toBeHidden();
-    await expect(page.locator("#loadingContainer")).toBeVisible();
-    await expect(page.locator("#loadingProgressInfo")).toContainText(
-      "Loading failed",
-    );
-  });
+      await page.goto("/");
+      await page.waitForTimeout(3000);
+      await expect(page.locator("#game")).toBeHidden();
+      await expect(page.locator("#loadingContainer")).toBeVisible();
+      await expect(page.locator("#loadingProgressInfo")).toContainText(
+        "Loading failed",
+      );
+    },
+  );
 
   test("localhost cache-busting appends the boot timestamp to every module rev", async ({
     page,
   }) => {
-    await interceptCoinGecko(page);
-
     const moduleUrls = collectModuleUrls(page);
 
     await page.goto("/");

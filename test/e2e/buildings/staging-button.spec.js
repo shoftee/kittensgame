@@ -1,7 +1,7 @@
 // E2E: the staging building button (StagingBldBtn) renders upgrade/downgrade
 // links for a building with unlockable stages. Warehouse is a built-in
 // two-stage building (Warehouse -> Spaceport), so it exercises this view.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupBuildingsTest,
   setWarehouseStage,
@@ -12,10 +12,8 @@ const {
 } = require("./helpers");
 
 test.describe("Buildings staging button e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupBuildingsTest(page);
+    await setupBuildingsTest(page);
   });
 
   test("renders an upgrade link at the base stage", async ({ page }) => {
@@ -96,10 +94,5 @@ test.describe("Buildings staging button e2e", () => {
     expect(
       await page.evaluate(() => game.bld.get("warehouse").isAutomationEnabled),
     ).toBe(true);
-  });
-
-  test.afterEach(() => {
-    const { expectNoRealErrors } = require("../helpers");
-    expectNoRealErrors(consoleErrors);
   });
 });

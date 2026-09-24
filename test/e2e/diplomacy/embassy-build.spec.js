@@ -1,20 +1,17 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupDiplomacyTest,
   openTradeTab,
   waitForTradeRaceElement,
   unlockRace,
-  expectNoRealErrors,
 } = require("./helpers");
 
 const embassyBtn = (page) =>
   page.locator(".trade-race .right .modern:not(.trade)").first();
 
 test.describe("Diplomacy embassy building e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupDiplomacyTest(page);
+    await setupDiplomacyTest(page);
   });
 
   async function openEmbassyForLizards(page, options = {}) {
@@ -105,9 +102,5 @@ test.describe("Diplomacy embassy building e2e", () => {
       5000,
     );
     await expect(page.locator("#undoBtn")).toBeHidden();
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

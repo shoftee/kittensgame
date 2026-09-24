@@ -1,13 +1,8 @@
 // E2E: the Achievements tab's two blocks (achievements, badges) render
 // inside classic Panel shells — .panelContainer with a .title header and a
 // .toggle collapse control — not plopped straight into the tab.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 const achievementsPanel = (page) =>
   page
@@ -35,16 +30,8 @@ async function openAchievementsTab(page) {
 }
 
 test.describe("Achievements panel shells e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("both blocks render inside panel containers with titles", async ({

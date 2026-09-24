@@ -1,12 +1,7 @@
 // E2E: the Time panel — the temporal flux / heat readouts and the Tempus
 // Fugit acceleration toggle.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 const {
   FLUX_LABEL,
   timePanel,
@@ -50,16 +45,8 @@ async function setupPausedHeat(page, heat) {
   await page.locator("a.tab.Time").click();
 }
 
-let consoleErrors;
-
 test.beforeEach(async ({ page }) => {
-  await interceptCoinGecko(page);
-  consoleErrors = observeErrors(page);
   await loadGame(page);
-});
-
-test.afterEach(() => {
-  expectNoRealErrors(consoleErrors);
 });
 
 test("renders the temporal flux readout", async ({ page }) => {

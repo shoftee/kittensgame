@@ -1,5 +1,5 @@
 // E2E: the toolbar sorrow icon and its tooltip.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { loadGame, overrideGameEffects } = require("../helpers");
 
 const icon = (page) =>

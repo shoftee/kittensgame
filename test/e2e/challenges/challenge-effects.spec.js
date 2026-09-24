@@ -3,14 +3,8 @@
 // current net benefit from its challenge (completed bonuses scaled by
 // completions, plus active-run penalty rows while the challenge is being
 // played); locked challenges render nothing.
-const { expect, test } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-  tick,
-} = require("../helpers");
+const { expect, test } = require("../fixtures");
+const { loadGame, tick } = require("../helpers");
 
 async function openChallengesTab(page) {
   await page.evaluate(() => {
@@ -77,17 +71,9 @@ async function grabPanelRows(page, titlePart) {
 }
 
 test.describe("Challenge effects panels", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
     await openChallengesTab(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("toggle stays hidden until some challenge has effects to show", async ({

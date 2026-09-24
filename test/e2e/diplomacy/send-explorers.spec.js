@@ -1,11 +1,10 @@
 // E2E: the diplomacy send-explorers button.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupDiplomacyTest,
   openTradeTab,
   unlockRace,
   unlockRaces,
-  expectNoRealErrors,
 } = require("./helpers");
 
 const exploreBtn = (page) => page.locator(".btn.modern.explore").first();
@@ -21,10 +20,8 @@ const ALL_EXPLORER_RACES = [
 ];
 
 test.describe("Diplomacy send explorers button e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupDiplomacyTest(page);
+    await setupDiplomacyTest(page);
   });
 
   async function openTradeForLizards(page, options = {}) {
@@ -203,9 +200,5 @@ test.describe("Diplomacy send explorers button e2e", () => {
       "You've found a new civilization!",
     );
     await expect(page.locator(".trade-race")).toHaveCount(4);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

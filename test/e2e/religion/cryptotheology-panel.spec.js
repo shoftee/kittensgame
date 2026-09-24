@@ -2,13 +2,8 @@
 // transcendence-upgrades widget (classes.ui.WCryptotheology): one stackable
 // button per registered TU, revealed once the cryptotheology science is
 // researched and at least one transcendence tier has been reached.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 const CRYPTO_PANEL = "Cryptotheology";
 const BLACK_OBELISK_LABEL = "Black Obelisk";
@@ -35,16 +30,8 @@ async function openReligionTab(page) {
 }
 
 test.describe("Cryptotheology panel e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("hidden on a fresh game (no cryptotheology science, tier 0)", async ({

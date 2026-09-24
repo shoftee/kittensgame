@@ -2,13 +2,8 @@
 // (classes.ui.WPacts): one stackable button per registered pact, plus the
 // pact-text spans. Visibility requires the MAUSOLEUM_PACTS feature flag, the
 // blackPyramid ziggurat upgrade, and the mausoleum TU (tier 23).
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 const PACTS_PANEL = "Pacts";
 const PACT_OF_CLEANSING = "Pact of Cleansing";
@@ -42,16 +37,8 @@ async function unlockPacts(page) {
 }
 
 test.describe("Pacts panel e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("hidden on a fresh game (no black pyramid, no mausoleum)", async ({

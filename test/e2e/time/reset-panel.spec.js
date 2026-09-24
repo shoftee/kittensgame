@@ -1,26 +1,12 @@
 // E2E: the Reset panel — the Reset button (with its confirm dialog) and the
 // instructional breakdown of the karma/paragon/zebra payouts a reset would
 // currently grant.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-  expectConfirmDialog,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, expectConfirmDialog } = require("../helpers");
 const { panel, resetBreakdown, openTimeTab } = require("./helpers");
 
-let consoleErrors;
-
 test.beforeEach(async ({ page }) => {
-  await interceptCoinGecko(page);
-  consoleErrors = observeErrors(page);
   await loadGame(page);
-});
-
-test.afterEach(() => {
-  expectNoRealErrors(consoleErrors);
 });
 
 test("renders the Reset button and the instructional breakdown", async ({

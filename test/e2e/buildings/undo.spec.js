@@ -1,6 +1,5 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupBuildingsTest } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const hutButton = (page) =>
   page.locator(".bldGroupContainer .btn").filter({ hasText: /^Hut/ }).first();
@@ -8,10 +7,8 @@ const hutSellLink = (page) =>
   hutButton(page).locator("a").filter({ hasText: "sell" });
 
 test.describe("Building undo e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupBuildingsTest(page);
+    await setupBuildingsTest(page);
   });
 
   test("undoing a build refunds the full price and removes the hut", async ({
@@ -93,9 +90,5 @@ test.describe("Building undo e2e", () => {
       wood: 12.5,
       pendingUndo: null,
     });
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

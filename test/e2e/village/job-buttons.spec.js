@@ -1,14 +1,8 @@
 // E2E: the village job buttons (com.nuclearunicorn.game.ui.JobButton). Each
 // rendered job row carries assign/unassign link lists; clicking [+] assigns a
 // free kitten to the job and the button title's count updates.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-  unlockVillageTab,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, unlockVillageTab } = require("../helpers");
 
 const WOODCUTTER_BTN = "Woodcutter";
 
@@ -33,11 +27,7 @@ const jobButton = (page, title) =>
     .first();
 
 test.describe("Job button e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -87,9 +77,5 @@ test.describe("Job button e2e", () => {
     await expect
       .poll(() => page.evaluate(() => game.village.getJob("woodcutter").value))
       .toBe(2);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

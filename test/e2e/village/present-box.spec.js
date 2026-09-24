@@ -1,14 +1,8 @@
 // E2E: the Unwrap present box button in the Village tab's Management panel.
 // It appears only when an elder box is held outside the Eldermass season;
 // clicking asks for confirmation, then redeems the gift.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-  expectConfirmDialog,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, expectConfirmDialog } = require("../helpers");
 const { addKittens, openVillageTab } = require("./helpers");
 
 const UNWRAP_BTN = "Unwrap present box";
@@ -27,11 +21,7 @@ async function pinEldermass(page, isEldermass) {
 }
 
 test.describe("Present box e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
     await pinEldermass(page, false);
   });
@@ -80,9 +70,5 @@ test.describe("Present box e2e", () => {
     expect(
       await page.evaluate(() => game.resPool.get("wrappingPaper").value),
     ).toBe(1);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

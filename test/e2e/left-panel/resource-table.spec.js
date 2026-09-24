@@ -1,7 +1,7 @@
 // E2E: the left-column resource table (WResourceTable) — one test per feature.
 // The table only renders rows for unlocked, visible resources, so each test
 // unlocks a resource via the game API first.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { loadGame, unlockCatnip } = require("../helpers");
 
 const resToggle = (page) =>

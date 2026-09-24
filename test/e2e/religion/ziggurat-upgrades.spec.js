@@ -2,14 +2,14 @@
 // (ZigguratBtnController). The tomb is unlocked from the start; buying it
 // pays ivory + tears, shows the level count, and unlocks the ivory tower.
 // The marker button decorates its label with the corruption progress.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupReligionTest,
   openReligionTab,
   zigguratPanel,
   panelButton,
 } = require("./helpers");
-const { expectNoRealErrors, overrideGameEffects, tick } = require("../helpers");
+const { overrideGameEffects, tick } = require("../helpers");
 
 const UNICORN_TOMB = "Unicorn Tomb";
 const IVORY_TOWER = "Ivory Tower";
@@ -26,16 +26,10 @@ async function buildZiggurat(page) {
 }
 
 test.describe("Ziggurat upgrades", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupReligionTest(page);
+    await setupReligionTest(page);
     await buildZiggurat(page);
     await openReligionTab(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("renders the unicorn tomb in the ziggurat panel", async ({ page }) => {

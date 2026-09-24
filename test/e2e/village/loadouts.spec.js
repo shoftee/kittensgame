@@ -2,12 +2,9 @@
 // village tab's Management panel. The engineering perk gates the whole panel;
 // each button renders the loadout title plus a pin link and an edit-links
 // dropdown (save / rename / delete).
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
   unlockVillageTab,
   expectConfirmDialog,
 } = require("../helpers");
@@ -66,11 +63,7 @@ async function deleteLoadout(page, title) {
 }
 
 test.describe("Loadout buttons e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -200,9 +193,5 @@ test.describe("Loadout buttons e2e", () => {
 
     await expect(loadoutWidget(page).locator(".btn")).toHaveCount(0);
     expect(await loadoutTitles(page)).toEqual([]);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

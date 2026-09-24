@@ -4,12 +4,9 @@
 // Chromium with a host-resolver rule so the page believes it is
 // kittensgame.local while the resolver maps it back to the IPv6 loopback
 // Vite listens on — Vite serves the page, the page sees an external host.
-const { test: baseTest, expect, chromium } = require("@playwright/test");
-const {
-  interceptCoinGecko,
-  waitForGame,
-  collectModuleUrls,
-} = require("./helpers");
+const { chromium } = require("@playwright/test");
+const { test: baseTest, expect } = require("./fixtures");
+const { waitForGame, collectModuleUrls } = require("./helpers");
 
 const test = baseTest.extend({
   remotePage: async ({ playwright: _ }, use) => {
@@ -26,7 +23,6 @@ test.describe("external host", () => {
     remotePage,
   }) => {
     const page = remotePage;
-    await interceptCoinGecko(page);
     // An external host passes the isLocalhost gate, so the GA script fires a
     // real request — block it like any other external call.
     await page.route("https://www.googletagmanager.com/**", (route) =>

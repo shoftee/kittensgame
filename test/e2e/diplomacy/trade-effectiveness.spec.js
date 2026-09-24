@@ -1,21 +1,14 @@
 // E2E: the diplomacy tab's trade effectiveness bar.
-const { test, expect } = require("@playwright/test");
-const {
-  setupDiplomacyTest,
-  openTradeTab,
-  unlockRace,
-  expectNoRealErrors,
-} = require("./helpers");
+const { test, expect } = require("../fixtures");
+const { setupDiplomacyTest, openTradeTab, unlockRace } = require("./helpers");
 const { overrideGameEffects } = require("../helpers");
 
 const topBar = (page) => page.locator(".expandAllBar").first();
 const topBarSpan = (page, index) => topBar(page).locator("span").nth(index);
 
 test.describe("Diplomacy trade effectiveness bar e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupDiplomacyTest(page);
+    await setupDiplomacyTest(page);
   });
 
   async function openTradeForLizards(page, options = {}) {
@@ -57,9 +50,5 @@ test.describe("Diplomacy trade effectiveness bar e2e", () => {
       "Shark Relations: Merchants provides +3%",
     );
     await expect(topBarSpan(page, 0)).toHaveText("Trade effectiveness: +0%");
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

@@ -1,8 +1,8 @@
 // E2E tests for Achievements & Badges panels.
 // These exercise the REAL DOM rendering paths: AchievementsPanel, BadgesPanel, and AchTab.
 // Pure game-state logic tests belong in test/achievements.test.js (unit tests).
-const { test, expect } = require("@playwright/test");
-const { loadGame, interceptCoinGecko, observeErrors } = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 // Unlock an achievement to make the Achievements tab visible.
 async function unlockAchievement(page) {
@@ -52,11 +52,7 @@ async function unlockBadgeAndTab(page) {
 }
 
 test.describe("Achievements e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -100,10 +96,5 @@ test.describe("Achievements e2e", () => {
 
     // Header should show "1 out of 26" (1 unlocked, 26 total ethical achievements)
     await expect(header).toContainText("1 out of 26");
-  });
-
-  test.afterEach(() => {
-    const { expectNoRealErrors } = require("../helpers");
-    expectNoRealErrors(consoleErrors);
   });
 });

@@ -1,7 +1,7 @@
 // E2E: the left-column pinned trades (WPins) — one test per feature.
 // WPins renders a Trade collapsible panel whose pin-links appear when a race
 // is pinned. Tests pin/unpin a race via the game API first.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { loadGame } = require("../helpers");
 
 const tradeCollapse = (page) =>

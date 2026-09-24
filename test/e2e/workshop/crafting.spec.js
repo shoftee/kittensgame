@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupWorkshopTest,
   pauseGame,
@@ -6,7 +6,6 @@ const {
   craftButton,
   panelByTitle,
 } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const beamButton = (page) => craftButton(page, "Wooden Beam");
 
@@ -16,16 +15,10 @@ const stuffTable = (page) =>
     .filter({ hasText: "Stuff" });
 
 test.describe("Workshop crafting", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupWorkshopTest(page);
+    await setupWorkshopTest(page);
     await openWorkshopTab(page);
     await pauseGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("craft button pays its price and produces the craft bonus output", async ({

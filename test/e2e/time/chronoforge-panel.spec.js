@@ -1,13 +1,8 @@
 // E2E: the Chronoforge panel — visibility gates, the shatter ("Combust TC")
 // and use-heat ("Use Temporal Energy") buttons, and the chronoforge upgrade
 // stackable buttons.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 const {
   panel,
   upgradeButton,
@@ -36,16 +31,8 @@ const useHeatButton = (page) =>
     .filter({ hasText: USE_HEAT_BTN })
     .first();
 
-let consoleErrors;
-
 test.beforeEach(async ({ page }) => {
-  await interceptCoinGecko(page);
-  consoleErrors = observeErrors(page);
   await loadGame(page);
-});
-
-test.afterEach(() => {
-  expectNoRealErrors(consoleErrors);
 });
 
 test("the chronoforge tech reveals the Chronoforge panel with its buttons", async ({

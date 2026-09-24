@@ -254,23 +254,27 @@ const WToolbarPollution: React.FC<WToolbarIconsProps> = ({ game }) => {
     if (polLvl >= 4) {
       segments.push(
         $I("pollution.level1"),
-        <br />,
+        <br key="1" />,
         $I("pollution.level2"),
-        <br />,
+        <br key="2" />,
         $I("pollution.level3", [game.villageTab.getVillageTitle()]),
-        <br />,
+        <br key="3" />,
         $I("pollution.level4"),
       );
     } else if (polLvlShow == 3 || polLvl == 3) {
       segments.push(
         $I("pollution.level1"),
-        <br />,
+        <br key="1" />,
         $I("pollution.level2"),
-        <br />,
+        <br key="2" />,
         $I("pollution.level3", [game.villageTab.getVillageTitle()]),
       );
     } else if (polLvlShow == 2) {
-      segments.push($I("pollution.level1"), <br />, $I("pollution.level2"));
+      segments.push(
+        $I("pollution.level1"),
+        <br key="1" />,
+        $I("pollution.level2"),
+      );
     } else if (polLvlShow == 1) {
       segments.push($I("pollution.level1"));
     } else {
@@ -284,23 +288,26 @@ const WToolbarPollution: React.FC<WToolbarIconsProps> = ({ game }) => {
       warnLvl > polLvlShow &&
       warnLvl <= eqPolLvl
     ) {
-      segments.push(<br />, $I("pollution.level" + warnLvl + ".warning"));
+      segments.push(
+        <br key="warn" />,
+        $I("pollution.level" + warnLvl + ".warning"),
+      );
     }
     if (pollution * 1.5 < eqPol || eqPolLvl > polLvl) {
-      segments.push(<br />, $I("pollution.increasing"));
+      segments.push(<br key="trend" />, $I("pollution.increasing"));
     } else if (
       pollution >= 0 &&
       game.bld.cathPollutionPerTick <= 0 &&
       eqPolLvl < polLvl
     ) {
-      segments.push(<br />, $I("pollution.cleaning"));
+      segments.push(<br key="trend" />, $I("pollution.cleaning"));
     } else if (eqPolLvl == polLvl && eqPol > 0) {
-      segments.push(<br />, $I("pollution.equilibrium"));
+      segments.push(<br key="trend" />, $I("pollution.equilibrium"));
     } else {
-      segments.push(<br />, $I("pollution.pristine"));
+      segments.push(<br key="trend" />, $I("pollution.pristine"));
     }
     segments.push(
-      <br />,
+      <br key="co2" />,
       "CO₂: " +
         (game.science.get("ecology")?.researched
           ? getPollutionMod()

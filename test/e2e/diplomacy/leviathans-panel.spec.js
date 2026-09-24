@@ -1,11 +1,10 @@
 // E2E: the leviathans (elders) panel in the trade tab.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupDiplomacyTest,
   openTradeTab,
   unlockRace,
   unlockRaces,
-  expectNoRealErrors,
 } = require("./helpers");
 
 const elderPanel = (page) =>
@@ -23,10 +22,8 @@ const autoPinnedBtn = (page) =>
 const autopinLink = (page) => autoPinnedBtn(page).locator("a");
 
 test.describe("Diplomacy leviathans panel e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupDiplomacyTest(page);
+    await setupDiplomacyTest(page);
   });
 
   async function openTradeForLeviathans(page, options = {}) {
@@ -241,9 +238,5 @@ test.describe("Diplomacy leviathans panel e2e", () => {
     expect(
       await page.evaluate(() => game.diplomacy.get("leviathans").pinned),
     ).toBe(false);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

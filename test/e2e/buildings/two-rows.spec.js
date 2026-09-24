@@ -1,9 +1,8 @@
 // E2E: the Bonfire two-row layout classes. The All/IW views render buttons
 // with the twoRow class, which the stylesheet uses to center each button in
 // its half-width table column; single-column group views leave the class off.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupBuildingsTest } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const groupTabs = (page) =>
   page.locator(".tabInner.Bonfire .bldTopContainer > a");
@@ -15,10 +14,8 @@ const hutButton = (page) =>
     .first();
 
 test.describe("Bonfire two-row layout e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupBuildingsTest(page);
+    await setupBuildingsTest(page);
     await page.evaluate(() => {
       game.bld.get("field").unlocked = true;
       const hut = game.bld.get("hut");
@@ -38,9 +35,5 @@ test.describe("Bonfire two-row layout e2e", () => {
     await groupTabs(page).filter({ hasText: "Population" }).click();
     await expect(hutButton(page)).toBeVisible();
     await expect(hutButton(page)).not.toHaveClass(/twoRow/);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

@@ -2,14 +2,8 @@
 // (classes.village.ui.HuntBtn). Gated on archery and the pacifism challenge;
 // the button spends 100 catpower per squad and the [all] link sends every
 // affordable squad at once.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-  tick,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, tick } = require("../helpers");
 const { addKittens, openVillageTab } = require("./helpers");
 
 const HUNT_BTN = "Send hunters";
@@ -29,11 +23,7 @@ async function setupHunters(page, manpower) {
 }
 
 test.describe("Hunt button e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -92,9 +82,5 @@ test.describe("Hunt button e2e", () => {
       .toBe(50);
     const furs = await page.evaluate(() => game.resPool.get("furs").value);
     expect(furs).toBeGreaterThan(0);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

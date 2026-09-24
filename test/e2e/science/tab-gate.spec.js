@@ -1,16 +1,9 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupScienceTest } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 test.describe("Science tab gate", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupScienceTest(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
+    await setupScienceTest(page);
   });
 
   test("tab is hidden on a fresh game", async ({ page }) => {

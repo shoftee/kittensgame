@@ -2,25 +2,12 @@
 // Reset, Chronoforge, Void Space) are visible on a fresh tab. Panel internals
 // live in the per-panel specs (time-panel, reset-panel, chronoforge-panel,
 // void-space-panel).
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 const { panel, openTimeTab } = require("./helpers");
 
-let consoleErrors;
-
 test.beforeEach(async ({ page }) => {
-  await interceptCoinGecko(page);
-  consoleErrors = observeErrors(page);
   await loadGame(page);
-});
-
-test.afterEach(() => {
-  expectNoRealErrors(consoleErrors);
 });
 
 test("a fresh tab shows only the Time and Reset panels", async ({ page }) => {

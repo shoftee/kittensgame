@@ -1,7 +1,6 @@
 // E2E tests for the workshop craft button (CraftButtonController + CraftButton).
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupWorkshopTest, openWorkshopTab } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const woodenBeamButton = (page) =>
   page
@@ -10,15 +9,9 @@ const woodenBeamButton = (page) =>
     .first();
 
 test.describe("Workshop craft button", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupWorkshopTest(page);
+    await setupWorkshopTest(page);
     await openWorkshopTab(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("renders a craft button once the workshop is built", async ({

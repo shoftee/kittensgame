@@ -2,9 +2,8 @@
 // Gather is a free click (one catnip); refine pays 100 catnip for 1 wood and
 // registers an undo event, with the price halved once advancedRefinement is
 // researched.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupBuildingsTest } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const gatherButton = (page) =>
   page.locator(".tabInner.Bonfire .btn").filter({ hasText: "Gather catnip" });
@@ -17,10 +16,8 @@ async function openBonfire(page) {
 }
 
 test.describe("Bonfire core catnip buttons e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupBuildingsTest(page);
+    await setupBuildingsTest(page);
   });
 
   test("a gather click adds exactly one catnip", async ({ page }) => {
@@ -74,9 +71,5 @@ test.describe("Bonfire core catnip buttons e2e", () => {
       catnip: 100,
       spent: [{ name: "catnip", val: 50 }],
     });
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

@@ -2,7 +2,7 @@
 // active the whole Order of the Sun panel (praise, adore, transcend, and the
 // religion upgrades) is skipped at render time; the tab itself becomes
 // visible once a ziggurat stands, and the Ziggurats panel keeps rendering.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupReligionTest,
   openReligionTab,
@@ -10,19 +10,12 @@ const {
   zigguratPanel,
   panelButton,
 } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const PRAISE_BTN = "Praise the sun!";
 
 test.describe("Atheism challenge on the Religion tab", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupReligionTest(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
+    await setupReligionTest(page);
   });
 
   test("hides the order of the sun panel while the ziggurat panel keeps rendering", async ({

@@ -1,13 +1,8 @@
 // E2E: building button click flows in real tabs. Stackable building buttons
 // (Bonfire tab) and policy buttons (Library tab) are rendered by the React
 // building/policy panels; these specs exercise the click flows end-to-end.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 async function setupBonfire(page) {
   await page.evaluate(() => {
@@ -22,11 +17,7 @@ const hutButton = (page) =>
   page.locator(".bldGroupContainer .btn").filter({ hasText: /^Hut/ }).first();
 
 test.describe("Building button views e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -124,9 +115,5 @@ test.describe("Building button views e2e", () => {
       () => game.science.getPolicy("liberty").researched,
     );
     expect(researched).toBe(true);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

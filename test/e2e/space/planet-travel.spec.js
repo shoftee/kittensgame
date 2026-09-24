@@ -1,11 +1,5 @@
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-  overrideGameEffects,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, overrideGameEffects } = require("../helpers");
 const { openSpaceTab, gcMissionButton } = require("./helpers");
 
 const moonTitle = (page) =>
@@ -14,16 +8,8 @@ const moonTitle = (page) =>
     .filter({ hasText: "Redmoon" });
 
 test.describe("Space planet travel e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("an unlocked planet in flight shows its route ETA on the panel title", async ({

@@ -2,19 +2,10 @@ const ORDER_OF_THE_SUN = "Order of the Sun";
 const ZIGGURATS = "Ziggurats";
 
 // Shared helpers for the religion tab e2e tests.
-const {
-  interceptCoinGecko,
-  observeErrors,
-  loadGame,
-  overrideGameEffects,
-  tick,
-} = require("../helpers");
+const { loadGame, overrideGameEffects, tick } = require("../helpers");
 
 async function setupReligionTest(page) {
-  await interceptCoinGecko(page);
-  const consoleErrors = observeErrors(page);
   await loadGame(page);
-  return consoleErrors;
 }
 
 // Unlock and route the game so the "Refine Tears" button renders and is

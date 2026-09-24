@@ -4,13 +4,8 @@
 // run: boot happens exactly as it does in production, only the network is
 // canned. Asserts the rendered UI/DOM (banner, locked chrome, game state),
 // never Preview internals.
-const { test, expect } = require("@playwright/test");
-const {
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-  waitForGame,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { waitForGame } = require("../helpers");
 
 // A minimal valid save blob: raw JSON (Preview/_apply also accepts the
 // LZ-compressed form, but the game's load() reads plain JSON fine). The
@@ -48,14 +43,6 @@ async function loadPreview(
 }
 
 test.describe.skip("save preview mode", () => {
-  let consoleErrors;
-
-  test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-
-    consoleErrors = observeErrors(page);
-  });
-
   test("boots the shared save read-only with a labelled banner", async ({
     page,
   }) => {
@@ -135,34 +122,25 @@ test.describe.skip("save preview mode", () => {
     expect(await page.evaluate(() => game.isReadOnly())).toBe(true);
   });
 
-  test("shows the not-found error when the share token is unknown", async ({
-    page,
-  }) => {
-    await loadPreview(page, { status: 404 });
+  test(
+    "shows the not-found error when the share token is unknown",
+    { tag: "@allow-console-errors" },
+    async ({ page, consoleErrors }) => {
+      await loadPreview(page, { status: 404 });
 
-    // The loading screen reports the failure instead of booting the game.
-    await expect(page.locator("#loadingContainer")).toBeVisible();
-    await expect(page.locator("#game")).toBeHidden();
-    // The KGNet 404 and _fail's console.error are expected in this flow.
-    const expected = [
-      "Failed to load resource",
-      "KGNet request failed",
-      "preview: unable to load save",
-    ];
-    const realErrors = consoleErrors.filter(
-      (e) => !e.includes("Warning:") && !expected.some((x) => e.includes(x)),
-    );
-    expect(realErrors).toEqual([]);
-  });
-
-  test.afterEach(async () => {
-    // Note: the 404 test asserts its own (expected) error set and its page
-    // never boots, so the standard gate would see the _fail console.error.
-    if (
-      test.info().status !== "skipped" &&
-      !test.info().title.includes("not-found")
-    ) {
-      expectNoRealErrors(consoleErrors);
-    }
-  });
+      // The loading screen reports the failure instead of booting the game.
+      await expect(page.locator("#loadingContainer")).toBeVisible();
+      await expect(page.locator("#game")).toBeHidden();
+      // The KGNet 404 and _fail's console.error are expected in this flow.
+      const expected = [
+        "Failed to load resource",
+        "KGNet request failed",
+        "preview: unable to load save",
+      ];
+      const realErrors = consoleErrors.filter(
+        (e) => !e.includes("Warning:") && !expected.some((x) => e.includes(x)),
+      );
+      expect(realErrors).toEqual([]);
+    },
+  );
 });

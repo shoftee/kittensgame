@@ -1,5 +1,5 @@
 // E2E tests for the Refine Tears button (RefineTearsBtnController + RefineBtn).
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupReligionTest,
   openReligionTabWithRefineBtn,
@@ -8,18 +8,12 @@ const {
   setStores,
   defaultAndCtrlBatchCases,
 } = require("./helpers");
-const { expectNoRealErrors, overrideGameEffects } = require("../helpers");
+const { overrideGameEffects } = require("../helpers");
 
 test.describe("Refine Tears button", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupReligionTest(page);
+    await setupReligionTest(page);
     await openReligionTabWithRefineBtn(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("renders the button and its quantity links once tears can be refined", async ({

@@ -4,13 +4,8 @@
 // (capped). Without the ascoh perk it shows only a vague count of resource
 // types. The reclaim button and reclaim-instructions text gate on challenge
 // state.
-const { expect, test } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  expectNoRealErrors,
-  interceptCoinGecko,
-} = require("../helpers");
+const { expect, test } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 async function openChallengesTab(page) {
   await page.evaluate(() => {
@@ -83,17 +78,9 @@ async function reservedResourceRows(page) {
 }
 
 test.describe("Reserves panel", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
     await openChallengesTab(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("is hidden when there are no reserves and chronophysics is not researched", async ({

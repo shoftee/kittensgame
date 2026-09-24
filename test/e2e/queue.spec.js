@@ -1,5 +1,5 @@
 // E2E: the queue panel (WQueue) lets the player add and manage queue items.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./fixtures");
 const { loadGame, unlockCatnip } = require("./helpers");
 
 // Open the right-hand Queue tab so the queue panel is visible and clickable.

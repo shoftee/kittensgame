@@ -1,13 +1,8 @@
 // E2E: the Void Space panel — visibility gates, the Fix Cryochamber button
 // (including shift/ctrl click modifiers and the global buyType flow), and
 // the void-space upgrade stackable buttons.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 const {
   panel,
   openTimeTab,
@@ -32,16 +27,8 @@ const FIX_LABEL = "Fix Cryochamber";
 const fixButton = (page) =>
   page.locator(".tabInner.Time .btn").filter({ hasText: FIX_LABEL });
 
-let consoleErrors;
-
 test.beforeEach(async ({ page }) => {
-  await interceptCoinGecko(page);
-  consoleErrors = observeErrors(page);
   await loadGame(page);
-});
-
-test.afterEach(() => {
-  expectNoRealErrors(consoleErrors);
 });
 
 test("the voidSpace tech reveals the Void Space panel", async ({ page }) => {

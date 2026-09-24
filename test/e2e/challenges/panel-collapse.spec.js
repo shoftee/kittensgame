@@ -1,13 +1,8 @@
 // E2E: panel collapse in the Challenges tab. The tab's shells register
 // through useRegisteredPanel (TabManager.registerPanel) on mount; toggling
 // must collapse/restore the shell and persist across a tab re-render.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 const challengesPanel = (page) =>
   page
@@ -29,16 +24,8 @@ async function openChallengesTab(page) {
 }
 
 test.describe("Challenges panel collapse e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("toggling collapses and restores the shell", async ({ page }) => {

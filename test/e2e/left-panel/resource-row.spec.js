@@ -2,14 +2,8 @@
 // (WResourceRow) — one test per feature. Only browser-wiring behavior lives
 // here (real clicks, the table's gear toggle, live game data); all pure
 // rendering branches are unit-tested in test/w-resource-row.test.js.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  overrideGameEffects,
-  tick,
-  observeErrors,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, overrideGameEffects, tick } = require("../helpers");
 
 const row = (page, name) => page.locator(".res-row.resource_" + name).first();
 
@@ -106,10 +100,7 @@ test.describe("row cells", () => {
 });
 
 test.describe("row highlighting", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -130,10 +121,6 @@ test.describe("row highlighting", () => {
     });
     await expect(row(page, "wood")).not.toHaveClass(/highlited/);
     await expect(row(page, "minerals")).not.toHaveClass(/highlited/);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });
 

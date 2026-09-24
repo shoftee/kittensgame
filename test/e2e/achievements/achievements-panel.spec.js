@@ -3,13 +3,8 @@
 // unlock, unethical class, and star rendering. Row logic itself is pinned by
 // the WAchievementsPanel unit tests; game-state rules live in the
 // achievements manager.
-const { expect, test } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-} = require("../helpers");
+const { expect, test } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 async function openAchievementsPanel(page) {
   await page.evaluate(() => {
@@ -28,16 +23,8 @@ async function openAchievementsPanel(page) {
 }
 
 test.describe("Achievements panel e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("renders locked achievements as ??? with an empty star", async ({

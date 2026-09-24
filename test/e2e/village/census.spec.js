@@ -2,12 +2,9 @@
 // Gated on the civil service tech; lists kittens with per-kitten actions
 // (unassign, leader flag, promote), supports job/trait filtering, sorting,
 // and pagination, and hides the government row under anarchy.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
   expectLogMessage,
   expectConfirmDialog,
   tick,
@@ -47,11 +44,7 @@ async function openCensus(page, kittens = 3) {
 }
 
 test.describe("Census panel e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -511,9 +504,5 @@ test.describe("Census panel e2e", () => {
     await expect(
       censusBlocks(page).first().locator(".leaderHref"),
     ).toBeHidden();
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

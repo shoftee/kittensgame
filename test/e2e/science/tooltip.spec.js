@@ -1,18 +1,11 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupScienceTest, openScienceTab, techBtn } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const tooltipInner = (page) => page.locator("#tooltip .tooltip-inner");
 
 test.describe("Science tech tooltip", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupScienceTest(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
+    await setupScienceTest(page);
   });
 
   test("unresearched tech tooltip shows name, description, price and flavor", async ({

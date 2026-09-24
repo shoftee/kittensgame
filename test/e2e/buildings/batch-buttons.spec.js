@@ -1,6 +1,6 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupBuildingsTest } = require("./helpers");
-const { expectNoRealErrors, expectLogMessage } = require("../helpers");
+const { expectLogMessage } = require("../helpers");
 
 const hutButton = (page) =>
   page.locator(".bldGroupContainer .btn").filter({ hasText: /^Hut/ }).first();
@@ -32,10 +32,8 @@ async function seedWallet(page, opts = {}) {
 }
 
 test.describe("Building batch buttons e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupBuildingsTest(page);
+    await setupBuildingsTest(page);
   });
 
   test("ctrl click builds the configured batch size", async ({ page }) => {
@@ -70,9 +68,5 @@ test.describe("Building batch buttons e2e", () => {
     await expectLogMessage(page, "Hut x6 constructed.");
     expect(result.wood).toBe(189.53125);
     expect(result.wood).toBeGreaterThan(0);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

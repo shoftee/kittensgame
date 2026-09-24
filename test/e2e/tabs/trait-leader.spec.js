@@ -1,15 +1,8 @@
 // E2E: the leader's trait decorates the corresponding tab link with the
 // traitLeaderBonus class. Mirrors the mapping that used to live in ui.js
 // updateTabs and now lives in WTabBar's TRAIT_TABS.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-  unlockTab,
-  unlockVillageTab,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, unlockTab, unlockVillageTab } = require("../helpers");
 
 const link = (page, tabId) => page.locator(`a.tab.${tabId}`);
 
@@ -37,19 +30,11 @@ async function makeLeader(page, trait) {
 }
 
 test.describe("Leader trait tab highlight e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
     // Surface every tab a trait can decorate so all target links exist.
     await unlockVillageTab(page);
     await unlockTab(page, ["workshop", "trade", "science", "religion"]);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   for (const [trait, tabId] of Object.entries(TRAIT_TABS)) {

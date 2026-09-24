@@ -2,13 +2,8 @@
 // is a renderLink on the building button (core.js renderLinks, title from
 // btn.sell.minor) that calls controller.sell -> sellInternal: decrements
 // metadata.val, refunds prices at model.refundPercentage, re-renders.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 const hutButton = (page) =>
   page.locator(".bldGroupContainer .btn").filter({ hasText: /^Hut/ }).first();
@@ -16,11 +11,7 @@ const hutSellLink = (page) =>
   hutButton(page).locator("a").filter({ hasText: "sell" });
 
 test.describe("Building sell button e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
     await page.evaluate(() => {
       // Two huts cost 5 + 12.5 wood; the base wood cap is 200, plenty of
@@ -183,9 +174,5 @@ test.describe("Building sell button e2e", () => {
       val: 0,
       undoEvent: "Undo selling 5x Hut.",
     });
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

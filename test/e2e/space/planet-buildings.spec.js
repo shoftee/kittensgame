@@ -1,11 +1,5 @@
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-  overrideGameEffects,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, overrideGameEffects } = require("../helpers");
 const { openSpaceTab } = require("./helpers");
 
 const CATH_BUILDING_LABELS = ["Space Elevator", "Satellite", "Space St."];
@@ -70,16 +64,8 @@ async function seedWallet(page) {
 }
 
 test.describe("Space planet buildings e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("a reached planet hides its buildings until their techs are researched", async ({

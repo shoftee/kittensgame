@@ -2,13 +2,8 @@
 // line (bare season title before the calendar tech), weather suffixes,
 // huge-year formatting, the document.title mirror, the #calendarSign cycle
 // glyph (astronomy-gated), and the astronomical-event observe button.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  expectNoRealErrors,
-  interceptCoinGecko,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 const {
   calendarDiv,
   calendarSign,
@@ -18,11 +13,7 @@ const {
 } = require("./helpers");
 
 test.describe("Calendar UI", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -273,9 +264,5 @@ test.describe("Calendar UI", () => {
 
     await observeBtn(page).click();
     await expect(observeBtn(page)).toHaveCount(0);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

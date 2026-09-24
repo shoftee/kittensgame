@@ -1,11 +1,6 @@
 // E2E: the diplomacy tab's race panel headers and collapse controls.
-const { test, expect } = require("@playwright/test");
-const {
-  setupDiplomacyTest,
-  openTradeTab,
-  unlockRace,
-  expectNoRealErrors,
-} = require("./helpers");
+const { test, expect } = require("../fixtures");
+const { setupDiplomacyTest, openTradeTab, unlockRace } = require("./helpers");
 
 const racePanel = (page, raceTitle) =>
   page
@@ -22,10 +17,8 @@ const collapseAllLink = (page) =>
   page.locator(".expandAllBar a", { hasText: "Collapse all" });
 
 test.describe("Diplomacy race panel headers e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupDiplomacyTest(page);
+    await setupDiplomacyTest(page);
   });
 
   async function openTradeFor(page, races) {
@@ -157,9 +150,5 @@ test.describe("Diplomacy race panel headers e2e", () => {
     expect(
       await page.evaluate(() => game.diplomacy.get("lizards").collapsed),
     ).toBe(false);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

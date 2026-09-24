@@ -1,14 +1,8 @@
 // E2E: the Challenges tab (classes.tab.ChallengesTab) — panel composition,
 // its apply-pending / show-effects buttons, the per-challenge start buttons,
 // and the shared reset ("pending") message.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  expectNoRealErrors,
-  expectConfirmDialog,
-  interceptCoinGecko,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, expectConfirmDialog } = require("../helpers");
 
 // Exact confirmation text from res/i18n/en.json (challendge.btn.confirmation.msg).
 const APPLY_PENDING_CONFIRM_MSG =
@@ -51,11 +45,7 @@ function chronoNote(page) {
 }
 
 test.describe("Challenges tab", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -311,9 +301,5 @@ test.describe("Challenges tab", () => {
       game.ui.render();
     });
     await expect(challengeBtn(page, "Winter Has Come")).toContainText("Active");
-  });
-
-  test.afterEach(async () => {
-    expectNoRealErrors(consoleErrors);
   });
 });

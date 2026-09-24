@@ -1,11 +1,10 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { expectApprox, overrideGameEffects } = require("../helpers");
 const {
   setupDiplomacyTest,
   openTradeTab,
   waitForTradeRaceElement,
   unlockRace,
-  expectNoRealErrors,
   tradeBtn,
 } = require("./helpers");
 
@@ -15,10 +14,8 @@ const LIZARD_WALLET = {
 };
 
 test.describe("Diplomacy caravan trade e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupDiplomacyTest(page);
+    await setupDiplomacyTest(page);
   });
 
   async function openCaravanTrade(page, raceName, options = {}) {
@@ -150,9 +147,5 @@ test.describe("Diplomacy caravan trade e2e", () => {
       minerals: 10000,
       wood: 0,
     });
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

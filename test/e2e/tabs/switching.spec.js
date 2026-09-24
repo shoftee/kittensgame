@@ -2,15 +2,8 @@
 // has one content div that stays mounted, switches to clean tabs show the
 // frozen content without rebuilding, only a structural ui.render() dirties
 // hidden tabs, and React tab state plus bus subscriptions survive switches.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-  unlockTab,
-  unlockVillageTab,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, unlockTab, unlockVillageTab } = require("../helpers");
 
 const link = (page, tabId) => page.locator(`a.tab.${tabId}`);
 const container = (page, tabId) => page.locator(`.tabInner.${tabId}`);
@@ -75,16 +68,8 @@ async function contentUnchanged(page, tabId) {
 const unlockAchievements = (page) => unlockTab(page, ["achievements"]);
 
 test.describe("Tab switching e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("boot lands on Bonfire with the fallback cleared", async ({ page }) => {
