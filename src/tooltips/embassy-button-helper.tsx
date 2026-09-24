@@ -2,6 +2,7 @@ import * as React from "react";
 
 import WDescText from "./WDescText";
 import WFlavorText from "./WFlavorText";
+import WTooltipName from "./WTooltipName";
 
 import ButtonModernHelper from "./button-modern-helper";
 
@@ -47,12 +48,9 @@ class EmbassyButtonHelper {
 
     return (
       <div className="tooltip-inner">
-        {freshModel.tooltipName ? (
-          <div
-            className="tooltip-divider"
-            dangerouslySetInnerHTML={{ __html: freshModel.name }}
-          />
-        ) : null}
+        <WTooltipName
+          name={freshModel.tooltipName ? freshModel.name : undefined}
+        />
         <WDescText
           description={freshModel.description}
           hasDetails={hasDetails}

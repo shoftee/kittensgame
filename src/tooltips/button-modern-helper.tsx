@@ -3,6 +3,7 @@ import * as React from "react";
 
 import WDescText from "./WDescText";
 import WFlavorText from "./WFlavorText";
+import WTooltipName from "./WTooltipName";
 
 class ButtonModernHelper {
   static getSellTooltip(
@@ -54,12 +55,7 @@ class ButtonModernHelper {
 
     return (
       <div className="tooltip-inner">
-        {model.tooltipName ? (
-          <div
-            className="tooltip-divider"
-            dangerouslySetInnerHTML={{ __html: model.name }}
-          />
-        ) : null}
+        <WTooltipName name={model.tooltipName ? model.name : undefined} />
         <WDescText
           description={controller.getDescription(model)}
           hasDetails={hasDetails}
@@ -67,11 +63,7 @@ class ButtonModernHelper {
         />
         {renderAutomation(metadata)}
         {renderPollution(metadata)}
-        {metadata && metadata.almostLimited ? (
-          <div className="desc small almostlimited">
-            {$I("btn.almostlimited.tooltip")}
-          </div>
-        ) : null}
+        {renderAlmostLimited(metadata)}
         {hasDetails ? (
           <React.Fragment>
             {ButtonModernHelper.renderPrices(prices)}
@@ -152,6 +144,19 @@ function renderPollution(metadata?: ButtonTooltipMetadata): React.ReactNode {
   }
   return (
     <div className="desc small pollution">{$I("btn.pollution.tooltip")}</div>
+  );
+}
+
+function renderAlmostLimited(
+  metadata?: ButtonTooltipMetadata,
+): React.ReactNode {
+  if (!metadata || !metadata.almostLimited) {
+    return null;
+  }
+  return (
+    <div className="desc small almostlimited">
+      {$I("btn.almostlimited.tooltip")}
+    </div>
   );
 }
 
