@@ -1,6 +1,9 @@
 import clsx from "clsx";
 import * as React from "react";
 
+import WDescText from "./WDescText";
+import WFlavorText from "./WFlavorText";
+
 class ButtonModernHelper {
   static getSellTooltip(
     game: GamePage,
@@ -8,13 +11,10 @@ class ButtonModernHelper {
   ): React.ReactElement {
     return (
       <div className="tooltip-inner">
-        <div
-          className="desc"
-          dangerouslySetInnerHTML={{
-            __html: $I("btn.sell.tooltip", [
-              game.toDisplayPercentage(model.refundPercentage) + "%",
-            ]),
-          }}
+        <WDescText
+          description={$I("btn.sell.tooltip", [
+            game.toDisplayPercentage(model.refundPercentage) + "%",
+          ])}
         />
         {model.prices.map((price, i) => {
           const res = game.resPool.get(price.name);
@@ -48,8 +48,9 @@ class ButtonModernHelper {
     const prices = model.priceModels;
     const effects = model.effectModels;
     const flavor = model.flavor;
-    const hasDetails =
-      prices || effects || (flavor && flavor != "") ? true : false;
+    const hasDetails = Boolean(
+      prices?.length || effects?.length || (flavor && flavor != ""),
+    );
 
     return (
       <div className="tooltip-inner">
@@ -59,40 +60,13 @@ class ButtonModernHelper {
             dangerouslySetInnerHTML={{ __html: model.name }}
           />
         ) : null}
-        <div
-          className="desc"
-          style={
-            hasDetails
-              ? {
-                  paddingBottom: "8px",
-                  borderBottom: prices && prices.length ? "1px solid gray" : "",
-                }
-              : { paddingBottom: "4px" }
-          }
-          dangerouslySetInnerHTML={{ __html: controller.getDescription(model) }}
+        <WDescText
+          description={controller.getDescription(model)}
+          hasDetails={hasDetails}
+          hasPrices={Boolean(prices && prices.length)}
         />
-        {metadata && typeof metadata.isAutomationEnabled === "boolean" ? (
-          <div
-            className={clsx(
-              "desc",
-              "small",
-              metadata.isAutomationEnabled ? "auto-on" : "auto-off",
-            )}
-          >
-            {metadata.isAutomationEnabled
-              ? $I("btn.aon.tooltip")
-              : $I("btn.aoff.tooltip")}
-          </div>
-        ) : null}
-        {metadata &&
-        metadata.effects &&
-        metadata.effects["cathPollutionPerTickProd"] > 0 &&
-        controller.game.science.get("chemistry").researched &&
-        !controller.game.opts.disablePollution ? (
-          <div className="desc small pollution">
-            {$I("btn.pollution.tooltip")}
-          </div>
-        ) : null}
+        {renderAutomation(metadata)}
+        {renderPollution(metadata)}
         {metadata && metadata.almostLimited ? (
           <div className="desc small almostlimited">
             {$I("btn.almostlimited.tooltip")}
@@ -100,42 +74,24 @@ class ButtonModernHelper {
         ) : null}
         {hasDetails ? (
           <React.Fragment>
-            {prices && prices.length
-              ? ButtonModernHelper.renderPrices(prices)
-              : null}
-            {effects ? ButtonModernHelper.renderEffects(effects) : null}
-            {flavor && flavor != "" ? (
-              <div
-                className="flavor"
-                style={{
-                  paddingTop: "20px",
-                  fontSize: "12px",
-                  fontStyle: "italic",
-                }}
-                dangerouslySetInnerHTML={{ __html: flavor }}
-              />
-            ) : null}
+            {ButtonModernHelper.renderPrices(prices)}
+            {ButtonModernHelper.renderEffects(effects)}
+            <WFlavorText flavor={flavor} />
           </React.Fragment>
         ) : null}
       </div>
     );
   }
 
-  static renderPrices(prices: PriceLineModel[]): React.ReactNode {
-    if (!prices.length) {
+  static renderPrices(prices?: PriceLineModel[]): React.ReactNode {
+    if (!prices || !prices.length) {
       return null;
     }
-    return prices.map((price, i) =>
-      ButtonModernHelper.renderPriceLine(price, i),
-    );
-  }
-
-  static renderPriceLine(price: PriceLineModel, key: React.Key) {
-    return buildPriceLineRecursive(price, 0, key);
+    return prices.map((price, i) => renderPriceLine(price, i));
   }
 
   static renderEffects(
-    effectsList: EffectModel[],
+    effectsList?: EffectModel[],
     hideTitle?: boolean,
   ): React.ReactNode {
     if (!effectsList || !effectsList.length) {
@@ -145,16 +101,7 @@ class ButtonModernHelper {
     return (
       <React.Fragment>
         {!hideTitle ? (
-          <div
-            className="tooltip-divider resEffectsTxt"
-            style={{
-              textAlign: "center",
-              width: "100%",
-              borderBottom: "1px solid gray",
-              paddingBottom: "4px",
-              marginBottom: "8px",
-            }}
-          >
+          <div className="tooltip-divider resEffectsTxt">
             {$I("res.effects")}:
           </div>
         ) : null}
@@ -168,6 +115,44 @@ class ButtonModernHelper {
       </React.Fragment>
     );
   }
+}
+
+function renderPriceLine(price: PriceLineModel, key: React.Key) {
+  return buildPriceLineRecursive(price, 0, key);
+}
+
+function renderAutomation(metadata?: ButtonTooltipMetadata): React.ReactNode {
+  if (!metadata || typeof metadata.isAutomationEnabled !== "boolean") {
+    return null;
+  }
+  return (
+    <div
+      className={clsx(
+        "desc",
+        "small",
+        metadata.isAutomationEnabled ? "auto-on" : "auto-off",
+      )}
+    >
+      {metadata.isAutomationEnabled
+        ? $I("btn.aon.tooltip")
+        : $I("btn.aoff.tooltip")}
+    </div>
+  );
+}
+
+function renderPollution(metadata?: ButtonTooltipMetadata): React.ReactNode {
+  if (
+    !metadata ||
+    !metadata.effects ||
+    !(metadata.effects["cathPollutionPerTickProd"] > 0) ||
+    !game.science.get("chemistry").researched ||
+    game.opts.disablePollution
+  ) {
+    return null;
+  }
+  return (
+    <div className="desc small pollution">{$I("btn.pollution.tooltip")}</div>
+  );
 }
 
 function buildPriceLineRecursive(

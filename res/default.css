@@ -476,6 +476,13 @@ td.resLimitWarn,
   padding-bottom: "4px";
 }
 
+.resEffectsTxt {
+  clear: both;
+  border-bottom: 1px solid gray;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+
 .msg {
   display: block;
 }
@@ -1154,8 +1161,11 @@ a:hover {
 }
 
 .flavor {
+  clear: both;
   float: right;
-  display: inline-block;
+  padding-top: 12px;
+  font-size: 12px;
+  font-style: italic;
 }
 
 .effectName {
@@ -1177,6 +1187,18 @@ a:hover {
   padding-top: 4px;
   font-size: 15px;
   color: gray;
+}
+
+.tooltip-inner .desc.has-details {
+  padding-bottom: 8px;
+}
+
+.tooltip-inner .desc.no-details {
+  padding-bottom: 4px;
+}
+
+.tooltip-inner .desc.has-prices {
+  border-bottom: 1px solid gray;
 }
 
 .tooltip-inner .desc.small {

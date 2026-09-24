@@ -158,12 +158,10 @@ try {
     getSellTooltip: jest.fn(),
     getTooltipHTML: jest.fn(),
     renderPrices: jest.fn(),
-    renderPriceLine: jest.fn(),
     renderEffects: jest.fn(),
   };
   global.EmbassyButtonHelper = {
     getTooltipHTML: jest.fn(),
-    renderResourceChances: jest.fn(),
   };
 } catch (e) {
   console.log("oh no big error");

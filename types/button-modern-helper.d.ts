@@ -5,7 +5,6 @@ declare var ButtonModernHelper: {
     controller: com.nuclearunicorn.game.ui.ButtonController,
     model: ButtonTooltipModel,
   ): React.ReactElement;
-  renderPrices(prices: PriceLineModel[]): React.ReactNode;
-  renderPriceLine(price: PriceLineModel, key: React.Key): React.ReactElement;
-  renderEffects(effects: EffectModel[], hideTitle?: boolean): React.ReactNode;
+  renderPrices(prices?: PriceLineModel[]): React.ReactNode;
+  renderEffects(effects?: EffectModel[], hideTitle?: boolean): React.ReactNode;
 };

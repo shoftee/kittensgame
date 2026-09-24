@@ -2012,8 +2012,6 @@ registerClass(
   EmbassyButtonController,
 );
 
-// EmbassyButtonHelper moved to src/embassy-button-helper.ts (ES module).
-
 /** -------------------------------------
  * 			Auto Pinned Button
  ----------------------------------------- */
