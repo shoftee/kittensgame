@@ -195,12 +195,7 @@ const WVillageManagementPanel: React.FC = () => {
               <WButton
                 model={promoteModel}
                 onAction={(event) => {
-                  const mouseEvent = event as MouseEvent;
-                  if (
-                    mouseEvent.shiftKey ||
-                    mouseEvent.ctrlKey ||
-                    mouseEvent.metaKey
-                  ) {
+                  if (event.shiftKey || event.ctrlKey || event.metaKey) {
                     game.village.promoteKittensRepeatedly();
                   } else {
                     game.village.promoteKittens();

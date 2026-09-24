@@ -297,10 +297,9 @@ const WFeedEldersButton: React.FC = () => {
     <WButton
       model={model}
       onAction={(event) => {
-        const mouse = event as MouseEvent;
-        const batchSize = mouse.shiftKey
+        const batchSize = event.shiftKey
           ? 10000
-          : mouse.ctrlKey || mouse.metaKey
+          : event.ctrlKey || event.metaKey
             ? (game.opts.batchSize ?? 1)
             : 1;
         game.diplomacy.feedElders(batchSize);
