@@ -1,4 +1,5 @@
 const { test, expect } = require("../fixtures");
+const { overrideGameEffects } = require("../helpers");
 const {
   setupWorkshopTest,
   pauseGame,
@@ -65,6 +66,7 @@ test.describe("Workshop crafting", () => {
   test("a craft offers an undo that refunds the price and takes back the output", async ({
     page,
   }) => {
+    await page.evaluate(overrideGameEffects, { woodMax: 1000 });
     await page.evaluate(() => {
       game.resPool.get("wood").value = 350;
       game.updateCaches();
