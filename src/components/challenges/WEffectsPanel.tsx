@@ -1,6 +1,5 @@
 import * as React from "react";
 
-import { useForceUpdate } from "../hooks";
 import WActionButton from "../WActionButton";
 import WPanel from "../WPanel";
 
@@ -34,13 +33,13 @@ function getChallengeEffectRows(challenge: Challenge): ChallengeEffectRow[] {
 }
 
 const WEffectsPanel: React.FC = () => {
-  const forceUpdate = useForceUpdate();
+  const [showEffects, setShowEffects] = React.useState(false);
 
   return (
     <>
       <WActionButton
         name={
-          game.detailedChallengeInfo
+          showEffects
             ? $I("challendge.effects.hide.label")
             : $I("challendge.effects.show.label")
         }
@@ -49,8 +48,7 @@ const WEffectsPanel: React.FC = () => {
           (challenge) => getChallengeEffectRows(challenge).length > 0,
         )}
         onClick={() => {
-          game.detailedChallengeInfo = !game.detailedChallengeInfo;
-          forceUpdate();
+          setShowEffects(!showEffects);
         }}
       />
       {game.challenges.challenges.map((challenge) => {
@@ -60,7 +58,7 @@ const WEffectsPanel: React.FC = () => {
             key={challenge.name}
             manager={game.challenges}
             title={$I("challendge.effects.panel.label", [challenge.label])}
-            visible={game.detailedChallengeInfo && rows.length > 0}
+            visible={showEffects && rows.length > 0}
           >
             <ul style={{ marginTop: "0px", marginBottom: "0px" }}>
               {rows.map((row) => (

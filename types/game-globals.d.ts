@@ -1376,8 +1376,6 @@ interface GamePage {
   prestige: PrestigeManager;
   /** True while the iron-will challenge is running (no kittens, no housing). */
   ironWill: boolean;
-  /** Whether the per-challenge effects panels are shown. */
-  detailedChallengeInfo?: boolean;
   /** Whether the science tab's pollution readout is shown. */
   detailedPollutionInfo?: boolean;
   discardParagon(): void;

@@ -1,5 +1,5 @@
-// E2E: ChallengeEffectsPanel behavior — the show/hide toggle flips
-// detailedChallengeInfo and reveals panels; each panel lists the player's
+// E2E: ChallengeEffectsPanel behavior — the show/hide toggle reveals panels;
+// each panel lists the player's
 // current net benefit from its challenge (completed bonuses scaled by
 // completions, plus active-run penalty rows while the challenge is being
 // played); locked challenges render nothing.
@@ -112,6 +112,17 @@ test.describe("Challenge effects panels", () => {
     await expect(
       panels.filter({ hasText: "Effects of Winter Has Come Challenge" }),
     ).toBeVisible();
+  });
+
+  test("effect panels stay hidden until the toggle is clicked", async ({
+    page,
+  }) => {
+    await setChallenges(page, { winterIsComing: { on: 1 } });
+
+    const winterPanel = page
+      .locator(".tabInner.Challenges .panelContainer")
+      .filter({ hasText: "Effects of Winter Has Come Challenge" });
+    await expect(winterPanel).toBeHidden();
   });
 
   test("toggle hides the effect panels again and reverts its label", async ({
