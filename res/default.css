@@ -2884,6 +2884,19 @@ p.m0 {
   margin-bottom: 10px;
 }
 
+.reservesTable > tbody > tr > td:first-child {
+  width: 40%;
+}
+
+.reservesKittens > tbody > tr > td:first-child {
+  padding-right: 8px;
+}
+
+.reservesKittens > tbody > tr > td:nth-child(n + 2) {
+  white-space: nowrap;
+  overflow: clip;
+}
+
 .apply-challenges {
   flex: 1;
 

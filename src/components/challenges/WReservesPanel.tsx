@@ -115,40 +115,36 @@ function buildReservedKittens(kittenRows: ReserveKittenRow[]) {
         </span>
       ) : null}
       {kittenRows.length && game.prestige.getPerk("ascoh").researched ? (
-        <table>
+        <table className="reservesKittens">
           <tbody>
-            {kittenRows.map(({ kitten, traitLabel, rank }, i) => {
-              if (i > MAX_KITTENS_TO_DISPLAY) {
-                return null;
-              }
-              if (i == MAX_KITTENS_TO_DISPLAY) {
+            {kittenRows
+              .slice(0, MAX_KITTENS_TO_DISPLAY + 1)
+              .map(({ kitten, traitLabel, rank }, i) => {
+                if (i == MAX_KITTENS_TO_DISPLAY) {
+                  return (
+                    <tr key="ellipsis">
+                      <td>...</td>
+                      <td>...</td>
+                      <td>...</td>
+                    </tr>
+                  );
+                }
                 return (
-                  <tr key="ellipsis">
-                    <td>...</td>
-                    <td>...</td>
-                    <td>...</td>
+                  <tr key={i}>
+                    <td
+                      dangerouslySetInnerHTML={{
+                        __html: game.village.getStyledName(kitten, false),
+                      }}
+                    />
+                    <td>{traitLabel}</td>
+                    <td>
+                      {rank == 0
+                        ? ""
+                        : " (" + $I("village.census.rank") + " " + rank + ")"}
+                    </td>
                   </tr>
                 );
-              }
-              return (
-                <tr key={i}>
-                  <td
-                    style={{ paddingRight: "8px" }}
-                    dangerouslySetInnerHTML={{
-                      __html: game.village.getStyledName(kitten, false),
-                    }}
-                  />
-                  <td style={{ whiteSpace: "nowrap", overflow: "clip" }}>
-                    {traitLabel}
-                  </td>
-                  <td style={{ whiteSpace: "nowrap", overflow: "clip" }}>
-                    {rank == 0
-                      ? ""
-                      : " (" + $I("village.census.rank") + " " + rank + ")"}
-                  </td>
-                </tr>
-              );
-            })}
+              })}
           </tbody>
         </table>
       ) : null}
@@ -206,13 +202,11 @@ const WReservesPanel: React.FC = () => {
       <span className={showReclaimInstructions ? "reservesText" : "hidden"}>
         {$I("challendge.reserves.panel.reclaim.instructions")}
       </span>
-      <table>
+      <table className="reservesTable">
         <tbody>
           <tr>
-            <td className="craftStuffPanel" style={{ width: "40%" }}>
-              {buildReservedResources()}
-            </td>
-            <td className="craftStuffPanel" style={{ width: "60%" }}>
+            <td className="craftStuffPanel">{buildReservedResources()}</td>
+            <td className="craftStuffPanel">
               {buildReservedKittens(kittenRows)}
             </td>
           </tr>
