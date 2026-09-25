@@ -2879,6 +2879,11 @@ p.m0 {
   gap: 16px;
 }
 
+.reservesText {
+  display: block;
+  margin-bottom: 10px;
+}
+
 .apply-challenges {
   flex: 1;
 

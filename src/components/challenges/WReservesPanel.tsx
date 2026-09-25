@@ -85,19 +85,21 @@ function buildReservedResources() {
     }
   }
 
+  const rows = [...nonCraftableRows];
+  if (nonCraftableRows.length > 0 && craftableRows.length > 0) {
+    rows.push(
+      <tr key="separator">
+        <td colSpan={2}>
+          <hr />
+        </td>
+      </tr>,
+    );
+  }
+  rows.push(...craftableRows);
+
   return (
     <table>
-      <tbody>
-        {nonCraftableRows}
-        {nonCraftableRows.length > 0 && craftableRows.length > 0 ? (
-          <tr>
-            <td>
-              <hr />
-            </td>
-          </tr>
-        ) : null}
-        {craftableRows}
-      </tbody>
+      <tbody>{rows}</tbody>
     </table>
   );
 }
@@ -108,7 +110,7 @@ function buildReservedKittens(kittenRows: ReserveKittenRow[]) {
   return (
     <>
       {numResCryos ? (
-        <span>
+        <span className="reservesText">
           {$I("challendge.reserves.cryochambers.label", [numResCryos])}
         </span>
       ) : null}
@@ -187,7 +189,7 @@ const WReservesPanel: React.FC = () => {
       title={$I("challendge.reserves.panel.label")}
       visible={visible}
     >
-      <span style={{ display: "inline-block", marginBottom: "16px" }}>
+      <span className="reservesText">
         {$I("challendge.reserves.panel.summary")}
       </span>
       <WActionButton
@@ -201,12 +203,7 @@ const WReservesPanel: React.FC = () => {
           game.ui.render();
         }}
       />
-      <span
-        style={{
-          marginBottom: "16px",
-          display: showReclaimInstructions ? "block" : "none",
-        }}
-      >
+      <span className={showReclaimInstructions ? "reservesText" : "hidden"}>
         {$I("challendge.reserves.panel.reclaim.instructions")}
       </span>
       <table>
