@@ -1,12 +1,11 @@
 import clsx from "clsx";
 import * as React from "react";
 
-import {
-  ForceUpdateProvider,
-  useContextForceUpdate,
-} from "../ForceUpdateContext";
+import { ForceUpdateProvider } from "../ForceUpdateContext";
 import { usePerMount, useUiUpdate } from "../hooks";
-import WButton, { buildTogglableSegmentLists, withFeedback } from "../WButton";
+import WBuildingButton from "./WBuildingButton";
+import WGatherButton from "./WGatherButton";
+import WRefineButton from "./WRefineButton";
 
 const AGGREGATE_GROUPS = ["all", "available", "allEnabled", "togglable", "iw"];
 
@@ -14,105 +13,10 @@ const hasVisibleBuildings = (group: BuildingGroup): boolean =>
   !group.buildings.length ||
   group.buildings.some((name) => game.bld.get(name).unlocked);
 
-interface WCoreButtonProps {
-  model: ButtonModel<ButtonOptions> & { x100Link?: ButtonSegmentModel };
-  controller:
-    | classes.game.ui.GatherCatnipButtonController
-    | classes.game.ui.RefineCatnipButtonController;
-}
-
-const WCoreButton: React.FC<WCoreButtonProps> = ({ model, controller }) => {
-  const forceUpdate = useContextForceUpdate();
-
-  const segments: ButtonSegmentModel[] = [];
-  if (model.x100Link) {
-    segments.push(withFeedback(model.x100Link, forceUpdate));
-  }
-
-  return (
-    <WButton
-      model={model}
-      onAction={(event) => {
-        const result = controller.buyItem(model, event);
-        if (result.itemBought) {
-          forceUpdate();
-        }
-      }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={segments}
-    />
-  );
-};
-
-interface WBuildingButtonProps {
-  model: BuildingBtnModel;
-  controller: classes.ui.btn.BuildingBtnModernController;
-}
-
-const WBuildingButton: React.FC<WBuildingButtonProps> = ({
-  model,
-  controller,
-}) => {
-  const forceUpdate = useContextForceUpdate();
-
-  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [];
-  if (model.showSellLink) {
-    segments.push({
-      title: $I("btn.sell.minor"),
-      handler: (event) => {
-        controller.sell(event, model);
-        forceUpdate();
-      },
-      tooltipPayload: () => ButtonModernHelper.getSellTooltip(game, model),
-    });
-  }
-  segments.push(...buildTogglableSegmentLists(model, controller, forceUpdate));
-  if (model.togglableOnOffLink) {
-    segments.push(withFeedback(model.togglableOnOffLink, forceUpdate));
-  }
-  if (model.toggleAutomationLink) {
-    segments.push(withFeedback(model.toggleAutomationLink, forceUpdate));
-  }
-  if (model.stageLinks) {
-    segments.push(
-      ...model.stageLinks.map((segment) => withFeedback(segment, forceUpdate)),
-    );
-  }
-
-  return (
-    <WButton
-      model={model}
-      className={clsx(
-        model.showSellLink && "hasSellLink",
-        model.hasSellLink &&
-          (model.metadata.val > 9 || model.metadata.name.length > 10) &&
-          "small-text",
-        (model.togglable || model.togglableOnOffLink) &&
-          model.metadata.on > 0 &&
-          (model.metadata.lackResConvert ? "bldlackResConvert" : "bldEnabled"),
-      )}
-      onAction={(event) => {
-        const result = controller.buyItem(model, event);
-        if (result.itemBought) {
-          forceUpdate();
-        }
-      }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={segments}
-    />
-  );
-};
-
 const WBuildingsTab: React.FC = () => {
   const forceUpdate = useUiUpdate(() => game.ui.activeTabId === "Bonfire");
   const [selectedGroup, selectGroup] = React.useState<string | null>(null);
 
-  const gatherController = usePerMount(
-    () => new classes.game.ui.GatherCatnipButtonController(game),
-  );
-  const refineController = usePerMount(
-    () => new classes.game.ui.RefineCatnipButtonController(game),
-  );
   const buildingController = usePerMount(
     () => new classes.ui.btn.BuildingBtnModernController(game),
   );
@@ -128,33 +32,8 @@ const WBuildingsTab: React.FC = () => {
 
   const sequence: React.ReactNode[] = [];
   if (isAggregate) {
-    const isEnriched = game.workshop.get("advancedRefinement").researched;
-    const gatherModel = gatherController.fetchModel({
-      name: $I("buildings.gatherCatnip.label"),
-      description: $I("buildings.gatherCatnip.desc"),
-      twoRow: twoRows,
-    });
-    const refineModel = refineController.fetchModel({
-      name: $I("buildings.refineCatnip.label"),
-      description: $I("buildings.refineCatnip.desc"),
-      handler: () => {
-        game.bld.refineCatnip();
-      },
-      prices: [{ name: "catnip", val: isEnriched ? 50 : 100 }],
-      twoRow: twoRows,
-    });
-    sequence.push(
-      <WCoreButton
-        key="gather"
-        model={gatherModel}
-        controller={gatherController}
-      />,
-      <WCoreButton
-        key="refine"
-        model={refineModel}
-        controller={refineController}
-      />,
-    );
+    sequence.push(<WGatherButton key="gather" twoRow={twoRows} />);
+    sequence.push(<WRefineButton key="refine" twoRow={twoRows} />);
   }
 
   const activeGroups = isAggregate
@@ -208,17 +87,14 @@ const WBuildingsTab: React.FC = () => {
           return (
             <React.Fragment key={group.name}>
               {i !== 0 && (
-                <span style={{ display: visible ? undefined : "none" }}>
-                  {" \u00B7 "}
-                </span>
+                <span className={!visible ? "hidden" : undefined}>{" · "}</span>
               )}
               <a
                 href="#"
-                style={{
-                  display: visible ? undefined : "none",
-                  whiteSpace: "nowrap",
-                }}
-                className={group.name === activeGroup ? "activeTab" : undefined}
+                className={clsx(
+                  group.name === activeGroup && "activeTab",
+                  !visible && "hidden",
+                )}
                 onClick={() => {
                   selectGroup(group.name);
                 }}
@@ -230,15 +106,11 @@ const WBuildingsTab: React.FC = () => {
         })}
         <div className="bldGroupContainer">
           {twoRows ? (
-            <table cellPadding="0" cellSpacing="0" style={{ width: "100%" }}>
+            <table cellPadding="0" cellSpacing="0">
               <tbody>
                 <tr>
-                  <td style={{ verticalAlign: "top" }}>
-                    {sequence.filter((_, i) => i % 2 === 0)}
-                  </td>
-                  <td style={{ verticalAlign: "top" }}>
-                    {sequence.filter((_, i) => i % 2 === 1)}
-                  </td>
+                  <td>{sequence.filter((_, i) => i % 2 === 0)}</td>
+                  <td>{sequence.filter((_, i) => i % 2 === 1)}</td>
                 </tr>
               </tbody>
             </table>

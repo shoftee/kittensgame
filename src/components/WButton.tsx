@@ -237,9 +237,9 @@ function buildTogglableSegmentLists(
   }
   const meta = model.metadata;
   const act =
-    (action: () => void) =>
-    (_event: Event): void => {
-      action();
+    (action: (e: MouseEvent) => void) =>
+    (event: MouseEvent): void => {
+      action(event);
       forceUpdate();
     };
   return [

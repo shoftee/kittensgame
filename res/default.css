@@ -165,6 +165,18 @@ div#gameLog {
   padding: 0;
 }
 
+.bldTopContainer > a {
+  white-space: nowrap;
+}
+
+.bldGroupContainer > table {
+  width: 100%;
+}
+
+.bldGroupContainer > table td {
+  vertical-align: top;
+}
+
 .scheme_default .tabsContainer a.tab {
   color: black;
 }
