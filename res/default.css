@@ -149,6 +149,7 @@ div#gameLog {
 
 .tab {
   text-decoration: none;
+  padding: 0;
 }
 
 .bldTopContainer {
@@ -161,6 +162,7 @@ div#gameLog {
 .bldTopContainer > span {
   color: #666666;
   text-decoration: none;
+  padding: 0;
 }
 
 .scheme_default .tabsContainer a.tab {
