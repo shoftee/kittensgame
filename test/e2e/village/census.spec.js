@@ -1,4 +1,4 @@
-// E2E: the Census panel on the Village tab (WVillageCensusPanel).
+// E2E: the Census panel on the Village tab (WCensusPanel).
 // Gated on the civil service tech; lists kittens with per-kitten actions
 // (unassign, leader flag, promote), supports job/trait filtering, sorting,
 // and pagination, and hides the government row under anarchy.
