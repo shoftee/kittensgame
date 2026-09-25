@@ -1,13 +1,9 @@
 import clsx from "clsx";
 import * as React from "react";
 
-import WToolbarIconContainer from "./WToolbarIconContainer";
+import WIconContainer from "./WIconContainer";
 
-interface WLoginFormProps {
-  game: GamePage;
-}
-
-const WLoginForm: React.FC<WLoginFormProps> = ({ game }) => {
+const WLoginForm: React.FC = () => {
   const [login, setLoginState] = React.useState<string | null>(null);
   const [password, setPasswordState] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -134,10 +130,9 @@ const WLoginForm: React.FC<WLoginFormProps> = ({ game }) => {
 };
 
 const WCloudSaveRecord: React.FC<{
-  game: GamePage;
   save: CloudSave;
   closeMenu?: () => void;
-}> = ({ game, save, closeMenu }) => {
+}> = ({ save, closeMenu }) => {
   const [showActions, setShowActions] = React.useState(false);
   const [isEditable, setIsEditable] = React.useState(false);
   const [linkCopied, setLinkCopied] = React.useState(false);
@@ -319,10 +314,7 @@ const WCloudSaveRecord: React.FC<{
   );
 };
 
-const WCloudSaves: React.FC<{ game: GamePage; closeMenu?: () => void }> = ({
-  game,
-  closeMenu,
-}) => {
+const WCloudSaves: React.FC<{ closeMenu?: () => void }> = ({ closeMenu }) => {
   const [isLoading, setIsLoading] = React.useState(false);
 
   if (!game.server.userProfile) {
@@ -355,7 +347,6 @@ const WCloudSaves: React.FC<{ game: GamePage; closeMenu?: () => void }> = ({
           saveData.map((save: CloudSave) => (
             <WCloudSaveRecord
               save={save}
-              game={game}
               closeMenu={closeMenu}
               key={save.guid}
             />
@@ -399,8 +390,12 @@ const WCloudSaves: React.FC<{ game: GamePage; closeMenu?: () => void }> = ({
   );
 };
 
-const WLogin: React.FC<{ game: GamePage }> = ({ game }) => {
+const WLogin: React.FC = () => {
   const [isExpanded, setIsExpanded] = React.useState(false);
+
+  if (game.isReadOnly()) {
+    return null;
+  }
 
   const toggleExpanded = () => setIsExpanded(!isExpanded);
   const closeMenu = () => {
@@ -418,7 +413,7 @@ const WLogin: React.FC<{ game: GamePage }> = ({ game }) => {
     lastBackup >= 7 && "freshMessage",
   );
   return (
-    <WToolbarIconContainer>
+    <WIconContainer>
       <div
         onClick={toggleExpanded}
         onKeyDown={(e) => {
@@ -451,13 +446,13 @@ const WLogin: React.FC<{ game: GamePage }> = ({ game }) => {
                 {lastBackup.toFixed(1) + " days ago"}
                 {lastBackup >= 7 && <span className="hazard" />}
               </div>
-              <WLoginForm game={game} />
-              <WCloudSaves game={game} closeMenu={closeMenu} />
+              <WLoginForm />
+              <WCloudSaves closeMenu={closeMenu} />
             </div>
           </div>
         )}
       </div>
-    </WToolbarIconContainer>
+    </WIconContainer>
   );
 };
 

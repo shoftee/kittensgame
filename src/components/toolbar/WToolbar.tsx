@@ -2,29 +2,32 @@ import * as React from "react";
 
 import { useUiUpdate } from "../hooks";
 import WLogin from "./WLogin";
-import {
-  WToolbarHappiness,
-  WToolbarEnergy,
-  WToolbarPollution,
-  WToolbarFPS,
-  WBLS,
-} from "./WToolbarIcons";
+import WEnergy from "./WEnergy";
+import WFramerate from "./WFramerate";
+import WHappiness from "./WHappiness";
+import WPollution from "./WPollution";
+import WSorrow from "./WSorrow";
+
+// TODO(shoftee): these tooltips embed game logic in the view — the components
+// compute happiness/pollution/energy breakdowns from raw game internals, the
+// reverse of the resource-row split where the game supplies computed values.
+// The game should expose ready-made breakdowns and the components should only
+// render that list. Same applies to WPollution's message-level
+// selection and WHappiness's penalty/mitigation math.
 
 const WToolbar: React.FC = () => {
   useUiUpdate();
 
-  const icons = [
-    <WToolbarFPS game={game} key="fps" />,
-    game.opts.disablePollution ? null : (
-      <WToolbarPollution game={game} key="pollution" />
-    ),
-    <WToolbarHappiness game={game} key="happiness" />,
-    <WToolbarEnergy game={game} key="energy" />,
-    <WBLS game={game} key="bLS" />,
-    !game.isReadOnly() && <WLogin game={game} key="login" />,
-  ];
-
-  return <div className="icons-container">{icons}</div>;
+  return (
+    <div className="icons-container">
+      <WFramerate />
+      <WPollution />
+      <WHappiness />
+      <WEnergy />
+      <WSorrow />
+      <WLogin />
+    </div>
+  );
 };
 
 declare global {

@@ -3,7 +3,7 @@ import * as React from "react";
 
 import WTooltipContent from "../WTooltipContent";
 
-interface WToolbarIconContainerProps {
+interface WIconContainerProps {
   getTooltip?: () => TooltipPayload;
   className?: string;
   children?: React.ReactNode;
@@ -11,7 +11,7 @@ interface WToolbarIconContainerProps {
 
 // The wrapper for a single toolbar status icon. Attaches the hover tooltip
 // (shared #tooltip) once the icon is mounted.
-const WToolbarIconContainer: React.FC<WToolbarIconContainerProps> = ({
+const WIconContainer: React.FC<WIconContainerProps> = ({
   getTooltip,
   className,
   children,
@@ -30,4 +30,4 @@ const WToolbarIconContainer: React.FC<WToolbarIconContainerProps> = ({
   );
 };
 
-export default WToolbarIconContainer;
+export default WIconContainer;
