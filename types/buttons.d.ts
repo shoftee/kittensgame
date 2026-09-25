@@ -198,7 +198,7 @@ interface ButtonSegmentModel {
   cssClass?: string;
   /** Misleading name, actually assigned to the 'title' attribute of the link */
   tooltip?: string;
-  handler: (event: Event, callback?: (result: boolean) => void) => void;
+  handler: (event: MouseEvent, callback?: (result: boolean) => void) => void;
   /** Undefined renders; false hides the link. */
   visible?: boolean;
   /** React tooltip payload; rendered through WTooltipContent when set. */

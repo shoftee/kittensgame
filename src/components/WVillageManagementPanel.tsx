@@ -74,8 +74,8 @@ const WVillageManagementPanel: React.FC = () => {
     visible: segment.visible,
     cssClass:
       segment.visible !== false && rightmost ? "rightestLink" : undefined,
-    handler: () => {
-      segment.handler(new Event("click"), (result: boolean) => {
+    handler: (event) => {
+      segment.handler(event, (result: boolean) => {
         if (result) {
           forceUpdate();
         }
@@ -151,7 +151,7 @@ const WVillageManagementPanel: React.FC = () => {
                   huntModel.fifthLink,
                 ].map((segment) => ({
                   ...segment,
-                  handler: (event: Event) => {
+                  handler: (event) => {
                     segment.handler(event);
                     forceUpdate();
                   },

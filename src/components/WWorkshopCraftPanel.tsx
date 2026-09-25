@@ -24,14 +24,14 @@ const WCraftButton: React.FC<WCraftButtonProps> = ({ craft, controller }) => {
   const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [
     model.unassignCraftLinks.map((segment) => ({
       ...segment,
-      handler: (event: Event) => {
+      handler: (event) => {
         segment.handler(event);
         forceUpdate();
       },
     })),
     model.assignCraftLinks.map((segment) => ({
       ...segment,
-      handler: (event: Event) => {
+      handler: (event) => {
         segment.handler(event);
         forceUpdate();
       },

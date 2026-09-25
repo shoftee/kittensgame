@@ -2,6 +2,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { useContextForceUpdate } from "./ForceUpdateContext";
+import { confirmAction } from "./confirmAction";
 import { usePerMount } from "./hooks";
 import WActionButton from "./WActionButton";
 import WButton from "./WButton";
@@ -16,8 +17,8 @@ const WJobButton: React.FC<{
 
   const wrapLink = (segment: ButtonSegmentModel): ButtonSegmentModel => ({
     ...segment,
-    handler: () => {
-      segment.handler(new Event("click"));
+    handler: (event) => {
+      segment.handler(event);
       forceUpdate();
     },
   });
@@ -27,9 +28,8 @@ const WJobButton: React.FC<{
       model={model}
       className={clsx(
         typeof job.lackResConvert == "boolean" &&
-          (job.lackResConvert
-            ? job.value > 0 && "bldlackResConvert"
-            : job.value > 0 && "bldEnabled"),
+          job.value > 0 &&
+          (job.lackResConvert ? "bldlackResConvert" : "bldEnabled"),
       )}
       onAction={(event) => {
         const result = controller.buyItem(model, event);
@@ -79,16 +79,14 @@ const WLoadoutButton: React.FC<{
       id: "delete",
       title: $I("village.btn.loadout.delete"),
       handler: () => {
-        if (game.opts.noConfirm) {
-          controller.deleteLoadout(loadout);
-        } else {
-          game.ui.confirm(
-            "",
-            $I("village.btn.loadout.delete.confirm", [loadout.title]),
-            () => controller.deleteLoadout(loadout),
-          );
-        }
-        forceUpdate();
+        confirmAction(
+          "",
+          $I("village.btn.loadout.delete.confirm", [loadout.title]),
+          () => {
+            controller.deleteLoadout(loadout);
+            forceUpdate();
+          },
+        );
       },
     },
   ];
@@ -145,15 +143,10 @@ const WVillageJobsPanel: React.FC = () => {
   };
 
   const clearJobs = () => {
-    if (game.opts.noConfirm) {
+    confirmAction("", $I("village.tab.clear.job.confirmation.msg"), () => {
       game.village.clearJobs(true);
       forceUpdate();
-    } else {
-      game.ui.confirm("", $I("village.tab.clear.job.confirmation.msg"), () => {
-        game.village.clearJobs(true);
-        forceUpdate();
-      });
-    }
+    });
   };
 
   return (

@@ -2,6 +2,7 @@ import * as React from "react";
 import clsx from "clsx";
 
 import { useContextForceUpdate } from "./ForceUpdateContext";
+import { confirmAction } from "./confirmAction";
 import { usePerMount } from "./hooks";
 import WButton from "./WButton";
 
@@ -346,10 +347,6 @@ const WCrashBcoinButton: React.FC = () => {
     name: $I("trade.bcoin.crash"),
     description: $I("trade.bcoin.crash.desc"),
     handler: () => {
-      if (game.opts.noConfirm) {
-        game.calendar.correctCryptoPrice();
-        return;
-      }
       const numBcoins = game.resPool.get("blackcoin").value;
       let confirmMsg =
         numBcoins > 0
@@ -361,7 +358,7 @@ const WCrashBcoinButton: React.FC = () => {
       if (tcPrice >= 0.01 * game.resPool.get("timeCrystal").value) {
         confirmMsg += "\n" + $I("trade.bcoin.crash.confirmation.tcCost");
       }
-      game.ui.confirm(
+      confirmAction(
         $I("trade.bcoin.crash.confirmation.title"),
         confirmMsg,
         () => {
