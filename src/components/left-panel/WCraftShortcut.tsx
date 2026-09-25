@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import * as React from "react";
 
-import WTooltipContent from "./WTooltipContent";
+import WTooltipContent from "../WTooltipContent";
 
 interface WCraftShortcutProps {
   resource: GameResource;

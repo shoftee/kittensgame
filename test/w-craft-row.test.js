@@ -5,10 +5,10 @@ const sim = require("./helpers/sim");
 
 let game;
 
-const WCraftRow = require("../src/components/WCraftRow.tsx").default;
+const WCraftRow = require("../src/components/left-panel/WCraftRow.tsx").default;
 // WCraftRow mounts its shortcut cells through window.WCraftShortcut; the
 // browser gets it from index.html's module script, jest needs this import.
-require("../src/components/WCraftShortcut.tsx");
+require("../src/components/left-panel/WCraftShortcut.tsx");
 
 let unmountWarningPinned = false;
 

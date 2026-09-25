@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import WCollapsiblePanel from "./WCollapsiblePanel";
+import WCollapsiblePanel from "../WCollapsiblePanel";
 
 interface WPinsProps {
   game: GamePage;

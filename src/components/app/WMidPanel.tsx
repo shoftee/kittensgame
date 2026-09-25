@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import WHoverHelp from "./WHoverHelp";
+import WHoverHelp from "../WHoverHelp";
 
 declare global {
   interface Window {

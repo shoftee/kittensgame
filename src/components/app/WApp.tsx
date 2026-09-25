@@ -1,10 +1,10 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import WCalendar from "./WCalendar";
-import WLeftPanel from "./WLeftPanel";
+import WLeftPanel from "../left-panel/WLeftPanel";
 import WMidPanel from "./WMidPanel";
 import WQueue from "./WQueue";
-import WToolbar from "./WToolbar";
+import WToolbar from "../toolbar/WToolbar";
 
 interface WAppProps {
   game: GamePage;

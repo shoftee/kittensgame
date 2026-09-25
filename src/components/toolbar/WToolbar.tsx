@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { useUiUpdate } from "./hooks";
+import { useUiUpdate } from "../hooks";
 import WLogin from "./WLogin";
 import {
   WToolbarHappiness,

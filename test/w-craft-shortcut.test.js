@@ -1,5 +1,5 @@
 // Unit tests for the WCraftShortcut React function component
-// (src/components/WCraftShortcut.tsx). Renders with the legacy sync
+// (src/components/left-panel/WCraftShortcut.tsx). Renders with the legacy sync
 // ReactDOM.render into jsdom (createRoot's async scheduling crashes under
 // jest 26's jsdom teardown); click behavior is exercised by dispatching
 // real click events on the mounted cell. Tooltip content generation
@@ -68,7 +68,8 @@ function baseProps(overrides) {
   };
 }
 
-const WCraftShortcut = require("../src/components/WCraftShortcut.tsx").default;
+const WCraftShortcut =
+  require("../src/components/left-panel/WCraftShortcut.tsx").default;
 
 beforeEach(() => {
   game = sim.makeGame();

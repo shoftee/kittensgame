@@ -1,8 +1,8 @@
 import clsx from "clsx";
 import * as React from "react";
 
-import { useUiUpdate } from "./hooks";
-import WTooltipContent from "./WTooltipContent";
+import { useUiUpdate } from "../hooks";
+import WTooltipContent from "../WTooltipContent";
 
 const CALENDAR_YEAR_DISPLAY_THRESHOLD = 100000;
 

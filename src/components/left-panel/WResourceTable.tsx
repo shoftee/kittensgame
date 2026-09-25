@@ -2,7 +2,7 @@ import * as React from "react";
 import clsx from "clsx";
 
 import WResourceRow from "./WResourceRow";
-import WHoverHelp from "./WHoverHelp";
+import WHoverHelp from "../WHoverHelp";
 
 interface WResourceTableProps {
   resources: GameResource[];

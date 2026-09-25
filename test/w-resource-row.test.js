@@ -1,9 +1,10 @@
-// Unit tests for the WResourceRow React function component (src/components/
+// Unit tests for the WResourceRow React function component (src/components/left-panel/
 // WResourceRow.tsx). The component renders through react-dom/server against
 // the real jest game bootstrapped in setup.js; assertions are on the DOM
 // structure (classes, cell text, title attributes) the e2e suite checks. The
 // tooltip-attach tests use a client root so effects actually run.
-const WResourceRow = require("../src/components/WResourceRow.tsx").default;
+const WResourceRow =
+  require("../src/components/left-panel/WResourceRow.tsx").default;
 const React = require("react");
 const { act } = require("react");
 const { createRoot } = require("react-dom/client");
