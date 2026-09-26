@@ -143,10 +143,11 @@ describe("classes.diplomacy.ui.EmbassyButtonController", () => {
 
   describe("getPrices", () => {
     it("scales prices by cost reduction and 1.15^embassyLevel", () => {
-      const race = { embassyLevel: 2 };
-      const model = {
-        options: { race, prices: [{ name: "culture", val: 100 }] },
+      const race = {
+        embassyLevel: 2,
+        embassyPrices: [{ name: "culture", val: 100 }],
       };
+      const model = { options: { race } };
       game.getEffect.mockReturnValue(0); // no cost reduction/fake bought
       const prices = controller.getPrices(model);
       expect(prices[0].name).toBe("culture");
@@ -154,15 +155,60 @@ describe("classes.diplomacy.ui.EmbassyButtonController", () => {
     });
 
     it("applies the embassy cost reduction", () => {
-      const race = { embassyLevel: 0 };
-      const model = {
-        options: { race, prices: [{ name: "culture", val: 100 }] },
+      const race = {
+        embassyLevel: 0,
+        embassyPrices: [{ name: "culture", val: 100 }],
       };
+      const model = { options: { race } };
       game.getEffect
         .mockReturnValueOnce(0.5) // embassyCostReduction
         .mockReturnValueOnce(0); // embassyFakeBought
       const prices = controller.getPrices(model);
       expect(prices[0].val).toBeCloseTo(50);
+    });
+  });
+
+  describe("fetchModel", () => {
+    function raceWith(overrides = {}) {
+      return {
+        embassyLevel: 3,
+        embassyPrices: [{ name: "culture", val: 100 }],
+        ...overrides,
+      };
+    }
+
+    it("attaches the unpinned indicator", () => {
+      const race = raceWith({ pinned: false });
+      const model = controller.fetchModel({ race });
+
+      expect(model.pinLink.title).toBe("[ ]");
+      expect(model.pinLink.tooltip).toBe("$trade.embassy.unpinned$");
+    });
+
+    it("attaches the pinned indicator", () => {
+      const race = raceWith({ pinned: true });
+      const model = controller.fetchModel({ race });
+
+      expect(model.pinLink.title).toBe("[v]");
+      expect(model.pinLink.tooltip).toBe("$trade.embassy.pinned$");
+    });
+
+    it("pins a race with embassies when the link is clicked", () => {
+      const race = raceWith({ pinned: false });
+      const model = controller.fetchModel({ race });
+
+      model.pinLink.handler();
+
+      expect(race.pinned).toBe(true);
+    });
+
+    it("does not pin a race with zero embassies", () => {
+      const race = raceWith({ pinned: false, embassyLevel: 0 });
+      const model = controller.fetchModel({ race });
+
+      model.pinLink.handler();
+
+      expect(race.pinned).toBe(false);
     });
   });
 

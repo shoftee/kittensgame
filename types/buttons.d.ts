@@ -34,6 +34,11 @@ interface EmbassyTooltipOptions extends ButtonOptions {
   race: Race;
 }
 
+/** The embassy button's model with its pin toggle link. */
+interface EmbassyBtnModel extends ButtonModel<EmbassyTooltipOptions> {
+  pinLink: ButtonSegmentModel;
+}
+
 /** The data model a controller builds from options and refreshes every tick. */
 interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
   name: string;

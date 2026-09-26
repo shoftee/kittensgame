@@ -2893,7 +2893,6 @@ class QueueManager {
       case "embassies": {
         props = {
           race: itemMetaRaw,
-          prices: itemMetaRaw.embassyPrices,
           isInQueue: true,
           recalculateCheapestRace: el.name === "cheapest",
         };

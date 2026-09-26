@@ -208,9 +208,7 @@ declare namespace classes.diplomacy.ui {
 
     game: GamePage;
     controllerOpts: ButtonControllerOpts;
-    fetchModel(
-      options: EmbassyTooltipOptions,
-    ): ButtonModel<EmbassyTooltipOptions>;
+    fetchModel(options: EmbassyTooltipOptions): EmbassyBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;

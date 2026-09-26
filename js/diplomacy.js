@@ -1059,7 +1059,6 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     if (data.action == "buildEmbassy") {
       var props = {
         race: data.race,
-        prices: data.race.embassyPrices,
       };
       props.controller = new classes.diplomacy.ui.EmbassyButtonController(
         this.game,
@@ -1931,7 +1930,7 @@ class EmbassyButtonController
   }
 
   getPrices(model) {
-    const prices = dojo.clone(model.options.prices);
+    const prices = dojo.clone(model.options.race.embassyPrices);
     const priceCoeficient = 1 - this.game.getEffect("embassyCostReduction");
     for (let i = 0; i < prices.length; i++) {
       prices[i].val *=
@@ -1943,6 +1942,28 @@ class EmbassyButtonController
         );
     }
     return prices;
+  }
+
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.pinLink = this._newLink(model);
+    return model;
+  }
+
+  _newLink(model) {
+    const race = model.options.race;
+    return {
+      title: race.pinned ? "[v]" : "[ ]",
+      tooltip: race.pinned
+        ? $I("trade.embassy.pinned")
+        : $I("trade.embassy.unpinned"),
+      handler: function () {
+        if (!race.embassyLevel) {
+          return;
+        }
+        race.pinned = !race.pinned;
+      },
+    };
   }
 
   incrementValue(model) {
