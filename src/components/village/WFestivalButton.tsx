@@ -10,16 +10,7 @@ const WFestivalButton: React.FC = () => {
     () => new classes.village.ui.FestivalButtonController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I("village.btn.festival"),
-    description: $I("village.btn.festival.desc"),
-    handler: () => game.village.holdFestival(1),
-    prices: [
-      { name: "manpower", val: 1500 },
-      { name: "culture", val: 5000 },
-      { name: "parchment", val: 2500 },
-    ],
-  });
+  const model = controller.fetchModel({});
 
   return (
     <WButton

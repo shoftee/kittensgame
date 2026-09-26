@@ -5226,12 +5226,29 @@ registerClass("classes.village.ui.HuntButtonController", HuntButtonController);
 class FestivalButtonController extends VillageButtonController {
   fetchModel(options) {
     const model = super.fetchModel(options);
-    model.x10Link = this._newLink(10);
-    model.x100Link = this._newLink(100);
+    model.x10Link = this._newLink(model, 10);
+    model.x100Link = this._newLink(model, 100);
+    model.handler = () => this.game.village.holdFestival(1);
     return model;
   }
 
-  _newLink(holdQuantity) {
+  getName(_model) {
+    return $I("village.btn.festival");
+  }
+
+  getDescription(_model) {
+    return $I("village.btn.festival.desc");
+  }
+
+  getPrices(_model) {
+    return [
+      { name: "manpower", val: 1500 },
+      { name: "culture", val: 5000 },
+      { name: "parchment", val: 2500 },
+    ];
+  }
+
+  _newLink(model, holdQuantity) {
     const self = this;
     return {
       title: "x" + holdQuantity,
@@ -5245,9 +5262,9 @@ class FestivalButtonController extends VillageButtonController {
           return;
         }
         self.game.village.holdFestival(holdQuantity);
-        self.game.resPool.addResEvent("manpower", -1500 * holdQuantity);
-        self.game.resPool.addResEvent("culture", -5000 * holdQuantity);
-        self.game.resPool.addResEvent("parchment", -2500 * holdQuantity);
+        self.getPrices(model).forEach((price) => {
+          self.game.resPool.addResEvent(price.name, -price.val * holdQuantity);
+        });
         callback(true);
       },
     };
@@ -5258,10 +5275,8 @@ class FestivalButtonController extends VillageButtonController {
   }
 
   hasMultipleResources(amt) {
-    return (
-      this.game.resPool.get("manpower").value >= 1500 * amt &&
-      this.game.resPool.get("culture").value >= 5000 * amt &&
-      this.game.resPool.get("parchment").value >= 2500 * amt
+    return this.getPrices({}).every(
+      (price) => this.game.resPool.get(price.name).value >= price.val * amt,
     );
   }
 }

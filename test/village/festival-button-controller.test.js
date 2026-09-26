@@ -51,6 +51,33 @@ describe("classes.village.ui.FestivalButtonController", () => {
     );
   });
 
+  describe("content", () => {
+    it("owns its name and description", () => {
+      const model = controller.fetchModel({});
+
+      expect(model.name).toBe("$village.btn.festival$");
+      expect(model.description).toBe("$village.btn.festival.desc$");
+    });
+
+    it("owns the festival prices", () => {
+      const model = controller.fetchModel({});
+
+      expect(model.prices).toEqual([
+        { name: "manpower", val: 1500 },
+        { name: "culture", val: 5000 },
+        { name: "parchment", val: 2500 },
+      ]);
+    });
+
+    it("holds one festival from the base click handler", () => {
+      const model = controller.fetchModel({});
+
+      model.handler();
+
+      expect(game.village.holdFestival).toHaveBeenCalledWith(1);
+    });
+  });
+
   describe("fetchModel", () => {
     it("attaches x10 and x100 links with their titles", () => {
       const model = controller.fetchModel({});
