@@ -219,9 +219,7 @@ declare namespace classes.diplomacy.ui {
 
     game: GamePage;
     controllerOpts: ButtonControllerOpts;
-    fetchModel(
-      options: ButtonOptions & { race: Race },
-    ): ButtonModel<ButtonOptions & { race: Race }>;
+    fetchModel(options: ButtonOptions): AutoPinnedBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;

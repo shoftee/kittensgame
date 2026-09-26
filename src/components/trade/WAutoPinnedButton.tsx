@@ -2,44 +2,27 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
-import WButton from "../WButton";
+import WButton, { withFeedbackAll } from "../WButton";
 
-const WAutoPinnedButton: React.FC<{ race: Race }> = ({ race }) => {
+const WAutoPinnedButton: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
   const controller = usePerMount(
     () => new classes.diplomacy.ui.AutoPinnedButtonController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I("trade.autopinned.labelOff"),
-    description: $I("trade.autopinned.desc"),
-    race,
-    handler: () => {
-      race.autoPinned = !race.autoPinned;
-      forceUpdate();
-    },
-  });
-
-  const pinLink: ButtonSegmentModel = {
-    title: race.pinned ? "[v]" : "[ ]",
-    tooltip: race.pinned
-      ? $I("trade.embassy.pinned")
-      : $I("trade.embassy.unpinned"),
-    handler: () => {
-      if (race.name != "leviathans") {
-        return;
-      }
-      race.pinned = !race.pinned;
-      forceUpdate();
-    },
-  };
+  const model = controller.fetchModel({});
 
   return (
     <WButton
       model={model}
-      onAction={(event) => controller.buyItem(model, event)}
+      onAction={(event) => {
+        const result = controller.buyItem(model, event);
+        if (result.itemBought) {
+          forceUpdate();
+        }
+      }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={[pinLink]}
+      segments={withFeedbackAll([model.pinLink], forceUpdate)}
     />
   );
 };

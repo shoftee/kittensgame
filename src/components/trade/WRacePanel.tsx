@@ -147,11 +147,7 @@ const WRacePanel: React.FC<{ race: Race }> = ({ race }) => {
         <div className="right">
           {isElders && <WFeedEldersButton />}
           <WTradeButton race={race} />
-          {isElders ? (
-            <WAutoPinnedButton race={race} />
-          ) : (
-            <WEmbassyButton race={race} />
-          )}
+          {isElders ? <WAutoPinnedButton /> : <WEmbassyButton race={race} />}
           {isElders && hasBcoinTrading && (
             <div className="crypto-trade">
               <WBcoinTradeButton

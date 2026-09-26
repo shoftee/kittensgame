@@ -2151,14 +2151,42 @@ class AutoPinnedButtonController
     return result;
   }
 
-  getName(model) {
-    const isAutoPinned = model.options.race.autoPinned;
+  getName(_model) {
+    const isAutoPinned = this.game.diplomacy.get("leviathans").autoPinned;
     return isAutoPinned
       ? $I("trade.autopinned.labelOn")
       : $I("trade.autopinned.labelOff");
   }
 
-  hasSellLink(model) {
+  getDescription(_model) {
+    return $I("trade.autopinned.desc");
+  }
+
+  clickHandler(_model, _event) {
+    const race = this.game.diplomacy.get("leviathans");
+    race.autoPinned = !race.autoPinned;
+  }
+
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.pinLink = this._newLink();
+    return model;
+  }
+
+  _newLink() {
+    const race = this.game.diplomacy.get("leviathans");
+    return {
+      title: race.pinned ? "[v]" : "[ ]",
+      tooltip: race.pinned
+        ? $I("trade.embassy.pinned")
+        : $I("trade.embassy.unpinned"),
+      handler: function () {
+        race.pinned = !race.pinned;
+      },
+    };
+  }
+
+  hasSellLink(_model) {
     return false;
   }
 

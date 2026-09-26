@@ -7,11 +7,14 @@ describe("classes.diplomacy.ui.AutoPinnedButtonController", () => {
   let restoreDojo;
   let game;
   let controller;
+  let leviathans;
 
   beforeEach(() => {
     restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
+    leviathans = { name: "leviathans", pinned: false, autoPinned: false };
+    game.diplomacy.get = jest.fn(() => leviathans);
     controller = new classes.diplomacy.ui.AutoPinnedButtonController(game);
   });
 
@@ -42,53 +45,76 @@ describe("classes.diplomacy.ui.AutoPinnedButtonController", () => {
   });
 
   describe("getName", () => {
-    it("returns labelOn when race is autoPinned", () => {
-      const race = { name: "lizards", autoPinned: true };
-      const model = { options: { race } };
+    it("returns labelOn when the leviathans are autoPinned", () => {
+      leviathans.autoPinned = true;
 
-      const name = controller.getName(model);
-
-      expect(name).toBe("$trade.autopinned.labelOn$");
-    });
-
-    it("returns labelOff when race is not autoPinned", () => {
-      const race = { name: "lizards", autoPinned: false };
-      const model = { options: { race } };
-
-      const name = controller.getName(model);
-
-      expect(name).toBe("$trade.autopinned.labelOff$");
-    });
-
-    it("returns labelOn for leviathans when autoPinned is true", () => {
-      const race = { name: "leviathans", autoPinned: true };
-      const model = { options: { race } };
-
-      const name = controller.getName(model);
+      const name = controller.getName({});
 
       expect(name).toBe("$trade.autopinned.labelOn$");
     });
 
-    it("returns labelOff for leviathans when autoPinned is false", () => {
-      const race = { name: "leviathans", autoPinned: false };
-      const model = { options: { race } };
+    it("returns labelOff when the leviathans are not autoPinned", () => {
+      leviathans.autoPinned = false;
 
-      const name = controller.getName(model);
+      const name = controller.getName({});
 
       expect(name).toBe("$trade.autopinned.labelOff$");
     });
   });
 
+  describe("content", () => {
+    it("owns its description", () => {
+      const model = controller.fetchModel({});
+
+      expect(model.description).toBe("$trade.autopinned.desc$");
+    });
+  });
+
+  describe("fetchModel", () => {
+    it("attaches the unpinned indicator", () => {
+      const model = controller.fetchModel({});
+
+      expect(model.pinLink.title).toBe("[ ]");
+      expect(model.pinLink.tooltip).toBe("$trade.embassy.unpinned$");
+    });
+
+    it("attaches the pinned indicator", () => {
+      leviathans.pinned = true;
+      const model = controller.fetchModel({});
+
+      expect(model.pinLink.title).toBe("[v]");
+      expect(model.pinLink.tooltip).toBe("$trade.embassy.pinned$");
+    });
+
+    it("pins the leviathans when the link is clicked", () => {
+      const model = controller.fetchModel({});
+
+      model.pinLink.handler();
+
+      expect(leviathans.pinned).toBe(true);
+    });
+  });
+
+  describe("clickHandler", () => {
+    it("toggles the auto-pin state", () => {
+      controller.clickHandler({}, {});
+      expect(leviathans.autoPinned).toBe(true);
+
+      controller.clickHandler({}, {});
+      expect(leviathans.autoPinned).toBe(false);
+    });
+  });
+
   describe("hasSellLink", () => {
     it("always returns false", () => {
-      const model = { options: { race: { name: "lizards" } } };
+      const model = {};
       expect(controller.hasSellLink(model)).toBe(false);
     });
   });
 
   describe("updateVisible", () => {
     it("sets model.visible to true", () => {
-      const model = { options: { race: { name: "lizards" } } };
+      const model = {};
 
       controller.updateVisible(model);
 
