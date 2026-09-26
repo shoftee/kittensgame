@@ -1,92 +1,18 @@
 import * as React from "react";
 
-import { useContextForceUpdate } from "../ForceUpdateContext";
-import { usePerMount } from "../hooks";
-import WButton, { withFeedbackAll } from "../WButton";
 import WPanel from "../WPanel";
 import WTooltipContent from "../WTooltipContent";
+import WFestivalButton from "./WFestivalButton";
+import WHuntButton from "./WHuntButton";
+import WOptimizeJobsButton from "./WOptimizeJobsButton";
+import WPromoteButton from "./WPromoteButton";
+import WRedeemGiftButton from "./WRedeemGiftButton";
 
 const WManagementPanel: React.FC = () => {
-  const forceUpdate = useContextForceUpdate();
   const happinessRef = React.useRef<HTMLTableCellElement>(null);
-  const huntController = usePerMount(
-    () => new classes.village.ui.HuntButtonController(game),
-  );
-  const festivalController = usePerMount(
-    () => new classes.village.ui.FestivalButtonController(game),
-  );
-  const optimizeJobsController = usePerMount(
-    () =>
-      new classes.village.ui.VillageButtonController(game, {
-        updateVisible(model) {
-          model.visible =
-            Boolean(game.village.leader) &&
-            game.village.canHaveLeaderOrPromote();
-        },
-      }),
-  );
-  const promoteController = usePerMount(
-    () =>
-      new classes.village.ui.VillageButtonController(game, {
-        updateVisible(model) {
-          model.visible =
-            Boolean(game.village.leader) &&
-            game.village.canHaveLeaderOrPromote();
-        },
-      }),
-  );
-  const redeemGiftController = usePerMount(
-    () =>
-      new classes.village.ui.VillageButtonController(game, {
-        updateVisible(model) {
-          const elderBox = game.resPool.get("elderBox");
-          model.visible =
-            !game.isEldermass() && elderBox.value > 0 && !elderBox.isHidden;
-        },
-      }),
-  );
 
   const visible =
     game.village.getKittens() >= 5 || game.resPool.get("zebras").value > 0;
-
-  const manpowerCost = 100 - game.getEffect("huntCatpowerDiscount");
-  const huntModel = huntController.fetchModel({
-    name: $I("village.btn.hunters"),
-    description: $I("village.btn.hunters.desc"),
-    prices: [{ name: "manpower", val: manpowerCost }],
-  });
-
-  const festivalModel = festivalController.fetchModel({
-    name: $I("village.btn.festival"),
-    description: $I("village.btn.festival.desc"),
-    handler: () => game.village.holdFestival(1),
-    prices: [
-      { name: "manpower", val: 1500 },
-      { name: "culture", val: 5000 },
-      { name: "parchment", val: 2500 },
-    ],
-  });
-  const optimizeJobsModel = optimizeJobsController.fetchModel({
-    name: $I("village.btn.manage"),
-    description: $I("village.btn.manage.desc"),
-    handler: () => game.village.optimizeJobs(),
-  });
-
-  const promoteModel = promoteController.fetchModel({
-    name: $I("village.btn.promote"),
-    description: $I("village.btn.promote.desc"),
-  });
-
-  const redeemGiftModel = redeemGiftController.fetchModel({
-    name: $I("village.btn.unwrap"),
-    description: "",
-    handler: () => {
-      game.ui.confirm("", $I("village.btn.unwrap.confirmation.msg"), () => {
-        game.redeemGift();
-        forceUpdate();
-      });
-    },
-  });
 
   const happiness = game.village.happiness * 100;
   const happinessVal =
@@ -94,15 +20,6 @@ const WManagementPanel: React.FC = () => {
       ? Math.floor(happiness)
       : game.getDisplayValueExt(happiness);
   const festivalDays = game.calendar.festivalDays;
-  const huntLinks = [
-    huntModel.allLink,
-    huntModel.halfLink,
-    huntModel.fifthLink,
-  ];
-  const festivalSegments = [
-    { ...festivalModel.x100Link, cssClass: "rightestLink" },
-    festivalModel.x10Link,
-  ];
 
   return (
     <WPanel
@@ -125,87 +42,11 @@ const WManagementPanel: React.FC = () => {
               ) : null}
             </td>
             <td>
-              <WButton
-                model={huntModel}
-                onAction={(event) => {
-                  const result = huntController.buyItem(huntModel, event);
-                  if (result.itemBought) {
-                    forceUpdate();
-                  }
-                }}
-                tooltip={() =>
-                  ButtonModernHelper.getTooltipHTML(huntController, huntModel)
-                }
-                segments={withFeedbackAll(huntLinks, forceUpdate)}
-              />
-              <WButton
-                model={festivalModel}
-                onAction={(event) => {
-                  const result = festivalController.buyItem(
-                    festivalModel,
-                    event,
-                  );
-                  if (result.itemBought) {
-                    forceUpdate();
-                  }
-                }}
-                tooltip={() =>
-                  ButtonModernHelper.getTooltipHTML(
-                    festivalController,
-                    festivalModel,
-                  )
-                }
-                segments={withFeedbackAll(festivalSegments, forceUpdate)}
-              />
-              <WButton
-                model={optimizeJobsModel}
-                onAction={() => {
-                  game.village.optimizeJobs();
-                  forceUpdate();
-                }}
-                tooltip={() =>
-                  ButtonModernHelper.getTooltipHTML(
-                    optimizeJobsController,
-                    optimizeJobsModel,
-                  )
-                }
-              />
-              <WButton
-                model={promoteModel}
-                onAction={(event) => {
-                  if (event.shiftKey || event.ctrlKey || event.metaKey) {
-                    game.village.promoteKittensRepeatedly();
-                  } else {
-                    game.village.promoteKittens();
-                  }
-                  forceUpdate();
-                }}
-                tooltip={() =>
-                  ButtonModernHelper.getTooltipHTML(
-                    promoteController,
-                    promoteModel,
-                  )
-                }
-              />
-              <WButton
-                model={redeemGiftModel}
-                onAction={() => {
-                  game.ui.confirm(
-                    "",
-                    $I("village.btn.unwrap.confirmation.msg"),
-                    () => {
-                      game.redeemGift();
-                      forceUpdate();
-                    },
-                  );
-                }}
-                tooltip={() =>
-                  ButtonModernHelper.getTooltipHTML(
-                    redeemGiftController,
-                    redeemGiftModel,
-                  )
-                }
-              />
+              <WHuntButton />
+              <WFestivalButton />
+              <WOptimizeJobsButton />
+              <WPromoteButton />
+              <WRedeemGiftButton />
             </td>
           </tr>
         </tbody>
