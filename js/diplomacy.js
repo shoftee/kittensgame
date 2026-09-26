@@ -658,6 +658,10 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     );
   },
 
+  getDisplayTradeValue: function (value) {
+    return this.game.getDisplayValueExt(value, false, false, 0);
+  },
+
   resetState: function () {
     for (var i = 0; i < this.races.length; i++) {
       var race = this.races[i];

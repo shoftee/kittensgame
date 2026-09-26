@@ -800,6 +800,7 @@ interface DiplomacyManager {
   getSpiceTradeChance(race: Race): number;
   /** Tradepost/merchant-leader trade ratio (without the +1 base). */
   getTradeRatio(): number;
+  getDisplayTradeValue(value: number): string;
   getTradeVolume(): number;
   getManpowerCost(): number;
   getGoldCost(): number;

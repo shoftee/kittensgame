@@ -2,9 +2,13 @@ import * as React from "react";
 import clsx from "clsx";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
-import { confirmAction } from "../confirmAction";
-import { usePerMount } from "../hooks";
-import WButton from "../WButton";
+import WAutoPinnedButton from "./WAutoPinnedButton";
+import WBcoinTradeButton from "./WBcoinTradeButton";
+import WCrashBcoinButton from "./WCrashBcoinButton";
+import WEmbassyButton from "./WEmbassyButton";
+import WFeedEldersButton from "./WFeedEldersButton";
+import WLeviathansInfo from "./WLeviathansInfo";
+import WTradeButton from "./WTradeButton";
 
 interface TradeLineView {
   /** "buys" for the first line, "sells" for every sells line. */
@@ -12,18 +16,6 @@ interface TradeLineView {
   prefix: string;
   name: string;
   amount: string;
-}
-
-interface LeviathansInfoView {
-  /** "3.5 / 5" style charge display; absent while the elders are unfed. */
-  energy?: string;
-  timeToLeave: string;
-  bcoinPriceDisplay?: string;
-  bcoinPriceRaw?: number;
-}
-
-function displayTradeValue(value: number): string {
-  return game.getDisplayValueExt(value, false, false, 0);
 }
 
 function getRaceAttitude(race: Race): string {
@@ -55,7 +47,7 @@ function buildRaceTradeLines(race: Race): TradeLineView[] {
     prefixClass: "buys",
     prefix: $I("trade.buys") + ": ",
     name: buyRes.title || buyRes.name,
-    amount: displayTradeValue(buys.val * tradeVolume),
+    amount: game.diplomacy.getDisplayTradeValue(buys.val * tradeVolume),
   });
 
   race.sells.forEach((s, j) => {
@@ -74,9 +66,11 @@ function buildRaceTradeLines(race: Race): TradeLineView[] {
       prefix: j == 0 ? $I("trade.sells") + ": " : "",
       name: res.title || res.name,
       amount:
-        displayTradeValue(average * (1 - (s.width ?? 0) / 2)) +
+        game.diplomacy.getDisplayTradeValue(
+          average * (1 - (s.width ?? 0) / 2),
+        ) +
         " - " +
-        displayTradeValue(average * (1 + (s.width ?? 0) / 2)),
+        game.diplomacy.getDisplayTradeValue(average * (1 + (s.width ?? 0) / 2)),
     });
   });
 
@@ -85,7 +79,7 @@ function buildRaceTradeLines(race: Race): TradeLineView[] {
       game.getEffect("zebraRelationModifier") *
       (game.bld.getBuildingExt("tradepost")?.meta.effects["tradeRatio"] ?? 0);
     const titanium = game.resPool.get("titanium");
-    const displayedVal = displayTradeValue(
+    const displayedVal = game.diplomacy.getDisplayTradeValue(
       (1.5 + game.resPool.get("ship").value * 0.03) *
         (1 + zebraRelationModifierTitanium) *
         tradeVolume,
@@ -100,313 +94,6 @@ function buildRaceTradeLines(race: Race): TradeLineView[] {
 
   return lines;
 }
-
-function buildTradePrices(race: Race): ResourcePrice[] {
-  const tradeVolume = game.diplomacy.getTradeVolume();
-  return [
-    { name: "manpower", val: game.diplomacy.getManpowerCost() },
-    { name: "gold", val: game.diplomacy.getGoldCost() },
-    ...race.buys.map((b) => ({
-      name: b.name,
-      val: b.val * tradeVolume,
-    })),
-  ];
-}
-
-function buildTradeLinks(
-  race: Race,
-  tradeMax: number | undefined,
-  forceUpdate: () => void,
-): ButtonSegmentModel[] {
-  const half = tradeMax === undefined ? NaN : Math.floor(tradeMax / 2);
-  const fifth = tradeMax === undefined ? NaN : Math.floor(tradeMax / 5);
-  const usePercentage = game.opts.usePercentageConsumptionValues === true;
-  const showNonApplicable = game.opts.showNonApplicableButtons === true;
-
-  return [
-    {
-      title: $I("btn.all.minor"),
-      tooltip: "x" + displayTradeValue(tradeMax ?? 0),
-      handler: () => {
-        game.diplomacy.tradeAll(race);
-        forceUpdate();
-      },
-    },
-    {
-      title: usePercentage ? "50%" : "x" + displayTradeValue(half),
-      tooltip: usePercentage ? "x" + displayTradeValue(half) : "50%",
-      handler: () => {
-        game.diplomacy.tradeMultiple(race, half);
-        forceUpdate();
-      },
-      visible:
-        showNonApplicable || game.diplomacy.hasMultipleResources(race, 50),
-    },
-    {
-      title: usePercentage ? "20%" : "x" + displayTradeValue(fifth),
-      tooltip: usePercentage ? "x" + displayTradeValue(fifth) : "20%",
-      handler: () => {
-        game.diplomacy.tradeMultiple(race, fifth);
-        forceUpdate();
-      },
-      visible:
-        showNonApplicable || game.diplomacy.hasMultipleResources(race, 25),
-    },
-  ];
-}
-
-function buildLeviathansInfo(): LeviathansInfoView {
-  const leviathans = game.diplomacy.get("leviathans")!;
-  const info: LeviathansInfoView = {
-    timeToLeave: game.toDisplayDays(leviathans.duration),
-  };
-  if (leviathans.energy) {
-    const markerCap = game.diplomacy.getMarkerCap();
-    const isInteger = (num: number) => Math.abs(num - Math.round(num)) < 0.0001;
-    info.energy =
-      leviathans.energy.toFixed(isInteger(leviathans.energy) ? 0 : 1) +
-      " / " +
-      markerCap;
-  }
-  if (game.science.get("antimatter").researched) {
-    const bcoinPrice = game.calendar.getCryptoPrice();
-    info.bcoinPriceRaw = bcoinPrice;
-    info.bcoinPriceDisplay =
-      game.getDisplayValueExt(bcoinPrice, false, false, 5) + "R";
-  }
-  return info;
-}
-
-const WTradeButton: React.FC<{ race: Race }> = ({ race }) => {
-  const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.TradeButtonController(game),
-  );
-
-  const model = controller.fetchModel({
-    name: $I("trade.send.caravan"),
-    description: $I("trade.send.caravan.desc"),
-    prices: buildTradePrices(race),
-    handler: () => {
-      game.diplomacy.trade(race);
-      forceUpdate();
-    },
-  });
-
-  return (
-    <WButton
-      model={model}
-      className="trade"
-      onAction={(event) => controller.buyItem(model, event)}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={buildTradeLinks(
-        race,
-        game.diplomacy.getMaxTradeAmt(race),
-        forceUpdate,
-      )}
-    />
-  );
-};
-
-const WEmbassyButton: React.FC<{ race: Race }> = ({ race }) => {
-  const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.diplomacy.ui.EmbassyButtonController(game),
-  );
-
-  const model = controller.fetchModel({
-    prices: race.embassyPrices,
-    race,
-  });
-
-  const pinLink: ButtonSegmentModel = {
-    title: race.pinned ? "[v]" : "[ ]",
-    tooltip: race.pinned
-      ? $I("trade.embassy.pinned")
-      : $I("trade.embassy.unpinned"),
-    handler: () => {
-      if (!race.embassyLevel) {
-        return;
-      }
-      race.pinned = !race.pinned;
-      forceUpdate();
-    },
-  };
-
-  return (
-    <WButton
-      model={model}
-      onAction={(event) => controller.buyItem(model, event)}
-      tooltip={() => EmbassyButtonHelper.getTooltipHTML(controller, model)}
-      segments={[pinLink]}
-    />
-  );
-};
-
-const WAutoPinnedButton: React.FC<{ race: Race }> = ({ race }) => {
-  const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.diplomacy.ui.AutoPinnedButtonController(game),
-  );
-
-  const model = controller.fetchModel({
-    name: $I("trade.autopinned.labelOff"),
-    description: $I("trade.autopinned.desc"),
-    race,
-    handler: () => {
-      race.autoPinned = !race.autoPinned;
-      forceUpdate();
-    },
-  });
-
-  const pinLink: ButtonSegmentModel = {
-    title: race.pinned ? "[v]" : "[ ]",
-    tooltip: race.pinned
-      ? $I("trade.embassy.pinned")
-      : $I("trade.embassy.unpinned"),
-    handler: () => {
-      if (race.name != "leviathans") {
-        return;
-      }
-      race.pinned = !race.pinned;
-      forceUpdate();
-    },
-  };
-
-  return (
-    <WButton
-      model={model}
-      onAction={(event) => controller.buyItem(model, event)}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={[pinLink]}
-    />
-  );
-};
-
-const WFeedEldersButton: React.FC = () => {
-  const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.ButtonController(game),
-  );
-
-  const model = controller.fetchModel({
-    name: $I("trade.msg.elders.feed"),
-    description: $I("trade.msg.elders.feed.desc"),
-  });
-
-  return (
-    <WButton
-      model={model}
-      onAction={(event) => {
-        const batchSize = event.shiftKey
-          ? 10000
-          : event.ctrlKey || event.metaKey
-            ? (game.opts.batchSize ?? 1)
-            : 1;
-        game.diplomacy.feedElders(batchSize);
-        forceUpdate();
-      }}
-    />
-  );
-};
-
-const WBcoinTradeButton: React.FC<{
-  labelKey: string;
-  descriptionKey: string;
-  trade: () => void;
-}> = ({ labelKey, descriptionKey, trade }) => {
-  const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.ButtonController(game),
-  );
-
-  const model = controller.fetchModel({
-    name: $I(labelKey),
-    description: $I(descriptionKey),
-    handler: () => {
-      trade();
-      forceUpdate();
-    },
-  });
-
-  return (
-    <WButton
-      model={model}
-      onAction={(event) => controller.buyItem(model, event)}
-    />
-  );
-};
-
-const WCrashBcoinButton: React.FC = () => {
-  const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.CrashBcoinButtonController(game),
-  );
-
-  const model = controller.fetchModel({
-    name: $I("trade.bcoin.crash"),
-    description: $I("trade.bcoin.crash.desc"),
-    handler: () => {
-      const numBcoins = game.resPool.get("blackcoin").value;
-      let confirmMsg =
-        numBcoins > 0
-          ? $I("trade.bcoin.crash.confirmation.msg", [
-              game.getDisplayValueExt(numBcoins),
-            ])
-          : $I("trade.bcoin.crash.confirmation.msg.alt");
-      const tcPrice = model.prices[0].val;
-      if (tcPrice >= 0.01 * game.resPool.get("timeCrystal").value) {
-        confirmMsg += "\n" + $I("trade.bcoin.crash.confirmation.tcCost");
-      }
-      confirmAction(
-        $I("trade.bcoin.crash.confirmation.title"),
-        confirmMsg,
-        () => {
-          game.calendar.correctCryptoPrice();
-        },
-      );
-    },
-  });
-
-  return (
-    <WButton
-      model={model}
-      onAction={(event) => {
-        const result = controller.buyItem(model, event);
-        if (result.itemBought) {
-          forceUpdate();
-        }
-      }}
-    />
-  );
-};
-
-const LeviathansInfo: React.FC = () => {
-  const info = buildLeviathansInfo();
-
-  return (
-    <div>
-      {info.energy ? (
-        <React.Fragment>
-          {$I("trade.leviathans.energy") + info.energy}
-          <br />
-        </React.Fragment>
-      ) : null}
-      {$I("trade.leviathans.timeToLeave") + info.timeToLeave}
-      {info.bcoinPriceDisplay ? (
-        <React.Fragment>
-          <br /> {$I("trade.bcoin.price")}{" "}
-          <span
-            style={{ cursor: "pointer" }}
-            title={String(info.bcoinPriceRaw)}
-          >
-            {info.bcoinPriceDisplay}
-          </span>
-        </React.Fragment>
-      ) : null}
-    </div>
-  );
-};
 
 const WRacePanel: React.FC<{ race: Race }> = ({ race }) => {
   const forceUpdate = useContextForceUpdate();
@@ -449,7 +136,7 @@ const WRacePanel: React.FC<{ race: Race }> = ({ race }) => {
       />
       <div className="container trade-race" hidden={race.collapsed}>
         <div className="left">
-          {isElders && <LeviathansInfo />}
+          {isElders && <WLeviathansInfo />}
           {tradeLines.map((line, i) => (
             <div key={i}>
               <span className={line.prefixClass}>{line.prefix}</span>
