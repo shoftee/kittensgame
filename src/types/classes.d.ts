@@ -224,6 +224,30 @@ declare namespace classes.diplomacy.ui {
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
+
+  declare class FeedEldersButtonController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): ButtonModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    clickHandler(model: ButtonModel, event?: Event): void;
+  }
+
+  declare class BcoinTradeButtonController {
+    constructor(game: GamePage);
+
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: BcoinTradeOptions): ButtonModel<BcoinTradeOptions>;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    clickHandler(model: ButtonModel, event?: Event): void;
+  }
 }
 
 declare namespace classes.trade.ui {

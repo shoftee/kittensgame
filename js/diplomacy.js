@@ -1874,8 +1874,37 @@ registerClass(
 );
 
 /** -------------------------------------
+ * 			Bcoin Trade Button
+ ----------------------------------------- */
+
+class BcoinTradeButtonController
+  extends com.nuclearunicorn.game.ui.ButtonController
+{
+  getName(model) {
+    return $I("trade.bcoin." + model.options.trade);
+  }
+
+  getDescription(model) {
+    return $I("trade.bcoin." + model.options.trade + ".desc");
+  }
+
+  clickHandler(model, _event) {
+    if (model.options.trade == "sell") {
+      this.game.diplomacy.sellBcoin();
+      return;
+    }
+    this.game.diplomacy.buyBcoin();
+  }
+}
+
+registerClass(
+  "classes.diplomacy.ui.BcoinTradeButtonController",
+  BcoinTradeButtonController,
+);
+
+/** -------------------------------------
  * 			Trade Button
------------------------------------------ */
+ ----------------------------------------- */
 
 class TradeButtonController
   extends com.nuclearunicorn.game.ui.ButtonController
@@ -2201,8 +2230,38 @@ registerClass(
 );
 
 /** -------------------------------------
+ * 			Feed Elders Button
+ ----------------------------------------- */
+
+class FeedEldersButtonController
+  extends com.nuclearunicorn.game.ui.ButtonController
+{
+  getName(_model) {
+    return $I("trade.msg.elders.feed");
+  }
+
+  getDescription(_model) {
+    return $I("trade.msg.elders.feed.desc");
+  }
+
+  clickHandler(_model, event) {
+    const batchSize = event.shiftKey
+      ? 10000
+      : event.ctrlKey || event.metaKey
+        ? (this.game.opts.batchSize ?? 1)
+        : 1;
+    this.game.diplomacy.feedElders(batchSize);
+  }
+}
+
+registerClass(
+  "classes.diplomacy.ui.FeedEldersButtonController",
+  FeedEldersButtonController,
+);
+
+/** -------------------------------------
  * 			Explore Button
------------------------------------------ */
+ ----------------------------------------- */
 
 class SendExplorersButtonController
   extends com.nuclearunicorn.game.ui.ButtonController

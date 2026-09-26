@@ -34,6 +34,10 @@ interface EmbassyTooltipOptions extends ButtonOptions {
   race: Race;
 }
 
+interface BcoinTradeOptions extends ButtonOptions {
+  trade: "buy" | "sell";
+}
+
 /** The embassy button's model with its pin toggle link. */
 interface EmbassyBtnModel extends ButtonModel<EmbassyTooltipOptions> {
   pinLink: ButtonSegmentModel;

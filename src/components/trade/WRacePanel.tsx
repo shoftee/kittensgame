@@ -150,16 +150,8 @@ const WRacePanel: React.FC<{ race: Race }> = ({ race }) => {
           {isElders ? <WAutoPinnedButton /> : <WEmbassyButton race={race} />}
           {isElders && hasBcoinTrading && (
             <div className="crypto-trade">
-              <WBcoinTradeButton
-                labelKey="trade.bcoin.buy"
-                descriptionKey="trade.bcoin.buy.desc"
-                trade={() => game.diplomacy.buyBcoin()}
-              />
-              <WBcoinTradeButton
-                labelKey="trade.bcoin.sell"
-                descriptionKey="trade.bcoin.sell.desc"
-                trade={() => game.diplomacy.sellBcoin()}
-              />
+              <WBcoinTradeButton trade="buy" />
+              <WBcoinTradeButton trade="sell" />
             </div>
           )}
           {isElders && hasBcoinCrash && <WCrashBcoinButton />}

@@ -7,25 +7,19 @@ import WButton from "../WButton";
 const WFeedEldersButton: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
   const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.ButtonController(game),
+    () => new classes.diplomacy.ui.FeedEldersButtonController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I("trade.msg.elders.feed"),
-    description: $I("trade.msg.elders.feed.desc"),
-  });
+  const model = controller.fetchModel({});
 
   return (
     <WButton
       model={model}
       onAction={(event) => {
-        const batchSize = event.shiftKey
-          ? 10000
-          : event.ctrlKey || event.metaKey
-            ? (game.opts.batchSize ?? 1)
-            : 1;
-        game.diplomacy.feedElders(batchSize);
-        forceUpdate();
+        const result = controller.buyItem(model, event);
+        if (result.itemBought) {
+          forceUpdate();
+        }
       }}
     />
   );

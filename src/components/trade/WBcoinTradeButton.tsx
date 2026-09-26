@@ -4,29 +4,23 @@ import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WButton from "../WButton";
 
-const WBcoinTradeButton: React.FC<{
-  labelKey: string;
-  descriptionKey: string;
-  trade: () => void;
-}> = ({ labelKey, descriptionKey, trade }) => {
+const WBcoinTradeButton: React.FC<{ trade: "buy" | "sell" }> = ({ trade }) => {
   const forceUpdate = useContextForceUpdate();
   const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.ButtonController(game),
+    () => new classes.diplomacy.ui.BcoinTradeButtonController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I(labelKey),
-    description: $I(descriptionKey),
-    handler: () => {
-      trade();
-      forceUpdate();
-    },
-  });
+  const model = controller.fetchModel({ trade });
 
   return (
     <WButton
       model={model}
-      onAction={(event) => controller.buyItem(model, event)}
+      onAction={(event) => {
+        const result = controller.buyItem(model, event);
+        if (result.itemBought) {
+          forceUpdate();
+        }
+      }}
     />
   );
 };
