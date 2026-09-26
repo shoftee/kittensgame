@@ -5140,6 +5140,23 @@ registerClass(
 
 //Blatant copy of MultiLinkBtn logic from religion.js
 class HuntButtonController extends VillageButtonController {
+  getName(_model) {
+    return $I("village.btn.hunters");
+  }
+
+  getDescription(_model) {
+    return $I("village.btn.hunters.desc");
+  }
+
+  getPrices(_model) {
+    return [
+      {
+        name: "manpower",
+        val: 100 - this.game.getEffect("huntCatpowerDiscount"),
+      },
+    ];
+  }
+
   fetchModel(options) {
     const model = super.fetchModel(options);
     const village = this.game.village;
@@ -5151,7 +5168,7 @@ class HuntButtonController extends VillageButtonController {
     return model;
   }
 
-  _newLink(model, divider, handlerFunc) {
+  _newLink(_model, divider, handlerFunc) {
     const squadsToSend = Math.floor(
       this.game.village.getMaxHuntAmt() / divider,
     );

@@ -10,12 +10,9 @@ const WHuntButton: React.FC = () => {
     () => new classes.village.ui.HuntButtonController(game),
   );
 
-  const manpowerCost = 100 - game.getEffect("huntCatpowerDiscount");
-  const model = controller.fetchModel({
-    name: $I("village.btn.hunters"),
-    description: $I("village.btn.hunters.desc"),
-    prices: [{ name: "manpower", val: manpowerCost }],
-  });
+  const model = controller.fetchModel({});
+
+  const segments = [model.allLink, model.halfLink, model.fifthLink];
 
   return (
     <WButton
@@ -27,10 +24,7 @@ const WHuntButton: React.FC = () => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(
-        [model.allLink, model.halfLink, model.fifthLink],
-        forceUpdate,
-      )}
+      segments={withFeedbackAll(segments, forceUpdate)}
     />
   );
 };

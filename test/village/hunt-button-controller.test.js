@@ -43,6 +43,29 @@ describe("classes.village.ui.HuntButtonController", () => {
     );
   });
 
+  describe("content", () => {
+    it("owns its name and description", () => {
+      const model = controller.fetchModel({});
+
+      expect(model.name).toBe("$village.btn.hunters$");
+      expect(model.description).toBe("$village.btn.hunters.desc$");
+    });
+
+    it("owns the manpower price", () => {
+      const model = controller.fetchModel({});
+
+      expect(model.prices).toEqual([{ name: "manpower", val: 100 }]);
+    });
+
+    it("applies the hunt catpower discount to the price", () => {
+      game.getEffect = jest.fn(() => 25);
+
+      const model = controller.fetchModel({});
+
+      expect(model.prices).toEqual([{ name: "manpower", val: 75 }]);
+    });
+  });
+
   describe("fetchModel", () => {
     it("attaches fifth, half, and all links with their titles", () => {
       const model = controller.fetchModel({});
@@ -192,16 +215,12 @@ describe("classes.village.ui.HuntButtonController", () => {
 
   describe("payPriceMultiple", () => {
     it("pays every price scaled by the multiplier", () => {
-      const model = {
-        options: {
-          prices: [
-            { name: "manpower", val: 100 },
-            { name: "catnip", val: 5 },
-          ],
-        },
-      };
+      controller.getPrices = jest.fn(() => [
+        { name: "manpower", val: 100 },
+        { name: "catnip", val: 5 },
+      ]);
 
-      controller.payPriceMultiple(model, 3);
+      controller.payPriceMultiple({}, 3);
 
       expect(game.resPool.payPrices).toHaveBeenCalledWith([
         { name: "manpower", val: 300 },
