@@ -10,11 +10,7 @@ const WUpgradeHQButton: React.FC = () => {
     () => new classes.village.ui.map.UpgradeHQController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I("village.btn.upgradeHQ"),
-    description: $I("village.btn.upgradeHQ.desc"),
-    prices: [{ name: "manpower", val: 250 }],
-  });
+  const model = controller.fetchModel({});
 
   return (
     <WButton

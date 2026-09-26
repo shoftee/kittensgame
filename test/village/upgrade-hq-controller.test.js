@@ -11,14 +11,12 @@ function mapStub(hqLevel = 1) {
   };
 }
 
-// Matches the real upgradeHQ button definition (js/village.js), which passes
-// its prices through options; the stackable controller reads them from there.
+// Matches the real upgradeHQ button definition (js/village.js), which owns
+// its name, description, and prices; the stackable controller derives the
+// model from the controller alone, so options carry nothing.
 function hqModel() {
   return {
-    options: {
-      id: "upgradeHQ",
-      prices: [{ name: "manpower", val: 250 }],
-    },
+    options: {},
     metadata: null, // built lazily by the controller
     enabled: true,
   };
@@ -74,24 +72,54 @@ describe("classes.village.ui.map.UpgradeHQController", () => {
     });
   });
 
-  describe("getPrices", () => {
-    it("scales the option prices by 1.25 per HQ level", () => {
+  describe("getDescription", () => {
+    it("owns the localized description", () => {
       const model = hqModel();
-      model.options.prices = [{ name: "wood", val: 100 }];
+
+      expect(controller.getDescription(model)).toBe(
+        "$village.btn.upgradeHQ.desc$",
+      );
+    });
+  });
+
+  describe("getPrices", () => {
+    it("scales the owned manpower price by 1.25 per HQ level", () => {
+      const model = hqModel();
 
       const prices = controller.getPrices(model);
 
-      // hqLevel 1 → 100 * 1.25
-      expect(prices[0].val).toBeCloseTo(125);
+      // hqLevel 1 → 250 * 1.25
+      expect(prices).toEqual([{ name: "manpower", val: 312.5 }]);
     });
 
-    it("does not mutate the option prices", () => {
+    it("scales from the current HQ level on each call", () => {
       const model = hqModel();
-      model.options.prices = [{ name: "wood", val: 100 }];
+      game.village.map.hqLevel = 3;
 
-      controller.getPrices(model);
+      expect(controller.getPrices(model)[0].val).toBeCloseTo(
+        250 * Math.pow(1.25, 3),
+      );
+    });
 
-      expect(model.options.prices[0].val).toBe(100);
+    it("returns a fresh array per call", () => {
+      const model = hqModel();
+
+      const first = controller.getPrices(model);
+      const second = controller.getPrices(model);
+
+      expect(first).toEqual(second);
+      expect(first).not.toBe(second);
+    });
+  });
+
+  describe("fetchModel", () => {
+    it("derives name, description, and prices from the controller", () => {
+      const model = controller.fetchModel({});
+
+      expect(model.options).toEqual({});
+      expect(model.name).toContain("$village.btn.upgradeHQ$");
+      expect(model.description).toBe("$village.btn.upgradeHQ.desc$");
+      expect(model.prices).toEqual([{ name: "manpower", val: 312.5 }]);
     });
   });
 

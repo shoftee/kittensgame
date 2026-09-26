@@ -3230,7 +3230,6 @@ class UpgradeHQController
     if (!model.metaCached) {
       model.metaCached = {
         label: $I("village.btn.upgradeHQ"),
-        description: $I("village.btn.upgradeHQ.desc"),
         val: map.hqLevel,
         on: map.hqLevel,
       };
@@ -3238,8 +3237,12 @@ class UpgradeHQController
     return model.metaCached;
   }
 
-  getPrices(model) {
-    const prices = dojo.clone(model.options.prices);
+  getDescription(_model) {
+    return $I("village.btn.upgradeHQ.desc");
+  }
+
+  getPrices(_model) {
+    const prices = [{ name: "manpower", val: 250 }];
     for (let i = 0; i < prices.length; i++) {
       prices[i].val *= Math.pow(1.25, this.game.village.map.hqLevel);
     }
