@@ -206,7 +206,10 @@ test("renders a use-all link sized to the stored heat", async ({ page }) => {
   await expect(useHeatButton(page)).toBeVisible();
   // 500 heat / 100 per shatter = 5:
   await expect(
-    useHeatButton(page).locator("a.rightestLink").filter({ hasText: /x5/ }),
+    useHeatButton(page)
+      .locator(".btnContent a")
+      .first()
+      .filter({ hasText: /x5/ }),
   ).toBeVisible();
 });
 
@@ -218,7 +221,8 @@ test("clicking use-all shatters the stored heat and empties it", async ({
   const yearBefore = await page.evaluate(() => game.calendar.year);
 
   await useHeatButton(page)
-    .locator("a.rightestLink")
+    .locator(".btnContent a")
+    .first()
     .filter({ hasText: /x5/ })
     .click();
 
@@ -239,7 +243,8 @@ test("no use-all link renders without stored heat", async ({ page }) => {
   // The link element still renders but is styled hidden when the furnace
   // can't afford it:
   const allLink = useHeatButton(page)
-    .locator("a.rightestLink")
+    .locator(".btnContent a")
+    .first()
     .filter({ hasText: /x\d+/ });
   await expect(allLink).toBeHidden();
 });

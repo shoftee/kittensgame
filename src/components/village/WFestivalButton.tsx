@@ -12,6 +12,8 @@ const WFestivalButton: React.FC = () => {
 
   const model = controller.fetchModel({});
 
+  const segments = [model.x100Link, model.x10Link];
+
   return (
     <WButton
       model={model}
@@ -22,10 +24,7 @@ const WFestivalButton: React.FC = () => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(
-        [{ ...model.x100Link, cssClass: "rightestLink" }, model.x10Link],
-        forceUpdate,
-      )}
+      segments={withFeedbackAll(segments, forceUpdate)}
     />
   );
 };

@@ -54,9 +54,7 @@ const WUseHeatButton: React.FC = () => {
     description: $I("time.use.heat.desc"),
   });
 
-  const segments: ButtonSegmentModel[] = [
-    { ...model.useAllLink, cssClass: "rightestLink" },
-  ];
+  const segments = [model.useAllLink];
   if (model.customLink) {
     segments.push(model.customLink);
   }
