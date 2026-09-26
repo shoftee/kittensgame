@@ -35,14 +35,19 @@ function buildYearLine(hasCalendarTech: boolean): string {
 
 function buildYearTooltip(): TooltipPayload {
   const calendar = game.calendar;
+  const showFullYear = calendar.year > CALENDAR_YEAR_DISPLAY_THRESHOLD;
+  const showTrueYear = game.science.get("paradoxalKnowledge").researched;
+  if (!showFullYear && !showTrueYear) {
+    return null;
+  }
   return (
     <>
-      {calendar.year > CALENDAR_YEAR_DISPLAY_THRESHOLD && (
+      {showFullYear && (
         <p className="m0">
           {$I("calendar.year.tooltip")} {calendar.year.toLocaleString()}
         </p>
       )}
-      {game.science.get("paradoxalKnowledge").researched && (
+      {showTrueYear && (
         <p className="m0">
           {$I("calendar.trueYear")} {buildTrueYearDisplay(calendar.trueYear())}
         </p>
@@ -52,10 +57,11 @@ function buildYearTooltip(): TooltipPayload {
 }
 
 function buildTrueYearDisplay(trueYear: number): string | number {
-  if (trueYear > CALENDAR_YEAR_DISPLAY_THRESHOLD) {
-    return trueYear.toLocaleString();
+  const truncated = Math.trunc(trueYear);
+  if (truncated > CALENDAR_YEAR_DISPLAY_THRESHOLD) {
+    return truncated.toLocaleString();
   }
-  return trueYear;
+  return truncated;
 }
 
 const WCalendarYear: React.FC = () => {

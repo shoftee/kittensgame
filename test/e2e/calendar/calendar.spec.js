@@ -92,6 +92,89 @@ test.describe("Calendar UI", () => {
     await expect(calendarDiv(page)).toHaveText("Year 250K - Spring, day 0");
   });
 
+  test("year line tooltip shows the unabbreviated year past the display threshold", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      game.science.get("calendar").researched = true;
+      game.calendar.year = 250000;
+      game.ui.update();
+    });
+
+    await calendarDiv(page).hover();
+    await expect(page.locator("#tooltip")).toBeVisible();
+    await expect(page.locator("#tooltip")).toHaveText("Year: 250,000");
+  });
+
+  test("year line tooltip shows the true year under paradoxal knowledge", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      game.science.get("calendar").researched = true;
+      game.science.get("paradoxalKnowledge").researched = true;
+      game.calendar.year = 42;
+      game.ui.update();
+    });
+
+    await calendarDiv(page).hover();
+    await expect(page.locator("#tooltip")).toBeVisible();
+    await expect(page.locator("#tooltip")).toHaveText("Real year: 42");
+  });
+
+  test("year line tooltip shows the full year and a real year lowered by flux", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      game.science.get("calendar").researched = true;
+      game.science.get("paradoxalKnowledge").researched = true;
+      game.calendar.year = 250000;
+      game.time.flux = 5;
+      game.ui.update();
+    });
+
+    await expect(calendarDiv(page)).toHaveText("Year 250K - Spring, day 0");
+    await calendarDiv(page).hover();
+    await expect(page.locator("#tooltip")).toBeVisible();
+    await expect(page.locator("#tooltip p")).toHaveText([
+      "Year: 250,000",
+      "Real year: 249,995",
+    ]);
+  });
+
+  test("year line tooltip truncates the fractional real year mid-year", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      game.science.get("calendar").researched = true;
+      game.science.get("paradoxalKnowledge").researched = true;
+      game.calendar.year = 250000;
+      game.calendar.season = 2;
+      game.calendar.day = 50;
+      game.ui.update();
+    });
+
+    await expect(calendarDiv(page)).toHaveText("Year 250K - Autumn, day 50");
+    await calendarDiv(page).hover();
+    await expect(page.locator("#tooltip")).toBeVisible();
+    await expect(page.locator("#tooltip p")).toHaveText([
+      "Year: 250,000",
+      "Real year: 250,000",
+    ]);
+  });
+
+  test("year line shows no tooltip while there is nothing to display", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      game.science.get("calendar").researched = true;
+      game.calendar.year = 42;
+      game.ui.update();
+    });
+
+    await calendarDiv(page).hover();
+    await expect(page.locator("#tooltip")).toBeHidden();
+  });
+
   test("shows the cycle sign once astronomy is researched", async ({
     page,
   }) => {
