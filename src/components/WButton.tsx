@@ -230,30 +230,23 @@ interface TogglableButtonController {
 function buildTogglableSegmentLists(
   model: BuildingBtnModel,
   controller: TogglableButtonController,
-  forceUpdate: () => void,
-): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
+): ButtonSegmentModel[][] {
   if (!model.togglable) {
     return [];
   }
   const meta = model.metadata;
-  const act =
-    (action: (e: MouseEvent) => void) =>
-    (event: MouseEvent): void => {
-      action(event);
-      forceUpdate();
-    };
   return [
     [
-      { id: "off1", title: "-", handler: act(() => controller.off(model)) },
+      { id: "off1", title: "-", handler: () => controller.off(model) },
       {
         id: "off25",
         title: "-25",
-        handler: act(() => controller.off(model, 25)),
+        handler: () => controller.off(model, 25),
       },
       {
         id: "offAll",
         title: "-" + $I("btn.all.minor"),
-        handler: act(() => controller.offAll(model)),
+        handler: () => controller.offAll(model),
       },
     ],
     [
@@ -261,36 +254,44 @@ function buildTogglableSegmentLists(
         id: "add1",
         title: "+",
         cssClass: meta.on < meta.val ? "enabled" : undefined,
-        handler: act(() => controller.on(model)),
+        handler: () => controller.on(model),
       },
       {
         id: "add25",
         title: "+25",
-        handler: act(() => controller.on(model, 25)),
+        handler: () => controller.on(model, 25),
       },
       {
         id: "add",
         title: "+" + $I("btn.all.minor"),
-        handler: act(() => controller.onAll(model)),
+        handler: () => controller.onAll(model),
       },
     ],
   ];
 }
 
-function withFeedback(
-  segment: ButtonSegmentModel,
+function withFeedbackAll(
+  segments: Array<ButtonSegmentModel | ButtonSegmentModel[]>,
   forceUpdate: () => void,
-): ButtonSegmentModel {
-  return {
-    ...segment,
-    handler: (event) => {
-      segment.handler(event);
-      forceUpdate();
-    },
-  };
+): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
+  function withFeedback(segment: ButtonSegmentModel): ButtonSegmentModel {
+    return {
+      ...segment,
+      handler: (event) => {
+        segment.handler(event);
+        forceUpdate();
+      },
+    };
+  }
+
+  return segments.map((entry) =>
+    Array.isArray(entry)
+      ? entry.map((segment) => withFeedback(segment))
+      : withFeedback(entry),
+  );
 }
 
 window.WButton = WButton;
 
-export { buildTogglableSegmentLists, withFeedback };
+export { buildTogglableSegmentLists, withFeedbackAll };
 export default WButton;

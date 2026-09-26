@@ -2,7 +2,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
-import WButton, { withFeedback } from "../WButton";
+import WButton, { withFeedbackAll } from "../WButton";
 
 interface WCraftButtonProps {
   craft: CraftRecipe;
@@ -18,12 +18,7 @@ const WCraftButton: React.FC<WCraftButtonProps> = ({ craft, controller }) => {
     prices: game.workshop.getCraftPrice(craft),
   });
 
-  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [
-    model.unassignCraftLinks.map((segment) =>
-      withFeedback(segment, forceUpdate),
-    ),
-    model.assignCraftLinks.map((segment) => withFeedback(segment, forceUpdate)),
-  ];
+  const segments = [model.unassignCraftLinks, model.assignCraftLinks];
 
   return (
     <WButton
@@ -40,7 +35,7 @@ const WCraftButton: React.FC<WCraftButtonProps> = ({ craft, controller }) => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={segments}
+      segments={withFeedbackAll(segments, forceUpdate)}
     />
   );
 };

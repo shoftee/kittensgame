@@ -2,7 +2,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
-import { buildTogglableSegmentLists } from "../WButton";
+import { buildTogglableSegmentLists, withFeedbackAll } from "../WButton";
 import WButton from "../WButton";
 
 const WStackableButton: React.FC<{
@@ -22,12 +22,11 @@ const WStackableButton: React.FC<{
       title: $I("btn.sell.minor"),
       handler: (event) => {
         controller.sell(event, model);
-        forceUpdate();
       },
       tooltipPayload: () => ButtonModernHelper.getSellTooltip(game, model),
     });
   }
-  segments.push(...buildTogglableSegmentLists(model, controller, forceUpdate));
+  segments.push(...buildTogglableSegmentLists(model, controller));
 
   return (
     <WButton
@@ -41,7 +40,7 @@ const WStackableButton: React.FC<{
         forceUpdate();
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={segments}
+      segments={withFeedbackAll(segments, forceUpdate)}
     />
   );
 };

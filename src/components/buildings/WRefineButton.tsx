@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
-import WButton, { withFeedback } from "../WButton";
+import WButton, { withFeedbackAll } from "../WButton";
 
 const WRefineButton: React.FC<{ twoRow: boolean }> = ({ twoRow }) => {
   const forceUpdate = useContextForceUpdate();
@@ -21,9 +21,9 @@ const WRefineButton: React.FC<{ twoRow: boolean }> = ({ twoRow }) => {
     twoRow,
   });
 
-  const segments: ButtonSegmentModel[] = [];
+  const segments = [];
   if (model.x100Link) {
-    segments.push(withFeedback(model.x100Link, forceUpdate));
+    segments.push(model.x100Link);
   }
 
   return (
@@ -36,7 +36,7 @@ const WRefineButton: React.FC<{ twoRow: boolean }> = ({ twoRow }) => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={segments}
+      segments={withFeedbackAll(segments, forceUpdate)}
     />
   );
 };

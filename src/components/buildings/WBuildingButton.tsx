@@ -2,7 +2,10 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
-import WButton, { buildTogglableSegmentLists, withFeedback } from "../WButton";
+import WButton, {
+  buildTogglableSegmentLists,
+  withFeedbackAll,
+} from "../WButton";
 
 interface WBuildingButtonProps {
   model: BuildingBtnModel;
@@ -21,22 +24,19 @@ const WBuildingButton: React.FC<WBuildingButtonProps> = ({
       title: $I("btn.sell.minor"),
       handler: (event) => {
         controller.sell(event, model);
-        forceUpdate();
       },
       tooltipPayload: () => ButtonModernHelper.getSellTooltip(game, model),
     });
   }
-  segments.push(...buildTogglableSegmentLists(model, controller, forceUpdate));
+  segments.push(...buildTogglableSegmentLists(model, controller));
   if (model.togglableOnOffLink) {
-    segments.push(withFeedback(model.togglableOnOffLink, forceUpdate));
+    segments.push(model.togglableOnOffLink);
   }
   if (model.toggleAutomationLink) {
-    segments.push(withFeedback(model.toggleAutomationLink, forceUpdate));
+    segments.push(model.toggleAutomationLink);
   }
   if (model.stageLinks) {
-    segments.push(
-      ...model.stageLinks.map((segment) => withFeedback(segment, forceUpdate)),
-    );
+    segments.push(...model.stageLinks);
   }
 
   return (
@@ -58,7 +58,7 @@ const WBuildingButton: React.FC<WBuildingButtonProps> = ({
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={segments}
+      segments={withFeedbackAll(segments, forceUpdate)}
     />
   );
 };

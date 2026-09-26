@@ -2,7 +2,10 @@ import React from "react";
 import clsx from "clsx";
 import { usePerMount, useForceUpdate } from "../hooks";
 import WPanel from "../WPanel";
-import WButton, { buildTogglableSegmentLists, withFeedback } from "../WButton";
+import WButton, {
+  buildTogglableSegmentLists,
+  withFeedbackAll,
+} from "../WButton";
 
 const WShatterButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
@@ -81,6 +84,13 @@ const WChronoforgeUpgradeButton: React.FC<{ id: string }> = ({ id }) => {
 
   const model = controller.fetchModel({ id });
 
+  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [
+    ...buildTogglableSegmentLists(model, controller),
+  ];
+  if (model.toggleAutomationLink) {
+    segments.push(model.toggleAutomationLink);
+  }
+
   return (
     <WButton
       model={model}
@@ -92,12 +102,7 @@ const WChronoforgeUpgradeButton: React.FC<{ id: string }> = ({ id }) => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={[
-        ...buildTogglableSegmentLists(model, controller, forceUpdate),
-        ...(model.toggleAutomationLink
-          ? [withFeedback(model.toggleAutomationLink, forceUpdate)]
-          : []),
-      ]}
+      segments={withFeedbackAll(segments, forceUpdate)}
     />
   );
 };

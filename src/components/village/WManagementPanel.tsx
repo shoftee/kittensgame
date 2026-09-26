@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
-import WButton, { withFeedback } from "../WButton";
+import WButton, { withFeedbackAll } from "../WButton";
 import WPanel from "../WPanel";
 import WTooltipContent from "../WTooltipContent";
 
@@ -66,24 +66,6 @@ const WManagementPanel: React.FC = () => {
       { name: "parchment", val: 2500 },
     ],
   });
-  const festivalLink = (
-    segment: ButtonSegmentModel,
-    rightmost: boolean,
-  ): ButtonSegmentModel => ({
-    title: segment.title,
-    visible: segment.visible,
-    cssClass:
-      segment.visible !== false && rightmost ? "rightestLink" : undefined,
-    handler: (event) => {
-      segment.handler(event, (result: boolean) => {
-        if (result) {
-          forceUpdate();
-        }
-      });
-      forceUpdate();
-    },
-  });
-
   const optimizeJobsModel = optimizeJobsController.fetchModel({
     name: $I("village.btn.manage"),
     description: $I("village.btn.manage.desc"),
@@ -112,6 +94,15 @@ const WManagementPanel: React.FC = () => {
       ? Math.floor(happiness)
       : game.getDisplayValueExt(happiness);
   const festivalDays = game.calendar.festivalDays;
+  const huntLinks = [
+    huntModel.allLink,
+    huntModel.halfLink,
+    huntModel.fifthLink,
+  ];
+  const festivalSegments = [
+    { ...festivalModel.x100Link, cssClass: "rightestLink" },
+    festivalModel.x10Link,
+  ];
 
   return (
     <WPanel
@@ -145,11 +136,7 @@ const WManagementPanel: React.FC = () => {
                 tooltip={() =>
                   ButtonModernHelper.getTooltipHTML(huntController, huntModel)
                 }
-                segments={[
-                  huntModel.allLink,
-                  huntModel.halfLink,
-                  huntModel.fifthLink,
-                ].map((segment) => withFeedback(segment, forceUpdate))}
+                segments={withFeedbackAll(huntLinks, forceUpdate)}
               />
               <WButton
                 model={festivalModel}
@@ -168,10 +155,7 @@ const WManagementPanel: React.FC = () => {
                     festivalModel,
                   )
                 }
-                segments={[
-                  festivalLink(festivalModel.x100Link, true),
-                  festivalLink(festivalModel.x10Link, false),
-                ]}
+                segments={withFeedbackAll(festivalSegments, forceUpdate)}
               />
               <WButton
                 model={optimizeJobsModel}

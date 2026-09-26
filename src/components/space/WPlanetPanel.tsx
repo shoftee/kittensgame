@@ -2,7 +2,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
-import { buildTogglableSegmentLists } from "../WButton";
+import { buildTogglableSegmentLists, withFeedbackAll } from "../WButton";
 import { usePerMount } from "../hooks";
 import WButton from "../WButton";
 import WPanel from "../WPanel";
@@ -25,12 +25,11 @@ const WPlanetBuildingButton: React.FC<WPlanetBuildingButtonProps> = ({
       title: $I("btn.sell.minor"),
       handler: (event) => {
         controller.sell(event, model);
-        forceUpdate();
       },
       tooltipPayload: () => ButtonModernHelper.getSellTooltip(game, model),
     });
   }
-  segments.push(...buildTogglableSegmentLists(model, controller, forceUpdate));
+  segments.push(...buildTogglableSegmentLists(model, controller));
 
   return (
     <WButton
@@ -49,7 +48,7 @@ const WPlanetBuildingButton: React.FC<WPlanetBuildingButtonProps> = ({
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={segments}
+      segments={withFeedbackAll(segments, forceUpdate)}
     />
   );
 };
