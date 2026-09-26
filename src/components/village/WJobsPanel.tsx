@@ -5,7 +5,7 @@ import { useContextForceUpdate } from "../ForceUpdateContext";
 import { confirmAction } from "../confirmAction";
 import { usePerMount } from "../hooks";
 import WActionButton from "../WActionButton";
-import WButton from "../WButton";
+import WButton, { withFeedback } from "../WButton";
 import WPanel from "../WPanel";
 
 const WJobButton: React.FC<{
@@ -14,14 +14,6 @@ const WJobButton: React.FC<{
 }> = ({ job, controller }) => {
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel({ name: job.title, job: job.name });
-
-  const wrapLink = (segment: ButtonSegmentModel): ButtonSegmentModel => ({
-    ...segment,
-    handler: (event) => {
-      segment.handler(event);
-      forceUpdate();
-    },
-  });
 
   return (
     <WButton
@@ -39,8 +31,10 @@ const WJobButton: React.FC<{
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
       segments={[
-        model.unassignLinks.map(wrapLink),
-        model.assignLinks.map(wrapLink),
+        model.unassignLinks.map((segment) =>
+          withFeedback(segment, forceUpdate),
+        ),
+        model.assignLinks.map((segment) => withFeedback(segment, forceUpdate)),
       ]}
     />
   );

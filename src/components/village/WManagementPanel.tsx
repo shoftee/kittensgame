@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
-import WButton from "../WButton";
+import WButton, { withFeedback } from "../WButton";
 import WPanel from "../WPanel";
 import WTooltipContent from "../WTooltipContent";
 
@@ -149,13 +149,7 @@ const WManagementPanel: React.FC = () => {
                   huntModel.allLink,
                   huntModel.halfLink,
                   huntModel.fifthLink,
-                ].map((segment) => ({
-                  ...segment,
-                  handler: (event) => {
-                    segment.handler(event);
-                    forceUpdate();
-                  },
-                }))}
+                ].map((segment) => withFeedback(segment, forceUpdate))}
               />
               <WButton
                 model={festivalModel}
