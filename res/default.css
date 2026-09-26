@@ -662,6 +662,31 @@ table.craftTable tr:hover td {
   padding-bottom: 50px;
 }
 
+.craftPanel {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.craftPanel td {
+  vertical-align: top;
+}
+
+.craftPanel td.craftButtons {
+  width: 266px;
+}
+
+.craftPanel td tr.craftStuff:not(:first-child) > td {
+  padding-top: 20px;
+}
+
+.craftPanel td.craftStuffPanel {
+  padding-left: 20px;
+}
+
+.craftPanel td.craftStuffPanel > table {
+  width: 100%;
+}
+
 #devPanel div {
   display: inline-block;
 }
