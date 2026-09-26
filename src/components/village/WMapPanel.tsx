@@ -3,7 +3,7 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
-import WButton from "../WButton";
+import WButton, { withFeedbackAll } from "../WButton";
 import WPanel from "../WPanel";
 import WTooltipContent from "../WTooltipContent";
 
@@ -51,18 +51,12 @@ const WBiomeButton: React.FC<{ biome: Biome }> = ({ biome }) => {
       {
         id: "off1",
         title: "-",
-        handler: () => {
-          controller.off(model);
-          forceUpdate();
-        },
+        handler: () => controller.off(model),
       },
       {
         id: "offAll",
         title: "-" + $I("btn.all.minor"),
-        handler: () => {
-          controller.offAll(model);
-          forceUpdate();
-        },
+        handler: () => controller.offAll(model),
       },
     ],
     [
@@ -73,18 +67,12 @@ const WBiomeButton: React.FC<{ biome: Biome }> = ({ biome }) => {
           biome.val !== undefined && (biome.on || 0) < biome.val
             ? "enabled"
             : undefined,
-        handler: () => {
-          controller.on(model);
-          forceUpdate();
-        },
+        handler: () => controller.on(model),
       },
       {
         id: "addAll",
         title: "+" + $I("btn.all.minor"),
-        handler: () => {
-          controller.onAll(model);
-          forceUpdate();
-        },
+        handler: () => controller.onAll(model),
       },
     ],
   ];
@@ -126,7 +114,7 @@ const WBiomeButton: React.FC<{ biome: Biome }> = ({ biome }) => {
           </div>
         );
       }}
-      segments={segments}
+      segments={withFeedbackAll(segments, forceUpdate)}
     />
   );
 };
