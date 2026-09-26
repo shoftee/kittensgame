@@ -8,11 +8,7 @@ const WSendExplorersButton: React.FC = () => {
     () => new classes.trade.ui.SendExplorersButtonController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I("trade.send.explorers"),
-    description: $I("trade.send.explorers.desc"),
-    prices: [{ name: "manpower", val: 1000 }],
-  });
+  const model = controller.fetchModel({});
 
   return (
     <WButton

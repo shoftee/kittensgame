@@ -43,6 +43,21 @@ describe("classes.trade.ui.SendExplorersButtonController", () => {
     });
   });
 
+  describe("content", () => {
+    it("owns its name and description", () => {
+      const model = controller.fetchModel({});
+
+      expect(model.name).toBe("$trade.send.explorers$");
+      expect(model.description).toBe("$trade.send.explorers.desc$");
+    });
+
+    it("owns the manpower price", () => {
+      const model = controller.fetchModel({});
+
+      expect(model.prices).toEqual([{ name: "manpower", val: 1000 }]);
+    });
+  });
+
   describe("clickHandler", () => {
     it("announces a newly discovered race without refunding manpower", () => {
       game.diplomacy.unlockRandomRace = jest.fn(() => ({ name: "lizards" }));

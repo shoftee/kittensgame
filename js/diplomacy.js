@@ -2065,6 +2065,18 @@ class SendExplorersButtonController
     return result;
   }
 
+  getName(_model) {
+    return $I("trade.send.explorers");
+  }
+
+  getDescription(_model) {
+    return $I("trade.send.explorers.desc");
+  }
+
+  getPrices(_model) {
+    return [{ name: "manpower", val: 1000 }];
+  }
+
   clickHandler(_model, _event) {
     const dip = this.game.diplomacy;
     const race = dip.unlockRandomRace();
