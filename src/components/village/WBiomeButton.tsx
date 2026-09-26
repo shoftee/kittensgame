@@ -11,43 +11,7 @@ const WBiomeButton: React.FC<{ biome: Biome }> = ({ biome }) => {
     () => new classes.ui.village.BiomeBtnController(game),
   );
 
-  const model = controller.fetchModel({
-    id: biome.name,
-    name: biome.title,
-    description: biome.desc,
-    prices: [],
-  });
-
-  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [
-    [
-      {
-        id: "off1",
-        title: "-",
-        handler: () => controller.off(model),
-      },
-      {
-        id: "offAll",
-        title: "-" + $I("btn.all.minor"),
-        handler: () => controller.offAll(model),
-      },
-    ],
-    [
-      {
-        id: "add1",
-        title: "+",
-        cssClass:
-          biome.val !== undefined && (biome.on || 0) < biome.val
-            ? "enabled"
-            : undefined,
-        handler: () => controller.on(model),
-      },
-      {
-        id: "addAll",
-        title: "+" + $I("btn.all.minor"),
-        handler: () => controller.onAll(model),
-      },
-    ],
-  ];
+  const model = controller.fetchModel({ id: biome.name });
 
   return (
     <WButton
@@ -60,7 +24,7 @@ const WBiomeButton: React.FC<{ biome: Biome }> = ({ biome }) => {
         }
       }}
       tooltip={() => {
-        const biomeMeta = model.biome;
+        const biomeMeta = model.metadata;
         let loreDesc: string | null = null;
         if (biomeMeta.lore) {
           for (const i in biomeMeta.lore) {
@@ -86,7 +50,7 @@ const WBiomeButton: React.FC<{ biome: Biome }> = ({ biome }) => {
           </div>
         );
       }}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll([model.offLinks, model.addLinks], forceUpdate)}
     />
   );
 };

@@ -143,9 +143,10 @@ interface FestivalBtnModel extends ButtonModel<ButtonOptions> {
 
 /** The biome button's live biome plus its togglable flag. */
 interface BiomeBtnModel extends ButtonModel<ButtonOptions> {
-  biome: Biome;
   metadata: Biome;
   togglable: boolean;
+  offLinks: ButtonSegmentModel[];
+  addLinks: ButtonSegmentModel[];
 }
 
 interface RefineTearsBtnModel extends ButtonModel<ButtonOptions> {
