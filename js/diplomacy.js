@@ -1771,6 +1771,14 @@ class CrashBcoinButtonController
     return result;
   }
 
+  getName(_model) {
+    return $I("trade.bcoin.crash");
+  }
+
+  getDescription(_model) {
+    return $I("trade.bcoin.crash.desc");
+  }
+
   updateEnabled(model) {
     super.updateEnabled(model);
     model.enabled &&= this.game.calendar.getCryptoPrice() > 550;
@@ -1831,6 +1839,32 @@ class CrashBcoinButtonController
       Math.max(256, tcPerTick * ticksUntilNextNaturalCrash) / 8;
     const tcPrice = Math.pow(2, Math.ceil(Math.log(tcBasePrice) * Math.LOG2E));
     return [{ name: "timeCrystal", val: tcPrice }];
+  }
+
+  clickHandler(model, _event) {
+    const numBcoins = this.game.resPool.get("blackcoin").value;
+    let confirmMsg =
+      numBcoins > 0
+        ? $I("trade.bcoin.crash.confirmation.msg", [
+            this.game.getDisplayValueExt(numBcoins),
+          ])
+        : $I("trade.bcoin.crash.confirmation.msg.alt");
+    const tcPrice = model.prices[0].val;
+    if (tcPrice >= 0.01 * this.game.resPool.get("timeCrystal").value) {
+      confirmMsg += "\n" + $I("trade.bcoin.crash.confirmation.tcCost");
+    }
+    const crash = () => {
+      this.game.calendar.correctCryptoPrice();
+    };
+    if (this.game.opts.noConfirm) {
+      crash();
+      return;
+    }
+    this.game.ui.confirm(
+      $I("trade.bcoin.crash.confirmation.title"),
+      confirmMsg,
+      crash,
+    );
   }
 }
 

@@ -74,6 +74,25 @@ describe("com.nuclearunicorn.game.ui.CrashBcoinButtonController", () => {
     });
   });
 
+  describe("content", () => {
+    beforeEach(() => {
+      installEconomy();
+    });
+
+    it("owns its name and description", () => {
+      const model = controller.fetchModel({});
+
+      expect(model.name).toBe("$trade.bcoin.crash$");
+      expect(model.description).toBe("$trade.bcoin.crash.desc$");
+    });
+
+    it("owns the time-crystal price", () => {
+      const model = controller.fetchModel({});
+
+      expect(model.prices).toEqual([{ name: "timeCrystal", val: 32 }]);
+    });
+  });
+
   describe("updateEnabled", () => {
     it.each([550, 100])(
       "disables the button when the bcoin price is %i or less",
@@ -147,6 +166,78 @@ describe("com.nuclearunicorn.game.ui.CrashBcoinButtonController", () => {
       expect(model.prices).toEqual([{ name: "timeCrystal", val: 32 }]);
       expect(model.priceModels[0].name).toBe("timeCrystal");
       expect(model.priceModels[0].hasResources).toBe(true);
+    });
+  });
+
+  describe("clickHandler", () => {
+    const model = () => ({ prices: [{ name: "timeCrystal", val: 32 }] });
+
+    beforeEach(() => {
+      installEconomy();
+      game.calendar.correctCryptoPrice = jest.fn();
+      game.resPool.get = jest.fn((name) => ({
+        value: name === "blackcoin" ? 0 : 1000,
+      }));
+    });
+
+    it("crashes the price immediately when noConfirm is on", () => {
+      controller.clickHandler(model(), {});
+
+      expect(game.calendar.correctCryptoPrice).toHaveBeenCalledTimes(1);
+      expect(game.ui.confirm).not.toHaveBeenCalled();
+    });
+
+    it("asks for confirmation before crashing when noConfirm is off", () => {
+      game.opts.noConfirm = false;
+
+      controller.clickHandler(model(), {});
+
+      expect(game.ui.confirm).toHaveBeenCalledTimes(1);
+      expect(game.calendar.correctCryptoPrice).not.toHaveBeenCalled();
+
+      game.ui.confirm.mock.calls[0][2]();
+      expect(game.calendar.correctCryptoPrice).toHaveBeenCalledTimes(1);
+    });
+
+    it("warns about held blackcoins in the confirmation message", () => {
+      game.opts.noConfirm = false;
+      game.resPool.get = jest.fn((name) => ({
+        value: name === "blackcoin" ? 3 : 1000,
+      }));
+
+      controller.clickHandler(model(), {});
+
+      expect(game.ui.confirm.mock.calls[0][0]).toBe(
+        "$trade.bcoin.crash.confirmation.title$",
+      );
+      expect(game.ui.confirm.mock.calls[0][1]).toBe(
+        "$trade.bcoin.crash.confirmation.msg$[3]" +
+          "\n$trade.bcoin.crash.confirmation.tcCost$",
+      );
+    });
+
+    it("uses the alternative message without held blackcoins", () => {
+      game.opts.noConfirm = false;
+
+      controller.clickHandler(model(), {});
+
+      expect(game.ui.confirm.mock.calls[0][1]).toBe(
+        "$trade.bcoin.crash.confirmation.msg.alt$" +
+          "\n$trade.bcoin.crash.confirmation.tcCost$",
+      );
+    });
+
+    it("omits the time-crystal cost warning when the price is a small fraction of holdings", () => {
+      game.opts.noConfirm = false;
+      game.resPool.get = jest.fn((name) => ({
+        value: name === "blackcoin" ? 0 : 10000,
+      }));
+
+      controller.clickHandler(model(), {});
+
+      expect(game.ui.confirm.mock.calls[0][1]).toBe(
+        "$trade.bcoin.crash.confirmation.msg.alt$",
+      );
     });
   });
 });
