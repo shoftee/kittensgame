@@ -440,6 +440,7 @@ declare namespace classes.game.ui {
     controllerOpts: ButtonControllerOpts;
     fetchModel(options: ButtonOptions): ButtonModel;
     fetchExtendedModel(model: ButtonModel): void;
+    getName(model: ButtonModel): string;
     getDescription(model: ButtonModel): string;
     getLinks(
       model: ButtonModel,

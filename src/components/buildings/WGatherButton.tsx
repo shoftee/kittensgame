@@ -10,11 +10,7 @@ const WGatherButton: React.FC<{ twoRow: boolean }> = ({ twoRow }) => {
     () => new classes.game.ui.GatherCatnipButtonController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I("buildings.gatherCatnip.label"),
-    description: $I("buildings.gatherCatnip.desc"),
-    twoRow,
-  });
+  const model = controller.fetchModel({ twoRow });
 
   return (
     <WButton

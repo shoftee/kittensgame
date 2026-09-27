@@ -3735,6 +3735,14 @@ dojo.declare(
 class GatherCatnipButtonController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
+  getName(_model) {
+    return $I("buildings.gatherCatnip.label");
+  }
+
+  getDescription(_model) {
+    return $I("buildings.gatherCatnip.desc");
+  }
+
   buyItem(_model, _event) {
     const self = this;
     clearTimeout(this.game.gatherTimeoutHandler);
