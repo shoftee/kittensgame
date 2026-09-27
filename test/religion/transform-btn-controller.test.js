@@ -15,6 +15,7 @@ describe("com.nuclearunicorn.game.ui.PraiseBtnController", () => {
         faithRatio: 0,
         getApocryphaBonus: jest.fn(() => 0.1234),
         getRU: jest.fn(() => ({ on: false })),
+        praise: jest.fn(),
       },
     });
     controller = new com.nuclearunicorn.game.ui.PraiseBtnController(game);
@@ -29,15 +30,26 @@ describe("com.nuclearunicorn.game.ui.PraiseBtnController", () => {
   });
 
   it("shows the plain name while the faith ratio is zero", () => {
-    const name = controller.getName({ options: { name: "Praise the sun" } });
-    expect(name).toBe("Praise the sun");
+    const name = controller.getName({ options: {} });
+    expect(name).toBe("$religion.praiseBtn.label$");
   });
 
   it("appends the apocrypha progress once faith starts accumulating", () => {
     game.religion.faithRatio = 0.5;
-    const name = controller.getName({ options: { name: "Praise the sun" } });
-    expect(name).toContain("Praise the sun");
+    const name = controller.getName({ options: {} });
+    expect(name).toContain("$religion.praiseBtn.label$");
     expect(name).toContain("%]");
+  });
+
+  it("describes the praise action", () => {
+    expect(controller.getDescription({ options: {} })).toBe(
+      "$religion.praiseBtn.desc$",
+    );
+  });
+
+  it("praises the sun on click", () => {
+    controller.clickHandler({}, {});
+    expect(game.religion.praise).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -51,6 +63,7 @@ describe("com.nuclearunicorn.game.ui.ResetFaithBtnController", () => {
         id: 2,
         transcendenceTier: 3,
         getRU: jest.fn((name) => ({ name, on: false })),
+        resetFaith: jest.fn(),
       },
     });
     controller = new com.nuclearunicorn.game.ui.ResetFaithBtnController(game);
@@ -69,8 +82,8 @@ describe("com.nuclearunicorn.game.ui.ResetFaithBtnController", () => {
       name,
       on: name === "apocripha",
     }));
-    const name = controller.getName({ options: { name: "Praise" } });
-    expect(name).toContain("Praise");
+    const name = controller.getName({ options: {} });
+    expect(name).toContain("$religion.adoreBtn.label$");
     expect(name).not.toContain("×16");
   });
 
@@ -79,8 +92,19 @@ describe("com.nuclearunicorn.game.ui.ResetFaithBtnController", () => {
       name,
       on: true,
     }));
-    const name = controller.getName({ options: { name: "Praise" } });
+    const name = controller.getName({ options: {} });
     expect(name).toContain("×16"); // (3+1)^2
+  });
+
+  it("describes the adore action", () => {
+    expect(controller.getDescription({ options: {} })).toBe(
+      "$religion.adoreBtn.desc$",
+    );
+  });
+
+  it("adores the galaxy on click", () => {
+    controller.clickHandler({}, {});
+    expect(game.religion.resetFaith).toHaveBeenCalledWith(1.01, true);
   });
 
   it("is visible only when apocripha is active", () => {
@@ -109,6 +133,11 @@ describe("com.nuclearunicorn.game.ui.TranscendBtnController", () => {
         transcendenceTier: 2,
         _getTranscendNextPrice: jest.fn(() => 1e9),
         getRU: jest.fn(() => ({ on: true })),
+        transcend: jest.fn(),
+        transcendenceUpgrades: [
+          { name: "blackObelisk", tier: 1, unlocked: false },
+          { name: "blackNexus", tier: 3, unlocked: false },
+        ],
       },
       opts: {
         batchSize: 10,
@@ -128,14 +157,27 @@ describe("com.nuclearunicorn.game.ui.TranscendBtnController", () => {
   });
 
   it("appends the transcendence tier once the player has transcended", () => {
-    const name = controller.getName({ options: { name: "Transcend" } });
-    expect(name).toBe("Transcend [2]");
+    const name = controller.getName({ options: {} });
+    expect(name).toBe("$religion.transcendBtn.label$ [2]");
   });
 
   it("leaves the name bare before the first transcendence", () => {
     game.religion.transcendenceTier = 0;
-    const name = controller.getName({ options: { name: "Transcend" } });
-    expect(name).toBe("Transcend");
+    const name = controller.getName({ options: {} });
+    expect(name).toBe("$religion.transcendBtn.label$");
+  });
+
+  it("describes the transcend action", () => {
+    expect(controller.getDescription({ options: {} })).toBe(
+      "$religion.transcendBtn.desc$",
+    );
+  });
+
+  it("transcends and unlocks tier-gated upgrades on click", () => {
+    controller.clickHandler({}, {});
+    expect(game.religion.transcend).toHaveBeenCalledTimes(1);
+    expect(game.religion.transcendenceUpgrades[0].unlocked).toBe(true);
+    expect(game.religion.transcendenceUpgrades[1].unlocked).toBe(false);
   });
 
   it("enables the button while the next price is finite", () => {

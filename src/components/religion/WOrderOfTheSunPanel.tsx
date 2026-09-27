@@ -45,26 +45,8 @@ const WOrderOfTheSunPanel: React.FC = () => {
       <span style={{ display: "inline-block", marginBottom: "10px" }}>
         {worship}
       </span>
-      <WModernButton
-        controller={praiseController}
-        options={{
-          name: $I("religion.praiseBtn.label"),
-          description: $I("religion.praiseBtn.desc"),
-          handler: () => {
-            game.religion.praise();
-          },
-        }}
-      />
-      <WModernButton
-        controller={adoreController}
-        options={{
-          name: $I("religion.adoreBtn.label"),
-          description: $I("religion.adoreBtn.desc"),
-          handler: () => {
-            game.religion.resetFaith(1.01, true);
-          },
-        }}
-      />
+      <WModernButton controller={praiseController} />
+      <WModernButton controller={adoreController} />
       {game.religion.religionUpgrades.map((upgr) => (
         <React.Fragment key={upgr.name}>
           <WStackableButton
@@ -72,24 +54,7 @@ const WOrderOfTheSunPanel: React.FC = () => {
             options={{ id: upgr.name }}
           />
           {upgr.name == "transcendence" && (
-            <WModernButton
-              controller={transcendController}
-              options={{
-                name: $I("religion.transcendBtn.label"),
-                description: $I("religion.transcendBtn.desc"),
-                handler: () => {
-                  game.religion.transcend();
-                  const transcendenceLevel = game.religion.transcendenceTier;
-                  for (const upgrade of game.religion.transcendenceUpgrades) {
-                    const check =
-                      !upgrade.evaluateLocks || upgrade.evaluateLocks(game);
-                    if (check && transcendenceLevel >= upgrade.tier!) {
-                      upgrade.unlocked = true;
-                    }
-                  }
-                },
-              }}
-            />
+            <WModernButton controller={transcendController} />
           )}
         </React.Fragment>
       ))}

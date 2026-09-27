@@ -8,10 +8,9 @@ const WModernButton: React.FC<{
     | com.nuclearunicorn.game.ui.PraiseBtnController
     | com.nuclearunicorn.game.ui.ResetFaithBtnController
     | com.nuclearunicorn.game.ui.TranscendBtnController;
-  options: ButtonOptions;
-}> = ({ controller, options }) => {
+}> = ({ controller }) => {
   const forceUpdate = useContextForceUpdate();
-  const model = controller.fetchModel(options);
+  const model = controller.fetchModel({});
 
   return (
     <WButton

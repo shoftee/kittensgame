@@ -2446,7 +2446,7 @@ registerClass(
 );
 
 class PraiseBtnController extends com.nuclearunicorn.game.ui.ButtonController {
-  getName(model) {
+  getName(_model) {
     if (this.game.religion.faithRatio > 0) {
       const progressDisplayed = this.game.getDisplayValueExt(
         this.game.religion.getApocryphaBonus() * 100,
@@ -2456,14 +2456,22 @@ class PraiseBtnController extends com.nuclearunicorn.game.ui.ButtonController {
       );
       return (
         '<div class="label"><span class="label-content">' +
-        model.options.name +
+        $I("religion.praiseBtn.label") +
         '</span></div><div class="progress">[' +
         progressDisplayed +
         "%]</div>"
       );
     } else {
-      return model.options.name;
+      return $I("religion.praiseBtn.label");
     }
+  }
+
+  getDescription(_model) {
+    return $I("religion.praiseBtn.desc");
+  }
+
+  clickHandler(_model, _event) {
+    this.game.religion.praise();
   }
 }
 
@@ -2475,16 +2483,24 @@ registerClass(
 class ResetFaithBtnController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
-  getName(model) {
+  getName(_model) {
     const ttPlus1 = this.game.religion.transcendenceTier + 1;
     return (
       '<div class="label"><span class="label-content">' +
-      model.options.name +
+      $I("religion.adoreBtn.label") +
       "</span></div>" +
       (this.game.religion.getRU("transcendence").on
         ? "<div>[×" + ttPlus1 * ttPlus1 + "]</div>"
         : "")
     );
+  }
+
+  getDescription(_model) {
+    return $I("religion.adoreBtn.desc");
+  }
+
+  clickHandler(_model, _event) {
+    this.game.religion.resetFaith(1.01, true);
   }
 
   updateVisible(model) {
@@ -2500,13 +2516,28 @@ registerClass(
 class TranscendBtnController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
-  getName(model) {
+  getName(_model) {
     return (
-      model.options.name +
+      $I("religion.transcendBtn.label") +
       (this.game.religion.transcendenceTier > 0
         ? " [" + this.game.religion.transcendenceTier + "]"
         : "")
     );
+  }
+
+  getDescription(_model) {
+    return $I("religion.transcendBtn.desc");
+  }
+
+  clickHandler(_model, _event) {
+    this.game.religion.transcend();
+    const transcendenceLevel = this.game.religion.transcendenceTier;
+    for (const upgrade of this.game.religion.transcendenceUpgrades) {
+      const check = !upgrade.evaluateLocks || upgrade.evaluateLocks(this.game);
+      if (check && transcendenceLevel >= upgrade.tier) {
+        upgrade.unlocked = true;
+      }
+    }
   }
 
   updateEnabled(model) {
