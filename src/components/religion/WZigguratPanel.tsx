@@ -1,63 +1,10 @@
 import * as React from "react";
 
-import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
-import WButton from "../WButton";
 import WPanel from "../WPanel";
 import WStackableButton from "./WStackableButton";
-
-const WTransformButton: React.FC<{
-  controller: TransformBtnControllerLike;
-  options: ButtonOptions;
-}> = ({ controller, options }) => {
-  const forceUpdate = useContextForceUpdate();
-  const model = controller.fetchModel(options);
-
-  return (
-    <WButton
-      model={model}
-      onAction={(event) => {
-        controller.buyItem(model, event);
-        forceUpdate();
-      }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={[model.allLink, model.halfLink, model.fifthLink]}
-    />
-  );
-};
-
-const WRefineTearsButton: React.FC<{
-  controller: RefineTearsBtnControllerLike;
-  options: ButtonOptions;
-}> = ({ controller, options }) => {
-  const forceUpdate = useContextForceUpdate();
-  const model = controller.fetchModel(options);
-
-  const segments = [
-    model.hundredLink,
-    model.twentyFiveLink,
-    model.fiveLink,
-  ].map((segment) => ({
-    title: segment.title,
-    visible: segment.visible,
-    handler: () => {
-      controller.buyItem(model, null, segment.count);
-      forceUpdate();
-    },
-  }));
-
-  return (
-    <WButton
-      model={model}
-      onAction={(event) => {
-        controller.buyItem(model, event);
-        forceUpdate();
-      }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={segments}
-    />
-  );
-};
+import WTransformButton from "./WTransformButton";
+import WRefineTearsButton from "./WRefineTearsButton";
 
 const WZigguratPanel: React.FC = () => {
   const zigguratController = usePerMount(
