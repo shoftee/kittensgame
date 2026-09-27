@@ -1,6 +1,7 @@
 import React from "react";
+
 import { usePerMount, useForceUpdate } from "../hooks";
-import WButton from "../WButton";
+import WButton, { withFeedbackAll } from "../WButton";
 
 const WUseHeatButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
@@ -8,10 +9,7 @@ const WUseHeatButton: React.FC = () => {
     () => new classes.ui.time.UseHeatBtnController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I("time.use.heat"),
-    description: $I("time.use.heat.desc"),
-  });
+  const model = controller.fetchModel({});
 
   const segments = [model.useAllLink];
   if (model.customLink) {
@@ -28,7 +26,7 @@ const WUseHeatButton: React.FC = () => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={segments}
+      segments={withFeedbackAll(segments, forceUpdate)}
     />
   );
 };

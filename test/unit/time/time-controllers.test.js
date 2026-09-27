@@ -124,6 +124,13 @@ describe("classes.ui.time.UseHeatBtnController", () => {
     expectRegistered("classes.ui.time.UseHeatBtnController");
   });
 
+  it("owns its name and description", () => {
+    const model = controller.fetchModel({});
+
+    expect(model.name).toBe("$time.use.heat$");
+    expect(model.description).toBe("$time.use.heat.desc$");
+  });
+
   it("prices one shatter at 100 heat per unit", () => {
     expect(controller.getPricesMultiple(null, 3)).toEqual({ heat: 300 });
   });

@@ -1756,6 +1756,14 @@ class UseHeatBtnController extends com.nuclearunicorn.game.ui.ButtonController {
     return model;
   }
 
+  getName(_model) {
+    return $I("time.use.heat");
+  }
+
+  getDescription(_model) {
+    return $I("time.use.heat.desc");
+  }
+
   _newLink(model, shatteredQuantity) {
     // TODO(shoftee): the controller builds fully-formed link models with
     // click handlers (a view concern) inside fetchModel; split link-model
