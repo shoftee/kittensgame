@@ -939,6 +939,38 @@ describe("classes.queue.manager", () => {
       expect(result.controller).toBeDefined();
       expect(result.model.isInQueue).toBe(true);
     });
+
+    it("getQueueElementControllerAndModel returns null for a non-queue type", () => {
+      const { sut, game } = queueHarness();
+      game.getUnlockByName = jest.fn(() => ({
+        name: "clearSeason",
+        label: "Clear season",
+        prices: [],
+      }));
+
+      expect(
+        sut.getQueueElementControllerAndModel({
+          name: "clearSeason",
+          type: "challenges",
+        }),
+      ).toBeNull();
+    });
+
+    it("getQueueElementControllerAndModel returns null for an invalid item", () => {
+      const { sut, game } = queueHarness();
+      game.getUnlockByName = jest.fn(() => null);
+      const errorSpy = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+
+      expect(
+        sut.getQueueElementControllerAndModel({
+          name: "ghost",
+          type: "buildings",
+        }),
+      ).toBeNull();
+      errorSpy.mockRestore();
+    });
   });
 
   describe("getQueueElementControllerAndModel: per-type wiring", () => {

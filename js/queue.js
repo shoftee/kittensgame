@@ -52,6 +52,28 @@ class QueueManager {
     "spaceMission",
   ];
 
+  controllerFactories = {
+    policies: (game) => new classes.ui.PolicyBtnController(game),
+    tech: (game) => new com.nuclearunicorn.game.ui.TechButtonController(game),
+    spaceMission: (game) =>
+      new com.nuclearunicorn.game.ui.SpaceProgramBtnController(game),
+    spaceBuilding: (game) =>
+      new classes.ui.space.PlanetBuildingBtnController(game),
+    chronoforge: (game) => new classes.ui.time.ChronoforgeBtnController(game),
+    voidSpace: (game) => new classes.ui.time.VoidSpaceBtnController(game),
+    zigguratUpgrades: (game) =>
+      new com.nuclearunicorn.game.ui.ZigguratBtnController(game),
+    religion: (game) =>
+      new com.nuclearunicorn.game.ui.ReligionBtnController(game),
+    transcendenceUpgrades: (game) =>
+      new classes.ui.TranscendenceBtnController(game),
+    pacts: (game) => new com.nuclearunicorn.game.ui.PactsBtnController(game),
+    upgrades: (game) =>
+      new com.nuclearunicorn.game.ui.UpgradeButtonController(game),
+    zebraUpgrades: (game) =>
+      new com.nuclearunicorn.game.ui.ZebraUpgradeButtonController(game),
+  };
+
   constructor(game) {
     this.game = game;
   }
@@ -612,10 +634,10 @@ class QueueManager {
   }
 
   getQueueElementControllerAndModel(el) {
-    let itemMetaRaw = this.game.getUnlockByName(el.name, el.type);
+    const itemMetaRaw = this.game.getUnlockByName(el.name, el.type);
     if (!itemMetaRaw) {
       console.error("invalid queue item:", el);
-      return;
+      return null;
     }
 
     /** @type {any} */
@@ -623,22 +645,8 @@ class QueueManager {
       id: itemMetaRaw.name,
       isInQueue: true,
     };
-    let model;
+    let controller;
     switch (el.type) {
-      case "policies": {
-        props.controller = new classes.ui.PolicyBtnController(this.game);
-        model = props.controller.fetchModel(props);
-        break;
-      }
-
-      case "tech": {
-        props.controller = new com.nuclearunicorn.game.ui.TechButtonController(
-          this.game,
-        );
-        model = props.controller.fetchModel(props);
-        break;
-      }
-
       case "buildings": {
         const bld = new classes.BuildingMeta(itemMetaRaw).getMeta();
         props = {
@@ -648,103 +656,10 @@ class QueueManager {
           building: bld.name,
           isInQueue: true,
         };
-        if (typeof bld.stages == "object") {
-          props.controller = new classes.ui.btn.StagingBldBtnController(
-            this.game,
-          );
-        } else {
-          props.controller = new classes.ui.btn.BuildingBtnModernController(
-            this.game,
-          );
-        }
-        model = props.controller.fetchModel(props);
-        break;
-      }
-
-      case "spaceMission": {
-        props.controller =
-          new com.nuclearunicorn.game.ui.SpaceProgramBtnController(this.game);
-        model = props.controller.fetchModel(props);
-        break;
-      }
-
-      case "spaceBuilding": {
-        props.controller = new classes.ui.space.PlanetBuildingBtnController(
-          this.game,
-        );
-        model = props.controller.fetchModel(props);
-        break;
-      }
-
-      case "chronoforge": {
-        props.controller = new classes.ui.time.ChronoforgeBtnController(
-          this.game,
-        );
-        model = props.controller.fetchModel(props);
-        break;
-      }
-
-      case "voidSpace": {
-        props.controller = new classes.ui.time.VoidSpaceBtnController(
-          this.game,
-        );
-        model = props.controller.fetchModel(props);
-        if (el.name == "usedCryochambers") {
-          // a bunch of model black magic
-          props.controller = new classes.ui.time.FixCryochamberBtnController(
-            this.game,
-          );
-          itemMetaRaw = this.game.getUnlockByName("cryochambers", el.type);
-          model.prices = this.game.time.getVSU("usedCryochambers").fixPrices;
-          props.controller.updateVisible(model);
-          props.controller.updateEnabled(model);
-        }
-        break;
-      }
-
-      case "zigguratUpgrades": {
-        props.controller = new com.nuclearunicorn.game.ui.ZigguratBtnController(
-          this.game,
-        );
-        model = props.controller.fetchModel(props);
-        break;
-      }
-
-      case "religion": {
-        props.controller = new com.nuclearunicorn.game.ui.ReligionBtnController(
-          this.game,
-        );
-        model = props.controller.fetchModel(props);
-        break;
-      }
-
-      case "transcendenceUpgrades": {
-        props.controller = new classes.ui.TranscendenceBtnController(this.game);
-        model = props.controller.fetchModel(props);
-        break;
-      }
-
-      case "pacts": {
-        props.controller = new com.nuclearunicorn.game.ui.PactsBtnController(
-          this.game,
-        );
-        model = props.controller.fetchModel(props);
-        break;
-      }
-
-      case "upgrades": {
-        props.controller =
-          new com.nuclearunicorn.game.ui.UpgradeButtonController(this.game);
-        model = props.controller.fetchModel(props);
-        break;
-      }
-
-      case "zebraUpgrades": {
-        props.controller =
-          new com.nuclearunicorn.game.ui.ZebraUpgradeButtonController(
-            this.game,
-          );
-        model = props.controller.fetchModel(props);
+        controller =
+          typeof bld.stages == "object"
+            ? new classes.ui.btn.StagingBldBtnController(this.game)
+            : new classes.ui.btn.BuildingBtnModernController(this.game);
         break;
       }
 
@@ -754,15 +669,36 @@ class QueueManager {
           isInQueue: true,
           recalculateCheapestRace: el.name === "cheapest",
         };
-        props.controller = new classes.diplomacy.ui.EmbassyButtonController(
+        controller = new classes.diplomacy.ui.EmbassyButtonController(
           this.game,
         );
-        model = props.controller.fetchModel(props);
         break;
+      }
+
+      default: {
+        if (
+          !Object.prototype.hasOwnProperty.call(
+            this.controllerFactories,
+            el.type,
+          )
+        ) {
+          return null;
+        }
+        controller = this.controllerFactories[el.type](this.game);
       }
     }
 
-    return { controller: props.controller, model: model };
+    const model = controller.fetchModel(props);
+
+    if (el.type == "voidSpace" && el.name == "usedCryochambers") {
+      // a bunch of model black magic
+      controller = new classes.ui.time.FixCryochamberBtnController(this.game);
+      model.prices = this.game.time.getVSU("usedCryochambers").fixPrices;
+      controller.updateVisible(model);
+      controller.updateEnabled(model);
+    }
+
+    return { controller, model };
   }
 
   update() {
@@ -779,21 +715,16 @@ class QueueManager {
     }
 
     const controllerAndModel = this.getQueueElementControllerAndModel(el);
-    if (
-      !controllerAndModel ||
-      !controllerAndModel.controller ||
-      !controllerAndModel.model
-    ) {
+    const controller = controllerAndModel?.controller;
+    const model = controllerAndModel?.model;
+    if (!controller || !model) {
       console.error(el.name + " of " + el.type + " queing is not supported!");
       this.queueItems.shift();
       publish("ui/update", this.game);
       return;
     }
 
-    const result = controllerAndModel.controller.buyItem(
-      controllerAndModel.model,
-      { boughtByQueue: true },
-    );
+    const result = controller.buyItem(model, { boughtByQueue: true });
     const wasItemBought = result.itemBought;
     const resultOfBuyingItem = { reason: result.reason };
 

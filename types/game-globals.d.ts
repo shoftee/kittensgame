@@ -1221,10 +1221,10 @@ interface QueueManager {
   pushFront(index: number): void;
   getQueueElementControllerAndModel(
     item: QueueItem & { type: "embassies" },
-  ): QueueElementControllerAndModel<EmbassyTooltipOptions>;
+  ): QueueElementControllerAndModel<EmbassyTooltipOptions> | null;
   getQueueElementControllerAndModel(
     item: QueueItem,
-  ): QueueElementControllerAndModel;
+  ): QueueElementControllerAndModel | null;
   getQueueElementModel(item: QueueItem): QueueItemModel;
   getQueueOptions(typeIdState: string): QueueOptions[];
   queueLength(): number;
