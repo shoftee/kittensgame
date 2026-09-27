@@ -142,6 +142,7 @@ try {
   require("../js/space");
   require("../js/prestige");
   require("../js/time");
+  require("../js/queue");
   require("../js/stats");
   require("../js/challenges");
   require("../js/void");
