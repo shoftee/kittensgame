@@ -202,4 +202,33 @@ describe("classes.ui.space.PlanetBuildingBtnController", () => {
   it("reports its type as spaceBuilding", () => {
     expect(controller.getType()).toBe("spaceBuilding");
   });
+
+  describe("fetchModel", () => {
+    function fetchBuilding(val) {
+      game.space = {
+        getBuilding: jest.fn(() => ({
+          name: "spaceElevator",
+          label: "Space Elevator",
+          val,
+          on: val,
+          unlocked: true,
+          prices: [{ name: "titanium", val: 7000 }],
+        })),
+      };
+      return controller.fetchModel({ id: "spaceElevator" });
+    }
+
+    it("builds a sellLink segment for a built space building", () => {
+      const model = fetchBuilding(1);
+
+      expect(model.sellLink).toBeDefined();
+      expect(model.sellLink.title).toBe("$btn.sell.minor$");
+    });
+
+    it("leaves sellLink unset while the building is unbuilt", () => {
+      const model = fetchBuilding(0);
+
+      expect(model.sellLink).toBeUndefined();
+    });
+  });
 });

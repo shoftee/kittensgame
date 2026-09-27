@@ -76,6 +76,71 @@ describe("com.nuclearunicorn.game.ui.BuildingBtnController", () => {
       expect(result.showSellLink).toBe(true);
     });
 
+    it("builds a sellLink segment when showSellLink is set", () => {
+      jest.spyOn(controller, "hasSellLink").mockReturnValue(true);
+      game.bld.get.mockReturnValue({
+        name: "mine",
+        val: 2,
+        on: 2,
+        unlocked: true,
+        togglable: false,
+      });
+      const result = controller.fetchModel({ building: "mine" });
+
+      expect(result.sellLink.title).toBe("$btn.sell.minor$");
+      expect(result.sellLink.handler).toBeDefined();
+    });
+
+    it("wires the sellLink handler to controller.sell with the model", () => {
+      jest.spyOn(controller, "hasSellLink").mockReturnValue(true);
+      game.bld.get.mockReturnValue({
+        name: "mine",
+        val: 2,
+        on: 2,
+        unlocked: true,
+        togglable: false,
+      });
+      const result = controller.fetchModel({ building: "mine" });
+      const sellSpy = jest.spyOn(controller, "sell").mockReturnValue(1);
+
+      result.sellLink.handler({});
+
+      expect(sellSpy).toHaveBeenCalledWith({}, result);
+    });
+
+    it("wires the sellLink tooltip to ButtonModernHelper.getSellTooltip", () => {
+      jest.spyOn(controller, "hasSellLink").mockReturnValue(true);
+      game.bld.get.mockReturnValue({
+        name: "mine",
+        val: 2,
+        on: 2,
+        unlocked: true,
+        togglable: false,
+      });
+      const result = controller.fetchModel({ building: "mine" });
+
+      result.sellLink.tooltipPayload();
+
+      expect(ButtonModernHelper.getSellTooltip).toHaveBeenCalledWith(
+        game,
+        result,
+      );
+    });
+
+    it("leaves sellLink unset while the building has no value", () => {
+      jest.spyOn(controller, "hasSellLink").mockReturnValue(true);
+      game.bld.get.mockReturnValue({
+        name: "mine",
+        val: 0,
+        on: 0,
+        unlocked: true,
+        togglable: false,
+      });
+      const result = controller.fetchModel({ building: "mine" });
+
+      expect(result.sellLink).toBeUndefined();
+    });
+
     it("sets togglableOnOffLink for on/off buildings", () => {
       const meta = {
         name: "mine",

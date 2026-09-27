@@ -17,14 +17,8 @@ const WPlanetBuildingButton: React.FC<WPlanetBuildingButtonProps> = ({
   const model = controller.fetchModel({ id });
 
   const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [];
-  if (model.hasSellLink) {
-    segments.push({
-      title: $I("btn.sell.minor"),
-      handler: (event) => {
-        controller.sell(event, model);
-      },
-      tooltipPayload: () => ButtonModernHelper.getSellTooltip(game, model),
-    });
+  if (model.sellLink) {
+    segments.push(model.sellLink);
   }
   if (model.togglable && model.offLinks && model.addLinks) {
     segments.push(model.offLinks, model.addLinks);
@@ -34,8 +28,8 @@ const WPlanetBuildingButton: React.FC<WPlanetBuildingButtonProps> = ({
     <WButton
       model={model}
       className={clsx(
-        model.hasSellLink && "hasSellLink",
-        model.hasSellLink &&
+        model.sellLink && "hasSellLink",
+        model.sellLink &&
           (model.metadata.val > 9 || model.metadata.name.length > 10) &&
           "small-text",
         model.togglable && model.metadata.on > 0 && "bldEnabled",

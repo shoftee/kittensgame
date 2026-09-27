@@ -98,6 +98,8 @@ interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
   toggleAutomationLink?: ButtonSegmentModel;
   showSellLink?: boolean;
   hasSellLink?: boolean;
+  /** The sell link segment, built by fetchModel while showSellLink is set. */
+  sellLink?: ButtonSegmentModel;
   /** Toggling [–]/[+]/[–25]/[+25]/[–all]/[+all] links for togglable buildings (js/core.js). */
   offLinks?: ButtonSegmentModel[];
   addLinks?: ButtonSegmentModel[];
@@ -199,6 +201,12 @@ interface ButtonTooltipModel<
   priceModels?: PriceLineModel[];
   effectModels?: EffectModel[];
   flavor?: string;
+}
+
+/** What the sell-link tooltip reads off the model. */
+interface SellTooltipModel {
+  refundPercentage: number;
+  prices: ResourcePrice[];
 }
 
 /** A small in-button link (toggle, use-all, shatter amount) built by fetchModel. */

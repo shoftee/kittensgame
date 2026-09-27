@@ -16,14 +16,8 @@ const WBuildingButton: React.FC<WBuildingButtonProps> = ({
   const forceUpdate = useContextForceUpdate();
 
   const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [];
-  if (model.showSellLink) {
-    segments.push({
-      title: $I("btn.sell.minor"),
-      handler: (event) => {
-        controller.sell(event, model);
-      },
-      tooltipPayload: () => ButtonModernHelper.getSellTooltip(game, model),
-    });
+  if (model.sellLink) {
+    segments.push(model.sellLink);
   }
   if (model.togglable && model.offLinks && model.addLinks) {
     segments.push(model.offLinks, model.addLinks);
@@ -42,8 +36,8 @@ const WBuildingButton: React.FC<WBuildingButtonProps> = ({
     <WButton
       model={model}
       className={clsx(
-        model.showSellLink && "hasSellLink",
-        model.hasSellLink &&
+        model.sellLink && "hasSellLink",
+        model.sellLink &&
           (model.metadata.val > 9 || model.metadata.name.length > 10) &&
           "small-text",
         (model.togglable || model.togglableOnOffLink) &&

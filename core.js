@@ -1176,11 +1176,24 @@ class BuildingBtnController extends ButtonController {
   }
 
   fetchModel(options) {
+    const self = this;
     const model = super.fetchModel(options);
+
     model.hasSellLink = this.hasSellLink(model);
     model.showSellLink =
       model.metadata && model.metadata.val && model.hasSellLink;
-    const self = this;
+    if (model.showSellLink) {
+      model.sellLink = {
+        title: $I("btn.sell.minor"),
+        handler: function (event) {
+          return self.sell(event, model);
+        },
+        tooltipPayload: function () {
+          return ButtonModernHelper.getSellTooltip(self.game, model);
+        },
+      };
+    }
+
     if (typeof model.metadata.togglableOnOff != "undefined") {
       model.togglableOnOffLink = {
         title: model.metadata.on ? $I("btn.on.minor") : $I("btn.off.minor"),

@@ -98,6 +98,42 @@ describe("com.nuclearunicorn.game.ui.ReligionBtnController", () => {
     });
   });
 
+  describe("fetchModel", () => {
+    function fetchUpgrade(overrides = {}) {
+      const meta = ruModel(overrides).metadata;
+      game.religion.getRU.mockReturnValue(meta);
+      return controller.fetchModel({ id: "sanctuary" });
+    }
+
+    it("builds a sellLink segment for a sellable upgrade", () => {
+      const model = fetchUpgrade({ noStackable: false, val: 2 });
+
+      expect(model.sellLink).toBeDefined();
+      expect(model.sellLink.title).toBe("$btn.sell.minor$");
+    });
+
+    it("wires the sellLink handler to controller.sell with the model", () => {
+      const model = fetchUpgrade({ noStackable: false, val: 2 });
+      const sellSpy = jest.spyOn(controller, "sell").mockReturnValue(1);
+
+      model.sellLink.handler({});
+
+      expect(sellSpy).toHaveBeenCalledWith({}, model);
+    });
+
+    it("leaves sellLink unset while val is 1 or less", () => {
+      const model = fetchUpgrade({ noStackable: false, val: 1 });
+
+      expect(model.sellLink).toBeUndefined();
+    });
+
+    it("leaves sellLink unset for no-stackable upgrades", () => {
+      const model = fetchUpgrade({ noStackable: true, val: 5 });
+
+      expect(model.sellLink).toBeUndefined();
+    });
+  });
+
   describe("getPrices", () => {
     it("applies the religion upgrade discount to faith and gold prices", () => {
       game.getEffect.mockImplementation((name) =>

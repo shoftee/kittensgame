@@ -16,14 +16,8 @@ const WStackableButton: React.FC<{
   const model = controller.fetchModel(options);
 
   const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [];
-  if (model.hasSellLink) {
-    segments.push({
-      title: $I("btn.sell.minor"),
-      handler: (event) => {
-        controller.sell(event, model);
-      },
-      tooltipPayload: () => ButtonModernHelper.getSellTooltip(game, model),
-    });
+  if (model.sellLink) {
+    segments.push(model.sellLink);
   }
   if (model.togglable && model.offLinks && model.addLinks) {
     segments.push(model.offLinks, model.addLinks);
@@ -33,7 +27,7 @@ const WStackableButton: React.FC<{
     <WButton
       model={model}
       className={clsx(
-        model.hasSellLink && "hasSellLink",
+        model.sellLink && "hasSellLink",
         model.togglable && model.metadata.on > 0 && "bldEnabled",
       )}
       onAction={(event) => {
