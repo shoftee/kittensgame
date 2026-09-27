@@ -2078,7 +2078,7 @@ class FixCryochamberBtnController
     }
   }
 
-  doFixCryochamber(model) {
+  doFixCryochamber(_model) {
     const cry = this.game.time.getVSU("cryochambers");
     const usedCry = this.game.time.getVSU("usedCryochambers");
     if (this.game.workshop.get("chronoforge").researched && usedCry.val) {
@@ -2116,8 +2116,11 @@ class FixCryochamberBtnController
       this.game.time.getVSU("usedCryochambers").val != 0;
   }
 
-  //This is a bit of a hack to get the correct description to appear in the queue tooltips...
-  getDescription(model) {
+  getName(_model) {
+    return $I("time.fixCryochambers.label");
+  }
+
+  getDescription(_model) {
     return $I("time.fixCryochambers.desc");
   }
 

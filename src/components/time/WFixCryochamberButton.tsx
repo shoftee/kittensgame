@@ -8,10 +8,7 @@ const WFixCryochamberButton: React.FC = () => {
     () => new classes.ui.time.FixCryochamberBtnController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I("time.fixCryochambers.label"),
-    description: $I("time.fixCryochambers.desc"),
-  });
+  const model = controller.fetchModel({});
 
   return (
     <WButton

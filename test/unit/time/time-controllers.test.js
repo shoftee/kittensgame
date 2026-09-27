@@ -365,6 +365,13 @@ describe("classes.ui.time.FixCryochamberBtnController", () => {
     expectRegistered("classes.ui.time.FixCryochamberBtnController");
   });
 
+  it("owns its name and description", () => {
+    const model = controller.fetchModel({});
+
+    expect(model.name).toBe("$time.fixCryochambers.label$");
+    expect(model.description).toBe("$time.fixCryochambers.desc$");
+  });
+
   it("reports nothing to fix when no used cryochambers exist", () => {
     usedCry.val = 0;
     const result = controller.buyItem({ visible: true }, null);
