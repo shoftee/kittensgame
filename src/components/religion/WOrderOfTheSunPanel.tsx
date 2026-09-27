@@ -2,6 +2,7 @@ import * as React from "react";
 
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
+import { PraiseBtnController } from "./PraiseBtnController";
 import WStackableButton from "./WStackableButton";
 import WModernButton from "./WModernButton";
 
@@ -9,9 +10,7 @@ const WOrderOfTheSunPanel: React.FC = () => {
   const religionController = usePerMount(
     () => new com.nuclearunicorn.game.ui.ReligionBtnController(game),
   );
-  const praiseController = usePerMount(
-    () => new com.nuclearunicorn.game.ui.PraiseBtnController(game),
-  );
+  const praiseController = usePerMount(() => new PraiseBtnController(game));
   const adoreController = usePerMount(
     () => new com.nuclearunicorn.game.ui.ResetFaithBtnController(game),
   );

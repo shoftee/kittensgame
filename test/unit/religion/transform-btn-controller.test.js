@@ -3,8 +3,9 @@
 import { classes, com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { PraiseBtnController } from "@/src/components/religion/PraiseBtnController";
 
-describe("com.nuclearunicorn.game.ui.PraiseBtnController", () => {
+describe("PraiseBtnController", () => {
   let game;
   let controller;
 
@@ -18,15 +19,11 @@ describe("com.nuclearunicorn.game.ui.PraiseBtnController", () => {
         praise: jest.fn(),
       },
     });
-    controller = new com.nuclearunicorn.game.ui.PraiseBtnController(game);
+    controller = new PraiseBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.PraiseBtnController");
   });
 
   it("shows the plain name while the faith ratio is zero", () => {

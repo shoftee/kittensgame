@@ -2434,41 +2434,6 @@ registerClass(
   TranscendenceBtnController,
 );
 
-class PraiseBtnController extends com.nuclearunicorn.game.ui.ButtonController {
-  getName(_model) {
-    if (this.game.religion.faithRatio > 0) {
-      const progressDisplayed = this.game.getDisplayValueExt(
-        this.game.religion.getApocryphaBonus() * 100,
-        true,
-        false,
-        3,
-      );
-      return (
-        '<div class="label"><span class="label-content">' +
-        $I("religion.praiseBtn.label") +
-        '</span></div><div class="progress">[' +
-        progressDisplayed +
-        "%]</div>"
-      );
-    } else {
-      return $I("religion.praiseBtn.label");
-    }
-  }
-
-  getDescription(_model) {
-    return $I("religion.praiseBtn.desc");
-  }
-
-  clickHandler(_model, _event) {
-    this.game.religion.praise();
-  }
-}
-
-registerClass(
-  "com.nuclearunicorn.game.ui.PraiseBtnController",
-  PraiseBtnController,
-);
-
 class ResetFaithBtnController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
