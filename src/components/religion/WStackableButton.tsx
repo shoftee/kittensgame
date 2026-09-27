@@ -2,8 +2,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
-import { buildTogglableSegmentLists, withFeedbackAll } from "../WButton";
-import WButton from "../WButton";
+import WButton, { withFeedbackAll } from "../WButton";
 
 const WStackableButton: React.FC<{
   controller:
@@ -26,7 +25,9 @@ const WStackableButton: React.FC<{
       tooltipPayload: () => ButtonModernHelper.getSellTooltip(game, model),
     });
   }
-  segments.push(...buildTogglableSegmentLists(model, controller));
+  if (model.togglable && model.offLinks && model.addLinks) {
+    segments.push(model.offLinks, model.addLinks);
+  }
 
   return (
     <WButton

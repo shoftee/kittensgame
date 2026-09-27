@@ -98,6 +98,9 @@ interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
   toggleAutomationLink?: ButtonSegmentModel;
   showSellLink?: boolean;
   hasSellLink?: boolean;
+  /** Toggling [–]/[+]/[–25]/[+25]/[–all]/[+all] links for togglable buildings (js/core.js). */
+  offLinks?: ButtonSegmentModel[];
+  addLinks?: ButtonSegmentModel[];
   /** Staged-building stage switch links (js/buildings.js). */
   stageLinks?: ButtonSegmentModel[];
 }

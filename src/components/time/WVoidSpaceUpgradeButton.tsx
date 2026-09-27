@@ -2,10 +2,7 @@ import React from "react";
 import clsx from "clsx";
 
 import { useForceUpdate } from "../hooks";
-import WButton, {
-  buildTogglableSegmentLists,
-  withFeedbackAll,
-} from "../WButton";
+import WButton, { withFeedbackAll } from "../WButton";
 
 interface Props {
   controller: classes.ui.time.VoidSpaceBtnController;
@@ -17,9 +14,10 @@ const WVoidSpaceUpgradeButton: React.FC<Props> = ({ controller, id }) => {
 
   const model = controller.fetchModel({ id });
 
-  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [
-    ...buildTogglableSegmentLists(model, controller),
-  ];
+  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [];
+  if (model.togglable && model.offLinks && model.addLinks) {
+    segments.push(model.offLinks, model.addLinks);
+  }
   if (model.toggleAutomationLink) {
     segments.push(model.toggleAutomationLink);
   }

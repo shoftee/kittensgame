@@ -229,6 +229,131 @@ describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
     });
   });
 
+  describe("fetchModel", () => {
+    function fetchTogglable(meta) {
+      game.bld.get.mockReturnValue(meta);
+      return controller.fetchModel({ building: meta.name });
+    }
+
+    it("attaches off and add toggling links for a togglable building", () => {
+      const model = fetchTogglable({
+        name: "mine",
+        label: "Mine",
+        val: 5,
+        on: 2,
+        togglable: true,
+        unlocked: true,
+        prices: [],
+      });
+
+      expect(model.offLinks.map((link) => link.title)).toEqual([
+        "-",
+        "-25",
+        "-$btn.all.minor$",
+      ]);
+      expect(model.addLinks.map((link) => link.title)).toEqual([
+        "+",
+        "+25",
+        "+$btn.all.minor$",
+      ]);
+    });
+
+    it("highlights the add link only while the building is below its val", () => {
+      const below = fetchTogglable({
+        name: "mine",
+        label: "Mine",
+        val: 5,
+        on: 2,
+        togglable: true,
+        unlocked: true,
+        prices: [],
+      });
+      expect(below.addLinks[0].cssClass).toBe("enabled");
+
+      const capped = fetchTogglable({
+        name: "mine",
+        label: "Mine",
+        val: 5,
+        on: 5,
+        togglable: true,
+        unlocked: true,
+        prices: [],
+      });
+      expect(capped.addLinks[0].cssClass).toBeUndefined();
+    });
+
+    it("leaves the model free of toggling links when not togglable", () => {
+      const model = fetchTogglable({
+        name: "mine",
+        label: "Mine",
+        val: 5,
+        on: 5,
+        unlocked: true,
+        prices: [],
+      });
+
+      expect(model.offLinks).toBeUndefined();
+      expect(model.addLinks).toBeUndefined();
+    });
+
+    it("off/add link handlers toggle the building's active count", () => {
+      const meta = {
+        name: "mine",
+        label: "Mine",
+        val: 5,
+        on: 2,
+        togglable: true,
+        unlocked: true,
+        prices: [],
+      };
+      const model = fetchTogglable(meta);
+
+      model.offLinks[0].handler();
+      expect(meta.on).toBe(1);
+
+      model.addLinks[0].handler();
+      expect(meta.on).toBe(2);
+    });
+
+    it("off25 and add25 links step in batches of 25", () => {
+      const meta = {
+        name: "mine",
+        label: "Mine",
+        val: 50,
+        on: 30,
+        togglable: true,
+        unlocked: true,
+        prices: [],
+      };
+      const model = fetchTogglable(meta);
+
+      model.offLinks[1].handler();
+      expect(meta.on).toBe(5);
+
+      model.addLinks[1].handler();
+      expect(meta.on).toBe(30);
+    });
+
+    it("offAll and addAll links set the full active range", () => {
+      const meta = {
+        name: "mine",
+        label: "Mine",
+        val: 5,
+        on: 2,
+        togglable: true,
+        unlocked: true,
+        prices: [],
+      };
+      const model = fetchTogglable(meta);
+
+      model.offLinks[2].handler();
+      expect(meta.on).toBe(0);
+
+      model.addLinks[2].handler();
+      expect(meta.on).toBe(5);
+    });
+  });
+
   describe("getPrices", () => {
     it("scales prices by the priceRatio and existing count", () => {
       const meta = {

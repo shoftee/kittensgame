@@ -1467,6 +1467,46 @@ class BuildingStackableBtnController extends BuildingBtnController {
     return result;
   }
 
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    if (!model.togglable) {
+      return model;
+    }
+    model.offLinks = [
+      { id: "off1", title: "-", handler: () => this.off(model) },
+      {
+        id: "off25",
+        title: "-25",
+        handler: () => this.off(model, 25),
+      },
+      {
+        id: "offAll",
+        title: "-" + $I("btn.all.minor"),
+        handler: () => this.offAll(model),
+      },
+    ];
+    model.addLinks = [
+      {
+        id: "add1",
+        title: "+",
+        cssClass:
+          model.metadata.on < model.metadata.val ? "enabled" : undefined,
+        handler: () => this.on(model),
+      },
+      {
+        id: "add25",
+        title: "+25",
+        handler: () => this.on(model, 25),
+      },
+      {
+        id: "add",
+        title: "+" + $I("btn.all.minor"),
+        handler: () => this.onAll(model),
+      },
+    ];
+    return model;
+  }
+
   getName(model) {
     const meta = model.metadata;
 

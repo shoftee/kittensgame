@@ -220,56 +220,6 @@ const WDropdownSegment: React.FC<WDropdownSegmentProps> = ({ segments }) => {
   );
 };
 
-interface TogglableButtonController {
-  off(model: BuildingBtnModel, amt?: number): void;
-  on(model: BuildingBtnModel, amt?: number): void;
-  offAll(model: BuildingBtnModel): void;
-  onAll(model: BuildingBtnModel): void;
-}
-
-function buildTogglableSegmentLists(
-  model: BuildingBtnModel,
-  controller: TogglableButtonController,
-): ButtonSegmentModel[][] {
-  if (!model.togglable) {
-    return [];
-  }
-  const meta = model.metadata;
-  return [
-    [
-      { id: "off1", title: "-", handler: () => controller.off(model) },
-      {
-        id: "off25",
-        title: "-25",
-        handler: () => controller.off(model, 25),
-      },
-      {
-        id: "offAll",
-        title: "-" + $I("btn.all.minor"),
-        handler: () => controller.offAll(model),
-      },
-    ],
-    [
-      {
-        id: "add1",
-        title: "+",
-        cssClass: meta.on < meta.val ? "enabled" : undefined,
-        handler: () => controller.on(model),
-      },
-      {
-        id: "add25",
-        title: "+25",
-        handler: () => controller.on(model, 25),
-      },
-      {
-        id: "add",
-        title: "+" + $I("btn.all.minor"),
-        handler: () => controller.onAll(model),
-      },
-    ],
-  ];
-}
-
 function withFeedbackAll(
   segments: Array<ButtonSegmentModel | ButtonSegmentModel[]>,
   forceUpdate: () => void,
@@ -293,5 +243,5 @@ function withFeedbackAll(
 
 window.WButton = WButton;
 
-export { buildTogglableSegmentLists, withFeedbackAll };
+export { withFeedbackAll };
 export default WButton;
