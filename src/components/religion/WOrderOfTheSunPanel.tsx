@@ -5,6 +5,7 @@ import WPanel from "../WPanel";
 import { PraiseBtnController } from "./PraiseBtnController";
 import { ResetFaithBtnController } from "./ResetFaithBtnController";
 import WStackableButton from "./WStackableButton";
+import { TranscendBtnController } from "./TranscendBtnController";
 import WModernButton from "./WModernButton";
 
 const WOrderOfTheSunPanel: React.FC = () => {
@@ -14,7 +15,7 @@ const WOrderOfTheSunPanel: React.FC = () => {
   const praiseController = usePerMount(() => new PraiseBtnController(game));
   const adoreController = usePerMount(() => new ResetFaithBtnController(game));
   const transcendController = usePerMount(
-    () => new com.nuclearunicorn.game.ui.TranscendBtnController(game),
+    () => new TranscendBtnController(game),
   );
 
   if (game.challenges.isActive("atheism")) {

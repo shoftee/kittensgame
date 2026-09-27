@@ -5,6 +5,7 @@ import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { PraiseBtnController } from "@/src/components/religion/PraiseBtnController";
 import { ResetFaithBtnController } from "@/src/components/religion/ResetFaithBtnController";
+import { TranscendBtnController } from "@/src/components/religion/TranscendBtnController";
 
 describe("PraiseBtnController", () => {
   let game;
@@ -116,7 +117,7 @@ describe("ResetFaithBtnController", () => {
   });
 });
 
-describe("com.nuclearunicorn.game.ui.TranscendBtnController", () => {
+describe("TranscendBtnController", () => {
   let game;
   let controller;
 
@@ -139,15 +140,11 @@ describe("com.nuclearunicorn.game.ui.TranscendBtnController", () => {
         highlightUnavailable: true,
       },
     });
-    controller = new com.nuclearunicorn.game.ui.TranscendBtnController(game);
+    controller = new TranscendBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.TranscendBtnController");
   });
 
   it("appends the transcendence tier once the player has transcended", () => {

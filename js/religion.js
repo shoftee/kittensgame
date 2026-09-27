@@ -2434,49 +2434,6 @@ registerClass(
   TranscendenceBtnController,
 );
 
-class TranscendBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  getName(_model) {
-    return (
-      $I("religion.transcendBtn.label") +
-      (this.game.religion.transcendenceTier > 0
-        ? " [" + this.game.religion.transcendenceTier + "]"
-        : "")
-    );
-  }
-
-  getDescription(_model) {
-    return $I("religion.transcendBtn.desc");
-  }
-
-  clickHandler(_model, _event) {
-    this.game.religion.transcend();
-    const transcendenceLevel = this.game.religion.transcendenceTier;
-    for (const upgrade of this.game.religion.transcendenceUpgrades) {
-      const check = !upgrade.evaluateLocks || upgrade.evaluateLocks(this.game);
-      if (check && transcendenceLevel >= upgrade.tier) {
-        upgrade.unlocked = true;
-      }
-    }
-  }
-
-  updateEnabled(model) {
-    model.enabled = this.game.religion._getTranscendNextPrice() < Infinity;
-    model.highlightUnavailable = this.game.opts.highlightUnavailable;
-    model.resourceIsLimited = model.highlightUnavailable && !model.enabled;
-  }
-
-  updateVisible(model) {
-    model.visible = this.game.religion.getRU("transcendence").on;
-  }
-}
-
-registerClass(
-  "com.nuclearunicorn.game.ui.TranscendBtnController",
-  TranscendBtnController,
-);
-
 class TransformBtnController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
