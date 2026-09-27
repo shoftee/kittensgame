@@ -1,10 +1,16 @@
 import React from "react";
 import WPanel from "../WPanel";
+
+import { usePerMount } from "../hooks";
 import WShatterButton from "./WShatterButton";
 import WUseHeatButton from "./WUseHeatButton";
 import WChronoforgeUpgradeButton from "./WChronoforgeUpgradeButton";
 
 const WChronoforgePanel: React.FC = () => {
+  const controller = usePerMount(
+    () => new classes.ui.time.ChronoforgeBtnController(game),
+  );
+
   const hasChronoforge = game.workshop.get("chronoforge").researched;
   return (
     <WPanel
@@ -16,7 +22,11 @@ const WChronoforgePanel: React.FC = () => {
         <WShatterButton />
         <WUseHeatButton />
         {game.time.chronoforgeUpgrades.map((meta) => (
-          <WChronoforgeUpgradeButton key={meta.name} id={meta.name} />
+          <WChronoforgeUpgradeButton
+            key={meta.name}
+            controller={controller}
+            id={meta.name}
+          />
         ))}
       </div>
     </WPanel>

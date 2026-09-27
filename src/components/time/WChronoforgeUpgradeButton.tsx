@@ -1,16 +1,19 @@
 import React from "react";
 import clsx from "clsx";
-import { usePerMount, useForceUpdate } from "../hooks";
+
+import { useForceUpdate } from "../hooks";
 import WButton, {
   buildTogglableSegmentLists,
   withFeedbackAll,
 } from "../WButton";
 
-const WChronoforgeUpgradeButton: React.FC<{ id: string }> = ({ id }) => {
+interface Props {
+  controller: classes.ui.time.ChronoforgeBtnController;
+  id: string;
+}
+
+const WChronoforgeUpgradeButton: React.FC<Props> = ({ controller, id }) => {
   const forceUpdate = useForceUpdate();
-  const controller = usePerMount(
-    () => new classes.ui.time.ChronoforgeBtnController(game),
-  );
 
   const model = controller.fetchModel({ id });
 
