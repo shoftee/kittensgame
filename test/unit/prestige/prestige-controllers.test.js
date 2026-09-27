@@ -3,22 +3,23 @@
 import { classes } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { PrestigeBtnController } from "@/src/components/science/PrestigeBtnController";
 
-describe("classes.ui.PrestigeBtnController", () => {
+describe("PrestigeBtnController", () => {
   let game;
   let controller;
 
   beforeEach(() => {
     game = createFakeGame();
-    controller = new classes.ui.PrestigeBtnController(game);
+    controller = new PrestigeBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.PrestigeBtnController");
+  it("is an ES module class", () => {
+    expect(typeof PrestigeBtnController).toBe("function");
   });
 
   it("caches the perk metadata on the model", () => {

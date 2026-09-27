@@ -5,12 +5,11 @@ import { usePerMount } from "../hooks";
 import WActionButton from "../WActionButton";
 import WPanel from "../WPanel";
 import WPerkButton from "./WPerkButton";
+import { PrestigeBtnController } from "./PrestigeBtnController";
 
 const WMetaphysicsPanel: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.ui.PrestigeBtnController(game),
-  );
+  const controller = usePerMount(() => new PrestigeBtnController(game));
   const showMetaphysics =
     (game.science.get("metaphysics").researched &&
       game.resPool.get("paragon").value > 0) ||
