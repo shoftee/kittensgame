@@ -2,15 +2,14 @@ import * as React from "react";
 
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
+import { CraftButtonController } from "./CraftButtonController";
 import WCraftButton from "./WCraftButton";
 import WCraftConsumptionTable from "./WCraftConsumptionTable";
 import WCraftCountsTable from "./WCraftCountsTable";
 import WCraftEngineersHeader from "./WCraftEngineersHeader";
 
 const WCraftPanel: React.FC = () => {
-  const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.CraftButtonController(game),
-  );
+  const controller = usePerMount(() => new CraftButtonController(game));
 
   return (
     <WPanel

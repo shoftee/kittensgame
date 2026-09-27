@@ -333,6 +333,8 @@ interface CraftRecipe {
   /** Auto-craft progress, 0..1 (workshop.fastforward). */
   progress?: number;
   progressHandicap?: number;
+  /** Craft tier; drives the tX craft-ratio bonuses shown under mechanization. */
+  tier?: number;
   /** Cached storage-limit flags maintained by craftByEngineers. */
   isLimited?: boolean;
   isLimitedAmt?: boolean;
@@ -777,7 +779,7 @@ interface WorkshopManager extends TabManager {
     suppressUndo?: boolean,
     forceAll?: boolean,
     bypassResourceCheck?: boolean,
-  ): void;
+  ): boolean;
   craftAll(craftName: string): void;
   update(): void;
 }
@@ -928,6 +930,8 @@ interface KittenSim {
     job: string,
   ): { name: string; val: number }[];
   removeJob(jobName: string, amt: number): void;
+  assignCraftJob(craft: CraftRecipe): boolean;
+  unassignCraftJob(craft: CraftRecipe): void;
   [key: string]: unknown;
 }
 
@@ -1343,6 +1347,8 @@ interface GamePage {
   telemetry: Telemetry;
   lastBackup: number;
   villageTab: VillageTab;
+  /** Workshop tab UI (js/ui.js); only present once the tab renders. */
+  workshopTab?: { visible?: boolean; updateTab(): void };
   isLocalhost: boolean;
   /** Touch/mobile layout flag (game.js user-agent check). */
   isMobile(): boolean;
@@ -1420,7 +1426,7 @@ interface GamePage {
   ticksPerSecond: number;
   getResourcePerTickConvertion(resName: string): number;
   getDisplayValueExt(
-    value: number,
+    value: number | string,
     prefix?: boolean,
     usePerTickHack?: boolean,
     precision?: number,

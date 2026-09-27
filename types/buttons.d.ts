@@ -18,7 +18,7 @@ interface ButtonOptions {
   type?: string;
   twoRow?: boolean;
   isInQueue?: boolean;
-  /** CraftButtonController: the craft recipe name (js/workshop.js). */
+  /** CraftButtonController: the craft recipe name (src/components/workshop/CraftButtonController.ts). */
   recipe?: string;
   /** JobButtonController: the job name (js/village.js). */
   job?: string;
@@ -112,7 +112,7 @@ interface RefineCatnipBtnModel extends ButtonModel<ButtonOptions> {
   x100Link: ButtonSegmentModel;
 }
 
-/** The craft-button model's engineer-assignment link lists (js/workshop.js). */
+/** The craft-button model's engineer-assignment link lists (src/components/workshop/CraftButtonController.ts). */
 interface CraftBtnModel extends ButtonModel<ButtonOptions> {
   /** The CraftRecipe this button crafts. */
   craft: CraftRecipe;
@@ -315,16 +315,6 @@ declare namespace com.nuclearunicorn.game.ui {
 
   /** Zebra-outpost upgrade research buttons (js/workshop.js). */
   export interface ZebraUpgradeButtonController extends BuildingNotStackableBtnController {}
-
-  /** Craft buttons with engineer assignment (js/workshop.js). */
-  export interface CraftButtonController extends ButtonController {
-    fetchModel(options: ButtonOptions): CraftBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    assignCraftJob(model: CraftBtnModel, value: number): void;
-    unassignCraftJob(model: ButtonModel, value: number): void;
-  }
 
   /** Village job buttons (js/village.js). */
   export interface JobButtonController extends ButtonController {

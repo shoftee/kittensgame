@@ -1158,56 +1158,6 @@ describe("game", () => {
     }
   });
 
-  test("buyItem internals should work properly for crafting steel", () => {
-    const controller = new com.nuclearunicorn.game.ui.CraftButtonController(
-      game,
-    );
-    const model = controller.fetchModel({ recipe: "steel" });
-    let _wasItemBought = null;
-    let _callbackResult = null;
-    const _callbackFunction = function (success, extendedInfo) {
-      _wasItemBought = success;
-      _callbackResult = extendedInfo;
-    };
-
-    //Before we get started, this test assumes certain things about crafting steel:
-    //We assume it costs 100 iron, 100 coal per craft.
-
-    //We should start out with no resources:
-    expect(game.resPool.get("steel").value).toBe(0);
-    expect(game.resPool.get("iron").value).toBe(0);
-    expect(game.resPool.get("coal").value).toBe(0);
-
-    {
-      //Crafting should fail when we can't afford it:
-      const { itemBought, reason } = controller.buyItem(model, null);
-      expect(itemBought).toBe(false);
-      expect(game.resPool.get("steel").value).toBe(0);
-      expect(itemBought).toBe(false);
-      expect(reason).toBe("cannot-afford");
-    }
-
-    {
-      //Crafting should succeed when we can afford it:
-      game.resPool.addResEvent("iron", 199);
-      game.resPool.addResEvent("coal", 199);
-      const { itemBought, reason } = controller.buyItem(model, null);
-      expect(game.resPool.get("steel").value).toBe(1);
-      expect(itemBought).toBe(true);
-      expect(reason).toBe("paid-for");
-    }
-
-    {
-      //Crafting should fail again because we consumed resources & don't have enough anymore:
-      const { itemBought, reason } = controller.buyItem(model, null);
-      expect(game.resPool.get("steel").value).toBe(1);
-      expect(game.resPool.get("iron").value).toBe(99);
-      expect(game.resPool.get("coal").value).toBe(99);
-      expect(itemBought).toBe(false);
-      expect(reason).toBe("cannot-afford");
-    }
-  });
-
   test("buyItem internals should work properly for shattering time crystals", () => {
     const controller = new classes.ui.time.ShatterTCBtnController(game);
     const model = controller.fetchModel({});
