@@ -1,16 +1,19 @@
 import React from "react";
 import clsx from "clsx";
-import { usePerMount, useForceUpdate } from "../hooks";
+
+import { useForceUpdate } from "../hooks";
 import WButton, {
   buildTogglableSegmentLists,
   withFeedbackAll,
 } from "../WButton";
 
-const WVoidSpaceUpgradeButton: React.FC<{ id: string }> = ({ id }) => {
+interface Props {
+  controller: classes.ui.time.VoidSpaceBtnController;
+  id: string;
+}
+
+const WVoidSpaceUpgradeButton: React.FC<Props> = ({ controller, id }) => {
   const forceUpdate = useForceUpdate();
-  const controller = usePerMount(
-    () => new classes.ui.time.VoidSpaceBtnController(game),
-  );
 
   const model = controller.fetchModel({ id });
 
