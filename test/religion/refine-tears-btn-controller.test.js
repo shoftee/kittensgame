@@ -56,9 +56,13 @@ describe("classes.ui.religion.RefineTearsBtnController", () => {
   }
 
   beforeEach(() => {
-    game = createFakeGame();
+    game = createFakeGame({
+      religion: {
+        id: 2,
+        getZU: jest.fn(() => ({ unlocked: true })),
+      },
+    });
     stubStores();
-    game.religion.id = 2;
     controller = new classes.ui.religion.RefineTearsBtnController(game);
   });
 
@@ -83,6 +87,22 @@ describe("classes.ui.religion.RefineTearsBtnController", () => {
 
     it("keeps the base simplePrices default", () => {
       expect(controller.defaults().simplePrices).toBe(true);
+    });
+  });
+
+  describe("updateVisible", () => {
+    it("is visible once the black pyramid is unlocked", () => {
+      game.religion.getZU = jest.fn(() => ({ unlocked: true }));
+      const model = {};
+      controller.updateVisible(model);
+      expect(model.visible).toBe(true);
+    });
+
+    it("is hidden while the black pyramid is locked", () => {
+      game.religion.getZU = jest.fn(() => ({ unlocked: false }));
+      const model = {};
+      controller.updateVisible(model);
+      expect(model.visible).toBe(false);
     });
   });
 

@@ -2942,6 +2942,10 @@ class RefineTearsBtnController
     return $I("religion.refineTearsBtn.desc");
   }
 
+  updateVisible(model) {
+    model.visible = this.game.religion.getZU("blackPyramid").unlocked;
+  }
+
   fetchModel(options) {
     const model = super.fetchModel(options);
     model.fiveLink = this._newLink(model, 5);

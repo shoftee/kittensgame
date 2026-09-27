@@ -14,14 +14,7 @@ const WZigguratPanel: React.FC = () => {
     () => new classes.ui.religion.SacrificeAlicornsBtnController(game),
   );
   const refineTearsController = usePerMount(
-    () =>
-      new classes.ui.religion.RefineTearsBtnController(game, {
-        updateVisible(model) {
-          model.visible = Boolean(
-            this.game.religion.getZU("blackPyramid")!.unlocked,
-          );
-        },
-      }),
+    () => new classes.ui.religion.RefineTearsBtnController(game),
   );
   const refineTCController = usePerMount(
     () => new classes.ui.religion.RefineTCBtnController(game),

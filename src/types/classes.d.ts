@@ -174,15 +174,11 @@ declare namespace classes.ui.religion {
     constructor(game: GamePage);
   }
 
-  interface RefineTearsBtnControllerOpts {
-    updateVisible?(this: RefineTearsBtnController, model: ButtonModel): void;
-  }
-
   declare class RefineTearsBtnController {
-    constructor(game: GamePage, controllerOpts?: RefineTearsBtnControllerOpts);
+    constructor(game: GamePage);
 
     game: GamePage;
-    controllerOpts: RefineTearsBtnControllerOpts;
+    controllerOpts: ButtonControllerOpts;
     fetchModel(options: ButtonOptions): RefineTearsBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
