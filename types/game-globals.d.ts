@@ -1114,6 +1114,7 @@ interface BuildingManager extends TabManager {
   unrollBuildingGroups(groups: BuildingGroup[]): string[];
   /** Degrades catnip into wood (js/buildings.js:3454). */
   refineCatnip(): void;
+  gatherCatnip(): void;
   getDetailedPollutionInfo(): string;
 }
 
@@ -1383,6 +1384,9 @@ interface GamePage {
   prestige: PrestigeManager;
   /** True while the iron-will challenge is running (no kittens, no housing). */
   ironWill: boolean;
+  cheatMode: boolean;
+  gatherClicks: number;
+  gatherTimeoutHandler: ReturnType<typeof setTimeout> | undefined;
   /** Whether the science tab's pollution readout is shown. */
   detailedPollutionInfo?: boolean;
   discardParagon(): void;

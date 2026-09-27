@@ -432,22 +432,6 @@ declare namespace classes.ui.btn {
 }
 
 declare namespace classes.game.ui {
-  /** The Gather catnip core button (js/buildings.js). */
-  declare class GatherCatnipButtonController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): ButtonModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getName(model: ButtonModel): string;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-  }
-
   /** The Refine catnip core button with its x100 link (js/buildings.js). */
   declare class RefineCatnipButtonController {
     constructor(game: GamePage);
