@@ -4,6 +4,7 @@ import { classes, com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { PraiseBtnController } from "@/src/components/religion/PraiseBtnController";
+import { ResetFaithBtnController } from "@/src/components/religion/ResetFaithBtnController";
 
 describe("PraiseBtnController", () => {
   let game;
@@ -50,7 +51,7 @@ describe("PraiseBtnController", () => {
   });
 });
 
-describe("com.nuclearunicorn.game.ui.ResetFaithBtnController", () => {
+describe("ResetFaithBtnController", () => {
   let game;
   let controller;
 
@@ -63,15 +64,11 @@ describe("com.nuclearunicorn.game.ui.ResetFaithBtnController", () => {
         resetFaith: jest.fn(),
       },
     });
-    controller = new com.nuclearunicorn.game.ui.ResetFaithBtnController(game);
+    controller = new ResetFaithBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.ResetFaithBtnController");
   });
 
   it("labels the button without a multiplier when transcendence is off", () => {

@@ -281,8 +281,6 @@ declare namespace com.nuclearunicorn.game.ui {
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
-  export interface ResetFaithBtnController extends ButtonController {}
-
   export interface TranscendBtnController extends ButtonController {}
 
   /** The controller surface the religion tab's stackable buttons rely on. */

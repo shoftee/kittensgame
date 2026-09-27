@@ -2434,39 +2434,6 @@ registerClass(
   TranscendenceBtnController,
 );
 
-class ResetFaithBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  getName(_model) {
-    const ttPlus1 = this.game.religion.transcendenceTier + 1;
-    return (
-      '<div class="label"><span class="label-content">' +
-      $I("religion.adoreBtn.label") +
-      "</span></div>" +
-      (this.game.religion.getRU("transcendence").on
-        ? "<div>[×" + ttPlus1 * ttPlus1 + "]</div>"
-        : "")
-    );
-  }
-
-  getDescription(_model) {
-    return $I("religion.adoreBtn.desc");
-  }
-
-  clickHandler(_model, _event) {
-    this.game.religion.resetFaith(1.01, true);
-  }
-
-  updateVisible(model) {
-    model.visible = this.game.religion.getRU("apocripha").on;
-  }
-}
-
-registerClass(
-  "com.nuclearunicorn.game.ui.ResetFaithBtnController",
-  ResetFaithBtnController,
-);
-
 class TranscendBtnController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
