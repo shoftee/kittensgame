@@ -13,7 +13,11 @@
     "checkJs": false,
     "jsx": "preserve",
     "isolatedModules": true,
-    "useDefineForClassFields": true
+    "useDefineForClassFields": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "types/**/*.d.ts"]
 }

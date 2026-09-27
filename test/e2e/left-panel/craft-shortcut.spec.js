@@ -1,6 +1,6 @@
 // E2E: the craft shortcut cells (WCraftShortcut) — browser-only wiring.
 // Pure rendering and the craft-amount math are unit-tested in
-// test/w-craft-shortcut.test.js; what needs a real browser here is the
+// test/integration/w-craft-shortcut.test.js; what needs a real browser here is the
 // shared #tooltip hover wiring and the end-to-end craft transaction.
 const { test, expect } = require("../fixtures");
 const { loadGame, setupCraft } = require("../helpers");
