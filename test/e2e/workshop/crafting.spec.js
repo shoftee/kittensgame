@@ -1,5 +1,5 @@
 const { test, expect } = require("../fixtures");
-const { overrideGameEffects } = require("../helpers");
+const { overrideGameEffects, tick } = require("../helpers");
 const {
   setupWorkshopTest,
   pauseGame,
@@ -69,9 +69,8 @@ test.describe("Workshop crafting", () => {
     await page.evaluate(overrideGameEffects, { woodMax: 1000 });
     await page.evaluate(() => {
       game.resPool.get("wood").value = 350;
-      game.updateCaches();
-      game.render();
     });
+    await page.evaluate(tick);
 
     await beamButton(page).click();
     await expect(page.locator("#undoBtn")).toBeVisible();
