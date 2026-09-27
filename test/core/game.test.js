@@ -1162,7 +1162,7 @@ describe("game", () => {
     const controller = new com.nuclearunicorn.game.ui.CraftButtonController(
       game,
     );
-    const model = controller.fetchModel({ craft: "steel" });
+    const model = controller.fetchModel({ recipe: "steel" });
     let _wasItemBought = null;
     let _callbackResult = null;
     const _callbackFunction = function (success, extendedInfo) {
