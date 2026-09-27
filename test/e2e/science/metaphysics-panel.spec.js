@@ -10,6 +10,9 @@ const { expectConfirmDialog } = require("../helpers");
 const TURN_OFF_HG_BTN = "Turn off HG";
 const TURN_OFF_HG_CONFIRM_MSG =
   "Are you sure you want to turn off Holy Genocide for this and future runs?";
+const BURN_PARAGON_BTN = "Burn your paragon";
+const BURN_PARAGON_CONFIRM_MSG =
+  "Are you sure that you want to discard all your paragon points? This action cannot be undone.";
 
 test.describe("Science metaphysics panel", () => {
   test.beforeEach(async ({ page }) => {
@@ -36,7 +39,7 @@ test.describe("Science metaphysics panel", () => {
     await expect(panel.locator(".title")).toHaveText("Metaphysics");
     await expect(panel.locator("#prestigeHideResearched")).toBeAttached();
     await expect(panelBtn(page, panel, "Chronomancy")).toBeVisible();
-    await expect(panelBtn(page, panel, "Burn your paragon")).toBeVisible();
+    await expect(panelBtn(page, panel, BURN_PARAGON_BTN)).toBeVisible();
   });
 
   test("perk button researches with paragon and shows the complete marker", async ({
@@ -76,7 +79,25 @@ test.describe("Science metaphysics panel", () => {
     await expect(panel).toBeVisible();
     await expect(panelBtn(page, panel, "Diplomacy")).toBeVisible();
     await expect(panelBtn(page, panel, "Chronomancy")).toBeHidden();
-    await expect(panelBtn(page, panel, "Burn your paragon")).toBeHidden();
+    await expect(panelBtn(page, panel, BURN_PARAGON_BTN)).toBeHidden();
+  });
+
+  test("accepting the burn paragon confirmation hides the button again", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      game.science.get("metaphysics").researched = true;
+      game.resPool.get("paragon").value = 50;
+    });
+    await openScienceTab(page);
+
+    const button = panelBtn(page, metaphysicsPanel(page), BURN_PARAGON_BTN);
+    await expect(button).toBeVisible();
+
+    expectConfirmDialog(page, BURN_PARAGON_CONFIRM_MSG);
+    await button.click();
+
+    await expect(button).toBeHidden();
   });
 
   test("turn off HG button is hidden while no holy genocide is running", async ({

@@ -664,6 +664,18 @@ registerClass("classes.managers.PrestigeManager", PrestigeManager);
 class BurnParagonBtnController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
+  getName(_model) {
+    return $I("prestige.btn.burnParagon.label");
+  }
+
+  getDescription(_model) {
+    return $I("prestige.btn.burnParagon.desc");
+  }
+
+  clickHandler(_model, _event) {
+    this.game.discardParagon();
+  }
+
   updateVisible(model) {
     model.visible = this.game.resPool.get("paragon").value > 0;
   }
@@ -674,6 +686,18 @@ registerClass("classes.ui.BurnParagonBtnController", BurnParagonBtnController);
 class turnHGOffButtonController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
+  getName(_model) {
+    return $I("prestige.btn.turnHGOff.label");
+  }
+
+  getDescription(_model) {
+    return $I("prestige.btn.turnHGOff.desc");
+  }
+
+  clickHandler(_model, _event) {
+    this.game.religion.turnHGOff();
+  }
+
   updateVisible(model) {
     model.visible =
       this.game.religion.activeHolyGenocide > 0 ||

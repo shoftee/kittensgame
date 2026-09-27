@@ -10,11 +10,7 @@ const WBurnParagonButton: React.FC = () => {
     () => new classes.ui.BurnParagonBtnController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I("prestige.btn.burnParagon.label"),
-    description: $I("prestige.btn.burnParagon.desc"),
-    handler: () => game.discardParagon(),
-  });
+  const model = controller.fetchModel({});
 
   return (
     <WButton

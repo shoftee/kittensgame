@@ -54,11 +54,13 @@ declare namespace classes.ui {
     controllerOpts: ButtonControllerOpts;
     fetchModel(options: ButtonOptions): ButtonModel;
     fetchExtendedModel(model: ButtonModel): void;
+    getName(model: ButtonModel): string;
     getDescription(model: ButtonModel): string;
     getLinks(
       model: ButtonModel,
     ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    clickHandler(model: ButtonModel, event?: Event): void;
   }
 
   declare class turnHGOffButtonController {
@@ -68,11 +70,13 @@ declare namespace classes.ui {
     controllerOpts: ButtonControllerOpts;
     fetchModel(options: ButtonOptions): ButtonModel;
     fetchExtendedModel(model: ButtonModel): void;
+    getName(model: ButtonModel): string;
     getDescription(model: ButtonModel): string;
     getLinks(
       model: ButtonModel,
     ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    clickHandler(model: ButtonModel, event?: Event): void;
   }
 
   declare namespace time {

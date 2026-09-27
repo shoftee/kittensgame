@@ -105,6 +105,21 @@ describe("classes.ui.BurnParagonBtnController", () => {
     expectRegistered("classes.ui.BurnParagonBtnController");
   });
 
+  it("owns its name and description", () => {
+    const model = controller.fetchModel({});
+
+    expect(model.name).toBe("$prestige.btn.burnParagon.label$");
+    expect(model.description).toBe("$prestige.btn.burnParagon.desc$");
+  });
+
+  it("discards the paragon on click", () => {
+    game.discardParagon = jest.fn();
+
+    controller.clickHandler({}, {});
+
+    expect(game.discardParagon).toHaveBeenCalledTimes(1);
+  });
+
   it("is visible when the player has paragon to burn", () => {
     game.resPool.get.mockImplementation((name) => ({
       name,
@@ -146,6 +161,21 @@ describe("classes.ui.turnHGOffButtonController", () => {
 
   it("is registered under its dotted path", () => {
     expectRegistered("classes.ui.turnHGOffButtonController");
+  });
+
+  it("owns its name and description", () => {
+    const model = controller.fetchModel({});
+
+    expect(model.name).toBe("$prestige.btn.turnHGOff.label$");
+    expect(model.description).toBe("$prestige.btn.turnHGOff.desc$");
+  });
+
+  it("turns holy genocide off on click", () => {
+    game.religion.turnHGOff = jest.fn();
+
+    controller.clickHandler({}, {});
+
+    expect(game.religion.turnHGOff).toHaveBeenCalledTimes(1);
   });
 
   it("is hidden while no holy genocide is running", () => {

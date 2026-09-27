@@ -10,11 +10,7 @@ const WTurnHolyGenocideOffButton: React.FC = () => {
     () => new classes.ui.turnHGOffButtonController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I("prestige.btn.turnHGOff.label"),
-    description: $I("prestige.btn.turnHGOff.desc"),
-    handler: () => game.religion.turnHGOff(),
-  });
+  const model = controller.fetchModel({});
 
   return (
     <WButton
