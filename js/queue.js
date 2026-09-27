@@ -688,14 +688,15 @@ class QueueManager {
       }
     }
 
-    const model = controller.fetchModel(props);
-
+    let model;
     if (el.type == "voidSpace" && el.name == "usedCryochambers") {
-      // a bunch of model black magic
+      // The item is keyed as the VSU id `usedCryochambers`, but that VSU is
+      // unbuildable. The action we want here is 'Fix Cryochamber', hence this
+      // switch-up here.
       controller = new classes.ui.time.FixCryochamberBtnController(this.game);
-      model.prices = this.game.time.getVSU("usedCryochambers").fixPrices;
-      controller.updateVisible(model);
-      controller.updateEnabled(model);
+      model = controller.fetchModel({ isInQueue: true });
+    } else {
+      model = controller.fetchModel(props);
     }
 
     return { controller, model };

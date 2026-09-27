@@ -996,7 +996,6 @@ describe("classes.queue.manager", () => {
       () => classes.diplomacy.ui.EmbassyButtonController,
       () => classes.ui.btn.StagingBldBtnController,
       () => classes.ui.btn.BuildingBtnModernController,
-      () => classes.ui.time.FixCryochamberBtnController,
     ];
 
     function stubFetchModels() {
@@ -1139,29 +1138,28 @@ describe("classes.queue.manager", () => {
       }));
       game.time = {
         getVSU: jest.fn(() => ({
+          name: "usedCryochambers",
+          label: "Used Cryochamber",
+          prices: [],
           fixPrices: [{ name: "timeCrystal", val: 100 }],
+          val: 1,
+          on: 1,
+          unlocked: true,
+          effects: {},
         })),
       };
-      const restore = stubFetchModels();
-      // the swapped-in controller's update pass also runs; stub it too
-      const fixCtor = classes.ui.time.FixCryochamberBtnController;
-      const origUpdateVisible = fixCtor.prototype.updateVisible;
-      const origUpdateEnabled = fixCtor.prototype.updateEnabled;
-      fixCtor.prototype.updateVisible = () => {};
-      fixCtor.prototype.updateEnabled = () => {};
 
       const result = sut.getQueueElementControllerAndModel({
         name: "usedCryochambers",
         type: "voidSpace",
       });
 
-      fixCtor.prototype.updateVisible = origUpdateVisible;
-      fixCtor.prototype.updateEnabled = origUpdateEnabled;
-      restore();
-
-      expect(result.controller).toBeDefined();
-      // fixPrices were injected into the model
+      expect(result.controller).toBeInstanceOf(
+        classes.ui.time.FixCryochamberBtnController,
+      );
       expect(result.model.prices).toEqual([{ name: "timeCrystal", val: 100 }]);
+      expect(result.model.isInQueue).toBe(true);
+      expect(result.model.name).toBe("$time.fixCryochambers.label$");
     });
   });
 
