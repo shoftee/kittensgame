@@ -1175,24 +1175,24 @@ interface QueueOptions {
   label: string;
 }
 
-/** One queue entry: a (type, name) pair stacked to `value` units. */
+type QueueItemType =
+  | "buildings"
+  | "tech"
+  | "upgrades"
+  | "policies"
+  | "embassies"
+  | "religion"
+  | "zebraUpgrades"
+  | "spaceMission"
+  | "spaceBuilding"
+  | "zigguratUpgrades"
+  | "transcendenceUpgrades"
+  | "chronoforge"
+  | "voidSpace";
+
 interface QueueItem {
   name: string;
-  /** Queue source id; one of the queueLabels keys (js/time.js). */
-  type:
-    | "buildings"
-    | "tech"
-    | "upgrades"
-    | "policies"
-    | "embassies"
-    | "religion"
-    | "zebraUpgrades"
-    | "spaceMission"
-    | "spaceBuilding"
-    | "zigguratUpgrades"
-    | "transcendenceUpgrades"
-    | "chronoforge"
-    | "voidSpace";
+  type: QueueItemType;
   label: string;
   value: number;
 }
@@ -1210,6 +1210,12 @@ interface QueueElementControllerAndModel<
 }
 
 interface QueueManager {
+  queueLabels: Record<QueueItemType, string>;
+  queueItems: QueueItem[];
+  queueSourcesArr: QueueOptions[];
+  cap: number;
+  alphabeticalSort: boolean | undefined;
+
   remove(index: number, amount: number): boolean;
   pushBack(index: number): void;
   pushFront(index: number): void;
@@ -1222,17 +1228,13 @@ interface QueueManager {
   getQueueElementModel(item: QueueItem): QueueItemModel;
   getQueueOptions(typeIdState: string): QueueOptions[];
   queueLength(): number;
-  cap: number;
-  queueSourcesArr: QueueOptions[];
   setAlphabeticalSort(value: boolean): void;
-  queueItems: QueueItem[];
   addToQueue(
     name: string,
     typeIdState: string,
     label: string,
     e: React.MouseEvent<Element, MouseEvent>,
   ): void;
-  alphabeticalSort: boolean | undefined;
 }
 
 interface TimeManager extends TabManager {
