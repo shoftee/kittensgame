@@ -107,7 +107,7 @@ interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
   stageLinks?: ButtonSegmentModel[];
 }
 
-/** RefineCatnipButtonController's bulk-refine link (js/buildings.js). */
+/** RefineCatnipButtonController's bulk-refine link (src/components/buildings/RefineCatnipButtonController.ts). */
 interface RefineCatnipBtnModel extends ButtonModel<ButtonOptions> {
   x100Link: ButtonSegmentModel;
 }

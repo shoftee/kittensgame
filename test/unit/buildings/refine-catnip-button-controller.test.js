@@ -1,10 +1,10 @@
-// Unit tests for classes.game.ui.RefineCatnipButtonController — the core
-// Refine catnip button and its x100 bulk-refine link.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+// Unit tests for RefineCatnipButtonController (src/components/buildings) — the
+// core Refine catnip button and its x100 bulk-refine link.
+import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { RefineCatnipButtonController } from "@/src/components/buildings/RefineCatnipButtonController";
 
-describe("classes.game.ui.RefineCatnipButtonController", () => {
+describe("RefineCatnipButtonController", () => {
   let game;
   let controller;
 
@@ -21,15 +21,15 @@ describe("classes.game.ui.RefineCatnipButtonController", () => {
   beforeEach(() => {
     game = createFakeGame();
     game.getResCraftRatio = jest.fn(() => 0);
-    controller = new classes.game.ui.RefineCatnipButtonController(game);
+    controller = new RefineCatnipButtonController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.game.ui.RefineCatnipButtonController");
+  it("is a module class", () => {
+    expect(typeof RefineCatnipButtonController).toBe("function");
   });
 
   it("inherits from ButtonController", () => {

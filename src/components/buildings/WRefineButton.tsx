@@ -2,13 +2,12 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
+import { RefineCatnipButtonController } from "./RefineCatnipButtonController";
 import WButton, { withFeedbackAll } from "../WButton";
 
 const WRefineButton: React.FC<{ twoRow: boolean }> = ({ twoRow }) => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.game.ui.RefineCatnipButtonController(game),
-  );
+  const controller = usePerMount(() => new RefineCatnipButtonController(game));
 
   const isEnriched = game.workshop.get("advancedRefinement").researched;
   const model: RefineCatnipBtnModel = controller.fetchModel({

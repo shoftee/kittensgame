@@ -14,6 +14,10 @@
 
 const FIXED_NOW = 1700000000000;
 
+const {
+  RefineCatnipButtonController,
+} = require("@/src/components/buildings/RefineCatnipButtonController");
+
 function makeGame() {
   const game = new com.nuclearunicorn.game.ui.GamePage();
   global.gamePage = game;
@@ -75,7 +79,7 @@ function runTicks(game, n) {
  */
 function refineCatnip(game, times) {
   times = times || 1;
-  const controller = new classes.game.ui.RefineCatnipButtonController(game);
+  const controller = new RefineCatnipButtonController(game);
   const val = game.workshop.getCraftPrice(game.workshop.getCraft("wood"))[0]
     .val;
   for (let i = 0; i < times; i++) {

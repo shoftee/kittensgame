@@ -430,20 +430,3 @@ declare namespace classes.ui.btn {
   /** Staged-building buttons with stage/automation links (js/buildings.js). */
   declare class StagingBldBtnController extends BuildingBtnModernController {}
 }
-
-declare namespace classes.game.ui {
-  /** The Refine catnip core button with its x100 link (js/buildings.js). */
-  declare class RefineCatnipButtonController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): RefineCatnipBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-  }
-}

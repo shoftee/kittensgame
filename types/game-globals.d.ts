@@ -357,6 +357,7 @@ type JobModifiers = Record<string, number>;
  */
 interface TabManager {
   game: GamePage;
+  id: string;
   updateEffectCached(): void;
   save(saveData: SaveData): void;
   load(saveData: SaveData): void;
@@ -1314,6 +1315,11 @@ interface UndoEvent {
   description: string;
 }
 
+interface UndoChange {
+  events: UndoEvent[];
+  addEvent(managerId: string, data: unknown, description: string): void;
+}
+
 /**
  * A recurring callback registered with Timer#addEvent. `phase` counts down
  * once per tick; the handler fires and the phase resets when it reaches zero.
@@ -1409,6 +1415,7 @@ interface GamePage {
   /** Craft as many batches as the stock affords. */
   craftAll(resName: string): void;
   opts: GameOptions;
+  registerUndoChange(): UndoChange;
 
   workshop: WorkshopManager;
   diplomacy: DiplomacyManager;
