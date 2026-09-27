@@ -1378,6 +1378,14 @@ class AccelerateTimeBtnController
     return model;
   }
 
+  getName(_model) {
+    return $I("time.AccelerateTimeBtn.label");
+  }
+
+  getDescription(_model) {
+    return $I("time.AccelerateTimeBtn.desc");
+  }
+
   buyItem(_model, _event) {
     const self = this;
     if (self.game.resPool.get("temporalFlux").value <= 0) {

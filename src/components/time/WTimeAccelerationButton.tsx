@@ -9,10 +9,7 @@ const WTimeAccelerationButton: React.FC = () => {
     () => new classes.ui.time.AccelerateTimeBtnController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I("time.AccelerateTimeBtn.label"),
-    description: $I("time.AccelerateTimeBtn.desc"),
-  });
+  const model = controller.fetchModel({});
 
   return (
     <WButton

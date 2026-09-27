@@ -38,6 +38,29 @@ describe("classes.ui.time.AccelerateTimeBtnController", () => {
     expectRegistered("classes.ui.time.AccelerateTimeBtnController");
   });
 
+  it("owns its name and description", () => {
+    const model = controller.fetchModel({});
+
+    expect(model.name).toBe("$time.AccelerateTimeBtn.label$");
+    expect(model.description).toBe("$time.AccelerateTimeBtn.desc$");
+  });
+
+  it("builds the on/off toggle from the acceleration state", () => {
+    game.time.isAccelerated = false;
+    const off = controller.fetchModel({});
+    expect(off.toggle.title).toBe("$btn.off.minor$");
+    expect(off.toggle.tooltip).toBe("$time.AccelerateTimeBtn.tooltip.normal$");
+    expect(off.toggle.cssClass).toBe("fugit-off");
+
+    game.time.isAccelerated = true;
+    const on = controller.fetchModel({});
+    expect(on.toggle.title).toBe("$btn.on.minor$");
+    expect(on.toggle.tooltip).toBe(
+      "$time.AccelerateTimeBtn.tooltip.accelerated$",
+    );
+    expect(on.toggle.cssClass).toBe("fugit-on");
+  });
+
   it("turns acceleration off and zeroes flux when the player has no flux", () => {
     game.time.isAccelerated = true;
     const flux = { value: 0, maxValue: 3000 };
