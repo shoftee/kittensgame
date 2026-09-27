@@ -3,11 +3,12 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WButton from "../WButton";
+import { TurnHolyGenocideOffButtonController } from "./TurnHolyGenocideOffButtonController";
 
 const WTurnHolyGenocideOffButton: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
   const controller = usePerMount(
-    () => new classes.ui.turnHGOffButtonController(game),
+    () => new TurnHolyGenocideOffButtonController(game),
   );
 
   const model = controller.fetchModel({});

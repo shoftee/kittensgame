@@ -3,12 +3,11 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WButton from "../WButton";
+import { BurnParagonBtnController } from "./BurnParagonBtnController";
 
 const WBurnParagonButton: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.ui.BurnParagonBtnController(game),
-  );
+  const controller = usePerMount(() => new BurnParagonBtnController(game));
 
   const model = controller.fetchModel({});
 

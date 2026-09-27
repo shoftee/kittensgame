@@ -47,38 +47,6 @@ declare namespace classes.ui {
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
-  declare class BurnParagonBtnController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): ButtonModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getName(model: ButtonModel): string;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    clickHandler(model: ButtonModel, event?: Event): void;
-  }
-
-  declare class turnHGOffButtonController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): ButtonModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getName(model: ButtonModel): string;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    clickHandler(model: ButtonModel, event?: Event): void;
-  }
-
   declare namespace time {
     declare class AccelerateTimeBtnController {
       constructor(game: GamePage);
