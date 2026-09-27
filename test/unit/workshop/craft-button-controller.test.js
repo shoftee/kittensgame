@@ -377,4 +377,17 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
       expect(spy).toHaveBeenCalledWith(model, 25);
     });
   });
+
+  describe("getLinks", () => {
+    it("returns the unassign and assign link lists in render order", () => {
+      game.science.get.mockReturnValue({ researched: true });
+      game.village.getWorkerKittens.mockReturnValue(100);
+      const model = controller.fetchModel({ recipe: "beam" });
+
+      expect(controller.getLinks(model)).toEqual([
+        model.unassignCraftLinks,
+        model.assignCraftLinks,
+      ]);
+    });
+  });
 });

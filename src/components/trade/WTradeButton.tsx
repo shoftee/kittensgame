@@ -12,8 +12,6 @@ const WTradeButton: React.FC<{ race: Race }> = ({ race }) => {
 
   const model = controller.fetchModel({ race });
 
-  const segments = [model.allLink, model.halfLink, model.fifthLink];
-
   return (
     <WButton
       model={model}
@@ -25,7 +23,7 @@ const WTradeButton: React.FC<{ race: Race }> = ({ race }) => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

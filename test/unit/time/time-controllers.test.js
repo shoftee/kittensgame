@@ -89,6 +89,12 @@ describe("classes.ui.time.AccelerateTimeBtnController", () => {
     expect(first.itemBought).toBe(true);
     expect(second.itemBought).toBe(true);
   });
+
+  it("returns the toggle link", () => {
+    const model = controller.fetchModel({});
+
+    expect(controller.getLinks(model)).toEqual([model.toggle]);
+  });
 });
 
 describe("classes.ui.time.UseHeatBtnController", () => {
@@ -199,6 +205,18 @@ describe("classes.ui.time.UseHeatBtnController", () => {
     controller.updateVisible(model);
     expect(model.visible).toBe(false);
   });
+
+  it("returns the use-all link, plus the custom link when present", () => {
+    const model = controller.fetchModel({});
+    expect(controller.getLinks(model)).toEqual([model.useAllLink]);
+
+    game.getEffect = jest.fn(() => 25);
+    const boosted = controller.fetchModel({});
+    expect(controller.getLinks(boosted)).toEqual([
+      boosted.useAllLink,
+      boosted.customLink,
+    ]);
+  });
 });
 
 describe("classes.ui.time.ShatterTCBtnController", () => {
@@ -267,6 +285,26 @@ describe("classes.ui.time.ShatterTCBtnController", () => {
       void: 3,
       timeCrystal: 1,
     });
+  });
+
+  it("returns the cycle links, plus the custom link when present", () => {
+    const model = controller.fetchModel({});
+    expect(controller.getLinks(model)).toEqual([
+      model.tenErasLink,
+      model.previousCycleLink,
+      model.nextCycleLink,
+    ]);
+
+    game.getEffect.mockImplementation((name) =>
+      name === "shatterYearBoost" ? 25 : name === "heatMax" ? 100 : 0,
+    );
+    const boosted = controller.fetchModel({});
+    expect(controller.getLinks(boosted)).toEqual([
+      boosted.tenErasLink,
+      boosted.previousCycleLink,
+      boosted.nextCycleLink,
+      boosted.customLink,
+    ]);
   });
 });
 

@@ -148,6 +148,12 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
     });
   });
 
+  describe("getLinks", () => {
+    it("returns no links by default", () => {
+      expect(controller.getLinks({})).toEqual([]);
+    });
+  });
+
   describe("createPriceLineModel", () => {
     it("delegates to _createPriceLineModel with model.simplePrices", () => {
       const model = { simplePrices: true };

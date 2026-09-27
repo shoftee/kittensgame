@@ -171,6 +171,17 @@ describe("classes.ui.village.BiomeBtnController", () => {
     });
   });
 
+  describe("getLinks", () => {
+    it("returns the off and add dropdown link lists", () => {
+      const model = controller.fetchModel({ id: "plains" });
+
+      expect(controller.getLinks(model)).toEqual([
+        model.offLinks,
+        model.addLinks,
+      ]);
+    });
+  });
+
   describe("updateVisible", () => {
     it("shows unlocked biomes and hides locked ones", () => {
       const unlocked = { options: { id: "plains" }, visible: false };

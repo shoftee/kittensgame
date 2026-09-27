@@ -11,15 +11,6 @@ const WShatterButton: React.FC = () => {
 
   const model = controller.fetchModel({});
 
-  const segments = [
-    model.tenErasLink,
-    model.previousCycleLink,
-    model.nextCycleLink,
-  ];
-  if (model.customLink) {
-    segments.push(model.customLink);
-  }
-
   return (
     <WButton
       model={model}
@@ -30,7 +21,7 @@ const WShatterButton: React.FC = () => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

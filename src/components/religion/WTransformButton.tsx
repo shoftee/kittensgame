@@ -9,8 +9,6 @@ const WTransformButton: React.FC<{
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel({});
 
-  const segments = [model.allLink, model.halfLink, model.fifthLink];
-
   return (
     <WButton
       model={model}
@@ -19,7 +17,7 @@ const WTransformButton: React.FC<{
         forceUpdate();
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

@@ -145,6 +145,19 @@ describe("com.nuclearunicorn.game.ui.TradeButtonController", () => {
     });
   });
 
+  describe("getLinks", () => {
+    it("returns the all, half, and fifth links in render order", () => {
+      installDiplomacy();
+      const model = controller.fetchModel({ race: raceWith() });
+
+      expect(controller.getLinks(model)).toEqual([
+        model.allLink,
+        model.halfLink,
+        model.fifthLink,
+      ]);
+    });
+  });
+
   describe("clickHandler", () => {
     it("sends a single caravan for the race", () => {
       installDiplomacy();

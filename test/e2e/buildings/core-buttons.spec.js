@@ -3,12 +3,15 @@
 // registers an undo event, with the price halved once advancedRefinement is
 // researched.
 const { test, expect } = require("../fixtures");
+const { overrideGameEffects, tick } = require("../helpers");
 const { setupBuildingsTest } = require("./helpers");
 
 const gatherButton = (page) =>
   page.locator(".tabInner.Bonfire .btn").filter({ hasText: "Gather catnip" });
 const refineButton = (page) =>
   page.locator(".tabInner.Bonfire .btn").filter({ hasText: "Refine catnip" });
+const refineX100Link = (page) =>
+  refineButton(page).locator("a").filter({ hasText: "x100" });
 
 async function openBonfire(page) {
   await page.locator("a.tab.Bonfire").click();
@@ -70,6 +73,54 @@ test.describe("Bonfire core catnip buttons e2e", () => {
     expect(result).toEqual({
       catnip: 100,
       spent: [{ name: "catnip", val: 50 }],
+    });
+  });
+
+  test("the x100 link appears only when 100x the refine cost is affordable", async ({
+    page,
+  }) => {
+    await openBonfire(page);
+
+    await page.evaluate(() => {
+      game.opts.paused = true;
+      game.isPaused = true;
+      game.resPool.get("catnip").value = 500;
+      game.render();
+    });
+    await expect(refineX100Link(page)).toBeHidden();
+
+    await page.evaluate(overrideGameEffects, { catnipMax: 20000 });
+    await page.evaluate(() => {
+      game.resPool.get("catnip").value = 10000;
+    });
+    await page.evaluate(tick);
+    await expect(refineX100Link(page)).toBeVisible();
+  });
+
+  test("an x100 refine spends 100x the cost and gains the wood", async ({
+    page,
+  }) => {
+    await page.evaluate(overrideGameEffects, { catnipMax: 20000 });
+    await page.evaluate(() => {
+      game.opts.paused = true;
+      game.isPaused = true;
+      game.resPool.get("catnip").value = 10000;
+    });
+    await page.evaluate(tick);
+    await openBonfire(page);
+
+    const woodBefore = await page.evaluate(
+      () => game.resPool.get("wood").value,
+    );
+    await refineX100Link(page).click();
+
+    const result = await page.evaluate(() => ({
+      catnip: game.resPool.get("catnip").value,
+      wood: game.resPool.get("wood").value,
+    }));
+    expect(result).toEqual({
+      catnip: 0,
+      wood: woodBefore + 100,
     });
   });
 });

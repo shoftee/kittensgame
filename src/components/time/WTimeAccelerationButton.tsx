@@ -19,7 +19,7 @@ const WTimeAccelerationButton: React.FC = () => {
         forceUpdate();
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={[model.toggle]}
+      segments={controller.getLinks(model)}
     />
   );
 };

@@ -260,4 +260,16 @@ describe("classes.village.ui.HuntButtonController", () => {
       expect(model.visible).toBe(false);
     });
   });
+
+  describe("getLinks", () => {
+    it("returns the all, half, and fifth links in render order", () => {
+      const model = controller.fetchModel({});
+
+      expect(controller.getLinks(model)).toEqual([
+        model.allLink,
+        model.halfLink,
+        model.fifthLink,
+      ]);
+    });
+  });
 });

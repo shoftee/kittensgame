@@ -21,11 +21,6 @@ const WRefineButton: React.FC<{ twoRow: boolean }> = ({ twoRow }) => {
     twoRow,
   });
 
-  const segments = [];
-  if (model.x100Link) {
-    segments.push(model.x100Link);
-  }
-
   return (
     <WButton
       model={model}
@@ -36,7 +31,7 @@ const WRefineButton: React.FC<{ twoRow: boolean }> = ({ twoRow }) => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

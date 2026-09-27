@@ -244,4 +244,15 @@ describe("classes.village.ui.FestivalButtonController", () => {
       expect(controller.hasMultipleResources(10)).toBe(false);
     });
   });
+
+  describe("getLinks", () => {
+    it("returns the x100 and x10 links in render order", () => {
+      const model = controller.fetchModel({});
+
+      expect(controller.getLinks(model)).toEqual([
+        model.x100Link,
+        model.x10Link,
+      ]);
+    });
+  });
 });

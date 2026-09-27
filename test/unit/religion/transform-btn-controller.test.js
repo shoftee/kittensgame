@@ -406,6 +406,20 @@ describe("classes.ui.religion.TransformBtnController", () => {
       });
     });
   });
+
+  describe("getLinks", () => {
+    it("returns the all, half, and fifth links in render order", () => {
+      const model = controller.fetchModel({
+        prices: [{ name: "unicorns", val: 100 }],
+      });
+
+      expect(controller.getLinks(model)).toEqual([
+        model.allLink,
+        model.halfLink,
+        model.fifthLink,
+      ]);
+    });
+  });
 });
 
 describe("classes.ui.religion.SacrificeUnicornBtnController", () => {

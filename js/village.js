@@ -3318,6 +3318,10 @@ class BiomeBtnController extends com.nuclearunicorn.game.ui.ButtonController {
     return model;
   }
 
+  getLinks(model) {
+    return [model.offLinks, model.addLinks];
+  }
+
   clickHandler(model, _event) {
     const map = this.game.village.map;
     if (map.energy <= 0 || map.squad.hp <= 0) {
@@ -4963,6 +4967,50 @@ class LoadoutButtonController
     const loadouts = this.game.village.loadoutController.loadouts;
     loadouts[loadouts.indexOf(loadout)].renameLoadout();
   }
+
+  getLinks(model) {
+    const loadout = model.options.loadout;
+    return [
+      [
+        {
+          id: "save",
+          title: $I("village.btn.loadout.save"),
+          handler: () => {
+            this.saveLoadout(loadout);
+          },
+        },
+        {
+          id: "rename",
+          title: $I("village.btn.loadout.rename"),
+          handler: () => {
+            this.renameLoadout(loadout);
+          },
+        },
+        {
+          id: "delete",
+          title: $I("village.btn.loadout.delete"),
+          handler: () => {
+            const doDelete = () => this.deleteLoadout(loadout);
+            if (this.game.opts.noConfirm) {
+              doDelete();
+              return;
+            }
+            this.game.ui.confirm(
+              "",
+              $I("village.btn.loadout.delete.confirm", [loadout.title]),
+              doDelete,
+            );
+          },
+        },
+      ],
+      {
+        title: loadout.pinned ? "[v]" : "[ ]",
+        handler: () => {
+          loadout.pinned = !loadout.pinned;
+        },
+      },
+    ];
+  }
 }
 
 registerClass(
@@ -5140,6 +5188,10 @@ class JobButtonController extends com.nuclearunicorn.game.ui.ButtonController {
     return model;
   }
 
+  getLinks(model) {
+    return [model.unassignLinks, model.assignLinks];
+  }
+
   getEffects(model) {
     const job = model.job;
     return job.modifiers;
@@ -5200,6 +5252,10 @@ class HuntButtonController extends VillageButtonController {
     model.halfLink = this._newLink(model, 2, village.huntHalf.bind(village));
     model.allLink = this._newLink(model, 1, village.huntAll.bind(village));
     return model;
+  }
+
+  getLinks(model) {
+    return [model.allLink, model.halfLink, model.fifthLink];
   }
 
   _newLink(_model, divider, handlerFunc) {
@@ -5281,6 +5337,10 @@ class FestivalButtonController extends VillageButtonController {
     model.x100Link = this._newLink(model, 100);
     model.handler = () => this.game.village.holdFestival(1);
     return model;
+  }
+
+  getLinks(model) {
+    return [model.x100Link, model.x10Link];
   }
 
   getName(_model) {

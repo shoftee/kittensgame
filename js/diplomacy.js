@@ -1949,6 +1949,10 @@ class TradeButtonController
     return model;
   }
 
+  getLinks(model) {
+    return [model.allLink, model.halfLink, model.fifthLink];
+  }
+
   _newLink(model, divider, visibleAmt) {
     const race = model.options.race;
     const tradeMax = this.game.diplomacy.getMaxTradeAmt(race);
@@ -2079,6 +2083,10 @@ class EmbassyButtonController
     return model;
   }
 
+  getLinks(model) {
+    return [model.pinLink];
+  }
+
   _newLink(model) {
     const race = model.options.race;
     return {
@@ -2200,6 +2208,10 @@ class AutoPinnedButtonController
     const model = super.fetchModel(options);
     model.pinLink = this._newLink();
     return model;
+  }
+
+  getLinks(model) {
+    return [model.pinLink];
   }
 
   _newLink() {

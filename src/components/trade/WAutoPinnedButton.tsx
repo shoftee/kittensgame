@@ -22,7 +22,7 @@ const WAutoPinnedButton: React.FC = () => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll([model.pinLink], forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

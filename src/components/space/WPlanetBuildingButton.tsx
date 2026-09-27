@@ -4,25 +4,14 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton, { withFeedbackAll } from "../WButton";
 
-interface WPlanetBuildingButtonProps {
+interface Props {
   id: string;
   controller: classes.ui.space.PlanetBuildingBtnController;
 }
 
-const WPlanetBuildingButton: React.FC<WPlanetBuildingButtonProps> = ({
-  id,
-  controller,
-}) => {
+const WPlanetBuildingButton: React.FC<Props> = ({ id, controller }) => {
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel({ id });
-
-  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [];
-  if (model.sellLink) {
-    segments.push(model.sellLink);
-  }
-  if (model.togglable && model.offLinks && model.addLinks) {
-    segments.push(model.offLinks, model.addLinks);
-  }
 
   return (
     <WButton
@@ -41,7 +30,7 @@ const WPlanetBuildingButton: React.FC<WPlanetBuildingButtonProps> = ({
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

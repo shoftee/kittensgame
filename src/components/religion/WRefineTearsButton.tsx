@@ -9,7 +9,6 @@ const WRefineTearsButton: React.FC<{
 }> = ({ controller }) => {
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel({});
-  const segments = [model.hundredLink, model.twentyFiveLink, model.fiveLink];
 
   return (
     <WButton
@@ -19,7 +18,7 @@ const WRefineTearsButton: React.FC<{
         forceUpdate();
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

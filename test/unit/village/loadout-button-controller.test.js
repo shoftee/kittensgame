@@ -1,8 +1,6 @@
 // Unit tests for com.nuclearunicorn.game.ui.LoadoutButtonController — the
 // controller behind each loadout button (apply action, tooltip description,
-// and the save/rename/delete loadout mutations). The save/rename/delete/pin
-// link models are built by the React view (WLoadoutButton) and covered by
-// e2e; these tests pin the controller-owned behavior.
+// the save/rename/delete loadout mutations, and the edit/pin link lists).
 import { com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
@@ -198,6 +196,79 @@ describe("com.nuclearunicorn.game.ui.LoadoutButtonController", () => {
       controller.renameLoadout(loadout);
 
       expect(loadout.renameLoadout).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("getLinks", () => {
+    it("returns the edit link list and pin link", () => {
+      const loadout = makeLoadout();
+      const model = controller.fetchModel({ name: "my loadout", loadout });
+
+      const links = controller.getLinks(model);
+
+      expect(links).toHaveLength(2);
+      expect(Array.isArray(links[0])).toBe(true);
+      expect(links[0].map((link) => link.id)).toEqual([
+        "save",
+        "rename",
+        "delete",
+      ]);
+      expect(links[1].title).toBe("[ ]");
+    });
+
+    it("shows [v] for a pinned loadout", () => {
+      const loadout = makeLoadout({ pinned: true });
+      const model = controller.fetchModel({ name: "my loadout", loadout });
+
+      expect(controller.getLinks(model)[1].title).toBe("[v]");
+    });
+
+    it("save/rename handlers run the loadout mutations", () => {
+      const loadout = makeLoadout();
+      loadout.saveLoadout = jest.fn();
+      loadout.renameLoadout = jest.fn();
+      game.village.loadoutController = { loadouts: [loadout] };
+      const model = controller.fetchModel({ name: "my loadout", loadout });
+
+      controller.getLinks(model)[0][0].handler();
+      controller.getLinks(model)[0][1].handler();
+
+      expect(loadout.saveLoadout).toHaveBeenCalledWith(true);
+      expect(loadout.renameLoadout).toHaveBeenCalledTimes(1);
+    });
+
+    it("delete handler removes the loadout immediately under noConfirm", () => {
+      const loadout = makeLoadout();
+      const loadouts = [makeLoadout(), loadout];
+      game.village.loadoutController = { loadouts };
+      const model = controller.fetchModel({ name: "my loadout", loadout });
+
+      controller.getLinks(model)[0][2].handler();
+
+      expect(game.ui.confirm).not.toHaveBeenCalled();
+      expect(loadouts).not.toContain(loadout);
+    });
+
+    it("delete handler confirms before deleting without noConfirm", () => {
+      game.opts.noConfirm = false;
+      const loadout = makeLoadout();
+      const loadouts = [loadout];
+      game.village.loadoutController = { loadouts };
+      const model = controller.fetchModel({ name: "my loadout", loadout });
+
+      controller.getLinks(model)[0][2].handler();
+
+      expect(game.ui.confirm).toHaveBeenCalledTimes(1);
+      expect(loadouts).toContain(loadout);
+    });
+
+    it("pin handler toggles the loadout's pinned flag", () => {
+      const loadout = makeLoadout({ pinned: false });
+      const model = controller.fetchModel({ name: "my loadout", loadout });
+
+      controller.getLinks(model)[1].handler();
+
+      expect(loadout.pinned).toBe(true);
     });
   });
 });

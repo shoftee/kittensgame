@@ -3780,6 +3780,10 @@ class RefineCatnipButtonController
     return model;
   }
 
+  getLinks(model) {
+    return [model.x100Link];
+  }
+
   handleX100Click(model) {
     const catnipVal = this.game.resPool.get("catnip").value;
     const catnipCost = model.prices[0].val;
@@ -3968,6 +3972,14 @@ class StagingBldBtnController
     }
 
     return model;
+  }
+
+  getLinks(model) {
+    const segments = super.getLinks(model);
+    if (model.stageLinks) {
+      segments.push(...model.stageLinks);
+    }
+    return segments;
   }
 
   getEffects(model) {

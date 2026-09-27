@@ -50,7 +50,7 @@ const WBiomeButton: React.FC<{ biome: Biome }> = ({ biome }) => {
           </div>
         );
       }}
-      segments={withFeedbackAll([model.offLinks, model.addLinks], forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

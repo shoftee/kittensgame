@@ -715,6 +715,10 @@ class ButtonController {
     };
   }
 
+  getLinks(_model) {
+    return [];
+  }
+
   getFlavor(_model) {
     return undefined;
   }
@@ -1236,6 +1240,23 @@ class BuildingBtnController extends ButtonController {
     }
     model.hasResourceHover = true;
     return model;
+  }
+
+  getLinks(model) {
+    const segments = [];
+    if (model.sellLink) {
+      segments.push(model.sellLink);
+    }
+    if (model.togglable && model.offLinks && model.addLinks) {
+      segments.push(model.offLinks, model.addLinks);
+    }
+    if (model.togglableOnOffLink) {
+      segments.push(model.togglableOnOffLink);
+    }
+    if (model.toggleAutomationLink) {
+      segments.push(model.toggleAutomationLink);
+    }
+    return segments;
   }
 
   getMetadata(model) {

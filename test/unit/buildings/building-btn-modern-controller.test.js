@@ -294,4 +294,35 @@ describe("classes.ui.btn.BuildingBtnModernController", () => {
       expect(metaAccessor.set).toHaveBeenCalledWith("on", 3);
     });
   });
+
+  describe("getLinks", () => {
+    it("returns the sell link, toggle dropdowns, and automation links in order", () => {
+      const sellLink = { title: "$btn.sell.minor$" };
+      const offLinks = [{ id: "off1", title: "-" }];
+      const addLinks = [{ id: "add1", title: "+" }];
+      const togglableOnOffLink = { title: "$btn.on.minor$" };
+      const toggleAutomationLink = { title: "A" };
+
+      const links = controller.getLinks({
+        sellLink,
+        togglable: true,
+        offLinks,
+        addLinks,
+        togglableOnOffLink,
+        toggleAutomationLink,
+      });
+
+      expect(links).toEqual([
+        sellLink,
+        offLinks,
+        addLinks,
+        togglableOnOffLink,
+        toggleAutomationLink,
+      ]);
+    });
+
+    it("inherits the base building-button assembly", () => {
+      expect(controller.getLinks({})).toEqual([]);
+    });
+  });
 });

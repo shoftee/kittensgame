@@ -95,6 +95,14 @@ describe("classes.diplomacy.ui.AutoPinnedButtonController", () => {
     });
   });
 
+  describe("getLinks", () => {
+    it("returns the pin link", () => {
+      const model = controller.fetchModel({});
+
+      expect(controller.getLinks(model)).toEqual([model.pinLink]);
+    });
+  });
+
   describe("clickHandler", () => {
     it("toggles the auto-pin state", () => {
       controller.clickHandler({}, {});

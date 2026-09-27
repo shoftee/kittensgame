@@ -13,8 +13,6 @@ const WCraftButton: React.FC<WCraftButtonProps> = ({ recipe, controller }) => {
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel({ recipe });
 
-  const segments = [model.unassignCraftLinks, model.assignCraftLinks];
-
   return (
     <WButton
       model={model}
@@ -30,7 +28,7 @@ const WCraftButton: React.FC<WCraftButtonProps> = ({ recipe, controller }) => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

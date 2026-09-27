@@ -3484,6 +3484,10 @@ class CraftButtonController
     return model;
   }
 
+  getLinks(model) {
+    return [model.unassignCraftLinks, model.assignCraftLinks];
+  }
+
   buyItem(model, event) {
     const wasCraftSuccessful = this.game.workshop.craft(model.craft.name, 1);
     if (wasCraftSuccessful) {

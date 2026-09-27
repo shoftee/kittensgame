@@ -270,6 +270,29 @@ describe("classes.ui.btn.StagingBldBtnController", () => {
     });
   });
 
+  describe("getLinks", () => {
+    it("appends the flattened stage links after the inherited links", () => {
+      const stageLink = { title: "^" };
+      jest.spyOn(controller, "getStageLinks").mockReturnValue([stageLink]);
+      const model = {
+        sellLink: { title: "$btn.sell.minor$" },
+        togglable: true,
+        offLinks: [{ id: "off1", title: "-" }],
+        addLinks: [{ id: "add1", title: "+" }],
+        stageLinks: [stageLink],
+      };
+
+      const links = controller.getLinks(model);
+
+      expect(links).toEqual([
+        model.sellLink,
+        model.offLinks,
+        model.addLinks,
+        stageLink,
+      ]);
+    });
+  });
+
   describe("getTotalEffects", () => {
     it("returns the cached total effects from the raw metadata", () => {
       const raw = { totalEffectsCached: { energyConsumption: -5 } };

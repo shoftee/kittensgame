@@ -212,6 +212,19 @@ describe("classes.diplomacy.ui.EmbassyButtonController", () => {
     });
   });
 
+  describe("getLinks", () => {
+    it("returns the pin link", () => {
+      const race = {
+        embassyLevel: 3,
+        embassyPrices: [{ name: "culture", val: 100 }],
+        pinned: false,
+      };
+      const model = controller.fetchModel({ race });
+
+      expect(controller.getLinks(model)).toEqual([model.pinLink]);
+    });
+  });
+
   describe("incrementValue / decrementValue", () => {
     it("incrementValue bumps the race embassy level", () => {
       const race = { embassyLevel: 2 };

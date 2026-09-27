@@ -7,6 +7,9 @@ declare namespace classes.ui {
     fetchModel(options: ButtonOptions): BuildingBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
@@ -18,6 +21,9 @@ declare namespace classes.ui {
     fetchModel(options: ButtonOptions): BuildingBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
@@ -29,6 +35,9 @@ declare namespace classes.ui {
     fetchModel(options: ButtonOptions): BuildingBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     sell(event: Event, model: ButtonModel): number;
     hasSellLink(model: ButtonModel): boolean;
@@ -46,6 +55,9 @@ declare namespace classes.ui {
     fetchModel(options: ButtonOptions): ButtonModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
@@ -58,6 +70,9 @@ declare namespace classes.ui {
       fetchModel(options: ButtonOptions): AccelerateTimeBtnModel;
       fetchExtendedModel(model: ButtonModel): void;
       getDescription(model: ButtonModel): string;
+      getLinks(
+        model: ButtonModel,
+      ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
       buyItem(): BuyItemResult;
     }
 
@@ -69,6 +84,9 @@ declare namespace classes.ui {
       fetchModel(options: ButtonOptions): ShatterTCBtnModel;
       fetchExtendedModel(model: ButtonModel): void;
       getDescription(model: ButtonModel): string;
+      getLinks(
+        model: ButtonModel,
+      ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
       buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     }
 
@@ -80,6 +98,9 @@ declare namespace classes.ui {
       fetchModel(options: ButtonOptions): UseHeatBtnModel;
       fetchExtendedModel(model: ButtonModel): void;
       getDescription(model: ButtonModel): string;
+      getLinks(
+        model: ButtonModel,
+      ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
       buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     }
 
@@ -91,6 +112,9 @@ declare namespace classes.ui {
       fetchModel(options: ButtonOptions): BuildingBtnModel;
       fetchExtendedModel(model: ButtonModel): void;
       getDescription(model: ButtonModel): string;
+      getLinks(
+        model: ButtonModel,
+      ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
       buyItem(model: ButtonModel, event?: Event): BuyItemResult;
       off(model: ButtonModel, amt?: number): void;
       on(model: ButtonModel, amt?: number): void;
@@ -106,6 +130,9 @@ declare namespace classes.ui {
       fetchModel(options: ButtonOptions): BuildingBtnModel;
       fetchExtendedModel(model: ButtonModel): void;
       getDescription(model: ButtonModel): string;
+      getLinks(
+        model: ButtonModel,
+      ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
       buyItem(model: ButtonModel, event?: Event): BuyItemResult;
       off(model: ButtonModel, amt?: number): void;
       on(model: ButtonModel, amt?: number): void;
@@ -121,6 +148,9 @@ declare namespace classes.ui {
       fetchModel(options: ButtonOptions): BuildingBtnModel;
       fetchExtendedModel(model: ButtonModel): void;
       getDescription(model: ButtonModel): string;
+      getLinks(
+        model: ButtonModel,
+      ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
       buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     }
   }
@@ -145,6 +175,9 @@ declare namespace classes.ui.religion {
     fetchModel(options: ButtonOptions): TransformBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
     getCanAfford(model: ButtonModel): number;
@@ -182,6 +215,9 @@ declare namespace classes.ui.religion {
     fetchModel(options: ButtonOptions): RefineTearsBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(
       model: ButtonModel,
       event?: Event | null,
@@ -200,6 +236,9 @@ declare namespace classes.ui.space {
     fetchModel(options: ButtonOptions): BuildingBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     sell(event: Event, model: ButtonModel): number;
     hasSellLink(model: ButtonModel): boolean;
@@ -219,6 +258,9 @@ declare namespace classes.diplomacy.ui {
     fetchModel(options: EmbassyTooltipOptions): EmbassyBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
@@ -230,6 +272,9 @@ declare namespace classes.diplomacy.ui {
     fetchModel(options: ButtonOptions): AutoPinnedBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
@@ -267,6 +312,9 @@ declare namespace classes.trade.ui {
     fetchModel(options: ButtonOptions): ButtonModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     clickHandler(model: ButtonModel, event?: Event): void;
   }
@@ -282,6 +330,9 @@ declare namespace classes.village.ui {
     fetchModel(options: ButtonOptions): ButtonModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
@@ -294,6 +345,9 @@ declare namespace classes.village.ui {
     fetchModel(options: ButtonOptions): HuntBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
@@ -306,6 +360,9 @@ declare namespace classes.village.ui {
     fetchModel(options: ButtonOptions): FestivalBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 }
@@ -320,6 +377,9 @@ declare namespace classes.village.ui.map {
     fetchModel(options: ButtonOptions): BuildingBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 }
@@ -334,6 +394,9 @@ declare namespace classes.ui.village {
     fetchModel(options: ButtonOptions): BiomeBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     off(model: BiomeBtnModel, amt?: number): void;
     on(model: BiomeBtnModel, amt?: number): void;
@@ -352,6 +415,9 @@ declare namespace classes.ui.btn {
     fetchModel(options: ButtonOptions): BuildingBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     sell(event: Event, model: ButtonModel): number;
     hasSellLink(model: ButtonModel): boolean;
@@ -375,6 +441,9 @@ declare namespace classes.game.ui {
     fetchModel(options: ButtonOptions): ButtonModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
@@ -387,6 +456,9 @@ declare namespace classes.game.ui {
     fetchModel(options: ButtonOptions): RefineCatnipBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 }

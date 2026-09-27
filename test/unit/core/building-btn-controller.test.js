@@ -251,6 +251,49 @@ describe("com.nuclearunicorn.game.ui.BuildingBtnController", () => {
     });
   });
 
+  describe("getLinks", () => {
+    it("returns no links when the model has none", () => {
+      expect(controller.getLinks({})).toEqual([]);
+    });
+
+    it("sells first, then toggles and automates", () => {
+      const sellLink = { title: "$btn.sell.minor$" };
+      const togglableOnOffLink = { title: "$btn.on.minor$" };
+      const toggleAutomationLink = { title: "A" };
+      const links = controller.getLinks({
+        sellLink,
+        togglableOnOffLink,
+        toggleAutomationLink,
+      });
+
+      expect(links).toEqual([
+        sellLink,
+        togglableOnOffLink,
+        toggleAutomationLink,
+      ]);
+    });
+
+    it("includes the off/add dropdowns only when the building is togglable", () => {
+      const offLinks = [{ id: "off1", title: "-" }];
+      const addLinks = [{ id: "add1", title: "+" }];
+
+      expect(controller.getLinks({ offLinks, addLinks })).toEqual([]);
+
+      expect(
+        controller.getLinks({ togglable: true, offLinks, addLinks }),
+      ).toEqual([offLinks, addLinks]);
+    });
+
+    it("skips undefined link fields", () => {
+      expect(
+        controller.getLinks({
+          sellLink: undefined,
+          toggleAutomationLink: undefined,
+        }),
+      ).toEqual([]);
+    });
+  });
+
   describe("handleToggleAutomationLinkClick", () => {
     it("flips the automation flag and upgrades the building", () => {
       const meta = { name: "mine", isAutomationEnabled: false };
@@ -1248,6 +1291,42 @@ describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
         upgrades: ["huntingArmor", "bolas", "compositeBow"],
       });
       expect(game.diplomacy.onLeavingIW).toHaveBeenCalled();
+    });
+  });
+
+  describe("getLinks", () => {
+    function fetchTogglable(meta) {
+      game.bld.get.mockReturnValue(meta);
+      return controller.fetchModel({ building: meta.name });
+    }
+
+    it("returns the off/add dropdown links for a togglable building", () => {
+      const model = fetchTogglable({
+        name: "mine",
+        label: "Mine",
+        val: 5,
+        on: 2,
+        togglable: true,
+        unlocked: true,
+        prices: [],
+      });
+
+      const links = controller.getLinks(model);
+
+      expect(links).toEqual([model.offLinks, model.addLinks]);
+    });
+
+    it("returns no links when the building is not togglable", () => {
+      const model = fetchTogglable({
+        name: "mine",
+        label: "Mine",
+        val: 5,
+        on: 5,
+        unlocked: true,
+        prices: [],
+      });
+
+      expect(controller.getLinks(model)).toEqual([]);
     });
   });
 });

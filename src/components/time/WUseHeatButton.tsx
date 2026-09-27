@@ -11,11 +11,6 @@ const WUseHeatButton: React.FC = () => {
 
   const model = controller.fetchModel({});
 
-  const segments = [model.useAllLink];
-  if (model.customLink) {
-    segments.push(model.customLink);
-  }
-
   return (
     <WButton
       model={model}
@@ -26,7 +21,7 @@ const WUseHeatButton: React.FC = () => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

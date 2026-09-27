@@ -265,6 +265,10 @@ declare namespace com.nuclearunicorn.game.ui {
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    /** The link segments this button renders; flat entries inline, nested arrays as dropdown lists. */
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
   }
 
   /** Missions on the Space tab's Ground Control panel (js/space.js). */
@@ -356,6 +360,9 @@ declare namespace com.nuclearunicorn.game.ui {
 interface TransformBtnControllerLike
   extends com.nuclearunicorn.game.ui.ButtonController {
   fetchModel(options: ButtonOptions): TransformBtnModel;
+  getLinks(
+    model: ButtonModel,
+  ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
   hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
   getCanAfford(model: ButtonModel): number;
   transform(
@@ -376,6 +383,9 @@ interface TransformBtnControllerLike
 interface RefineTearsBtnControllerLike
   extends com.nuclearunicorn.game.ui.ButtonController {
   fetchModel(options: ButtonOptions): RefineTearsBtnModel;
+  getLinks(
+    model: ButtonModel,
+  ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
   buyItem(
     model: ButtonModel,
     event?: Event | null,

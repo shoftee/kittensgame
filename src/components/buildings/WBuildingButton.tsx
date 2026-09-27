@@ -4,33 +4,13 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton, { withFeedbackAll } from "../WButton";
 
-interface WBuildingButtonProps {
+interface Props {
   model: BuildingBtnModel;
   controller: classes.ui.btn.BuildingBtnModernController;
 }
 
-const WBuildingButton: React.FC<WBuildingButtonProps> = ({
-  model,
-  controller,
-}) => {
+const WBuildingButton: React.FC<Props> = ({ model, controller }) => {
   const forceUpdate = useContextForceUpdate();
-
-  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [];
-  if (model.sellLink) {
-    segments.push(model.sellLink);
-  }
-  if (model.togglable && model.offLinks && model.addLinks) {
-    segments.push(model.offLinks, model.addLinks);
-  }
-  if (model.togglableOnOffLink) {
-    segments.push(model.togglableOnOffLink);
-  }
-  if (model.toggleAutomationLink) {
-    segments.push(model.toggleAutomationLink);
-  }
-  if (model.stageLinks) {
-    segments.push(...model.stageLinks);
-  }
 
   return (
     <WButton
@@ -51,7 +31,7 @@ const WBuildingButton: React.FC<WBuildingButtonProps> = ({
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

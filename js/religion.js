@@ -2567,6 +2567,10 @@ class TransformBtnController
     return model;
   }
 
+  getLinks(model) {
+    return [model.allLink, model.halfLink, model.fifthLink];
+  }
+
   _newLink(model, divider) {
     const transformations = Math.floor(this.getCanAfford(model) / divider);
     const self = this;
@@ -2952,6 +2956,10 @@ class RefineTearsBtnController
     model.twentyFiveLink = this._newLink(model, 25);
     model.hundredLink = this._newLink(model, 100);
     return model;
+  }
+
+  getLinks(model) {
+    return [model.hundredLink, model.twentyFiveLink, model.fiveLink];
   }
 
   _newLink(model, count) {

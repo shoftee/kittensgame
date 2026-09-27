@@ -11,16 +11,7 @@ interface Props {
 
 const WVoidSpaceUpgradeButton: React.FC<Props> = ({ controller, id }) => {
   const forceUpdate = useForceUpdate();
-
   const model = controller.fetchModel({ id });
-
-  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [];
-  if (model.togglable && model.offLinks && model.addLinks) {
-    segments.push(model.offLinks, model.addLinks);
-  }
-  if (model.toggleAutomationLink) {
-    segments.push(model.toggleAutomationLink);
-  }
 
   return (
     <WButton
@@ -33,7 +24,7 @@ const WVoidSpaceUpgradeButton: React.FC<Props> = ({ controller, id }) => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

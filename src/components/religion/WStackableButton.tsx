@@ -15,14 +15,6 @@ const WStackableButton: React.FC<{
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel(options);
 
-  const segments: Array<ButtonSegmentModel | ButtonSegmentModel[]> = [];
-  if (model.sellLink) {
-    segments.push(model.sellLink);
-  }
-  if (model.togglable && model.offLinks && model.addLinks) {
-    segments.push(model.offLinks, model.addLinks);
-  }
-
   return (
     <WButton
       model={model}
@@ -35,7 +27,7 @@ const WStackableButton: React.FC<{
         forceUpdate();
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

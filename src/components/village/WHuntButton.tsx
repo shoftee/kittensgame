@@ -12,8 +12,6 @@ const WHuntButton: React.FC = () => {
 
   const model = controller.fetchModel({});
 
-  const segments = [model.allLink, model.halfLink, model.fifthLink];
-
   return (
     <WButton
       model={model}
@@ -24,7 +22,7 @@ const WHuntButton: React.FC = () => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

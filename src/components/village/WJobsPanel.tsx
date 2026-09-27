@@ -15,8 +15,6 @@ const WJobButton: React.FC<{
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel({ name: job.title, job: job.name });
 
-  const segments = [model.unassignLinks, model.assignLinks];
-
   return (
     <WButton
       model={model}
@@ -32,7 +30,7 @@ const WJobButton: React.FC<{
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={withFeedbackAll(segments, forceUpdate)}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };
@@ -49,46 +47,6 @@ const WLoadoutButton: React.FC<{
   }
   const model = controller.fetchModel({ name: btnName, loadout });
 
-  const editLinks: ButtonSegmentModel[] = [
-    {
-      id: "save",
-      title: $I("village.btn.loadout.save"),
-      handler: () => {
-        controller.saveLoadout(loadout);
-        forceUpdate();
-      },
-    },
-    {
-      id: "rename",
-      title: $I("village.btn.loadout.rename"),
-      handler: () => {
-        controller.renameLoadout(loadout);
-        forceUpdate();
-      },
-    },
-    {
-      id: "delete",
-      title: $I("village.btn.loadout.delete"),
-      handler: () => {
-        confirmAction(
-          "",
-          $I("village.btn.loadout.delete.confirm", [loadout.title]),
-          () => {
-            controller.deleteLoadout(loadout);
-            forceUpdate();
-          },
-        );
-      },
-    },
-  ];
-  const pinLink: ButtonSegmentModel = {
-    title: loadout.pinned ? "[v]" : "[ ]",
-    handler: () => {
-      loadout.pinned = !loadout.pinned;
-      forceUpdate();
-    },
-  };
-
   return (
     <WButton
       model={model}
@@ -97,7 +55,7 @@ const WLoadoutButton: React.FC<{
         forceUpdate();
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={[editLinks, pinLink]}
+      segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
 };

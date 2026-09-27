@@ -1378,6 +1378,10 @@ class AccelerateTimeBtnController
     return model;
   }
 
+  getLinks(model) {
+    return [model.toggle];
+  }
+
   getName(_model) {
     return $I("time.AccelerateTimeBtn.label");
   }
@@ -1435,6 +1439,18 @@ class ShatterTCBtnController
       model.customLink = this._newLink(model, shatterYearBoost); //Creates additional custom shatter link based on the effect
     }
     return model;
+  }
+
+  getLinks(model) {
+    const links = [
+      model.tenErasLink,
+      model.previousCycleLink,
+      model.nextCycleLink,
+    ];
+    if (model.customLink) {
+      links.push(model.customLink);
+    }
+    return links;
   }
 
   _newLink(model, shatteredQuantity) {
@@ -1758,6 +1774,14 @@ class UseHeatBtnController extends com.nuclearunicorn.game.ui.ButtonController {
       model.customLink = this._newLink(model, shatterYearBoost); //Creates additional custom shatter link based on the effect
     }
     return model;
+  }
+
+  getLinks(model) {
+    const links = [model.useAllLink];
+    if (model.customLink) {
+      links.push(model.customLink);
+    }
+    return links;
   }
 
   getName(_model) {

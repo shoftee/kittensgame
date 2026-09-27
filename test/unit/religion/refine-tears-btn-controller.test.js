@@ -144,6 +144,18 @@ describe("classes.ui.religion.RefineTearsBtnController", () => {
     });
   });
 
+  describe("getLinks", () => {
+    it("returns the hundred, twenty-five, and five links in render order", () => {
+      const model = controller.fetchModel({});
+
+      expect(controller.getLinks(model)).toEqual([
+        model.hundredLink,
+        model.twentyFiveLink,
+        model.fiveLink,
+      ]);
+    });
+  });
+
   describe("_newLink", () => {
     it("is visible when showNonApplicableButtons is on", () => {
       game.opts.showNonApplicableButtons = true;
