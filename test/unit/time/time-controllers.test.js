@@ -201,6 +201,75 @@ describe("classes.ui.time.UseHeatBtnController", () => {
   });
 });
 
+describe("classes.ui.time.ShatterTCBtnController", () => {
+  let game;
+  let controller;
+
+  beforeEach(() => {
+    game = createFakeGame({
+      time: { heat: 0 },
+      calendar: {
+        yearsPerCycle: 5,
+        cyclesPerEra: 5,
+        darkFutureYears: jest.fn(() => 0),
+        cycleEffectsBasics: jest.fn(),
+        festivalDays: 0,
+        season: 0,
+      },
+      challenges: {
+        isActive: jest.fn(() => false),
+        getChallenge: jest.fn(() => ({ researched: false })),
+      },
+    });
+    game.getEffect.mockImplementation((name) => (name === "heatMax" ? 100 : 0));
+    controller = new classes.ui.time.ShatterTCBtnController(game);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("is registered under its dotted path", () => {
+    expectRegistered("classes.ui.time.ShatterTCBtnController");
+  });
+
+  it("owns its name and description", () => {
+    const model = controller.fetchModel({});
+
+    expect(model.name).toBe("$time.shatter.tc$");
+    expect(model.description).toBe("$time.shatter.tc.desc$");
+  });
+
+  it("appends the overheat warning to its name", () => {
+    game.time.heat = 150;
+    const model = controller.fetchModel({});
+
+    expect(model.name).toBe("$time.shatter.tc$$common.warning$");
+  });
+
+  it("owns the base one-time-crystal shatter price", () => {
+    const model = controller.fetchModel({});
+
+    expect(model.prices).toEqual([{ name: "timeCrystal", val: 1 }]);
+    expect(controller.getPricesMultiple(model, 1)).toEqual({
+      void: 0,
+      timeCrystal: 1,
+    });
+  });
+
+  it("adds a void surcharge when the shatterVoidCost effect applies", () => {
+    game.getEffect.mockImplementation((name) =>
+      name === "shatterVoidCost" ? 3 : name === "heatMax" ? 100 : 0,
+    );
+    const model = controller.fetchModel({});
+
+    expect(controller.getPricesMultiple(model, 1)).toEqual({
+      void: 3,
+      timeCrystal: 1,
+    });
+  });
+});
+
 describe("classes.ui.time.VoidSpaceBtnController", () => {
   let game;
   let controller;

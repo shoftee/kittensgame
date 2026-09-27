@@ -1461,12 +1461,16 @@ class ShatterTCBtnController
     };
   }
 
-  getName(model) {
-    let name = super.getName(model);
+  getName(_model) {
+    let name = $I("time.shatter.tc");
     if (this.game.time.heat > this.game.getEffect("heatMax")) {
       name += $I("common.warning");
     }
     return name;
+  }
+
+  getDescription(_model) {
+    return $I("time.shatter.tc.desc");
   }
 
   /**
@@ -1491,15 +1495,15 @@ class ShatterTCBtnController
    * Updated function that doesn't lag for high values of amt.
    * @return An object with 2 keys: void & timeCrystal, which contain the prices of shattering amt times.
    */
-  getPricesMultiple(model, amt) {
+  getPricesMultiple(_model, amt) {
     const pricesTotal = {
       void: 0,
       timeCrystal: 0,
     };
-    const prices_cloned = $.extend(true, [], model.options.prices);
+    const prices = [{ name: "timeCrystal", val: 1 }];
     if (this.game.getEffect("shatterVoidCost")) {
       const shatterVoidCost = this.game.getEffect("shatterVoidCost");
-      prices_cloned.push({
+      prices.push({
         name: "void",
         val: shatterVoidCost,
       });
@@ -1622,8 +1626,8 @@ class ShatterTCBtnController
 
     // After all that math we did above, we take the base price
     // times the area of our discrete integral:
-    for (const i in prices_cloned) {
-      const price = prices_cloned[i];
+    for (const i in prices) {
+      const price = prices[i];
       pricesTotal[price.name] = price.val * resultTotal;
       // Previously, void costs didn't increase in Dark Future.
       // I changed it so now both void & TC costs are affected by Dark Future,

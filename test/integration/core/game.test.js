@@ -1210,9 +1210,7 @@ describe("game", () => {
 
   test("buyItem internals should work properly for shattering time crystals", () => {
     const controller = new classes.ui.time.ShatterTCBtnController(game);
-    const model = controller.fetchModel({
-      prices: [{ name: "timeCrystal", val: 1 }],
-    });
+    const model = controller.fetchModel({});
 
     //For shattering TCs, we'll watch what happens with the calendar year:
     expect(game.calendar.year).toBe(0);

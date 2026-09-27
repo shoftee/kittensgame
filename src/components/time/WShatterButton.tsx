@@ -1,6 +1,7 @@
 import React from "react";
+
 import { usePerMount, useForceUpdate } from "../hooks";
-import WButton from "../WButton";
+import WButton, { withFeedbackAll } from "../WButton";
 
 const WShatterButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
@@ -8,11 +9,7 @@ const WShatterButton: React.FC = () => {
     () => new classes.ui.time.ShatterTCBtnController(game),
   );
 
-  const model = controller.fetchModel({
-    name: $I("time.shatter.tc"),
-    description: $I("time.shatter.tc.desc"),
-    prices: [{ name: "timeCrystal", val: 1 }],
-  });
+  const model = controller.fetchModel({});
 
   const segments = [
     model.tenErasLink,
@@ -33,7 +30,7 @@ const WShatterButton: React.FC = () => {
         }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={segments}
+      segments={withFeedbackAll(segments, forceUpdate)}
     />
   );
 };

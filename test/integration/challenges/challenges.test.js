@@ -931,9 +931,7 @@ describe("challenges", () => {
     const oneKYChallenge = game.challenges.getChallenge("1000Years");
 
     const controller = new classes.ui.time.ShatterTCBtnController(game);
-    const model = controller.fetchModel({
-      prices: [{ name: "timeCrystal", val: 1 }],
-    });
+    const model = controller.fetchModel({});
     let pricesResult = null;
 
     //Function to calculate the price of shattering TCs.
