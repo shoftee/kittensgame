@@ -1,14 +1,15 @@
 import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
-import WButton from "../WButton";
+import WButton, { withFeedbackAll } from "../WButton";
 
 const WTransformButton: React.FC<{
   controller: TransformBtnControllerLike;
-  options: ButtonOptions;
-}> = ({ controller, options }) => {
+}> = ({ controller }) => {
   const forceUpdate = useContextForceUpdate();
-  const model = controller.fetchModel(options);
+  const model = controller.fetchModel({});
+
+  const segments = [model.allLink, model.halfLink, model.fifthLink];
 
   return (
     <WButton
@@ -18,7 +19,7 @@ const WTransformButton: React.FC<{
         forceUpdate();
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      segments={[model.allLink, model.halfLink, model.fifthLink]}
+      segments={withFeedbackAll(segments, forceUpdate)}
     />
   );
 };

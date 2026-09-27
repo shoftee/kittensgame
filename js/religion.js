@@ -68,18 +68,7 @@ dojo.declare(
       //Other game systems will want to interact with unicorn sacrifice, so let's ensure that
       // there is always a controller initialized for other systems to borrow when needed.
       this.unicornSacController =
-        new classes.ui.religion.TransformBtnController(game, {
-          gainMultiplier: function () {
-            return this.game.bld.get("ziggurat").on;
-          },
-          gainedResource: "tears",
-          applyAtGain: function (priceCount) {
-            this.game.stats.getStat("unicornsSacrificed").val += priceCount;
-          },
-          overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
-          logTextID: "religion.sacrificeBtn.sacrifice.msg",
-          logfilterID: "unicornSacrifice",
-        });
+        new classes.ui.religion.SacrificeUnicornBtnController(game);
     },
 
     resetState: function () {
@@ -2559,6 +2548,10 @@ registerClass(
 class TransformBtnController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
+  constructor(game, controllerOpts) {
+    super(game, controllerOpts);
+  }
+
   defaults() {
     const result = super.defaults(...arguments);
     result.hasResourceHover = true;
@@ -2809,6 +2802,122 @@ class TransformBtnController
 registerClass(
   "classes.ui.religion.TransformBtnController",
   TransformBtnController,
+);
+
+class SacrificeUnicornBtnController extends TransformBtnController {
+  constructor(game) {
+    super(game, {
+      gainMultiplier() {
+        return this.game.bld.get("ziggurat").on;
+      },
+      gainedResource: "tears",
+      applyAtGain(priceCount) {
+        this.game.stats.getStat("unicornsSacrificed").val += priceCount;
+      },
+      overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
+      logTextID: "religion.sacrificeBtn.sacrifice.msg",
+      logfilterID: "unicornSacrifice",
+    });
+  }
+
+  getPrices(_model) {
+    return [{ name: "unicorns", val: 2500 }];
+  }
+
+  getName(_model) {
+    return $I("religion.sacrificeBtn.label");
+  }
+
+  getDescription(_model) {
+    return $I("religion.sacrificeBtn.desc");
+  }
+}
+
+registerClass(
+  "classes.ui.religion.SacrificeUnicornBtnController",
+  SacrificeUnicornBtnController,
+);
+
+class SacrificeAlicornsBtnController extends TransformBtnController {
+  constructor(game) {
+    super(game, {
+      gainMultiplier() {
+        return 1 + this.game.getEffect("tcRefineRatio");
+      },
+      gainedResource: "timeCrystal",
+      applyAtGain() {
+        this.game.upgrade({
+          zigguratUpgrades: ["skyPalace", "unicornUtopia", "sunspire"],
+        });
+      },
+      logTextID: "religion.sacrificeAlicornsBtn.sacrifice.msg",
+      logfilterID: "alicornSacrifice",
+    });
+  }
+
+  getPrices(_model) {
+    return [{ name: "alicorn", val: 25 }];
+  }
+
+  getName(_model) {
+    return $I("religion.sacrificeAlicornsBtn.label");
+  }
+
+  getDescription(_model) {
+    return $I("religion.sacrificeAlicornsBtn.desc");
+  }
+
+  updateVisible(model) {
+    model.visible =
+      this.hasResources(model) ||
+      (this.game.resPool.get("alicorn").value > 0 &&
+        this.game.resPool.get("timeCrystal").unlocked);
+  }
+}
+
+registerClass(
+  "classes.ui.religion.SacrificeAlicornsBtnController",
+  SacrificeAlicornsBtnController,
+);
+
+class RefineTCBtnController extends TransformBtnController {
+  constructor(game) {
+    super(game, {
+      gainMultiplier() {
+        return (
+          1 +
+          this.game.getEffect("relicRefineRatio") *
+            this.game.religion
+              .getZU("blackPyramid")
+              .getEffectiveValue(this.game)
+        );
+      },
+      gainedResource: "relic",
+      logTextID: "religion.refineTCsBtn.refine.msg",
+      logfilterID: "tcRefine",
+    });
+  }
+
+  getPrices(_model) {
+    return [{ name: "timeCrystal", val: 25 }];
+  }
+
+  getName(_model) {
+    return $I("religion.refineTCsBtn.label");
+  }
+
+  getDescription(_model) {
+    return $I("religion.refineTCsBtn.desc");
+  }
+
+  updateVisible(model) {
+    model.visible = this.hasResources(model);
+  }
+}
+
+registerClass(
+  "classes.ui.religion.RefineTCBtnController",
+  RefineTCBtnController,
 );
 
 class RefineTearsBtnController

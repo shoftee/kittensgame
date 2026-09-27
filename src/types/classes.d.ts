@@ -162,6 +162,18 @@ declare namespace classes.ui.religion {
     ): void;
   }
 
+  declare class SacrificeUnicornBtnController extends TransformBtnController {
+    constructor(game: GamePage);
+  }
+
+  declare class SacrificeAlicornsBtnController extends TransformBtnController {
+    constructor(game: GamePage);
+  }
+
+  declare class RefineTCBtnController extends TransformBtnController {
+    constructor(game: GamePage);
+  }
+
   interface RefineTearsBtnControllerOpts {
     updateVisible?(this: RefineTearsBtnController, model: ButtonModel): void;
   }

@@ -565,7 +565,7 @@ interface ReligionManager extends TabManager {
   transcend(): void;
   _getTranscendNextPrice(): number;
   /** Ziggurat panel's long-lived sacrifice controller (js/religion.js ctor). */
-  unicornSacController: TransformBtnControllerLike;
+  unicornSacController: classes.ui.religion.SacrificeUnicornBtnController;
   /** Zodiac/Transcendence/Unicorn/RU upgrade lookups over the religion tables. */
   getTU(id: string): UpgradeMetadata | undefined;
   getRU(id: string): UpgradeMetadata | undefined;

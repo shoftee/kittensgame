@@ -407,3 +407,181 @@ describe("classes.ui.religion.TransformBtnController", () => {
     });
   });
 });
+
+describe("classes.ui.religion.SacrificeUnicornBtnController", () => {
+  let game;
+  let controller;
+  let statStore;
+
+  beforeEach(() => {
+    statStore = { val: 0 };
+    game = createFakeGame({
+      bld: {
+        get: jest.fn((name) => ({ on: name === "ziggurat" ? 4 : 0 })),
+      },
+      stats: {
+        getStat: jest.fn(() => statStore),
+      },
+    });
+    controller = new classes.ui.religion.SacrificeUnicornBtnController(game);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("is registered under its dotted path", () => {
+    expectRegistered("classes.ui.religion.SacrificeUnicornBtnController");
+  });
+
+  it("owns the sacrifice name, description, and prices", () => {
+    const model = controller.fetchModel({});
+    expect(model.name).toBe("$religion.sacrificeBtn.label$");
+    expect(model.description).toBe("$religion.sacrificeBtn.desc$");
+    expect(model.prices).toEqual([{ name: "unicorns", val: 2500 }]);
+  });
+
+  it("gains tears scaled by the ziggurat count", () => {
+    expect(controller.controllerOpts.gainedResource).toBe("tears");
+    expect(controller.controllerOpts.gainMultiplier.call(controller)).toBe(4);
+  });
+
+  it("counts sacrificed unicorns through the stat on gain", () => {
+    controller.controllerOpts.applyAtGain.call(controller, 2500);
+    expect(statStore.val).toBe(2500);
+  });
+
+  it("uses the sacrifice log, filter, and overcap message ids", () => {
+    expect(controller.controllerOpts.logTextID).toBe(
+      "religion.sacrificeBtn.sacrifice.msg",
+    );
+    expect(controller.controllerOpts.logfilterID).toBe("unicornSacrifice");
+    expect(controller.controllerOpts.overcapMsgID).toBe(
+      "religion.sacrificeBtn.sacrifice.msg.overcap",
+    );
+  });
+});
+
+describe("classes.ui.religion.SacrificeAlicornsBtnController", () => {
+  let game;
+  let controller;
+
+  beforeEach(() => {
+    game = createFakeGame();
+    controller = new classes.ui.religion.SacrificeAlicornsBtnController(game);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("is registered under its dotted path", () => {
+    expectRegistered("classes.ui.religion.SacrificeAlicornsBtnController");
+  });
+
+  it("owns the alicorn sacrifice name, description, and prices", () => {
+    const model = controller.fetchModel({});
+    expect(model.name).toBe("$religion.sacrificeAlicornsBtn.label$");
+    expect(model.description).toBe("$religion.sacrificeAlicornsBtn.desc$");
+    expect(model.prices).toEqual([{ name: "alicorn", val: 25 }]);
+  });
+
+  it("gains time crystals boosted by the tc refine ratio", () => {
+    game.getEffect.mockReturnValue(0.5);
+    expect(controller.controllerOpts.gainedResource).toBe("timeCrystal");
+    expect(controller.controllerOpts.gainMultiplier.call(controller)).toBe(1.5);
+  });
+
+  it("unlocks the alicorn-scaled ziggurat upgrades on gain", () => {
+    controller.controllerOpts.applyAtGain.call(controller, 0);
+    expect(game.upgrade).toHaveBeenCalledWith({
+      zigguratUpgrades: ["skyPalace", "unicornUtopia", "sunspire"],
+    });
+  });
+
+  it("uses the alicorn sacrifice log ids", () => {
+    expect(controller.controllerOpts.logTextID).toBe(
+      "religion.sacrificeAlicornsBtn.sacrifice.msg",
+    );
+    expect(controller.controllerOpts.logfilterID).toBe("alicornSacrifice");
+  });
+
+  it("is visible while alicorns remain and time crystals are unlocked", () => {
+    jest.spyOn(controller, "hasResources").mockReturnValue(false);
+    game.resPool.get.mockImplementation((name) =>
+      name === "alicorn"
+        ? { value: 1, maxValue: 1000, unlocked: true }
+        : { value: 0, maxValue: 1000, unlocked: true },
+    );
+    const model = {};
+    controller.updateVisible(model);
+    expect(model.visible).toBe(true);
+  });
+
+  it("is hidden without alicorns or the price covered", () => {
+    jest.spyOn(controller, "hasResources").mockReturnValue(false);
+    game.resPool.get.mockImplementation((name) =>
+      name === "alicorn"
+        ? { value: 0, maxValue: 1000, unlocked: true }
+        : { value: 0, maxValue: 1000, unlocked: false },
+    );
+    const model = {};
+    controller.updateVisible(model);
+    expect(model.visible).toBe(false);
+  });
+});
+
+describe("classes.ui.religion.RefineTCBtnController", () => {
+  let game;
+  let controller;
+
+  beforeEach(() => {
+    game = createFakeGame({
+      religion: {
+        id: 2,
+        getZU: jest.fn(() => ({
+          getEffectiveValue: jest.fn(() => 2),
+        })),
+      },
+    });
+    controller = new classes.ui.religion.RefineTCBtnController(game);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("is registered under its dotted path", () => {
+    expectRegistered("classes.ui.religion.RefineTCBtnController");
+  });
+
+  it("owns the refine name, description, and prices", () => {
+    const model = controller.fetchModel({});
+    expect(model.name).toBe("$religion.refineTCsBtn.label$");
+    expect(model.description).toBe("$religion.refineTCsBtn.desc$");
+    expect(model.prices).toEqual([{ name: "timeCrystal", val: 25 }]);
+  });
+
+  it("gains relics scaled by the refine ratio and black pyramid", () => {
+    game.getEffect.mockReturnValue(0.5);
+    expect(controller.controllerOpts.gainedResource).toBe("relic");
+    expect(controller.controllerOpts.gainMultiplier.call(controller)).toBe(2);
+  });
+
+  it("uses the tc refine log ids", () => {
+    expect(controller.controllerOpts.logTextID).toBe(
+      "religion.refineTCsBtn.refine.msg",
+    );
+    expect(controller.controllerOpts.logfilterID).toBe("tcRefine");
+  });
+
+  it("is visible while the price is covered", () => {
+    const model = {};
+    controller.updateVisible(model);
+    expect(model.visible).toBe(true);
+
+    jest.spyOn(controller, "hasResources").mockReturnValue(false);
+    controller.updateVisible(model);
+    expect(model.visible).toBe(false);
+  });
+});
