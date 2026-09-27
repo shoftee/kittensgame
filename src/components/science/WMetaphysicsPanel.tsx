@@ -3,29 +3,8 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WActionButton from "../WActionButton";
-import WButton from "../WButton";
 import WPanel from "../WPanel";
-
-interface WPerkButtonProps {
-  id: string;
-  controller: classes.ui.PrestigeBtnController;
-}
-
-const WPerkButton: React.FC<WPerkButtonProps> = ({ id, controller }) => {
-  const forceUpdate = useContextForceUpdate();
-  const model = controller.fetchModel({ id });
-
-  return (
-    <WButton
-      model={model}
-      onAction={(event) => {
-        controller.buyItem(model, event);
-        forceUpdate();
-      }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-    />
-  );
-};
+import WPerkButton from "./WPerkButton";
 
 const WMetaphysicsPanel: React.FC = () => {
   const forceUpdate = useContextForceUpdate();

@@ -2,31 +2,8 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
-import WButton from "../WButton";
 import WPanel from "../WPanel";
-
-interface WTechButtonProps {
-  id: string;
-  controller: com.nuclearunicorn.game.ui.TechButtonController;
-}
-
-const WTechButton: React.FC<WTechButtonProps> = ({ id, controller }) => {
-  const forceUpdate = useContextForceUpdate();
-  const model = controller.fetchModel({ id });
-
-  return (
-    <WButton
-      model={model}
-      onAction={(event) => {
-        const result = controller.buyItem(model, event);
-        if (result.itemBought) {
-          forceUpdate();
-        }
-      }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-    />
-  );
-};
+import WTechButton from "./WTechButton";
 
 const WTechsPanel: React.FC = () => {
   const forceUpdate = useContextForceUpdate();

@@ -2,29 +2,8 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
-import WButton from "../WButton";
 import WPanel from "../WPanel";
-
-interface WPolicyButtonProps {
-  id: string;
-  controller: classes.ui.PolicyBtnController;
-}
-
-const WPolicyButton: React.FC<WPolicyButtonProps> = ({ id, controller }) => {
-  const forceUpdate = useContextForceUpdate();
-  const model = controller.fetchModel({ id });
-
-  return (
-    <WButton
-      model={model}
-      onAction={(event) => {
-        controller.buyItem(model, event);
-        forceUpdate();
-      }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
-    />
-  );
-};
+import WPolicyButton from "./WPolicyButton";
 
 const WPolicyPanel: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
