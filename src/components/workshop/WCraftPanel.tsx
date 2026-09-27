@@ -26,7 +26,7 @@ const WCraftPanel: React.FC = () => {
               {game.workshop.crafts.map((craft) => (
                 <WCraftButton
                   key={craft.name}
-                  craft={craft}
+                  recipe={craft.name}
                   controller={controller}
                 />
               ))}

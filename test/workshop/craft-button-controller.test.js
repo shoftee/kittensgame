@@ -10,12 +10,12 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
   // A real craft definition served by game.workshop.getCraft / getCraftPrice.
   function craftFor(overrides = {}) {
     return {
-      name: "catnip",
-      label: "Catnip",
+      name: "beam",
+      label: "Wooden Beam",
       value: 0,
       progress: 0.5,
       unlocked: true,
-      description: "Harvest it",
+      description: "Craft it",
       tier: 1,
       progressHandicap: 1,
       isLimitedAmt: false,
@@ -28,9 +28,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
   function modelFor(craft, options = {}) {
     return {
       options: {
-        name: "Catnip",
-        description: "Harvest it",
-        craft: "catnip",
+        recipe: "beam",
         ...options,
       },
       craft,
@@ -53,6 +51,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
       },
       workshop: {
         getCraft: jest.fn(),
+        getCraftPrice: jest.fn(() => []),
         craft: jest.fn(() => true),
       },
       workshopTab: { updateTab: jest.fn() },
@@ -93,9 +92,9 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
 
   describe("initModel / getCraft", () => {
     it("stores the craft on the model", () => {
-      const craft = craftFor({ name: "catnip" });
+      const craft = craftFor({ name: "beam" });
       game.workshop.getCraft.mockReturnValue(craft);
-      const model = controller.initModel({ craft: "catnip" });
+      const model = controller.initModel({ recipe: "beam" });
       expect(model.craft).toBe(craft);
     });
 
@@ -103,7 +102,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
       const craft = craftFor();
       game.workshop.getCraft.mockReturnValue(craft);
       expect(controller.getCraft(modelFor(craft))).toBe(craft);
-      expect(game.workshop.getCraft).toHaveBeenCalledWith("catnip");
+      expect(game.workshop.getCraft).toHaveBeenCalledWith("beam");
     });
   });
 
@@ -125,9 +124,9 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     it("renders label, value, and progress when mechanization is researched", () => {
       game.science.get.mockReturnValue({ researched: true });
       game.toDisplayPercentage.mockReturnValue("75");
-      const craft = craftFor({ label: "Catnip", value: 4, progress: 0.75 });
+      const craft = craftFor({ value: 4, progress: 0.75 });
       const name = controller.getName(modelFor(craft));
-      expect(name).toContain("Catnip");
+      expect(name).toContain("Wooden Beam");
       expect(name).toContain("(4)");
       expect(name).toContain("[75%]");
     });
@@ -148,15 +147,27 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
       expect(name).toContain("[07%]");
     });
 
-    it("defers to the inherited name without mechanization", () => {
+    it("returns the craft label without mechanization", () => {
       game.science.get.mockReturnValue({ researched: false });
-      const inheritedSpy = jest.spyOn(
-        com.nuclearunicorn.game.ui.ButtonController.prototype,
-        "getName",
-      );
-      inheritedSpy.mockReturnValue("plain-name");
-      const name = controller.getName(modelFor(craftFor()));
-      expect(name).toBe("plain-name");
+      const craft = craftFor();
+      const name = controller.getName(modelFor(craft));
+      expect(name).toBe("Wooden Beam");
+    });
+  });
+
+  describe("content", () => {
+    it("owns the craft label and description", () => {
+      const model = controller.fetchModel({ recipe: "beam" });
+
+      expect(model.name).toBe("Wooden Beam");
+      expect(model.description).toBe("Craft it");
+    });
+
+    it("owns the craft price from the workshop", () => {
+      game.workshop.getCraftPrice.mockReturnValue([{ name: "wood", val: 175 }]);
+      const model = controller.fetchModel({ recipe: "beam" });
+
+      expect(model.prices).toEqual([{ name: "wood", val: 175 }]);
     });
   });
 
@@ -164,7 +175,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     it("appends the effectiveness bonus when craftBonus is positive", () => {
       game.getResCraftRatio.mockReturnValue(0.1);
       game.getCraftRatio.mockReturnValue(0);
-      const craft = craftFor({ name: "catnip", description: "Harvest" });
+      const craft = craftFor({ description: "Harvest" });
       const desc = controller.getDescription(modelFor(craft));
       expect(desc).toContain("Harvest");
       expect(desc).toContain("workshop.craftBtn.desc.effectivenessBonus");
@@ -276,13 +287,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     it("builds unassign/assign links when mechanization is researched", () => {
       game.science.get.mockReturnValue({ researched: true });
       game.village.getWorkerKittens.mockReturnValue(100);
-      // sub-inherited fetchModel path: getPrices needs no-prices
-      const model = controller.fetchModel({
-        name: "Catnip",
-        description: "",
-        craft: "catnip",
-        prices: [],
-      });
+      const model = controller.fetchModel({ recipe: "beam" });
       expect(model.assignCraftLinks.length).toBe(4); // +1, +5, +25, +100
       expect(model.unassignCraftLinks.length).toBe(4);
       expect(model.unassignCraftLinks[0].title).toBe("[-]");
@@ -295,12 +300,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     it("omits large-amount links when there are too few engineers", () => {
       game.science.get.mockReturnValue({ researched: true });
       game.village.getWorkerKittens.mockReturnValue(10); // < 100, so +100 omitted
-      const model = controller.fetchModel({
-        name: "Catnip",
-        description: "",
-        craft: "catnip",
-        prices: [],
-      });
+      const model = controller.fetchModel({ recipe: "beam" });
       expect(model.assignCraftLinks.some((l) => l.title === "[+100]")).toBe(
         false,
       );
@@ -312,12 +312,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
 
     it("leaves the link lists empty without mechanization", () => {
       game.science.get.mockReturnValue({ researched: false });
-      const model = controller.fetchModel({
-        name: "Catnip",
-        description: "",
-        craft: "catnip",
-        prices: [],
-      });
+      const model = controller.fetchModel({ recipe: "beam" });
       expect(model.assignCraftLinks).toEqual([]);
       expect(model.unassignCraftLinks).toEqual([]);
     });
@@ -347,12 +342,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     it("assign link handler calls assignCraftJob", () => {
       game.science.get.mockReturnValue({ researched: true });
       game.village.getWorkerKittens.mockReturnValue(100);
-      const model = controller.fetchModel({
-        name: "Catnip",
-        description: "",
-        craft: "catnip",
-        prices: [],
-      });
+      const model = controller.fetchModel({ recipe: "beam" });
       const spy = jest.spyOn(controller, "assignCraftJob");
       model.assignCraftLinks[0].handler();
       expect(spy).toHaveBeenCalledWith(model, 1);
@@ -361,12 +351,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     it("unassign link handler calls unassignCraftJob", () => {
       game.science.get.mockReturnValue({ researched: true });
       game.village.getWorkerKittens.mockReturnValue(100);
-      const model = controller.fetchModel({
-        name: "Catnip",
-        description: "",
-        craft: "catnip",
-        prices: [],
-      });
+      const model = controller.fetchModel({ recipe: "beam" });
       const spy = jest.spyOn(controller, "unassignCraftJob");
       model.unassignCraftLinks[0].handler();
       expect(spy).toHaveBeenCalledWith(model, 1);
@@ -375,12 +360,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     it("large assign link handler passes its amount", () => {
       game.science.get.mockReturnValue({ researched: true });
       game.village.getWorkerKittens.mockReturnValue(100);
-      const model = controller.fetchModel({
-        name: "Catnip",
-        description: "",
-        craft: "catnip",
-        prices: [],
-      });
+      const model = controller.fetchModel({ recipe: "beam" });
       const spy = jest.spyOn(controller, "assignCraftJob");
       const link = model.assignCraftLinks.find((l) => l.title === "[+100]");
       link.handler();
@@ -390,12 +370,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     it("large unassign link handler passes its amount", () => {
       game.science.get.mockReturnValue({ researched: true });
       game.village.getWorkerKittens.mockReturnValue(100);
-      const model = controller.fetchModel({
-        name: "Catnip",
-        description: "",
-        craft: "catnip",
-        prices: [],
-      });
+      const model = controller.fetchModel({ recipe: "beam" });
       const spy = jest.spyOn(controller, "unassignCraftJob");
       const link = model.unassignCraftLinks.find((l) => l.title === "[-25]");
       link.handler();

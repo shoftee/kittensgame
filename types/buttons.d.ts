@@ -19,7 +19,7 @@ interface ButtonOptions {
   twoRow?: boolean;
   isInQueue?: boolean;
   /** CraftButtonController: the craft recipe name (js/workshop.js). */
-  craft?: string;
+  recipe?: string;
   /** JobButtonController: the job name (js/village.js). */
   job?: string;
   /** LoadoutButtonController: the loadout (js/village.js). */

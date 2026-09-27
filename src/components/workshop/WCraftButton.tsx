@@ -5,18 +5,13 @@ import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton, { withFeedbackAll } from "../WButton";
 
 interface WCraftButtonProps {
-  craft: CraftRecipe;
+  recipe: string;
   controller: com.nuclearunicorn.game.ui.CraftButtonController;
 }
 
-const WCraftButton: React.FC<WCraftButtonProps> = ({ craft, controller }) => {
+const WCraftButton: React.FC<WCraftButtonProps> = ({ recipe, controller }) => {
   const forceUpdate = useContextForceUpdate();
-  const model = controller.fetchModel({
-    name: craft.label,
-    description: craft.description,
-    craft: craft.name,
-    prices: game.workshop.getCraftPrice(craft),
-  });
+  const model = controller.fetchModel({ recipe });
 
   const segments = [model.unassignCraftLinks, model.assignCraftLinks];
 
