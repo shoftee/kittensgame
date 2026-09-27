@@ -31,15 +31,11 @@ describe("classes.ui.religion.RefineTearsBtnController", () => {
     };
   }
 
-  // The refine button's real options: prices in tears.
+  // The refine button's model, pinned from the controller's owned content.
   function modelFor({ enabled = true } = {}) {
-    return {
-      options: {
-        prices: [{ name: "tears", val: 10000 }],
-      },
-      prices: [{ name: "tears", val: 10000 }],
-      enabled,
-    };
+    const model = controller.fetchModel({});
+    model.enabled = enabled;
+    return model;
   }
 
   // Route game.resPool.get("sorrow"/"tears") to the given stores (defaulting
@@ -92,9 +88,7 @@ describe("classes.ui.religion.RefineTearsBtnController", () => {
 
   describe("fetchModel", () => {
     it("sets the five, twenty-five, and hundred links", () => {
-      const model = controller.fetchModel({
-        prices: [{ name: "tears", val: 10000 }],
-      });
+      const model = controller.fetchModel({});
 
       expect(model.fiveLink).toBeDefined();
       expect(model.twentyFiveLink).toBeDefined();
@@ -104,14 +98,29 @@ describe("classes.ui.religion.RefineTearsBtnController", () => {
       expect(model.hundredLink.title).toBe("x100");
     });
 
-    it("emits the buyable count on each link for the view to wire up", () => {
-      const model = controller.fetchModel({
-        prices: [{ name: "tears", val: 10000 }],
-      });
+    it("wires each link to refine its own quantity on click", () => {
+      const model = controller.fetchModel({});
+      const buyItemSpy = jest
+        .spyOn(controller, "buyItem")
+        .mockImplementation(() => {});
 
-      expect(model.fiveLink.count).toBe(5);
-      expect(model.twentyFiveLink.count).toBe(25);
-      expect(model.hundredLink.count).toBe(100);
+      model.hundredLink.handler({});
+      expect(buyItemSpy).toHaveBeenCalledWith(model, {}, 100);
+      model.twentyFiveLink.handler({});
+      expect(buyItemSpy).toHaveBeenCalledWith(model, {}, 25);
+      model.fiveLink.handler({});
+      expect(buyItemSpy).toHaveBeenCalledWith(model, {}, 5);
+    });
+
+    it("owns the tears price table", () => {
+      const model = controller.fetchModel({});
+      expect(model.prices).toEqual([{ name: "tears", val: 10000 }]);
+    });
+
+    it("owns the button name and description", () => {
+      const model = controller.fetchModel({});
+      expect(model.name).toBe("$religion.refineTearsBtn.label$");
+      expect(model.description).toBe("$religion.refineTearsBtn.desc$");
     });
   });
 

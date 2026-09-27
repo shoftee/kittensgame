@@ -2821,6 +2821,18 @@ class RefineTearsBtnController
     return result;
   }
 
+  getPrices(_model) {
+    return [{ name: "tears", val: 10000 }];
+  }
+
+  getName(_model) {
+    return $I("religion.refineTearsBtn.label");
+  }
+
+  getDescription(_model) {
+    return $I("religion.refineTearsBtn.desc");
+  }
+
   fetchModel(options) {
     const model = super.fetchModel(options);
     model.fiveLink = this._newLink(model, 5);
@@ -2830,6 +2842,7 @@ class RefineTearsBtnController
   }
 
   _newLink(model, count) {
+    const self = this;
     return {
       visible:
         this.game.opts.showNonApplicableButtons ||
@@ -2837,7 +2850,9 @@ class RefineTearsBtnController
           this.game.resPool.get("sorrow").maxValue - count &&
           this.getCanAfford(model, count) >= count),
       title: "x" + count,
-      count: count,
+      handler: function (event) {
+        self.buyItem(model, event, count);
+      },
     };
   }
 

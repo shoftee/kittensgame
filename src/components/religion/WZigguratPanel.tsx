@@ -85,14 +85,7 @@ const WZigguratPanel: React.FC = () => {
           prices: [{ name: "alicorn", val: 25 }],
         }}
       />
-      <WRefineTearsButton
-        controller={refineTearsController}
-        options={{
-          name: $I("religion.refineTearsBtn.label"),
-          description: $I("religion.refineTearsBtn.desc"),
-          prices: [{ name: "tears", val: 10000 }],
-        }}
-      />
+      <WRefineTearsButton controller={refineTearsController} />
       <WTransformButton
         controller={refineTCController}
         options={{

@@ -123,13 +123,6 @@ interface TransformBtnModel extends ButtonModel<ButtonOptions> {
   allLink: ButtonSegmentModel;
 }
 
-/** The quantity link data RefineTearsBtnController emits; the view owns the handler. */
-interface RefineTearsSegmentModel {
-  title: string;
-  visible: boolean;
-  count: number;
-}
-
 /** The village job button's live job plus assign/unassign link lists. */
 interface JobBtnModel extends ButtonModel<ButtonOptions & { job: string }> {
   job: Job;
@@ -163,10 +156,11 @@ interface BiomeBtnModel extends ButtonModel<ButtonOptions> {
   addLinks: ButtonSegmentModel[];
 }
 
+/** The refine-tears button's quantity links, wired by the controller. */
 interface RefineTearsBtnModel extends ButtonModel<ButtonOptions> {
-  fiveLink: RefineTearsSegmentModel;
-  twentyFiveLink: RefineTearsSegmentModel;
-  hundredLink: RefineTearsSegmentModel;
+  fiveLink: ButtonSegmentModel;
+  twentyFiveLink: ButtonSegmentModel;
+  hundredLink: ButtonSegmentModel;
 }
 
 /** One rendered price line; children are unrolled sub-components. */
