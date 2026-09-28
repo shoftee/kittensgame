@@ -1993,36 +1993,6 @@ registerClass(
 );
 
 /** -------------------------------------
- * 			Feed Elders Button
- ----------------------------------------- */
-
-class FeedEldersButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  getName(_model) {
-    return $I("trade.msg.elders.feed");
-  }
-
-  getDescription(_model) {
-    return $I("trade.msg.elders.feed.desc");
-  }
-
-  clickHandler(_model, event) {
-    const batchSize = event.shiftKey
-      ? 10000
-      : event.ctrlKey || event.metaKey
-        ? (this.game.opts.batchSize ?? 1)
-        : 1;
-    this.game.diplomacy.feedElders(batchSize);
-  }
-}
-
-registerClass(
-  "classes.diplomacy.ui.FeedEldersButtonController",
-  FeedEldersButtonController,
-);
-
-/** -------------------------------------
  * 			Explore Button
  ----------------------------------------- */
 

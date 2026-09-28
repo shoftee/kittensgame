@@ -236,18 +236,6 @@ declare namespace classes.ui.space {
 }
 
 declare namespace classes.diplomacy.ui {
-  declare class FeedEldersButtonController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): ButtonModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    clickHandler(model: ButtonModel, event?: Event): void;
-  }
-
   declare class BcoinTradeButtonController {
     constructor(game: GamePage);
 
