@@ -271,15 +271,102 @@ interface SellOptions {
   seasons?: Record<string, number>;
 }
 
+/** Race names, one per js/diplomacy.js DiplomacyManager.races row. */
+type DiplomacyRaceId =
+  | "lizards"
+  | "sharks"
+  | "griffins"
+  | "nagas"
+  | "zebras"
+  | "spiders"
+  | "dragons"
+  | "leviathans";
+
+/** Policy names, one per js/science.js ScienceManager.policies row. */
+type PolicyId =
+  | "liberty"
+  | "tradition"
+  | "monarchy"
+  | "authocracy"
+  | "republic"
+  | "socialism"
+  | "scientificCommunism"
+  | "liberalism"
+  | "communism"
+  | "fascism"
+  | "technocracy"
+  | "theocracy"
+  | "expansionism"
+  | "transkittenism"
+  | "necrocracy"
+  | "radicalXenophobia"
+  | "diplomacy"
+  | "isolationism"
+  | "zebraRelationsAppeasement"
+  | "zebraRelationsBellicosity"
+  | "knowledgeSharing"
+  | "culturalExchange"
+  | "bigStickPolicy"
+  | "cityOnAHill"
+  | "outerSpaceTreaty"
+  | "militarizeSpace"
+  | "lizardRelationsEcologists"
+  | "lizardRelationsPriests"
+  | "lizardRelationsDiplomats"
+  | "sharkRelationsScribes"
+  | "sharkRelationsMerchants"
+  | "sharkRelationsBotanists"
+  | "griffinRelationsMetallurgists"
+  | "griffinRelationsScouts"
+  | "griffinRelationsMachinists"
+  | "nagaRelationsMasons"
+  | "nagaRelationsCultists"
+  | "nagaRelationsArchitects"
+  | "spiderRelationsGeologists"
+  | "spiderRelationsChemists"
+  | "spiderRelationsPaleontologists"
+  | "dragonRelationsPhysicists"
+  | "dragonRelationsAstrologers"
+  | "dragonRelationsDynamicists"
+  | "stoicism"
+  | "epicurianism"
+  | "carnivale"
+  | "extravagance"
+  | "rationing"
+  | "frugality"
+  | "rationality"
+  | "mysticism"
+  | "stripMining"
+  | "clearCutting"
+  | "environmentalism"
+  | "sustainability"
+  | "fullIndustrialization"
+  | "conservation"
+  | "openWoodlands"
+  | "cryochamberExtraction"
+  | "terraformingInsight"
+  | "spaceBasedTerraforming"
+  | "clearSkies"
+  | "siphoning"
+  | "feedingFrenzy"
+  | "upfrontPayment";
+
 interface Race {
-  name: string;
+  name: DiplomacyRaceId;
   title: string;
   pinned: boolean;
+  /** Excluded from random unlocks; reachable only through their own gates. */
+  hidden?: boolean;
   /** Price-shaped rows ({name, val}); [0] is the caravan cost resource. */
   buys: ResourcePrice[];
   sells: SellOptions[];
   unlocked: boolean;
+  /** Absent for leviathans, which cannot hold an embassy. */
   embassyPrices?: ResourcePrice[];
+  /** Unlocked on the first successful trade (zebras, leviathans). */
+  unlocks?: {
+    policies: PolicyId[];
+  };
   /** Relation value in [-1, 1]; see DiplomacyManager.getFinalStanding. */
   standing: number;
   embassyLevel: number;
@@ -797,8 +884,10 @@ interface DiplomacyManager extends TabManager {
   unlockElders(): void;
   update(): void;
   getAmbassadorEffect(effectName: string): number;
+  /** The seeded races are always present; an unknown id is a bug (it logs and returns null). */
+  get(name: DiplomacyRaceId): Race;
   get(name: string): Race | undefined;
-  getCheapestEmbassy(): string;
+  getCheapestEmbassy(): DiplomacyRaceId | null;
   getMarkerCap(): number;
   onLeavingIW(): void;
   getResourceTradeChance(sellOptions: SellOptions, race: Race): number;

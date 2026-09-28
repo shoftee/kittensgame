@@ -622,7 +622,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
   /**
    * Calculates which race (out of all the unlocked races) has the least expensive embassy.
    * If no race is unlocked, returns null.
-   * @return string | null	The internal name of the race chosen
+   * @return {DiplomacyRaceId | null}	The internal name of the race chosen
    */
   getCheapestEmbassy: function () {
     var priceCoeficient = 1 - this.game.getEffect("embassyCostReduction");
