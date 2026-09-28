@@ -1,10 +1,10 @@
-// Unit tests for classes.ui.religion.RefineTearsBtnController.
-import { classes, com } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+// Unit tests for RefineTearsBtnController.
+import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
+import { RefineTearsBtnController } from "@/src/components/religion/RefineTearsBtnController";
 
-describe("classes.ui.religion.RefineTearsBtnController", () => {
+describe("RefineTearsBtnController", () => {
   let game;
   let controller;
 
@@ -63,15 +63,11 @@ describe("classes.ui.religion.RefineTearsBtnController", () => {
       },
     });
     stubStores();
-    controller = new classes.ui.religion.RefineTearsBtnController(game);
+    controller = new RefineTearsBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.religion.RefineTearsBtnController");
   });
 
   it("inherits from ButtonController", () => {

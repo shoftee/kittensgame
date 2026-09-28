@@ -1,13 +1,14 @@
 import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
+import { usePerMount } from "../hooks";
 import { withFeedbackAll } from "../WButton";
 import WButton from "../WButton";
+import { RefineTearsBtnController } from "./RefineTearsBtnController";
 
-const WRefineTearsButton: React.FC<{
-  controller: RefineTearsBtnControllerLike;
-}> = ({ controller }) => {
+const WRefineTearsButton: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
+  const controller = usePerMount(() => new RefineTearsBtnController(game));
   const model = controller.fetchModel({});
 
   return (

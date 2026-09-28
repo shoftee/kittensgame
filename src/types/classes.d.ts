@@ -178,25 +178,6 @@ declare namespace classes.ui.religion {
   declare class RefineTCBtnController extends TransformBtnController {
     constructor(game: GamePage);
   }
-
-  declare class RefineTearsBtnController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): RefineTearsBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(
-      model: ButtonModel,
-      event?: Event | null,
-      count?: number,
-    ): BuyItemResult;
-    hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
-  }
 }
 
 declare namespace classes.ui.space {

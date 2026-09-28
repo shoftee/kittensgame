@@ -382,18 +382,3 @@ interface TransformBtnControllerLike
     callback?: (result: boolean) => void,
   ): void;
 }
-
-/** The controller surface behind the refine-tears button. */
-interface RefineTearsBtnControllerLike
-  extends com.nuclearunicorn.game.ui.ButtonController {
-  fetchModel(options: ButtonOptions): RefineTearsBtnModel;
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-  buyItem(
-    model: ButtonModel,
-    event?: Event | null,
-    count?: number,
-  ): BuyItemResult;
-  hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
-}
