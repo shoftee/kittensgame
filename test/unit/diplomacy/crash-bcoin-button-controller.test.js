@@ -1,12 +1,13 @@
-// Unit tests for com.nuclearunicorn.game.ui.CrashBcoinButtonController.
+// Unit tests for CrashBcoinButtonController.
 // The controller sells bcoin by crashing it into time crystals: prices come
 // from the crystal economy math in getPrices, and the button is only enabled
 // when the current bcoin price exceeds the 550 mark.
 import { com } from "@/test/helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { CrashBcoinButtonController } from "@/src/components/trade/CrashBcoinButtonController";
 
-describe("com.nuclearunicorn.game.ui.CrashBcoinButtonController", () => {
+describe("CrashBcoinButtonController", () => {
   let restoreDojo;
   let game;
   let controller;
@@ -44,18 +45,12 @@ describe("com.nuclearunicorn.game.ui.CrashBcoinButtonController", () => {
     restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
-    controller = new com.nuclearunicorn.game.ui.CrashBcoinButtonController(
-      game,
-    );
+    controller = new CrashBcoinButtonController(game);
   });
 
   afterEach(() => {
     restoreDojo();
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.CrashBcoinButtonController");
   });
 
   it("inherits from ButtonController", () => {

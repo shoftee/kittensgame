@@ -1083,6 +1083,8 @@ interface PrestigeManager extends TabManager {
   /** Metaphysics panel filter flag (panel checkbox state). */
   hideResearched?: boolean;
   getParagonProductionRatio(): number;
+  /** Burned-paragon ratio, uncapped (js/prestige.js getBurnedParagonRatio). */
+  getBurnedParagonRatio(): number;
   getResetBonusBreakdown(
     paragonPoints: number,
     karmaPoints: number,
