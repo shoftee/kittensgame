@@ -2,6 +2,7 @@ import * as React from "react";
 
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
+import { RefineTimeCrystalBtnController } from "./RefineTimeCrystalBtnController";
 import WRefineTearsButton from "./WRefineTearsButton";
 import WStackableButton from "./WStackableButton";
 import WTransformButton from "./WTransformButton";
@@ -14,7 +15,7 @@ const WZigguratPanel: React.FC = () => {
     () => new classes.ui.religion.SacrificeAlicornsBtnController(game),
   );
   const refineTCController = usePerMount(
-    () => new classes.ui.religion.RefineTCBtnController(game),
+    () => new RefineTimeCrystalBtnController(game),
   );
 
   if (game.bld.get("ziggurat").on <= 0) {

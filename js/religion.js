@@ -2773,46 +2773,6 @@ registerClass(
   SacrificeAlicornsBtnController,
 );
 
-class RefineTCBtnController extends TransformBtnController {
-  constructor(game) {
-    super(game, {
-      gainMultiplier() {
-        return (
-          1 +
-          this.game.getEffect("relicRefineRatio") *
-            this.game.religion
-              .getZU("blackPyramid")
-              .getEffectiveValue(this.game)
-        );
-      },
-      gainedResource: "relic",
-      logTextID: "religion.refineTCsBtn.refine.msg",
-      logfilterID: "tcRefine",
-    });
-  }
-
-  getPrices(_model) {
-    return [{ name: "timeCrystal", val: 25 }];
-  }
-
-  getName(_model) {
-    return $I("religion.refineTCsBtn.label");
-  }
-
-  getDescription(_model) {
-    return $I("religion.refineTCsBtn.desc");
-  }
-
-  updateVisible(model) {
-    model.visible = this.hasResources(model);
-  }
-}
-
-registerClass(
-  "classes.ui.religion.RefineTCBtnController",
-  RefineTCBtnController,
-);
-
 /**
  * A button controller for pacts upgrade
  */

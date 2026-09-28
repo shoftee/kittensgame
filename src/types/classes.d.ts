@@ -174,10 +174,6 @@ declare namespace classes.ui.religion {
   declare class SacrificeAlicornsBtnController extends TransformBtnController {
     constructor(game: GamePage);
   }
-
-  declare class RefineTCBtnController extends TransformBtnController {
-    constructor(game: GamePage);
-  }
 }
 
 declare namespace classes.ui.space {

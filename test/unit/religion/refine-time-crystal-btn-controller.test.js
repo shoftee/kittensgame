@@ -1,8 +1,7 @@
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { RefineTimeCrystalBtnController } from "@/src/components/religion/RefineTimeCrystalBtnController";
 
-describe("classes.ui.religion.RefineTCBtnController", () => {
+describe("RefineTimeCrystalBtnController", () => {
   let game;
   let controller;
 
@@ -15,15 +14,11 @@ describe("classes.ui.religion.RefineTCBtnController", () => {
         })),
       },
     });
-    controller = new classes.ui.religion.RefineTCBtnController(game);
+    controller = new RefineTimeCrystalBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.religion.RefineTCBtnController");
   });
 
   it("owns the refine name, description, and prices", () => {
