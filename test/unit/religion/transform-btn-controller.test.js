@@ -1,14 +1,11 @@
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { TransformBtnController } from "@/src/components/religion/TransformBtnController";
 
-describe("classes.ui.religion.TransformBtnController", () => {
+describe("TransformBtnController", () => {
   let game;
   let controller;
 
-  class TestTransformController
-    extends classes.ui.religion.TransformBtnController
-  {
+  class TestTransformController extends TransformBtnController {
     _gain() {
       return { gainResName: "tears", gainPerBatch: 1 };
     }
@@ -51,10 +48,6 @@ describe("classes.ui.religion.TransformBtnController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.religion.TransformBtnController");
   });
 
   describe("cost and log", () => {
@@ -184,17 +177,15 @@ describe("classes.ui.religion.TransformBtnController", () => {
 
     it("reports success through the callback", () => {
       const model = { prices: [{ name: "unicorns", val: 100 }] };
-      controller.transformFixed(model, 3, null, (bought, res) => {
-        expect(bought).toBe(true);
-        expect(res).toEqual({ reason: "paid-for" });
+      controller.transformFixed(model, 3, null, (result) => {
+        expect(result).toEqual({ itemBought: true, reason: "paid-for" });
       });
     });
 
     it("reports cannot-afford without converting when asked for less than one", () => {
       const model = { prices: [{ name: "unicorns", val: 100 }] };
-      controller.transformFixed(model, 0, null, (bought, res) => {
-        expect(bought).toBe(false);
-        expect(res).toEqual({ reason: "cannot-afford" });
+      controller.transformFixed(model, 0, null, (result) => {
+        expect(result).toEqual({ itemBought: false, reason: "cannot-afford" });
       });
       expect(game.religion._convert).not.toHaveBeenCalled();
     });

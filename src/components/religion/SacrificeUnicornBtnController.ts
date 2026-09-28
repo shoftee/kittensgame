@@ -1,6 +1,6 @@
-export class SacrificeUnicornBtnController
-  extends classes.ui.religion.TransformBtnController
-{
+import { TransformBtnController } from "./TransformBtnController";
+
+export class SacrificeUnicornBtnController extends TransformBtnController {
   _gain(): ResourceConversionGain {
     return {
       gainResName: "tears",
@@ -16,7 +16,7 @@ export class SacrificeUnicornBtnController
     };
   }
 
-  _transform(model: ButtonModel, amt: number): boolean {
+  _transform(model: TransformBtnModel, amt: number): boolean {
     const didWeSacrifice = super._transform(model, amt);
     if (didWeSacrifice) {
       (this.game.stats.getStat("unicornsSacrificed") as Stat).val +=
@@ -25,15 +25,15 @@ export class SacrificeUnicornBtnController
     return didWeSacrifice;
   }
 
-  getPrices(_model: ButtonModel): ResourcePrice[] {
+  getPrices(_model: TransformBtnModel): ResourcePrice[] {
     return [{ name: "unicorns", val: 2500 }];
   }
 
-  getName(_model: ButtonModel): string {
+  getName(_model: TransformBtnModel): string {
     return $I("religion.sacrificeBtn.label");
   }
 
-  getDescription(_model: ButtonModel): string {
+  getDescription(_model: TransformBtnModel): string {
     return $I("religion.sacrificeBtn.desc");
   }
 }

@@ -128,47 +128,6 @@ declare namespace classes.ui {
   }
 }
 
-declare namespace classes.ui.religion {
-  declare class TransformBtnController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): TransformBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
-    getCanAfford(model: ButtonModel): number;
-    transform(
-      model: ButtonModel,
-      divider: number,
-      event?: Event,
-      callback?: (result: boolean) => void,
-    ): void;
-    transformFixed(
-      model: ButtonModel,
-      amt: number,
-      event?: Event,
-      callback?: (result: boolean) => void,
-    ): void;
-    /** What one batch gains; subclasses override. */
-    _gain(): ResourceConversionGain;
-    /** The messages this conversion reports itself with; subclasses override. */
-    _log(): ResourceConversionLog;
-    _cost(model: ButtonModel): ResourceConversionCost;
-    /** Performs the conversion; subclasses override to add their own side effects. */
-    _transform(model: ButtonModel, amt: number): boolean;
-  }
-
-  declare class SacrificeUnicornBtnController extends TransformBtnController {
-    constructor(game: GamePage);
-  }
-}
-
 declare namespace classes.ui.space {
   declare class PlanetBuildingBtnController {
     constructor(game: GamePage);

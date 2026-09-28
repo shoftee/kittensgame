@@ -155,7 +155,10 @@ describe("classes.village.ui.FestivalButtonController", () => {
         "parchment",
         -25000,
       );
-      expect(callback).toHaveBeenCalledWith(true);
+      expect(callback).toHaveBeenCalledWith({
+        itemBought: true,
+        reason: "paid-for",
+      });
     });
 
     it("refuses to hold festivals when the resources ran out, without paying", () => {
@@ -170,7 +173,10 @@ describe("classes.village.ui.FestivalButtonController", () => {
 
       expect(game.village.holdFestival).not.toHaveBeenCalled();
       expect(game.resPool.addResEvent).not.toHaveBeenCalled();
-      expect(callback).toHaveBeenCalledWith(false);
+      expect(callback).toHaveBeenCalledWith({
+        itemBought: false,
+        reason: "cannot-afford",
+      });
     });
   });
 
@@ -197,7 +203,10 @@ describe("classes.village.ui.FestivalButtonController", () => {
         "parchment",
         -250000,
       );
-      expect(callback).toHaveBeenCalledWith(true);
+      expect(callback).toHaveBeenCalledWith({
+        itemBought: true,
+        reason: "paid-for",
+      });
     });
   });
 

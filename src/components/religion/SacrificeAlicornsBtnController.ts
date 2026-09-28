@@ -1,6 +1,6 @@
-export class SacrificeAlicornsBtnController
-  extends classes.ui.religion.TransformBtnController
-{
+import { TransformBtnController } from "./TransformBtnController";
+
+export class SacrificeAlicornsBtnController extends TransformBtnController {
   _gain(): ResourceConversionGain {
     return {
       gainResName: "timeCrystal",
@@ -15,7 +15,7 @@ export class SacrificeAlicornsBtnController
     };
   }
 
-  _transform(model: ButtonModel, amt: number): boolean {
+  _transform(model: TransformBtnModel, amt: number): boolean {
     const didWeSacrifice = super._transform(model, amt);
     if (didWeSacrifice) {
       this.game.upgrade({
@@ -25,15 +25,15 @@ export class SacrificeAlicornsBtnController
     return didWeSacrifice;
   }
 
-  getPrices(_model: ButtonModel): ResourcePrice[] {
+  getPrices(_model: TransformBtnModel): ResourcePrice[] {
     return [{ name: "alicorn", val: 25 }];
   }
 
-  getName(_model: ButtonModel): string {
+  getName(_model: TransformBtnModel): string {
     return $I("religion.sacrificeAlicornsBtn.label");
   }
 
-  getDescription(_model: ButtonModel): string {
+  getDescription(_model: TransformBtnModel): string {
     return $I("religion.sacrificeAlicornsBtn.desc");
   }
 

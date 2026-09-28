@@ -15,8 +15,10 @@ const WRefineTearsButton: React.FC = () => {
     <WButton
       model={model}
       onAction={(event) => {
-        controller.buyItem(model, event);
-        forceUpdate();
+        const result = controller.buyItem(model, event);
+        if (result.itemBought) {
+          forceUpdate();
+        }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
       segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}

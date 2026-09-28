@@ -1,6 +1,6 @@
-export class RefineTimeCrystalBtnController
-  extends classes.ui.religion.TransformBtnController
-{
+import { TransformBtnController } from "./TransformBtnController";
+
+export class RefineTimeCrystalBtnController extends TransformBtnController {
   _gain(): ResourceConversionGain {
     return {
       gainResName: "relic",

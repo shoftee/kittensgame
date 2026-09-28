@@ -238,7 +238,10 @@ interface ButtonSegmentModel {
   cssClass?: string;
   /** Misleading name, actually assigned to the 'title' attribute of the link */
   tooltip?: string;
-  handler: (event: MouseEvent, callback?: (result: boolean) => void) => void;
+  handler: (
+    event: MouseEvent,
+    callback?: (result: BuyItemResult) => void,
+  ) => void;
   /** Undefined renders; false hides the link. */
   visible?: boolean;
   /** React tooltip payload; rendered through WTooltipContent when set. */
@@ -360,25 +363,5 @@ declare namespace com.nuclearunicorn.game.ui {
   export interface PactsBtnController extends BuildingStackableBtnController {}
 }
 
-/** The controller surface behind the unicorn sacrifice / TC refine buttons. */
-interface TransformBtnControllerLike
-  extends com.nuclearunicorn.game.ui.ButtonController {
-  fetchModel(options: ButtonOptions): TransformBtnModel;
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-  hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
-  getCanAfford(model: ButtonModel): number;
-  transform(
-    model: ButtonModel,
-    divider: number,
-    event?: Event,
-    callback?: (result: boolean) => void,
-  ): void;
-  transformFixed(
-    model: ButtonModel,
-    amt: number,
-    event?: Event,
-    callback?: (result: boolean) => void,
-  ): void;
-}
+/** What TransformBtnController.transform/transformFixed report back. */
+type TransformCallback = (result: BuyItemResult) => void;
