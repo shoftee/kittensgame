@@ -1,6 +1,11 @@
 // E2E: the queue panel (WQueue) lets the player add and manage queue items.
 const { test, expect } = require("./fixtures");
-const { loadGame, unlockCatnip } = require("./helpers");
+const {
+  loadGame,
+  unlockCatnip,
+  tooltipInner,
+  tooltipPriceLines,
+} = require("./helpers");
 const { openTimeTab, upgradeButton } = require("./time/helpers");
 
 // Open the right-hand Queue tab so the queue panel is visible and clickable.
@@ -70,15 +75,6 @@ async function queueState(page) {
     length: game.time.queue.queueLength(),
     items: game.time.queue.queueItems.map((i) => i && i.label).filter(Boolean),
   }));
-}
-
-async function tooltipPriceLines(page) {
-  return page.locator("#tooltip .price-block").evaluateAll((blocks) =>
-    blocks.map((block) => {
-      const [name, value] = block.querySelectorAll("span");
-      return [name.textContent.trim(), value.textContent.trim()];
-    }),
-  );
 }
 
 test("a fresh game has an empty queue", async ({ page }) => {
@@ -211,11 +207,13 @@ test("hovering a queued field's label shows its tooltip", async ({ page }) => {
   // is by the time fields can be queued), but the fresh game has no
   // kittens and no stored catnip, so the price renders unaffordable as
   // "0 / 10".
-  const inner = page.locator("#tooltip .tooltip-inner");
+  const inner = tooltipInner(page);
   expect(await inner.locator(".desc").innerHTML()).toBe(
     "Plant some catnip to grow in the village. Fields have +50% production in Spring and -75% production in Winter",
   );
-  expect(await tooltipPriceLines(page)).toEqual([["catnip", "0 / 10"]]);
+  await expect
+    .poll(() => tooltipPriceLines(page))
+    .toEqual([{ name: "catnip", value: "0 / 10", valueClass: "noRes" }]);
   await expect(inner.locator(".effectName")).toHaveText(
     "Catnip production: 0.63/sec",
   );
@@ -246,15 +244,17 @@ test("a queued Fix Cryochamber shows the fix description and cost", async ({
   await label.hover();
   await expect(page.locator("#tooltip")).toBeVisible();
 
-  const inner = page.locator("#tooltip .tooltip-inner");
+  const inner = tooltipInner(page);
   await expect(inner.locator(".desc")).toHaveText(
     "Tear the space-time continuum to get back a Cryochamber before it was used.",
   );
-  expect(await tooltipPriceLines(page)).toEqual([
-    ["temporal flux", "3000"],
-    ["time crystal", "100"],
-    ["void", "500"],
-  ]);
+  await expect
+    .poll(() => tooltipPriceLines(page))
+    .toEqual([
+      { name: "temporal flux", value: "3000", valueClass: "noRes" },
+      { name: "time crystal", value: "100", valueClass: "noRes" },
+      { name: "void", value: "500", valueClass: "noRes" },
+    ]);
 });
 
 test("queueing Fix Cryochamber spends the fix cost to restore a chamber", async ({

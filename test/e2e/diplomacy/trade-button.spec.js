@@ -1,6 +1,6 @@
 // E2E: the diplomacy trade button.
 const { test, expect } = require("../fixtures");
-const { expectApprox } = require("../helpers");
+const { expectApprox, tooltipPriceLines } = require("../helpers");
 const {
   setupDiplomacyTest,
   openTradeTab,
@@ -170,10 +170,13 @@ test.describe("Diplomacy trade button e2e", () => {
       await btn.hover();
       await expect(page.locator("#tooltip")).toBeVisible();
 
-      const mineralsLine = page
-        .locator("#tooltip .price-block")
-        .filter({ has: page.locator("span", { hasText: "minerals" }) });
-      await expect(mineralsLine.locator(".noRes")).toHaveText("500 / 1000");
+      await expect
+        .poll(() => tooltipPriceLines(page))
+        .toEqual([
+          { name: "catpower", value: "50" },
+          { name: "gold", value: "15" },
+          { name: "minerals", value: "500 / 1000", valueClass: "noRes" },
+        ]);
     });
 
     test("marks an over-cap cost with the limit-issue star", async ({
@@ -191,10 +194,13 @@ test.describe("Diplomacy trade button e2e", () => {
       await btn.hover();
       await expect(page.locator("#tooltip")).toBeVisible();
 
-      const mineralsLine = page
-        .locator("#tooltip .price-block")
-        .filter({ has: page.locator("span", { hasText: "minerals" }) });
-      await expect(mineralsLine.locator(".noRes")).toHaveText("500 / 1000*");
+      await expect
+        .poll(() => tooltipPriceLines(page))
+        .toEqual([
+          { name: "catpower", value: "50" },
+          { name: "gold", value: "15" },
+          { name: "minerals", value: "500 / 1000*", valueClass: "noRes" },
+        ]);
     });
 
     test("leaves an affordable cost without the noRes class", async ({
@@ -206,11 +212,13 @@ test.describe("Diplomacy trade button e2e", () => {
       await btn.hover();
       await expect(page.locator("#tooltip")).toBeVisible();
 
-      const mineralsLine = page
-        .locator("#tooltip .price-block")
-        .filter({ has: page.locator("span", { hasText: "minerals" }) });
-      await expect(mineralsLine.locator(".noRes")).toHaveCount(0);
-      await expect(mineralsLine.locator("span").nth(1)).toHaveText("1000");
+      await expect
+        .poll(() => tooltipPriceLines(page))
+        .toEqual([
+          { name: "catpower", value: "50" },
+          { name: "gold", value: "15" },
+          { name: "minerals", value: "1000" },
+        ]);
     });
   });
 

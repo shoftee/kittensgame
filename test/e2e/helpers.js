@@ -195,6 +195,24 @@ function tick() {
   game.render();
 }
 
+const tooltipInner = (page) => page.locator("#tooltip .tooltip-inner");
+
+async function tooltipPriceLines(page) {
+  return page.locator("#tooltip .price-block").evaluateAll((blocks) =>
+    blocks.map((block) => {
+      const [name, value] = block.querySelectorAll("span");
+      const line = { name: name.innerHTML, value: value.textContent.trim() };
+      if (name.className) {
+        line.nameClass = name.className;
+      }
+      if (value.className) {
+        line.valueClass = value.className;
+      }
+      return line;
+    }),
+  );
+}
+
 // Collect every module request URL (search string starting with ?rev_=)
 // made by `page` from this point on. Returns the live array; read it after
 // the boot completes.
@@ -230,4 +248,6 @@ module.exports = {
   unlockVillageTab,
   overrideGameEffects,
   tick,
+  tooltipInner,
+  tooltipPriceLines,
 };

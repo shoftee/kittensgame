@@ -5,7 +5,7 @@
 // "<br>Gain: {0}") and the effect list comes from the challenge's own
 // calculateEffects.
 const { test, expect } = require("../fixtures");
-const { loadGame } = require("../helpers");
+const { loadGame, tooltipInner, tooltipPriceLines } = require("../helpers");
 
 async function openChallengesTab(page) {
   await page.evaluate(() => {
@@ -37,7 +37,7 @@ test.describe("challenge button tooltip", () => {
     await anarchyBtn.hover();
     await expect(page.locator("#tooltip")).toBeVisible();
 
-    const inner = page.locator("#tooltip .tooltip-inner");
+    const inner = tooltipInner(page);
     expect(await inner.locator(".desc").innerHTML()).toBe(
       "Restart the game with kittens acting their own way : kittens are lazy, always eat extra catnip and can't be assigned as leaders.<br><br>Goal: Construct AI Core<br>Gain: Kittens count double for karma",
     );
@@ -46,7 +46,7 @@ test.describe("challenge button tooltip", () => {
     await expect(inner.locator(".effectName")).toHaveText(
       "Master Kitten's skill effect: 20.00%",
     );
-    await expect(inner.locator(".price-block")).toHaveCount(0);
+    await expect.poll(() => tooltipPriceLines(page)).toEqual([]);
     await expect(inner.locator(".flavor")).toHaveCount(0);
   });
 });
