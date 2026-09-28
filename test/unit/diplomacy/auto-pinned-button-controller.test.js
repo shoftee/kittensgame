@@ -1,9 +1,10 @@
-// Unit tests for classes.diplomacy.ui.AutoPinnedButtonController.
-import { classes, com } from "@/test/helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+// Unit tests for AutoPinnedButtonController.
+import { com } from "@/test/helpers/namespaces";
+import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { AutoPinnedButtonController } from "@/src/components/trade/AutoPinnedButtonController";
 
-describe("classes.diplomacy.ui.AutoPinnedButtonController", () => {
+describe("AutoPinnedButtonController", () => {
   let restoreDojo;
   let game;
   let controller;
@@ -15,15 +16,11 @@ describe("classes.diplomacy.ui.AutoPinnedButtonController", () => {
     game = createFakeGame();
     leviathans = { name: "leviathans", pinned: false, autoPinned: false };
     game.diplomacy.get = jest.fn(() => leviathans);
-    controller = new classes.diplomacy.ui.AutoPinnedButtonController(game);
+    controller = new AutoPinnedButtonController(game);
   });
 
   afterEach(() => {
     restoreDojo();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.diplomacy.ui.AutoPinnedButtonController");
   });
 
   it("inherits from ButtonController", () => {

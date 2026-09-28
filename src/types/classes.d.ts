@@ -236,20 +236,6 @@ declare namespace classes.ui.space {
 }
 
 declare namespace classes.diplomacy.ui {
-  declare class AutoPinnedButtonController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): AutoPinnedBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-  }
-
   declare class FeedEldersButtonController {
     constructor(game: GamePage);
 
