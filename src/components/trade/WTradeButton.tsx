@@ -3,12 +3,11 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WButton, { withFeedbackAll } from "../WButton";
+import { TradeButtonController } from "./TradeButtonController";
 
 const WTradeButton: React.FC<{ race: Race }> = ({ race }) => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.TradeButtonController(game),
-  );
+  const controller = usePerMount(() => new TradeButtonController(game));
 
   const model = controller.fetchModel({ race });
 

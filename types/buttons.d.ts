@@ -137,6 +137,13 @@ interface TransformBtnModel extends ButtonModel<ButtonOptions> {
   allLink: ButtonSegmentModel;
 }
 
+/** The trade button's model with its all/half/fifth caravan amount links. */
+interface TradeBtnModel extends ButtonModel<ButtonOptions & { race: Race }> {
+  allLink: ButtonSegmentModel;
+  halfLink: ButtonSegmentModel;
+  fifthLink: ButtonSegmentModel;
+}
+
 /** The village job button's live job plus assign/unassign link lists. */
 interface JobBtnModel extends ButtonModel<ButtonOptions & { job: string }> {
   job: Job;
