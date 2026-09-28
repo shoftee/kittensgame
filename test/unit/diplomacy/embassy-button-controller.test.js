@@ -1,10 +1,11 @@
-// Unit tests for classes.diplomacy.ui.EmbassyButtonController and EmbassyButton.
-import { com, classes } from "@/test/helpers/namespaces";
+// Unit tests for EmbassyButtonController and EmbassyButton.
+import { com } from "@/test/helpers/namespaces";
 import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents, undoHasLabel } from "@/test/helpers/undo";
+import { EmbassyButtonController } from "@/src/components/trade/EmbassyButtonController";
 
-describe("classes.diplomacy.ui.EmbassyButtonController", () => {
+describe("EmbassyButtonController", () => {
   let restoreDojo;
   let game;
   let controller;
@@ -13,7 +14,7 @@ describe("classes.diplomacy.ui.EmbassyButtonController", () => {
     restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
-    controller = new classes.diplomacy.ui.EmbassyButtonController(game);
+    controller = new EmbassyButtonController(game);
   });
 
   afterEach(() => {

@@ -40,7 +40,16 @@ interface BcoinTradeOptions extends ButtonOptions {
 
 /** The embassy button's model with its pin toggle link. */
 interface EmbassyBtnModel extends ButtonModel<EmbassyTooltipOptions> {
+  metaCached?: EmbassyBtnMetadata;
   pinLink: ButtonSegmentModel;
+}
+
+/** The building-metadata row an embassy button's model stands in for. */
+interface EmbassyBtnMetadata {
+  label: string;
+  description: string;
+  val: number;
+  on: number;
 }
 
 /** The auto-pin button's model with its pin toggle link. */

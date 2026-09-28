@@ -407,6 +407,8 @@ interface Policy extends Tech {
   blocked: boolean;
   /** Relation policies recompute this on each description render. */
   lastCalculatedBonus?: number;
+  /** Absent on the policies whose effects live elsewhere (e.g. the scribes). */
+  effects?: Record<string, number>;
 }
 
 interface ScienceManager extends TabManager {
@@ -785,7 +787,7 @@ interface WorkshopManager extends TabManager {
   update(): void;
 }
 
-interface DiplomacyManager {
+interface DiplomacyManager extends TabManager {
   game: GamePage;
   races: Race[];
   baseManpowerCost: number;
@@ -821,6 +823,8 @@ interface DiplomacyManager {
   sellBcoin(isHodl?: boolean): void;
   /** Unlocks one race (deterministic gates first, then random); null on failure. */
   unlockRandomRace(): Race | null;
+  /** Recalculates upgrades and policies gated on the number of embassies. */
+  triggerOnEmbassyCountChanged(): void;
 }
 
 interface VillageManager extends TabManager {
