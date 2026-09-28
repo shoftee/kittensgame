@@ -33,20 +33,6 @@ declare namespace classes.ui {
     onAll(model: ButtonModel): void;
   }
 
-  declare class ChallengeBtnController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): ButtonModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-  }
-
   declare namespace time {
     declare class AccelerateTimeBtnController {
       constructor(game: GamePage);

@@ -1,9 +1,10 @@
-// Unit tests for classes.ui.ChallengeBtnController.
-import { classes, com } from "@/test/helpers/namespaces";
+// Unit tests for ChallengeBtnController.
+import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+import { installDojoStubs } from "@/test/helpers/dojo";
+import { ChallengeBtnController } from "@/src/components/challenges/ChallengeBtnController";
 
-describe("classes.ui.ChallengeBtnController", () => {
+describe("ChallengeBtnController", () => {
   let restoreDojo;
   let game;
   let controller;
@@ -25,15 +26,11 @@ describe("classes.ui.ChallengeBtnController", () => {
       getEffectDisplayParams: jest.fn(),
       opts: {},
     });
-    controller = new classes.ui.ChallengeBtnController(game);
+    controller = new ChallengeBtnController(game);
   });
 
   afterEach(() => {
     restoreDojo();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.ChallengeBtnController");
   });
 
   it("inherits from BuildingBtnController", () => {
@@ -184,17 +181,8 @@ describe("classes.ui.ChallengeBtnController", () => {
   });
 
   describe("getPrices", () => {
-    it("returns deep copy of challenge prices", () => {
-      const model = {
-        metadata: {
-          prices: [{ name: "catnip", val: 100 }],
-        },
-      };
-
-      const prices = controller.getPrices(model);
-
-      expect(prices).toEqual([{ name: "catnip", val: 100 }]);
-      expect(prices).not.toBe(model.metadata.prices);
+    it("is empty, since no challenge has a price", () => {
+      expect(controller.getPrices({})).toEqual([]);
     });
   });
 

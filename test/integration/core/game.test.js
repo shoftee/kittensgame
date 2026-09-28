@@ -1194,8 +1194,8 @@ describe("game", () => {
     const handlerFunction = function (model) {
       handlerResult = model.name;
     };
-    let controller = new com.nuclearunicorn.game.ui.ButtonController(game);
-    let model = controller.fetchModel({
+    const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
+    const model = controller.fetchModel({
       name: "A",
       prices: [],
       handler: handlerFunction,
@@ -1221,24 +1221,6 @@ describe("game", () => {
       expect(handlerResult).toBe(
         '<div class="label"><span class="label-content">A</span></div>',
       );
-    }
-
-    controller = new classes.ui.ChallengeBtnController(game);
-    model = controller.fetchModel({ id: "pacifism" });
-
-    //Toggle pending challenge should be free & always succeed:
-    {
-      expect(model.metadata.pending).toBe(false);
-      const { itemBought, reason } = controller.buyItem(model, null);
-      expect(itemBought).toBe(true);
-      expect(reason).toBe("item-is-free");
-      expect(model.metadata.pending).toBe(true);
-    }
-    {
-      const { itemBought, reason } = controller.buyItem(model, null);
-      expect(itemBought).toBe(true);
-      expect(reason).toBe("item-is-free");
-      expect(model.metadata.pending).toBe(false);
     }
   });
 

@@ -38,6 +38,10 @@ interface BcoinTradeOptions extends ButtonOptions {
   trade: "buy" | "sell";
 }
 
+interface ChallengeBtnOptions extends ButtonOptions {
+  id: string;
+}
+
 /** The embassy button's model with its pin toggle link. */
 interface EmbassyBtnModel extends ButtonModel<EmbassyTooltipOptions> {
   metaCached?: EmbassyBtnMetadata;
