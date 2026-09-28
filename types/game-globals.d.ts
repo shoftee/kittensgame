@@ -641,23 +641,45 @@ interface PactsManager {
  */
 type MetadataReplacer = (key: string, value: unknown) => unknown;
 
+/** What a single batch of a conversion gains. */
+interface ResourceConversionGain {
+  gainResName: string;
+  gainPerBatch: number;
+}
+
+/** What a conversion spends, and what a single batch of it gains. */
+interface ResourceConversionCost extends ResourceConversionGain {
+  spendResName: string;
+  spendResVal: number;
+}
+
+/** The messages a conversion reports itself with. */
+interface ResourceConversionLog {
+  overcapMsgID?: string;
+  logTextID: string;
+  logfilterID: string;
+}
+
 interface ReligionManager extends TabManager {
   faith: number;
   faithRatio: number;
   activeHolyGenocide: number;
   turnHGOff(): void;
   getHasUnlockedUnicornSacrifice(): boolean;
-  sacrificeUnicornsToTarget(amount: number): number;
-  getAvailableUnicornSacrifices(): number;
+  sacrificeUnicornsToTarget(amount: number): void;
   getPact(pactId: string): Pact;
   praise(event?: Event): void;
-  sacrificeAllUnicorns(event?: Event): void;
   update(): void;
   resetFaith(bonusRatio: number, withConfirmation?: boolean): void;
   transcend(): void;
   _getTranscendNextPrice(): number;
-  /** Ziggurat panel's long-lived sacrifice controller (js/religion.js ctor). */
-  unicornSacController: classes.ui.religion.SacrificeUnicornBtnController;
+  /** The conversion engine the ziggurat transform buttons delegate to. */
+  _getCanAfford(conversion: ResourceConversionCost): number;
+  _convert(
+    conversion: ResourceConversionCost,
+    amt: number,
+    log: ResourceConversionLog,
+  ): boolean;
   /** Zodiac/Transcendence/Unicorn/RU upgrade lookups over the religion tables. */
   getTU(id: string): UpgradeMetadata | undefined;
   getRU(id: string): UpgradeMetadata | undefined;
@@ -1502,7 +1524,6 @@ interface GamePage {
   winterCatnipPerTick: number;
   /** Send all kittens without a job hunting; consumes catpower. */
   huntAll(event: Event): void;
-  sacrificeAllUnicorns(event: Event): void;
   /** Move praised faith into the worship pool. */
   praise(event: Event): void;
   getResCraftRatio(name: string): number;

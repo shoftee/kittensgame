@@ -129,21 +129,11 @@ declare namespace classes.ui {
 }
 
 declare namespace classes.ui.religion {
-  interface TransformBtnControllerOpts {
-    updateVisible?(this: TransformBtnController, model: ButtonModel): void;
-    gainedResource?: string;
-    gainMultiplier?(this: TransformBtnController): number;
-    applyAtGain?(this: TransformBtnController, priceCount: number): void;
-    overcapMsgID?: string;
-    logTextID?: string;
-    logfilterID?: string;
-  }
-
   declare class TransformBtnController {
-    constructor(game: GamePage, controllerOpts?: TransformBtnControllerOpts);
+    constructor(game: GamePage);
 
     game: GamePage;
-    controllerOpts: TransformBtnControllerOpts;
+    controllerOpts: ButtonControllerOpts;
     fetchModel(options: ButtonOptions): TransformBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
@@ -165,6 +155,13 @@ declare namespace classes.ui.religion {
       event?: Event,
       callback?: (result: boolean) => void,
     ): void;
+    /** What one batch gains; subclasses override. */
+    _gain(): ResourceConversionGain;
+    /** The messages this conversion reports itself with; subclasses override. */
+    _log(): ResourceConversionLog;
+    _cost(model: ButtonModel): ResourceConversionCost;
+    /** Performs the conversion; subclasses override to add their own side effects. */
+    _transform(model: ButtonModel, amt: number): boolean;
   }
 
   declare class SacrificeUnicornBtnController extends TransformBtnController {

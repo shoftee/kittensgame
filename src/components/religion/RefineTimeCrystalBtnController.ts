@@ -1,23 +1,23 @@
 export class RefineTimeCrystalBtnController
   extends classes.ui.religion.TransformBtnController
 {
-  constructor(game: GamePage) {
-    super(game, {
-      gainMultiplier() {
-        return (
-          1 +
-          this.game.getEffect("relicRefineRatio") *
-            (
-              this.game.religion.getZU(
-                "blackPyramid",
-              ) as ZigguratUpgradeMetadata
-            ).getEffectiveValue(this.game)
-        );
-      },
-      gainedResource: "relic",
+  _gain(): ResourceConversionGain {
+    return {
+      gainResName: "relic",
+      gainPerBatch:
+        1 +
+        this.game.getEffect("relicRefineRatio") *
+          (
+            this.game.religion.getZU("blackPyramid") as ZigguratUpgradeMetadata
+          ).getEffectiveValue(this.game),
+    };
+  }
+
+  _log(): ResourceConversionLog {
+    return {
       logTextID: "religion.refineTCsBtn.refine.msg",
       logfilterID: "tcRefine",
-    });
+    };
   }
 
   getPrices(_model: ButtonModel): ResourcePrice[] {

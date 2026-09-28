@@ -1,20 +1,28 @@
 export class SacrificeUnicornBtnController
   extends classes.ui.religion.TransformBtnController
 {
-  constructor(game: GamePage) {
-    super(game, {
-      gainMultiplier() {
-        return this.game.bld.get("ziggurat").on;
-      },
-      gainedResource: "tears",
-      applyAtGain(priceCount) {
-        (this.game.stats.getStat("unicornsSacrificed") as Stat).val +=
-          priceCount;
-      },
+  _gain(): ResourceConversionGain {
+    return {
+      gainResName: "tears",
+      gainPerBatch: this.game.bld.get("ziggurat").on,
+    };
+  }
+
+  _log(): ResourceConversionLog {
+    return {
       overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
       logTextID: "religion.sacrificeBtn.sacrifice.msg",
       logfilterID: "unicornSacrifice",
-    });
+    };
+  }
+
+  _transform(model: ButtonModel, amt: number): boolean {
+    const didWeSacrifice = super._transform(model, amt);
+    if (didWeSacrifice) {
+      (this.game.stats.getStat("unicornsSacrificed") as Stat).val +=
+        model.prices[0].val * amt;
+    }
+    return didWeSacrifice;
   }
 
   getPrices(_model: ButtonModel): ResourcePrice[] {
@@ -29,8 +37,3 @@ export class SacrificeUnicornBtnController
     return $I("religion.sacrificeBtn.desc");
   }
 }
-
-registerClass(
-  "classes.ui.religion.SacrificeUnicornBtnController",
-  SacrificeUnicornBtnController,
-);

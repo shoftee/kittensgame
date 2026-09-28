@@ -1,4 +1,3 @@
-import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { SacrificeUnicornBtnController } from "@/src/components/religion/SacrificeUnicornBtnController";
 
@@ -13,8 +12,24 @@ describe("SacrificeUnicornBtnController", () => {
       bld: {
         get: jest.fn((name) => ({ on: name === "ziggurat" ? 4 : 0 })),
       },
+      religion: {
+        _getCanAfford: jest.fn(() => 4),
+        _convert: jest.fn(() => true),
+      },
       stats: {
         getStat: jest.fn(() => statStore),
+      },
+      resPool: {
+        get: jest.fn((name) =>
+          name === "unicorns"
+            ? { name: "unicorns", title: "Unicorns", value: 2500, maxValue: 0 }
+            : { name: "tears", title: "Tears", value: 0, maxValue: 0 },
+        ),
+        hasRes: jest.fn(() => true),
+        isStorageLimited: jest.fn(() => false),
+        addResEvent: jest.fn(),
+        payPrices: jest.fn(),
+        resources: [],
       },
     });
     controller = new SacrificeUnicornBtnController(game);
@@ -22,10 +37,6 @@ describe("SacrificeUnicornBtnController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.religion.SacrificeUnicornBtnController");
   });
 
   it("owns the sacrifice name, description, and prices", () => {
@@ -36,22 +47,23 @@ describe("SacrificeUnicornBtnController", () => {
   });
 
   it("gains tears scaled by the ziggurat count", () => {
-    expect(controller.controllerOpts.gainedResource).toBe("tears");
-    expect(controller.controllerOpts.gainMultiplier.call(controller)).toBe(4);
+    expect(controller._gain()).toEqual({
+      gainResName: "tears",
+      gainPerBatch: 4,
+    });
   });
 
-  it("counts sacrificed unicorns through the stat on gain", () => {
-    controller.controllerOpts.applyAtGain.call(controller, 2500);
+  it("credits sacrificed unicorns to the stat on gain", () => {
+    const model = controller.fetchModel({});
+    controller._transform(model, 1);
     expect(statStore.val).toBe(2500);
   });
 
   it("uses the sacrifice log, filter, and overcap message ids", () => {
-    expect(controller.controllerOpts.logTextID).toBe(
-      "religion.sacrificeBtn.sacrifice.msg",
-    );
-    expect(controller.controllerOpts.logfilterID).toBe("unicornSacrifice");
-    expect(controller.controllerOpts.overcapMsgID).toBe(
-      "religion.sacrificeBtn.sacrifice.msg.overcap",
-    );
+    expect(controller._log()).toEqual({
+      overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
+      logTextID: "religion.sacrificeBtn.sacrifice.msg",
+      logfilterID: "unicornSacrifice",
+    });
   });
 });

@@ -6,7 +6,29 @@ describe("SacrificeAlicornsBtnController", () => {
   let controller;
 
   beforeEach(() => {
-    game = createFakeGame();
+    game = createFakeGame({
+      religion: {
+        _getCanAfford: jest.fn(() => 4),
+        _convert: jest.fn(() => true),
+      },
+      resPool: {
+        get: jest.fn((name) =>
+          name === "alicorn"
+            ? { name: "alicorn", title: "Alicorns", value: 25, maxValue: 0 }
+            : {
+                name: "timeCrystal",
+                title: "Time Crystal",
+                value: 0,
+                maxValue: 0,
+              },
+        ),
+        hasRes: jest.fn(() => true),
+        isStorageLimited: jest.fn(() => false),
+        addResEvent: jest.fn(),
+        payPrices: jest.fn(),
+        resources: [],
+      },
+    });
     controller = new SacrificeAlicornsBtnController(game);
   });
 
@@ -23,22 +45,25 @@ describe("SacrificeAlicornsBtnController", () => {
 
   it("gains time crystals boosted by the tc refine ratio", () => {
     game.getEffect.mockReturnValue(0.5);
-    expect(controller.controllerOpts.gainedResource).toBe("timeCrystal");
-    expect(controller.controllerOpts.gainMultiplier.call(controller)).toBe(1.5);
+    expect(controller._gain()).toEqual({
+      gainResName: "timeCrystal",
+      gainPerBatch: 1.5,
+    });
   });
 
   it("unlocks the alicorn-scaled ziggurat upgrades on gain", () => {
-    controller.controllerOpts.applyAtGain.call(controller, 0);
+    const model = controller.fetchModel({});
+    controller._transform(model, 1);
     expect(game.upgrade).toHaveBeenCalledWith({
       zigguratUpgrades: ["skyPalace", "unicornUtopia", "sunspire"],
     });
   });
 
   it("uses the alicorn sacrifice log ids", () => {
-    expect(controller.controllerOpts.logTextID).toBe(
-      "religion.sacrificeAlicornsBtn.sacrifice.msg",
-    );
-    expect(controller.controllerOpts.logfilterID).toBe("alicornSacrifice");
+    expect(controller._log()).toEqual({
+      logTextID: "religion.sacrificeAlicornsBtn.sacrifice.msg",
+      logfilterID: "alicornSacrifice",
+    });
   });
 
   it("is visible while alicorns remain and time crystals are unlocked", () => {

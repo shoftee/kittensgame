@@ -4,6 +4,7 @@ import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
 import { RefineTimeCrystalBtnController } from "./RefineTimeCrystalBtnController";
 import { SacrificeAlicornsBtnController } from "./SacrificeAlicornsBtnController";
+import { SacrificeUnicornBtnController } from "./SacrificeUnicornBtnController";
 import WRefineTearsButton from "./WRefineTearsButton";
 import WStackableButton from "./WStackableButton";
 import WTransformButton from "./WTransformButton";
@@ -15,6 +16,9 @@ const WZigguratPanel: React.FC = () => {
   const alicornsController = usePerMount(
     () => new SacrificeAlicornsBtnController(game),
   );
+  const unicornController = usePerMount(
+    () => new SacrificeUnicornBtnController(game),
+  );
   const refineTCController = usePerMount(
     () => new RefineTimeCrystalBtnController(game),
   );
@@ -25,7 +29,7 @@ const WZigguratPanel: React.FC = () => {
 
   return (
     <WPanel manager={game.religion} title={$I("religion.panel.ziggurat.label")}>
-      <WTransformButton controller={game.religion.unicornSacController} />
+      <WTransformButton controller={unicornController} />
       <WTransformButton controller={alicornsController} />
       <WRefineTearsButton />
       <WTransformButton controller={refineTCController} />

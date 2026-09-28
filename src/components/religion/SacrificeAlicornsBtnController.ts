@@ -1,20 +1,28 @@
 export class SacrificeAlicornsBtnController
   extends classes.ui.religion.TransformBtnController
 {
-  constructor(game: GamePage) {
-    super(game, {
-      gainMultiplier() {
-        return 1 + this.game.getEffect("tcRefineRatio");
-      },
-      gainedResource: "timeCrystal",
-      applyAtGain() {
-        this.game.upgrade({
-          zigguratUpgrades: ["skyPalace", "unicornUtopia", "sunspire"],
-        });
-      },
+  _gain(): ResourceConversionGain {
+    return {
+      gainResName: "timeCrystal",
+      gainPerBatch: 1 + this.game.getEffect("tcRefineRatio"),
+    };
+  }
+
+  _log(): ResourceConversionLog {
+    return {
       logTextID: "religion.sacrificeAlicornsBtn.sacrifice.msg",
       logfilterID: "alicornSacrifice",
-    });
+    };
+  }
+
+  _transform(model: ButtonModel, amt: number): boolean {
+    const didWeSacrifice = super._transform(model, amt);
+    if (didWeSacrifice) {
+      this.game.upgrade({
+        zigguratUpgrades: ["skyPalace", "unicornUtopia", "sunspire"],
+      });
+    }
+    return didWeSacrifice;
   }
 
   getPrices(_model: ButtonModel): ResourcePrice[] {

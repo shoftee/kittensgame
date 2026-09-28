@@ -12,6 +12,8 @@ describe("RefineTimeCrystalBtnController", () => {
         getZU: jest.fn(() => ({
           getEffectiveValue: jest.fn(() => 2),
         })),
+        _getCanAfford: jest.fn(() => 4),
+        _convert: jest.fn(() => true),
       },
     });
     controller = new RefineTimeCrystalBtnController(game);
@@ -30,15 +32,17 @@ describe("RefineTimeCrystalBtnController", () => {
 
   it("gains relics scaled by the refine ratio and black pyramid", () => {
     game.getEffect.mockReturnValue(0.5);
-    expect(controller.controllerOpts.gainedResource).toBe("relic");
-    expect(controller.controllerOpts.gainMultiplier.call(controller)).toBe(2);
+    expect(controller._gain()).toEqual({
+      gainResName: "relic",
+      gainPerBatch: 2,
+    });
   });
 
   it("uses the tc refine log ids", () => {
-    expect(controller.controllerOpts.logTextID).toBe(
-      "religion.refineTCsBtn.refine.msg",
-    );
-    expect(controller.controllerOpts.logfilterID).toBe("tcRefine");
+    expect(controller._log()).toEqual({
+      logTextID: "religion.refineTCsBtn.refine.msg",
+      logfilterID: "tcRefine",
+    });
   });
 
   it("is visible while the price is covered", () => {

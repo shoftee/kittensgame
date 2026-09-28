@@ -1,6 +1,7 @@
 import * as React from "react";
 
-import { useUiUpdate } from "../hooks";
+import { usePerMount, useUiUpdate } from "../hooks";
+import { SacrificeUnicornBtnController } from "../religion/SacrificeUnicornBtnController";
 import WResourceTable from "./WResourceTable";
 import WPins from "./WPins";
 import WCraftTable from "./WCraftTable";
@@ -49,7 +50,13 @@ const WLeftPanel: React.FC = () => {
 
   const canSacrifice =
     game.religion.getHasUnlockedUnicornSacrifice() && !game.isReadOnly();
-  const maxAvailableSacrifices = game.religion.getAvailableUnicornSacrifices();
+  const unicornController = usePerMount(
+    () => new SacrificeUnicornBtnController(game),
+  );
+  const unicornModel = unicornController.fetchModel({});
+  const maxAvailableSacrifices = canSacrifice
+    ? unicornController.getCanAfford(unicornModel)
+    : 0;
 
   let showAdvisor = false;
   if (game.bld.get("field").on > 0) {
@@ -123,7 +130,13 @@ const WLeftPanel: React.FC = () => {
           visibility: maxAvailableSacrifices >= 1 ? "visible" : "hidden",
         }}
       >
-        <a href="#" onClick={(e) => game.sacrificeAllUnicorns(e.nativeEvent)}>
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            unicornController.transform(unicornModel, 1 /*all*/);
+          }}
+        >
           {$I("left.sacrifice")} (
           <span id="fastSacrificeContainerCount" className="pin-link-quantity">
             {game.getDisplayValueExt(maxAvailableSacrifices, false, false, 0)}{" "}

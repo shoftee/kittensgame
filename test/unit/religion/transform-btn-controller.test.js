@@ -5,31 +5,36 @@ import { createFakeGame } from "@/test/helpers/fake-game";
 describe("classes.ui.religion.TransformBtnController", () => {
   let game;
   let controller;
-  let unicorns;
-  let tears;
 
-  function controllerOpts() {
-    return {
-      gainMultiplier: jest.fn(() => 1),
-      gainedResource: "tears",
-      overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
-      logTextID: "religion.sacrificeBtn.sacrifice.msg",
-      logfilterID: "unicornSacrifice",
-    };
+  class TestTransformController
+    extends classes.ui.religion.TransformBtnController
+  {
+    _gain() {
+      return { gainResName: "tears", gainPerBatch: 1 };
+    }
+    _log() {
+      return {
+        overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
+        logTextID: "religion.sacrificeBtn.sacrifice.msg",
+        logfilterID: "unicornSacrifice",
+      };
+    }
   }
 
   beforeEach(() => {
-    unicorns = {
-      name: "unicorns",
-      title: "Unicorns",
-      value: 5000,
-      maxValue: 0,
-    };
-    tears = { name: "tears", title: "Tears", value: 0, maxValue: 100 };
     game = createFakeGame({
-      religion: { id: 2 },
+      religion: {
+        id: 2,
+        _getCanAfford: jest.fn(() => 1000),
+        _convert: jest.fn(() => true),
+      },
       resPool: {
-        get: jest.fn((name) => (name === "unicorns" ? unicorns : tears)),
+        get: jest.fn((name) => ({
+          name,
+          title: name,
+          value: 5000,
+          maxValue: 0,
+        })),
         hasRes: jest.fn(() => true),
         isStorageLimited: jest.fn(() => false),
         addResEvent: jest.fn(),
@@ -41,10 +46,7 @@ describe("classes.ui.religion.TransformBtnController", () => {
       getEffect: jest.fn(() => 0),
     });
     game.opts.showNonApplicableButtons = true;
-    controller = new classes.ui.religion.TransformBtnController(
-      game,
-      controllerOpts(),
-    );
+    controller = new TestTransformController(game);
   });
 
   afterEach(() => {
@@ -55,129 +57,146 @@ describe("classes.ui.religion.TransformBtnController", () => {
     expectRegistered("classes.ui.religion.TransformBtnController");
   });
 
+  describe("cost and log", () => {
+    it("derives the cost from the model's price and the controller opts", () => {
+      const model = { prices: [{ name: "unicorns", val: 500 }] };
+      controller.getCanAfford(model);
+
+      expect(game.religion._getCanAfford).toHaveBeenCalledWith({
+        spendResName: "unicorns",
+        spendResVal: 500,
+        gainResName: "tears",
+        gainPerBatch: 1,
+      });
+    });
+
+    it("resolves gainPerBatch from _gain at conversion time", () => {
+      jest
+        .spyOn(controller, "_gain")
+        .mockReturnValue({ gainResName: "tears", gainPerBatch: 36 });
+      const model = { prices: [{ name: "unicorns", val: 500 }] };
+      controller.getCanAfford(model);
+
+      expect(game.religion._getCanAfford).toHaveBeenCalledWith(
+        expect.objectContaining({ gainPerBatch: 36 }),
+      );
+    });
+
+    it("returns whatever the engine says is affordable", () => {
+      game.religion._getCanAfford.mockReturnValue(7);
+      const model = { prices: [{ name: "unicorns", val: 500 }] };
+
+      expect(controller.getCanAfford(model)).toBe(7);
+    });
+  });
+
   describe("buyItem", () => {
-    it("transforms one batch of unicorns into tears", () => {
-      const model = {
-        options: { prices: [{ name: "unicorns", val: 500 }] },
-        enabled: true,
-        prices: [{ name: "unicorns", val: 500 }],
+    function modelFor(enabled = true, val = 500) {
+      return {
+        options: { prices: [{ name: "unicorns", val }] },
+        enabled,
+        prices: [{ name: "unicorns", val }],
       };
-      const result = controller.buyItem(model, {});
+    }
+
+    it("hands one batch to the engine and reports success", () => {
+      const result = controller.buyItem(modelFor(), {});
 
       expect(result).toEqual({ itemBought: true, reason: "paid-for" });
-      expect(game.resPool.addResEvent).toHaveBeenCalledWith("unicorns", -500);
-      expect(game.resPool.addResEvent).toHaveBeenCalledWith("tears", 1);
+      expect(game.religion._convert).toHaveBeenCalledWith(
+        expect.objectContaining({ spendResName: "unicorns", spendResVal: 500 }),
+        1,
+        {
+          overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
+          logTextID: "religion.sacrificeBtn.sacrifice.msg",
+          logfilterID: "unicornSacrifice",
+        },
+      );
     });
 
     it("refuses to transform when unaffordable", () => {
-      unicorns.value = 100;
-      const model = {
-        options: { prices: [{ name: "unicorns", val: 500 }] },
-        enabled: true,
-        prices: [{ name: "unicorns", val: 500 }],
-      };
-      const result = controller.buyItem(model, {});
+      game.resPool.hasRes.mockReturnValue(false);
+
+      const result = controller.buyItem(modelFor(), {});
 
       expect(result).toEqual({ itemBought: false, reason: "cannot-afford" });
+      expect(game.religion._convert).not.toHaveBeenCalled();
     });
 
-    it("refuses a disabled model without touching the pool", () => {
-      const model = {
-        options: { prices: [{ name: "unicorns", val: 500 }] },
-        enabled: false,
-        prices: [{ name: "unicorns", val: 500 }],
-      };
-      const result = controller.buyItem(model, {});
+    it("refuses a disabled model without touching the engine", () => {
+      const result = controller.buyItem(modelFor(false), {});
 
       expect(result).toEqual({ itemBought: false, reason: "not-enabled" });
+      expect(game.religion._convert).not.toHaveBeenCalled();
     });
 
     it("transforms a bigger batch on shift-click", () => {
-      unicorns.value = 2e6;
-      const model = {
-        options: { prices: [{ name: "unicorns", val: 100 }] },
-        enabled: true,
-        prices: [{ name: "unicorns", val: 100 }],
-      };
-      controller.buyItem(model, { shiftKey: true });
+      controller.buyItem(modelFor(true, 100), { shiftKey: true });
 
-      expect(game.resPool.addResEvent).toHaveBeenCalledWith(
-        "unicorns",
-        -1000000,
+      expect(game.religion._convert).toHaveBeenCalledWith(
+        expect.anything(),
+        10000,
+        expect.anything(),
       );
-      expect(game.resPool.addResEvent).toHaveBeenCalledWith("tears", 10000);
     });
 
     it("transforms a batch of opts.batchSize on ctrl-click", () => {
-      unicorns.value = 1e6;
-      const model = {
-        options: { prices: [{ name: "unicorns", val: 100 }] },
-        enabled: true,
-        prices: [{ name: "unicorns", val: 100 }],
-      };
-      controller.buyItem(model, { ctrlKey: true });
+      controller.buyItem(modelFor(true, 100), { ctrlKey: true });
 
-      expect(game.resPool.addResEvent).toHaveBeenCalledWith("unicorns", -1000);
+      expect(game.religion._convert).toHaveBeenCalledWith(
+        expect.anything(),
+        game.opts.batchSize,
+        expect.anything(),
+      );
+    });
+
+    it("reports cannot-afford when the engine declines the conversion", () => {
+      game.religion._convert.mockReturnValue(false);
+
+      const result = controller.buyItem(modelFor(), {});
+
+      expect(result).toEqual({ itemBought: false, reason: "cannot-afford" });
     });
   });
 
   describe("_transform", () => {
-    it("returns false without side effects when the price exceeds the stock", () => {
-      unicorns.value = 100;
-      const model = {
-        prices: [{ name: "unicorns", val: 500 }],
-      };
-      expect(controller._transform(model, 1)).toBe(false);
-      expect(game.resPool.addResEvent).not.toHaveBeenCalled();
-    });
+    it("passes the engine's verdict straight through", () => {
+      game.religion._convert.mockReturnValue(false);
+      const model = { prices: [{ name: "unicorns", val: 500 }] };
 
-    it("credits the gained resource through addResEvent", () => {
-      game.resPool.addResEvent.mockImplementation((name, delta) =>
-        name === "tears" ? delta : -delta,
-      );
-      const model = {
-        prices: [{ name: "unicorns", val: 250 }],
-      };
-      expect(controller._transform(model, 2)).toBe(true);
-      expect(game.resPool.addResEvent).toHaveBeenCalledWith("tears", 2);
-    });
-
-    it("marks the overcap when the gained resource hits its cap", () => {
-      game.bld.cathPollution = 0;
-      tears.maxValue = 100;
-      game.resPool.addResEvent.mockImplementation((name, delta) =>
-        name === "tears" ? 0 : -delta,
-      );
-      game.getEffect.mockReturnValue(0.5);
-      const model = {
-        prices: [{ name: "unicorns", val: 1 }],
-      };
-      expect(controller._transform(model, 2)).toBe(true);
-      // overcap pollution added: (2 gained-attempted) * 0.5
-      expect(game.bld.cathPollution).toBeCloseTo(1);
+      expect(controller._transform(model, 2)).toBe(false);
     });
   });
 
   describe("transform / transformFixed", () => {
     it("divides the affordable count by the divider", () => {
-      const model = {
-        enabled: true,
-        prices: [{ name: "unicorns", val: 100 }],
-      };
-      controller.transformFixed(model, 0, null, (bought, res) => {
-        expect(bought).toBe(false);
-        expect(res).toEqual({ reason: "cannot-afford" });
-      });
+      game.religion._getCanAfford.mockReturnValue(9);
+      const model = { prices: [{ name: "unicorns", val: 100 }] };
+
+      controller.transform(model, 2, null, () => {});
+
+      expect(game.religion._convert).toHaveBeenCalledWith(
+        expect.anything(),
+        4,
+        expect.anything(),
+      );
     });
 
     it("reports success through the callback", () => {
-      const model = {
-        prices: [{ name: "unicorns", val: 100 }],
-      };
+      const model = { prices: [{ name: "unicorns", val: 100 }] };
       controller.transformFixed(model, 3, null, (bought, res) => {
         expect(bought).toBe(true);
         expect(res).toEqual({ reason: "paid-for" });
       });
+    });
+
+    it("reports cannot-afford without converting when asked for less than one", () => {
+      const model = { prices: [{ name: "unicorns", val: 100 }] };
+      controller.transformFixed(model, 0, null, (bought, res) => {
+        expect(bought).toBe(false);
+        expect(res).toEqual({ reason: "cannot-afford" });
+      });
+      expect(game.religion._convert).not.toHaveBeenCalled();
     });
   });
 

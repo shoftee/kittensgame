@@ -4780,12 +4780,6 @@ class GamePage {
     this.religion.praise();
   }
 
-  /** @param {Event} event */
-  sacrificeAllUnicorns(event) {
-    event.preventDefault();
-    this.religion.sacrificeAllUnicorns();
-  }
-
   /**
    * Updates a perTickValue of resource for UI
    */
