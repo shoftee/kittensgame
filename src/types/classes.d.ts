@@ -249,23 +249,6 @@ declare namespace classes.diplomacy.ui {
   }
 }
 
-declare namespace classes.trade.ui {
-  declare class SendExplorersButtonController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): ButtonModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    clickHandler(model: ButtonModel, event?: Event): void;
-  }
-}
-
 declare namespace classes.village.ui {
   /** Plain-priced village buttons (manage/promote/unwrap). */
   declare class VillageButtonController {

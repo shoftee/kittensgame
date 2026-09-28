@@ -1,12 +1,13 @@
-// Unit tests for classes.trade.ui.SendExplorersButtonController.
+// Unit tests for SendExplorersButtonController.
 // Sending explorers either discovers a new race (notice message) or, when
 // every race has been found, refunds 950 manpower along with a failure
 // message that hints at what the next race would require.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+import { com } from "@/test/helpers/namespaces";
+import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { SendExplorersButtonController } from "@/src/components/trade/SendExplorersButtonController";
 
-describe("classes.trade.ui.SendExplorersButtonController", () => {
+describe("SendExplorersButtonController", () => {
   let restoreDojo;
   let game;
   let controller;
@@ -15,16 +16,12 @@ describe("classes.trade.ui.SendExplorersButtonController", () => {
     restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
-    controller = new classes.trade.ui.SendExplorersButtonController(game);
+    controller = new SendExplorersButtonController(game);
   });
 
   afterEach(() => {
     restoreDojo();
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.trade.ui.SendExplorersButtonController");
   });
 
   it("inherits from ButtonController", () => {
