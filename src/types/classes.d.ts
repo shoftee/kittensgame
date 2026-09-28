@@ -235,20 +235,6 @@ declare namespace classes.ui.space {
   }
 }
 
-declare namespace classes.diplomacy.ui {
-  declare class BcoinTradeButtonController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: BcoinTradeOptions): ButtonModel<BcoinTradeOptions>;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    clickHandler(model: ButtonModel, event?: Event): void;
-  }
-}
-
 declare namespace classes.village.ui {
   /** Plain-priced village buttons (manage/promote/unwrap). */
   declare class VillageButtonController {

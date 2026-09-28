@@ -1874,35 +1874,6 @@ registerClass(
 );
 
 /** -------------------------------------
- * 			Bcoin Trade Button
- ----------------------------------------- */
-
-class BcoinTradeButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  getName(model) {
-    return $I("trade.bcoin." + model.options.trade);
-  }
-
-  getDescription(model) {
-    return $I("trade.bcoin." + model.options.trade + ".desc");
-  }
-
-  clickHandler(model, _event) {
-    if (model.options.trade == "sell") {
-      this.game.diplomacy.sellBcoin();
-      return;
-    }
-    this.game.diplomacy.buyBcoin();
-  }
-}
-
-registerClass(
-  "classes.diplomacy.ui.BcoinTradeButtonController",
-  BcoinTradeButtonController,
-);
-
-/** -------------------------------------
  * 			Trade Button
  ----------------------------------------- */
 

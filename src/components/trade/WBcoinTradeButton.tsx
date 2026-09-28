@@ -3,12 +3,11 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WButton from "../WButton";
+import { BcoinTradeButtonController } from "./BcoinTradeButtonController";
 
 const WBcoinTradeButton: React.FC<{ trade: "buy" | "sell" }> = ({ trade }) => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.diplomacy.ui.BcoinTradeButtonController(game),
-  );
+  const controller = usePerMount(() => new BcoinTradeButtonController(game));
 
   const model = controller.fetchModel({ trade });
 

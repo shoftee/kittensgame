@@ -1,9 +1,10 @@
-// Unit tests for classes.diplomacy.ui.BcoinTradeButtonController.
-import { classes, com } from "@/test/helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+// Unit tests for BcoinTradeButtonController.
+import { com } from "@/test/helpers/namespaces";
+import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { BcoinTradeButtonController } from "@/src/components/trade/BcoinTradeButtonController";
 
-describe("classes.diplomacy.ui.BcoinTradeButtonController", () => {
+describe("BcoinTradeButtonController", () => {
   let restoreDojo;
   let game;
   let controller;
@@ -12,7 +13,7 @@ describe("classes.diplomacy.ui.BcoinTradeButtonController", () => {
     restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
-    controller = new classes.diplomacy.ui.BcoinTradeButtonController(game);
+    controller = new BcoinTradeButtonController(game);
     game.diplomacy.buyBcoin = jest.fn();
     game.diplomacy.sellBcoin = jest.fn();
   });
@@ -20,10 +21,6 @@ describe("classes.diplomacy.ui.BcoinTradeButtonController", () => {
   afterEach(() => {
     restoreDojo();
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.diplomacy.ui.BcoinTradeButtonController");
   });
 
   it("inherits from ButtonController", () => {
