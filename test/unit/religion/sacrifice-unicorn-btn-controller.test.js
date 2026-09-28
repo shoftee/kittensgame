@@ -1,8 +1,8 @@
-import { classes } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { SacrificeUnicornBtnController } from "@/src/components/religion/SacrificeUnicornBtnController";
 
-describe("classes.ui.religion.SacrificeUnicornBtnController", () => {
+describe("SacrificeUnicornBtnController", () => {
   let game;
   let controller;
   let statStore;
@@ -17,7 +17,7 @@ describe("classes.ui.religion.SacrificeUnicornBtnController", () => {
         getStat: jest.fn(() => statStore),
       },
     });
-    controller = new classes.ui.religion.SacrificeUnicornBtnController(game);
+    controller = new SacrificeUnicornBtnController(game);
   });
 
   afterEach(() => {

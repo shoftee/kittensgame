@@ -137,6 +137,7 @@ try {
   require("../js/workshop");
   require("../js/diplomacy");
   require("../js/religion");
+  require("../src/components/religion/SacrificeUnicornBtnController.ts");
   require("../js/achievements");
   require("../js/settings");
 

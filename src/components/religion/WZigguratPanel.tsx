@@ -3,6 +3,7 @@ import * as React from "react";
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
 import { RefineTimeCrystalBtnController } from "./RefineTimeCrystalBtnController";
+import { SacrificeAlicornsBtnController } from "./SacrificeAlicornsBtnController";
 import WRefineTearsButton from "./WRefineTearsButton";
 import WStackableButton from "./WStackableButton";
 import WTransformButton from "./WTransformButton";
@@ -12,7 +13,7 @@ const WZigguratPanel: React.FC = () => {
     () => new com.nuclearunicorn.game.ui.ZigguratBtnController(game),
   );
   const alicornsController = usePerMount(
-    () => new classes.ui.religion.SacrificeAlicornsBtnController(game),
+    () => new SacrificeAlicornsBtnController(game),
   );
   const refineTCController = usePerMount(
     () => new RefineTimeCrystalBtnController(game),

@@ -1,22 +1,17 @@
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { SacrificeAlicornsBtnController } from "@/src/components/religion/SacrificeAlicornsBtnController";
 
-describe("classes.ui.religion.SacrificeAlicornsBtnController", () => {
+describe("SacrificeAlicornsBtnController", () => {
   let game;
   let controller;
 
   beforeEach(() => {
     game = createFakeGame();
-    controller = new classes.ui.religion.SacrificeAlicornsBtnController(game);
+    controller = new SacrificeAlicornsBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.religion.SacrificeAlicornsBtnController");
   });
 
   it("owns the alicorn sacrifice name, description, and prices", () => {
