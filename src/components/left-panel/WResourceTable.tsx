@@ -4,23 +4,21 @@ import clsx from "clsx";
 import WResourceRow from "./WResourceRow";
 import WHoverHelp from "../WHoverHelp";
 
-interface WResourceTableProps {
-  resources: GameResource[];
-  highlightedResources: string[];
-}
-
 declare global {
   interface Window {
-    WResourceTable: React.FC<WResourceTableProps>;
+    WResourceTable: React.FC;
   }
 }
 
-const WResourceTable: React.FC<WResourceTableProps> = ({
-  resources,
-  highlightedResources,
-}) => {
+const WResourceTable: React.FC = () => {
   const [isEditMode, setIsEditMode] = React.useState(false);
   const [isCollapsed, setIsCollapsed] = React.useState(false);
+
+  const resources: GameResource[] = [
+    ...(game.resPool.resources as GameResource[]),
+    ...(game.resPool.getPseudoResources() as GameResource[]),
+  ];
+  const highlightedResources = game.getRequiredResources(game.selectedBuilding);
 
   const resRows: React.ReactNode[] = [];
   for (const name in resources) {

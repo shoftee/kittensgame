@@ -642,8 +642,6 @@ class DesktopUI extends UISystem {
   update() {
     //TODO: use ui managers?
     this.updateTabs();
-    this.updateFastHunt();
-    this.updateFastPraise();
     this.updateUndoButton();
     this.updateAdvisors();
 
@@ -682,32 +680,6 @@ class DesktopUI extends UISystem {
 
       if (tab.tabId == this.activeTabId) {
         tab.update();
-      }
-    }
-  }
-
-  updateFastHunt() {
-    if (!this.fastHuntContainer) {
-      this.fastHuntContainer = dojo.byId("fastHuntContainer");
-    }
-  }
-
-  updateFastPraise() {
-    if (!this.fastPraiseContainer) {
-      this.fastPraiseContainer = dojo.byId("fastPraiseContainer");
-    }
-
-    if (!this.fastPraiseContainer) {
-      return;
-    }
-
-    if (this.game.religion.faith > 0) {
-      if (this.fastPraiseContainer.style.visibility == "hidden") {
-        this.fastPraiseContainer.style.visibility = "visible";
-      }
-    } else {
-      if (this.fastPraiseContainer.style.visibility == "visible") {
-        this.fastPraiseContainer.style.visibility = "hidden";
       }
     }
   }
