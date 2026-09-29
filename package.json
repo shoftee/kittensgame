@@ -14,7 +14,7 @@
     "lint": "yarn eslint . --quiet && tsc -p jsconfig.json && tsc --noEmit -p tsconfig.json",
     "format": "prettier . --write --cache --cache-strategy metadata",
     "format:check": "prettier . --check --cache --cache-strategy metadata",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --max-failures=5",
     "typecheck": "tsc -p tsconfig.json",
     "start": "vite"
   },
