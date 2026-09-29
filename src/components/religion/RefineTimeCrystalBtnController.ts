@@ -7,9 +7,7 @@ export class RefineTimeCrystalBtnController extends TransformBtnController {
       gainPerBatch:
         1 +
         this.game.getEffect("relicRefineRatio") *
-          (
-            this.game.religion.getZU("blackPyramid") as ZigguratUpgradeMetadata
-          ).getEffectiveValue(this.game),
+          this.game.religion.getZU("blackPyramid").getEffectiveValue(this.game),
     };
   }
 

@@ -3,11 +3,12 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton, { withFeedbackAll } from "../WButton";
+import { ZigguratBtnController } from "./ZigguratBtnController";
 
 const WStackableButton: React.FC<{
   controller:
     | com.nuclearunicorn.game.ui.ReligionBtnController
-    | com.nuclearunicorn.game.ui.ZigguratBtnController
+    | ZigguratBtnController
     | classes.ui.TranscendenceBtnController
     | com.nuclearunicorn.game.ui.PactsBtnController;
   options: ButtonOptions;
@@ -23,8 +24,10 @@ const WStackableButton: React.FC<{
         model.togglable && model.metadata.on > 0 && "bldEnabled",
       )}
       onAction={(event) => {
-        controller.buyItem(model, event);
-        forceUpdate();
+        const result = controller.buyItem(model, event);
+        if (result.itemBought) {
+          forceUpdate();
+        }
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
       segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}

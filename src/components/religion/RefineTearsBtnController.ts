@@ -28,7 +28,7 @@ export class RefineTearsBtnController
   }
 
   updateVisible(model: RefineTearsBtnModel): void {
-    model.visible = Boolean(this.game.religion.getZU("blackPyramid")?.unlocked);
+    model.visible = Boolean(this.game.religion.getZU("blackPyramid").unlocked);
   }
 
   fetchModel(options: ButtonOptions): RefineTearsBtnModel {

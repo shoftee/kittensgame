@@ -6,13 +6,10 @@ import { RefineTimeCrystalBtnController } from "./RefineTimeCrystalBtnController
 import { SacrificeAlicornsBtnController } from "./SacrificeAlicornsBtnController";
 import { SacrificeUnicornBtnController } from "./SacrificeUnicornBtnController";
 import WRefineTearsButton from "./WRefineTearsButton";
-import WStackableButton from "./WStackableButton";
 import WTransformButton from "./WTransformButton";
+import WZigguratUpgrades from "./WZigguratUpgrades";
 
 const WZigguratPanel: React.FC = () => {
-  const zigguratController = usePerMount(
-    () => new com.nuclearunicorn.game.ui.ZigguratBtnController(game),
-  );
   const alicornsController = usePerMount(
     () => new SacrificeAlicornsBtnController(game),
   );
@@ -33,13 +30,7 @@ const WZigguratPanel: React.FC = () => {
       <WTransformButton controller={alicornsController} />
       <WRefineTearsButton />
       <WTransformButton controller={refineTCController} />
-      {game.religion.zigguratUpgrades.map((upgr) => (
-        <WStackableButton
-          key={upgr.name}
-          controller={zigguratController}
-          options={{ id: upgr.name }}
-        />
-      ))}
+      <WZigguratUpgrades />
     </WPanel>
   );
 };

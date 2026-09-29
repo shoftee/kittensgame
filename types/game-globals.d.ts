@@ -694,6 +694,7 @@ interface ReligionManager extends TabManager {
   transcendenceUpgrades: ReligionUpgradeMetadata[];
   zigguratUpgrades: ZigguratUpgradeMetadata[];
   religionUpgrades: ReligionUpgradeMetadata[];
+  getZU(id: ZigguratUpgradeName): ZigguratUpgradeMetadata;
   getZU(id: string): ZigguratUpgradeMetadata | undefined;
   getCorruptionPerTick(pretendExistNecrocorn?: boolean): number;
   corruptionCached: CorruptionCache | null;
@@ -769,7 +770,21 @@ interface ZebraUpgradeMetadata extends UpgradeMetadata {
   label: string;
 }
 
+/** Ziggurat upgrade names, one per js/religion.js zigguratUpgrades row. */
+type ZigguratUpgradeName =
+  | "unicornTomb"
+  | "ivoryTower"
+  | "ivoryCitadel"
+  | "skyPalace"
+  | "unicornUtopia"
+  | "sunspire"
+  | "marker"
+  | "unicornGraveyard"
+  | "unicornNecropolis"
+  | "blackPyramid";
+
 interface ZigguratUpgradeMetadata extends UpgradeMetadata {
+  name: ZigguratUpgradeName;
   label: string;
   limitBuild: boolean;
   effectsPreDeficit: unknown[];
@@ -1485,6 +1500,8 @@ interface GamePage {
   selectedBuilding: Building | null;
   /** Cached global effect value, 0 when absent. */
   getEffect(effectName: string): number;
+  /** Applies diminishing returns, approaching ±limit asymptotically. */
+  getLimitedDR(effect: number, limit: number): number;
   getEffectMeta(effectName: string): EffectMeta;
   getEffectDisplayParams(
     effectName: string,

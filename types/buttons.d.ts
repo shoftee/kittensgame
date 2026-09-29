@@ -77,6 +77,7 @@ interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
   highlightUnavailable: boolean;
   resourceIsLimited: boolean;
   multiplyEffects: boolean;
+  tooltipName?: boolean;
   /** Highlights the priced resources in the left panel while hovered. */
   hasResourceHover?: boolean;
   /** Used for tooltip rendering (queued embassies) */
@@ -104,7 +105,9 @@ interface UseHeatBtnModel extends ButtonModel<ButtonOptions> {
 }
 
 /** Model fields the building-button controllers attach in fetchModel. */
-interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
+interface BuildingBtnModel<
+  O extends ButtonOptions = ButtonOptions,
+> extends ButtonModel<O> {
   metadata: any;
   togglable?: boolean;
   togglableOnOffLink?: ButtonSegmentModel;
@@ -123,6 +126,22 @@ interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
 /** RefineCatnipButtonController's bulk-refine link (src/components/buildings/RefineCatnipButtonController.ts). */
 interface RefineCatnipBtnModel extends ButtonModel<ButtonOptions> {
   x100Link: ButtonSegmentModel;
+}
+
+/** The ziggurat upgrade row a ziggurat button's model stands in for. */
+interface ZigguratBtnMetadata extends ZigguratUpgradeMetadata {
+  prices: ResourcePrice[];
+  priceRatio: number;
+}
+
+interface ZigguratButtonOptions extends ButtonOptions {
+  id: ZigguratUpgradeName;
+}
+
+/** ZigguratBtnController's model, with its cached ziggurat upgrade row. */
+interface ZigguratBtnModel extends BuildingBtnModel<ZigguratButtonOptions> {
+  metaCached?: ZigguratBtnMetadata;
+  metadata: ZigguratBtnMetadata;
 }
 
 /** The craft-button model's engineer-assignment link lists (src/components/workshop/CraftButtonController.ts). */
@@ -216,7 +235,6 @@ interface EffectModel {
 interface ButtonTooltipModel<
   O extends ButtonOptions = ButtonOptions,
 > extends ButtonModel<O> {
-  tooltipName?: boolean;
   metadata?: ButtonTooltipMetadata;
   priceModels?: PriceLineModel[];
   effectModels?: EffectModel[];
@@ -357,8 +375,6 @@ declare namespace com.nuclearunicorn.game.ui {
   }
 
   export interface ReligionBtnController extends BuildingStackableBtnController {}
-
-  export interface ZigguratBtnController extends BuildingStackableBtnController {}
 
   export interface PactsBtnController extends BuildingStackableBtnController {}
 }
