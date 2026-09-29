@@ -3,11 +3,12 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton, { withFeedbackAll } from "../WButton";
+import { ReligionBtnController } from "./ReligionBtnController";
 import { ZigguratBtnController } from "./ZigguratBtnController";
 
 const WStackableButton: React.FC<{
   controller:
-    | com.nuclearunicorn.game.ui.ReligionBtnController
+    | ReligionBtnController
     | ZigguratBtnController
     | classes.ui.TranscendenceBtnController
     | com.nuclearunicorn.game.ui.PactsBtnController;

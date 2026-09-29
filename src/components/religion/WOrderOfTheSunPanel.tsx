@@ -3,15 +3,14 @@ import * as React from "react";
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
 import { PraiseBtnController } from "./PraiseBtnController";
+import { ReligionBtnController } from "./ReligionBtnController";
 import { ResetFaithBtnController } from "./ResetFaithBtnController";
 import WStackableButton from "./WStackableButton";
 import { TranscendBtnController } from "./TranscendBtnController";
 import WModernButton from "./WModernButton";
 
 const WOrderOfTheSunPanel: React.FC = () => {
-  const religionController = usePerMount(
-    () => new com.nuclearunicorn.game.ui.ReligionBtnController(game),
-  );
+  const religionController = usePerMount(() => new ReligionBtnController(game));
   const praiseController = usePerMount(() => new PraiseBtnController(game));
   const adoreController = usePerMount(() => new ResetFaithBtnController(game));
   const transcendController = usePerMount(

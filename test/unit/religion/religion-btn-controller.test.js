@@ -1,10 +1,11 @@
-// Unit tests for com.nuclearunicorn.game.ui.ReligionBtnController — the
+// Unit tests for ReligionBtnController — the
 // controller behind religion-upgrade (RU) buttons.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { com } from "@/test/helpers/namespaces";
 import { captureUndoEvents } from "@/test/helpers/undo";
+import { ReligionBtnController } from "@/src/components/religion/ReligionBtnController";
 
 function ruModel(overrides = {}) {
   return {
@@ -21,7 +22,7 @@ function ruModel(overrides = {}) {
   };
 }
 
-describe("com.nuclearunicorn.game.ui.ReligionBtnController", () => {
+describe("ReligionBtnController", () => {
   let game;
   let controller;
 
@@ -31,7 +32,7 @@ describe("com.nuclearunicorn.game.ui.ReligionBtnController", () => {
     game.religion.id = 2;
     game.religion.faith = 100;
     game.village.getEffectLeader = jest.fn((_trait, prices) => prices);
-    controller = new com.nuclearunicorn.game.ui.ReligionBtnController(game);
+    controller = new ReligionBtnController(game);
   });
 
   afterEach(() => {

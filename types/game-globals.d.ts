@@ -682,7 +682,8 @@ interface ReligionManager extends TabManager {
   ): boolean;
   /** Zodiac/Transcendence/Unicorn/RU upgrade lookups over the religion tables. */
   getTU(id: string): UpgradeMetadata | undefined;
-  getRU(id: string): UpgradeMetadata | undefined;
+  getRU(id: ReligionUpgradeName): ReligionUpgradeMetadata;
+  getRU(id: string): ReligionUpgradeMetadata | undefined;
   getApocryphaResetBonus(bonusRatio?: number): number;
   getApocryphaBonus(): number;
   getSolarRevolutionRatio(): number;
@@ -748,7 +749,22 @@ interface WorkshopUpgradeMetadata extends UpgradeMetadata {
   label: string;
 }
 
+/** Religion upgrade names, one per js/religion.js religionUpgrades row. */
+type ReligionUpgradeName =
+  | "solarchant"
+  | "scholasticism"
+  | "goldenSpire"
+  | "sunAltar"
+  | "stainedGlass"
+  | "solarRevolution"
+  | "basilica"
+  | "templars"
+  | "apocripha"
+  | "transcendence"
+  | "frescoes";
+
 interface ReligionUpgradeMetadata extends UpgradeMetadata {
+  name: ReligionUpgradeName;
   label: string;
   faith: number;
 }
@@ -1003,6 +1019,7 @@ interface VillageManager extends TabManager {
   ): number;
   /** Leader bonus for `trait` (a Trait name); computed from the live leader, ignoring defaultObject. */
   getEffectLeader(trait: string, defaultObject?: number): number;
+  getEffectLeader<T>(trait: string, defaultObject: T): T;
   huntAll(event?: Event): void;
   huntFifth(): void;
   huntHalf(): void;

@@ -144,6 +144,16 @@ interface ZigguratBtnModel extends BuildingBtnModel<ZigguratButtonOptions> {
   metadata: ZigguratBtnMetadata;
 }
 
+interface ReligionButtonOptions extends ButtonOptions {
+  id: ReligionUpgradeName;
+}
+
+/** ReligionBtnController's model, with its cached religion upgrade row. */
+interface ReligionBtnModel extends BuildingBtnModel<ReligionButtonOptions> {
+  metaCached?: ReligionUpgradeMetadata;
+  metadata: ReligionUpgradeMetadata;
+}
+
 /** The craft-button model's engineer-assignment link lists (src/components/workshop/CraftButtonController.ts). */
 interface CraftBtnModel extends ButtonModel<ButtonOptions> {
   /** The CraftRecipe this button crafts. */
@@ -373,8 +383,6 @@ declare namespace com.nuclearunicorn.game.ui {
     renameLoadout(loadout: Loadout): void;
     deleteLoadout(loadout: Loadout): void;
   }
-
-  export interface ReligionBtnController extends BuildingStackableBtnController {}
 
   export interface PactsBtnController extends BuildingStackableBtnController {}
 }
