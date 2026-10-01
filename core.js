@@ -1633,12 +1633,6 @@ class BuildingStackableBtnController extends BuildingBtnController {
     } else if (!meta.on || (meta.on && !meta.noStackable)) {
       // do nothing
     } else if (meta.on && meta.noStackable) {
-      // TODO: with resourceIsLimited also set, the themes colour a
-      // .disabled.limited title red (theme_*.css), so a completed upgrade
-      // reads as "you cannot buy this right now" long before transcendence has
-      // been researched -- giving away that repeatability is still to come.
-      // The capped price is only the notional next level, so it should not be
-      // flagged as limited until transcendence is researched.
       model.enabled = false;
     }
   }

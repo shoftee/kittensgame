@@ -2930,3 +2930,8 @@ p.m0 {
     margin-bottom: 0.5em;
   }
 }
+
+.worshipText {
+  display: inline-block;
+  margin-bottom: 10px;
+}

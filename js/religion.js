@@ -2241,9 +2241,8 @@ dojo.declare(
           description: bld.description,
           building: bld.name,
         };
-        props.controller = new com.nuclearunicorn.game.ui.ReligionBtnController(
-          this.game,
-        );
+        props.controller =
+          new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(this.game);
         var model = props.controller.fetchModel(props);
         model.refundPercentage = 1.0; //full refund for undo
         props.controller.sellInternal(
@@ -2259,9 +2258,8 @@ dojo.declare(
           description: bld.description,
           building: bld.name,
         };
-        props.controller = new com.nuclearunicorn.game.ui.ReligionBtnController(
-          this.game,
-        );
+        props.controller =
+          new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(this.game);
         var model = props.controller.fetchModel(props);
 
         //The meat of the function: un-sell the buildings.

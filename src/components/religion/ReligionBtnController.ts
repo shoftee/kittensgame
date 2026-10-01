@@ -108,8 +108,3 @@ export class ReligionBtnController
     return super.getLinks(model);
   }
 }
-
-registerClass(
-  "com.nuclearunicorn.game.ui.ReligionBtnController",
-  ReligionBtnController,
-);

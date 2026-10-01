@@ -129,7 +129,7 @@ try {
   require("../core");
   require("../src/components/trade/EmbassyButtonController.ts");
   require("../src/components/religion/ZigguratBtnController.ts");
-  require("../src/components/religion/ReligionBtnController.ts");
+  require("../src/components/religion/OrderOfTheSunBtnController.ts");
 
   require("../js/resources");
   require("../js/calendar");

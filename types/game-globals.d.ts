@@ -725,6 +725,7 @@ interface UpgradeMetadata {
   name: string;
   val?: number;
   on?: number;
+  noStackable?: boolean;
   researched?: boolean;
   unlocked?: boolean;
   defaultUnlocked?: boolean;
@@ -738,6 +739,7 @@ interface UpgradeMetadata {
   description?: string;
   /** Perk/challenge chains: type-keyed name lists fed to GamePage.unlock. */
   unlocks?: Record<string, string[]>;
+  upgrades?: Record<string, string[]>;
   /** RU reprice and TU unlock rules recomputed from the live game state. */
   calculateEffects?(self: UpgradeMetadata, game: GamePage): void;
   /** Tier gates (mausoleum, darkParacosm) rechecked on transcend/load. */
