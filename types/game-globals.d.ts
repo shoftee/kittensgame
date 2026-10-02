@@ -1855,10 +1855,10 @@ interface GamePage {
   getResourcePerTickConvertion(resName: string): number;
   getDisplayValueExt(
     value: number | string,
-    prefix?: boolean | string,
+    prefix?: boolean | string | null,
     usePerTickHack?: boolean,
     precision?: number,
-    postfix?: boolean | string,
+    postfix?: string,
   ): string;
   getResourcePerDay(resName: string): number;
   getResourceOnYearProduction(resName: string): number;
