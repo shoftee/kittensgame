@@ -132,6 +132,8 @@ try {
   require("../src/components/religion/OrderOfTheSunBtnController.ts");
   require("../src/components/science/TechButtonController.ts");
   require("../src/components/science/PolicyBtnController.ts");
+  require("../src/components/workshop/UpgradeButtonController.ts");
+  require("../src/components/workshop/ZebraUpgradeButtonController.ts");
 
   require("../js/resources");
   require("../js/calendar");

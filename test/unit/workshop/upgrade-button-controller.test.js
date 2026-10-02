@@ -4,6 +4,7 @@
 import { com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { UpgradeButtonController } from "@/src/components/workshop/UpgradeButtonController";
 
 describe("com.nuclearunicorn.game.ui.UpgradeButtonController", () => {
   let game;
@@ -18,7 +19,7 @@ describe("com.nuclearunicorn.game.ui.UpgradeButtonController", () => {
       getChallenge: jest.fn(),
     };
     game.village.getEffectLeader = jest.fn((_trait, prices) => prices);
-    controller = new com.nuclearunicorn.game.ui.UpgradeButtonController(game);
+    controller = new UpgradeButtonController(game);
   });
 
   afterEach(() => {

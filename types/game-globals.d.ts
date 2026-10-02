@@ -592,6 +592,7 @@ interface ChallengesManager extends TabManager {
   isActive(challengeId: string): boolean;
   challenges: Challenge[];
   reserves: ReservesManager;
+  getChallenge(challengeId: "unicornTears"): UnicornTearsChallenge;
   getChallenge(challengeId: string): Challenge;
   anyChallengeActive(): boolean;
   getCountPending(): number;
@@ -638,6 +639,10 @@ interface Challenge {
   sumPricesWeighted?(prices: { name: string; val: number }[]): number;
   _getResWeight?(resName: string): number;
   resWeights?: Record<string, number>;
+}
+
+interface UnicornTearsChallenge extends Challenge {
+  sumPricesWeighted(prices: ResourcePrice[]): number;
 }
 
 interface Panel {
@@ -825,7 +830,165 @@ interface UpgradeMetadata {
   [key: string]: unknown;
 }
 
+/** Workshop upgrade names, one per js/workshop.js upgrades row. */
+type WorkshopUpgradeName =
+  | "mineralHoes"
+  | "ironHoes"
+  | "mineralAxes"
+  | "ironAxes"
+  | "steelAxe"
+  | "reinforcedSaw"
+  | "steelSaw"
+  | "titaniumSaw"
+  | "alloySaw"
+  | "titaniumAxe"
+  | "alloyAxe"
+  | "unobtainiumAxe"
+  | "unobtainiumSaw"
+  | "stoneBarns"
+  | "reinforcedBarns"
+  | "reinforcedWarehouses"
+  | "titaniumBarns"
+  | "alloyBarns"
+  | "concreteBarns"
+  | "titaniumWarehouses"
+  | "alloyWarehouses"
+  | "concreteWarehouses"
+  | "storageBunkers"
+  | "energyRifts"
+  | "stasisChambers"
+  | "voidEnergy"
+  | "darkEnergy"
+  | "chronoforge"
+  | "tachyonModerator"
+  | "tachyonAccelerators"
+  | "fluxCondensator"
+  | "lhc"
+  | "photovoltaic"
+  | "thinFilm"
+  | "qdot"
+  | "solarSatellites"
+  | "cargoShips"
+  | "barges"
+  | "reactorVessel"
+  | "ironwood"
+  | "concreteHuts"
+  | "unobtainiumHuts"
+  | "eludiumHuts"
+  | "silos"
+  | "refrigeration"
+  | "compositeBow"
+  | "crossbow"
+  | "railgun"
+  | "bolas"
+  | "huntingArmor"
+  | "steelArmor"
+  | "alloyArmor"
+  | "nanosuits"
+  | "caravanserai"
+  | "freightfulExchange"
+  | "transportSuperposition"
+  | "advancedRefinement"
+  | "prospecting"
+  | "goldOre"
+  | "geodesy"
+  | "register"
+  | "strenghtenBuild"
+  | "miningDrill"
+  | "unobtainiumDrill"
+  | "coalFurnace"
+  | "deepMining"
+  | "pyrolysis"
+  | "electrolyticSmelting"
+  | "oxidation"
+  | "steelPlants"
+  | "automatedPlants"
+  | "nuclearPlants"
+  | "rotaryKiln"
+  | "fluidizedReactors"
+  | "nuclearSmelters"
+  | "orbitalGeodesy"
+  | "printingPress"
+  | "offsetPress"
+  | "photolithography"
+  | "uplink"
+  | "starlink"
+  | "cryocomputing"
+  | "machineLearning"
+  | "factoryAutomation"
+  | "advancedAutomation"
+  | "pneumaticPress"
+  | "combustionEngine"
+  | "fuelInjectors"
+  | "factoryLogistics"
+  | "carbonSequestration"
+  | "factoryOptimization"
+  | "factoryRobotics"
+  | "spaceEngineers"
+  | "aiEngineers"
+  | "chronoEngineers"
+  | "spaceManufacturing"
+  | "celestialMechanics"
+  | "astrolabe"
+  | "titaniumMirrors"
+  | "unobtainiumReflectors"
+  | "eludiumReflectors"
+  | "hydroPlantTurbines"
+  | "amBases"
+  | "aiBases"
+  | "amFission"
+  | "amReactors"
+  | "amReactorsMK2"
+  | "voidReactors"
+  | "relicStation"
+  | "amDrive"
+  | "pumpjack"
+  | "petri"
+  | "biofuel"
+  | "unicornSelection"
+  | "alicornStable"
+  | "gmo"
+  | "cadSystems"
+  | "seti"
+  | "logistics"
+  | "augumentation"
+  | "internet"
+  | "neuralNetworks"
+  | "assistance"
+  | "enrichedUranium"
+  | "coldFusion"
+  | "thoriumReactors"
+  | "enrichedThorium"
+  | "hubbleTelescope"
+  | "satnav"
+  | "satelliteRadio"
+  | "astrophysicists"
+  | "mWReactor"
+  | "eludiumCracker"
+  | "thoriumEngine"
+  | "spiceNavigation"
+  | "longRangeSpaceships"
+  | "oilRefinery"
+  | "oilDistillation"
+  | "factoryProcessing"
+  | "voidAspiration"
+  | "distorsion"
+  | "turnSmoothly"
+  | "invisibleBlackHand";
+
+/** Zebra outpost upgrade names, one per js/workshop.js zebraUpgrades row. */
+type ZebraUpgradeName =
+  | "darkRevolution"
+  | "darkBrew"
+  | "zebraTrappers"
+  | "reforgedOutposts"
+  | "whispers"
+  | "minerologyDepartment"
+  | "bloodstoneInstitute"
+  | "rangefinders";
+
 interface WorkshopUpgradeMetadata extends UpgradeMetadata {
+  name: WorkshopUpgradeName;
   label: string;
 }
 
@@ -863,6 +1026,7 @@ interface VoidspaceUpgradeMetadata extends UpgradeMetadata {
 }
 
 interface ZebraUpgradeMetadata extends UpgradeMetadata {
+  name: ZebraUpgradeName;
   label: string;
 }
 
@@ -963,6 +1127,8 @@ interface AchievementsManager extends TabManager {
   hasUnlocked(): boolean;
   get(name: string): Achievement | undefined;
   unlockBadge(name: string): void;
+  unlockAchievement(name: string): void;
+  unlockStarAchievement(name: string): void;
   update(): void;
 }
 
@@ -992,7 +1158,9 @@ interface WorkshopManager extends TabManager {
   getCraftAllCount(craftName: string): number;
   getCraft(craftName: string): CraftRecipe;
   /** Workshop upgrade metadata lookup. */
-  get(id: string): WorkshopUpgradeMetadata;
+  get(id: WorkshopUpgradeName): WorkshopUpgradeMetadata;
+  get(id: string): WorkshopUpgradeMetadata | undefined;
+  getZebraUpgrade(name: ZebraUpgradeName): ZebraUpgradeMetadata;
   getZebraUpgrade(name: string): ZebraUpgradeMetadata | undefined;
   getConsumptionEngineers(craft?: CraftRecipe): Record<string, number>;
   hideResearched?: boolean;
@@ -1579,6 +1747,8 @@ interface ResetPrestige {
 
 interface GamePage {
   devMode: boolean;
+  /** Set when a run began with no chronospheres; gates two achievements. */
+  startedWithoutChronospheres: boolean;
   /** Append a message to the game log. */
   msg(message: string, type?: string, tag?: string, noBullet?: boolean): void;
   server: Server;

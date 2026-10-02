@@ -159,6 +159,24 @@ interface TechButtonOptions extends ButtonOptions {
   id: TechId;
 }
 
+interface UpgradeButtonOptions extends ButtonOptions {
+  id: WorkshopUpgradeName;
+}
+
+interface UpgradeBtnModel extends BuildingBtnModel<UpgradeButtonOptions> {
+  metaCached?: WorkshopUpgradeMetadata;
+  metadata: WorkshopUpgradeMetadata;
+}
+
+interface ZebraUpgradeOptions extends ButtonOptions {
+  id: ZebraUpgradeName;
+}
+
+interface ZebraUpgradeBtnModel extends BuildingBtnModel<ZebraUpgradeOptions> {
+  metaCached?: ZebraUpgradeMetadata;
+  metadata: ZebraUpgradeMetadata;
+}
+
 interface TechBtnModel extends BuildingBtnModel<TechButtonOptions> {
   metaCached?: Tech;
   metadata: Tech;
@@ -246,7 +264,7 @@ interface PriceLineModel {
 
 /** The automation/pollution/limited flags the tooltip renders rows for. */
 interface ButtonTooltipMetadata {
-  isAutomationEnabled?: boolean;
+  isAutomationEnabled?: boolean | null;
   effects?: Record<string, number>;
   almostLimited?: boolean;
 }
@@ -376,12 +394,6 @@ declare namespace com.nuclearunicorn.game.ui {
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     onPurchase(model: ButtonModel): void;
   }
-
-  /** Workshop upgrade research buttons (js/workshop.js). */
-  export interface UpgradeButtonController extends BuildingNotStackableBtnController {}
-
-  /** Zebra-outpost upgrade research buttons (js/workshop.js). */
-  export interface ZebraUpgradeButtonController extends BuildingNotStackableBtnController {}
 
   /** Village job buttons (js/village.js). */
   export interface JobButtonController extends ButtonController {
