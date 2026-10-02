@@ -3,13 +3,12 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
+import { TechButtonController } from "./TechButtonController";
 import WTechButton from "./WTechButton";
 
 const WTechsPanel: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.TechButtonController(game),
-  );
+  const controller = usePerMount(() => new TechButtonController(game));
 
   return (
     <WPanel manager={game.science} title={$I("techs.panel.label")}>

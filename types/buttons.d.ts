@@ -78,6 +78,7 @@ interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
   resourceIsLimited: boolean;
   multiplyEffects: boolean;
   tooltipName?: boolean;
+  simplePrices?: boolean;
   /** Highlights the priced resources in the left panel while hovered. */
   hasResourceHover?: boolean;
   /** Used for tooltip rendering (queued embassies) */
@@ -152,6 +153,24 @@ interface ReligionButtonOptions extends ButtonOptions {
 interface ReligionBtnModel extends BuildingBtnModel<ReligionButtonOptions> {
   metaCached?: ReligionUpgradeMetadata;
   metadata: ReligionUpgradeMetadata;
+}
+
+interface TechButtonOptions extends ButtonOptions {
+  id: TechId;
+}
+
+interface TechBtnModel extends BuildingBtnModel<TechButtonOptions> {
+  metaCached?: Tech;
+  metadata: Tech;
+}
+
+interface PolicyButtonOptions extends ButtonOptions {
+  id: PolicyId;
+}
+
+interface PolicyBtnModel extends BuildingBtnModel<PolicyButtonOptions> {
+  metaCached?: Policy;
+  metadata: Policy;
 }
 
 /** The craft-button model's engineer-assignment link lists (src/components/workshop/CraftButtonController.ts). */
@@ -287,11 +306,17 @@ type BuyItemReason =
   | "blocked"
   | "player-denied"
   | "cannot-afford"
-  | "not-enabled";
+  | "not-enabled"
+  | "require-confirmation";
+
+interface BuyItemDeferred {
+  callback(result: BuyItemResult): void;
+}
 
 interface BuyItemResult {
   itemBought: boolean;
   reason: BuyItemReason;
+  def?: BuyItemDeferred;
 }
 
 /** The minimal callback surface the view layer wires through controllerOpts. */
@@ -354,9 +379,6 @@ declare namespace com.nuclearunicorn.game.ui {
 
   /** Workshop upgrade research buttons (js/workshop.js). */
   export interface UpgradeButtonController extends BuildingNotStackableBtnController {}
-
-  /** Science tech research buttons (js/science.js). */
-  export interface TechButtonController extends BuildingNotStackableBtnController {}
 
   /** Zebra-outpost upgrade research buttons (js/workshop.js). */
   export interface ZebraUpgradeButtonController extends BuildingNotStackableBtnController {}

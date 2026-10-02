@@ -351,6 +351,71 @@ type PolicyId =
   | "feedingFrenzy"
   | "upfrontPayment";
 
+/** Tech names, one per js/science.js ScienceManager.techs row. */
+type TechId =
+  | "calendar"
+  | "agriculture"
+  | "archery"
+  | "mining"
+  | "metal"
+  | "animal"
+  | "brewery"
+  | "civil"
+  | "math"
+  | "construction"
+  | "engineering"
+  | "currency"
+  | "writing"
+  | "philosophy"
+  | "machinery"
+  | "steel"
+  | "theology"
+  | "astronomy"
+  | "navigation"
+  | "architecture"
+  | "physics"
+  | "metaphysics"
+  | "chemistry"
+  | "acoustics"
+  | "drama"
+  | "archeology"
+  | "electricity"
+  | "biology"
+  | "biochemistry"
+  | "genetics"
+  | "industrialization"
+  | "mechanization"
+  | "metalurgy"
+  | "combustion"
+  | "ecology"
+  | "electronics"
+  | "robotics"
+  | "ai"
+  | "quantumCryptography"
+  | "blackchain"
+  | "nuclearFission"
+  | "rocketry"
+  | "oilProcessing"
+  | "sattelites"
+  | "orbitalEngineering"
+  | "thorium"
+  | "exogeology"
+  | "advExogeology"
+  | "nanotechnology"
+  | "superconductors"
+  | "antimatter"
+  | "terraformation"
+  | "hydroponics"
+  | "exogeophysics"
+  | "particlePhysics"
+  | "dimensionalPhysics"
+  | "artificialGravity"
+  | "chronophysics"
+  | "tachyonTheory"
+  | "cryptotheology"
+  | "voidSpace"
+  | "paradoxalKnowledge";
+
 interface Race {
   name: DiplomacyRaceId;
   title: string;
@@ -481,17 +546,26 @@ interface Job {
 
 /** science.get(id): tech metadata; researched gates unlocks. */
 interface Tech {
-  name: string;
+  name: TechId;
   label: string;
   researched: boolean;
   unlocked?: boolean;
   prices?: ResourcePrice[];
-  /** Policies re-describe themselves from the live game state. */
-  calculateEffects?(self: Tech, game: GamePage): void;
+  effects?: Record<string, number>;
 }
 
-interface Policy extends Tech {
+interface Policy {
+  name: PolicyId;
+  label: string;
+  researched: boolean;
+  unlocked?: boolean;
   blocked: boolean;
+  blocks: PolicyId[];
+  prices: ResourcePrice[];
+  requiredLeaderJob?: string;
+  onResearch?(game: GamePage): void;
+  /** Policies re-describe themselves from the live game state. */
+  calculateEffects?(self: Policy, game: GamePage): void;
   /** Relation policies recompute this on each description render. */
   lastCalculatedBonus?: number;
   /** Absent on the policies whose effects live elsewhere (e.g. the scribes). */
@@ -506,9 +580,12 @@ interface ScienceManager extends TabManager {
   policyToggleResearched?: boolean;
   policyToggleBlocked?: boolean;
   /** Metadata lookup. Call sites only pass defined ids; unknown ids are a bug. */
-  get(researchId: string): Tech;
+  get(researchId: TechId): Tech;
+  get(researchId: string): Tech | undefined;
   /** Metadata lookup over policies; undefined when the id is unknown. */
+  getPolicy(policyId: PolicyId): Policy;
   getPolicy(policyId: string): Policy | undefined;
+  getPrices(tech: Tech): ResourcePrice[];
 }
 
 interface ChallengesManager extends TabManager {
@@ -629,6 +706,7 @@ interface Pact {
 /** The pact-table holder on ReligionManager (js/religion.js PactsManager). */
 interface PactsManager {
   pacts: Pact[];
+  countActivePacts(): number;
   getNecrocornDeficitConsumptionModifier(): number;
   getPactsTextSum(): string;
   getPactsTextDeficit(): string;

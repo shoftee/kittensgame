@@ -2,10 +2,11 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton from "../WButton";
+import { TechButtonController } from "./TechButtonController";
 
 interface WTechButtonProps {
-  id: string;
-  controller: com.nuclearunicorn.game.ui.TechButtonController;
+  id: TechId;
+  controller: TechButtonController;
 }
 
 const WTechButton: React.FC<WTechButtonProps> = ({ id, controller }) => {

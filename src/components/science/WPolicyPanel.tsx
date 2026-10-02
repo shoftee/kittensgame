@@ -3,13 +3,12 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
+import { PolicyBtnController } from "./PolicyBtnController";
 import WPolicyButton from "./WPolicyButton";
 
 const WPolicyPanel: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.ui.PolicyBtnController(game),
-  );
+  const controller = usePerMount(() => new PolicyBtnController(game));
   const allPolicies = game.science.policies;
 
   return (

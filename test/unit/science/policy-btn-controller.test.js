@@ -1,9 +1,10 @@
 // Unit tests for classes.ui.PolicyBtnController — the controller behind
 // policy buttons in the science tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { classes, com } from "@/test/helpers/namespaces";
+import { com } from "@/test/helpers/namespaces";
 import { expectRegistered, stubDojoDeferred } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { PolicyBtnController } from "@/src/components/science/PolicyBtnController";
 
 function policyModel(overrides = {}) {
   return {
@@ -48,7 +49,7 @@ describe("classes.ui.PolicyBtnController", () => {
     };
     game.religion = { pactsManager: { countActivePacts: jest.fn(() => 0) } };
     stubDojoDeferred();
-    controller = new classes.ui.PolicyBtnController(game);
+    controller = new PolicyBtnController(game);
   });
 
   afterEach(() => {

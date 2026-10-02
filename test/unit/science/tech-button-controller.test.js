@@ -4,6 +4,7 @@
 import { com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { TechButtonController } from "@/src/components/science/TechButtonController";
 
 function techModel(overrides = {}) {
   return {
@@ -30,7 +31,7 @@ describe("com.nuclearunicorn.game.ui.TechButtonController", () => {
     game.science.getPrices = jest.fn((tech) =>
       tech.prices.map((p) => ({ ...p })),
     );
-    controller = new com.nuclearunicorn.game.ui.TechButtonController(game);
+    controller = new TechButtonController(game);
   });
 
   afterEach(() => {

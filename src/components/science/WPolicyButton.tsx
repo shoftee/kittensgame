@@ -2,10 +2,11 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton from "../WButton";
+import { PolicyBtnController } from "./PolicyBtnController";
 
 interface WPolicyButtonProps {
-  id: string;
-  controller: classes.ui.PolicyBtnController;
+  id: PolicyId;
+  controller: PolicyBtnController;
 }
 
 const WPolicyButton: React.FC<WPolicyButtonProps> = ({ id, controller }) => {
