@@ -463,12 +463,12 @@ interface Loadout {
   /** Leader trait snapshot; null while the loadout stores none. */
   leaderTrait?: GamePopTrait;
   /** Leader's job name, saved with the loadout. */
-  leaderJob?: string | null;
+  leaderJob?: JobName | null;
   /** Job snapshot rows ({name, value}) captured by saveLoadout. */
-  jobs: { name: string; value: number }[];
+  jobs: { name: JobName; value: number }[];
   /** Engineer craft snapshot rows ({craft, value}); tier is set at assign time. */
   engineerJobs: { craft: string; value: number; tier?: number }[];
-  setLoadout(setLeader: boolean): void;
+  setLoadout(setLeader?: boolean): void;
   saveLoadout(setDefault?: boolean): void;
   renameLoadout(): void;
   getLoadoutJobsSum(): number;
@@ -1853,10 +1853,10 @@ interface GamePage {
   getResourcePerTickConvertion(resName: string): number;
   getDisplayValueExt(
     value: number | string,
-    prefix?: boolean,
+    prefix?: boolean | string,
     usePerTickHack?: boolean,
     precision?: number,
-    postfix?: boolean,
+    postfix?: boolean | string,
   ): string;
   getResourcePerDay(resName: string): number;
   getResourceOnYearProduction(resName: string): number;

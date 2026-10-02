@@ -8,6 +8,7 @@ import WActionButton from "../WActionButton";
 import WButton, { withFeedbackAll } from "../WButton";
 import WPanel from "../WPanel";
 import { JobButtonController } from "./JobButtonController";
+import { LoadoutButtonController } from "./LoadoutButtonController";
 
 const WJobButton: React.FC<{
   job: Job;
@@ -38,7 +39,7 @@ const WJobButton: React.FC<{
 
 const WLoadoutButton: React.FC<{
   loadout: Loadout;
-  controller: com.nuclearunicorn.game.ui.LoadoutButtonController;
+  controller: LoadoutButtonController;
 }> = ({ loadout, controller }) => {
   const forceUpdate = useContextForceUpdate();
 
@@ -65,7 +66,7 @@ const WJobsPanel: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
   const jobController = usePerMount(() => new JobButtonController(game));
   const loadoutController = usePerMount(
-    () => new com.nuclearunicorn.game.ui.LoadoutButtonController(game),
+    () => new LoadoutButtonController(game),
   );
 
   const loadoutsUnlocked = game.prestige.getPerk("engeneering").researched;

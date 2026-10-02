@@ -225,10 +225,12 @@ interface JobBtnModel extends ButtonModel<JobButtonOptions> {
   assignLinks: ButtonSegmentModel[];
 }
 
+interface LoadoutButtonOptions extends ButtonOptions {
+  loadout: Loadout;
+}
+
 /** The loadout button's edit-links list and pin link. */
-interface LoadoutBtnModel extends ButtonModel<
-  ButtonOptions & { loadout: Loadout }
-> {}
+interface LoadoutBtnModel extends ButtonModel<LoadoutButtonOptions> {}
 
 /** The hunt button's squad-count links, rebuilt on every fetchModel. */
 interface HuntBtnModel extends ButtonModel<ButtonOptions> {
@@ -401,7 +403,7 @@ declare namespace com.nuclearunicorn.game.ui {
 
   /** Village loadout buttons (js/village.js). */
   export interface LoadoutButtonController extends ButtonController {
-    fetchModel(options: ButtonOptions & { loadout: Loadout }): LoadoutBtnModel;
+    fetchModel(options: LoadoutButtonOptions): LoadoutBtnModel;
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
