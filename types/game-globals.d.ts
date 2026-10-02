@@ -500,6 +500,18 @@ interface ResourcePrice {
 /** Per-job production modifiers, e.g. { wood: 0.018 } for woodcutters. */
 type JobModifiers = Record<string, number>;
 
+/** Job names, one per js/village.js jobs row. */
+type JobName =
+  | "woodcutter"
+  | "farmer"
+  | "scholar"
+  | "hunter"
+  | "miner"
+  | "priest"
+  | "geologist"
+  | "engineer"
+  | "ambassador";
+
 /**
  * The core.js TabManager base class; every js/<x>.js manager inherits it
  * (dojo.declare chain rooted at com.nuclearunicorn.core.TabManager), except
@@ -528,7 +540,7 @@ interface TabManager {
 }
 
 interface Job {
-  name: string;
+  name: JobName;
   title: string;
   description?: string;
   modifiers: JobModifiers;
@@ -1288,6 +1300,7 @@ interface VillageManager extends TabManager {
   leader: GamePop | null;
   getStyledName(kitten: GamePop, isLeaderPanel?: boolean): string;
   /** Metadata lookup; undefined when the job name is unknown. */
+  getJob(jobName: JobName): Job;
   getJob(jobName: string): Job | undefined;
   loadoutController: LoadoutController;
   jobs: Job[];

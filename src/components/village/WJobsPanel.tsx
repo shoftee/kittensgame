@@ -7,10 +7,11 @@ import { usePerMount } from "../hooks";
 import WActionButton from "../WActionButton";
 import WButton, { withFeedbackAll } from "../WButton";
 import WPanel from "../WPanel";
+import { JobButtonController } from "./JobButtonController";
 
 const WJobButton: React.FC<{
   job: Job;
-  controller: com.nuclearunicorn.game.ui.JobButtonController;
+  controller: JobButtonController;
 }> = ({ job, controller }) => {
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel({ name: job.title, job: job.name });
@@ -62,9 +63,7 @@ const WLoadoutButton: React.FC<{
 
 const WJobsPanel: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const jobController = usePerMount(
-    () => new com.nuclearunicorn.game.ui.JobButtonController(game),
-  );
+  const jobController = usePerMount(() => new JobButtonController(game));
   const loadoutController = usePerMount(
     () => new com.nuclearunicorn.game.ui.LoadoutButtonController(game),
   );

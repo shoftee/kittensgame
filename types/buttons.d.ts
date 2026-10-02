@@ -214,8 +214,12 @@ interface TradeBtnModel extends ButtonModel<ButtonOptions & { race: Race }> {
   fifthLink: ButtonSegmentModel;
 }
 
+interface JobButtonOptions extends ButtonOptions {
+  job: JobName;
+}
+
 /** The village job button's live job plus assign/unassign link lists. */
-interface JobBtnModel extends ButtonModel<ButtonOptions & { job: string }> {
+interface JobBtnModel extends ButtonModel<JobButtonOptions> {
   job: Job;
   unassignLinks: ButtonSegmentModel[];
   assignLinks: ButtonSegmentModel[];
@@ -393,18 +397,6 @@ declare namespace com.nuclearunicorn.game.ui {
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     onPurchase(model: ButtonModel): void;
-  }
-
-  /** Village job buttons (js/village.js). */
-  export interface JobButtonController extends ButtonController {
-    fetchModel(options: ButtonOptions & { job: string }): JobBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    assignJobs(model: JobBtnModel, amt: number): void;
-    assignAllJobs(model: JobBtnModel): void;
-    unassignJobs(model: JobBtnModel, amt: number): void;
-    unassignAllJobs(model: JobBtnModel): void;
   }
 
   /** Village loadout buttons (js/village.js). */
