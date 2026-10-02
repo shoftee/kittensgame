@@ -225,6 +225,14 @@ interface JobBtnModel extends ButtonModel<JobButtonOptions> {
   assignLinks: ButtonSegmentModel[];
 }
 
+interface BiomeButtonOptions extends ButtonOptions {
+  id: BiomeName;
+}
+
+interface BiomeBtnModel extends ButtonModel<BiomeButtonOptions> {
+  metadata: Biome;
+}
+
 interface LoadoutButtonOptions extends ButtonOptions {
   loadout: Loadout;
 }

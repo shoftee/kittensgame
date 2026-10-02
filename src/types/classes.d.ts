@@ -200,27 +200,6 @@ declare namespace classes.village.ui.map {
   }
 }
 
-declare namespace classes.ui.village {
-  /** The explore-map biome buttons (js/village.js). */
-  declare class BiomeBtnController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): BiomeBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    off(model: BiomeBtnModel, amt?: number): void;
-    on(model: BiomeBtnModel, amt?: number): void;
-    offAll(model: BiomeBtnModel): void;
-    onAll(model: BiomeBtnModel): void;
-  }
-}
-
 declare namespace classes.ui.btn {
   /** Stackable Bonfire building buttons (js/buildings.js). */
   declare class BuildingBtnModernController {

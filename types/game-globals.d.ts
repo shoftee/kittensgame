@@ -258,6 +258,7 @@ interface VillageMap {
   updateSquadStats(): void;
   getMaxHP(): number;
   getMaxEnergy(): number;
+  updateEffectCached(): void;
 }
 
 /** One sell offer on a race (diplomacy.js race tables). */
@@ -1295,6 +1296,7 @@ interface VillageManager extends TabManager {
   happiness: number;
   map: VillageMap;
   /** Metadata lookup; undefined when the id is unknown (getMeta falls through). */
+  getBiome(biomeId: BiomeName): Biome;
   getBiome(biomeId: string): Biome | undefined;
   /** Null when the village has no leader (village.js keeps leader: null). */
   leader: GamePop | null;
