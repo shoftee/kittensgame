@@ -233,6 +233,15 @@ interface BiomeBtnModel extends ButtonModel<BiomeButtonOptions> {
   metadata: Biome;
 }
 
+interface TranscendenceButtonOptions extends ButtonOptions {
+  id: TranscendenceUpgradeName;
+}
+
+interface TranscendenceBtnModel extends BuildingBtnModel<TranscendenceButtonOptions> {
+  metaCached?: TranscendenceUpgradeMetadata;
+  metadata: TranscendenceUpgradeMetadata;
+}
+
 interface PactButtonOptions extends ButtonOptions {
   id: PactName;
 }

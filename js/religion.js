@@ -2326,28 +2326,6 @@ dojo.declare(
   },
 );
 
-class TranscendenceBtnController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  defaults() {
-    const result = super.defaults(...arguments);
-    result.tooltipName = false;
-    return result;
-  }
-
-  getMetadata(model) {
-    if (!model.metaCached) {
-      model.metaCached = this.game.religion.getTU(model.options.id);
-    }
-    return model.metaCached;
-  }
-}
-
-registerClass(
-  "classes.ui.TranscendenceBtnController",
-  TranscendenceBtnController,
-);
-
 class PactsManager {
   constructor(game) {
     /** @type {GamePage} */

@@ -1,24 +1,4 @@
 declare namespace classes.ui {
-  declare class TranscendenceBtnController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): BuildingBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    sell(event: Event, model: ButtonModel): number;
-    hasSellLink(model: ButtonModel): boolean;
-    off(model: ButtonModel, amt?: number): void;
-    on(model: ButtonModel, amt?: number): void;
-    offAll(model: ButtonModel): void;
-    onAll(model: ButtonModel): void;
-  }
-
   declare namespace time {
     declare class AccelerateTimeBtnController {
       constructor(game: GamePage);

@@ -3,14 +3,17 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton, { withFeedbackAll } from "../WButton";
+import { PactsBtnController } from "./PactsBtnController";
 import { ReligionBtnController } from "./ReligionBtnController";
+import { TranscendenceBtnController } from "./TranscendenceBtnController";
 import { ZigguratBtnController } from "./ZigguratBtnController";
 
 const WStackableButton: React.FC<{
   controller:
     | ReligionBtnController
     | ZigguratBtnController
-    | classes.ui.TranscendenceBtnController;
+    | TranscendenceBtnController
+    | PactsBtnController;
   options: ButtonOptions;
 }> = ({ controller, options }) => {
   const forceUpdate = useContextForceUpdate();

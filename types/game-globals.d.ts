@@ -793,8 +793,6 @@ interface ReligionManager extends TabManager {
     amt: number,
     log: ResourceConversionLog,
   ): boolean;
-  /** Zodiac/Transcendence/Unicorn/RU upgrade lookups over the religion tables. */
-  getTU(id: string): UpgradeMetadata | undefined;
   getRU(id: ReligionUpgradeName): ReligionUpgradeMetadata;
   getRU(id: string): ReligionUpgradeMetadata | undefined;
   getApocryphaResetBonus(bonusRatio?: number): number;
@@ -805,11 +803,13 @@ interface ReligionManager extends TabManager {
   pactsManager: PactsManager;
   corruption: number;
   transcendenceTier: number;
-  transcendenceUpgrades: ReligionUpgradeMetadata[];
+  transcendenceUpgrades: TranscendenceUpgradeMetadata[];
   zigguratUpgrades: ZigguratUpgradeMetadata[];
   religionUpgrades: ReligionUpgradeMetadata[];
   getZU(id: ZigguratUpgradeName): ZigguratUpgradeMetadata;
   getZU(id: string): ZigguratUpgradeMetadata | undefined;
+  getTU(id: TranscendenceUpgradeName): TranscendenceUpgradeMetadata;
+  getTU(id: string): TranscendenceUpgradeMetadata | undefined;
   getCorruptionPerTick(pretendExistNecrocorn?: boolean): number;
   corruptionCached: CorruptionCache | null;
 }
@@ -1040,6 +1040,25 @@ interface ReligionUpgradeMetadata extends UpgradeMetadata {
   name: ReligionUpgradeName;
   label: string;
   faith: number;
+}
+
+type TranscendenceUpgradeName =
+  | "blackObelisk"
+  | "blackNexus"
+  | "blackCore"
+  | "singularity"
+  | "blackLibrary"
+  | "blackRadiance"
+  | "blazar"
+  | "darkNova"
+  | "mausoleum"
+  | "holyGenocide"
+  | "darkParacosm";
+
+interface TranscendenceUpgradeMetadata extends UpgradeMetadata {
+  name: TranscendenceUpgradeName;
+  label: string;
+  tier: number;
 }
 
 interface SpaceUpgradeMetadata extends UpgradeMetadata {

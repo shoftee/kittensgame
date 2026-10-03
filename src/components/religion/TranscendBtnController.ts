@@ -30,7 +30,7 @@ export class TranscendBtnController
     const transcendenceLevel = this.game.religion.transcendenceTier;
     for (const upgrade of this.game.religion.transcendenceUpgrades) {
       const check = !upgrade.evaluateLocks || upgrade.evaluateLocks(this.game);
-      if (check && transcendenceLevel >= (upgrade.tier as number)) {
+      if (check && transcendenceLevel >= upgrade.tier) {
         upgrade.unlocked = true;
       }
     }
