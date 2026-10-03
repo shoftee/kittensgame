@@ -33,6 +33,22 @@ describe("space.getPlanet", () => {
   });
 });
 
+describe("resPool.get", () => {
+  it("returns undefined for a name that is not a resource row", () => {
+    expect(game.resPool.get("nonexistent")).toBeUndefined();
+  });
+
+  it("still finds real resources", () => {
+    expect(game.resPool.get("catnip").name).toBe("catnip");
+  });
+
+  it("never returns a pseudo resource", () => {
+    for (const pseudo of game.resPool.getPseudoResources()) {
+      expect(game.resPool.get(pseudo.name)).toBeUndefined();
+    }
+  });
+});
+
 describe("space.getBuilding", () => {
   it("returns undefined for an unknown space building", () => {
     expect(game.space.getBuilding("nonexistent")).toBeUndefined();

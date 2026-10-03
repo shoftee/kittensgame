@@ -135,7 +135,6 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
         CRAFT_SHORTCUTS.map((s) => (
           <WCraftShortcut
             key={s.id}
-            resource={res}
             recipe={recipe}
             craftFixed={s.craftFixed}
             craftPercent={s.craftPercent}

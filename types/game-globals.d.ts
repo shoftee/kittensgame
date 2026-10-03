@@ -88,6 +88,17 @@ type CraftName =
   | "bloodstone"
   | "tMythril";
 
+type PseudoResourceName = "worship" | "epiphany" | "necrocornDeficit";
+
+/**
+ * A religion currency rendered in the resource table. Built fresh on each
+ * getPseudoResources() call and absent from resourceMap, so resPool.get()
+ * never returns one and ResourceName does not cover it.
+ */
+interface PseudoResource extends Omit<GameResource, "name"> {
+  name: PseudoResourceName;
+}
+
 interface GameResource {
   name: ResourceName;
   visible: boolean;
@@ -1290,9 +1301,12 @@ interface WorkshopManager extends TabManager {
   upgrades: WorkshopUpgradeMetadata[];
   zebraUpgrades: ZebraUpgradeMetadata[];
   /** Engineers assigned to this craft. */
-  getEffectEngineer(resName: string, afterCraft?: boolean): number;
+  getEffectEngineer(
+    resName: ResourceName | PseudoResourceName,
+    afterCraft?: boolean,
+  ): number;
   getCraftPrice(recipe: CraftRecipe): ResourcePrice[];
-  getCraftAllCount(craftName: string): number;
+  getCraftAllCount(craftName: CraftName): number;
   getCraft(craftName: CraftName): CraftRecipe;
   getCraft(craftName: string): CraftRecipe | undefined;
   /** Workshop upgrade metadata lookup. */
@@ -1303,13 +1317,13 @@ interface WorkshopManager extends TabManager {
   getConsumptionEngineers(craft?: CraftRecipe): Record<string, number>;
   hideResearched?: boolean;
   craft(
-    resName: string,
+    resName: CraftName,
     amount: number,
     suppressUndo?: boolean,
     forceAll?: boolean,
     bypassResourceCheck?: boolean,
   ): boolean;
-  craftAll(craftName: string): void;
+  craftAll(craftName: CraftName): void;
   update(): void;
 }
 
@@ -1498,7 +1512,7 @@ interface CalendarManager {
   getCurSeasonTitleShorten(): string;
   trueYear(): number;
   observeHandler(): void;
-  getWeatherMod(res: GameResource): number;
+  getWeatherMod(res: GameResource | PseudoResource): number;
   cycleEffectsBasics(effects: object, buildingName: string): void;
   cycleEffectsFestival(effects: object): void;
   getCryptoPrice(isHodl?: boolean): number;
@@ -1601,12 +1615,16 @@ interface ResourceManager extends TabManager {
   getEnergyDelta(): number;
   showHiddenResources: boolean;
   resources: GameResource[];
-  getPseudoResources(): GameResource[];
-  get(name: string): GameResource;
+  getPseudoResources(): PseudoResource[];
+  get(name: ResourceName): GameResource;
+  get(name: string): GameResource | undefined;
   /** True when the stock covers `amount` batches of every price. */
   hasRes(prices: ResourcePrice[], amount?: number): boolean;
-  isNormalCraftableResource(resource: GameResource): boolean;
-  setResourceIsHidden(resName: string, hide: boolean): void;
+  isNormalCraftableResource(resource: GameResource | PseudoResource): boolean;
+  setResourceIsHidden(
+    resName: ResourceName | PseudoResourceName,
+    hide: boolean,
+  ): void;
   isStorageLimited(prices: ResourcePrice[]): boolean;
   payPrices(prices: ResourcePrice[]): void;
   addRes(
@@ -1615,8 +1633,12 @@ interface ResourceManager extends TabManager {
     allowDuringParadoxes: boolean,
     preventLimitCheck?: boolean,
   ): number;
-  addResPerTick(resName: string, amount: number, deprecated?: boolean): number;
-  addResEvent(resName: string, amount: number): number;
+  addResPerTick(
+    resName: ResourceName,
+    amount: number,
+    deprecated?: boolean,
+  ): number;
+  addResEvent(resName: ResourceName, amount: number): number;
   addResMaxRatios(res: GameResource, effectValue: number): number;
   /** Scales *Max effects by barn/warehouse ratios; returns a new record. */
   addBarnWarehouseRatio(
@@ -1830,7 +1852,7 @@ type ResStack = (ResStackEntry | ResStack)[];
  */
 interface EffectMeta {
   title?: string;
-  resName?: string;
+  resName?: ResourceName;
   type?:
     | "ratio"
     | "fixed"
@@ -1961,9 +1983,9 @@ interface GamePage {
   getResCraftRatio(name: string): number;
   getCraftRatio(tag?: string): number;
   /** Craft `value` batches of the resource, paying prices. */
-  craft(resName: string, value: number): void;
+  craft(resName: CraftName, value: number): void;
   /** Craft as many batches as the stock affords. */
-  craftAll(resName: string): void;
+  craftAll(resName: CraftName): void;
   opts: GameOptions;
   registerUndoChange(): UndoChange;
 
@@ -1981,11 +2003,19 @@ interface GamePage {
   achievements: AchievementsManager;
 
   /** Attach the shared per-tick resource tooltip to a rendered row cell. */
-  attachResourceTooltip(container: HTMLElement, resRef: GameResource): void;
-  getResourcePerTick(resName: string, withConversion: boolean): number;
+  attachResourceTooltip(
+    container: HTMLElement,
+    resRef: GameResource | PseudoResource,
+  ): void;
+  getResourcePerTick(
+    resName: ResourceName | PseudoResourceName,
+    withConversion: boolean,
+  ): number;
   getTicksPerSecondUI(): number;
   ticksPerSecond: number;
-  getResourcePerTickConvertion(resName: string): number;
+  getResourcePerTickConvertion(
+    resName: ResourceName | PseudoResourceName,
+  ): number;
   getDisplayValueExt(
     value: number | string,
     prefix?: boolean | string | null,
@@ -1993,8 +2023,10 @@ interface GamePage {
     precision?: number,
     postfix?: string,
   ): string;
-  getResourcePerDay(resName: string): number;
-  getResourceOnYearProduction(resName: string): number;
+  getResourcePerDay(resName: ResourceName | PseudoResourceName): number;
+  getResourceOnYearProduction(
+    resName: ResourceName | PseudoResourceName,
+  ): number;
   toDisplayPercentage(
     percentage: number,
     precision?: number,

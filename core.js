@@ -1158,7 +1158,7 @@ class ButtonController {
     if (res.craftable && game.workshop.getCraft(res.name).unlocked) {
       const baseAmt = amt / (1 + game.getResCraftRatio(res.name));
       game.workshop.craft(
-        res.name,
+        /** @type {CraftName} */ (res.name),
         baseAmt,
         false /*no undo*/,
         true /*force all*/,

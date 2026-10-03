@@ -3778,7 +3778,7 @@ class GamePage {
    * The authoritative per-tick number for a resource. `getResourcePerTickStack`
    * below recomputes the same thing as a displayable breakdown - the two must be
    * kept in step by hand.
-   * @param {string} resName
+   * @param {ResourceName|PseudoResourceName} resName
    * @param {any} [season] - season override; the current one is used otherwise
    * @returns {number} 0 rather than NaN when the maths degenerates
    */
@@ -4005,7 +4005,7 @@ class GamePage {
    * Appends the modifiers that apply to every sub-stack (necrocracy, policy,
    * destruction) so each nested group totals up the same way the flat maths does.
    * @param {ResStack} array - mutated in place
-   * @param {string} resName
+   * @param {ResourceName|PseudoResourceName} resName
    * @returns {ResStack} the same array
    */
   addGlobalModToStack(array, resName) {
@@ -4033,7 +4033,7 @@ class GamePage {
   }
   /**
    * Generates a stack of resource modifiers. (TODO: use it with resource per tick calculation logic)
-   * @param {string} resName
+   * @param {ResourceName|PseudoResourceName} resName
    * @param {boolean} [calcAutomatedEffect]
    * @param {any} [season]
    * @returns {ResStack} undefined for an unknown resource
@@ -4485,7 +4485,7 @@ class GamePage {
   }
 
   /**
-   * @param {string} resName
+   * @param {ResourceName|PseudoResourceName} resName
    * @returns {ResStack} undefined for an unknown resource
    */
   getResourcePerDayStack(resName) {
@@ -4565,7 +4565,7 @@ class GamePage {
   }
 
   /**
-   * @param {string} resName
+   * @param {ResourceName|PseudoResourceName} resName
    * @returns {ResStack} undefined for an unknown resource
    */
   getResourceOnYearStack(resName) {
@@ -4799,13 +4799,13 @@ class GamePage {
 
   /**
    * Reads the value cached by `updateResources`, so this is cheap to call per frame.
-   * @param {string} resName
+   * @param {ResourceName|PseudoResourceName} resName
    * @param {boolean} [withConversion] - fold in what converters (smelters, ...) consume
    * @returns {number}
    */
   getResourcePerTick(resName, withConversion) {
     const res = this.resPool.get(resName);
-    if (res.calculatePerTick) {
+    if (res && res.calculatePerTick) {
       return withConversion
         ? res.perTickCached + this.getResourcePerTickConvertion(res.name)
         : res.perTickCached;
@@ -4815,7 +4815,7 @@ class GamePage {
   }
 
   /**
-   * @param {string} resName
+   * @param {ResourceName|PseudoResourceName} resName
    * @returns {number}
    */
   getResourcePerDay(resName) {
@@ -4829,7 +4829,7 @@ class GamePage {
     return this.getEffect(resName + "PerDay");
   }
   /**
-   * @param {string} resName
+   * @param {ResourceName|PseudoResourceName} resName
    * @returns {number}
    */
   getResourceOnYearProduction(resName) {
@@ -4846,7 +4846,7 @@ class GamePage {
   }
   //Returns a negative value if something consumes the resource each tick (such as a Smelter)
   /**
-   * @param {string} resName
+   * @param {ResourceName|PseudoResourceName} resName
    * @returns {number}
    */
   getResourcePerTickConvertion(resName) {
@@ -4858,7 +4858,7 @@ class GamePage {
   }
 
   /**
-   * @param {string} resName
+   * @param {CraftName} resName
    * @param {number} value - how many batches to craft
    */
   craft(resName, value) {
@@ -4866,7 +4866,7 @@ class GamePage {
     this.updateResources();
   }
 
-  /** @param {string} resName */
+  /** @param {CraftName} resName */
   craftAll(resName) {
     if (resName == "wood") {
       const game = this;
@@ -5400,7 +5400,7 @@ class GamePage {
     if (effectMeta.type === "hidden") {
       return null; //Don't display because it's a hidden effect.
     }
-    if (effectMeta.resName && !this.resPool.get(effectMeta.resName).unlocked) {
+    if (effectMeta.resName && !this.resPool.get(effectMeta.resName)?.unlocked) {
       return null; //hide resource-related effects if we did not unlocked this effect yet
     }
     if (!effectValue && !showIfZero) {

@@ -4,7 +4,6 @@ import * as React from "react";
 import WTooltipContent from "../WTooltipContent";
 
 interface WCraftShortcutProps {
-  resource: GameResource;
   recipe: CraftRecipe;
   craftFixed?: number;
   craftPercent: number;
@@ -47,7 +46,6 @@ const CraftTooltipContent: React.FC<{
 };
 
 const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
-  resource: res,
   recipe,
   craftFixed,
   craftPercent,
@@ -55,8 +53,8 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
   const linkBlockRef = React.useRef<HTMLDivElement>(null);
   const shortcutRef = React.useRef<HTMLDivElement>(null);
 
-  const allCount = game.workshop.getCraftAllCount(res.name);
-  const craftRatio = game.getResCraftRatio(res.name);
+  const allCount = game.workshop.getCraftAllCount(recipe.name);
+  const craftRatio = game.getResCraftRatio(recipe.name);
   const craftPrices = game.workshop.getCraftPrice(recipe);
 
   let craftRowAmt = craftFixed ?? 0;
@@ -77,14 +75,14 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
   };
 
   const doCraft = () => {
-    const craftCount = game.workshop.getCraftAllCount(res.name);
+    const craftCount = game.workshop.getCraftAllCount(recipe.name);
     const ratioCount = Math.floor(craftCount * craftPercent);
     const num = Math.max(craftFixed ?? 0, ratioCount);
-    game.craft(res.name, num);
+    game.craft(recipe.name, num);
   };
 
   const doCraftAll = () => {
-    game.craftAll(res.name);
+    game.craftAll(recipe.name);
   };
 
   React.useEffect(() => {

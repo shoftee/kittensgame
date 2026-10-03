@@ -2,7 +2,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 interface WResourceRowProps {
-  resource: GameResource;
+  resource: GameResource | PseudoResource;
   isEditMode: boolean;
   isHighlighted: boolean;
   showHiddenResources: boolean;
@@ -10,12 +10,12 @@ interface WResourceRowProps {
 }
 
 // Parameter is optional; if not given, defaults to the current resource.
-function getIsVisible(r: GameResource) {
+function getIsVisible(r: GameResource | PseudoResource) {
   return !r.isHidden;
 }
 
 function getIsResInMainTable(
-  r: GameResource,
+  r: GameResource | PseudoResource,
   showHiddenResources: boolean,
   isEditMode: boolean,
 ): boolean {
@@ -62,7 +62,10 @@ function getSpecialClassName(resourceAmount: number) {
   }
 }
 
-function setIsHidden(resName: string, hidden: boolean) {
+function setIsHidden(
+  resName: ResourceName | PseudoResourceName,
+  hidden: boolean,
+) {
   game.resPool.setResourceIsHidden(resName, hidden);
 }
 

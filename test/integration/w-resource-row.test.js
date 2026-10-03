@@ -97,6 +97,7 @@ describe("WResourceRow (unit)", () => {
         .getPseudoResources()
         .find((res) => res.name === "worship");
       expect(worship.value).toBe(10);
+      expect(global.game.resPool.get("worship")).toBeUndefined();
 
       const markup = renderRow(worship, { showHiddenResources: true });
 

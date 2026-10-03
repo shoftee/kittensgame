@@ -634,8 +634,7 @@ dojo.declare(
       // 	}
       // }
 
-      //if no resource found, return false
-      return res ? res : false;
+      return res;
     },
 
     //put your custom fake resources there
