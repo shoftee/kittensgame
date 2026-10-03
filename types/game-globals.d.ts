@@ -1796,11 +1796,6 @@ interface TimeManager extends TabManager {
   voidspaceUpgrades: VoidspaceUpgradeMetadata[];
 }
 
-interface WorkshopTab {
-  visible: boolean;
-  updateTab(): void;
-}
-
 interface VillageTab {
   getVillageTitle(): string;
   visible: boolean;
@@ -1904,7 +1899,7 @@ interface GamePage {
   telemetry: Telemetry;
   lastBackup: number;
   villageTab: VillageTab;
-  workshopTab: WorkshopTab;
+  workshopTab: TabView;
   isLocalhost: boolean;
   /** Touch/mobile layout flag (game.js user-agent check). */
   isMobile(): boolean;
