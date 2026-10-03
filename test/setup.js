@@ -130,6 +130,7 @@ try {
   require("../src/components/trade/EmbassyButtonController.ts");
   require("../src/components/religion/ZigguratBtnController.ts");
   require("../src/components/religion/OrderOfTheSunBtnController.ts");
+  require("../src/components/religion/PactsBtnController.ts");
   require("../src/components/science/TechButtonController.ts");
   require("../src/components/science/PolicyBtnController.ts");
   require("../src/components/workshop/UpgradeButtonController.ts");

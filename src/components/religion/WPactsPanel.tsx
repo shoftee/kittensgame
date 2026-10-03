@@ -2,12 +2,11 @@ import * as React from "react";
 
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
+import { PactsBtnController } from "./PactsBtnController";
 import WStackableButton from "./WStackableButton";
 
 const WPactsPanel: React.FC = () => {
-  const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.PactsBtnController(game),
-  );
+  const controller = usePerMount(() => new PactsBtnController(game));
   const pactsManager = game.religion.pactsManager;
   const blackPyramid = game.religion.getZU("blackPyramid");
   const mausoleum = game.religion.getTU("mausoleum");

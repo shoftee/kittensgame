@@ -4,6 +4,7 @@
 import { com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { PactsBtnController } from "@/src/components/religion/PactsBtnController";
 import { captureUndoEvents } from "@/test/helpers/undo";
 
 function pactModel(overrides = {}) {
@@ -37,7 +38,7 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
     game.religion.getZU = jest.fn(() => ({ jammed: false }));
     game.updateCaches = jest.fn();
     game.getEffect.mockReturnValue(5); // pactsAvailable etc.
-    controller = new com.nuclearunicorn.game.ui.PactsBtnController(game);
+    controller = new PactsBtnController(game);
   });
 
   afterEach(() => {

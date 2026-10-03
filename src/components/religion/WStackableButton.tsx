@@ -10,8 +10,7 @@ const WStackableButton: React.FC<{
   controller:
     | ReligionBtnController
     | ZigguratBtnController
-    | classes.ui.TranscendenceBtnController
-    | com.nuclearunicorn.game.ui.PactsBtnController;
+    | classes.ui.TranscendenceBtnController;
   options: ButtonOptions;
 }> = ({ controller, options }) => {
   const forceUpdate = useContextForceUpdate();

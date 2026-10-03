@@ -700,16 +700,26 @@ interface PactEffects {
   //"cathPollutionPerTickCon" : number;
 }
 
+type PactName =
+  | "pactOfCleansing"
+  | "pactOfDestruction"
+  | "pactOfExtermination"
+  | "pactOfPurity"
+  | "pactOfArcane"
+  | "pactOfChronicler"
+  | "payDebt"
+  | "fractured";
+
 interface Pact {
-  name: string;
+  name: PactName;
   label: string;
   description: string;
   unlocked: boolean;
   researched?: boolean;
   prices: ResourcePrice[];
   effects: PactEffects;
-  calculateEffects(): void;
-  unlocks?: unknown; // looks unused.
+  calculateEffects(self: Pact, game: GamePage): void;
+  unlocks?: Record<string, string[]>;
   val?: number;
   on?: number;
   limitBuild?: number;
@@ -717,13 +727,19 @@ interface Pact {
   priceRatio?: number;
   onNewDay?(game: GamePage): unknown;
   evaluateLocks?(game: GamePage): boolean;
-  special?: unknown;
-  upgrades?: unknown;
+  special?: boolean;
+  upgrades?: Record<string, string[]>;
+  breakIronWill?: boolean;
+  unlockScheme?: { name: string; threshold: number };
+  updateEffects?(self: Pact, game: GamePage): void;
+  updatePreDeficitEffects?(game: GamePage): void;
 }
 
 /** The pact-table holder on ReligionManager (js/religion.js PactsManager). */
 interface PactsManager {
   pacts: Pact[];
+  necrocornDeficit: number;
+  fractureNecrocornDeficit: number;
   countActivePacts(): number;
   getNecrocornDeficitConsumptionModifier(): number;
   getPactsTextSum(): string;
@@ -763,7 +779,8 @@ interface ReligionManager extends TabManager {
   turnHGOff(): void;
   getHasUnlockedUnicornSacrifice(): boolean;
   sacrificeUnicornsToTarget(amount: number): void;
-  getPact(pactId: string): Pact;
+  getPact(pactId: PactName): Pact;
+  getPact(pactId: string): Pact | undefined;
   praise(event?: Event): void;
   update(): void;
   resetFaith(bonusRatio: number, withConfirmation?: boolean): void;
@@ -1806,6 +1823,7 @@ interface GamePage {
   science: ScienceManager;
   challenges: ChallengesManager;
   prestige: PrestigeManager;
+  updateCaches(): void;
   /** True while the iron-will challenge is running (no kittens, no housing). */
   ironWill: boolean;
   cheatMode: boolean;

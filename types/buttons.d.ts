@@ -233,6 +233,15 @@ interface BiomeBtnModel extends ButtonModel<BiomeButtonOptions> {
   metadata: Biome;
 }
 
+interface PactButtonOptions extends ButtonOptions {
+  id: PactName;
+}
+
+interface PactBtnModel extends BuildingBtnModel<PactButtonOptions> {
+  metaCached?: Pact;
+  metadata: Pact;
+}
+
 interface LoadoutButtonOptions extends ButtonOptions {
   loadout: Loadout;
 }
@@ -419,8 +428,6 @@ declare namespace com.nuclearunicorn.game.ui {
     renameLoadout(loadout: Loadout): void;
     deleteLoadout(loadout: Loadout): void;
   }
-
-  export interface PactsBtnController extends BuildingStackableBtnController {}
 }
 
 /** What TransformBtnController.transform/transformFixed report back. */
