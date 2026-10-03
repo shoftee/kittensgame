@@ -85,7 +85,6 @@ interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
   isInQueue: boolean;
 }
 
-/** AccelerateTimeBtnController's on/off toggle link. */
 interface AccelerateTimeBtnModel extends ButtonModel<ButtonOptions> {
   toggle: ButtonSegmentModel;
 }

@@ -1,19 +1,5 @@
 declare namespace classes.ui {
   declare namespace time {
-    declare class AccelerateTimeBtnController {
-      constructor(game: GamePage);
-
-      game: GamePage;
-      controllerOpts: ButtonControllerOpts;
-      fetchModel(options: ButtonOptions): AccelerateTimeBtnModel;
-      fetchExtendedModel(model: ButtonModel): void;
-      getDescription(model: ButtonModel): string;
-      getLinks(
-        model: ButtonModel,
-      ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-      buyItem(): BuyItemResult;
-    }
-
     declare class ShatterTCBtnController {
       constructor(game: GamePage);
 

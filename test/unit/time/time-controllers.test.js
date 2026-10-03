@@ -4,8 +4,9 @@ import { classes } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
+import { AccelerateTimeBtnController } from "@/src/components/time/AccelerateTimeBtnController";
 
-describe("classes.ui.time.AccelerateTimeBtnController", () => {
+describe("AccelerateTimeBtnController", () => {
   let game;
   let controller;
 
@@ -27,15 +28,11 @@ describe("classes.ui.time.AccelerateTimeBtnController", () => {
         resources: [],
       },
     });
-    controller = new classes.ui.time.AccelerateTimeBtnController(game);
+    controller = new AccelerateTimeBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.time.AccelerateTimeBtnController");
   });
 
   it("owns its name and description", () => {
