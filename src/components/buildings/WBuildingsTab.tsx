@@ -11,7 +11,7 @@ const AGGREGATE_GROUPS = ["all", "available", "allEnabled", "togglable", "iw"];
 
 const hasVisibleBuildings = (group: BuildingGroup): boolean =>
   !group.buildings.length ||
-  group.buildings.some((name) => game.bld.get(name).unlocked);
+  group.buildings.some((name) => game.bld.get(name)?.unlocked);
 
 const WBuildingsTab: React.FC = () => {
   const forceUpdate = useUiUpdate(() => game.ui.activeTabId === "Bonfire");

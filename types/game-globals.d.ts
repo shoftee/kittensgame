@@ -1523,7 +1523,7 @@ interface ResetBonusBreakdown {
 
 interface PrestigeManager extends TabManager {
   perks: UpgradeMetadata[];
-  getPerk(perkId: string): UpgradeMetadata;
+  getPerk(perkId: string): UpgradeMetadata | undefined;
   /** Metaphysics panel filter flag (panel checkbox state). */
   hideResearched?: boolean;
   getParagonProductionRatio(): number;
@@ -1644,7 +1644,7 @@ interface BuildingManager extends TabManager {
   getEquilibriumPollution(): number;
   getPollutionLevel(basePolution?: number): number;
   cathPollutionPerTick: number;
-  get(name: string): Building;
+  get(name: string): Building | undefined;
   getBuildingExt(name: string): BuildingExt | undefined;
   update(): void;
   cacheCathPollutionPerTick(): void;
@@ -1702,8 +1702,8 @@ interface SpaceManager extends TabManager {
   /** Flat name list across all planets, rebuilt on update (js/space.js:1082). */
   spaceBuildingsMap: string[];
   planets: Planet[];
-  getBuilding(name: string): Building;
-  getPlanet(name: string): Planet;
+  getBuilding(name: string): Building | undefined;
+  getPlanet(name: string): Planet | undefined;
   getProgram(name: string): SpaceUpgradeMetadata | undefined;
   update(): void;
 }

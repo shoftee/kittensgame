@@ -32,7 +32,7 @@ const WCraftTable: React.FC = () => {
     );
   }
 
-  if (game.bld.get("workshop").on <= 0) {
+  if ((game.bld.get("workshop")?.on ?? 0) <= 0) {
     return null;
   }
 

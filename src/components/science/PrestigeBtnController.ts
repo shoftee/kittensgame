@@ -14,7 +14,9 @@ export class PrestigeBtnController
 
   getMetadata(model: PrestigeBtnModel): UpgradeMetadata {
     if (!model.metaCached) {
-      model.metaCached = this.game.prestige.getPerk(model.options.id as string);
+      model.metaCached = this.game.prestige.getPerk(
+        model.options.id as string,
+      ) as UpgradeMetadata;
     }
     return model.metaCached;
   }

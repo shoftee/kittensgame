@@ -69,7 +69,7 @@ const WJobsPanel: React.FC = () => {
     () => new LoadoutButtonController(game),
   );
 
-  const loadoutsUnlocked = game.prestige.getPerk("engeneering").researched;
+  const loadoutsUnlocked = game.prestige.getPerk("engeneering")?.researched;
   const readOnly = game.isReadOnly();
   const loadouts = game.village.loadoutController.loadouts;
   const defaultOn = loadouts.some((loadout) => loadout.isDefault);

@@ -37,12 +37,12 @@ export class CrashBcoinButtonController
   getPrices(): ResourcePrice[] {
     // 0.25 TC/trade × 0.98 trade probability / (5000 UO/trade) × 0.007 UO/tick × 1.75 microwarp bonus × 5 ticks/s × 800 s/year
     let tcPerStandardYear =
-      0.002401 * this.game.space.getBuilding("moonOutpost").val;
+      0.002401 * (this.game.space.getBuilding("moonOutpost")?.val ?? 0);
     tcPerStandardYear *=
       1 +
-      this.game.space.getBuilding("spaceElevator").val * 0.01 +
-      this.game.space.getBuilding("orbitalArray").val * 0.02;
-    tcPerStandardYear *= 1 + this.game.bld.get("factory").val * 0.045;
+      (this.game.space.getBuilding("spaceElevator")?.val ?? 0) * 0.01 +
+      (this.game.space.getBuilding("orbitalArray")?.val ?? 0) * 0.02;
+    tcPerStandardYear *= 1 + (this.game.bld.get("factory")?.val ?? 0) * 0.045;
     tcPerStandardYear *=
       1.03 +
       this.game.getEffect("tradeRatio") +

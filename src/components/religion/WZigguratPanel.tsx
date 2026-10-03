@@ -20,7 +20,7 @@ const WZigguratPanel: React.FC = () => {
     () => new RefineTimeCrystalBtnController(game),
   );
 
-  if (game.bld.get("ziggurat").on <= 0) {
+  if ((game.bld.get("ziggurat")?.on ?? 0) <= 0) {
     return null;
   }
 

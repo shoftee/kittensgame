@@ -6,7 +6,7 @@ import WPlanetBuildingButton from "./WPlanetBuildingButton";
 
 function buildPlanetLabel(planet: Planet): string {
   let title = "";
-  if (game.prestige.getPerk("numerology").researched) {
+  if (game.prestige.getPerk("numerology")?.researched) {
     for (const cycle of game.calendar.cycles) {
       if (
         cycle.name == planet.name ||

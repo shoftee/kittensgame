@@ -124,7 +124,7 @@ const WChiral: React.FC<{ game: GamePage }> = ({ game }) => {
   };
 
   const fr = game.space.getPlanet("furthestRing");
-  if (!fr.reached) {
+  if (!fr?.reached) {
     return null;
   }
 

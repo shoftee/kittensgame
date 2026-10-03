@@ -27,7 +27,7 @@ export class ChallengeBtnController
     if (model.metadata.name == "ironWill") {
       // Show the "your game will be reset" bit for Iron Will only
       const msgChronosphere =
-        this.game.bld.get("chronosphere").val > 0
+        (this.game.bld.get("chronosphere")?.val ?? 0) > 0
           ? $I("challendge.btn.chronosphere.with.ironWill.desc")
           : "";
       return (

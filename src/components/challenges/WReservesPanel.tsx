@@ -39,7 +39,7 @@ function buildReservedResources() {
 
   const label = $I("challendge.reserves.resources.label");
 
-  if (!game.prestige.getPerk("ascoh").researched) {
+  if (!game.prestige.getPerk("ascoh")?.researched) {
     let keyToUse = "challendge.reserves.resources.lessThan10";
     if (numReservedTypes >= 30) {
       keyToUse = "challendge.reserves.resources.30orMore";
@@ -114,7 +114,7 @@ function buildReservedKittens(kittenRows: ReserveKittenRow[]) {
           {$I("challendge.reserves.cryochambers.label", [numResCryos])}
         </span>
       ) : null}
-      {kittenRows.length && game.prestige.getPerk("ascoh").researched ? (
+      {kittenRows.length && game.prestige.getPerk("ascoh")?.researched ? (
         <table className="reservesKittens">
           <tbody>
             {kittenRows
