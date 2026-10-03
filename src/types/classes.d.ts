@@ -1,19 +1,5 @@
 declare namespace classes.ui {
   declare namespace time {
-    declare class UseHeatBtnController {
-      constructor(game: GamePage);
-
-      game: GamePage;
-      controllerOpts: ButtonControllerOpts;
-      fetchModel(options: ButtonOptions): UseHeatBtnModel;
-      fetchExtendedModel(model: ButtonModel): void;
-      getDescription(model: ButtonModel): string;
-      getLinks(
-        model: ButtonModel,
-      ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-      buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    }
-
     declare class ChronoforgeBtnController {
       constructor(game: GamePage);
 

@@ -6,6 +6,7 @@ import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
 import { AccelerateTimeBtnController } from "@/src/components/time/AccelerateTimeBtnController";
 import { ShatterTCBtnController } from "@/src/components/time/ShatterTCBtnController";
+import { UseHeatBtnController } from "@/src/components/time/UseHeatBtnController";
 
 describe("AccelerateTimeBtnController", () => {
   let game;
@@ -95,7 +96,7 @@ describe("AccelerateTimeBtnController", () => {
   });
 });
 
-describe("classes.ui.time.UseHeatBtnController", () => {
+describe("UseHeatBtnController", () => {
   let game;
   let controller;
   let furnace;
@@ -117,15 +118,11 @@ describe("classes.ui.time.UseHeatBtnController", () => {
       name,
       researched: true,
     }));
-    controller = new classes.ui.time.UseHeatBtnController(game);
+    controller = new UseHeatBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.time.UseHeatBtnController");
   });
 
   it("owns its name and description", () => {
@@ -183,6 +180,19 @@ describe("classes.ui.time.UseHeatBtnController", () => {
     expect(game.time.shatter).toHaveBeenCalledWith(2);
   });
 
+  it("keeps the heat when the amount outruns the furnace", () => {
+    game.time = timeStub(150);
+    controller.doShatterAmt({ enabled: true }, 2);
+    expect(furnace.heat).toBe(150);
+    expect(game.time.shatter).not.toHaveBeenCalled();
+  });
+
+  it("shatters nothing when a disabled button shatters an amount", () => {
+    controller.doShatterAmt({ enabled: false }, 2);
+    expect(furnace.heat).toBe(250);
+    expect(game.time.shatter).not.toHaveBeenCalled();
+  });
+
   it("routes through shatterInGroupCycles when the test flag is set", () => {
     game.time = timeStub(250);
     game.time.testShatter = 1;
@@ -214,6 +224,45 @@ describe("classes.ui.time.UseHeatBtnController", () => {
       boosted.useAllLink,
       boosted.customLink,
     ]);
+  });
+
+  it("offers as many shatters as the furnace heat affords, at least 2", () => {
+    const model = controller.fetchModel({});
+
+    expect(model.useAllLink.title).toBe("x2");
+    expect(model.useAllLink.visible).toBe(true);
+
+    game.time = timeStub(1000);
+    const rich = controller.fetchModel({});
+    expect(rich.useAllLink.title).toBe("x10");
+    expect(rich.useAllLink.visible).toBe(true);
+  });
+
+  it("hides the use-all link the furnace cannot afford", () => {
+    game.time = timeStub(150);
+
+    const model = controller.fetchModel({});
+
+    expect(model.useAllLink.visible).toBe(false);
+  });
+
+  it("keeps an unaffordable use-all link visible when non-applicable buttons show", () => {
+    game.time = timeStub(150);
+
+    expect(controller.fetchModel({}).useAllLink.visible).toBe(false);
+
+    game.opts.showNonApplicableButtons = true;
+
+    expect(controller.fetchModel({}).useAllLink.visible).toBe(true);
+  });
+
+  it("shatters the affordable amount when the use-all link is clicked", () => {
+    const model = controller.fetchModel({});
+
+    model.useAllLink.handler();
+
+    expect(furnace.heat).toBe(50);
+    expect(game.time.shatter).toHaveBeenCalledWith(2);
   });
 });
 
