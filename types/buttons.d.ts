@@ -18,14 +18,16 @@ interface ButtonOptions {
   type?: string;
   twoRow?: boolean;
   isInQueue?: boolean;
-  /** CraftButtonController: the craft recipe name (src/components/workshop/CraftButtonController.ts). */
-  recipe?: string;
   /** JobButtonController: the job name (js/village.js). */
   job?: string;
   /** LoadoutButtonController: the loadout (js/village.js). */
   loadout?: Loadout;
   /** BuildingBtnModernController: the building name (js/buildings.js). */
   building?: string;
+}
+
+interface CraftButtonOptions extends ButtonOptions {
+  recipe: CraftName;
 }
 
 /** The options slice the embassy tooltip builder reads and rewrites. */
@@ -191,7 +193,7 @@ interface PolicyBtnModel extends BuildingBtnModel<PolicyButtonOptions> {
 }
 
 /** The craft-button model's engineer-assignment link lists (src/components/workshop/CraftButtonController.ts). */
-interface CraftBtnModel extends ButtonModel<ButtonOptions> {
+interface CraftBtnModel extends ButtonModel<CraftButtonOptions> {
   /** The CraftRecipe this button crafts. */
   craft: CraftRecipe;
   /** [-]/[+]/[-25]/[+25]/... engineer assignment links; empty without mechanization. */
@@ -377,7 +379,7 @@ interface ButtonControllerOpts {
 
 /** A price line as stored in options.prices / metadata prices. */
 interface ResourcePrice {
-  name: string;
+  name: ResourceName;
   val: number;
   isTemporary?: boolean;
 }

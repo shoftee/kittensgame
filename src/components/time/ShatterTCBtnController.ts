@@ -104,7 +104,7 @@ export class ShatterTCBtnController
     const keyed = price as Record<string, number>;
     for (const key in keyed) {
       if (keyed[key]) {
-        retVal.push({ name: key, val: keyed[key] });
+        retVal.push({ name: key as ResourceName, val: keyed[key] });
       }
     }
     return retVal;

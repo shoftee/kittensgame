@@ -31,7 +31,7 @@ const CraftTooltipContent: React.FC<{
 
   return (
     <div className="button_tooltip">
-      {prices.map((price: { name: string; val: number }) => {
+      {prices.map((price: ResourcePrice) => {
         const res = game.resPool.get(price.name);
         return (
           <div style={{ clear: "both" }} key={price.name}>

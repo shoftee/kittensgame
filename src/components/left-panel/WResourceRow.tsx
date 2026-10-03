@@ -29,7 +29,7 @@ function getIsResInMainTable(
   // migrate dual resources (e.g. blueprint) to lower table once craft recipe is unlocked
   if (
     game.resPool.isNormalCraftableResource(r) &&
-    game.workshop.getCraft(r.name).unlocked
+    game.workshop.getCraft(r.name)?.unlocked
   ) {
     return false;
   }

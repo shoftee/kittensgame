@@ -43,8 +43,12 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
   const perTickNodeRef = React.useRef<HTMLDivElement>(null);
   const attachedNodeRef = React.useRef<HTMLElement | null>(null);
 
+  const recipe = game.workshop.getCraft(res.name);
+
   const getIsResInCraftTable = (res: GameResource, isEditMode: boolean) => {
-    const recipe = game.workshop.getCraft(res.name);
+    if (!recipe) {
+      return false;
+    }
     const hasVisibility = res.unlocked && recipe.unlocked;
     if (!hasVisibility || (getIsHidden(res) && !isEditMode)) {
       return false;
@@ -66,11 +70,9 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
     game.attachResourceTooltip(node, res);
   }, [res, isRendered]);
 
-  if (!isRendered) {
+  if (!isRendered || !recipe) {
     return null;
   }
-
-  const recipe = game.workshop.getCraft(res.name);
 
   let resNameCss: React.CSSProperties = {};
   if (res.type === "uncommon") {

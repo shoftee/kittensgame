@@ -2355,7 +2355,6 @@ dojo.declare(
         }
       }
       console.error("Failed to get tech for tech name '" + techName + "'");
-      return null;
     },
 
     getPolicy: function (name) {

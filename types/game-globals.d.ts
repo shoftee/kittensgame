@@ -1,7 +1,95 @@
 // Game model types: the classic game's mutable surfaces the typed src/
 // components read and call into. Ambient automatically (no imports here).
 
+type ResourceName =
+  | "catnip"
+  | "wood"
+  | "minerals"
+  | "coal"
+  | "iron"
+  | "titanium"
+  | "gold"
+  | "oil"
+  | "uranium"
+  | "unobtainium"
+  | "antimatter"
+  | "manpower"
+  | "science"
+  | "culture"
+  | "faith"
+  | "kittens"
+  | "zebras"
+  | "starchart"
+  | "temporalFlux"
+  | "gflops"
+  | "hashrates"
+  | "furs"
+  | "ivory"
+  | "spice"
+  | "unicorns"
+  | "alicorn"
+  | "necrocorn"
+  | "tears"
+  | "karma"
+  | "paragon"
+  | "burnedParagon"
+  | "timeCrystal"
+  | "sorrow"
+  | "relic"
+  | "void"
+  | "elderBox"
+  | "wrappingPaper"
+  | "blackcoin"
+  | "bloodstone"
+  | "tMythril"
+  | "beam"
+  | "slab"
+  | "plate"
+  | "steel"
+  | "concrate"
+  | "gear"
+  | "alloy"
+  | "eludium"
+  | "scaffold"
+  | "ship"
+  | "tanker"
+  | "kerosene"
+  | "plastic"
+  | "microchip"
+  | "parchment"
+  | "manuscript"
+  | "compedium"
+  | "blueprint"
+  | "thorium"
+  | "megalith";
+
+type CraftName =
+  | "wood"
+  | "beam"
+  | "slab"
+  | "plate"
+  | "steel"
+  | "concrate"
+  | "gear"
+  | "alloy"
+  | "eludium"
+  | "scaffold"
+  | "ship"
+  | "tanker"
+  | "kerosene"
+  | "plastic"
+  | "microchip"
+  | "parchment"
+  | "manuscript"
+  | "compedium"
+  | "blueprint"
+  | "thorium"
+  | "megalith"
+  | "bloodstone"
+  | "tMythril";
+
 interface GameResource {
+  name: ResourceName;
   visible: boolean;
   unlocked: boolean;
   maxValue: number;
@@ -14,7 +102,6 @@ interface GameResource {
   value: number;
   isHidden: boolean;
   title: string;
-  name: string;
   craftable?: boolean;
   isHiddenFromCrafting: boolean;
   aiCanDestroy: boolean;
@@ -64,7 +151,7 @@ interface GamePop {
   /** Promotion tier; 0 is unranked (village.js initializes rank = 0). */
   rank: number;
   /** Craft this engineer specialises in (workshop.js). */
-  engineerSpeciality?: string;
+  engineerSpeciality?: CraftName | null;
   favorite?: boolean;
   color?: number;
   variety?: number;
@@ -263,7 +350,7 @@ interface VillageMap {
 
 /** One sell offer on a race (diplomacy.js race tables). */
 interface SellOptions {
-  name: string;
+  name: ResourceName;
   value: number;
   /** Base trade chance before ambassadors/embassies; season-shifted. */
   chance: number;
@@ -468,7 +555,7 @@ interface Loadout {
   /** Job snapshot rows ({name, value}) captured by saveLoadout. */
   jobs: { name: JobName; value: number }[];
   /** Engineer craft snapshot rows ({craft, value}); tier is set at assign time. */
-  engineerJobs: { craft: string; value: number; tier?: number }[];
+  engineerJobs: { craft: CraftName; value: number; tier?: number }[];
   setLoadout(setLeader?: boolean): void;
   saveLoadout(setDefault?: boolean): void;
   renameLoadout(): void;
@@ -477,7 +564,7 @@ interface Loadout {
 }
 
 interface CraftRecipe {
-  name: string;
+  name: CraftName;
   label?: string;
   description?: string;
   unlocked: boolean;
@@ -494,7 +581,7 @@ interface CraftRecipe {
 }
 
 interface ResourcePrice {
-  name: string;
+  name: ResourceName;
   val: number;
 }
 
@@ -649,7 +736,7 @@ interface Challenge {
   /** Pacifism only: completed-pacifism trade ratio bonus; 0 while inactive. */
   getTradeBonusEffect?(game: GamePage): number;
   /** Unicorn Tears only: weighted-price helpers used by its price rules. */
-  sumPricesWeighted?(prices: { name: string; val: number }[]): number;
+  sumPricesWeighted?(prices: ResourcePrice[]): number;
   _getResWeight?(resName: string): number;
   resWeights?: Record<string, number>;
 }
@@ -1206,7 +1293,8 @@ interface WorkshopManager extends TabManager {
   getEffectEngineer(resName: string, afterCraft?: boolean): number;
   getCraftPrice(recipe: CraftRecipe): ResourcePrice[];
   getCraftAllCount(craftName: string): number;
-  getCraft(craftName: string): CraftRecipe;
+  getCraft(craftName: CraftName): CraftRecipe;
+  getCraft(craftName: string): CraftRecipe | undefined;
   /** Workshop upgrade metadata lookup. */
   get(id: WorkshopUpgradeName): WorkshopUpgradeMetadata;
   get(id: string): WorkshopUpgradeMetadata | undefined;
@@ -1235,7 +1323,7 @@ interface DiplomacyManager extends TabManager {
   unlockElders(): void;
   update(): void;
   getAmbassadorEffect(effectName: string): number;
-  /** The seeded races are always present; an unknown id is a bug (it logs and returns null). */
+  /** The seeded races are always present; an unknown id is a bug (it logs and returns undefined). */
   get(name: DiplomacyRaceId): Race;
   get(name: string): Race | undefined;
   getCheapestEmbassy(): DiplomacyRaceId | null;
@@ -1708,6 +1796,11 @@ interface TimeManager extends TabManager {
   voidspaceUpgrades: VoidspaceUpgradeMetadata[];
 }
 
+interface WorkshopTab {
+  visible: boolean;
+  updateTab(): void;
+}
+
 interface VillageTab {
   getVillageTitle(): string;
   visible: boolean;
@@ -1811,8 +1904,7 @@ interface GamePage {
   telemetry: Telemetry;
   lastBackup: number;
   villageTab: VillageTab;
-  /** Workshop tab UI (js/ui.js); only present once the tab renders. */
-  workshopTab?: { visible?: boolean; updateTab(): void };
+  workshopTab: WorkshopTab;
   isLocalhost: boolean;
   /** Touch/mobile layout flag (game.js user-agent check). */
   isMobile(): boolean;

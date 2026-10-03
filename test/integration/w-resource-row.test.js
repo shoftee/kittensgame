@@ -91,6 +91,18 @@ describe("WResourceRow (unit)", () => {
       expect(markup).not.toBe("");
     });
 
+    it("renders a pseudo resource that has no row in the resource pool", () => {
+      global.game.religion.faith = 10;
+      const worship = global.game.resPool
+        .getPseudoResources()
+        .find((res) => res.name === "worship");
+      expect(worship.value).toBe(10);
+
+      const markup = renderRow(worship, { showHiddenResources: true });
+
+      expect(markup).not.toBe("");
+    });
+
     it("renders a locked kittens row because it has a maxValue", () => {
       const markup = renderRow(
         makeResource("kittens", { unlocked: false, maxValue: 5 }),
@@ -343,7 +355,7 @@ describe("WResourceRow (unit)", () => {
 
     it("prefers res.color over the type color", () => {
       const body = doc(
-        renderRow(makeResource("x", { type: "rare", color: "#123456" })),
+        renderRow(makeResource("tears", { type: "rare", color: "#123456" })),
       );
       expect(nameCell(body).getAttribute("style")).toContain("#123456");
     });

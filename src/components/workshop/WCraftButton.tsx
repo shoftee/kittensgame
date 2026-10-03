@@ -6,7 +6,7 @@ import WButton, { withFeedbackAll } from "../WButton";
 import type { CraftButtonController } from "./CraftButtonController";
 
 interface Props {
-  recipe: string;
+  recipe: CraftName;
   controller: CraftButtonController;
 }
 

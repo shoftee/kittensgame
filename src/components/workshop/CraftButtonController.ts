@@ -15,14 +15,14 @@ export class CraftButtonController
     return result;
   }
 
-  initModel(options: ButtonOptions): CraftBtnModel {
+  initModel(options: CraftButtonOptions): CraftBtnModel {
     const model = super.initModel(options);
     model.craft = this.getCraft(model);
     return model;
   }
 
   getCraft(model: CraftBtnModel): CraftRecipe {
-    return this.game.workshop.getCraft(model.options.recipe as string);
+    return this.game.workshop.getCraft(model.options.recipe);
   }
 
   getPrices(model: CraftBtnModel): ResourcePrice[] {
@@ -154,7 +154,7 @@ export class CraftButtonController
       }
     }
     craft.value = (craft.value as number) + valueAdded;
-    (this.game.workshopTab as { updateTab(): void }).updateTab();
+    this.game.workshopTab.updateTab();
   }
 
   unassignCraftJob(model: CraftBtnModel, value: number): void {
@@ -167,10 +167,10 @@ export class CraftButtonController
     for (let i = 0; i < valueCorrected; i++) {
       this.game.village.sim.unassignCraftJob(craft);
     }
-    (this.game.workshopTab as { updateTab(): void }).updateTab();
+    this.game.workshopTab.updateTab();
   }
 
-  fetchModel(options: ButtonOptions): CraftBtnModel {
+  fetchModel(options: CraftButtonOptions): CraftBtnModel {
     const model = super.fetchModel(options);
     if (this.game.science.get("mechanization").researched) {
       // TODO(shoftee): this conflates controller and view behavior — it derives

@@ -2597,7 +2597,6 @@ dojo.declare(
         }
       }
       console.error("Failed to get upgrade for id '" + upgradeName + "'");
-      return null;
     },
 
     getCraft: function (craftName) {
@@ -2606,7 +2605,6 @@ dojo.declare(
           return this.crafts[i];
         }
       }
-      return null;
     },
 
     getZebraUpgrade: function (zebraUpgradeName) {
@@ -2621,7 +2619,6 @@ dojo.declare(
         }
       }
       console.error("Failed to get upgrade for id '" + zebraUpgradeName + "'");
-      return null;
     },
 
     resetState: function () {
