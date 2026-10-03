@@ -1,4 +1,5 @@
 import hoglasave from "@/test/res/save.js";
+import { ShatterTCBtnController } from "@/src/components/time/ShatterTCBtnController";
 
 describe("game", () => {
   let game;
@@ -1159,7 +1160,7 @@ describe("game", () => {
   });
 
   test("buyItem internals should work properly for shattering time crystals", () => {
-    const controller = new classes.ui.time.ShatterTCBtnController(game);
+    const controller = new ShatterTCBtnController(game);
     const model = controller.fetchModel({});
 
     //For shattering TCs, we'll watch what happens with the calendar year:

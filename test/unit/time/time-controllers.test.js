@@ -5,6 +5,7 @@ import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
 import { AccelerateTimeBtnController } from "@/src/components/time/AccelerateTimeBtnController";
+import { ShatterTCBtnController } from "@/src/components/time/ShatterTCBtnController";
 
 describe("AccelerateTimeBtnController", () => {
   let game;
@@ -216,7 +217,7 @@ describe("classes.ui.time.UseHeatBtnController", () => {
   });
 });
 
-describe("classes.ui.time.ShatterTCBtnController", () => {
+describe("ShatterTCBtnController", () => {
   let game;
   let controller;
 
@@ -237,15 +238,11 @@ describe("classes.ui.time.ShatterTCBtnController", () => {
       },
     });
     game.getEffect.mockImplementation((name) => (name === "heatMax" ? 100 : 0));
-    controller = new classes.ui.time.ShatterTCBtnController(game);
+    controller = new ShatterTCBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.time.ShatterTCBtnController");
   });
 
   it("owns its name and description", () => {
@@ -302,6 +299,39 @@ describe("classes.ui.time.ShatterTCBtnController", () => {
       boosted.nextCycleLink,
       boosted.customLink,
     ]);
+  });
+
+  it("hides a cycle link the player cannot afford", () => {
+    game.opts.showNonApplicableButtons = false;
+    game.resPool.get = jest.fn((name) => ({ name, value: 1, unlocked: true }));
+
+    const model = controller.fetchModel({});
+
+    expect(model.nextCycleLink.visible).toBe(false);
+  });
+
+  it("shows every cycle link once showNonApplicableButtons is on", () => {
+    game.opts.showNonApplicableButtons = true;
+    game.resPool.get = jest.fn((name) => ({ name, value: 0, unlocked: true }));
+
+    const model = controller.fetchModel({});
+
+    expect(model.nextCycleLink.visible).toBe(true);
+    expect(model.previousCycleLink.visible).toBe(true);
+    expect(model.tenErasLink.visible).toBe(true);
+  });
+
+  it("stays hidden until a time crystal has been seen", () => {
+    game.resPool.get = jest.fn((name) => ({ name, unlocked: false }));
+    const model = controller.fetchModel({});
+
+    controller.updateVisible(model);
+    expect(model.visible).toBe(false);
+
+    game.resPool.get = jest.fn((name) => ({ name, unlocked: true }));
+    const seen = controller.fetchModel({});
+    controller.updateVisible(seen);
+    expect(seen.visible).toBe(true);
   });
 });
 

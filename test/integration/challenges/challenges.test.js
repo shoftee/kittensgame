@@ -1,4 +1,5 @@
 import { SacrificeUnicornBtnController } from "@/src/components/religion/SacrificeUnicornBtnController";
+import { ShatterTCBtnController } from "@/src/components/time/ShatterTCBtnController";
 
 describe("challenges", () => {
   let game;
@@ -921,7 +922,7 @@ describe("challenges", () => {
   test("Shatter TC Prices should be correct (in a variety of 1kY states)", () => {
     const oneKYChallenge = game.challenges.getChallenge("1000Years");
 
-    const controller = new classes.ui.time.ShatterTCBtnController(game);
+    const controller = new ShatterTCBtnController(game);
     const model = controller.fetchModel({});
     let pricesResult = null;
 

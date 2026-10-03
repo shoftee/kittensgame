@@ -1175,6 +1175,7 @@ interface AchievementsManager extends TabManager {
   badges: Badge[];
   hasUnlocked(): boolean;
   get(name: string): Achievement | undefined;
+  getBadge(name: string): Badge | undefined;
   unlockBadge(name: string): void;
   unlockAchievement(name: string): void;
   unlockStarAchievement(name: string): void;
@@ -1392,6 +1393,8 @@ interface Cycle {
 
 interface CalendarManager {
   festivalDays: number;
+  yearsPerCycle: number;
+  cyclesPerEra: number;
   daysPerSeason: number;
   ticksPerDay: number;
   season: number;
@@ -1694,6 +1697,8 @@ interface TimeManager extends TabManager {
   testShatter: number;
   updateQueue(): void;
   update(): void;
+  shatter(amt: number): void;
+  shatterInGroupCycles(amt: number): void;
   gainTemporalFlux(timestamp: number): void;
   /** Void-space upgrade lookup; undefined when the id is unknown. */
   getVSU(id: string): VoidspaceUpgradeMetadata | undefined;
@@ -1846,6 +1851,10 @@ interface GamePage {
   /** True while the iron-will challenge is running (no kittens, no housing). */
   ironWill: boolean;
   cheatMode: boolean;
+  createRandomVarietyAndColor(
+    chanceColor?: number | null,
+    chanceVariety?: number | null,
+  ): [number, number];
   gatherClicks: number;
   gatherTimeoutHandler: ReturnType<typeof setTimeout> | undefined;
   /** Whether the science tab's pollution readout is shown. */
