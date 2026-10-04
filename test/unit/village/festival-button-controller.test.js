@@ -1,7 +1,6 @@
 // Unit tests for the FestivalButtonController — the controller
 // behind the village tab's hold-festival button and its x10/x100 links.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { classes } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { FestivalButtonController } from "@/src/components/village/FestivalButtonController";
 
@@ -39,12 +38,6 @@ describe("FestivalButtonController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("inherits from VillageButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      classes.village.ui.VillageButtonController,
-    );
   });
 
   describe("content", () => {

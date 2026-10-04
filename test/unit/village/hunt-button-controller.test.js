@@ -1,6 +1,5 @@
 // Unit tests for the HuntButtonController — the controller behind the
 // village tab's hunt button and its x1/2/5 squad links.
-import { classes } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { HuntButtonController } from "@/src/components/village/HuntButtonController";
 
@@ -31,12 +30,6 @@ describe("HuntButtonController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("inherits from VillageButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      classes.village.ui.VillageButtonController,
-    );
   });
 
   describe("content", () => {

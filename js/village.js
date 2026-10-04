@@ -4705,22 +4705,6 @@ class Loadout {
 
 registerClass("com.nuclearunicorn.game.village.Loadout", Loadout);
 
-class VillageButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  defaults() {
-    const result = super.defaults();
-    result.simplePrices = false;
-    result.hasResourceHover = true;
-    return result;
-  }
-}
-
-registerClass(
-  "classes.village.ui.VillageButtonController",
-  VillageButtonController,
-);
-
 class Village extends com.nuclearunicorn.game.ui.tab {
   render(container) {
     if (!this.reactRoot) {

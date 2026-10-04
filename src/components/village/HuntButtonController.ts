@@ -1,17 +1,6 @@
-export class HuntButtonController
-  extends classes.village.ui.VillageButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { VillageButtonController } from "./VillageButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
+export class HuntButtonController extends VillageButtonController {
   getName(_model: ButtonModel): string {
     return $I("village.btn.hunters");
   }

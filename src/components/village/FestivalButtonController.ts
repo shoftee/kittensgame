@@ -1,17 +1,6 @@
-export class FestivalButtonController
-  extends classes.village.ui.VillageButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { VillageButtonController } from "./VillageButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
+export class FestivalButtonController extends VillageButtonController {
   fetchModel(options: ButtonOptions): FestivalBtnModel {
     const model = super.fetchModel(options) as FestivalBtnModel;
     model.x10Link = this._newLink(model, 10);
@@ -69,10 +58,6 @@ export class FestivalButtonController
 
   updateVisible(model: FestivalBtnModel): void {
     model.visible = this.game.science.get("drama").researched;
-  }
-
-  buyItem(model: FestivalBtnModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 
   hasMultipleResources(amt: number): boolean {
