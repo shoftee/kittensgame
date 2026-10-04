@@ -430,15 +430,6 @@ declare namespace com.nuclearunicorn.game.ui {
     onAll(model: ButtonModel): void;
   }
 
-  /** One-shot research buttons (core.js BuildingNotStackableBtnController). */
-  export interface BuildingNotStackableBtnController extends ButtonController {
-    fetchModel(options: ButtonOptions): BuildingBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    onPurchase(model: ButtonModel): void;
-  }
-
   /** Village loadout buttons (js/village.js). */
   export interface LoadoutButtonController extends ButtonController {
     fetchModel(options: LoadoutButtonOptions): LoadoutBtnModel;

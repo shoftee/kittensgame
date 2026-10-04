@@ -1,17 +1,13 @@
+import { BuildingNotStackableBtnController } from "../BuildingNotStackableBtnController";
+
 type PolicyBuyEvent = Event & { boughtByQueue?: boolean };
 
 type PolicyBuyDecision = { reason: BuyItemReason };
 
-export class PolicyBtnController
-  extends com.nuclearunicorn.game.ui.BuildingNotStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
-
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class PolicyBtnController extends BuildingNotStackableBtnController<
+  PolicyButtonOptions,
+  PolicyBtnModel
+> {
   defaults(): BuildingBtnModel {
     const result = super.defaults();
     result.tooltipName = true;
@@ -235,24 +231,6 @@ export class PolicyBtnController
     if (meta.onResearch) {
       meta.onResearch(this.game);
     }
-  }
-
-  fetchModel(options: PolicyButtonOptions): PolicyBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: BuildingBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: BuildingBtnModel): string {
-    return super.getDescription(model);
-  }
-
-  getLinks(
-    model: BuildingBtnModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
   }
 }
 

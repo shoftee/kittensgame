@@ -1,13 +1,9 @@
-export class TechButtonController
-  extends com.nuclearunicorn.game.ui.BuildingNotStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { BuildingNotStackableBtnController } from "../BuildingNotStackableBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class TechButtonController extends BuildingNotStackableBtnController<
+  TechButtonOptions,
+  TechBtnModel
+> {
   defaults(): BuildingBtnModel {
     const result = super.defaults();
     result.tooltipName = true;
@@ -38,28 +34,6 @@ export class TechButtonController
     if (meta.researched && this.game.science.hideResearched) {
       model.visible = false;
     }
-  }
-
-  fetchModel(options: TechButtonOptions): TechBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: BuildingBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: BuildingBtnModel): string {
-    return super.getDescription(model);
-  }
-
-  getLinks(
-    model: BuildingBtnModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
-
-  buyItem(model: BuildingBtnModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }
 

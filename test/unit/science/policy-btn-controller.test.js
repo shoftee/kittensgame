@@ -1,7 +1,6 @@
 // Unit tests for classes.ui.PolicyBtnController — the controller behind
 // policy buttons in the science tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { com } from "@/test/helpers/namespaces";
 import { expectRegistered, stubDojoDeferred } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { PolicyBtnController } from "@/src/components/science/PolicyBtnController";
@@ -58,12 +57,6 @@ describe("classes.ui.PolicyBtnController", () => {
 
   it("is registered under its dotted path", () => {
     expectRegistered("classes.ui.PolicyBtnController");
-  });
-
-  it("inherits from BuildingNotStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingNotStackableBtnController,
-    );
   });
 
   describe("defaults", () => {

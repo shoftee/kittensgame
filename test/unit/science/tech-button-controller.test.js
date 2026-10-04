@@ -1,7 +1,6 @@
 // Unit tests for com.nuclearunicorn.game.ui.TechButtonController — the
 // controller behind tech buttons in the science tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { TechButtonController } from "@/src/components/science/TechButtonController";
@@ -40,12 +39,6 @@ describe("com.nuclearunicorn.game.ui.TechButtonController", () => {
 
   it("is registered under its dotted path", () => {
     expectRegistered("com.nuclearunicorn.game.ui.TechButtonController");
-  });
-
-  it("inherits from BuildingNotStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingNotStackableBtnController,
-    );
   });
 
   describe("defaults", () => {

@@ -1,7 +1,6 @@
 // Unit tests for com.nuclearunicorn.game.ui.UpgradeButtonController — the
 // controller behind workshop (regular) upgrade buttons.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { UpgradeButtonController } from "@/src/components/workshop/UpgradeButtonController";
@@ -28,12 +27,6 @@ describe("com.nuclearunicorn.game.ui.UpgradeButtonController", () => {
 
   it("is registered under its dotted path", () => {
     expectRegistered("com.nuclearunicorn.game.ui.UpgradeButtonController");
-  });
-
-  it("inherits from BuildingNotStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingNotStackableBtnController,
-    );
   });
 
   describe("defaults", () => {

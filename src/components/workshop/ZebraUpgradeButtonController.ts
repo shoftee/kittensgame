@@ -1,13 +1,9 @@
-export class ZebraUpgradeButtonController
-  extends com.nuclearunicorn.game.ui.BuildingNotStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { BuildingNotStackableBtnController } from "../BuildingNotStackableBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class ZebraUpgradeButtonController extends BuildingNotStackableBtnController<
+  ZebraUpgradeOptions,
+  ZebraUpgradeBtnModel
+> {
   defaults(): BuildingBtnModel {
     const result = super.defaults();
     result.tooltipName = true;
@@ -40,28 +36,6 @@ export class ZebraUpgradeButtonController
     if (upgrade.researched && this.game.workshop.hideResearched) {
       model.visible = false;
     }
-  }
-
-  fetchModel(options: ZebraUpgradeOptions): ZebraUpgradeBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: BuildingBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: BuildingBtnModel): string {
-    return super.getDescription(model);
-  }
-
-  buyItem(model: BuildingBtnModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
-  }
-
-  getLinks(
-    model: BuildingBtnModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
   }
 }
 
