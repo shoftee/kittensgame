@@ -3,12 +3,11 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WButton, { withFeedbackAll } from "../WButton";
+import { FestivalButtonController } from "./FestivalButtonController";
 
 const WFestivalButton: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.village.ui.FestivalButtonController(game),
-  );
+  const controller = usePerMount(() => new FestivalButtonController(game));
 
   const model = controller.fetchModel({});
 

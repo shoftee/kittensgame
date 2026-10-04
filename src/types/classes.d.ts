@@ -89,21 +89,6 @@ declare namespace classes.village.ui {
     ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
-
-  /** The Hold Festival button (js/village.js). */
-  declare class FestivalButtonController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): FestivalBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-  }
 }
 
 declare namespace classes.village.ui.map {

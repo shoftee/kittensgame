@@ -1,9 +1,9 @@
-// Unit tests for classes.village.ui.FestivalButtonController — the controller
+// Unit tests for the FestivalButtonController — the controller
 // behind the village tab's hold-festival button and its x10/x100 links.
 // Written test-first to pin behavior before the ES2015 class conversion.
 import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { FestivalButtonController } from "@/src/components/village/FestivalButtonController";
 
 // Festival costs per holdQuantity unit:
 // 1500 manpower, 5000 culture, 2500 parchment.
@@ -24,7 +24,7 @@ function gameWithResources(resources) {
   return game;
 }
 
-describe("classes.village.ui.FestivalButtonController", () => {
+describe("FestivalButtonController", () => {
   let game;
   let controller;
 
@@ -34,15 +34,11 @@ describe("classes.village.ui.FestivalButtonController", () => {
       culture: 0,
       parchment: 0,
     });
-    controller = new classes.village.ui.FestivalButtonController(game);
+    controller = new FestivalButtonController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.village.ui.FestivalButtonController");
   });
 
   it("inherits from VillageButtonController", () => {
