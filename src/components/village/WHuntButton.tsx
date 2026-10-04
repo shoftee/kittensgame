@@ -3,12 +3,11 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WButton, { withFeedbackAll } from "../WButton";
+import { HuntButtonController } from "./HuntButtonController";
 
 const WHuntButton: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.village.ui.HuntButtonController(game),
-  );
+  const controller = usePerMount(() => new HuntButtonController(game));
 
   const model = controller.fetchModel({});
 

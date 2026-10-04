@@ -90,21 +90,6 @@ declare namespace classes.village.ui {
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
-  /** The Send hunters button (js/village.js). */
-  declare class HuntButtonController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): HuntBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-  }
-
   /** The Hold Festival button (js/village.js). */
   declare class FestivalButtonController {
     constructor(game: GamePage);
