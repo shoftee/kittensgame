@@ -429,17 +429,6 @@ declare namespace com.nuclearunicorn.game.ui {
     offAll(model: ButtonModel): void;
     onAll(model: ButtonModel): void;
   }
-
-  /** Village loadout buttons (js/village.js). */
-  export interface LoadoutButtonController extends ButtonController {
-    fetchModel(options: LoadoutButtonOptions): LoadoutBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    saveLoadout(loadout: Loadout): void;
-    renameLoadout(loadout: Loadout): void;
-    deleteLoadout(loadout: Loadout): void;
-  }
 }
 
 /** What TransformBtnController.transform/transformFixed report back. */
