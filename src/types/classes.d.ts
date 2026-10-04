@@ -89,6 +89,12 @@ declare namespace classes.ui.btn {
     ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     sell(event: Event, model: ButtonModel): number;
+    /** Refunds `end` units without requiring the sell link (core.js:1429). */
+    sellInternal(
+      model: ButtonModel,
+      end: number,
+      requireSellLink: boolean,
+    ): number;
     hasSellLink(model: ButtonModel): boolean;
     off(model: ButtonModel, amt?: number): void;
     on(model: ButtonModel, amt?: number): void;
@@ -96,6 +102,6 @@ declare namespace classes.ui.btn {
     onAll(model: ButtonModel): void;
   }
 
-  /** Staged-building buttons with stage/automation links (js/buildings.js). */
+  /** Staged-building buttons with stage/automation links (src/components/buildings/StagingBldBtnController.ts). */
   declare class StagingBldBtnController extends BuildingBtnModernController {}
 }

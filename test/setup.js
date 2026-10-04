@@ -140,6 +140,7 @@ try {
   require("../js/resources");
   require("../js/calendar");
   require("../js/buildings");
+  require("../src/components/buildings/StagingBldBtnController.ts");
   require("../js/village");
   require("../js/science");
   require("../js/workshop");

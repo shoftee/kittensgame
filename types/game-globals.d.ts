@@ -189,6 +189,8 @@ interface Building {
   prices: ResourcePrice[];
   priceRatio?: number;
   effects: Record<string, number>;
+  /** Summed effect row the base controller recomputes per tick (core.js:190). */
+  totalEffectsCached?: Record<string, number>;
   unlocked: boolean;
   /** Tab unlock chain flag; distinct from `unlocked` (game.js:6563 TODO). */
   unlockable?: boolean;
@@ -1789,6 +1791,8 @@ interface QueueManager {
   getQueueElementModel(item: QueueItem): QueueItemModel;
   getQueueOptions(typeIdState: string): QueueOptions[];
   queueLength(): number;
+  /** Drops a queued build of `building` after its stage changes (js/buildings.js). */
+  onDeltagrade(building: string): void;
   setAlphabeticalSort(value: boolean): void;
   addToQueue(
     name: string,

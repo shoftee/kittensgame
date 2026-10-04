@@ -1,10 +1,10 @@
-// Unit tests for classes.ui.btn.StagingBldBtnController.
+// Unit tests for StagingBldBtnController.
 import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents, undoHasExactLabel } from "@/test/helpers/undo";
+import { StagingBldBtnController } from "@/src/components/buildings/StagingBldBtnController";
 
-describe("classes.ui.btn.StagingBldBtnController", () => {
+describe("StagingBldBtnController", () => {
   let game;
   let controller;
 
@@ -12,15 +12,11 @@ describe("classes.ui.btn.StagingBldBtnController", () => {
     game = createFakeGame({
       time: { queue: { onDeltagrade: jest.fn() } },
     });
-    controller = new classes.ui.btn.StagingBldBtnController(game);
+    controller = new StagingBldBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.btn.StagingBldBtnController");
   });
 
   it("inherits from BuildingBtnModernController", () => {

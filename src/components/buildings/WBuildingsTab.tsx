@@ -3,6 +3,7 @@ import * as React from "react";
 
 import { ForceUpdateProvider } from "../ForceUpdateContext";
 import { usePerMount, useUiUpdate } from "../hooks";
+import { StagingBldBtnController } from "./StagingBldBtnController";
 import WBuildingButton from "./WBuildingButton";
 import WGatherButton from "./WGatherButton";
 import WRefineButton from "./WRefineButton";
@@ -21,7 +22,7 @@ const WBuildingsTab: React.FC = () => {
     () => new classes.ui.btn.BuildingBtnModernController(game),
   );
   const stagingController = usePerMount(
-    () => new classes.ui.btn.StagingBldBtnController(game),
+    () => new StagingBldBtnController(game),
   );
 
   const groups = game.bld.getBuildingGroups(true);

@@ -121,6 +121,8 @@ interface BuildingBtnModel<
   addLinks?: ButtonSegmentModel[];
   /** Staged-building stage switch links (js/buildings.js). */
   stageLinks?: ButtonSegmentModel[];
+  /** The meta-cache wrapper fetchModel attaches; staged buttons read through it. */
+  metaAccessor?: BuildingExt;
 }
 
 /** RefineCatnipButtonController's bulk-refine link (src/components/buildings/RefineCatnipButtonController.ts). */
@@ -350,6 +352,8 @@ interface ButtonSegmentModel {
   ) => void;
   /** Undefined renders; false hides the link. */
   visible?: boolean;
+  /** Set by controllers that gate a link on game state (js/buildings.js stage links). */
+  enabled?: boolean;
   /** React tooltip payload; rendered through WTooltipContent when set. */
   tooltipPayload?: () => TooltipPayload;
 }
