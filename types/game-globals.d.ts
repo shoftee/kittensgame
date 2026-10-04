@@ -172,13 +172,55 @@ interface GamePop {
   save(compress: boolean, jobNames: string[]): unknown;
 }
 
+type BuildingName =
+  | "field"
+  | "pasture"
+  | "aqueduct"
+  | "hut"
+  | "logHouse"
+  | "mansion"
+  | "library"
+  | "academy"
+  | "observatory"
+  | "biolab"
+  | "barn"
+  | "warehouse"
+  | "harbor"
+  | "mine"
+  | "quarry"
+  | "smelter"
+  | "calciner"
+  | "steamworks"
+  | "magneto"
+  | "lumberMill"
+  | "oilWell"
+  | "workshop"
+  | "factory"
+  | "reactor"
+  | "accelerator"
+  | "tradepost"
+  | "mint"
+  | "brewery"
+  | "amphitheatre"
+  | "chapel"
+  | "temple"
+  | "unicornPasture"
+  | "ziggurat"
+  | "chronosphere"
+  | "aiCore"
+  | "zebraOutpost"
+  | "zebraWorkshop"
+  | "zebraForge"
+  | "stasisPod"
+  | "ivoryTemple";
+
 /**
  * The common fields of one js/buildings.js buildingsData row, verified
  * against the table and its writers; the js/buildings.js:374 schema comment
  * documents these plus the per-row one-off hooks (see below).
  */
 interface Building {
-  name: string;
+  name: BuildingName;
   label?: string;
   description?: string;
   flavor?: string;
@@ -234,7 +276,7 @@ interface Building {
 
 /** One entry of a staged building's stages table (js/buildings.js:378). */
 interface BuildingStage {
-  label?: string;
+  label: string;
   description?: string;
   prices?: ResourcePrice[];
   priceRatio?: number;
@@ -242,6 +284,15 @@ interface BuildingStage {
   stageUnlocked?: boolean;
   /** Replaces the building's calculateEffects for this stage. */
   calculateEffects?(self: Building, game: GamePage): void;
+}
+
+type StagedBuildingName =
+  "pasture" | "aqueduct" | "library" | "warehouse" | "amphitheatre";
+
+interface StagedBuilding extends Building {
+  name: StagedBuildingName;
+  stages: BuildingStage[];
+  stage: number;
 }
 
 /** The meta-cache wrapper getBuildingExt returns (classes.BuildingMeta). */
@@ -934,6 +985,48 @@ interface Trait {
  * chronoforge). Every table carries name/val/on; the rest is per-family.
  * getMeta-lookups return undefined when the id is unknown.
  */
+type PerkName =
+  | "adjustmentBureau"
+  | "alicornmancy"
+  | "ambassadors"
+  | "anachronomancy"
+  | "ascoh"
+  | "astromancy"
+  | "binah"
+  | "blackCodex"
+  | "carnivals"
+  | "chesed"
+  | "chokhmah"
+  | "chronomancy"
+  | "codexAgrum"
+  | "codexLeviathanianus"
+  | "codexLogos"
+  | "codexVox"
+  | "diplomacy"
+  | "divineProportion"
+  | "engeneering"
+  | "gevurah"
+  | "goldenRatio"
+  | "hod"
+  | "keter"
+  | "malkuth"
+  | "megalomania"
+  | "navigationDiplomacy"
+  | "netzach"
+  | "numerology"
+  | "numeromancy"
+  | "pawgan"
+  | "renaissance"
+  | "tiferet"
+  | "treaties"
+  | "unicornmancy"
+  | "vitruvianFeline"
+  | "voidOrder"
+  | "willenfluff"
+  | "yesod"
+  | "zebraCovenant"
+  | "zebraDiplomacy";
+
 interface UpgradeMetadata {
   name: string;
   val?: number;
@@ -1161,14 +1254,45 @@ interface TranscendenceUpgradeMetadata extends UpgradeMetadata {
   tier: number;
 }
 
+type SpaceUpgradeName =
+  | "orbitalLaunch"
+  | "centaurusSystemMission"
+  | "charonMission"
+  | "duneMission"
+  | "furthestRingMission"
+  | "piscineMission"
+  | "rorschachMission"
+  | "terminusMission"
+  | "umbraMission"
+  | "yarnMission";
+
 interface SpaceUpgradeMetadata extends UpgradeMetadata {
+  name: SpaceUpgradeName;
   label: string;
 }
+
+type ChronoforgeUpgradeName =
+  | "temporalBattery"
+  | "blastFurnace"
+  | "timeBoiler"
+  | "controlledDelay"
+  | "temporalAccelerator"
+  | "temporalImpedance"
+  | "ressourceRetrieval"
+  | "temporalPress";
 
 interface ChronoforgeUpgradeMetadata extends UpgradeMetadata {
   label: string;
   limitBuild: number;
 }
+
+type VoidspaceUpgradeName =
+  | "cryochambers"
+  | "usedCryochambers"
+  | "voidHoover"
+  | "voidRift"
+  | "chronocontrol"
+  | "voidResonator";
 
 interface VoidspaceUpgradeMetadata extends UpgradeMetadata {
   label: string;
@@ -1539,6 +1663,7 @@ interface ResetBonusBreakdown {
 
 interface PrestigeManager extends TabManager {
   perks: UpgradeMetadata[];
+  getPerk(perkId: PerkName): UpgradeMetadata;
   getPerk(perkId: string): UpgradeMetadata | undefined;
   /** Metaphysics panel filter flag (panel checkbox state). */
   hideResearched?: boolean;
@@ -1668,7 +1793,13 @@ interface BuildingManager extends TabManager {
   getEquilibriumPollution(): number;
   getPollutionLevel(basePolution?: number): number;
   cathPollutionPerTick: number;
+  get(name: StagedBuildingName): StagedBuilding;
+  get(name: BuildingName): Building;
   get(name: string): Building | undefined;
+  getBuildingExt(name: StagedBuildingName): BuildingExt & {
+    meta: StagedBuilding;
+  };
+  getBuildingExt(name: BuildingName): BuildingExt;
   getBuildingExt(name: string): BuildingExt | undefined;
   update(): void;
   cacheCathPollutionPerTick(): void;
@@ -1728,6 +1859,7 @@ interface SpaceManager extends TabManager {
   planets: Planet[];
   getBuilding(name: string): Building | undefined;
   getPlanet(name: string): Planet | undefined;
+  getProgram(name: SpaceUpgradeName): SpaceUpgradeMetadata;
   getProgram(name: string): SpaceUpgradeMetadata | undefined;
   update(): void;
 }
@@ -1792,7 +1924,7 @@ interface QueueManager {
   getQueueOptions(typeIdState: string): QueueOptions[];
   queueLength(): number;
   /** Drops a queued build of `building` after its stage changes (js/buildings.js). */
-  onDeltagrade(building: string): void;
+  onDeltagrade(building: BuildingName): void;
   setAlphabeticalSort(value: boolean): void;
   addToQueue(
     name: string,
@@ -1815,8 +1947,10 @@ interface TimeManager extends TabManager {
   shatterInGroupCycles(amt: number): void;
   gainTemporalFlux(timestamp: number): void;
   /** Void-space upgrade lookup; undefined when the id is unknown. */
+  getVSU(id: VoidspaceUpgradeName): VoidspaceUpgradeMetadata;
   getVSU(id: string): VoidspaceUpgradeMetadata | undefined;
   /** Chronoforge upgrade lookup; undefined when the id is unknown. */
+  getCFU(id: ChronoforgeUpgradeName): ChronoforgeUpgradeMetadata;
   getCFU(id: string): ChronoforgeUpgradeMetadata | undefined;
   chronoforgeUpgrades: ChronoforgeUpgradeMetadata[];
   voidspaceUpgrades: VoidspaceUpgradeMetadata[];
@@ -1975,7 +2109,7 @@ interface GamePage {
   discardParagon(): void;
   /** Seeded PRNG (0..maxExclusive). */
   rand(maxExclusive: number): number;
-  upgrade(list: Record<string, string[]>): void;
+  upgrade(list: Record<string, string[]> | undefined): void;
   /** Unlocks buildings/techs/etc by type-keyed name lists; mutates metadata. */
   unlock(list: Record<string, string[]>): void;
   religion: ReligionManager;

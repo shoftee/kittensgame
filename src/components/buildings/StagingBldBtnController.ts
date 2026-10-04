@@ -1,15 +1,19 @@
 export class StagingBldBtnController
   extends classes.ui.btn.BuildingBtnModernController
 {
-  fetchModel(options: ButtonOptions): BuildingBtnModel {
-    const model = super.fetchModel(options);
+  fetchModel(
+    options: StagingBldButtonOptions,
+  ): StagingBldBtnModel<StagingBldButtonOptions> {
+    const model = super.fetchModel(
+      options,
+    ) as StagingBldBtnModel<StagingBldButtonOptions>;
     model.stageLinks = this.getStageLinks(model);
     if (
       typeof model.metadata.isAutomationEnabled == "boolean" ||
       (model.metadata.stages &&
-        typeof model.metaAccessor?.meta.isAutomationEnabled == "boolean") //stage hack
+        typeof model.metaAccessor.meta.isAutomationEnabled == "boolean") //stage hack
     ) {
-      const isEnabled = model.metaAccessor?.meta.isAutomationEnabled;
+      const isEnabled = model.metaAccessor.meta.isAutomationEnabled;
       model.toggleAutomationLink = {
         title: isEnabled ? "A" : "*",
         tooltip: isEnabled ? $I("btn.aon.tooltip") : $I("btn.aoff.tooltip"),
@@ -27,35 +31,35 @@ export class StagingBldBtnController
   }
 
   getLinks(
-    model: BuildingBtnModel,
+    model: StagingBldBtnModel<StagingBldButtonOptions>,
   ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
     const segments = super.getLinks(model);
-    if (model.stageLinks) {
-      segments.push(...model.stageLinks);
-    }
+    segments.push(...model.stageLinks);
     return segments;
   }
 
-  getEffects(model: BuildingBtnModel): Record<string, number> {
+  getEffects(
+    model: StagingBldBtnModel<StagingBldButtonOptions>,
+  ): Record<string, number> {
     let effects = model.metadata.effects;
-    const stages = model.metadata.stages as BuildingStage[];
-    const currentStage = stages[model.metadata.stage as number];
+    const stages = model.metadata.stages;
+    const currentStage = stages[model.metadata.stage];
     if (currentStage && currentStage.effects) {
       effects = currentStage.effects;
     }
     return effects;
   }
 
-  getTotalEffects(model: BuildingBtnModel): Record<string, number> {
-    return this.getMetadataRaw(model).totalEffectsCached as Record<
-      string,
-      number
-    >;
+  getTotalEffects(
+    model: StagingBldBtnModel<StagingBldButtonOptions>,
+  ): Record<string, number> | undefined {
+    return this.getMetadataRaw(model).totalEffectsCached;
   }
 
-  getStageLinks(model: BuildingBtnModel): ButtonSegmentModel[] {
-    const stageLinks: ButtonSegmentModel[] = [];
-    const stages = model.metadata.stages as BuildingStage[];
+  getStageLinks(
+    model: StagingBldBtnModel<StagingBldButtonOptions>,
+  ): ButtonSegmentModel[] {
+    const stages = model.metadata.stages;
     const stage = model.metadata.stage || 0;
 
     const downgradeHandler = () => {
@@ -64,6 +68,8 @@ export class StagingBldBtnController
     const upgradeHandler = () => {
       this.upgrade(model);
     };
+
+    const stageLinks: ButtonSegmentModel[] = [];
     for (let i = 1; i < stages.length; i++) {
       if (i <= stage) {
         //downgrade
@@ -90,25 +96,26 @@ export class StagingBldBtnController
     return stageLinks;
   }
 
-  getDescription(model: BuildingBtnModel): string {
+  getDescription(model: StagingBldBtnModel<StagingBldButtonOptions>): string {
     if (model.metadata.stages) {
-      const stages = model.metaAccessor?.meta.stages as BuildingStage[];
-      const description =
-        stages[model.metaAccessor?.meta.stage as number].description;
+      const stages = model.metaAccessor.meta.stages;
+      const description = stages[model.metaAccessor.meta.stage].description;
       return typeof description != "undefined" ? description : "";
     }
     const description = model.metadata.description;
     return typeof description != "undefined" ? description : "";
   }
 
-  handleToggleAutomationLinkClick(model: BuildingBtnModel): void {
+  handleToggleAutomationLinkClick(
+    model: StagingBldBtnModel<StagingBldButtonOptions>,
+  ): void {
     const building = model.metadata;
     building.isAutomationEnabled = !building.isAutomationEnabled;
-    model.metaAccessor!.meta.isAutomationEnabled = building.isAutomationEnabled; //stage hack
+    model.metaAccessor.meta.isAutomationEnabled = building.isAutomationEnabled; //stage hack
     this.game.upgrade({ buildings: [building.name] });
   }
 
-  downgrade(model: BuildingBtnModel): void {
+  downgrade(model: StagingBldBtnModel<StagingBldButtonOptions>): void {
     if (this.game.opts.noConfirm) {
       this.deltagrade(model, -1);
     } else {
@@ -118,7 +125,7 @@ export class StagingBldBtnController
     }
   }
 
-  upgrade(model: BuildingBtnModel): void {
+  upgrade(model: StagingBldBtnModel<StagingBldButtonOptions>): void {
     if (this.game.opts.noConfirm) {
       this.deltagrade(model, +1);
     } else {
@@ -133,14 +140,15 @@ export class StagingBldBtnController
    * @param {*} model
    * @param {*} delta
    */
-  deltagrade(model: BuildingBtnModel, delta: number): void {
+  deltagrade(
+    model: StagingBldBtnModel<StagingBldButtonOptions>,
+    delta: number,
+  ): void {
     const metadataRaw = this.getMetadataRaw(model);
     const undo = this.game.registerUndoChange();
-    const stages = metadataRaw.stages as BuildingStage[];
-    const labelBefore = stages[metadataRaw.stage as number].label as string;
-    const labelAfter = stages[
-      Math.max(0, (metadataRaw.stage as number) + delta)
-    ].label as string;
+    const stages = metadataRaw.stages;
+    const labelBefore = stages[metadataRaw.stage].label;
+    const labelAfter = stages[Math.max(0, metadataRaw.stage + delta)].label;
     undo.addEvent(
       this.game.bld.id,
       {
@@ -178,14 +186,16 @@ export class StagingBldBtnController
     if (metadataRaw.calculateEffects) {
       metadataRaw.calculateEffects(metadataRaw, this.game);
     }
-    this.game.time.queue.onDeltagrade(model.options.building as string);
+    this.game.time.queue.onDeltagrade(model.options.building);
 
-    this.game.upgrade(metadataRaw.upgrades as Record<string, string[]>);
+    this.game.upgrade(metadataRaw.upgrades);
     this.game.render();
   }
 
-  getMetadataRaw(model: BuildingBtnModel): Building {
-    return this.game.bld.get(model.metadata.name) as Building;
+  getMetadataRaw(
+    model: StagingBldBtnModel<StagingBldButtonOptions>,
+  ): StagedBuilding {
+    return this.game.bld.get(model.metadata.name);
   }
 }
 

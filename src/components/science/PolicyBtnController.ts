@@ -1,10 +1,10 @@
-import { BuildingNotStackableBtnController } from "../BuildingNotStackableBtnController";
+import { NotStackableBtnController } from "../NotStackableBtnController";
 
 type PolicyBuyEvent = Event & { boughtByQueue?: boolean };
 
 type PolicyBuyDecision = { reason: BuyItemReason };
 
-export class PolicyBtnController extends BuildingNotStackableBtnController<
+export class PolicyBtnController extends NotStackableBtnController<
   PolicyButtonOptions,
   PolicyBtnModel
 > {

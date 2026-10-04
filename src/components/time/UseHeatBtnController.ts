@@ -53,9 +53,7 @@ export class UseHeatBtnController
     let quantity: number;
     if (shatteredQuantity == "all") {
       //"all" means as many as we can afford, minimum of 2
-      const furnace = this.game.time.getCFU(
-        "blastFurnace",
-      ) as ChronoforgeUpgradeMetadata;
+      const furnace = this.game.time.getCFU("blastFurnace");
       quantity = Math.max(2, Math.floor((furnace.heat as number) / 100));
     } else {
       quantity = shatteredQuantity;
@@ -64,9 +62,7 @@ export class UseHeatBtnController
     let isVisible = true; //Always true if showNonApplicableButtons is true
     if (!this.game.opts.showNonApplicableButtons) {
       const prices = this.getPricesMultiple(model, quantity);
-      const furnace = this.game.time.getCFU(
-        "blastFurnace",
-      ) as ChronoforgeUpgradeMetadata;
+      const furnace = this.game.time.getCFU("blastFurnace");
       isVisible = prices.heat <= (furnace.heat as number);
     }
     return {
@@ -89,9 +85,7 @@ export class UseHeatBtnController
     model: UseHeatBtnModel,
     prices?: ResourcePrice[] | UseHeatPrices,
   ): boolean {
-    const furnace = this.game.time.getCFU(
-      "blastFurnace",
-    ) as ChronoforgeUpgradeMetadata;
+    const furnace = this.game.time.getCFU("blastFurnace");
     if (!prices) {
       prices = this.getPricesMultiple(model, 1);
     }
@@ -109,9 +103,7 @@ export class UseHeatBtnController
   ): BuyItemResult {
     const amt = 1;
     const price = this.getPricesMultiple(model, amt);
-    const furnace = this.game.time.getCFU(
-      "blastFurnace",
-    ) as ChronoforgeUpgradeMetadata;
+    const furnace = this.game.time.getCFU("blastFurnace");
     if ((furnace.heat as number) < price.heat) {
       return {
         itemBought: false,
@@ -137,9 +129,7 @@ export class UseHeatBtnController
       return;
     }
     const price = this.getPricesMultiple(model, amt);
-    const furnace = this.game.time.getCFU(
-      "blastFurnace",
-    ) as ChronoforgeUpgradeMetadata;
+    const furnace = this.game.time.getCFU("blastFurnace");
     if ((furnace.heat as number) >= price.heat) {
       furnace.heat = (furnace.heat as number) - price.heat;
       this.doShatter(model, amt);

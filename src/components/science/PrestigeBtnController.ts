@@ -1,14 +1,12 @@
-import { BuildingNotStackableBtnController } from "../BuildingNotStackableBtnController";
+import { NotStackableBtnController } from "../NotStackableBtnController";
 
-export class PrestigeBtnController extends BuildingNotStackableBtnController<
+export class PrestigeBtnController extends NotStackableBtnController<
   ButtonOptions,
   PrestigeBtnModel
 > {
   getMetadata(model: PrestigeBtnModel): UpgradeMetadata {
     if (!model.metaCached) {
-      model.metaCached = this.game.prestige.getPerk(
-        model.options.id as string,
-      ) as UpgradeMetadata;
+      model.metaCached = this.game.prestige.getPerk(model.options.id);
     }
     return model.metaCached;
   }
@@ -27,7 +25,7 @@ export class PrestigeBtnController extends BuildingNotStackableBtnController<
   updateVisible(model: PrestigeBtnModel): void {
     const meta = model.metadata;
     model.visible =
-      meta.unlocked &&
+      (meta.unlocked ?? false) &&
       (meta.researched || this.game.science.get("metaphysics").researched);
 
     if (meta.researched && this.game.prestige.hideResearched) {
@@ -36,6 +34,7 @@ export class PrestigeBtnController extends BuildingNotStackableBtnController<
   }
 }
 
-interface PrestigeBtnModel extends BuildingBtnModel {
+interface PrestigeBtnModel extends ButtonModel<PrestigeButtonOptions> {
   metaCached?: UpgradeMetadata;
+  metadata: UpgradeMetadata;
 }

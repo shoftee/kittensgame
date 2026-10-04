@@ -1,6 +1,6 @@
-export class BuildingNotStackableBtnController<
-  O extends ButtonOptions = ButtonOptions,
-  M extends BuildingBtnModel<O> = BuildingBtnModel<O>,
+export class NotStackableBtnController<
+  O extends ButtonOptions,
+  M extends ButtonModel<O> & { metadata: UpgradeBtnMetadata },
 >
   extends com.nuclearunicorn.game.ui.BuildingBtnController
 {

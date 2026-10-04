@@ -1,14 +1,14 @@
-// Unit tests for BuildingNotStackableBtnController — the base for one-shot
+// Unit tests for NotStackableBtnController — the base for one-shot
 // research buttons (techs, policies, workshop upgrades, perks). Written
 // test-first to pin behavior before the ES2015 class conversion.
 import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
-import { BuildingNotStackableBtnController } from "@/src/components/BuildingNotStackableBtnController";
+import { NotStackableBtnController } from "@/src/components/NotStackableBtnController";
 
 // The class itself is abstract-ish (no getType override), so tests drive it
 // through a minimal concrete subclass, the same way the game uses it.
 function makeController(game) {
-  return new BuildingNotStackableBtnController(game);
+  return new NotStackableBtnController(game);
 }
 
 function modelFor(metadata) {
@@ -18,7 +18,7 @@ function modelFor(metadata) {
   };
 }
 
-describe("BuildingNotStackableBtnController", () => {
+describe("NotStackableBtnController", () => {
   let game;
   let controller;
 

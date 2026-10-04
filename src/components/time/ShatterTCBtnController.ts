@@ -327,9 +327,7 @@ export class ShatterTCBtnController
         )[0]; // extract color information
       }
     }
-    if (
-      (game.space.getProgram("orbitalLaunch") as SpaceUpgradeMetadata).val == 0
-    ) {
+    if (game.space.getProgram("orbitalLaunch").val == 0) {
       game.achievements.unlockBadge("tardis");
     }
 
@@ -340,9 +338,7 @@ export class ShatterTCBtnController
     if (heat_acutoconverted) {
       timeManager.heat += amt * factor * (1 - heat_acutoconverted);
       const efficiency = 1 + this.game.getEffect("heatEfficiency");
-      const blastFurnace = timeManager.getCFU(
-        "blastFurnace",
-      ) as ChronoforgeUpgradeMetadata;
+      const blastFurnace = timeManager.getCFU("blastFurnace");
       blastFurnace.heat =
         (blastFurnace.heat as number) +
         amt * factor * heat_acutoconverted * efficiency;

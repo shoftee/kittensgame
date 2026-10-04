@@ -1,6 +1,6 @@
-import { BuildingNotStackableBtnController } from "../BuildingNotStackableBtnController";
+import { NotStackableBtnController } from "../NotStackableBtnController";
 
-export class ZebraUpgradeButtonController extends BuildingNotStackableBtnController<
+export class ZebraUpgradeButtonController extends NotStackableBtnController<
   ZebraUpgradeOptions,
   ZebraUpgradeBtnModel
 > {

@@ -1,6 +1,6 @@
-import { BuildingNotStackableBtnController } from "../BuildingNotStackableBtnController";
+import { NotStackableBtnController } from "../NotStackableBtnController";
 
-export class UpgradeButtonController extends BuildingNotStackableBtnController<
+export class UpgradeButtonController extends NotStackableBtnController<
   UpgradeButtonOptions,
   UpgradeBtnModel
 > {

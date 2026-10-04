@@ -20,8 +20,7 @@ interface ButtonOptions {
   isInQueue?: boolean;
   job?: string;
   loadout?: Loadout;
-  /** BuildingBtnModernController: the building name (js/buildings.js). */
-  building?: string;
+  building?: BuildingName | PactName;
 }
 
 interface CraftButtonOptions extends ButtonOptions {
@@ -125,8 +124,42 @@ interface BuildingBtnModel<
   metaAccessor?: BuildingExt;
 }
 
+interface BuildingBtnModernModel extends BuildingBtnModel {
+  metadata: Building;
+  metaAccessor: BuildingExt;
+}
+
+interface StagingBldButtonOptions extends ButtonOptions {
+  building: BuildingName;
+}
+
+interface StagingBldBtnModel<
+  O extends StagingBldButtonOptions = StagingBldButtonOptions,
+> extends BuildingBtnModel<O> {
+  metadata: StagedBuilding;
+  metaAccessor: BuildingExt & { meta: StagedBuilding };
+  stageLinks: ButtonSegmentModel[];
+}
+
+interface PlanetBuildingBtnModel extends BuildingBtnModel {
+  metadata: SpaceUpgradeMetadata;
+}
+
+interface ChronoforgeBtnModel extends BuildingBtnModel {
+  metadata: ChronoforgeUpgradeMetadata;
+}
+
+interface VoidSpaceBtnModel extends BuildingBtnModel {
+  metadata: VoidspaceUpgradeMetadata;
+}
+
+interface RefineCatnipButtonOptions extends ButtonOptions {
+  prices: ResourcePrice[];
+}
+
 /** RefineCatnipButtonController's bulk-refine link (src/components/buildings/RefineCatnipButtonController.ts). */
-interface RefineCatnipBtnModel extends ButtonModel<ButtonOptions> {
+interface RefineCatnipBtnModel extends ButtonModel<RefineCatnipButtonOptions> {
+  prices: [ResourcePrice];
   x100Link: ButtonSegmentModel;
 }
 
@@ -134,6 +167,10 @@ interface RefineCatnipBtnModel extends ButtonModel<ButtonOptions> {
 interface ZigguratBtnMetadata extends ZigguratUpgradeMetadata {
   prices: ResourcePrice[];
   priceRatio: number;
+}
+
+interface PrestigeButtonOptions extends ButtonOptions {
+  id: PerkName;
 }
 
 interface ZigguratButtonOptions extends ButtonOptions {
@@ -174,7 +211,7 @@ interface UpgradeButtonOptions extends ButtonOptions {
   id: WorkshopUpgradeName;
 }
 
-interface UpgradeBtnModel extends BuildingBtnModel<UpgradeButtonOptions> {
+interface UpgradeBtnModel extends ButtonModel<UpgradeButtonOptions> {
   metaCached?: WorkshopUpgradeMetadata;
   metadata: WorkshopUpgradeMetadata;
 }
@@ -183,12 +220,25 @@ interface ZebraUpgradeOptions extends ButtonOptions {
   id: ZebraUpgradeName;
 }
 
-interface ZebraUpgradeBtnModel extends BuildingBtnModel<ZebraUpgradeOptions> {
+interface ZebraUpgradeBtnModel extends ButtonModel<ZebraUpgradeOptions> {
   metaCached?: ZebraUpgradeMetadata;
   metadata: ZebraUpgradeMetadata;
 }
 
-interface TechBtnModel extends BuildingBtnModel<TechButtonOptions> {
+interface UpgradeBtnMetadata {
+  label?: string;
+  description?: string;
+  effectDesc?: string;
+  researched?: boolean;
+  val?: number;
+  on?: number;
+  prices?: ResourcePrice[];
+  unlocks?: Record<string, string[]>;
+  upgrades?: Record<string, string[]>;
+  handler?: (game: GamePage, meta: UpgradeBtnMetadata) => void;
+}
+
+interface TechBtnModel extends ButtonModel<TechButtonOptions> {
   metaCached?: Tech;
   metadata: Tech;
 }
@@ -197,7 +247,7 @@ interface PolicyButtonOptions extends ButtonOptions {
   id: PolicyId;
 }
 
-interface PolicyBtnModel extends BuildingBtnModel<PolicyButtonOptions> {
+interface PolicyBtnModel extends ButtonModel<PolicyButtonOptions> {
   metaCached?: Policy;
   metadata: Policy;
 }

@@ -16,7 +16,9 @@ const WVoidSpaceUpgradeButton: React.FC<Props> = ({ controller, id }) => {
   return (
     <WButton
       model={model}
-      className={clsx(model.togglable && model.metadata.on > 0 && "bldEnabled")}
+      className={clsx(
+        model.togglable && (model.metadata.on ?? 0) > 0 && "bldEnabled",
+      )}
       onAction={(event) => {
         const result = controller.buyItem(model, event);
         if (result.itemBought) {

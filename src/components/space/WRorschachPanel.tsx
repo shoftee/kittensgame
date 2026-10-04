@@ -7,7 +7,7 @@ const WRorschachPanel: React.FC = () => {
     <WPanel
       manager={game.space}
       title={$I("space.panel.rorshach.label")}
-      visible={Boolean(game.space.getProgram("rorschachMission")?.on)}
+      visible={Boolean(game.space.getProgram("rorschachMission").on)}
     >
       <div>
         <span />

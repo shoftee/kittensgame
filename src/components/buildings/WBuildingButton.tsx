@@ -5,7 +5,7 @@ import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton, { withFeedbackAll } from "../WButton";
 
 interface Props {
-  model: BuildingBtnModel;
+  model: BuildingBtnModernModel;
   controller: classes.ui.btn.BuildingBtnModernController;
 }
 

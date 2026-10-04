@@ -1,6 +1,6 @@
-import { BuildingNotStackableBtnController } from "../BuildingNotStackableBtnController";
+import { NotStackableBtnController } from "../NotStackableBtnController";
 
-export class TechButtonController extends BuildingNotStackableBtnController<
+export class TechButtonController extends NotStackableBtnController<
   TechButtonOptions,
   TechBtnModel
 > {

@@ -12,7 +12,7 @@ const WVoidSpacePanel: React.FC = () => {
 
   const hasVoidSpace =
     game.science.get("voidSpace").researched ||
-    (game.time.getVSU("usedCryochambers")?.val ?? 0) > 0;
+    (game.time.getVSU("usedCryochambers").val ?? 0) > 0;
 
   return (
     <WPanel

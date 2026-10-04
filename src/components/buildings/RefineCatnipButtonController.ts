@@ -8,7 +8,7 @@ export class RefineCatnipButtonController
     super(game, controllerOpts);
   }
 
-  fetchModel(options: ButtonOptions): RefineCatnipBtnModel {
+  fetchModel(options: RefineCatnipButtonOptions): RefineCatnipBtnModel {
     const model = super.fetchModel(options) as RefineCatnipBtnModel;
     const self = this;
     const catnipVal = this.game.resPool.get("catnip").value;
@@ -44,7 +44,7 @@ export class RefineCatnipButtonController
     const craftAmt = 100 * (1 + craftRatio);
     const actualAmtGained = this.game.resPool.addResEvent("wood", craftAmt);
     const undo = this.game.registerUndoChange();
-    const priceTimes100: Array<{ name: string; val: number }> = [];
+    const priceTimes100: ResourcePrice[] = [];
     model.prices.forEach(function (priceLine) {
       priceTimes100.push({ name: priceLine.name, val: priceLine.val * 100 });
     });
