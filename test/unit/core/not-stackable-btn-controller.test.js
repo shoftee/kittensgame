@@ -32,9 +32,9 @@ describe("NotStackableBtnController", () => {
     jest.restoreAllMocks();
   });
 
-  it("inherits from BuildingBtnController", () => {
+  it("inherits from ButtonController", () => {
     expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingBtnController,
+      com.nuclearunicorn.game.ui.ButtonController,
     );
   });
 

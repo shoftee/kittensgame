@@ -56,7 +56,7 @@ export class EmbassyButtonController
     return undefined;
   }
 
-  getMetadata(model: EmbassyBtnModel): EmbassyBtnMetadata {
+  getMetadata(model: EmbassyBtnModel): EmbassyMetadata {
     if (!model.metaCached) {
       const race = model.options.race;
       model.metaCached = {

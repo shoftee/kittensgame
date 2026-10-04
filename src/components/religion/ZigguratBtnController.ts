@@ -18,11 +18,9 @@ export class ZigguratBtnController
     return "zigguratUpgrades";
   }
 
-  getMetadata(model: ZigguratBtnModel): ZigguratBtnMetadata {
+  getMetadata(model: ZigguratBtnModel): ZigguratUpgradeMetadata {
     if (!model.metaCached) {
-      model.metaCached = this.game.religion.getZU(
-        model.options.id,
-      ) as ZigguratBtnMetadata;
+      model.metaCached = this.game.religion.getZU(model.options.id);
     }
     return model.metaCached;
   }

@@ -2,7 +2,7 @@ export class NotStackableBtnController<
   O extends ButtonOptions,
   M extends ButtonModel<O> & { metadata: UpgradeBtnMetadata },
 >
-  extends com.nuclearunicorn.game.ui.BuildingBtnController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   declare game: GamePage;
   declare controllerOpts: ButtonControllerOpts;
@@ -13,17 +13,48 @@ export class NotStackableBtnController<
 
   getDescription(model: M): string {
     const meta = model.metadata;
+    const description =
+      typeof meta.description != "undefined" ? meta.description : "";
     if (meta.effectDesc && meta.researched) {
-      return (
-        super.getDescription(model) +
-        "<br>" +
-        $I("res.effect") +
-        ": " +
-        meta.effectDesc
-      );
+      return description + "<br>" + $I("res.effect") + ": " + meta.effectDesc;
     } else {
-      return super.getDescription(model);
+      return description;
     }
+  }
+
+  getFlavor(model: M): string {
+    const flavor = model.metadata.flavor;
+    return typeof flavor != "undefined" ? flavor : "";
+  }
+
+  getEffects(model: M): Record<string, number> | undefined {
+    return model.metadata.effects;
+  }
+
+  getTotalEffects(model: M): Record<string, number> | undefined {
+    return model.metadata.totalEffectsCached;
+  }
+
+  getNextEffectValue(model: M, effectName: string): number | undefined {
+    const underlying = model.metadata;
+    if (!underlying.updateEffects) {
+      return undefined;
+    }
+
+    const effects = underlying.effects as Record<string, number>;
+    const metaName = underlying.name as string;
+    underlying.on = (underlying.on ?? 0) + 1;
+    underlying.updateEffects(underlying, this.game);
+    this.game.calendar.cycleEffectsBasics(effects, metaName);
+    const nextEffectValue = effects[effectName];
+    underlying.on = (underlying.on ?? 0) - 1;
+    underlying.updateEffects(underlying, this.game);
+    this.game.calendar.cycleEffectsBasics(effects, metaName);
+    return nextEffectValue;
+  }
+
+  updateVisible(model: M): void {
+    model.visible = model.metadata.unlocked || this.game.devMode;
   }
 
   getName(model: M): string {
@@ -98,8 +129,16 @@ export class NotStackableBtnController<
     }
   }
 
+  initModel(options: O): M {
+    const model = super.initModel(options);
+    model.metadata = this.getMetadata(model);
+    return model;
+  }
+
   fetchModel(options: O): M {
-    return super.fetchModel(options);
+    const model = super.fetchModel(options);
+    model.hasResourceHover = true;
+    return model;
   }
 
   fetchExtendedModel(model: M): void {

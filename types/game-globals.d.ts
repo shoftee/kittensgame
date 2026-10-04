@@ -1320,6 +1320,8 @@ interface ZigguratUpgradeMetadata extends UpgradeMetadata {
   name: ZigguratUpgradeName;
   label: string;
   limitBuild: boolean;
+  prices: ResourcePrice[];
+  priceRatio: number;
   effectsPreDeficit: unknown[];
   getEffectiveValue(game: GamePage): number;
   updateEffects(self: ZigguratUpgradeMetadata, game: GamePage): void;

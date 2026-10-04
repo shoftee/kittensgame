@@ -43,12 +43,18 @@ interface ChallengeBtnOptions extends ButtonOptions {
 
 /** The embassy button's model with its pin toggle link. */
 interface EmbassyBtnModel extends ButtonModel<EmbassyTooltipOptions> {
-  metaCached?: EmbassyBtnMetadata;
+  metaCached?: EmbassyMetadata;
   pinLink: ButtonSegmentModel;
+  isInQueue: boolean;
+  refundPercentage: number;
 }
 
-/** The building-metadata row an embassy button's model stands in for. */
-interface EmbassyBtnMetadata {
+/**
+ * Not a table row: EmbassyButtonController.getMetadata builds this from the
+ * race each time, with localized strings and the embassy level as val/on. A
+ * Race has none of label, description or a duplicated on.
+ */
+interface EmbassyMetadata {
   label: string;
   description: string;
   val: number;
@@ -72,7 +78,6 @@ interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
   prices: ResourcePrice[];
   priceRatio: number | null;
   twoRow: boolean | null;
-  refundPercentage: number;
   highlightUnavailable: boolean;
   resourceIsLimited: boolean;
   multiplyEffects: boolean;
@@ -80,8 +85,6 @@ interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
   simplePrices?: boolean;
   /** Highlights the priced resources in the left panel while hovered. */
   hasResourceHover?: boolean;
-  /** Used for tooltip rendering (queued embassies) */
-  isInQueue: boolean;
 }
 
 interface AccelerateTimeBtnModel extends ButtonModel<ButtonOptions> {
@@ -118,6 +121,8 @@ interface BuildingBtnModel<
   /** Toggling [–]/[+]/[–25]/[+25]/[–all]/[+all] links for togglable buildings (js/core.js). */
   offLinks?: ButtonSegmentModel[];
   addLinks?: ButtonSegmentModel[];
+  /** Sell-link tooltip only; the sell paths raise it to 1.0 for an undo refund. */
+  refundPercentage: number;
   /** Staged-building stage switch links (js/buildings.js). */
   stageLinks?: ButtonSegmentModel[];
   /** The meta-cache wrapper fetchModel attaches; staged buttons read through it. */
@@ -163,12 +168,6 @@ interface RefineCatnipBtnModel extends ButtonModel<RefineCatnipButtonOptions> {
   x100Link: ButtonSegmentModel;
 }
 
-/** The ziggurat upgrade row a ziggurat button's model stands in for. */
-interface ZigguratBtnMetadata extends ZigguratUpgradeMetadata {
-  prices: ResourcePrice[];
-  priceRatio: number;
-}
-
 interface PrestigeButtonOptions extends ButtonOptions {
   id: PerkName;
 }
@@ -189,8 +188,8 @@ interface UpgradeHQBtnModel extends BuildingBtnModel {
 
 /** ZigguratBtnController's model, with its cached ziggurat upgrade row. */
 interface ZigguratBtnModel extends BuildingBtnModel<ZigguratButtonOptions> {
-  metaCached?: ZigguratBtnMetadata;
-  metadata: ZigguratBtnMetadata;
+  metaCached?: ZigguratUpgradeMetadata;
+  metadata: ZigguratUpgradeMetadata;
 }
 
 interface ReligionButtonOptions extends ButtonOptions {
@@ -226,16 +225,22 @@ interface ZebraUpgradeBtnModel extends ButtonModel<ZebraUpgradeOptions> {
 }
 
 interface UpgradeBtnMetadata {
+  name?: string;
   label?: string;
   description?: string;
+  flavor?: string;
   effectDesc?: string;
   researched?: boolean;
+  unlocked?: boolean;
   val?: number;
   on?: number;
   prices?: ResourcePrice[];
+  effects?: Record<string, number>;
+  totalEffectsCached?: Record<string, number>;
   unlocks?: Record<string, string[]>;
   upgrades?: Record<string, string[]>;
   handler?: (game: GamePage, meta: UpgradeBtnMetadata) => void;
+  updateEffects?: (self: UpgradeBtnMetadata, game: GamePage) => void;
 }
 
 interface TechBtnModel extends ButtonModel<TechButtonOptions> {
