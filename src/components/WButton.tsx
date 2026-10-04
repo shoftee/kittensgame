@@ -228,7 +228,11 @@ function withFeedbackAll(
     return {
       ...segment,
       handler: (event) => {
-        segment.handler(event);
+        segment.handler(event, (result) => {
+          if (result.itemBought) {
+            forceUpdate();
+          }
+        });
         forceUpdate();
       },
     };
