@@ -127,6 +127,7 @@ try {
   };
 
   require("../core");
+  require("../src/components/buildings/BuildingBtnModernController.ts");
   require("../src/components/trade/EmbassyButtonController.ts");
   require("../src/components/religion/ZigguratBtnController.ts");
   require("../src/components/religion/OrderOfTheSunBtnController.ts");

@@ -73,32 +73,3 @@ declare namespace classes.ui.space {
     onAll(model: ButtonModel): void;
   }
 }
-
-declare namespace classes.ui.btn {
-  /** Stackable Bonfire building buttons (js/buildings.js). */
-  declare class BuildingBtnModernController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): BuildingBtnModernModel;
-    fetchExtendedModel(model: BuildingBtnModernModel): void;
-    getDescription(model: BuildingBtnModernModel): string;
-    getLinks(
-      model: BuildingBtnModernModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: BuildingBtnModernModel, event?: Event): BuyItemResult;
-    sell(event: Event, model: BuildingBtnModernModel): number;
-    /** Refunds `end` units without requiring the sell link (core.js:1429). */
-    sellInternal(
-      model: BuildingBtnModernModel,
-      end: number,
-      requireSellLink: boolean,
-    ): number;
-    hasSellLink(model: BuildingBtnModernModel): boolean;
-    off(model: BuildingBtnModernModel, amt?: number): void;
-    on(model: BuildingBtnModernModel, amt?: number): void;
-    offAll(model: BuildingBtnModernModel): void;
-    onAll(model: BuildingBtnModernModel): void;
-  }
-}

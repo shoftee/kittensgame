@@ -1,15 +1,16 @@
-// Unit tests for classes.ui.btn.BuildingBtnModernController.
+// Unit tests for BuildingBtnModernController.
 import { classes, com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { BuildingBtnModernController } from "@/src/components/buildings/BuildingBtnModernController";
 
-describe("classes.ui.btn.BuildingBtnModernController", () => {
+describe("BuildingBtnModernController", () => {
   let game;
   let controller;
 
   beforeEach(() => {
     game = createFakeGame();
-    controller = new classes.ui.btn.BuildingBtnModernController(game);
+    controller = new BuildingBtnModernController(game);
   });
 
   afterEach(() => {
@@ -18,6 +19,12 @@ describe("classes.ui.btn.BuildingBtnModernController", () => {
 
   it("is registered under its dotted path", () => {
     expectRegistered("classes.ui.btn.BuildingBtnModernController");
+  });
+
+  it("registers the same class the classic tree constructs", () => {
+    expect(classes.ui.btn.BuildingBtnModernController).toBe(
+      BuildingBtnModernController,
+    );
   });
 
   it("inherits from BuildingStackableBtnController", () => {

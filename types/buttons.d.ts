@@ -129,7 +129,13 @@ interface BuildingBtnModel<
   metaAccessor?: BuildingExt;
 }
 
-interface BuildingBtnModernModel extends BuildingBtnModel {
+interface BuildingBtnModernOptions extends ButtonOptions {
+  building: BuildingName;
+}
+
+interface BuildingBtnModernModel<
+  O extends BuildingBtnModernOptions = BuildingBtnModernOptions,
+> extends BuildingBtnModel<O> {
   metadata: Building;
   metaAccessor: BuildingExt;
 }

@@ -1,6 +1,6 @@
-export class StagingBldBtnController
-  extends classes.ui.btn.BuildingBtnModernController
-{
+import { BuildingBtnModernController } from "./BuildingBtnModernController";
+
+export class StagingBldBtnController extends BuildingBtnModernController {
   fetchModel(
     options: StagingBldButtonOptions,
   ): StagingBldBtnModel<StagingBldButtonOptions> {

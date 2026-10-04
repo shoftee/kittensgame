@@ -248,6 +248,10 @@ interface Building {
   almostLimited?: boolean;
   /** Marks dynamic pricing (calciner, workshop chains); read by getBuildingExt users. */
   priceRules?: boolean;
+  /** Phantom-magneto caps depend on the eco/ecologist policy and on amphibian legs (js/buildings.js). */
+  getMaxPhantoms?(self: Building, game: GamePage): number;
+  /** Inactive magnetos that count as phantoms; 0 unless a real magneto is on. */
+  getPhantomMagnetos?(self: Building, game: GamePage): number;
   zebraRequired?: number;
   fewZebrasPrices?: ResourcePrice[];
   /** Per-tick hook for self-modifying buildings (magnetos, factories). */
@@ -300,6 +304,10 @@ interface BuildingExt {
   meta: Building;
   /** BuildingMeta wrapper lookup (js/buildings.js classes.Metadata#getMeta). */
   getMeta(): Building;
+  /** Stage-aware attribute read; prefers the current stage's own value. */
+  get(attr: string): unknown;
+  /** Stage-aware write; targets the current stage row when it defines `attr`. */
+  set(attr: string, value: unknown): void;
 }
 
 interface Planet {
@@ -1803,6 +1811,11 @@ interface BuildingManager extends TabManager {
   };
   getBuildingExt(name: BuildingName): BuildingExt;
   getBuildingExt(name: string): BuildingExt | undefined;
+  /** Discounted, ratio-scaled price lines for a meta accessor (js/buildings.js). */
+  getPricesWithAccessor(
+    bld: BuildingExt,
+    additionalBought?: number,
+  ): ResourcePrice[];
   update(): void;
   cacheCathPollutionPerTick(): void;
   /** Grouped view of buildingsData, runtime-modified (js/buildings.js:2748). */
