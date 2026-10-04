@@ -18,9 +18,7 @@ interface ButtonOptions {
   type?: string;
   twoRow?: boolean;
   isInQueue?: boolean;
-  /** JobButtonController: the job name (js/village.js). */
   job?: string;
-  /** LoadoutButtonController: the loadout (js/village.js). */
   loadout?: Loadout;
   /** BuildingBtnModernController: the building name (js/buildings.js). */
   building?: string;
