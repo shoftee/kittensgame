@@ -1,9 +1,8 @@
-// Unit tests for classes.village.ui.map.UpgradeHQController — the controller
-// behind the map's upgrade-HQ button.
+// Unit tests for UpgradeHQController — the controller behind the map's
+// upgrade-HQ button.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { UpgradeHQController } from "@/src/components/village/UpgradeHQController";
 
 function mapStub(hqLevel = 1) {
   return {
@@ -22,7 +21,7 @@ function hqModel() {
   };
 }
 
-describe("classes.village.ui.map.UpgradeHQController", () => {
+describe("UpgradeHQController", () => {
   let game;
   let controller;
 
@@ -33,21 +32,11 @@ describe("classes.village.ui.map.UpgradeHQController", () => {
       getKittens: jest.fn(() => 10),
     };
     game.ui.render = jest.fn();
-    controller = new classes.village.ui.map.UpgradeHQController(game);
+    controller = new UpgradeHQController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.village.ui.map.UpgradeHQController");
-  });
-
-  it("inherits from BuildingStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-    );
   });
 
   describe("defaults", () => {

@@ -74,23 +74,6 @@ declare namespace classes.ui.space {
   }
 }
 
-declare namespace classes.village.ui.map {
-  /** The Upgrade HQ stackable button on the map overview (js/village.js). */
-  declare class UpgradeHQController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): BuildingBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-  }
-}
-
 declare namespace classes.ui.btn {
   /** Stackable Bonfire building buttons (js/buildings.js). */
   declare class BuildingBtnModernController {

@@ -140,6 +140,16 @@ interface ZigguratButtonOptions extends ButtonOptions {
   id: ZigguratUpgradeName;
 }
 
+interface UpgradeHQMetadata {
+  label: string;
+  val: number;
+  on: number;
+}
+
+interface UpgradeHQBtnModel extends BuildingBtnModel {
+  metaCached?: UpgradeHQMetadata;
+}
+
 /** ZigguratBtnController's model, with its cached ziggurat upgrade row. */
 interface ZigguratBtnModel extends BuildingBtnModel<ZigguratButtonOptions> {
   metaCached?: ZigguratBtnMetadata;

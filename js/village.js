@@ -3216,63 +3216,6 @@ class VillageMap {
 
 registerClass("classes.village.Map", VillageMap);
 
-class UpgradeHQController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  defaults() {
-    const result = super.defaults();
-    result.simplePrices = false;
-    return result;
-  }
-
-  getMetadata(model) {
-    const map = this.game.village.map;
-    if (!model.metaCached) {
-      model.metaCached = {
-        label: $I("village.btn.upgradeHQ"),
-        val: map.hqLevel,
-        on: map.hqLevel,
-      };
-    }
-    return model.metaCached;
-  }
-
-  getDescription(_model) {
-    return $I("village.btn.upgradeHQ.desc");
-  }
-
-  getPrices(_model) {
-    const prices = [{ name: "manpower", val: 250 }];
-    for (let i = 0; i < prices.length; i++) {
-      prices[i].val *= Math.pow(1.25, this.game.village.map.hqLevel);
-    }
-    return prices;
-  }
-
-  buyItem(model, event) {
-    this.game.ui.render();
-    return super.buyItem(model, event);
-  }
-
-  incrementValue(model) {
-    super.incrementValue(model);
-    this.game.village.map.hqLevel++;
-  }
-
-  hasSellLink(_model) {
-    return false;
-  }
-
-  updateVisible(model) {
-    model.visible = true;
-  }
-}
-
-registerClass(
-  "classes.village.ui.map.UpgradeHQController",
-  UpgradeHQController,
-);
-
 /**
  * Detailed kitten simulation
  */

@@ -3,12 +3,11 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WButton from "../WButton";
+import { UpgradeHQController } from "./UpgradeHQController";
 
 const WUpgradeHQButton: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.village.ui.map.UpgradeHQController(game),
-  );
+  const controller = usePerMount(() => new UpgradeHQController(game));
 
   const model = controller.fetchModel({});
 
