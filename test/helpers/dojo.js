@@ -13,16 +13,28 @@ export function expectRegistered(dottedPath) {
 }
 
 // Minimal Deferred stand-in for controllers that build confirm dialogs via
-// `new dojo.Deferred()` and resolve them with `callback()`. Returns a restore
-// function.
+// `new dojo.Deferred()` and resolve them with `callback()`. Consumers observe
+// the resolution through `then`, as dojo's own Deferred allows. Returns a
+// restore function.
 export function stubDojoDeferred() {
   const original = dojo.Deferred;
   dojo.Deferred = class {
     constructor() {
       this.value = null;
+      this.resolved = false;
+      this.listeners = [];
     }
     callback(value) {
       this.value = value;
+      this.resolved = true;
+      this.listeners.forEach((listener) => listener(value));
+    }
+    then(onFulfilled) {
+      if (this.resolved) {
+        onFulfilled(this.value);
+      } else {
+        this.listeners.push(onFulfilled);
+      }
     }
   };
   return () => {

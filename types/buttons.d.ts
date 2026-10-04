@@ -362,6 +362,7 @@ type BuyItemReason =
 
 interface BuyItemDeferred {
   callback(result: BuyItemResult): void;
+  then(onFulfilled: (result: BuyItemResult) => void): void;
 }
 
 interface BuyItemResult {
