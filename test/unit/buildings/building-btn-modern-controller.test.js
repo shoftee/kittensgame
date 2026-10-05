@@ -3,6 +3,7 @@ import { classes, com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { BuildingBtnModernController } from "@/src/components/buildings/BuildingBtnModernController";
+import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
 describe("BuildingBtnModernController", () => {
   let game;
@@ -28,9 +29,7 @@ describe("BuildingBtnModernController", () => {
   });
 
   it("inherits from BuildingStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-    );
+    expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
   const rawMeta = (overrides = {}) => ({
@@ -133,7 +132,7 @@ describe("BuildingBtnModernController", () => {
 
     it("falls through to the inherited name when a magneto has no phantoms", () => {
       const inherited = jest.spyOn(
-        com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
+        BuildingStackableBtnController.prototype,
         "getName",
       );
       inherited.mockReturnValue("base-name");
@@ -173,10 +172,7 @@ describe("BuildingBtnModernController", () => {
   describe("build", () => {
     it("records stats, telemetry, and an undo event for built quantity", () => {
       jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
-          "build",
-        )
+        .spyOn(BuildingStackableBtnController.prototype, "build")
         .mockReturnValue(3);
       game.telemetry = { logEvent: jest.fn() };
       const undo = { addEvent: jest.fn() };
@@ -206,7 +202,7 @@ describe("BuildingBtnModernController", () => {
 
     it("skips stats and undo when nothing was built", () => {
       const baseBuild = jest.spyOn(
-        com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
+        BuildingStackableBtnController.prototype,
         "build",
       );
       baseBuild.mockReturnValue(0);
@@ -287,10 +283,7 @@ describe("BuildingBtnModernController", () => {
 
     it("incrementValue mirrors val and on back onto the meta accessor", () => {
       jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
-          "incrementValue",
-        )
+        .spyOn(BuildingStackableBtnController.prototype, "incrementValue")
         .mockImplementation(() => {});
       const metaAccessor = { set: jest.fn() };
       const model = { metadata: rawMeta(), metaAccessor };

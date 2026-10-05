@@ -42,11 +42,10 @@ interface ChallengeBtnOptions extends ButtonOptions {
 }
 
 /** The embassy button's model with its pin toggle link. */
-interface EmbassyBtnModel extends ButtonModel<EmbassyTooltipOptions> {
+interface EmbassyBtnModel extends BuildingBtnModel<EmbassyTooltipOptions> {
   metaCached?: EmbassyMetadata;
   pinLink: ButtonSegmentModel;
   isInQueue: boolean;
-  refundPercentage: number;
 }
 
 /**
@@ -159,7 +158,7 @@ interface SpaceProgramBtnOptions extends ButtonOptions {
 
 interface SpaceProgramBtnModel<
   O extends SpaceProgramBtnOptions = SpaceProgramBtnOptions,
-> extends ButtonModel<O> {
+> extends BuildingBtnModel<O> {
   metadata: SpaceUpgradeMetadata;
   metaCached?: SpaceUpgradeMetadata;
 }
@@ -503,17 +502,6 @@ declare namespace com.nuclearunicorn.game.ui {
     getLinks(
       model: ButtonModel,
     ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-  }
-
-  /** The controller surface the religion tab's stackable buttons rely on. */
-  export interface BuildingStackableBtnController extends ButtonController {
-    fetchModel(options: ButtonOptions): BuildingBtnModel;
-    sell(event: Event, model: ButtonModel): number;
-    hasSellLink(model: ButtonModel): boolean;
-    off(model: ButtonModel, amt?: number): void;
-    on(model: ButtonModel, amt?: number): void;
-    offAll(model: ButtonModel): void;
-    onAll(model: ButtonModel): void;
   }
 }
 

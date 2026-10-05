@@ -2,9 +2,9 @@
 // controller behind religion-upgrade (RU) buttons.
 // Written test-first to pin behavior before the ES2015 class conversion.
 import { createFakeGame } from "@/test/helpers/fake-game";
-import { com } from "@/test/helpers/namespaces";
 import { captureUndoEvents } from "@/test/helpers/undo";
 import { ReligionBtnController } from "@/src/components/religion/ReligionBtnController";
+import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
 function ruModel(overrides = {}) {
   return {
@@ -39,9 +39,7 @@ describe("ReligionBtnController", () => {
   });
 
   it("inherits from BuildingStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-    );
+    expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
   describe("defaults", () => {

@@ -3,7 +3,7 @@ import * as React from "react";
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
 import { PactsBtnController } from "./PactsBtnController";
-import WStackableButton from "./WStackableButton";
+import WStackableButton from "../WStackableButton";
 
 const WPactsPanel: React.FC = () => {
   const controller = usePerMount(() => new PactsBtnController(game));

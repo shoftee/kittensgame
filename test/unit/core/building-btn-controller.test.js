@@ -2,6 +2,7 @@
 import { com } from "@/test/helpers/namespaces";
 import { expectRegistered, stubDojoDeferred } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
 // Build a controller model for a building. Used by both controller suites.
 function modelFor(metadata, metaAccessor) {
@@ -305,26 +306,22 @@ describe("com.nuclearunicorn.game.ui.BuildingBtnController", () => {
   });
 });
 
-describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
+describe("BuildingStackableBtnController", () => {
   let game;
   let controller;
 
   beforeEach(() => {
     game = createFakeGame();
     stubDojoDeferred();
-    controller = new com.nuclearunicorn.game.ui.BuildingStackableBtnController(
-      game,
-    );
+    controller = new BuildingStackableBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered(
-      "com.nuclearunicorn.game.ui.BuildingStackableBtnController",
-    );
+  it("is a constructor", () => {
+    expect(typeof BuildingStackableBtnController).toBe("function");
   });
 
   describe("defaults", () => {
@@ -555,8 +552,7 @@ describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
     // completes without a real price list, leaving us to assert the
     // stackable-specific disabled logic.
     function controllerWithMeta(meta) {
-      const freshController =
-        new com.nuclearunicorn.game.ui.BuildingStackableBtnController(game);
+      const freshController = new BuildingStackableBtnController(game);
       jest.spyOn(freshController, "hasResources").mockReturnValue(true);
       const model = modelFor(meta);
       model.enabled = true;
@@ -741,8 +737,7 @@ describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
     // These tests drive the two deferred-based confirmation branches of
     // buyItem: the iron-will break confirmation and the buy-all confirmation.
     function affordableSetup(meta) {
-      const freshController =
-        new com.nuclearunicorn.game.ui.BuildingStackableBtnController(game);
+      const freshController = new BuildingStackableBtnController(game);
       jest.spyOn(freshController, "hasResources").mockReturnValue(true);
       const model = modelFor(meta);
       model.enabled = true;
@@ -1131,8 +1126,7 @@ describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
 
   describe("build side effects", () => {
     function buildSetup(meta) {
-      const freshController =
-        new com.nuclearunicorn.game.ui.BuildingStackableBtnController(game);
+      const freshController = new BuildingStackableBtnController(game);
       jest.spyOn(freshController, "hasResources").mockReturnValue(true);
       const model = modelFor(meta);
       model.enabled = true;

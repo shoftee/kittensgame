@@ -1,9 +1,9 @@
 // Unit tests for TranscendenceBtnController — the controller behind the
 // transcendence upgrade buttons in the Religion tab's Cryptotheology panel.
-import { com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { TranscendenceBtnController } from "@/src/components/religion/TranscendenceBtnController";
+import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
 describe("TranscendenceBtnController", () => {
   let game;
@@ -24,9 +24,7 @@ describe("TranscendenceBtnController", () => {
   });
 
   it("inherits from BuildingStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-    );
+    expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
   describe("defaults", () => {

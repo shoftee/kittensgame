@@ -1,18 +1,12 @@
-export class PactsBtnController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults(): BuildingBtnModel {
+export class PactsBtnController extends BuildingStackableBtnController<PactBtnModel> {
+  defaults(): PactBtnModel {
     const result = super.defaults();
     result.tooltipName = true;
     return result;
   }
+
   getMetadata(model: PactBtnModel): Pact {
     if (!model.metaCached) {
       model.metaCached = this.game.religion.getPact(model.options.id);
@@ -47,18 +41,17 @@ export class PactsBtnController
     );
   }
 
-  buyItem(model: BuildingBtnModel, event?: Event): BuyItemResult {
+  buyItem(model: PactBtnModel, event?: Event): BuyItemResult {
     this.game.updateCaches();
-    const pact = model as PactBtnModel;
-    this.updateEnabled(pact);
+    this.updateEnabled(model);
 
-    if (!this.hasResources(pact) && !this.game.devMode) {
+    if (!this.hasResources(model) && !this.game.devMode) {
       return {
         itemBought: false,
         reason: "cannot-afford",
       };
     }
-    if (!this.shouldBeBough(pact, this.game)) {
+    if (!this.shouldBeBough(model, this.game)) {
       return {
         itemBought: false,
         reason: "already-bought",
@@ -151,48 +144,6 @@ export class PactsBtnController
       );
     }
     return counter;
-  }
-
-  fetchModel(options: ButtonOptions): BuildingBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: BuildingBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: BuildingBtnModel): string {
-    return super.getDescription(model);
-  }
-
-  getLinks(
-    model: BuildingBtnModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
-
-  sell(event: Event, model: ButtonModel): number {
-    return super.sell(event, model);
-  }
-
-  hasSellLink(model: ButtonModel): boolean {
-    return super.hasSellLink(model);
-  }
-
-  off(model: ButtonModel, amt?: number): void {
-    super.off(model, amt);
-  }
-
-  on(model: ButtonModel, amt?: number): void {
-    super.on(model, amt);
-  }
-
-  offAll(model: ButtonModel): void {
-    super.offAll(model);
-  }
-
-  onAll(model: ButtonModel): void {
-    super.onAll(model);
   }
 }
 

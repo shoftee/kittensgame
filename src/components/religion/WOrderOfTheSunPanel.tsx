@@ -4,7 +4,7 @@ import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
 import { OrderOfTheSunBtnController } from "./OrderOfTheSunBtnController";
 import { ReligionBtnController } from "./ReligionBtnController";
-import WStackableButton from "./WStackableButton";
+import WStackableButton from "../WStackableButton";
 import { TranscendBtnController } from "./TranscendBtnController";
 import WModernButton from "./WModernButton";
 import WWorshipActions from "./WWorshipActions";

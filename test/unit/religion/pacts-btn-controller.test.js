@@ -1,10 +1,10 @@
 // Unit tests for com.nuclearunicorn.game.ui.PactsBtnController — the
 // controller behind pact buttons in the religion tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { PactsBtnController } from "@/src/components/religion/PactsBtnController";
+import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 import { captureUndoEvents } from "@/test/helpers/undo";
 
 function pactModel(overrides = {}) {
@@ -50,9 +50,7 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
   });
 
   it("inherits from BuildingStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-    );
+    expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
   describe("defaults", () => {

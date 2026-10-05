@@ -1,13 +1,6 @@
-export class SpaceProgramBtnController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class SpaceProgramBtnController extends BuildingStackableBtnController<SpaceProgramBtnModel> {
   getMetadata(model: SpaceProgramBtnModel): SpaceUpgradeMetadata {
     if (!model.metaCached) {
       model.metaCached = this.game.space.getProgram(model.options.id);
@@ -104,24 +97,6 @@ export class SpaceProgramBtnController
       );
     }
     return counter;
-  }
-
-  fetchModel(options: SpaceProgramBtnOptions): SpaceProgramBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: SpaceProgramBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: SpaceProgramBtnModel): string {
-    return super.getDescription(model);
-  }
-
-  getLinks(
-    model: SpaceProgramBtnModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
   }
 }
 

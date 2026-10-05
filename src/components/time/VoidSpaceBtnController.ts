@@ -1,13 +1,6 @@
-export class VoidSpaceBtnController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class VoidSpaceBtnController extends BuildingStackableBtnController<VoidSpaceBtnModel> {
   getMetadata(model: VoidSpaceBtnModel): VoidspaceUpgradeMetadata {
     if (!model.metaCached) {
       model.metaCached = this.game.time.getVSU(model.options.id);
@@ -52,10 +45,10 @@ export class VoidSpaceBtnController
     return prices;
   }
 
-  build(model: VoidSpaceBtnModel, opts: number): void {
+  build(model: VoidSpaceBtnModel, opts: number): number {
     const counter = super.build(model, opts);
     if (!counter) {
-      return; // Skip undo if nothing was built
+      return 0; // Skip undo if nothing was built
     }
     const undo = this.game.registerUndoChange();
     undo.addEvent(
@@ -67,28 +60,7 @@ export class VoidSpaceBtnController
       },
       $I("ui.undo.bld.build", [counter, model.metadata.label]),
     );
-  }
-
-  fetchModel(options: VoidSpaceBtnOptions): VoidSpaceBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: VoidSpaceBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: VoidSpaceBtnModel): string {
-    return super.getDescription(model);
-  }
-
-  buyItem(model: VoidSpaceBtnModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
-  }
-
-  getLinks(
-    model: VoidSpaceBtnModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
+    return counter;
   }
 }
 

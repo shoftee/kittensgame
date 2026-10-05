@@ -1,19 +1,6 @@
-export class UpgradeHQController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults(): UpgradeHQBtnModel {
-    const result = super.defaults();
-    result.simplePrices = false;
-    return result;
-  }
-
+export class UpgradeHQController extends BuildingStackableBtnController<UpgradeHQBtnModel> {
   getMetadata(model: UpgradeHQBtnModel): UpgradeHQMetadata {
     const map = this.game.village.map;
     if (!model.metaCached) {
@@ -38,21 +25,7 @@ export class UpgradeHQController
     return prices;
   }
 
-  fetchModel(options: ButtonOptions): UpgradeHQBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
-
-  buyItem(model: ButtonModel, event?: Event): BuyItemResult {
+  buyItem(model: UpgradeHQBtnModel, event?: Event): BuyItemResult {
     this.game.ui.render();
     return super.buyItem(model, event);
   }

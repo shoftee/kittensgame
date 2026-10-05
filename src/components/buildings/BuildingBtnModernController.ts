@@ -1,13 +1,6 @@
-export class BuildingBtnModernController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class BuildingBtnModernController extends BuildingStackableBtnController<BuildingBtnModernModel> {
   getMetadata(
     model: BuildingBtnModel<BuildingBtnModernOptions>,
   ): Building | null {
@@ -75,10 +68,10 @@ export class BuildingBtnModernController
     return !this.game.opts.hideSell;
   }
 
-  build(model: BuildingBtnModernModel, opts: number): void {
+  build(model: BuildingBtnModernModel, opts: number): number {
     const counter = super.build(model, opts);
     if (!counter) {
-      return; //Skip stats & undo if nothing was built
+      return 0; //Skip stats & undo if nothing was built
     }
 
     //update stats
@@ -97,6 +90,7 @@ export class BuildingBtnModernController
       },
       $I("ui.undo.bld.build", [counter, model.metadata.label]),
     );
+    return counter;
   }
 
   sell(event: Event, model: BuildingBtnModernModel): void {
@@ -134,28 +128,6 @@ export class BuildingBtnModernController
     requireSellLink: boolean,
   ): number {
     return super.sellInternal(model, end, requireSellLink);
-  }
-
-  fetchModel(options: BuildingBtnModernOptions): BuildingBtnModernModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: BuildingBtnModernModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: BuildingBtnModernModel): string {
-    return super.getDescription(model);
-  }
-
-  buyItem(model: BuildingBtnModernModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
-  }
-
-  getLinks(
-    model: BuildingBtnModernModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
   }
 }
 

@@ -6,6 +6,7 @@ import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
 import { ChronoforgeBtnController } from "@/src/components/time/ChronoforgeBtnController";
+import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
 function cfuModel(overrides = {}) {
   return {
@@ -48,9 +49,7 @@ describe("ChronoforgeBtnController", () => {
   });
 
   it("inherits from BuildingStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-    );
+    expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
   describe("getMetadata", () => {

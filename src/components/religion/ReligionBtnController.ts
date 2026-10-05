@@ -1,14 +1,7 @@
-export class ReligionBtnController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults(): BuildingBtnModel {
+export class ReligionBtnController extends BuildingStackableBtnController<ReligionBtnModel> {
+  defaults(): ReligionBtnModel {
     const result = super.defaults();
     result.tooltipName = false;
     return result;
@@ -51,11 +44,11 @@ export class ReligionBtnController
       this.game.religion.faith >= model.metadata.faith;
   }
 
-  build(model: ReligionBtnModel, opts: number): void {
+  build(model: ReligionBtnModel, opts: number): number {
     const counter = super.build(model, opts);
     if (!counter) {
       // Skip undo if nothing was built
-      return;
+      return 0;
     }
     const undo = this.game.registerUndoChange();
     undo.addEvent(
@@ -67,6 +60,7 @@ export class ReligionBtnController
       },
       $I("ui.undo.bld.build", [counter, model.metadata.label]),
     );
+    return counter;
   }
 
   sell(event: Event, model: ReligionBtnModel): void {
@@ -84,27 +78,5 @@ export class ReligionBtnController
         $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
       );
     }
-  }
-
-  fetchModel(options: ButtonOptions): BuildingBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: BuildingBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: BuildingBtnModel): string {
-    return super.getDescription(model);
-  }
-
-  buyItem(model: BuildingBtnModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
-  }
-
-  getLinks(
-    model: BuildingBtnModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
   }
 }

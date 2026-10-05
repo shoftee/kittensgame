@@ -3,7 +3,7 @@ import * as React from "react";
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
 import { TranscendenceBtnController } from "./TranscendenceBtnController";
-import WStackableButton from "./WStackableButton";
+import WStackableButton from "../WStackableButton";
 
 const WCryptotheologyPanel: React.FC = () => {
   const controller = usePerMount(() => new TranscendenceBtnController(game));

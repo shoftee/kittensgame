@@ -1,13 +1,6 @@
-export class PlanetBuildingBtnController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class PlanetBuildingBtnController extends BuildingStackableBtnController<PlanetBuildingBtnModel> {
   getMetadata(model: PlanetBuildingBtnModel): SpaceBuilding {
     if (!model.metaCached) {
       model.metaCached = this.game.space.getBuilding(model.options.id);
@@ -68,10 +61,10 @@ export class PlanetBuildingBtnController
     return prices;
   }
 
-  build(model: PlanetBuildingBtnModel, opts: number): void {
+  build(model: PlanetBuildingBtnModel, opts: number): number {
     const counter = super.build(model, opts);
     if (!counter) {
-      return; // Skip undo if nothing was built
+      return 0; // Skip undo if nothing was built
     }
     const undo = this.game.registerUndoChange();
     undo.addEvent(
@@ -83,6 +76,7 @@ export class PlanetBuildingBtnController
       },
       $I("ui.undo.bld.build", [counter, model.metadata.label]),
     );
+    return counter;
   }
 
   sell(event: Event, model: PlanetBuildingBtnModel): void {
@@ -100,28 +94,6 @@ export class PlanetBuildingBtnController
         $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
       );
     }
-  }
-
-  fetchModel(options: PlanetBuildingBtnOptions): PlanetBuildingBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: PlanetBuildingBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: PlanetBuildingBtnModel): string {
-    return super.getDescription(model);
-  }
-
-  buyItem(model: PlanetBuildingBtnModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
-  }
-
-  getLinks(
-    model: PlanetBuildingBtnModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
   }
 }
 

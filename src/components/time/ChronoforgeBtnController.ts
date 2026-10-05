@@ -1,17 +1,10 @@
+import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
+
 /**
  * I wonder if we can get rid of such tremendous amounts of boilerplate code
  */
 
-export class ChronoforgeBtnController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
-
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class ChronoforgeBtnController extends BuildingStackableBtnController<ChronoforgeBtnModel> {
   getMetadata(model: ChronoforgeBtnModel): ChronoforgeUpgradeMetadata {
     if (!model.metaCached) {
       model.metaCached = this.game.time.getCFU(model.options.id);
@@ -63,11 +56,11 @@ export class ChronoforgeBtnController
     this.game.upgrade({ chronoforge: [building.name] });
   }
 
-  build(model: ChronoforgeBtnModel, opts: number): void {
+  build(model: ChronoforgeBtnModel, opts: number): number {
     const counter = super.build(model, opts);
     if (!counter) {
       // Skip undo if nothing was built
-      return;
+      return 0;
     }
 
     const undo = this.game.registerUndoChange();
@@ -80,28 +73,7 @@ export class ChronoforgeBtnController
       },
       $I("ui.undo.bld.build", [counter, model.metadata.label]),
     );
-  }
-
-  fetchModel(options: ChronoforgeBtnOptions): ChronoforgeBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: ChronoforgeBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: ChronoforgeBtnModel): string {
-    return super.getDescription(model);
-  }
-
-  buyItem(model: ChronoforgeBtnModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
-  }
-
-  getLinks(
-    model: ChronoforgeBtnModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
+    return counter;
   }
 }
 

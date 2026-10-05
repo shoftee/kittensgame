@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { usePerMount } from "../hooks";
-import WStackableButton from "./WStackableButton";
+import WStackableButton from "../WStackableButton";
 import { ZigguratBtnController } from "./ZigguratBtnController";
 
 const WZigguratUpgrades: React.FC = () => {
