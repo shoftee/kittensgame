@@ -111,11 +111,34 @@ interface UseHeatBtnModel extends ButtonModel<ButtonOptions> {
   customLink?: ButtonSegmentModel;
 }
 
+/**
+ * What MetadataBtnController's accessors read off a metadata object. Every
+ * metadata type satisfies this structurally; which concrete type it is stays
+ * the subclass's business.
+ */
+interface MetadataSource {
+  name: string;
+  description?: string;
+  flavor?: string;
+  effects?: Record<string, number>;
+  totalEffectsCached?: Record<string, number>;
+  unlocked?: boolean;
+}
+
+/** The model shape MetadataBtnController's generic parameter must have. */
+interface MetadataButtonModel<
+  O extends ButtonOptions = ButtonOptions,
+  Meta = any,
+> extends ButtonModel<O> {
+  metadata: Meta;
+  metaCached?: Meta;
+}
+
 /** Model fields the building-button controllers attach in fetchModel. */
 interface BuildingBtnModel<
   O extends ButtonOptions = ButtonOptions,
-> extends ButtonModel<O> {
-  metadata: any;
+  Meta = any,
+> extends MetadataButtonModel<O, Meta> {
   togglable?: boolean;
   togglableOnOffLink?: ButtonSegmentModel;
   toggleAutomationLink?: ButtonSegmentModel;

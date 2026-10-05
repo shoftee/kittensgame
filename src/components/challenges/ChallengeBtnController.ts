@@ -1,6 +1,10 @@
-import { BuildingBtnController } from "../BuildingBtnController";
+import { MetadataBtnController } from "../MetadataBtnController";
 
-export class ChallengeBtnController extends BuildingBtnController<ChallengeBtnModel> {
+export class ChallengeBtnController extends MetadataBtnController<
+  ChallengeBtnOptions,
+  Challenge,
+  ChallengeBtnModel
+> {
   initModel(options: ChallengeBtnOptions): ChallengeBtnModel {
     const model = super.initModel(options);
     // When the player holds the SHIFT key, it'll multiply
@@ -87,8 +91,4 @@ export class ChallengeBtnController extends BuildingBtnController<ChallengeBtnMo
   }
 }
 
-interface ChallengeBtnModel extends BuildingBtnModel {
-  options: ChallengeBtnOptions;
-  metaCached?: Challenge;
-  metadata: Challenge;
-}
+type ChallengeBtnModel = MetadataButtonModel<ChallengeBtnOptions, Challenge>;

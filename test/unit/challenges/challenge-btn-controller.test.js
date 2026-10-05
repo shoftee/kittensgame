@@ -1,7 +1,7 @@
 // Unit tests for ChallengeBtnController.
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { installDojoStubs } from "@/test/helpers/dojo";
-import { BuildingBtnController } from "@/src/components/BuildingBtnController";
+import { MetadataBtnController } from "@/src/components/MetadataBtnController";
 import { ChallengeBtnController } from "@/src/components/challenges/ChallengeBtnController";
 
 describe("ChallengeBtnController", () => {
@@ -33,8 +33,8 @@ describe("ChallengeBtnController", () => {
     restoreDojo();
   });
 
-  it("inherits from BuildingBtnController", () => {
-    expect(controller).toBeInstanceOf(BuildingBtnController);
+  it("inherits from MetadataBtnController", () => {
+    expect(controller).toBeInstanceOf(MetadataBtnController);
   });
 
   describe("initModel", () => {

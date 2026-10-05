@@ -128,6 +128,7 @@ try {
 
   require("../core");
   require("../src/components/ButtonController.ts");
+  require("../src/components/MetadataBtnController.ts");
   require("../src/components/buildings/BuildingBtnModernController.ts");
   require("../src/components/buildings/StagingBldBtnController.ts");
   require("../src/components/space/PlanetBuildingBtnController.ts");
