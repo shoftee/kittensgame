@@ -3,12 +3,11 @@ import React from "react";
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
 import WFixCryochamberButton from "./WFixCryochamberButton";
+import { VoidSpaceBtnController } from "./VoidSpaceBtnController";
 import WVoidSpaceUpgradeButton from "./WVoidSpaceUpgradeButton";
 
 const WVoidSpacePanel: React.FC = () => {
-  const controller = usePerMount(
-    () => new classes.ui.time.VoidSpaceBtnController(game),
-  );
+  const controller = usePerMount(() => new VoidSpaceBtnController(game));
 
   const hasVoidSpace =
     game.science.get("voidSpace").researched ||

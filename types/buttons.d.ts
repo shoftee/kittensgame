@@ -175,12 +175,26 @@ interface PlanetBuildingBtnModel<
   metaCached?: SpaceBuilding;
 }
 
-interface ChronoforgeBtnModel extends BuildingBtnModel {
-  metadata: ChronoforgeUpgradeMetadata;
+interface ChronoforgeBtnOptions extends ButtonOptions {
+  id: ChronoforgeUpgradeName;
 }
 
-interface VoidSpaceBtnModel extends BuildingBtnModel {
+interface ChronoforgeBtnModel<
+  O extends ChronoforgeBtnOptions = ChronoforgeBtnOptions,
+> extends BuildingBtnModel<O> {
+  metadata: ChronoforgeUpgradeMetadata;
+  metaCached?: ChronoforgeUpgradeMetadata;
+}
+
+interface VoidSpaceBtnOptions extends ButtonOptions {
+  id: VoidspaceUpgradeName;
+}
+
+interface VoidSpaceBtnModel<
+  O extends VoidSpaceBtnOptions = VoidSpaceBtnOptions,
+> extends BuildingBtnModel<O> {
   metadata: VoidspaceUpgradeMetadata;
+  metaCached?: VoidspaceUpgradeMetadata;
 }
 
 interface RefineCatnipButtonOptions extends ButtonOptions {

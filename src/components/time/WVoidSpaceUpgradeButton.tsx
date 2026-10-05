@@ -3,10 +3,11 @@ import clsx from "clsx";
 
 import { useForceUpdate } from "../hooks";
 import WButton, { withFeedbackAll } from "../WButton";
+import type { VoidSpaceBtnController } from "./VoidSpaceBtnController";
 
 interface Props {
-  controller: classes.ui.time.VoidSpaceBtnController;
-  id: string;
+  controller: VoidSpaceBtnController;
+  id: VoidspaceUpgradeName;
 }
 
 const WVoidSpaceUpgradeButton: React.FC<Props> = ({ controller, id }) => {

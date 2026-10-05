@@ -131,6 +131,9 @@ try {
   require("../src/components/buildings/StagingBldBtnController.ts");
   require("../src/components/space/PlanetBuildingBtnController.ts");
   require("../src/components/space/SpaceProgramBtnController.ts");
+  require("../src/components/time/ChronoforgeBtnController.ts");
+  require("../src/components/time/VoidSpaceBtnController.ts");
+  require("../src/components/time/FixCryochamberBtnController.ts");
   require("../src/components/trade/EmbassyButtonController.ts");
   require("../src/components/religion/ZigguratBtnController.ts");
   require("../src/components/religion/OrderOfTheSunBtnController.ts");

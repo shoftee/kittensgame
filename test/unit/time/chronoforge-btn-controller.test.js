@@ -5,6 +5,7 @@ import { classes } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
+import { ChronoforgeBtnController } from "@/src/components/time/ChronoforgeBtnController";
 
 function cfuModel(overrides = {}) {
   return {
@@ -22,14 +23,14 @@ function cfuModel(overrides = {}) {
   };
 }
 
-describe("classes.ui.time.ChronoforgeBtnController", () => {
+describe("ChronoforgeBtnController", () => {
   let game;
   let controller;
 
   beforeEach(() => {
     game = createFakeGame({ time: { id: 4, getCFU: jest.fn() } });
     game.ticksPerSecond = 5;
-    controller = new classes.ui.time.ChronoforgeBtnController(game);
+    controller = new ChronoforgeBtnController(game);
   });
 
   afterEach(() => {
@@ -38,6 +39,12 @@ describe("classes.ui.time.ChronoforgeBtnController", () => {
 
   it("is registered under its dotted path", () => {
     expectRegistered("classes.ui.time.ChronoforgeBtnController");
+  });
+
+  it("registers the same class the classic tree constructs", () => {
+    expect(classes.ui.time.ChronoforgeBtnController).toBe(
+      ChronoforgeBtnController,
+    );
   });
 
   it("inherits from BuildingStackableBtnController", () => {

@@ -2,14 +2,13 @@ import React from "react";
 import WPanel from "../WPanel";
 
 import { usePerMount } from "../hooks";
+import { ChronoforgeBtnController } from "./ChronoforgeBtnController";
+import WChronoforgeUpgradeButton from "./WChronoforgeUpgradeButton";
 import WShatterButton from "./WShatterButton";
 import WUseHeatButton from "./WUseHeatButton";
-import WChronoforgeUpgradeButton from "./WChronoforgeUpgradeButton";
 
 const WChronoforgePanel: React.FC = () => {
-  const controller = usePerMount(
-    () => new classes.ui.time.ChronoforgeBtnController(game),
-  );
+  const controller = usePerMount(() => new ChronoforgeBtnController(game));
 
   const hasChronoforge = game.workshop.get("chronoforge").researched;
   return (

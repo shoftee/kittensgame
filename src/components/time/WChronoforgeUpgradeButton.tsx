@@ -3,10 +3,11 @@ import clsx from "clsx";
 
 import { useForceUpdate } from "../hooks";
 import WButton, { withFeedbackAll } from "../WButton";
+import type { ChronoforgeBtnController } from "./ChronoforgeBtnController";
 
 interface Props {
-  controller: classes.ui.time.ChronoforgeBtnController;
-  id: string;
+  controller: ChronoforgeBtnController;
+  id: ChronoforgeUpgradeName;
 }
 
 const WChronoforgeUpgradeButton: React.FC<Props> = ({ controller, id }) => {

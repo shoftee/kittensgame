@@ -5,8 +5,10 @@ import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
 import { AccelerateTimeBtnController } from "@/src/components/time/AccelerateTimeBtnController";
+import { FixCryochamberBtnController } from "@/src/components/time/FixCryochamberBtnController";
 import { ShatterTCBtnController } from "@/src/components/time/ShatterTCBtnController";
 import { UseHeatBtnController } from "@/src/components/time/UseHeatBtnController";
+import { VoidSpaceBtnController } from "@/src/components/time/VoidSpaceBtnController";
 
 describe("AccelerateTimeBtnController", () => {
   let game;
@@ -384,7 +386,7 @@ describe("ShatterTCBtnController", () => {
   });
 });
 
-describe("classes.ui.time.VoidSpaceBtnController", () => {
+describe("VoidSpaceBtnController", () => {
   let game;
   let controller;
 
@@ -407,7 +409,19 @@ describe("classes.ui.time.VoidSpaceBtnController", () => {
       name,
       researched: true,
     }));
-    controller = new classes.ui.time.VoidSpaceBtnController(game);
+    controller = new VoidSpaceBtnController(game);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("is registered under its dotted path", () => {
+    expectRegistered("classes.ui.time.VoidSpaceBtnController");
+  });
+
+  it("registers the same class the classic tree constructs", () => {
+    expect(classes.ui.time.VoidSpaceBtnController).toBe(VoidSpaceBtnController);
   });
 
   afterEach(() => {
@@ -512,7 +526,7 @@ describe("classes.ui.time.VoidSpaceBtnController", () => {
   });
 });
 
-describe("classes.ui.time.FixCryochamberBtnController", () => {
+describe("FixCryochamberBtnController", () => {
   let game;
   let controller;
   let cry;
@@ -544,7 +558,7 @@ describe("classes.ui.time.FixCryochamberBtnController", () => {
       name,
       researched: true,
     }));
-    controller = new classes.ui.time.FixCryochamberBtnController(game);
+    controller = new FixCryochamberBtnController(game);
   });
 
   afterEach(() => {
@@ -553,6 +567,12 @@ describe("classes.ui.time.FixCryochamberBtnController", () => {
 
   it("is registered under its dotted path", () => {
     expectRegistered("classes.ui.time.FixCryochamberBtnController");
+  });
+
+  it("registers the same class the classic tree constructs", () => {
+    expect(classes.ui.time.FixCryochamberBtnController).toBe(
+      FixCryochamberBtnController,
+    );
   });
 
   it("owns its name and description", () => {

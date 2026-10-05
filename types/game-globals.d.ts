@@ -1336,8 +1336,11 @@ type ChronoforgeUpgradeName =
   | "temporalPress";
 
 interface ChronoforgeUpgradeMetadata extends UpgradeMetadata {
+  name: ChronoforgeUpgradeName;
   label: string;
   limitBuild: number;
+  delayTicks?: number;
+  tooltipNameMobile?: boolean;
 }
 
 type VoidspaceUpgradeName =
@@ -1349,7 +1352,9 @@ type VoidspaceUpgradeName =
   | "voidResonator";
 
 interface VoidspaceUpgradeMetadata extends UpgradeMetadata {
+  name: VoidspaceUpgradeName;
   label: string;
+  fixPrices?: ResourcePrice[];
 }
 
 interface ZebraUpgradeMetadata extends UpgradeMetadata {
