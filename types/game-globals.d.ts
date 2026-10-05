@@ -215,7 +215,6 @@ type BuildingName =
   | "ivoryTemple"
   | SpaceBuildingName;
 
-/** The planets' own buildings tables (js/space.js planets[].buildings). */
 type SpaceBuildingName =
   | "spaceElevator"
   | "sattelite"
@@ -276,9 +275,7 @@ interface Building {
   almostLimited?: boolean;
   /** Marks dynamic pricing (calciner, workshop chains); read by getBuildingExt users. */
   priceRules?: boolean;
-  /** Phantom-magneto caps depend on the eco/ecologist policy and on amphibian legs (js/buildings.js). */
   getMaxPhantoms?(self: Building, game: GamePage): number;
-  /** Inactive magnetos that count as phantoms; 0 unless a real magneto is on. */
   getPhantomMagnetos?(self: Building, game: GamePage): number;
   zebraRequired?: number;
   fewZebrasPrices?: ResourcePrice[];
@@ -327,7 +324,6 @@ interface StagedBuilding extends Building {
   stage: number;
 }
 
-/** One row of a planet's buildings table (js/space.js planets[].buildings). */
 interface SpaceBuilding extends Building {
   name: SpaceBuildingName;
   tooltipNameMobile?: boolean;
@@ -338,13 +334,10 @@ interface BuildingExt {
   meta: Building;
   /** BuildingMeta wrapper lookup (js/buildings.js classes.Metadata#getMeta). */
   getMeta(): Building;
-  /** Stage-aware attribute read; prefers the current stage's own value. */
   get(attr: string): unknown;
-  /** Stage-aware write; targets the current stage row when it defines `attr`. */
   set(attr: string, value: unknown): void;
 }
 
-/** The planets table (js/space.js planets[]). */
 type PlanetName =
   | "cath"
   | "moon"
@@ -1313,6 +1306,9 @@ interface TranscendenceUpgradeMetadata extends UpgradeMetadata {
 
 type SpaceUpgradeName =
   | "orbitalLaunch"
+  | "moonMission"
+  | "heliosMission"
+  | "kairoMission"
   | "centaurusSystemMission"
   | "charonMission"
   | "duneMission"
@@ -1326,6 +1322,7 @@ type SpaceUpgradeName =
 interface SpaceUpgradeMetadata extends UpgradeMetadata {
   name: SpaceUpgradeName;
   label: string;
+  prices: ResourcePrice[];
 }
 
 type ChronoforgeUpgradeName =
@@ -1860,7 +1857,6 @@ interface BuildingManager extends TabManager {
   };
   getBuildingExt(name: BuildingName): BuildingExt;
   getBuildingExt(name: string): BuildingExt | undefined;
-  /** Discounted, ratio-scaled price lines for a meta accessor (js/buildings.js). */
   getPricesWithAccessor(
     bld: BuildingExt,
     additionalBought?: number,

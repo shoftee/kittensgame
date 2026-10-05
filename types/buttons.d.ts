@@ -153,6 +153,17 @@ interface StagingBldBtnModel<
   stageLinks: ButtonSegmentModel[];
 }
 
+interface SpaceProgramBtnOptions extends ButtonOptions {
+  id: SpaceUpgradeName;
+}
+
+interface SpaceProgramBtnModel<
+  O extends SpaceProgramBtnOptions = SpaceProgramBtnOptions,
+> extends ButtonModel<O> {
+  metadata: SpaceUpgradeMetadata;
+  metaCached?: SpaceUpgradeMetadata;
+}
+
 interface PlanetBuildingBtnOptions extends ButtonOptions {
   id: SpaceBuildingName;
 }
@@ -478,16 +489,6 @@ declare namespace com.nuclearunicorn.game.ui {
     getLinks(
       model: ButtonModel,
     ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-  }
-
-  /** Missions on the Space tab's Ground Control panel (js/space.js). */
-  export interface SpaceProgramBtnController {
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): BuildingBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
 
   /** The controller surface the religion tab's stackable buttons rely on. */

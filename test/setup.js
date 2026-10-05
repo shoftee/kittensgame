@@ -128,7 +128,9 @@ try {
 
   require("../core");
   require("../src/components/buildings/BuildingBtnModernController.ts");
+  require("../src/components/buildings/StagingBldBtnController.ts");
   require("../src/components/space/PlanetBuildingBtnController.ts");
+  require("../src/components/space/SpaceProgramBtnController.ts");
   require("../src/components/trade/EmbassyButtonController.ts");
   require("../src/components/religion/ZigguratBtnController.ts");
   require("../src/components/religion/OrderOfTheSunBtnController.ts");
@@ -142,7 +144,6 @@ try {
   require("../js/resources");
   require("../js/calendar");
   require("../js/buildings");
-  require("../src/components/buildings/StagingBldBtnController.ts");
   require("../js/village");
   require("../js/science");
   require("../js/workshop");

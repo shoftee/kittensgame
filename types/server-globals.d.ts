@@ -62,6 +62,5 @@ interface Server {
 interface Telemetry {
   /** Persistent client identifier sent with cloud-save uploads. */
   guid: string;
-  /** Records a New Relic page action unless telemetry is disabled or read-only. */
   logEvent(eventType: string, payload?: Record<string, unknown>): void;
 }

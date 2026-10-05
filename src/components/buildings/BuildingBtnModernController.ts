@@ -128,7 +128,6 @@ export class BuildingBtnModernController
     model.metaAccessor.set("on", model.metadata.on);
   }
 
-  /** Refunds `end` units without requiring the sell link (core.js:1429). */
   sellInternal(
     model: BuildingBtnModernModel,
     end: number,
