@@ -93,7 +93,7 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
     return counter;
   }
 
-  sell(event: Event, model: BuildingBtnModernModel): void {
+  sell(event: Event, model: BuildingBtnModernModel): number {
     const amtSold = super.sell(event, model);
 
     if (amtSold > 0) {
@@ -108,6 +108,7 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
         $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
       );
     }
+    return amtSold;
   }
 
   decrementValue(model: BuildingBtnModernModel): void {
@@ -120,14 +121,6 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
     super.incrementValue(model);
     model.metaAccessor.set("val", model.metadata.val);
     model.metaAccessor.set("on", model.metadata.on);
-  }
-
-  sellInternal(
-    model: BuildingBtnModernModel,
-    end: number,
-    requireSellLink: boolean,
-  ): number {
-    return super.sellInternal(model, end, requireSellLink);
   }
 }
 

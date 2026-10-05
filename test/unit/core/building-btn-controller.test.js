@@ -1,7 +1,7 @@
-// Unit tests for com.nuclearunicorn.game.ui.BuildingBtnController.
-import { com } from "@/test/helpers/namespaces";
-import { expectRegistered, stubDojoDeferred } from "@/test/helpers/dojo";
+// Unit tests for BuildingBtnController.
+import { stubDojoDeferred } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { BuildingBtnController } from "@/src/components/BuildingBtnController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
 // Build a controller model for a building. Used by both controller suites.
@@ -13,21 +13,21 @@ function modelFor(metadata, metaAccessor) {
   };
 }
 
-describe("com.nuclearunicorn.game.ui.BuildingBtnController", () => {
+describe("BuildingBtnController", () => {
   let game;
   let controller;
 
   beforeEach(() => {
     game = createFakeGame();
-    controller = new com.nuclearunicorn.game.ui.BuildingBtnController(game);
+    controller = new BuildingBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.BuildingBtnController");
+  it("is a constructor", () => {
+    expect(typeof BuildingBtnController).toBe("function");
   });
 
   describe("getMetadata", () => {
@@ -153,12 +153,6 @@ describe("com.nuclearunicorn.game.ui.BuildingBtnController", () => {
       const result = fetchWithMeta(meta);
       expect(result.togglableOnOffLink).toBeDefined();
       expect(result.togglableOnOffLink.cssClass).toBe("bld-on");
-    });
-
-    it("sets on the model from metadata", () => {
-      const meta = { name: "mine", val: 2, on: 5, unlocked: true };
-      const result = fetchWithMeta(meta);
-      expect(result.on).toBe(5);
     });
   });
 

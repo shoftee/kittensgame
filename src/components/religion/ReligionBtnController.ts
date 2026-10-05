@@ -63,7 +63,7 @@ export class ReligionBtnController extends BuildingStackableBtnController<Religi
     return counter;
   }
 
-  sell(event: Event, model: ReligionBtnModel): void {
+  sell(event: Event, model: ReligionBtnModel): number {
     const amtSold = super.sell(event, model);
 
     if (amtSold > 0) {
@@ -78,5 +78,6 @@ export class ReligionBtnController extends BuildingStackableBtnController<Religi
         $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
       );
     }
+    return amtSold;
   }
 }

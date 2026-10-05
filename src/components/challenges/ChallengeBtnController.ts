@@ -1,13 +1,6 @@
-export class ChallengeBtnController
-  extends com.nuclearunicorn.game.ui.BuildingBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { BuildingBtnController } from "../BuildingBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class ChallengeBtnController extends BuildingBtnController<ChallengeBtnModel> {
   initModel(options: ChallengeBtnOptions): ChallengeBtnModel {
     const model = super.initModel(options);
     // When the player holds the SHIFT key, it'll multiply
@@ -91,20 +84,6 @@ export class ChallengeBtnController
 
   updateEnabled(model: ChallengeBtnModel): void {
     model.enabled = true;
-  }
-
-  fetchModel(options: ChallengeBtnOptions): ChallengeBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
   }
 }
 

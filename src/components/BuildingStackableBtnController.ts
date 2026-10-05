@@ -1,15 +1,8 @@
+import { BuildingBtnController } from "./BuildingBtnController";
+
 export class BuildingStackableBtnController<
   M extends BuildingBtnModel = BuildingBtnModel,
->
-  extends com.nuclearunicorn.game.ui.BuildingBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
-
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+> extends BuildingBtnController<M> {
   defaults(): M {
     const result = super.defaults();
     result.simplePrices = false;

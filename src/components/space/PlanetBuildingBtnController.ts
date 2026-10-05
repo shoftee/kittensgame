@@ -79,7 +79,7 @@ export class PlanetBuildingBtnController extends BuildingStackableBtnController<
     return counter;
   }
 
-  sell(event: Event, model: PlanetBuildingBtnModel): void {
+  sell(event: Event, model: PlanetBuildingBtnModel): number {
     const amtSold = super.sell(event, model);
 
     if (amtSold > 0) {
@@ -94,6 +94,7 @@ export class PlanetBuildingBtnController extends BuildingStackableBtnController<
         $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
       );
     }
+    return amtSold;
   }
 }
 

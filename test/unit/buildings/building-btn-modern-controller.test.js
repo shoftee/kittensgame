@@ -1,8 +1,9 @@
 // Unit tests for BuildingBtnModernController.
-import { classes, com } from "@/test/helpers/namespaces";
+import { classes } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { BuildingBtnModernController } from "@/src/components/buildings/BuildingBtnModernController";
+import { BuildingBtnController } from "@/src/components/BuildingBtnController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
 describe("BuildingBtnModernController", () => {
@@ -222,12 +223,7 @@ describe("BuildingBtnModernController", () => {
 
   describe("sell", () => {
     it("records an undo event for the sold quantity", () => {
-      jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingBtnController.prototype,
-          "sell",
-        )
-        .mockReturnValue(2);
+      jest.spyOn(BuildingBtnController.prototype, "sell").mockReturnValue(2);
       const undo = { addEvent: jest.fn() };
       game.registerUndoChange.mockReturnValue(undo);
       const model = {
@@ -245,12 +241,7 @@ describe("BuildingBtnModernController", () => {
     });
 
     it("records no undo event when nothing was sold", () => {
-      jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingBtnController.prototype,
-          "sell",
-        )
-        .mockReturnValue(0);
+      jest.spyOn(BuildingBtnController.prototype, "sell").mockReturnValue(0);
       const undo = { addEvent: jest.fn() };
       game.registerUndoChange.mockReturnValue(undo);
       const model = {
@@ -267,10 +258,7 @@ describe("BuildingBtnModernController", () => {
   describe("decrementValue / incrementValue", () => {
     it("decrementValue mirrors val and on back onto the meta accessor", () => {
       jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingBtnController.prototype,
-          "decrementValue",
-        )
+        .spyOn(BuildingBtnController.prototype, "decrementValue")
         .mockImplementation(() => {});
       const metaAccessor = { set: jest.fn() };
       const model = { metadata: rawMeta(), metaAccessor };

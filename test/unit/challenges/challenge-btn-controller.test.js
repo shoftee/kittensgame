@@ -1,7 +1,7 @@
 // Unit tests for ChallengeBtnController.
-import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { installDojoStubs } from "@/test/helpers/dojo";
+import { BuildingBtnController } from "@/src/components/BuildingBtnController";
 import { ChallengeBtnController } from "@/src/components/challenges/ChallengeBtnController";
 
 describe("ChallengeBtnController", () => {
@@ -34,9 +34,7 @@ describe("ChallengeBtnController", () => {
   });
 
   it("inherits from BuildingBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingBtnController,
-    );
+    expect(controller).toBeInstanceOf(BuildingBtnController);
   });
 
   describe("initModel", () => {
