@@ -33,7 +33,7 @@ export class PactsBtnController extends BuildingStackableBtnController<PactBtnMo
     return retVal;
   }
 
-  shouldBeBough(model: PactBtnModel, game: GamePage): boolean {
+  shouldBeBought(model: PactBtnModel, game: GamePage): boolean {
     return (
       game.getEffect("pactsAvailable") +
         model.metadata.effects["pactsAvailable"] >=
@@ -51,7 +51,7 @@ export class PactsBtnController extends BuildingStackableBtnController<PactBtnMo
         reason: "cannot-afford",
       };
     }
-    if (!this.shouldBeBough(model, this.game)) {
+    if (!this.shouldBeBought(model, this.game)) {
       return {
         itemBought: false,
         reason: "already-bought",
@@ -65,9 +65,9 @@ export class PactsBtnController extends BuildingStackableBtnController<PactBtnMo
     let counter = 0;
     if (
       typeof meta.limitBuild == "number" &&
-      meta.limitBuild - (meta.val as number) < maxBld
+      meta.limitBuild - meta.val < maxBld
     ) {
-      maxBld = (meta.limitBuild as number) - (meta.val as number);
+      maxBld = meta.limitBuild - meta.val;
     }
     if (meta.effects["pactsAvailable"] != 0) {
       maxBld = Math.min(
@@ -102,10 +102,7 @@ export class PactsBtnController extends BuildingStackableBtnController<PactBtnMo
         this.game.unlock(meta.unlocks);
       }
 
-      if (
-        meta.unlockScheme &&
-        (meta.val as number) >= meta.unlockScheme.threshold
-      ) {
+      if (meta.unlockScheme && meta.val >= meta.unlockScheme.threshold) {
         this.game.ui.unlockScheme(meta.unlockScheme.name);
       }
 

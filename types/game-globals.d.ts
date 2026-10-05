@@ -921,8 +921,8 @@ interface Pact {
   effects: PactEffects;
   calculateEffects(self: Pact, game: GamePage): void;
   unlocks?: Record<string, string[]>;
-  val?: number;
-  on?: number;
+  val: number;
+  on: number;
   limitBuild?: number;
   notAddDeficit?: boolean;
   priceRatio?: number;

@@ -145,14 +145,14 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
     });
   });
 
-  describe("shouldBeBough", () => {
+  describe("shouldBeBought", () => {
     it("allows the pact when headroom remains", () => {
       game.getEffect.mockImplementation((name) =>
         name === "pactsAvailable" ? 2 : 0,
       );
       const model = pactModel({ effects: { pactsAvailable: -1 } });
 
-      expect(controller.shouldBeBough(model, game)).toBe(true);
+      expect(controller.shouldBeBought(model, game)).toBe(true);
     });
 
     it("rejects the pact when it would exceed the pact capacity", () => {
@@ -161,7 +161,7 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
       );
       const model = pactModel({ effects: { pactsAvailable: -1 } });
 
-      expect(controller.shouldBeBough(model, game)).toBe(false);
+      expect(controller.shouldBeBought(model, game)).toBe(false);
     });
   });
 

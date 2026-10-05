@@ -376,10 +376,7 @@ interface PactButtonOptions extends ButtonOptions {
   id: PactName;
 }
 
-interface PactBtnModel extends BuildingBtnModel<PactButtonOptions> {
-  metaCached?: Pact;
-  metadata: Pact;
-}
+interface PactBtnModel extends BuildingBtnModel<PactButtonOptions, Pact> {}
 
 interface LoadoutButtonOptions extends ButtonOptions {
   loadout: Loadout;

@@ -2335,6 +2335,8 @@ class PactsManager {
     this.pacts = [
       {
         name: "pactOfCleansing",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.pactOfCleansing.label"),
         description: $I("religion.pact.pactOfCleansing.desc"),
         prices: [{ name: "relic", val: 100 }],
@@ -2360,6 +2362,8 @@ class PactsManager {
       },
       {
         name: "pactOfDestruction",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.pactOfDestruction.label"),
         description: $I("religion.pact.pactOfDestruction.desc"),
         prices: [{ name: "relic", val: 100 }],
@@ -2385,6 +2389,8 @@ class PactsManager {
       },
       {
         name: "pactOfExtermination",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.pactOfExtermination.label"),
         description: $I("religion.pact.pactOfExtermination.desc"),
         prices: [{ name: "relic", val: 100 }],
@@ -2405,6 +2411,8 @@ class PactsManager {
       },
       {
         name: "pactOfPurity",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.pactOfPurity.label"),
         description: $I("religion.pact.pactOfPurity.desc"),
         prices: [{ name: "relic", val: 100 }],
@@ -2432,6 +2440,8 @@ class PactsManager {
       },
       {
         name: "pactOfArcane",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.pactOfArcane.label"),
         description: $I("religion.pact.pactOfArcane.desc"),
 
@@ -2455,6 +2465,8 @@ class PactsManager {
       },
       {
         name: "pactOfChronicler",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.pactOfChronicler.label"),
         description: $I("religion.pact.pactOfChronicler.desc"),
 
@@ -2482,6 +2494,8 @@ class PactsManager {
       },
       {
         name: "payDebt",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.payDebt.label"),
         description: $I("religion.pact.payDebt.desc"),
         prices: [{ name: "necrocorn", val: 0 }],
@@ -2520,6 +2534,8 @@ class PactsManager {
       },
       {
         name: "fractured",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.fractured.label"),
         description: $I("religion.pact.fractured.desc"),
         prices: [{ name: "catnip", val: 1 }],
