@@ -212,7 +212,35 @@ type BuildingName =
   | "zebraWorkshop"
   | "zebraForge"
   | "stasisPod"
-  | "ivoryTemple";
+  | "ivoryTemple"
+  | SpaceBuildingName;
+
+/** The planets' own buildings tables (js/space.js planets[].buildings). */
+type SpaceBuildingName =
+  | "spaceElevator"
+  | "sattelite"
+  | "spaceStation"
+  | "moonOutpost"
+  | "moonBase"
+  | "planetCracker"
+  | "hydrofracturer"
+  | "spiceRefinery"
+  | "researchVessel"
+  | "orbitalArray"
+  | "sunlifter"
+  | "containmentChamber"
+  | "heatsink"
+  | "sunforge"
+  | "cryostation"
+  | "spaceBeacon"
+  | "terraformingStation"
+  | "hydroponics"
+  | "hrHarvester"
+  | "navigationRelay"
+  | "spaceShuttle"
+  | "entangler"
+  | "tectonic"
+  | "moltenCore";
 
 /**
  * The common fields of one js/buildings.js buildingsData row, verified
@@ -299,6 +327,12 @@ interface StagedBuilding extends Building {
   stage: number;
 }
 
+/** One row of a planet's buildings table (js/space.js planets[].buildings). */
+interface SpaceBuilding extends Building {
+  name: SpaceBuildingName;
+  tooltipNameMobile?: boolean;
+}
+
 /** The meta-cache wrapper getBuildingExt returns (classes.BuildingMeta). */
 interface BuildingExt {
   meta: Building;
@@ -310,14 +344,29 @@ interface BuildingExt {
   set(attr: string, value: unknown): void;
 }
 
+/** The planets table (js/space.js planets[]). */
+type PlanetName =
+  | "cath"
+  | "moon"
+  | "dune"
+  | "piscine"
+  | "helios"
+  | "terminus"
+  | "kairo"
+  | "yarn"
+  | "umbra"
+  | "charon"
+  | "centaurusSystem"
+  | "furthestRing";
+
 interface Planet {
-  name: string;
+  name: PlanetName;
   label: string;
   routeDays: number;
   /** True once the planet has been sent a mission. */
   reached: boolean;
   unlocked: boolean;
-  buildings?: Building[];
+  buildings?: SpaceBuilding[];
 }
 
 interface Season {
@@ -1870,9 +1919,11 @@ interface SpaceManager extends TabManager {
   hideResearched?: boolean;
   programs: SpaceUpgradeMetadata[];
   /** Flat name list across all planets, rebuilt on update (js/space.js:1082). */
-  spaceBuildingsMap: string[];
+  spaceBuildingsMap: SpaceBuildingName[];
   planets: Planet[];
-  getBuilding(name: string): Building | undefined;
+  getBuilding(name: SpaceBuildingName): SpaceBuilding;
+  getBuilding(name: string): SpaceBuilding | undefined;
+  getPlanet(name: PlanetName): Planet;
   getPlanet(name: string): Planet | undefined;
   getProgram(name: SpaceUpgradeName): SpaceUpgradeMetadata;
   getProgram(name: string): SpaceUpgradeMetadata | undefined;

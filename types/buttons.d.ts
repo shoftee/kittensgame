@@ -82,6 +82,7 @@ interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
   resourceIsLimited: boolean;
   multiplyEffects: boolean;
   tooltipName?: boolean;
+  tooltipNameMobile?: boolean;
   simplePrices?: boolean;
   /** Highlights the priced resources in the left panel while hovered. */
   hasResourceHover?: boolean;
@@ -152,8 +153,15 @@ interface StagingBldBtnModel<
   stageLinks: ButtonSegmentModel[];
 }
 
-interface PlanetBuildingBtnModel extends BuildingBtnModel {
-  metadata: SpaceUpgradeMetadata;
+interface PlanetBuildingBtnOptions extends ButtonOptions {
+  id: SpaceBuildingName;
+}
+
+interface PlanetBuildingBtnModel<
+  O extends PlanetBuildingBtnOptions = PlanetBuildingBtnOptions,
+> extends BuildingBtnModel<O> {
+  metadata: SpaceBuilding;
+  metaCached?: SpaceBuilding;
 }
 
 interface ChronoforgeBtnModel extends BuildingBtnModel {

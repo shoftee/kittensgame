@@ -3,10 +3,11 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton, { withFeedbackAll } from "../WButton";
+import type { PlanetBuildingBtnController } from "./PlanetBuildingBtnController";
 
 interface Props {
-  id: string;
-  controller: classes.ui.space.PlanetBuildingBtnController;
+  id: SpaceBuildingName;
+  controller: PlanetBuildingBtnController;
 }
 
 const WPlanetBuildingButton: React.FC<Props> = ({ id, controller }) => {

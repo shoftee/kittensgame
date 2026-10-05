@@ -3,6 +3,7 @@
 import { classes, com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { PlanetBuildingBtnController } from "@/src/components/space/PlanetBuildingBtnController";
 
 describe("com.nuclearunicorn.game.ui.SpaceProgramBtnController", () => {
   let game;
@@ -182,13 +183,13 @@ describe("com.nuclearunicorn.game.ui.SpaceProgramBtnController", () => {
   });
 });
 
-describe("classes.ui.space.PlanetBuildingBtnController", () => {
+describe("PlanetBuildingBtnController", () => {
   let game;
   let controller;
 
   beforeEach(() => {
     game = createFakeGame();
-    controller = new classes.ui.space.PlanetBuildingBtnController(game);
+    controller = new PlanetBuildingBtnController(game);
   });
 
   afterEach(() => {
@@ -197,6 +198,12 @@ describe("classes.ui.space.PlanetBuildingBtnController", () => {
 
   it("is registered under its dotted path", () => {
     expectRegistered("classes.ui.space.PlanetBuildingBtnController");
+  });
+
+  it("registers the same class the classic tree constructs", () => {
+    expect(classes.ui.space.PlanetBuildingBtnController).toBe(
+      PlanetBuildingBtnController,
+    );
   });
 
   it("reports its type as spaceBuilding", () => {

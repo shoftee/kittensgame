@@ -51,25 +51,3 @@ declare namespace classes.ui {
     }
   }
 }
-
-declare namespace classes.ui.space {
-  declare class PlanetBuildingBtnController {
-    constructor(game: GamePage);
-
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): PlanetBuildingBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    sell(event: Event, model: ButtonModel): number;
-    hasSellLink(model: ButtonModel): boolean;
-    off(model: ButtonModel, amt?: number): void;
-    on(model: ButtonModel, amt?: number): void;
-    offAll(model: ButtonModel): void;
-    onAll(model: ButtonModel): void;
-  }
-}
