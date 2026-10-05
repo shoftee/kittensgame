@@ -12,7 +12,7 @@ interface ButtonOptions {
   id?: string;
   name?: string;
   description?: string;
-  handler?: (event: Event) => void;
+  handler?: (model: ButtonModel, event: Event) => void;
   prices?: ResourcePrice[];
   priceRatio?: number;
   type?: string;
@@ -67,19 +67,24 @@ interface AutoPinnedBtnModel extends ButtonModel<ButtonOptions> {
 
 /** The data model a controller builds from options and refreshes every tick. */
 interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
-  name: string;
-  description: string;
-  type: string;
+  name?: string;
+  description?: string;
+  type?: string;
   visible: boolean;
   enabled: boolean;
   options: O;
-  handler: ((event: Event) => void) | null;
+  handler?: (model: ButtonModel, event: Event) => void;
   prices: ResourcePrice[];
-  priceRatio: number | null;
-  twoRow: boolean | null;
-  highlightUnavailable: boolean;
-  resourceIsLimited: boolean;
+  priceRatio: number | null | undefined;
+  twoRow: boolean | null | undefined;
+  highlightUnavailable?: boolean;
+  resourceIsLimited?: boolean;
   multiplyEffects: boolean;
+  isInQueue: boolean;
+  refundPercentage: number;
+  priceModels?: PriceLineModel[];
+  effectModels?: EffectModel[];
+  flavor?: string;
   tooltipName?: boolean;
   tooltipNameMobile?: boolean;
   simplePrices?: boolean;
@@ -121,8 +126,6 @@ interface BuildingBtnModel<
   /** Toggling [–]/[+]/[–25]/[+25]/[–all]/[+all] links for togglable buildings (js/core.js). */
   offLinks?: ButtonSegmentModel[];
   addLinks?: ButtonSegmentModel[];
-  /** Sell-link tooltip only; the sell paths raise it to 1.0 for an undo refund. */
-  refundPercentage: number;
   /** Staged-building stage switch links (js/buildings.js). */
   stageLinks?: ButtonSegmentModel[];
   /** The meta-cache wrapper fetchModel attaches; staged buttons read through it. */
@@ -394,6 +397,11 @@ interface RefineTearsBtnModel extends ButtonModel<ButtonOptions> {
 interface PriceLineModel {
   title: string;
   displayValue: string;
+  name: ResourceName;
+  val: number;
+  indent: number;
+  eta: number;
+  hasLimitIssue: boolean;
   hasResources?: boolean;
   children?: PriceLineModel[];
 }

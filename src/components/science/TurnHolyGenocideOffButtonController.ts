@@ -1,13 +1,6 @@
-export class TurnHolyGenocideOffButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class TurnHolyGenocideOffButtonController extends ButtonController {
   getName(_model: ButtonModel): string {
     return $I("prestige.btn.turnHGOff.label");
   }
@@ -26,21 +19,9 @@ export class TurnHolyGenocideOffButtonController
       Number(this.game.religion.getTU("holyGenocide")?.on) > 0;
   }
 
-  fetchModel(options: ButtonOptions): ButtonModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
   getLinks(
     model: ButtonModel,
   ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
     return super.getLinks(model);
-  }
-
-  buyItem(model: ButtonModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }

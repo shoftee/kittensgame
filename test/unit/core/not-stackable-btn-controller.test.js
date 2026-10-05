@@ -1,8 +1,8 @@
 // Unit tests for NotStackableBtnController — the base for one-shot
 // research buttons (techs, policies, workshop upgrades, perks). Written
 // test-first to pin behavior before the ES2015 class conversion.
-import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ButtonController } from "@/src/components/ButtonController";
 import { NotStackableBtnController } from "@/src/components/NotStackableBtnController";
 
 // The class itself is abstract-ish (no getType override), so tests drive it
@@ -33,9 +33,7 @@ describe("NotStackableBtnController", () => {
   });
 
   it("inherits from ButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonController,
-    );
+    expect(controller).toBeInstanceOf(ButtonController);
   });
 
   describe("getName", () => {

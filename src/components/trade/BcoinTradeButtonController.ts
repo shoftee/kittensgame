@@ -1,17 +1,6 @@
-export class BcoinTradeButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  fetchModel(options: BcoinTradeOptions): ButtonModel<BcoinTradeOptions> {
-    return super.fetchModel(options);
-  }
-
+export class BcoinTradeButtonController extends ButtonController<BcoinTradeOptions> {
   getName(model: ButtonModel<BcoinTradeOptions>): string {
     return $I("trade.bcoin." + model.options.trade);
   }
@@ -26,9 +15,5 @@ export class BcoinTradeButtonController
       return;
     }
     this.game.diplomacy.buyBcoin();
-  }
-
-  buyItem(model: ButtonModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }

@@ -1,7 +1,7 @@
 // Unit tests for classes.ui.village.BiomeBtnController — the controller
 // behind the village map's biome explore buttons.
-import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ButtonController } from "@/src/components/ButtonController";
 import { BiomeBtnController } from "@/src/components/village/BiomeBtnController";
 
 function biomeGame() {
@@ -56,9 +56,7 @@ describe("classes.ui.village.BiomeBtnController", () => {
   });
 
   it("inherits from ButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonController,
-    );
+    expect(controller).toBeInstanceOf(ButtonController);
   });
 
   describe("content", () => {

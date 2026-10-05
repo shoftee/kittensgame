@@ -1,15 +1,8 @@
+import { ButtonController } from "./ButtonController";
+
 export class BuildingBtnController<
   M extends BuildingBtnModel = BuildingBtnModel,
->
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
-
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+> extends ButtonController<ButtonOptions, M> {
   initModel(options: ButtonOptions): M {
     const model = super.initModel(options);
     model.metadata = this.getMetadata(model);
@@ -55,7 +48,7 @@ export class BuildingBtnController<
       typeof model.metadata.isAutomationEnabled == "boolean" ||
       // stage hack
       (model.metadata.stages &&
-        typeof model.metaAccessor.meta.isAutomationEnabled == "boolean")
+        typeof model.metaAccessor?.meta.isAutomationEnabled == "boolean")
     ) {
       model.toggleAutomationLink = {
         title: model.metadata.isAutomationEnabled ? "A" : "*",
@@ -109,10 +102,14 @@ export class BuildingBtnController<
     return model.metadata.totalEffectsCached;
   }
 
-  getNextEffectValue(model: M, effectName: string): number | undefined {
+  projectEffectValue(
+    model: M,
+    effectName: string,
+    currentValue: number,
+  ): number {
     const underlying = model.metadata;
     if (!underlying.updateEffects) {
-      return undefined;
+      return currentValue;
     }
 
     underlying.on++;
@@ -122,7 +119,52 @@ export class BuildingBtnController<
     underlying.on--;
     underlying.updateEffects(underlying, this.game);
     this.game.calendar.cycleEffectsBasics(underlying.effects, underlying.name);
-    return nextEffectValue;
+
+    if (!nextEffectValue) {
+      return currentValue;
+    }
+    return nextEffectValue * (underlying.on + 1) - currentValue * underlying.on;
+  }
+
+  refund(model: M): void {
+    if (!model.prices.length) {
+      console.warn(
+        "unable to refund building, no prices specified in metadata :O",
+      );
+      return;
+    }
+    for (let i = 0; i < model.prices.length; i++) {
+      const price = model.prices[i];
+
+      const res = this.game.resPool.get(price.name);
+      if (res.isRefundable(this.game) && !price.isTemporary) {
+        this.game.resPool.addResEvent(
+          price.name,
+          price.val * model.refundPercentage,
+        );
+      }
+    }
+  }
+
+  payPriceForUndoRefund(model: M): void {
+    if (!model.prices.length) {
+      console.warn(
+        "unable pay prices for undo refund a building, no prices specified in metadata :O",
+      );
+      return;
+    }
+    for (let i = 0; i < model.prices.length; i++) {
+      const price = model.prices[i];
+
+      const res = this.game.resPool.get(price.name);
+      if (res.isRefundable(this.game) && !price.isTemporary) {
+        this.game.resPool.addResEvent(
+          price.name,
+          -price.val * model.refundPercentage,
+        );
+      }
+    }
+    model.prices = this.getPrices(model);
   }
 
   getDescription(model: M): string {
@@ -321,13 +363,5 @@ export class BuildingBtnController<
     const building = model.metadata;
     building.isAutomationEnabled = !building.isAutomationEnabled;
     this.game.upgrade({ buildings: [building.name] });
-  }
-
-  fetchExtendedModel(model: M): void {
-    super.fetchExtendedModel(model);
-  }
-
-  buyItem(model: M, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }

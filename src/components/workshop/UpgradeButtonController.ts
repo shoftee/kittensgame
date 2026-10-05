@@ -4,7 +4,7 @@ export class UpgradeButtonController extends NotStackableBtnController<
   UpgradeButtonOptions,
   UpgradeBtnModel
 > {
-  defaults(): BuildingBtnModel {
+  defaults(): UpgradeBtnModel {
     const result = super.defaults();
     result.tooltipName = true;
     result.simplePrices = false;

@@ -8,7 +8,7 @@ export class PolicyBtnController extends NotStackableBtnController<
   PolicyButtonOptions,
   PolicyBtnModel
 > {
-  defaults(): BuildingBtnModel {
+  defaults(): PolicyBtnModel {
     const result = super.defaults();
     result.tooltipName = true;
     result.simplePrices = false;

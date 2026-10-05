@@ -1,9 +1,9 @@
-export class BiomeBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
+export class BiomeBtnController extends ButtonController<
+  BiomeButtonOptions,
+  BiomeBtnModel
+> {
   private _biomeCache: Partial<Record<BiomeName, Biome>>;
 
   constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {

@@ -1,13 +1,9 @@
-export class AccelerateTimeBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class AccelerateTimeBtnController extends ButtonController<
+  ButtonOptions,
+  AccelerateTimeBtnModel
+> {
   fetchModel(options: ButtonOptions): AccelerateTimeBtnModel {
     const model = super.fetchModel(options) as AccelerateTimeBtnModel;
     const self = this;
@@ -53,9 +49,5 @@ export class AccelerateTimeBtnController
       reason:
         "item-is-free" /*It costs flux, but you can still toggle it freely*/,
     };
-  }
-
-  fetchExtendedModel(model: AccelerateTimeBtnModel): void {
-    super.fetchExtendedModel(model);
   }
 }

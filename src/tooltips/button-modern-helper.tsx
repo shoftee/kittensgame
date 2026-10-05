@@ -1,3 +1,4 @@
+import type { ButtonController } from "../components/ButtonController";
 import clsx from "clsx";
 import * as React from "react";
 
@@ -37,7 +38,7 @@ class ButtonModernHelper {
   }
 
   static getTooltipHTML(
-    controller: com.nuclearunicorn.game.ui.ButtonController,
+    controller: ButtonController,
     model: ButtonTooltipModel,
   ): React.ReactElement {
     // Some aspects of the metadata may have changed,

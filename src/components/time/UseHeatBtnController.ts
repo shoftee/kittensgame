@@ -1,19 +1,11 @@
+import { ButtonController } from "../ButtonController";
+
 type UseHeatPrices = { heat: number };
 
-export class UseHeatBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
-
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  fetchExtendedModel(model: UseHeatBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
+export class UseHeatBtnController extends ButtonController<
+  ButtonOptions,
+  UseHeatBtnModel
+> {
   fetchModel(options: ButtonOptions): UseHeatBtnModel {
     const model = super.fetchModel(options) as UseHeatBtnModel;
     model.useAllLink = this._newLink(model, "all");

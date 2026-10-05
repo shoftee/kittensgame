@@ -1,13 +1,6 @@
-export class SendExplorersButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class SendExplorersButtonController extends ButtonController {
   defaults(): ButtonModel {
     const result = super.defaults();
     result.hasResourceHover = true;
@@ -53,21 +46,9 @@ export class SendExplorersButtonController
     this.game.render();
   }
 
-  fetchModel(options: ButtonOptions): ButtonModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
   getLinks(
     model: ButtonModel,
   ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
     return super.getLinks(model);
-  }
-
-  buyItem(model: ButtonModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }

@@ -1,16 +1,9 @@
-export class NotStackableBtnController<
+import { ButtonController } from "./ButtonController";
+
+export abstract class NotStackableBtnController<
   O extends ButtonOptions,
   M extends ButtonModel<O> & { metadata: UpgradeBtnMetadata },
->
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
-
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+> extends ButtonController<O, M> {
   getDescription(model: M): string {
     const meta = model.metadata;
     const description =
@@ -35,10 +28,14 @@ export class NotStackableBtnController<
     return model.metadata.totalEffectsCached;
   }
 
-  getNextEffectValue(model: M, effectName: string): number | undefined {
+  projectEffectValue(
+    model: M,
+    effectName: string,
+    currentValue: number,
+  ): number {
     const underlying = model.metadata;
     if (!underlying.updateEffects) {
-      return undefined;
+      return currentValue;
     }
 
     const effects = underlying.effects as Record<string, number>;
@@ -50,7 +47,14 @@ export class NotStackableBtnController<
     underlying.on = (underlying.on ?? 0) - 1;
     underlying.updateEffects(underlying, this.game);
     this.game.calendar.cycleEffectsBasics(effects, metaName);
-    return nextEffectValue;
+
+    if (!nextEffectValue) {
+      return currentValue;
+    }
+    return (
+      nextEffectValue * ((underlying.on ?? 0) + 1) -
+      currentValue * (underlying.on ?? 0)
+    );
   }
 
   updateVisible(model: M): void {
@@ -129,6 +133,8 @@ export class NotStackableBtnController<
     }
   }
 
+  abstract getMetadata(model: M): UpgradeBtnMetadata;
+
   initModel(options: O): M {
     const model = super.initModel(options);
     model.metadata = this.getMetadata(model);
@@ -139,10 +145,6 @@ export class NotStackableBtnController<
     const model = super.fetchModel(options);
     model.hasResourceHover = true;
     return model;
-  }
-
-  fetchExtendedModel(model: M): void {
-    super.fetchExtendedModel(model);
   }
 
   getLinks(model: M): Array<ButtonSegmentModel | ButtonSegmentModel[]> {

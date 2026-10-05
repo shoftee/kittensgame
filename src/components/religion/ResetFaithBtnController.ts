@@ -1,17 +1,6 @@
-export class ResetFaithBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  fetchModel(options: ButtonOptions): ButtonModel {
-    return super.fetchModel(options);
-  }
-
+export class ResetFaithBtnController extends ButtonController {
   getName(_model: ButtonModel): string {
     const ttPlus1 = this.game.religion.transcendenceTier + 1;
     return (
@@ -34,14 +23,6 @@ export class ResetFaithBtnController
 
   updateVisible(model: ButtonModel): void {
     model.visible = Boolean(this.game.religion.getRU("apocripha")?.on);
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  buyItem(model: ButtonModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 
   getLinks(

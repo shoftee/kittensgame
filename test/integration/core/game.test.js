@@ -1,4 +1,5 @@
 import hoglasave from "@/test/res/save.js";
+import { ButtonController } from "@/src/components/ButtonController";
 import { ShatterTCBtnController } from "@/src/components/time/ShatterTCBtnController";
 
 describe("game", () => {
@@ -1195,7 +1196,7 @@ describe("game", () => {
     const handlerFunction = function (model) {
       handlerResult = model.name;
     };
-    const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
+    const controller = new ButtonController(game);
     const model = controller.fetchModel({
       name: "A",
       prices: [],

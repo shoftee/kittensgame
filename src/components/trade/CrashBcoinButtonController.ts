@@ -1,13 +1,6 @@
-export class CrashBcoinButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class CrashBcoinButtonController extends ButtonController {
   defaults(): ButtonModel {
     const result = super.defaults();
     result.hasResourceHover = true;
@@ -110,13 +103,5 @@ export class CrashBcoinButtonController
       confirmMsg,
       crash,
     );
-  }
-
-  fetchModel(options: ButtonOptions): ButtonModel {
-    return super.fetchModel(options);
-  }
-
-  buyItem(model: ButtonModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }

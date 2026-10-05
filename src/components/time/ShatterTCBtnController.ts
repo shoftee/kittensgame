@@ -1,20 +1,12 @@
+import { ButtonController } from "../ButtonController";
+
 type ShatterPrices = { void: number; timeCrystal: number };
 
-export class ShatterTCBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
-
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  fetchExtendedModel(model: ShatterTCBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  defaults(): BuildingBtnModel {
+export class ShatterTCBtnController extends ButtonController<
+  ButtonOptions,
+  ShatterTCBtnModel
+> {
+  defaults(): ShatterTCBtnModel {
     const result = super.defaults();
     result.hasResourceHover = true;
     return result;

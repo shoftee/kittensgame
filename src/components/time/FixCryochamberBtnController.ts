@@ -1,14 +1,10 @@
-export class FixCryochamberBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults(): ButtonModel {
+export class FixCryochamberBtnController extends ButtonController<
+  ButtonOptions,
+  BuildingBtnModel
+> {
+  defaults(): BuildingBtnModel {
     const result = super.defaults();
     result.hasResourceHover = true;
     return result;
@@ -140,14 +136,6 @@ export class FixCryochamberBtnController
         .fixPrices as ResourcePrice[];
     }
     return model.prices;
-  }
-
-  fetchModel(options: ButtonOptions): BuildingBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: BuildingBtnModel): void {
-    super.fetchExtendedModel(model);
   }
 
   getLinks(

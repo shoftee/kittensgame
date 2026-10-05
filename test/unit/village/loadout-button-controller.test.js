@@ -3,6 +3,7 @@
 // the save/rename/delete loadout mutations, and the edit/pin link lists).
 import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ButtonController } from "@/src/components/ButtonController";
 import { LoadoutButtonController } from "@/src/components/village/LoadoutButtonController";
 
 function villageStub() {
@@ -64,9 +65,7 @@ describe("com.nuclearunicorn.game.ui.LoadoutButtonController", () => {
   });
 
   it("inherits from ButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonController,
-    );
+    expect(controller).toBeInstanceOf(ButtonController);
   });
 
   describe("defaults", () => {

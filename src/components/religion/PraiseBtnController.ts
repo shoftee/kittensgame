@@ -1,17 +1,6 @@
-export class PraiseBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  fetchModel(options: ButtonOptions): ButtonModel {
-    return super.fetchModel(options);
-  }
-
+export class PraiseBtnController extends ButtonController {
   getName(_model: ButtonModel): string {
     if (this.game.religion.faithRatio > 0) {
       const progressDisplayed = this.game.getDisplayValueExt(
@@ -38,14 +27,6 @@ export class PraiseBtnController
 
   clickHandler(_model: ButtonModel, _event: Event): void {
     this.game.religion.praise();
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  buyItem(model: ButtonModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 
   getLinks(

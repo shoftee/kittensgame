@@ -1,13 +1,9 @@
-export class RefineCatnipButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class RefineCatnipButtonController extends ButtonController<
+  RefineCatnipButtonOptions,
+  RefineCatnipBtnModel
+> {
   fetchModel(options: RefineCatnipButtonOptions): RefineCatnipBtnModel {
     const model = super.fetchModel(options) as RefineCatnipBtnModel;
     const self = this;
@@ -61,17 +57,5 @@ export class RefineCatnipButtonController
         this.game.resPool.get("wood").title,
       ]),
     );
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: ButtonModel): string {
-    return super.getDescription(model);
-  }
-
-  buyItem(model: ButtonModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }

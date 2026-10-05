@@ -1,13 +1,6 @@
-export class GatherCatnipButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class GatherCatnipButtonController extends ButtonController {
   getName(_model: ButtonModel): string {
     return $I("buildings.gatherCatnip.label");
   }
@@ -35,14 +28,6 @@ export class GatherCatnipButtonController
       // It costs no resources to gather catnip, so we can't fail to buy it
       reason: "item-is-free",
     };
-  }
-
-  fetchModel(options: ButtonOptions): ButtonModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
   }
 
   getLinks(

@@ -1,14 +1,10 @@
-export class LoadoutButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults(): ButtonModel {
+export class LoadoutButtonController extends ButtonController<
+  LoadoutButtonOptions,
+  LoadoutBtnModel
+> {
+  defaults(): LoadoutBtnModel {
     const result = super.defaults();
     result.tooltipName = true;
     return result;
@@ -139,17 +135,5 @@ export class LoadoutButtonController
         },
       },
     ];
-  }
-
-  fetchModel(options: LoadoutButtonOptions): LoadoutBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: LoadoutBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  buyItem(model: LoadoutBtnModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }

@@ -1,13 +1,9 @@
-export abstract class TransformBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export abstract class TransformBtnController extends ButtonController<
+  ButtonOptions,
+  TransformBtnModel
+> {
   /** What one batch gains; subclasses override. */
   abstract _gain(): ResourceConversionGain;
   /** The messages this conversion reports itself with; subclasses override. */
@@ -18,14 +14,6 @@ export abstract class TransformBtnController
     result.hasResourceHover = true;
     result.simplePrices = false;
     return result;
-  }
-
-  fetchExtendedModel(model: TransformBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: TransformBtnModel): string {
-    return super.getDescription(model);
   }
 
   hasResources(model: TransformBtnModel, prices?: ResourcePrice[]): boolean {

@@ -1,14 +1,10 @@
-export class JobButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults(): ButtonModel {
+export class JobButtonController extends ButtonController<
+  JobButtonOptions,
+  JobBtnModel
+> {
+  defaults(): JobBtnModel {
     const result = super.defaults();
     result.tooltipName = true;
     return result;
@@ -191,13 +187,5 @@ export class JobButtonController
   getFlavor(model: JobBtnModel): string | undefined {
     const job = model.job;
     return job.flavor;
-  }
-
-  fetchExtendedModel(model: JobBtnModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  buyItem(model: JobBtnModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }

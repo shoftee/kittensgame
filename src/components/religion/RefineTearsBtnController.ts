@@ -1,14 +1,10 @@
-export class RefineTearsBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults(): ButtonModel {
+export class RefineTearsBtnController extends ButtonController<
+  ButtonOptions,
+  RefineTearsBtnModel
+> {
+  defaults(): RefineTearsBtnModel {
     const result = super.defaults();
 
     result.hasResourceHover = true;
@@ -140,9 +136,5 @@ export class RefineTearsBtnController
 
   refine(): void {
     this.game.resPool.get("sorrow").value++; // resPool.update() force below maxValue
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
   }
 }

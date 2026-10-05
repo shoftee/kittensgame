@@ -78,7 +78,7 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
       <div className="btnContent" title="">
         <span
           className="btnTitle"
-          dangerouslySetInnerHTML={{ __html: model.name }}
+          dangerouslySetInnerHTML={{ __html: model.name ?? "" }}
         />
         {(segments ?? []).map((entry, i) =>
           Array.isArray(entry) ? (

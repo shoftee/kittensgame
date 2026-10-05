@@ -1967,7 +1967,7 @@ interface QueueItemModel {
 interface QueueElementControllerAndModel<
   O extends ButtonOptions = ButtonOptions,
 > {
-  controller: com.nuclearunicorn.game.ui.ButtonController;
+  controller: ButtonController;
   model: ButtonTooltipModel<O>;
 }
 

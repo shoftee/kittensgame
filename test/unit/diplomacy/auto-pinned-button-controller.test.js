@@ -1,7 +1,7 @@
 // Unit tests for AutoPinnedButtonController.
-import { com } from "@/test/helpers/namespaces";
 import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ButtonController } from "@/src/components/ButtonController";
 import { AutoPinnedButtonController } from "@/src/components/trade/AutoPinnedButtonController";
 
 describe("AutoPinnedButtonController", () => {
@@ -24,9 +24,7 @@ describe("AutoPinnedButtonController", () => {
   });
 
   it("inherits from ButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonController,
-    );
+    expect(controller).toBeInstanceOf(ButtonController);
   });
 
   describe("defaults", () => {

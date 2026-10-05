@@ -4,7 +4,7 @@ export class TechButtonController extends NotStackableBtnController<
   TechButtonOptions,
   TechBtnModel
 > {
-  defaults(): BuildingBtnModel {
+  defaults(): TechBtnModel {
     const result = super.defaults();
     result.tooltipName = true;
     result.simplePrices = false;

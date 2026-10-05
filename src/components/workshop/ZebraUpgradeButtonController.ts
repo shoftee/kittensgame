@@ -4,7 +4,7 @@ export class ZebraUpgradeButtonController extends NotStackableBtnController<
   ZebraUpgradeOptions,
   ZebraUpgradeBtnModel
 > {
-  defaults(): BuildingBtnModel {
+  defaults(): ZebraUpgradeBtnModel {
     const result = super.defaults();
     result.tooltipName = true;
     result.simplePrices = false;

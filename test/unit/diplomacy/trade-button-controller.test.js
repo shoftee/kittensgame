@@ -1,7 +1,7 @@
 // Unit tests for TradeButtonController.
-import { com } from "@/test/helpers/namespaces";
 import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ButtonController } from "@/src/components/ButtonController";
 import { TradeButtonController } from "@/src/components/trade/TradeButtonController";
 
 describe("TradeButtonController", () => {
@@ -40,9 +40,7 @@ describe("TradeButtonController", () => {
   });
 
   it("inherits from ButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonController,
-    );
+    expect(controller).toBeInstanceOf(ButtonController);
   });
 
   describe("defaults", () => {

@@ -1,14 +1,10 @@
-export class CraftButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults(): ButtonModel {
+export class CraftButtonController extends ButtonController<
+  CraftButtonOptions,
+  CraftBtnModel
+> {
+  defaults(): CraftBtnModel {
     const result = super.defaults();
     result.hasResourceHover = true;
     result.simplePrices = false;
@@ -229,10 +225,6 @@ export class CraftButtonController
       model.unassignCraftLinks = [];
     }
     return model;
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
   }
 
   getLinks(
