@@ -293,7 +293,7 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
       expect(game.ironWill).toBe(false);
     });
 
-    it("unjam the black pyramid unless the pact is payDebt", () => {
+    it("unjams the black pyramid on every purchase", () => {
       game.getEffect.mockReturnValue(5);
       const blackPyramid = { jammed: true };
       game.religion.getZU.mockReturnValue(blackPyramid);
@@ -302,17 +302,6 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
       controller.build(model, 1);
 
       expect(blackPyramid.jammed).toBe(false);
-    });
-
-    it("leaves the black pyramid jammed for payDebt", () => {
-      game.getEffect.mockReturnValue(5);
-      const blackPyramid = { jammed: true };
-      game.religion.getZU.mockReturnValue(blackPyramid);
-      const model = buildSetup({ name: "payDebt", label: "Pay Debt" });
-
-      controller.build(model, 1);
-
-      expect(blackPyramid.jammed).toBe(true);
     });
 
     it("runs unlocks, scheme, and upgrades declared by the pact", () => {
@@ -378,7 +367,7 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
       });
     });
 
-    it("registers a buyPact undo event for normal pacts", () => {
+    it("registers a buyPact undo event", () => {
       game.getEffect.mockReturnValue(5);
       const undoEvents = captureUndoEvents(game);
       const model = buildSetup();
@@ -394,16 +383,6 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
         metaId: "pactOfCleansing",
         val: 1,
       });
-    });
-
-    it("registers no undo event for payDebt", () => {
-      game.getEffect.mockReturnValue(5);
-      const undoEvents = captureUndoEvents(game);
-      const model = buildSetup({ name: "payDebt", label: "Pay Debt" });
-
-      controller.build(model, 1);
-
-      expect(undoEvents.length).toBe(0);
     });
 
     it("clamps the build to limitBuild when declared", () => {
@@ -447,11 +426,10 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
 
       expect(game.upgrade).not.toHaveBeenCalledWith({
         policies: ["feedingFrenzy"],
-        pacts: ["payDebt"],
       });
     });
 
-    it("runs the feedingFrenzy/payDebt upgrade for normal pacts", () => {
+    it("runs the feedingFrenzy upgrade for normal pacts", () => {
       game.getEffect.mockReturnValue(5);
       const model = buildSetup({ special: false });
 
@@ -459,7 +437,6 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
 
       expect(game.upgrade).toHaveBeenCalledWith({
         policies: ["feedingFrenzy"],
-        pacts: ["payDebt"],
       });
     });
   });

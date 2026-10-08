@@ -122,16 +122,12 @@ export class PactsBtnController extends BuildingStackableBtnController<
         //Potential performance optimization where we batch this in with the previous call a few lines above here, so we only call game.upgrade once.
         this.game.upgrade({
           policies: ["feedingFrenzy"],
-          pacts: ["payDebt"],
         });
       }
-      if (meta.name != "payDebt") {
-        this.game.religion.getZU("blackPyramid").jammed = false;
-      }
+      this.game.religion.getZU("blackPyramid").jammed = false;
     }
 
-    if (counter && meta.name != "payDebt") {
-      //The player cannot un-pay their debts (I'm lazy & don't feel like making the code work properly for that one)
+    if (counter) {
       const undo = this.game.registerUndoChange();
       undo.addEvent(
         this.game.religion.id,

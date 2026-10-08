@@ -2315,7 +2315,6 @@ dojo.declare(
           if (!model.metadata.special) {
             this.game.upgrade({
               policies: ["feedingFrenzy"],
-              pacts: ["payDebt"],
             });
           }
           this.getZU("blackPyramid").jammed = false;
@@ -2490,46 +2489,6 @@ class PactsManager {
         },
         upgrades: {
           spaceBuilding: ["hrHarvester"],
-        },
-      },
-      {
-        name: "payDebt",
-        val: 0,
-        on: 0,
-        label: $I("religion.pact.payDebt.label"),
-        description: $I("religion.pact.payDebt.desc"),
-        prices: [{ name: "necrocorn", val: 0 }],
-        upgrades: {
-          pacts: ["payDebt"],
-        },
-        effects: {
-          pactsAvailable: 0,
-        },
-        special: true,
-        unlocked: false,
-        calculateEffects: function (self, game) {
-          self.onNewDay(game);
-          if (self.val > 0) {
-            self.on = 0;
-            self.val = 0;
-            game.religion.pactsManager.necrocornDeficit = 0;
-            self.unlocked = false;
-          }
-        },
-        onNewDay: function (game) {
-          const self = game.religion.getPact("payDebt");
-          self.prices[0].val = Math.ceil(
-            game.religion.pactsManager.necrocornDeficit,
-          );
-          self.unlocked = this.evaluateLocks(game);
-        },
-        limitBuild: 1,
-        notAddDeficit: true,
-        evaluateLocks: function (game) {
-          return (
-            game.religion.pactsManager.necrocornDeficit > 0 &&
-            game.getFeatureFlag("MAUSOLEUM_PACTS")
-          );
         },
       },
       {
@@ -2728,6 +2687,40 @@ class PactsManager {
     );
   }
 
+  /**
+   * The necrocorn cost of settling the whole deficit: the debt owed, rounded up
+   * to whole necrocorns.
+   * @return A number in units of necrocorns.
+   */
+  getDebtPaymentPrice() {
+    return Math.ceil(this.necrocornDeficit);
+  }
+
+  /**
+   * Whether the deficit can be settled right now: a debt has to be owed, and the
+   * pacts have to be a live feature.
+   * @return A boolean.
+   */
+  canPayDebt() {
+    return (
+      this.necrocornDeficit > 0 && this.game.getFeatureFlag("MAUSOLEUM_PACTS")
+    );
+  }
+
+  /**
+   * Settle the deficit in full: hand over the necrocorns it costs, then wipe
+   * the debt. Callers are expected to have checked #canPayDebt and the player's
+   * ability to afford #getDebtPaymentPrice first.
+   * @return The number of necrocorns handed over.
+   */
+  payDebt() {
+    const price = this.getDebtPaymentPrice();
+    this.game.resPool.addResEvent("necrocorn", -price);
+    this.necrocornDeficit = 0;
+    this.game.updateCaches();
+    return price;
+  }
+
   getNecrocornDeficitConsumptionModifier() {
     if (this.necrocornDeficit <= 0) {
       return 1;
@@ -2836,7 +2829,7 @@ class PactsManager {
 
   /**
    * This function counts how many unique Pacts the player is running.
-   * For the purposes of this function, special objects like "pay the debt" or "fractured" don't count.
+   * For the purposes of this function, Fractured doesn't count.
    * We're talking about regular Pacts here.
    * @return A number.  Specifically a nonnegative integer, because that's the type of number you usually use when counting something.
    */
@@ -2866,7 +2859,7 @@ class PactsManager {
 
   /**
    * This function counts how many total Pacts the player is running.
-   * For the purposes of this function, special objects like "pay the debt" or "fractured" don't count.
+   * For the purposes of this function, Fractured doesn't count.
    * We're talking about regular Pacts here.
    * @return A nonnegative integer
    */

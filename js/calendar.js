@@ -545,7 +545,6 @@ class Calendar {
     this.game.religion
       .getZU("blackPyramid")
       .updateEffects(this.game.religion.getZU("blackPyramid"), this.game);
-    this.game.religion.getPact("payDebt").onNewDay(this.game);
 
     //-------------------------  consequenses of accumulating too much necrocorn deficit -------------------------
     if (

@@ -77,8 +77,6 @@ test.describe("Pacts panel e2e", () => {
       .allTextContents();
 
     expect(rendered).toEqual([...PACT_LABELS, PAY_THE_DEBT, FRACTURED]);
-    // Fractured is only reachable through fracturing, and the debt payment
-    // only while a deficit is owed: both render hidden for now.
     await expect(pactButton(page, FRACTURED)).toBeHidden();
     await expect(payDebtButton(page)).toBeHidden();
   });

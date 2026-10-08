@@ -2310,7 +2310,7 @@ class GamePage {
     this.deadKittens = 0;
     this.ironWill = true; //true if player has no kittens or housing buildings
 
-    this.saveVersion = 15;
+    this.saveVersion = 16;
 
     //FINALLY
 
@@ -3703,6 +3703,18 @@ class GamePage {
       }
 
       save.saveVersion = 15;
+    }
+
+    if (save.saveVersion == 15) {
+      // Drop the payDebt row from the pacts table: paying the debt is a side
+      // behavior now, not a pact metadata entry
+      if (save.religion && save.religion.pact) {
+        save.religion.pact = save.religion.pact.filter(function (pact) {
+          return pact == null || pact.name != "payDebt";
+        });
+      }
+
+      save.saveVersion = 16;
     }
 
     return save;

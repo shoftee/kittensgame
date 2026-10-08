@@ -3,11 +3,16 @@ import * as React from "react";
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
 import { PactsBtnController } from "./PactsBtnController";
+import { PayDebtBtnController } from "./PayDebtBtnController";
+import WModernButton from "./WModernButton";
 import WStackableButton from "../WStackableButton";
 
 const WPactsPanel: React.FC = () => {
   const controller = usePerMount(() => new PactsBtnController(game));
+  const payDebtController = usePerMount(() => new PayDebtBtnController(game));
   const pactsManager = game.religion.pactsManager;
+  const repeatablePacts = pactsManager.pacts.filter((pact) => !pact.special);
+  const specialPacts = pactsManager.pacts.filter((pact) => pact.special);
   const blackPyramid = game.religion.getZU("blackPyramid");
   const mausoleum = game.religion.getTU("mausoleum");
   const visible = Boolean(
@@ -32,7 +37,15 @@ const WPactsPanel: React.FC = () => {
           dangerouslySetInnerHTML={{ __html: pactsManager.getPactsTextSum() }}
         />
         <div>
-          {pactsManager.pacts.map((pact) => (
+          {repeatablePacts.map((pact) => (
+            <WStackableButton
+              key={pact.name}
+              controller={controller}
+              options={{ id: pact.name }}
+            />
+          ))}
+          <WModernButton controller={payDebtController} />
+          {specialPacts.map((pact) => (
             <WStackableButton
               key={pact.name}
               controller={controller}

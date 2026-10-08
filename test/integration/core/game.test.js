@@ -1301,6 +1301,29 @@ describe("game", () => {
     expect(game.resPool.get("catnip").value).toBeGreaterThan(0);
   });
 
+  test("save/load: v15 migration drops the legacy payDebt pact row", () => {
+    const save = {
+      saveVersion: 15,
+      religion: {
+        pact: [
+          { name: "pactOfCleansing", val: 1 },
+          { name: "payDebt", val: 1 },
+          null,
+          { name: "fractured", val: 1 },
+        ],
+      },
+    };
+
+    game.migrateSave(save);
+
+    expect(save.saveVersion).toBe(16);
+    expect(save.religion.pact.map((row) => row && row.name)).toEqual([
+      "pactOfCleansing",
+      null,
+      "fractured",
+    ]);
+  });
+
   test("save/load: corrupt save data recovers gracefully (no silent reset)", () => {
     // Garbage that isn't valid JSON must fail cleanly: load() returns false,
     // doesn't throw, and leaves the game in a usable (fresh) state.

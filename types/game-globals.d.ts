@@ -909,7 +909,6 @@ type PactName =
   | "pactOfPurity"
   | "pactOfArcane"
   | "pactOfChronicler"
-  | "payDebt"
   | "fractured";
 
 interface Pact extends MetadataSource {
@@ -928,7 +927,6 @@ interface Pact extends MetadataSource {
   limitBuild?: number;
   notAddDeficit?: boolean;
   priceRatio?: number;
-  onNewDay?(game: GamePage): unknown;
   evaluateLocks?(game: GamePage): boolean;
   special?: boolean;
   upgrades?: Record<string, string[]>;
@@ -944,6 +942,9 @@ interface PactsManager {
   necrocornDeficit: number;
   fractureNecrocornDeficit: number;
   countActivePacts(): number;
+  getDebtPaymentPrice(): number;
+  canPayDebt(): boolean;
+  payDebt(): void;
   getNecrocornDeficitConsumptionModifier(): number;
   getPactsTextSum(): string;
   getPactsTextDeficit(): string;

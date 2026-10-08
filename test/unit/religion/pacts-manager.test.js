@@ -20,7 +20,9 @@ function createFakeGame(pactOverrides = {}) {
         title: name,
       })),
       addResPerTick: jest.fn(),
+      addResEvent: jest.fn(),
     },
+    updateCaches: jest.fn(),
     science: { getPolicy: jest.fn(() => ({ researched: false })) },
     village: { sim: { kittens: [] } },
     religion: {
@@ -76,7 +78,6 @@ describe("classes.religion.PactsManager", () => {
       "pactOfPurity",
       "pactOfArcane",
       "pactOfChronicler",
-      "payDebt",
       "fractured",
     ]);
   });
@@ -360,8 +361,7 @@ describe("classes.religion.PactsManager", () => {
 
     it("skips special pacts in both counters", () => {
       zeroAllPactOns();
-      const payDebt = pactsManager.pacts.find((p) => p.name === "payDebt");
-      payDebt.on = 1;
+      pactAt(0, { on: 1, special: true });
 
       expect(pactsManager.countActivePacts()).toBe(0);
       expect(pactsManager.countUniqueActivePacts()).toBe(0);
@@ -370,7 +370,7 @@ describe("classes.religion.PactsManager", () => {
     it("returns 0 for both counters while the fractured pact is on", () => {
       zeroAllPactOns();
       pactAt(0, { on: 2 });
-      pactAt(7, { on: 1 }); // fractured
+      pactAt(6, { on: 1 }); // fractured
 
       expect(pactsManager.countActivePacts()).toBe(0);
       expect(pactsManager.countUniqueActivePacts()).toBe(0);
@@ -493,17 +493,6 @@ describe("classes.religion.PactsManager", () => {
       expect(pact.effects.necrocornPerDay).toBe(0);
     });
 
-    it("payDebt reprices itself and unlocks by deficit", () => {
-      game.getFeatureFlag = jest.fn(() => true);
-      const payDebt = pactsManager.pacts.find((p) => p.name === "payDebt");
-      game.religion.pactsManager = pactsManager;
-      pactsManager.necrocornDeficit = 7;
-
-      payDebt.evaluateLocks(game);
-
-      expect(payDebt.evaluateLocks(game)).toBe(true);
-    });
-
     it("every regular pact copies the consumption effect under the flag", () => {
       game.getFeatureFlag = jest.fn(() => true);
       game.getEffect = jest.fn((effect) =>
@@ -523,31 +512,6 @@ describe("classes.religion.PactsManager", () => {
       }
     });
 
-    it("payDebt onNewDay reprices the debt cost from the current deficit", () => {
-      pactsManager.necrocornDeficit = 12;
-      const payDebt = pactsManager.pacts.find((p) => p.name === "payDebt");
-      game.religion.getPact = jest.fn(() => payDebt);
-
-      payDebt.onNewDay(game);
-
-      expect(payDebt.prices[0].val).toBe(12);
-      expect(payDebt.unlocked).toBe(true);
-    });
-
-    it("payDebt calculateEffects clears the debt once paid", () => {
-      const payDebt = pactsManager.pacts.find((p) => p.name === "payDebt");
-      payDebt.val = 1;
-      game.religion.getPact = jest.fn(() => payDebt);
-      game.religion.pactsManager = pactsManager;
-      pactsManager.necrocornDeficit = 9;
-      game.getFeatureFlag = jest.fn(() => true);
-
-      payDebt.calculateEffects(payDebt, game);
-
-      expect(pactsManager.necrocornDeficit).toBe(0);
-      expect(payDebt.unlocked).toBe(false);
-    });
-
     it("fractured wipes every other pact when it turns on", () => {
       game.getFeatureFlag = jest.fn(() => true);
       const fractured = pactsManager.pacts.find((p) => p.name === "fractured");
@@ -564,6 +528,60 @@ describe("classes.religion.PactsManager", () => {
       expect(other.val).toBe(0);
       expect(other.unlocked).toBe(false);
       expect(fractured.val).toBe(1);
+    });
+  });
+
+  describe("debt payment", () => {
+    it("charges the deficit rounded up to whole necrocorns", () => {
+      pactsManager.necrocornDeficit = 12;
+
+      expect(pactsManager.getDebtPaymentPrice()).toBe(12);
+    });
+
+    it("rounds a fractional deficit up", () => {
+      pactsManager.necrocornDeficit = 0.5;
+
+      expect(pactsManager.getDebtPaymentPrice()).toBe(1);
+    });
+
+    it("offers no payment while nothing is owed", () => {
+      pactsManager.necrocornDeficit = 0;
+
+      expect(pactsManager.canPayDebt()).toBe(false);
+    });
+
+    it("offers a payment while a deficit is owed under the feature flag", () => {
+      pactsManager.necrocornDeficit = 3;
+
+      expect(pactsManager.canPayDebt()).toBe(true);
+    });
+
+    it("offers no payment without the Mausoleum pacts feature flag", () => {
+      game.getFeatureFlag = jest.fn(() => false);
+      pactsManager.necrocornDeficit = 3;
+
+      expect(pactsManager.canPayDebt()).toBe(false);
+    });
+
+    it("payDebt hands over the necrocorns the deficit costs and clears it", () => {
+      pactsManager.necrocornDeficit = 9;
+      game.religion.pactsManager = pactsManager;
+
+      const paid = pactsManager.payDebt();
+
+      expect(paid).toBe(9);
+      expect(game.resPool.addResEvent).toHaveBeenCalledWith("necrocorn", -9);
+      expect(pactsManager.necrocornDeficit).toBe(0);
+      expect(game.updateCaches).toHaveBeenCalled();
+    });
+
+    it("payDebt rounds the handed-over necrocorns up", () => {
+      pactsManager.necrocornDeficit = 0.5;
+      game.religion.pactsManager = pactsManager;
+
+      pactsManager.payDebt();
+
+      expect(game.resPool.addResEvent).toHaveBeenCalledWith("necrocorn", -1);
     });
   });
 
