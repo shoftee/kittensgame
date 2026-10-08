@@ -2122,8 +2122,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       this.transcendenceUpgrades[i].unlocked = true;
     }
 
-    for (var i in this.pacts) {
-      this.pacts[i].unlocked = true;
+    for (var i in this.pactsManager.pacts) {
+      this.pactsManager.pacts[i].unlocked = true;
     }
 
     this.faith = 1000000;
