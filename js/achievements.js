@@ -1,7 +1,6 @@
 // @ts-check
 
-// TODO(shoftee): rename to AchievementsManager
-class Achievements extends com.nuclearunicorn.core.TabManager {
+class AchievementsManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super(...arguments);
     this.game = game;
@@ -689,7 +688,7 @@ class Achievements extends com.nuclearunicorn.core.TabManager {
   }
 }
 
-registerClass("classes.managers.Achievements", Achievements);
+registerClass("classes.managers.AchievementsManager", AchievementsManager);
 
 class AchTab extends com.nuclearunicorn.game.ui.tab {
   render(container) {

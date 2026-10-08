@@ -1442,10 +1442,11 @@ interface Achievement {
   name: string;
   title: string;
   description: string;
-  unlocked: boolean;
+  unlocked?: boolean;
+  condition?: (this: AchievementsManager) => boolean;
   unethical?: boolean;
   hidden?: boolean;
-  starCondition?: () => boolean;
+  starCondition?: (this: AchievementsManager) => boolean;
   starUnlocked?: boolean;
   starDescription?: string;
 }
@@ -1454,7 +1455,9 @@ interface Badge {
   name: string;
   title: string;
   description: string;
-  unlocked: boolean;
+  unlocked?: boolean;
+  condition?: (this: AchievementsManager) => boolean;
+  difficulty?: string;
   fullyHidden?: boolean;
 }
 

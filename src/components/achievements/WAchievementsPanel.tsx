@@ -76,7 +76,7 @@ const WAchievementsPanel: React.FC = () => {
     }
     rows.push({
       name: ach.name,
-      unlocked: ach.unlocked,
+      unlocked: !!ach.unlocked,
       unethical: !!ach.unethical,
       title: ach.title,
       description: ach.description,

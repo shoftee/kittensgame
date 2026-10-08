@@ -2466,7 +2466,7 @@ class GamePage {
       { id: "diplomacy", class: "DiplomacyManager" },
       { id: "bld", class: "BuildingsManager" },
       { id: "science", class: "ScienceManager" },
-      { id: "achievements", class: "Achievements" },
+      { id: "achievements", class: "AchievementsManager" },
       { id: "religion", class: "ReligionManager" },
       { id: "space", class: "SpaceManager" },
       { id: "time", class: "TimeManager" },

@@ -104,7 +104,7 @@ const WBadgesPanel: React.FC = () => {
     }
     rows.push({
       name: badge.name,
-      unlocked: badge.unlocked,
+      unlocked: !!badge.unlocked,
       title: badge.title,
       description: badge.description,
       furColor:
