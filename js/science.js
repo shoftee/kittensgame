@@ -1029,15 +1029,15 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         blocked: false,
         blocks: ["monarchy", "republic", "liberalism"],
         calculateEffects: function (self, game) {
-          var uncappedHousing = 0;
-          for (var i = 0; i < game.bld.buildingGroups.length; i++) {
+          let uncappedHousing = 0;
+          for (let i = 0; i < game.bld.buildingGroups.length; i++) {
             if (game.bld.buildingGroups[i].name == "population") {
               for (
-                var k = 0;
+                let k = 0;
                 k < game.bld.buildingGroups[i].buildings.length;
                 k++
               ) {
-                var building = game.bld.getBuildingExt(
+                const building = game.bld.getBuildingExt(
                   game.bld.buildingGroups[i].buildings[k],
                 );
                 if (
@@ -1091,10 +1091,10 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         effects: {}, //Empty on purpose; this is a meme policy!
         calculateEffects: function (self, game) {
           /** @type {Record<string, number>} */
-          var effects = {};
+          const effects = {};
           if (game.science.getPolicy("scientificCommunism").researched) {
-            var SCIENTIFIC_COMMUNISM_RATIO = 1.25;
-            for (var key in effects) {
+            const SCIENTIFIC_COMMUNISM_RATIO = 1.25;
+            for (const key in effects) {
               effects[key] *= SCIENTIFIC_COMMUNISM_RATIO;
             }
           }
@@ -1710,7 +1710,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         isRelation: true,
         blocks: ["nagaRelationsMasons", "nagaRelationsCultists"],
         calculateEffects: function (self, game) {
-          var nagaEmbassies = game.diplomacy.get("nagas").embassyLevel;
+          const nagaEmbassies = game.diplomacy.get("nagas").embassyLevel;
           self.effects["nagaBlueprintTradeChance"] = Math.min(
             nagaEmbassies * 0.0025,
             0.1,
@@ -1743,9 +1743,9 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           return game.science.checkRelation("spiders", 10);
         },
         calculateEffects: function (self, game) {
-          var spiderEmbassies = game.diplomacy.get("spiders").embassyLevel;
-          var bonus = Math.min(0.002 * spiderEmbassies, 0.15);
-          for (var effect in self.effects) {
+          const spiderEmbassies = game.diplomacy.get("spiders").embassyLevel;
+          const bonus = Math.min(0.002 * spiderEmbassies, 0.15);
+          for (const effect in self.effects) {
             self.effects[effect] = bonus;
           }
         },
@@ -1764,11 +1764,11 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           return game.science.checkRelation("spiders", 10);
         },
         calculateEffects: function (self, game) {
-          var spiders = game.diplomacy.get("spiders");
-          var spiderRelations = self.researched;
-          var sells = [];
-          for (var i = 0; i < spiders.sells.length; i++) {
-            var sell = spiders.sells[i]["name"];
+          const spiders = game.diplomacy.get("spiders");
+          const spiderRelations = self.researched;
+          const sells = [];
+          for (let i = 0; i < spiders.sells.length; i++) {
+            const sell = spiders.sells[i]["name"];
             sells.push(sell);
             if (sell == "kerosene") {
               spiders.sells.splice(i); //Remove kerosene on load
@@ -1836,7 +1836,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         isRelation: true,
         blocks: ["dragonRelationsPhysicists", "dragonRelationsDynamicists"],
         calculateEffects: function (self, game) {
-          var cycle = game.calendar.cycleYear + 1;
+          const cycle = game.calendar.cycleYear + 1;
           self.effects["starEventChance"] = cycle * 0.004;
           self.effects["starchartPolicyRatio"] = cycle * 0.03;
         },
@@ -2281,7 +2281,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         onResearch: function (game) {
           //Upon purchasing this policy, the player must immediately pay the upfront cost for all active Pacts.
-          var requiredPayment =
+          const requiredPayment =
             this.effects["pactNecrocornUpfrontCost"] *
             game.religion.pactsManager.countActivePacts();
           if (requiredPayment > 0) {
@@ -2307,7 +2307,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     //	   the space exploration tech tree) iff SPACE_EXPL feature flag
     //
     if (game.getFeatureFlag("SPACE_EXPL")) {
-      for (var i = this.techs.length - 1; i >= 0; i--) {
+      for (let i = this.techs.length - 1; i >= 0; i--) {
         if (this.techs[i].name == "dimensionalPhysics") {
           if (!this.techs[i].unlocks.tech) {
             this.techs[i].unlocks.tech = ["artificialGravity"];
@@ -2321,7 +2321,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     this.metaCache = {};
     this.registerMeta("research", this.techs, {
       getEffect: function (meta, name) {
-        var effect = 0;
+        let effect = 0;
         if (meta.effect) {
           effect = meta.effects[name] || 0;
         }
@@ -2330,7 +2330,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     });
     this.registerMeta("research", this.policies, {
       getEffect: function (meta, name) {
-        var effect = 0;
+        let effect = 0;
         if (meta.effect) {
           effect = meta.effects[name] || 0;
         }
@@ -2341,12 +2341,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
   }
 
   get(techName) {
-    var tech = this.metaCache[techName];
+    const tech = this.metaCache[techName];
     if (tech) {
       return tech;
     }
 
-    for (var i = this.techs.length - 1; i >= 0; i--) {
+    for (let i = this.techs.length - 1; i >= 0; i--) {
       if (this.techs[i].name == techName) {
         this.metaCache[techName] = this.techs[i];
         return this.techs[i];
@@ -2360,14 +2360,14 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
   }
 
   checkRelation(race, embassyNeeded) {
-    var race = this.game.diplomacy.get(race);
-    return race.embassyLevel >= embassyNeeded;
+    const raceObj = this.game.diplomacy.get(race);
+    return raceObj.embassyLevel >= embassyNeeded;
   }
 
   unlockRelations() {
     //Called on load and every time we buy an embassy to unlock Relations.
     if (this.game.prestige.getPerk("diplomacy").researched) {
-      for (var i = this.policies.length - 1; i >= 0; i--) {
+      for (let i = this.policies.length - 1; i >= 0; i--) {
         if (this.policies[i].isRelation && !this.policies[i].unlocked) {
           this.game.unlock({ policies: [this.policies[i].name] });
         }
@@ -2376,9 +2376,9 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
   }
 
   getPrices(tech) {
-    var prices = tech.prices;
+    const prices = tech.prices;
 
-    var prices_result = $.extend(true, [], prices); // Create a new array to keep original values
+    let prices_result = $.extend(true, [], prices); // Create a new array to keep original values
     prices_result = this.game.village.getEffectLeader(
       "scientist",
       prices_result,
@@ -2392,12 +2392,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     }
 
     if (this.game.challenges.isActive("unicornTears")) {
-      var priceScaling = this.game.getEffect("scienceTearsPricesChallenge");
+      const priceScaling = this.game.getEffect("scienceTearsPricesChallenge");
       if (priceScaling > 0) {
         //If the tech costs manuscripts, add unicorns to the price.
         //If the tech costs compendia, add unicorn tears to the price.
         //If the tech costs blueprints, add alicorns to the price.
-        for (var i = 0; i < prices.length; i += 1) {
+        for (let i = 0; i < prices.length; i += 1) {
           switch (prices[i].name) {
             case "manuscript":
               prices_result = prices_result.concat([
@@ -2435,13 +2435,13 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         return effect;
     },*/
   resetState() {
-    for (var i = 0; i < this.techs.length; i++) {
-      var tech = this.techs[i];
+    for (let i = 0; i < this.techs.length; i++) {
+      const tech = this.techs[i];
       tech.unlocked = tech.name == "calendar";
       tech.researched = false;
     }
-    for (var i = 0; i < this.policies.length; i++) {
-      var policy = this.policies[i];
+    for (let i = 0; i < this.policies.length; i++) {
+      const policy = this.policies[i];
       policy.unlocked = false;
       policy.blocked = false;
       policy.researched = false;
@@ -2488,8 +2488,8 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
   afterLoad() {
     //re-unlock technologies in case we have modified something
     //re-trigger handlers
-    for (var i = this.techs.length - 1; i >= 0; i--) {
-      var tech = this.techs[i];
+    for (let i = this.techs.length - 1; i >= 0; i--) {
+      const tech = this.techs[i];
       if (!tech.researched) {
         continue;
       }
@@ -2500,8 +2500,8 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       this.game.unlock(tech.unlocks);
     }
     //re-unlock policies in case we have modified something
-    for (var i = this.policies.length - 1; i >= 0; i--) {
-      var policy = this.policies[i];
+    for (let i = this.policies.length - 1; i >= 0; i--) {
+      const policy = this.policies[i];
       if (!policy.researched) {
         continue;
       }
@@ -2511,14 +2511,14 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
   }
 
   unlockAll() {
-    for (var i in this.techs) {
-      var tech = this.techs[i];
+    for (const i in this.techs) {
+      const tech = this.techs[i];
       tech.researched = true;
       tech.unlocked = true;
       this.game.unlock(tech.unlocks);
     }
-    for (var i in this.policies) {
-      var policy = this.policies[i];
+    for (const i in this.policies) {
+      const policy = this.policies[i];
       policy.unlocked = true;
       this.game.unlock(policy.unlocks);
     }

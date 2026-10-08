@@ -52,10 +52,10 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           } else {
             self.effects["tearsMax"] = 0;
 
-            var faithMax = 0;
+            let faithMax = 0;
             if (game.challenges.getChallenge("unicornTears").researched) {
               //Challenge reward: max faith based on TT
-              var tt = game.religion.transcendenceTier;
+              const tt = game.religion.transcendenceTier;
               if (tt < 1) {
                 //Have some effect even if never transcended
                 faithMax = 5;
@@ -155,7 +155,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           alicornMax: 0,
         },
         calculateEffects: function (self, game) {
-          var effects = {
+          const effects = {
             goldMaxRatio: 0.01,
             unicornsRatioReligion: 0.5,
             alicornChance: 0.0001,
@@ -166,7 +166,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
             alicornMax: 0,
           };
           //Alicornmancy effect: Production starts instantly; no need to wait for first descent.
-          var hasAlicornmancy =
+          const hasAlicornmancy =
             game.prestige.getPerk("alicornmancy").researched;
           if (hasAlicornmancy || game.resPool.get("alicorn").value > 0) {
             effects["alicornPerTick"] = 0.00002;
@@ -205,7 +205,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           alicornMax: 0,
         },
         calculateEffects: function (self, game) {
-          var effects = {
+          const effects = {
             unicornsRatioReligion: 2.5,
             alicornChance: 0.00015,
             alicornPerTick: 0,
@@ -216,7 +216,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
             alicornMax: 0,
           };
           //Alicornmancy effect: Production starts instantly; no need to wait for first descent.
-          var hasAlicornmancy =
+          const hasAlicornmancy =
             game.prestige.getPerk("alicornmancy").researched;
           if (hasAlicornmancy || game.resPool.get("alicorn").value > 0) {
             effects["alicornPerTick"] = 0.000025;
@@ -261,7 +261,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           alicornMax: 0,
         },
         calculateEffects: function (self, game) {
-          var effects = {
+          const effects = {
             unicornsRatioReligion: 5,
             alicornChance: 0.0003,
             alicornPerTick: 0,
@@ -272,7 +272,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
             alicornMax: 0,
           };
           //Alicornmancy effect: Production starts instantly; no need to wait for first descent.
-          var hasAlicornmancy =
+          const hasAlicornmancy =
             game.prestige.getPerk("alicornmancy").researched;
           if (hasAlicornmancy || game.resPool.get("alicorn").value > 0) {
             effects["alicornPerTick"] = 0.00005;
@@ -400,32 +400,32 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         calculateEffects: function (self, game) {
           self.togglable = false;
           if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-            for (var eff in self.effects) {
+            for (const eff in self.effects) {
               self.effects[eff] = 0;
             }
             return;
           }
-          var pacts = game.religion.pactsManager.pacts;
-          for (var i = 0; i < pacts.length; i++) {
+          const pacts = game.religion.pactsManager.pacts;
+          for (let i = 0; i < pacts.length; i++) {
             if (pacts[i].updatePreDeficitEffects) {
               pacts[i].updatePreDeficitEffects(game);
             }
           }
         },
         cashPreDeficitEffects: function (game) {
-          var transcendenceTierModifier = Math.max(
+          const transcendenceTierModifier = Math.max(
             game.religion.transcendenceTier - 24,
             1,
           );
-          var self = game.religion.getZU("blackPyramid");
-          for (var counter in self.simpleEffectNames) {
+          const self = game.religion.getZU("blackPyramid");
+          for (const counter in self.simpleEffectNames) {
             self.effectsPreDeficit[
               "pyramid" + self.simpleEffectNames[counter]
             ] =
               game.getEffect("pact" + self.simpleEffectNames[counter]) *
               transcendenceTierModifier;
           }
-          for (var counter in self.prefixEffectNames) {
+          for (const counter in self.prefixEffectNames) {
             self.effectsPreDeficit[self.prefixEffectNames[counter]] =
               game.getEffect("pact" + self.prefixEffectNames[counter]) *
               transcendenceTierModifier;
@@ -434,9 +434,9 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
             "pactDeficitRecoveryRatio",
           );
 
-          var pactBlackLibraryBoost =
+          const pactBlackLibraryBoost =
             game.getEffect("pactBlackLibraryBoost") * transcendenceTierModifier;
-          var unicornGraveyard = game.religion.getZU("unicornGraveyard");
+          const unicornGraveyard = game.religion.getZU("unicornGraveyard");
           self.effectsPreDeficit["blackLibraryBonus"] =
             pactBlackLibraryBoost *
             unicornGraveyard.effects["blackLibraryBonus"] *
@@ -450,13 +450,13 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           self.effects["deficitRecoveryRatio"] =
             self.effectsPreDeficit["deficitRecoveryRatio"];
           //applying deficit
-          var deficiteModifier =
+          const deficiteModifier =
             game.religion.pactsManager.getDebtPenaltyRatio();
-          var existsDifference = false;
+          let existsDifference = false;
           //console.warn(deficiteModifier);
-          for (var name in self.effectsPreDeficit) {
+          for (const name in self.effectsPreDeficit) {
             if (name != "deficitRecoveryRatio") {
-              var old = self.effects[name];
+              const old = self.effects[name];
               self.effects[name] =
                 self.effectsPreDeficit[name] * deficiteModifier;
               if (self.effects[name] != old) {
@@ -698,7 +698,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
             (self.noStackable
               ? ""
               : "<br>" + $I("religion.ru.frescoes.desc.stackable"));
-          var karma = game.resPool.get("karma").value;
+          const karma = game.resPool.get("karma").value;
           if (karma < 10) {
             //Add a hint telling the player how to gain some karma:
             self.description +=
@@ -969,7 +969,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     this.registerMeta("stackable", this.religionUpgrades, null);
     this.registerMeta(/*"stackable"*/ false, this.transcendenceUpgrades, {
       getEffect: function (bld, effectName) {
-        var effectValue = bld.effects[effectName] || 0;
+        const effectValue = bld.effects[effectName] || 0;
         if (bld.name == "holyGenocide") {
           if (effectName == "activeHG") {
             //This one doesn't stack at all.
@@ -992,19 +992,19 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     this.transcendenceTier = 0;
     this.faithRatio = 0;
 
-    for (var i = 0; i < this.zigguratUpgrades.length; i++) {
-      var zu = this.zigguratUpgrades[i];
+    for (let i = 0; i < this.zigguratUpgrades.length; i++) {
+      const zu = this.zigguratUpgrades[i];
       zu.unlocked = zu.defaultUnlocked || false;
       this.resetStateStackable(zu);
     }
 
-    for (i = 0; i < this.religionUpgrades.length; i++) {
-      var ru = this.religionUpgrades[i];
+    for (let i = 0; i < this.religionUpgrades.length; i++) {
+      const ru = this.religionUpgrades[i];
       this.resetStateStackable(ru);
     }
 
-    for (i = 0; i < this.transcendenceUpgrades.length; i++) {
-      var tu = this.transcendenceUpgrades[i];
+    for (let i = 0; i < this.transcendenceUpgrades.length; i++) {
+      const tu = this.transcendenceUpgrades[i];
       tu.unlocked = false;
       this.resetStateStackable(tu);
     }
@@ -1049,7 +1049,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       return;
     }
 
-    var religionData = saveData.religion;
+    const religionData = saveData.religion;
 
     this.faith = religionData.faith || 0;
     this.corruption = religionData.corruption || 0;
@@ -1096,8 +1096,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
 
   afterLoad() {
     //Cryptotheology-based unlock conditions
-    for (var i = 0; i < this.transcendenceUpgrades.length; i++) {
-      var tu = this.transcendenceUpgrades[i];
+    for (let i = 0; i < this.transcendenceUpgrades.length; i++) {
+      const tu = this.transcendenceUpgrades[i];
       if (
         this.transcendenceTier >= tu.tier &&
         (!tu.evaluateLocks || tu.evaluateLocks(this.game))
@@ -1109,8 +1109,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       }
     }
     //necrocorn deficit affecting
-    var pacts = this.pactsManager.pacts;
-    for (var i = 0; i < pacts.length; i++) {
+    const pacts = this.pactsManager.pacts;
+    for (let i = 0; i < pacts.length; i++) {
       pacts[i].calculateEffects(pacts[i], this.game);
     }
     this.getZU("blackPyramid").updateEffects(
@@ -1182,7 +1182,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    */
 
   getCorruptionEffects(pretendExistNecrocorn) {
-    var existNecrocorn =
+    const existNecrocorn =
       pretendExistNecrocorn === undefined
         ? this.game.resPool.get("necrocorn").value >
           this.getExistNecrocornThreshold()
@@ -1205,7 +1205,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     //Game rule: Necrocorn production is slower if you have necrocorns already.
     //corruptionBoostRatio reduces this & can eventually turn it into a bonus.
     if (existNecrocorn) {
-      var multiplier = 0.25 * (1 + this.game.getEffect("corruptionBoostRatio"));
+      const multiplier =
+        0.25 * (1 + this.game.getEffect("corruptionBoostRatio"));
       effectsList.push({
         label: $I(
           multiplier < 1
@@ -1241,8 +1242,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     // The game will recalculate this once per tick, so you can put in a mathematical formula if you want.
 
     //Calculation time: Go through every effect & apply them, in order.
-    for (var i = 0; i < effectsList.length; i += 1) {
-      var effect = effectsList[i];
+    for (let i = 0; i < effectsList.length; i += 1) {
+      const effect = effectsList[i];
       switch (effect.behavior) {
         case "additive":
           effectsList.finalCorruptionPerTick += effect.value;
@@ -1317,7 +1318,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     //Update cached corruption-related values (only once per tick!)
     this.corruptionCached = this.getCorruptionEffects();
 
-    var alicorns = this.game.resPool.get("alicorn");
+    const alicorns = this.game.resPool.get("alicorn");
     if (alicorns.value > 0) {
       this.corruption += this.getCorruptionPerTick();
     } else {
@@ -1325,7 +1326,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     }
 
     if (this.corruption >= 1) {
-      var corrupted = this.corruptNecrocorns();
+      const corrupted = this.corruptNecrocorns();
       if (corrupted > 0) {
         this.game.msg(
           $I("religion.msg.corruption"),
@@ -1341,7 +1342,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
   }
 
   fastforward(daysOffset) {
-    var times = daysOffset * this.game.calendar.ticksPerDay;
+    const times = daysOffset * this.game.calendar.ticksPerDay;
     //safe switch for a certain type of pesky bugs with conversion
     if (isNaN(this.faith)) {
       this.faith = 0;
@@ -1350,12 +1351,12 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     // calculate percentage of days in paradox by floor of which reduce days
     // this is partially duplicating calendar.js fastForward which might need revisiting in the future
     // TODO: test/necrocorns.test.js for necrocornFastForward
-    var temporalParadoxChance = this.game.getEffect("temporalParadoxChance");
+    const temporalParadoxChance = this.game.getEffect("temporalParadoxChance");
     if (temporalParadoxChance > 0) {
-      var daysInParadox = 10 + this.game.getEffect("temporalParadoxDay");
-      var daysBetweenParadox =
+      let daysInParadox = 10 + this.game.getEffect("temporalParadoxDay");
+      const daysBetweenParadox =
         daysInParadox + 100 * Math.max(1, 1 / temporalParadoxChance);
-      var percentTimeInParadox = daysInParadox / daysBetweenParadox;
+      const percentTimeInParadox = daysInParadox / daysBetweenParadox;
 
       daysInParadox = Math.floor(daysOffset * percentTimeInParadox);
       daysOffset -= daysInParadox;
@@ -1375,13 +1376,13 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    */
 
   corruptNecrocorns() {
-    var alicorns = this.game.resPool.get("alicorn");
+    const alicorns = this.game.resPool.get("alicorn");
     // Prevents alicorn count to fall to 0, which would stop the per-tick generation
-    var maxAlicornsToCorrupt = Math.ceil(alicorns.value) - 1;
-    var alicornsToCorrupt = Math.floor(
+    const maxAlicornsToCorrupt = Math.ceil(alicorns.value) - 1;
+    let alicornsToCorrupt = Math.floor(
       Math.min(this.corruption, maxAlicornsToCorrupt),
     );
-    var debtToPay = this.game.getEffect("repayDebtOnNecrocornGeneration")
+    let debtToPay = this.game.getEffect("repayDebtOnNecrocornGeneration")
       ? Math.floor(this.pactsManager.necrocornDeficit)
       : 0;
     if (alicornsToCorrupt > 0) {
@@ -1423,35 +1424,35 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
   _necrocornsNaiveFastForward_withSiphoning(daysOffset, times) {
     //Normally, the number of ticks per day is a well-defined constant
     // (but could change in the future due if redshift paradox handling gets changed)
-    var TICKS_PER_DAY = times / daysOffset;
+    const TICKS_PER_DAY = times / daysOffset;
     //Nonnegative number, in units of necrocorns per tick:
-    var avgDebtPerTick =
+    const avgDebtPerTick =
       -this.game.getEffect("necrocornPerDay") / TICKS_PER_DAY; //game.getEffect returns a NEGATIVE NUMBER if we have active Pacts
-    var corruptionBefore = this.corruption;
-    var debtBefore = this.pactsManager.necrocornDeficit;
-    var threshold = this.getExistNecrocornThreshold();
-    var necrocornRes = this.game.resPool.get("necrocorn"); //Resource object
-    var corruptionPerTickUnpenalized = this.getCorruptionPerTick(
+    const corruptionBefore = this.corruption;
+    const debtBefore = this.pactsManager.necrocornDeficit;
+    const threshold = this.getExistNecrocornThreshold();
+    const necrocornRes = this.game.resPool.get("necrocorn"); //Resource object
+    const corruptionPerTickUnpenalized = this.getCorruptionPerTick(
       false /*pretendExistNecrocorn*/,
     );
-    var corruptionPerTickPenalized = this.getCorruptionPerTick(
+    const corruptionPerTickPenalized = this.getCorruptionPerTick(
       true /*pretendExistNecrocorn*/,
     );
 
     //---------------------- Calculate # of ticks to spend above/below threshold ----------------------//
 
     //How many ticks we'll get of necrocorn production while <= the threshold:
-    var ticksUnpenalized = 0;
+    let ticksUnpenalized = 0;
     if (necrocornRes.value <= threshold && times > 0) {
       //Calculate when we'll reach threshold--but due to debt, it effectively moves!
       //Number of necrocorns we *would* need to generate to surpass threshold
       // if debt were always zero...
-      var BASEnecrocornsToPassThreshold =
+      const BASEnecrocornsToPassThreshold =
         1 + Math.floor(threshold - necrocornRes.value);
 
       //We'll perform this in a number of steps
-      var tryNumber = BASEnecrocornsToPassThreshold;
-      var ticksElapsed = 0;
+      let tryNumber = BASEnecrocornsToPassThreshold;
+      let ticksElapsed = 0;
       while (ticksElapsed < times) {
         //Let's project into the future, after we've generated tryNumber necrocorns.
         //Then we'll see how many more *additional* necrocorns we need in order to pay for the debt we would've accumulated by that time
@@ -1460,8 +1461,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         ticksElapsed = Math.ceil(
           (tryNumber - corruptionBefore) / corruptionPerTickUnpenalized,
         );
-        var projectedDebt = debtBefore + ticksElapsed * avgDebtPerTick; //Amount of debt we'd have at this point in time
-        var targetNecrocorns =
+        const projectedDebt = debtBefore + ticksElapsed * avgDebtPerTick; //Amount of debt we'd have at this point in time
+        const targetNecrocorns =
           BASEnecrocornsToPassThreshold + Math.floor(projectedDebt); //How many necrocorns we WANT to have made by this time
 
         /*Debug info
@@ -1503,13 +1504,13 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       //So, by now we should have found the correct numbers, or we passed the edge.
     }
     //How many ticks we'll get of necrocorn production while > the threshold:
-    var ticksPenalized = times - ticksUnpenalized;
-    var daysUnpenalized = Math.floor(ticksUnpenalized / TICKS_PER_DAY);
+    const ticksPenalized = times - ticksUnpenalized;
+    let daysUnpenalized = Math.floor(ticksUnpenalized / TICKS_PER_DAY);
     if (isNaN(daysUnpenalized)) {
       //Sanity check
       daysUnpenalized = 0;
     }
-    var daysPenalized = daysOffset - daysUnpenalized;
+    const daysPenalized = daysOffset - daysUnpenalized;
 
     /*Debug info, so you can check my math:
 		console.log("ReligionManager#necrocornsNaiveFastForward for a total of " + daysOffset + " days, corresponding to " + times +
@@ -1557,23 +1558,23 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    */
 
   _necrocornsNaiveFastForward_withoutSiphoning(daysOffset, times) {
-    var _corruptionBefore = this.corruption;
-    var threshold = this.getExistNecrocornThreshold();
+    const _corruptionBefore = this.corruption;
+    const threshold = this.getExistNecrocornThreshold();
     //Number of necrocorns we had at the start:
-    var necrocornsBefore = this.game.resPool.get("necrocorn").value;
-    var corruptionPerTickUnpenalized = this.getCorruptionPerTick(
+    const necrocornsBefore = this.game.resPool.get("necrocorn").value;
+    const corruptionPerTickUnpenalized = this.getCorruptionPerTick(
       false /*pretendExistNecrocorn*/,
     );
     if (corruptionPerTickUnpenalized > 0) {
       //Avoid divide-by-zero errors
-      var corruptionPerTickPenalized = this.getCorruptionPerTick(
+      const corruptionPerTickPenalized = this.getCorruptionPerTick(
         true /*pretendExistNecrocorn*/,
       );
       //Number of necrocorns we need to generate in order to surpass the threshold
-      var necrocornsToPassThreshold =
+      const necrocornsToPassThreshold =
         1 + Math.floor(threshold - necrocornsBefore);
       //How many ticks we'll get of necrocorn production while <= the threshold:
-      var ticksUnpenalized = Math.ceil(
+      let ticksUnpenalized = Math.ceil(
         (necrocornsToPassThreshold - this.corruption) /
           corruptionPerTickUnpenalized,
       );
@@ -1584,7 +1585,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         ticksUnpenalized = times;
       } //This would happen if we are fast-forwarding for a very short duration only
       //How many ticks we'll get of necrocorn production while > the threshold:
-      var ticksPenalized = times - ticksUnpenalized;
+      const ticksPenalized = times - ticksUnpenalized;
 
       this.corruption +=
         corruptionPerTickUnpenalized * ticksUnpenalized +
@@ -1617,7 +1618,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    */
 
   necrocornsNaiveFastForward(daysOffset, times) {
-    var alicorns = this.game.resPool.get("alicorn");
+    const alicorns = this.game.resPool.get("alicorn");
     if (alicorns.value > 0) {
       //We can corrupt necrocorns
       if (this.game.getEffect("repayDebtOnNecrocornGeneration")) {
@@ -1643,27 +1644,27 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     //The idea is that necrocornsNaiveFastForward is accurate unless one of the following occurs:
     // (1) We continuously consume necrocorns & it causes us to transition from *above* to *below* the "exist-necrocorn threshold."
     //So, the plan is that we'll use the naive solution until we hit one of the above edge cases, fix the edge case, then continue onwards.
-    var threshold = this.getExistNecrocornThreshold();
-    var necrocornRes = this.game.resPool.get("necrocorn"); //Resource object
-    var necrocornPerDay = this.game.getEffect("necrocornPerDay"); //This is a NEGATIVE NUMBER if we have active Pacts
-    var continuouslyConsumeNecrocorns = !this.game.getEffect(
+    const threshold = this.getExistNecrocornThreshold();
+    const necrocornRes = this.game.resPool.get("necrocorn"); //Resource object
+    const necrocornPerDay = this.game.getEffect("necrocornPerDay"); //This is a NEGATIVE NUMBER if we have active Pacts
+    const continuouslyConsumeNecrocorns = !this.game.getEffect(
       "repayDebtOnNecrocornGeneration",
     );
     //Normally, the number of ticks per day is a well-defined constant--but this might not be the case in the future if redshift paradox handling gets changed.
-    var ticksPerDay = times / days;
+    const ticksPerDay = times / days;
 
     //Set up a loop!
     //All variables defined above this point are CONSTANT within the loop.
     for (
-      var daysRemaining = days, timesRemaining = times, i = 0;
+      let daysRemaining = days, timesRemaining = times, i = 0;
       daysRemaining > 0 || timesRemaining > 0;
       i++
     ) {
       //Calculate the projected amount of time until we hit edge case #1:
-      var daysUntilWeHitEdgeCase1 = 0;
+      let daysUntilWeHitEdgeCase1 = 0;
       if (continuouslyConsumeNecrocorns && necrocornPerDay < 0) {
         if (necrocornRes.value > threshold) {
-          var consumptionRate =
+          const consumptionRate =
             -necrocornPerDay *
             this.pactsManager.getNecrocornDeficitConsumptionModifier(); //Positive value, in units of necrocorn/day
           daysUntilWeHitEdgeCase1 = Math.ceil(
@@ -1671,7 +1672,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           );
         } else {
           //We'll need to check for edge case #1 again after we go above the threshold
-          var ticksUntilReachThreshold = Math.ceil(
+          const ticksUntilReachThreshold = Math.ceil(
             (1 + Math.floor(threshold - necrocornRes.value) - this.corruption) /
               this.getCorruptionPerTick(false /*we are below threshold*/),
           );
@@ -1689,8 +1690,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         daysUntilWeHitEdgeCase1 = Infinity;
       }
       //Alright, now how many do we simulate?
-      var daysToSimulate = Math.min(daysRemaining, daysUntilWeHitEdgeCase1);
-      var timesToSimulate = Math.min(
+      const daysToSimulate = Math.min(daysRemaining, daysUntilWeHitEdgeCase1);
+      let timesToSimulate = Math.min(
         Math.ceil(daysToSimulate * ticksPerDay),
         timesRemaining,
       );
@@ -1708,7 +1709,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
 
   triggerOrderOfTheVoid(numberOfTicks) {
     if (this.game.prestige.getPerk("voidOrder").researched) {
-      var convertedFaith =
+      const convertedFaith =
         numberOfTicks *
         this.game.calcResourcePerTick("faith") *
         0.1 *
@@ -1718,9 +1719,9 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
   }
 
   necrocornDeficitPunishment() {
-    for (var kitten in this.game.village.sim.kittens) {
-      var skills = this.game.village.sim.kittens[kitten].skills;
-      for (var job in skills) {
+    for (const kitten in this.game.village.sim.kittens) {
+      const skills = this.game.village.sim.kittens[kitten].skills;
+      for (const job in skills) {
         skills[job] = 0;
       }
     }
@@ -1741,8 +1742,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       "ai",
     );
     this.game.resPool.get("alicorn").value = 0;
-    var blackPyramid = this.game.religion.getZU("blackPyramid");
-    for (var i in blackPyramid.effectsPreDeficit) {
+    const blackPyramid = this.game.religion.getZU("blackPyramid");
+    for (const i in blackPyramid.effectsPreDeficit) {
       blackPyramid.effectsPreDeficit[i] = 0;
     }
     this.game.religion
@@ -1786,13 +1787,13 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    */
 
   _getCanAfford(cost) {
-    var spendRes = this.game.resPool.get(cost.spendResName);
-    var gainRes = this.game.resPool.get(cost.gainResName);
-    var amtWeCanAfford = Math.floor(spendRes.value / cost.spendResVal);
+    const spendRes = this.game.resPool.get(cost.spendResName);
+    const gainRes = this.game.resPool.get(cost.gainResName);
+    let amtWeCanAfford = Math.floor(spendRes.value / cost.spendResVal);
 
     if (gainRes.maxValue && amtWeCanAfford > 1) {
       // Perform this check only if we can afford 2 or more
-      var amtToReachCap = Math.ceil(
+      const amtToReachCap = Math.ceil(
         (gainRes.maxValue - gainRes.value) / cost.gainPerBatch,
       );
       amtWeCanAfford = Math.min(amtWeCanAfford, amtToReachCap);
@@ -1813,28 +1814,28 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     // Save references to values we'll use a lot:
     // "res from" refers to the resource consumed by the transform action
     // "res to" refers to the resource produced by the transform action
-    var resFromName = cost.spendResName;
-    var resToName = cost.gainResName;
-    var resFromObj = this.game.resPool.get(resFromName); // Reference to the resource object
-    var resToObj = this.game.resPool.get(resToName);
+    const resFromName = cost.spendResName;
+    const resToName = cost.gainResName;
+    const resFromObj = this.game.resPool.get(resFromName); // Reference to the resource object
+    const resToObj = this.game.resPool.get(resToName);
 
-    var priceCount = cost.spendResVal * amt;
+    const priceCount = cost.spendResVal * amt;
     if (priceCount > resFromObj.value) {
       return false;
     }
 
-    var attemptedGainCount = cost.gainPerBatch * amt;
+    const attemptedGainCount = cost.gainPerBatch * amt;
 
     this.game.resPool.addResEvent(resFromName, -priceCount);
 
     // Gain the resource & remember the amount we gained, taking into account resource storage limits:
-    var actualGainCount = this.game.resPool.addResEvent(
+    const actualGainCount = this.game.resPool.addResEvent(
       resToName,
       attemptedGainCount,
     );
 
     // Amount of the resource we failed to gain because we hit the cap:
-    var overcap = attemptedGainCount - actualGainCount;
+    let overcap = attemptedGainCount - actualGainCount;
     if (!resToObj.maxValue) {
       // Having a falsy maxValue is the game engine's way of saying it's uncapped.
       overcap = 0;
@@ -1850,7 +1851,9 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
 
     if (overcap > 0.001) {
       // Don't trigger from floating-point errors
-      var pollutionRate = this.game.getEffect("cathPollutionPerTearOvercapped");
+      const pollutionRate = this.game.getEffect(
+        "cathPollutionPerTearOvercapped",
+      );
       if (pollutionRate && resToName == "tears") {
         // Avoid possible Infinity * 0 = NaN
         // Tears evaporate into a smoky substance
@@ -1867,13 +1870,13 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       }
     }
 
-    var descriptiveStrings = [
+    const descriptiveStrings = [
       this.game.getDisplayValueExt(priceCount),
       resFromObj.title,
       this.game.getDisplayValueExt(actualGainCount),
       resToObj.title,
     ];
-    var undo = this.game.registerUndoChange();
+    const undo = this.game.registerUndoChange();
     undo.addEvent(
       this.id,
       {
@@ -1899,7 +1902,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
   }
 
   getSolarRevolutionRatio() {
-    var uncappedBonus = this.getRU("solarRevolution").on
+    const uncappedBonus = this.getRU("solarRevolution").on
       ? this.game.getUnlimitedDR(this.faith, 1000) / 100
       : 0;
     return (
@@ -1924,7 +1927,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
 
   getHGScalingBonus() {
     //TODO: test this
-    var scalingRatio = this.game.getEffect("simScalingRatio");
+    const scalingRatio = this.game.getEffect("simScalingRatio");
     if (!scalingRatio /*|| !this.game.village.maxKittensRatioApplied*/) {
       return 1;
     }
@@ -1945,17 +1948,17 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
 
   sacrificeUnicornsToTarget(tearsToGenerate) {
     // 2500 unicorns buy one tear per ziggurat level
-    var cost = {
+    const cost = {
       spendResName: "unicorns",
       spendResVal: 2500,
       gainResName: "tears",
       gainPerBatch: this.game.bld.get("ziggurat").on,
     };
-    var numSacrifices = Math.min(
+    const numSacrifices = Math.min(
       Math.ceil(tearsToGenerate / cost.gainPerBatch),
       this._getCanAfford(cost),
     );
-    var didWeSacrifice = this._convert(cost, numSacrifices, {
+    const didWeSacrifice = this._convert(cost, numSacrifices, {
       overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
       logTextID: "religion.sacrificeBtn.sacrifice.msg",
       logfilterID: "unicornSacrifice",
@@ -1967,7 +1970,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
   }
 
   turnHGOff() {
-    var self = this;
+    const self = this;
     this.game.ui.confirm("", $I("turnHGOff.confirmation.msg"), function () {
       self.activeHolyGenocide = 0;
       self.getTU("holyGenocide").on = 0;
@@ -1975,8 +1978,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
   }
 
   praise() {
-    var faith = this.game.resPool.get("faith");
-    var worshipGainedAmt = faith.value * (1 + this.getApocryphaBonus()); //starting up from 100% ratio will work surprisingly bad
+    const faith = this.game.resPool.get("faith");
+    const worshipGainedAmt = faith.value * (1 + this.getApocryphaBonus()); //starting up from 100% ratio will work surprisingly bad
     this.faith += worshipGainedAmt;
     this.faith = Math.min(this.faith, Number.MAX_VALUE);
     this.game.msg(
@@ -1987,7 +1990,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       "faith",
     );
     //Here we go, trying to make more game actions reversible
-    var undo = this.game.registerUndoChange();
+    const undo = this.game.registerUndoChange();
     undo.addEvent(
       this.id,
       {
@@ -2011,10 +2014,10 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
   }
 
   resetFaith(bonusRatio, withConfirmation) {
-    var worshipBefore = this.faith;
-    var epiphanyBefore = this.faithRatio;
+    const worshipBefore = this.faith;
+    const epiphanyBefore = this.faithRatio;
     if (withConfirmation && !this.game.opts.noConfirm) {
-      var self = this;
+      const self = this;
       this.game.ui.confirm(
         "",
         $I("religion.adore.confirmation.msg"),
@@ -2025,11 +2028,11 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     } else {
       this._resetFaithInternal(bonusRatio);
     }
-    var _worshipAfter = this.faith;
-    var epiphanyAfter = this.faithRatio;
+    const _worshipAfter = this.faith;
+    const epiphanyAfter = this.faithRatio;
 
     //Here we go, trying to make more game actions reversible
-    var undo = this.game.registerUndoChange();
+    const undo = this.game.registerUndoChange();
     undo.addEvent(
       this.id,
       {
@@ -2042,7 +2045,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
   }
 
   _resetFaithInternal(bonusRatio) {
-    var ttPlus1 =
+    const ttPlus1 =
       (this.game.religion.getRU("transcendence").on
         ? this.game.religion.transcendenceTier
         : 0) + 1;
@@ -2052,18 +2055,18 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
   }
 
   transcend() {
-    var religion = this.game.religion;
+    const religion = this.game.religion;
     if (!religion.getRU("transcendence").on) {
       return; // :3
     }
 
-    var game = this.game;
+    const game = this.game;
     game.ui.confirm(
       $I("religion.transcend.confirmation.title"),
       $I("religion.transcend.confirmation.msg"),
       function () {
         //Transcend one Level at a time
-        var needNextLevel = religion._getTranscendNextPrice();
+        const needNextLevel = religion._getTranscendNextPrice();
 
         if (religion.faithRatio > needNextLevel) {
           religion.faithRatio -= needNextLevel;
@@ -2076,7 +2079,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
             game.getFeatureFlag("MAUSOLEUM_PACTS") &&
             game.religion.getTU("mausoleum").val
           ) {
-            var blackPyramid = game.religion.getZU("blackPyramid");
+            const blackPyramid = game.religion.getZU("blackPyramid");
             blackPyramid.cashPreDeficitEffects(game);
           }
           game.msg(
@@ -2109,20 +2112,20 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
   }
 
   unlockAll() {
-    for (var i in this.religionUpgrades) {
+    for (const i in this.religionUpgrades) {
       this.religionUpgrades[i].unlocked = true;
       this.religionUpgrades[i].researched = true;
     }
 
-    for (var i in this.zigguratUpgrades) {
+    for (const i in this.zigguratUpgrades) {
       this.zigguratUpgrades[i].unlocked = true;
     }
 
-    for (var i in this.transcendenceUpgrades) {
+    for (const i in this.transcendenceUpgrades) {
       this.transcendenceUpgrades[i].unlocked = true;
     }
 
-    for (var i in this.pactsManager.pacts) {
+    for (const i in this.pactsManager.pacts) {
       this.pactsManager.pacts[i].unlocked = true;
     }
 
@@ -2133,7 +2136,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
   }
 
   undo(data) {
-    var resPool = this.game.resPool;
+    const resPool = this.game.resPool;
     if (data.action == "refine") {
       /*
 			  undo.addEvent(this.game.religion.id, {
@@ -2143,7 +2146,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
 				valFrom: priceCount,
 				valTo: actualGainCount
 			*/
-      var resConverted = resPool.get(data.resTo);
+      const resConverted = resPool.get(data.resTo);
       /*
 				if you still have refined resources, roll them back
 				of course the correct way would be to call addResEvent(data.resTo, -data.valTo), 
@@ -2151,12 +2154,12 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
 				and refund it proportionally, but I am to lazy to code it in 
 			*/
       if (resConverted.value >= data.valTo) {
-        var actualAmountRecovered = resPool.addResEvent(
+        const actualAmountRecovered = resPool.addResEvent(
           data.resFrom,
           data.valFrom,
         );
         resPool.addResEvent(data.resTo, -data.valTo);
-        var resRefunded = resPool.get(data.resFrom);
+        const resRefunded = resPool.get(data.resFrom);
         if (actualAmountRecovered == data.valFrom) {
           //I dunno about this--this message contains no new information that isn't already displayed.
           //this.game.msg($I("religion.undo.refine.complete", [this.game.getDisplayValueExt(actualAmountRecovered), (resRefunded.title || resRefunded.name)]), null, "undo", true /*noBullet*/);
@@ -2176,7 +2179,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     } else if (data.action === "praise") {
       if (this.faith >= data.worshipGained) {
         this.faith -= data.worshipGained;
-        var amtRecovered = resPool.addResEvent("faith", data.faithSpent);
+        const amtRecovered = resPool.addResEvent("faith", data.faithSpent);
         if (amtRecovered > 0) {
           this.game.msg(
             $I("religion.undo.praise.regained", [
@@ -2227,8 +2230,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       }
     } else if (data.action === "buildZU") {
       //This process requires 2 things: the controller & the model.
-      var bld = this.getZU(data.metaId);
-      var props = {
+      const bld = this.getZU(data.metaId);
+      const props = {
         //Essential for obtaining the model correctly.
         id: bld.name,
         name: bld.label,
@@ -2238,7 +2241,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       props.controller = new com.nuclearunicorn.game.ui.ZigguratBtnController(
         this.game,
       );
-      var model = props.controller.fetchModel(props); //We need the model to actually change the data of the building
+      const model = props.controller.fetchModel(props); //We need the model to actually change the data of the building
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
         model,
@@ -2246,8 +2249,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         false /*requireSellLink*/,
       );
     } else if (data.action === "buildRU") {
-      var bld = this.getRU(data.metaId);
-      var props = {
+      const bld = this.getRU(data.metaId);
+      const props = {
         id: bld.name,
         name: bld.label,
         description: bld.description,
@@ -2255,7 +2258,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       };
       props.controller =
         new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(this.game);
-      var model = props.controller.fetchModel(props);
+      const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
         model,
@@ -2263,8 +2266,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         false /*requireSellLink*/,
       );
     } else if (data.action === "sellRU") {
-      var bld = this.getRU(data.metaId);
-      var props = {
+      const bld = this.getRU(data.metaId);
+      const props = {
         id: bld.name,
         name: bld.label,
         description: bld.description,
@@ -2272,11 +2275,11 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       };
       props.controller =
         new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(this.game);
-      var model = props.controller.fetchModel(props);
+      const model = props.controller.fetchModel(props);
 
       //The meat of the function: un-sell the buildings.
       //Since buildings are sold for a 50% refund, we need to un-refund everything
-      for (var i = 0; i < data.val; i += 1) {
+      for (let i = 0; i < data.val; i += 1) {
         props.controller.incrementValue(model);
         props.controller.payPriceForUndoRefund(model);
       }
@@ -2291,8 +2294,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           true /*noBullet*/,
         );
       } else {
-        var pact = this.getPact(data.metaId);
-        var props = {
+        const pact = this.getPact(data.metaId);
+        const props = {
           id: pact.name,
           name: pact.label,
           description: pact.description,
@@ -2301,7 +2304,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         props.controller = new com.nuclearunicorn.game.ui.PactsBtnController(
           this.game,
         );
-        var model = props.controller.fetchModel(props);
+        const model = props.controller.fetchModel(props);
         model.refundPercentage = 1.0; //full refund for undo
         props.controller.sellInternal(
           model,
