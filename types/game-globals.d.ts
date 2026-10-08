@@ -699,6 +699,9 @@ interface ResourcePrice {
   val: number;
 }
 
+/** A sparse per-resource amount map, as a trade yield or its undo record. */
+type ResourceAmounts = Partial<Record<ResourceName, number>>;
+
 /** Per-job production modifiers, e.g. { wood: 0.018 } for woodcutters. */
 type JobModifiers = Record<string, number>;
 
@@ -733,6 +736,12 @@ interface TabManager {
     keys: string[],
     replacer?: MetadataReplacer,
   ): FilteredMetadata[];
+  /** Copies the saved fields back onto the live metadata rows. */
+  loadMetadata(
+    metadata: object[],
+    savedMetadata: object[],
+    metaId?: string,
+  ): void;
   /** Collapse-state mirror, keyed by panel title; written by registerPanel's onToggle hook. */
   panelData: Record<string, Panel>;
   /**
@@ -800,6 +809,8 @@ interface ScienceManager extends TabManager {
   getPolicy(policyId: PolicyId): Policy;
   getPolicy(policyId: string): Policy | undefined;
   getPrices(tech: Tech): ResourcePrice[];
+  /** Unlocks every Relations policy, gated on the diplomacy perk. */
+  unlockRelations(): void;
 }
 
 interface ChallengesManager extends TabManager {
@@ -1561,6 +1572,20 @@ interface DiplomacyManager extends TabManager {
   /** Recalculates upgrades and policies gated on the number of embassies. */
   triggerOnEmbassyCountChanged(): void;
 }
+
+/**
+ * The undo payloads js/diplomacy.js records: the embassy build it forwards to
+ * the embassy controller, and the trade it took resources and money for.
+ * Both resource maps are keyed by real resource names.
+ */
+type DiplomacyUndoData =
+  | { action: "buildEmbassy"; race: Race; val: number }
+  | {
+      action: "trade";
+      val: number;
+      resSpent: ResourceAmounts;
+      resGained: ResourceAmounts;
+    };
 
 interface VillageManager extends TabManager {
   jobNames: string[];
