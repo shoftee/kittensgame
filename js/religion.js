@@ -2,785 +2,35 @@
 /**
  * Behold the bringer of light!
  */
-dojo.declare(
-  "classes.managers.ReligionManager",
-  com.nuclearunicorn.core.TabManager,
-  {
-    game: null,
-    pactsManager: null,
+class ReligionManager extends com.nuclearunicorn.core.TabManager {
+  constructor(game) {
+    super();
+
+    this.game = game;
 
     //your TT level!
-    transcendenceTier: 0,
+    this.transcendenceTier = 0;
 
     //an amount of faith temporarily moved to a praised pool (aka worship)
-    faith: 0,
+    this.faith = 0;
 
     //an amount of converted faith obtained through the faith reset (aka eupyphany)
-    faithRatio: 0,
+    this.faithRatio = 0;
 
     //Progress to generating the next necrocorn.
     //Will usually be a float value between 0 & 1.
     //Whenever this reaches 1, poof! 1 alicorn will be converted into 1 necrocorn.
-    corruption: 0,
+    this.corruption = 0;
     //Array where each element is a separate bonus/effect/modifier to necrocorn production
     //Additionally, stores important derived values in easily accessible fields
-    corruptionCached: null,
+    this.corruptionCached = null;
 
-    alicornCounter: 0,
+    this.alicornCounter = 0;
 
     //the amount of currently active HG buildings (typically refils during reset)
-    activeHolyGenocide: 0,
+    this.activeHolyGenocide = 0;
 
-    constructor: function (game) {
-      this.game = game;
-      this.registerMeta(/*"stackable"*/ false, this.zigguratUpgrades, {
-        getEffect: function (bld, effect) {
-          if (bld.name == "blackPyramid") {
-            return bld.effects
-              ? bld.effects[effect] * bld.getEffectiveValue(game)
-              : 0;
-          }
-          return bld.effects ? bld.effects[effect] * bld.on : 0;
-        },
-      });
-      this.registerMeta("stackable", this.religionUpgrades, null);
-      this.registerMeta(/*"stackable"*/ false, this.transcendenceUpgrades, {
-        getEffect: function (bld, effectName) {
-          var effectValue = bld.effects[effectName] || 0;
-          if (bld.name == "holyGenocide") {
-            if (effectName == "activeHG") {
-              //This one doesn't stack at all.
-              return game.religion.activeHolyGenocide;
-            }
-            return effectValue * game.religion.activeHolyGenocide;
-          }
-          return effectValue * bld.on;
-        },
-      });
-      this.pactsManager = new classes.religion.PactsManager(game);
-      this.registerMeta("stackable", this.pactsManager.pacts, null);
-      this.setEffectsCachedExisting();
-    },
-
-    resetState: function () {
-      this.faith = 0;
-      this.corruption = 0;
-      this.corruptionCached = null;
-      this.transcendenceTier = 0;
-      this.faithRatio = 0;
-
-      for (var i = 0; i < this.zigguratUpgrades.length; i++) {
-        var zu = this.zigguratUpgrades[i];
-        zu.unlocked = zu.defaultUnlocked || false;
-        this.resetStateStackable(zu);
-      }
-
-      for (i = 0; i < this.religionUpgrades.length; i++) {
-        var ru = this.religionUpgrades[i];
-        this.resetStateStackable(ru);
-      }
-
-      for (i = 0; i < this.transcendenceUpgrades.length; i++) {
-        var tu = this.transcendenceUpgrades[i];
-        tu.unlocked = false;
-        this.resetStateStackable(tu);
-      }
-      this.pactsManager.resetState();
-    },
-
-    save: function (saveData) {
-      saveData.religion = {
-        faith: this.faith,
-        corruption: this.corruption,
-        faithRatio: this.faithRatio,
-        transcendenceTier: this.transcendenceTier,
-        activeHolyGenocide: this.activeHolyGenocide,
-        necrocornDeficit: this.pactsManager.necrocornDeficit,
-
-        // Duplicated save, for older versions like mobile
-        tcratio: this._getTranscendTotalPrice(this.transcendenceTier),
-        zu: this.filterMetadata(this.zigguratUpgrades, [
-          "name",
-          "val",
-          "on",
-          "unlocked",
-        ]),
-        ru: this.filterMetadata(this.religionUpgrades, ["name", "val", "on"]),
-        tu: this.filterMetadata(this.transcendenceUpgrades, [
-          "name",
-          "val",
-          "on",
-          "unlocked",
-        ]),
-        pact: this.filterMetadata(this.pactsManager.pacts, [
-          "name",
-          "val",
-          "on",
-          "unlocked",
-        ]),
-      };
-    },
-
-    load: function (saveData) {
-      if (!saveData.religion) {
-        return;
-      }
-
-      var religionData = saveData.religion;
-
-      this.faith = religionData.faith || 0;
-      this.corruption = religionData.corruption || 0;
-      this.corruptionCached = null; // Recalculate it later.
-      this.faithRatio = religionData.faithRatio || 0;
-      this.transcendenceTier = religionData.transcendenceTier || 0;
-      this.activeHolyGenocide = religionData.activeHolyGenocide || 0;
-      this.pactsManager.necrocornDeficit =
-        saveData.religion.necrocornDeficit || 0;
-
-      // Read old save
-      if (this.transcendenceTier == 0 && religionData.tcratio > 0) {
-        this.transcendenceTier = Math.max(
-          0,
-          Math.round(
-            Math.log(10 * this.game.getUnlimitedDR(religionData.tcratio, 0.1)),
-          ),
-        );
-      }
-
-      this.loadMetadata(
-        this.zigguratUpgrades,
-        religionData.zu,
-        "zigguratUpgrades",
-      );
-      this.loadMetadata(
-        this.religionUpgrades,
-        religionData.ru,
-        "religionUpgrades",
-      );
-      this.loadMetadata(
-        this.transcendenceUpgrades,
-        religionData.tu,
-        "transcendenceUpgrades",
-      );
-      this.loadMetadata(this.pactsManager.pacts, religionData.pact, "pacts");
-    },
-    /**
-     * This function is meant to be called while loading a savefile, AFTER everything has been initialized.
-     * In here, we handle matters which require communication with other systems of the game.
-     * For example: Properly unlock different game features based on permanent religion upgrades
-     */
-    afterLoad: function () {
-      //Cryptotheology-based unlock conditions
-      for (var i = 0; i < this.transcendenceUpgrades.length; i++) {
-        var tu = this.transcendenceUpgrades[i];
-        if (
-          this.transcendenceTier >= tu.tier &&
-          (!tu.evaluateLocks || tu.evaluateLocks(this.game))
-        ) {
-          tu.unlocked = true;
-        }
-        if (tu.val > 0 && tu.unlocks) {
-          this.game.unlock(tu.unlocks);
-        }
-      }
-      //necrocorn deficit affecting
-      var pacts = this.pactsManager.pacts;
-      for (var i = 0; i < pacts.length; i++) {
-        pacts[i].calculateEffects(pacts[i], this.game);
-      }
-      this.getZU("blackPyramid").updateEffects(
-        this.getZU("blackPyramid"),
-        this.game,
-      );
-      console.log("pactsAdjustment");
-      if (
-        !this.getPact("fractured").researched &&
-        this.getZU("blackPyramid").val > 0 &&
-        (this.game.religion.getTU("mausoleum").val > 0 ||
-          this.game.science.getPolicy("radicalXenophobia").researched)
-      ) {
-        this.game.unlock({
-          pacts: [
-            "pactOfCleansing",
-            "pactOfDestruction",
-            "pactOfExtermination",
-            "pactOfPurity",
-            "pactOfArcane",
-            "pactOfChronicler",
-          ],
-        });
-      }
-    },
-    /**
-     * Game rule: If the current number of necrocorns is strictly greater than a certain value,
-     * a penalty is applied to necrocorn corruption rate.  This function returns where that threshold is.
-     * @return A number in units of necrocorns, intended for use in necrocorn-related calculations
-     */
-    getExistNecrocornThreshold: function () {
-      return this.game.science.getPolicy("feedingFrenzy").researched ? 1 : 0;
-    },
-    /**
-     * This function does 2 things:
-     * (1) It calculates necrocorn production in a way that remembers intermediate values.
-     * (2) It keeps information on the names of all the different modifiers, bonuses, etc.
-     *     This is the information that will be shown to the player in the production breakdown tooltip.
-     *
-     * My intent here is to make adding a new bonus as easy as possible.  Instead of having to add it to both
-     * the UI code and to the effects calculation code, which may be in different files,
-     * it's all contained in one place.
-     *
-     * If a dev wants to add a new upgrade that grants a necrocorn bonus, all they need to do is to add
-     * just a few lines of code to this function specifying the name of the effect & how it's calculated.
-     *
-     * @param pretendExistNecrocorn bool (optional) There's one specific effect whose value is based on
-     *                                   whether or not there are a non-zero number of necrocorns already.
-     *                                   If this flag is true, we pretend we have some necrocorns.
-     *                                   If false, we pretend we have exactly 0 necrocorns.
-     *                                   If this flag is omitted (i.e. left undefined), we will check
-     *                                   how many necrocorns the game-state actually has.
-     * @return An array.  Each element in the array represents an individual bonus/modifier to necrocorn production.
-     *         The point of this array is that the code for the UI can process this array to make it human-readable.
-     *
-     * Each element in the array is an object with the following 3 keys:
-     *	label: string.  What the player will see in the UI as the name for this effect.
-     *	value: number.  Has different meaning depending on the behavior field.
-     *	behavior: string.  How this effect interacts with the others in the list.  Can have 2 possible values:
-     *		"additive" - The value field represents a flat bonus, in units of necrocorns per tick
-     *		"multiplicative" - All additive effects before this point will be multiplied by the value
-     *
-     * But, if all you want are some quick & easy numbers, fear not!  You need not bother with the array elements.
-     * The return value will also have an additional numerical field, in addition to being an array.
-     *	finalCorruptionPerTick: number.  The TOTAL necrocorn production per tick, after applying ALL modifiers.
-     */
-    getCorruptionEffects: function (pretendExistNecrocorn) {
-      var existNecrocorn =
-        pretendExistNecrocorn === undefined
-          ? this.game.resPool.get("necrocorn").value >
-            this.getExistNecrocornThreshold()
-          : pretendExistNecrocorn;
-      /** @type {any} */
-      const effectsList = [];
-      effectsList.finalCorruptionPerTick = 0;
-      effectsList.corruptionProdPerTick = 0;
-      effectsList.deficitPerTick = 0;
-      //effectsList is an ARRAY but it also has properties like an object.  This is intentional.
-
-      //Base production (from Markers, affected by Black Sky Challenge reward)
-      if (this.game.resPool.get("alicorn").value > 0) {
-        effectsList.push({
-          label: $I("res.stack.corruptionFromMarkers"),
-          value: this.game.getEffect("corruptionRatio"),
-          behavior: "additive",
-        });
-      }
-      //Game rule: Necrocorn production is slower if you have necrocorns already.
-      //corruptionBoostRatio reduces this & can eventually turn it into a bonus.
-      if (existNecrocorn) {
-        var multiplier =
-          0.25 * (1 + this.game.getEffect("corruptionBoostRatio"));
-        effectsList.push({
-          label: $I(
-            multiplier < 1
-              ? "res.stack.corruptionExistPenalty"
-              : "res.stack.religion",
-          ),
-          value: multiplier,
-          behavior: "multiplicative",
-        });
-      }
-      //Black Radiances
-      effectsList.push({
-        label: $I("res.stack.corruptionSorrowBonus"),
-        //30% bls * 20 Radiance should yield ~ 50-75% boost rate which is laughable but we can always buff it
-        value:
-          1 +
-          Math.sqrt(
-            this.game.resPool.get("sorrow").value *
-              this.game.getEffect("blsCorruptionRatio"),
-          ),
-        behavior: "multiplicative",
-      });
-      //Downside of the policy, "Feeding Frenzy"
-      effectsList.push({
-        label: $I("res.stack.corruptionInterference"),
-        value: 1 + this.game.getEffect("necrocornCorruptionInterference"),
-        behavior: "multiplicative",
-      });
-
-      // >>>here<<< is the place to add new bonuses/modifiers/etc. if the devs want to add more content
-      // Just define a label (the i18n string to show to the player, giving this effect a name)
-      // Give it a value & either "additive" or "multiplicative" behavior
-      // The game will recalculate this once per tick, so you can put in a mathematical formula if you want.
-
-      //Calculation time: Go through every effect & apply them, in order.
-      for (var i = 0; i < effectsList.length; i += 1) {
-        var effect = effectsList[i];
-        switch (effect.behavior) {
-          case "additive":
-            effectsList.finalCorruptionPerTick += effect.value;
-            effectsList.corruptionProdPerTick += effect.value;
-            break;
-          case "multiplicative":
-            effectsList.finalCorruptionPerTick *= effect.value;
-            effectsList.corruptionProdPerTick *= effect.value;
-            break;
-          case "siphoning": //Back in the old days, the Siphoning polcy used to work differently.
-            if (effect.value < effectsList.finalCorruptionPerTick) {
-              //We can pay siphoned Pacts in full!
-              effectsList.finalCorruptionPerTick -= effect.value;
-            } else {
-              effectsList.deficitPerTick = Math.max(
-                effect.value - effectsList.finalCorruptionPerTick,
-                0,
-              );
-              //Shrink so it doesn't consume more than we have from other sources.
-              effect.value = effectsList.finalCorruptionPerTick;
-              effectsList.finalCorruptionPerTick = 0;
-            }
-            //Leave effectsList.corruptionProdPerTick unchanged.
-            //Flip value from positive to negative & mark as "additive"
-            effect.value *= -1;
-            effect.behavior = "additive";
-            break;
-        }
-      }
-      return effectsList;
-    },
-    /**
-     * Gets the amount of necrocorns corrupted per tick.
-     * @param pretendExistNecrocorn boolean (optional) --If omitted, checks the game-state we're actually in right now.
-     */
-    getCorruptionPerTick: function (pretendExistNecrocorn) {
-      //Recalculate if needed, grab cached value if we can
-      if (
-        typeof pretendExistNecrocorn === "boolean" ||
-        !this.corruptionCached
-      ) {
-        return this.getCorruptionEffects(pretendExistNecrocorn)
-          .finalCorruptionPerTick;
-      }
-      return this.corruptionCached.finalCorruptionPerTick;
-    },
-    update: function () {
-      if (
-        this.game.resPool.get("faith").value > 0 ||
-        (this.game.challenges.isActive("atheism") &&
-          this.game.bld.get("ziggurat").val > 0)
-      ) {
-        //Re-render when the tab first becomes visible (e.g. right after the first priest
-        // produces faith) so it appears immediately instead of on the player's next action.
-        //Guarded so we only render on the hidden->visible transition, not every tick.
-        if (!this.game.religionTab.visible) {
-          this.game.religionTab.visible = true;
-          this.game.render();
-        }
-      }
-
-      //safe switch for a certain type of pesky bugs with conversion
-      if (isNaN(this.faith)) {
-        this.faith = 0;
-      }
-
-      if (!this.game.challenges.isActive("atheism")) {
-        const solarRevolution = this.getRU("solarRevolution");
-        solarRevolution.calculateEffects(solarRevolution, this.game);
-      }
-
-      //Update cached corruption-related values (only once per tick!)
-      this.corruptionCached = this.getCorruptionEffects();
-
-      var alicorns = this.game.resPool.get("alicorn");
-      if (alicorns.value > 0) {
-        this.corruption += this.getCorruptionPerTick();
-      } else {
-        this.corruption = 0;
-      }
-
-      if (this.corruption >= 1) {
-        var corrupted = this.corruptNecrocorns();
-        if (corrupted > 0) {
-          this.game.msg(
-            $I("religion.msg.corruption"),
-            "important",
-            "alicornCorruption",
-          );
-        }
-      }
-
-      if (this.game.calendar.day >= 0) {
-        this.triggerOrderOfTheVoid(1);
-      }
-    },
-
-    fastforward: function (daysOffset) {
-      var times = daysOffset * this.game.calendar.ticksPerDay;
-      //safe switch for a certain type of pesky bugs with conversion
-      if (isNaN(this.faith)) {
-        this.faith = 0;
-      }
-
-      // calculate percentage of days in paradox by floor of which reduce days
-      // this is partially duplicating calendar.js fastForward which might need revisiting in the future
-      // TODO: test/necrocorns.test.js for necrocornFastForward
-      var temporalParadoxChance = this.game.getEffect("temporalParadoxChance");
-      if (temporalParadoxChance > 0) {
-        var daysInParadox = 10 + this.game.getEffect("temporalParadoxDay");
-        var daysBetweenParadox =
-          daysInParadox + 100 * Math.max(1, 1 / temporalParadoxChance);
-        var percentTimeInParadox = daysInParadox / daysBetweenParadox;
-
-        daysInParadox = Math.floor(daysOffset * percentTimeInParadox);
-        daysOffset -= daysInParadox;
-      }
-
-      this.necrocornFastForward(daysOffset, times);
-
-      this.triggerOrderOfTheVoid(times);
-    },
-    /**
-     * If the necrocorn corruption progress has reached 100%, convert alicorns into necrocorns at a 1:1 ratio.
-     * If the Siphoning policy is active, these necrocorns are immediately used to repay debt.
-     * Otherwise, the player gets to keep them.
-     * If there are not enough alicorns, the corruption progress remains at 100%.
-     * @return The number of necrocorns gained from this.  (Necrocorns spent to pay debt due to Siphoning don't count.  We only count necrocorns if the player gets to keep them.)
-     */
-    corruptNecrocorns: function () {
-      var alicorns = this.game.resPool.get("alicorn");
-      // Prevents alicorn count to fall to 0, which would stop the per-tick generation
-      var maxAlicornsToCorrupt = Math.ceil(alicorns.value) - 1;
-      var alicornsToCorrupt = Math.floor(
-        Math.min(this.corruption, maxAlicornsToCorrupt),
-      );
-      var debtToPay = this.game.getEffect("repayDebtOnNecrocornGeneration")
-        ? Math.floor(this.pactsManager.necrocornDeficit)
-        : 0;
-      if (alicornsToCorrupt > 0) {
-        this.corruption -= alicornsToCorrupt;
-        alicorns.value -= alicornsToCorrupt;
-        if (debtToPay > 0) {
-          //Instead of generating necrocorns, pay back debt.
-          debtToPay = Math.min(debtToPay, alicornsToCorrupt);
-          this.pactsManager.necrocornDeficit -= debtToPay;
-          alicornsToCorrupt -= debtToPay;
-          this.game.msg(
-            debtToPay == 1
-              ? $I("religion.msg.siphoned.one")
-              : $I("religion.msg.siphoned.many", [debtToPay]),
-            null,
-            "alicornCorruption",
-          );
-        }
-        this.game.resPool.get("necrocorn").value += alicornsToCorrupt;
-        this.game.upgrade({
-          zigguratUpgrades: ["skyPalace", "unicornUtopia", "sunspire"],
-        });
-      }
-      if (this.corruption >= 1) {
-        this.corruption = 1;
-      }
-      return alicornsToCorrupt;
-    },
-    /**
-     * Internal helper function
-     * Makes assumptions: We have Siphoning Policy, we'll never run out of alicorns to corrupt.
-     * This implementation is designed to properly handle the edge case where Siphoning might prevent
-     * us from generating a necrocorn & transitioning from below to above the threshold.
-     * TODO: Write a test suite to ensure it works properly
-     * It might be theoretically possible to complete this by simulating a max of 3 points, rather than looping.
-     */
-    _necrocornsNaiveFastForward_withSiphoning: function (daysOffset, times) {
-      //Normally, the number of ticks per day is a well-defined constant
-      // (but could change in the future due if redshift paradox handling gets changed)
-      var TICKS_PER_DAY = times / daysOffset;
-      //Nonnegative number, in units of necrocorns per tick:
-      var avgDebtPerTick =
-        -this.game.getEffect("necrocornPerDay") / TICKS_PER_DAY; //game.getEffect returns a NEGATIVE NUMBER if we have active Pacts
-      var corruptionBefore = this.corruption;
-      var debtBefore = this.pactsManager.necrocornDeficit;
-      var threshold = this.getExistNecrocornThreshold();
-      var necrocornRes = this.game.resPool.get("necrocorn"); //Resource object
-      var corruptionPerTickUnpenalized = this.getCorruptionPerTick(
-        false /*pretendExistNecrocorn*/,
-      );
-      var corruptionPerTickPenalized = this.getCorruptionPerTick(
-        true /*pretendExistNecrocorn*/,
-      );
-
-      //---------------------- Calculate # of ticks to spend above/below threshold ----------------------//
-
-      //How many ticks we'll get of necrocorn production while <= the threshold:
-      var ticksUnpenalized = 0;
-      if (necrocornRes.value <= threshold && times > 0) {
-        //Calculate when we'll reach threshold--but due to debt, it effectively moves!
-        //Number of necrocorns we *would* need to generate to surpass threshold
-        // if debt were always zero...
-        var BASEnecrocornsToPassThreshold =
-          1 + Math.floor(threshold - necrocornRes.value);
-
-        //We'll perform this in a number of steps
-        var tryNumber = BASEnecrocornsToPassThreshold;
-        var ticksElapsed = 0;
-        while (ticksElapsed < times) {
-          //Let's project into the future, after we've generated tryNumber necrocorns.
-          //Then we'll see how many more *additional* necrocorns we need in order to pay for the debt we would've accumulated by that time
-          //Then we update tryNumber
-          //STOP when we either run out of time OR we find a tryNumber that's enough
-          ticksElapsed = Math.ceil(
-            (tryNumber - corruptionBefore) / corruptionPerTickUnpenalized,
-          );
-          var projectedDebt = debtBefore + ticksElapsed * avgDebtPerTick; //Amount of debt we'd have at this point in time
-          var targetNecrocorns =
-            BASEnecrocornsToPassThreshold + Math.floor(projectedDebt); //How many necrocorns we WANT to have made by this time
-
-          /*Debug info
-				console.log("By the time we generate " + tryNumber + " necrocorns, it'll have taken " +
-					"us " + ticksElapsed + " ticks.\nBy this time, our current amount of necrocorn " +
-					"debt will have increased to " + projectedDebt + ", so the effective threshold " +
-					"has moved to " + targetNecrocorns + " necrocorns."); //*/
-
-          if (tryNumber >= targetNecrocorns) {
-            break;
-          } else {
-            //This method of making multiple steps may be inefficient
-            //Ideally, we could find a way to do this in 3 steps or less
-            tryNumber = targetNecrocorns;
-            if (
-              avgDebtPerTick >= corruptionPerTickUnpenalized &&
-              tryNumber > (BASEnecrocornsToPassThreshold + debtBefore) * 2
-            ) {
-              //We are clearly not getting any closer to an answer.
-              //This means we will NEVER reach the threshold from where we currently are.
-              tryNumber = Infinity;
-              break;
-            }
-          }
-        }
-        //By now, we've found a solution--either tryNumber contains the exact number of necrocorns
-        // we need in order to reach the effective threshold, or tryNumber is larger than the number
-        // of necrocorns we'll produce in the time period we're calculating.
-        ticksElapsed = Math.ceil(
-          (tryNumber - corruptionBefore) / corruptionPerTickUnpenalized,
-        );
-        ticksUnpenalized = ticksElapsed;
-        if (ticksUnpenalized < 0) {
-          ticksUnpenalized = 0;
-        } //This would happen if we're above the threshold already.
-        if (ticksUnpenalized > times) {
-          ticksUnpenalized = times;
-        } //This would happen if we are fast-forwarding for a very short duration only
-        //So, by now we should have found the correct numbers, or we passed the edge.
-      }
-      //How many ticks we'll get of necrocorn production while > the threshold:
-      var ticksPenalized = times - ticksUnpenalized;
-      var daysUnpenalized = Math.floor(ticksUnpenalized / TICKS_PER_DAY);
-      if (isNaN(daysUnpenalized)) {
-        //Sanity check
-        daysUnpenalized = 0;
-      }
-      var daysPenalized = daysOffset - daysUnpenalized;
-
-      /*Debug info, so you can check my math:
-		console.log("ReligionManager#necrocornsNaiveFastForward for a total of " + daysOffset + " days, corresponding to " + times +
-			" ticks:\nWe are currently at " + necrocornRes.value + " necrocorns, & the threshold is at " +
-			threshold + " necrocorns.\n> " + daysUnpenalized + " days (" + ticksUnpenalized + " ticks) are at base production rate (" +
-			corruptionPerTickUnpenalized + " necrocorn/tick),\n> the remaining " + daysPenalized + " days (" + ticksPenalized +
-			" ticks) are penalized (" + corruptionPerTickPenalized + " necrocorn/tick).");//*/
-
-      //Alright, we'll do this in 2 stages.  First we do unpenalized, then we do penalized.
-      //Within each stage, we do Pact upkeep first, then corruption.
-      if (daysUnpenalized > 0) {
-        this.pactsManager.necrocornConsumptionDays(daysUnpenalized);
-      }
-      if (ticksUnpenalized > 0) {
-        this.corruption += corruptionPerTickUnpenalized * ticksUnpenalized;
-        this.corruptNecrocorns();
-      }
-      //Penalized:
-      if (daysPenalized > 0) {
-        this.pactsManager.necrocornConsumptionDays(daysPenalized);
-      }
-      if (ticksPenalized > 0) {
-        if (necrocornRes.value <= threshold) {
-          console.warn(
-            "Logic error: We should not be producing necrocorns at the unpenalized rate right now!",
-          );
-        }
-        this.corruption += corruptionPerTickPenalized * ticksPenalized;
-      }
-
-      /*Debug info, so you can check my math:
-		console.log("After simulating " + daysPenalized + " days (" + ticksPenalized + " ticks), we have:\n> " +
-			necrocornRes.value + " necrocorns (compare to a threshold of " + threshold + ")\n> " +
-			this.pactsManager.necrocornDeficit + " debt\n> " + this.corruption + " leftover corruption.\n" +
-			"Finished ReligionManager#necrocornsNaiveFastForward for a total of " + daysOffset + " days, corresponding to " + times +
-			" ticks.");//*/
-      this.corruptNecrocorns();
-    },
-    /**
-     * Internal helper function.
-     * Makes assumptions: We don't have Siphoning Policy, we'll never run out of alicorns to corrupt.
-     * Does NOT handle the edge case where consumption could take us from above to below the threshold.
-     * TODO: Write a test suite to ensure it works
-     */
-    _necrocornsNaiveFastForward_withoutSiphoning: function (daysOffset, times) {
-      var _corruptionBefore = this.corruption;
-      var threshold = this.getExistNecrocornThreshold();
-      //Number of necrocorns we had at the start:
-      var necrocornsBefore = this.game.resPool.get("necrocorn").value;
-      var corruptionPerTickUnpenalized = this.getCorruptionPerTick(
-        false /*pretendExistNecrocorn*/,
-      );
-      if (corruptionPerTickUnpenalized > 0) {
-        //Avoid divide-by-zero errors
-        var corruptionPerTickPenalized = this.getCorruptionPerTick(
-          true /*pretendExistNecrocorn*/,
-        );
-        //Number of necrocorns we need to generate in order to surpass the threshold
-        var necrocornsToPassThreshold =
-          1 + Math.floor(threshold - necrocornsBefore);
-        //How many ticks we'll get of necrocorn production while <= the threshold:
-        var ticksUnpenalized = Math.ceil(
-          (necrocornsToPassThreshold - this.corruption) /
-            corruptionPerTickUnpenalized,
-        );
-        if (ticksUnpenalized < 0) {
-          ticksUnpenalized = 0;
-        } //This would happen if we're above the threshold already.
-        if (ticksUnpenalized > times) {
-          ticksUnpenalized = times;
-        } //This would happen if we are fast-forwarding for a very short duration only
-        //How many ticks we'll get of necrocorn production while > the threshold:
-        var ticksPenalized = times - ticksUnpenalized;
-
-        this.corruption +=
-          corruptionPerTickUnpenalized * ticksUnpenalized +
-          corruptionPerTickPenalized * ticksPenalized;
-      }
-
-      /*Debug info, so you can check my math:
-		console.log("ReligionManager#necrocornsNaiveFastForward for a total of " + daysOffset + " days, corresponding to " + times +
-			" ticks:\nWe are currently at " + necrocornsBefore + " necrocorns, & the threshold is at " +
-			threshold + " necrocorns.\nWe need to produce " + necrocornsToPassThreshold + " necrocorns to pass the threshold.\n> " + ticksUnpenalized + " ticks are at base production rate (" +
-			corruptionPerTickUnpenalized + " necrocorn/tick),\n> the remaining " + ticksPenalized +
-			" ticks are penalized (" + corruptionPerTickPenalized + " necrocorn/tick).\nWe started at " +
-			corruptionBefore + " corruption; we ended at " + this.corruption + " corruption (increase of " +
-			(this.corruption - corruptionBefore) + ").");//*/
-
-      this.corruptNecrocorns();
-      //------------------------- Pacts consume necrocorns/accumulate debt -------------------------
-      this.pactsManager.necrocornConsumptionDays(daysOffset);
-    },
-    /**
-     * A naive function for calculating how the amount of necrocorns evolves over time.
-     * It's inaccurate because it calculates all necrocorn production & all consumption in single chunks.
-     * It doesn't take into account the fact that, without Siphoning, necrocorns are consumed continuously,
-     * which could cause us to fall below the threshold & start generating necrocorns faster all of a sudden.
-     * This DOES take into account how debt increases continuously over time if the player has Siphoning.
-     * It also doesn't take into account what happens if the player runs out of alicorns partway through.
-     * @param daysOffset number The number of days that elapse (used to calculate Pact consumption)
-     * @param times number The number of ticks that elapse (used to calculate corruption)
-     */
-    necrocornsNaiveFastForward: function (daysOffset, times) {
-      var alicorns = this.game.resPool.get("alicorn");
-      if (alicorns.value > 0) {
-        //We can corrupt necrocorns
-        if (this.game.getEffect("repayDebtOnNecrocornGeneration")) {
-          this._necrocornsNaiveFastForward_withSiphoning(daysOffset, times);
-        } else {
-          this._necrocornsNaiveFastForward_withoutSiphoning(daysOffset, times);
-        }
-      } else {
-        //No alicorns, so we can't corrupt necrocorns...but we must still pay for Pacts
-        this.pactsManager.necrocornConsumptionDays(daysOffset);
-      }
-    },
-    /**
-     * A function for calculating how the amount of necrocorns evolves over time.
-     * Markers corrupt alicorns into necrocorns, & Pacts consume necrocorns.
-     * This is better than the naive version because it deals with edge cases.
-     * @param daysOffset number The number of days that elapse (used to calculate Pact consumption)
-     * @param times number The number of ticks that elapse (used to calculate corruption)
-     */
-    necrocornFastForward: function (days, times) {
-      //The idea is that necrocornsNaiveFastForward is accurate unless one of the following occurs:
-      // (1) We continuously consume necrocorns & it causes us to transition from *above* to *below* the "exist-necrocorn threshold."
-      //So, the plan is that we'll use the naive solution until we hit one of the above edge cases, fix the edge case, then continue onwards.
-      var threshold = this.getExistNecrocornThreshold();
-      var necrocornRes = this.game.resPool.get("necrocorn"); //Resource object
-      var necrocornPerDay = this.game.getEffect("necrocornPerDay"); //This is a NEGATIVE NUMBER if we have active Pacts
-      var continuouslyConsumeNecrocorns = !this.game.getEffect(
-        "repayDebtOnNecrocornGeneration",
-      );
-      //Normally, the number of ticks per day is a well-defined constant--but this might not be the case in the future if redshift paradox handling gets changed.
-      var ticksPerDay = times / days;
-
-      //Set up a loop!
-      //All variables defined above this point are CONSTANT within the loop.
-      for (
-        var daysRemaining = days, timesRemaining = times, i = 0;
-        daysRemaining > 0 || timesRemaining > 0;
-        i++
-      ) {
-        //Calculate the projected amount of time until we hit edge case #1:
-        var daysUntilWeHitEdgeCase1 = 0;
-        if (continuouslyConsumeNecrocorns && necrocornPerDay < 0) {
-          if (necrocornRes.value > threshold) {
-            var consumptionRate =
-              -necrocornPerDay *
-              this.pactsManager.getNecrocornDeficitConsumptionModifier(); //Positive value, in units of necrocorn/day
-            daysUntilWeHitEdgeCase1 = Math.ceil(
-              (necrocornRes.value - threshold) / consumptionRate,
-            );
-          } else {
-            //We'll need to check for edge case #1 again after we go above the threshold
-            var ticksUntilReachThreshold = Math.ceil(
-              (1 +
-                Math.floor(threshold - necrocornRes.value) -
-                this.corruption) /
-                this.getCorruptionPerTick(false /*we are below threshold*/),
-            );
-            daysUntilWeHitEdgeCase1 = Math.ceil(
-              ticksUntilReachThreshold / ticksPerDay,
-            );
-          }
-        } else {
-          //We are in a situation where edge case #1 cannot happen
-          daysUntilWeHitEdgeCase1 = Infinity;
-        }
-
-        if (isNaN(daysUntilWeHitEdgeCase1)) {
-          //Sanity check
-          daysUntilWeHitEdgeCase1 = Infinity;
-        }
-        //Alright, now how many do we simulate?
-        var daysToSimulate = Math.min(daysRemaining, daysUntilWeHitEdgeCase1);
-        var timesToSimulate = Math.min(
-          Math.ceil(daysToSimulate * ticksPerDay),
-          timesRemaining,
-        );
-        if (daysToSimulate < 1) {
-          //If we sim 0 days, let's use up all remaining ticks at once.
-          timesToSimulate = timesRemaining;
-        }
-        this.necrocornsNaiveFastForward(daysToSimulate, timesToSimulate);
-        daysRemaining -= daysToSimulate;
-        timesRemaining -= timesToSimulate;
-      }
-    },
-
-    // Converts the equivalent of 10 % (improved by Void Resonators) of produced faith, but with only a quarter of apocrypha bonus
-    triggerOrderOfTheVoid: function (numberOfTicks) {
-      if (this.game.prestige.getPerk("voidOrder").researched) {
-        var convertedFaith =
-          numberOfTicks *
-          this.game.calcResourcePerTick("faith") *
-          0.1 *
-          (1 + this.game.getEffect("voidResonance"));
-        this.faith += convertedFaith * (1 + this.getApocryphaBonus() / 4);
-      }
-    },
-
-    zigguratUpgrades: [
+    this.zigguratUpgrades = [
       {
         name: "unicornTomb",
         label: $I("religion.zu.unicornTomb.label"),
@@ -1230,9 +480,9 @@ dojo.declare(
           );
         },
       },
-    ],
+    ];
 
-    religionUpgrades: [
+    this.religionUpgrades = [
       {
         name: "solarchant",
         label: $I("religion.ru.solarchant.label"),
@@ -1467,9 +717,9 @@ dojo.declare(
           buildings: ["chapel"],
         },
       },
-    ],
+    ];
 
-    transcendenceUpgrades: [
+    this.transcendenceUpgrades = [
       {
         name: "blackObelisk",
         label: $I("religion.tu.blackObelisk.label"),
@@ -1699,431 +949,1193 @@ dojo.declare(
         unlocked: false,
         flavor: $I("religion.tu.darkParacosm.flavor"),
       },
-    ],
+    ];
 
-    effectsBase: {
+    this.effectsBase = {
       kittensKarmaPerMinneliaRatio: 0.0001, //unspent pacts can make karma
       pactNecrocornConsumption: -0.0005,
-    },
+    };
 
-    necrocornDeficitPunishment: function () {
-      for (var kitten in this.game.village.sim.kittens) {
-        var skills = this.game.village.sim.kittens[kitten].skills;
-        for (var job in skills) {
-          skills[job] = 0;
+    this.registerMeta(/*"stackable"*/ false, this.zigguratUpgrades, {
+      getEffect: function (bld, effect) {
+        if (bld.name == "blackPyramid") {
+          return bld.effects
+            ? bld.effects[effect] * bld.getEffectiveValue(game)
+            : 0;
         }
-      }
-      this.game.religion.getPact("fractured").on = 1;
-      this.game.religion.getPact("fractured").val = 1;
-      this.game.upgrade({
-        transcendenceUpgrades: ["mausoleum"],
-        policies: ["radicalXenophobia", "feedingFrenzy"],
-        pacts: ["fractured"],
-      });
-      //this.game.religion.getPact("fractured").calculateEffects(this.game.religion.getPact("fractured"), this.game);
-      this.game.religion.necrocornDeficit = 0;
-      this.game.msg(
-        $I("msg.pacts.fractured", [
-          Math.round(100 * this.game.resPool.get("alicorn").value) / 100,
-        ]),
-        "alert",
-        "ai",
+        return bld.effects ? bld.effects[effect] * bld.on : 0;
+      },
+    });
+    this.registerMeta("stackable", this.religionUpgrades, null);
+    this.registerMeta(/*"stackable"*/ false, this.transcendenceUpgrades, {
+      getEffect: function (bld, effectName) {
+        var effectValue = bld.effects[effectName] || 0;
+        if (bld.name == "holyGenocide") {
+          if (effectName == "activeHG") {
+            //This one doesn't stack at all.
+            return game.religion.activeHolyGenocide;
+          }
+          return effectValue * game.religion.activeHolyGenocide;
+        }
+        return effectValue * bld.on;
+      },
+    });
+    this.pactsManager = new classes.religion.PactsManager(game);
+    this.registerMeta("stackable", this.pactsManager.pacts, null);
+    this.setEffectsCachedExisting();
+  }
+
+  resetState() {
+    this.faith = 0;
+    this.corruption = 0;
+    this.corruptionCached = null;
+    this.transcendenceTier = 0;
+    this.faithRatio = 0;
+
+    for (var i = 0; i < this.zigguratUpgrades.length; i++) {
+      var zu = this.zigguratUpgrades[i];
+      zu.unlocked = zu.defaultUnlocked || false;
+      this.resetStateStackable(zu);
+    }
+
+    for (i = 0; i < this.religionUpgrades.length; i++) {
+      var ru = this.religionUpgrades[i];
+      this.resetStateStackable(ru);
+    }
+
+    for (i = 0; i < this.transcendenceUpgrades.length; i++) {
+      var tu = this.transcendenceUpgrades[i];
+      tu.unlocked = false;
+      this.resetStateStackable(tu);
+    }
+    this.pactsManager.resetState();
+  }
+
+  save(saveData) {
+    saveData.religion = {
+      faith: this.faith,
+      corruption: this.corruption,
+      faithRatio: this.faithRatio,
+      transcendenceTier: this.transcendenceTier,
+      activeHolyGenocide: this.activeHolyGenocide,
+      necrocornDeficit: this.pactsManager.necrocornDeficit,
+
+      // Duplicated save, for older versions like mobile
+      tcratio: this._getTranscendTotalPrice(this.transcendenceTier),
+      zu: this.filterMetadata(this.zigguratUpgrades, [
+        "name",
+        "val",
+        "on",
+        "unlocked",
+      ]),
+      ru: this.filterMetadata(this.religionUpgrades, ["name", "val", "on"]),
+      tu: this.filterMetadata(this.transcendenceUpgrades, [
+        "name",
+        "val",
+        "on",
+        "unlocked",
+      ]),
+      pact: this.filterMetadata(this.pactsManager.pacts, [
+        "name",
+        "val",
+        "on",
+        "unlocked",
+      ]),
+    };
+  }
+
+  load(saveData) {
+    if (!saveData.religion) {
+      return;
+    }
+
+    var religionData = saveData.religion;
+
+    this.faith = religionData.faith || 0;
+    this.corruption = religionData.corruption || 0;
+    this.corruptionCached = null; // Recalculate it later.
+    this.faithRatio = religionData.faithRatio || 0;
+    this.transcendenceTier = religionData.transcendenceTier || 0;
+    this.activeHolyGenocide = religionData.activeHolyGenocide || 0;
+    this.pactsManager.necrocornDeficit =
+      saveData.religion.necrocornDeficit || 0;
+
+    // Read old save
+    if (this.transcendenceTier == 0 && religionData.tcratio > 0) {
+      this.transcendenceTier = Math.max(
+        0,
+        Math.round(
+          Math.log(10 * this.game.getUnlimitedDR(religionData.tcratio, 0.1)),
+        ),
       );
-      this.game.resPool.get("alicorn").value = 0;
-      var blackPyramid = this.game.religion.getZU("blackPyramid");
-      for (var i in blackPyramid.effectsPreDeficit) {
-        blackPyramid.effectsPreDeficit[i] = 0;
-      }
-      this.game.religion
-        .getZU("blackPyramid")
-        .updateEffects(this.game.religion.getZU("blackPyramid"), this.game);
-    },
+    }
 
-    getZU: function (name) {
-      return this.getMeta(name, this.zigguratUpgrades);
-    },
+    this.loadMetadata(
+      this.zigguratUpgrades,
+      religionData.zu,
+      "zigguratUpgrades",
+    );
+    this.loadMetadata(
+      this.religionUpgrades,
+      religionData.ru,
+      "religionUpgrades",
+    );
+    this.loadMetadata(
+      this.transcendenceUpgrades,
+      religionData.tu,
+      "transcendenceUpgrades",
+    );
+    this.loadMetadata(this.pactsManager.pacts, religionData.pact, "pacts");
+  }
 
-    getRU: function (name) {
-      return this.getMeta(name, this.religionUpgrades);
-    },
+  /**
+   * This function is meant to be called while loading a savefile, AFTER everything has been initialized.
+   * In here, we handle matters which require communication with other systems of the game.
+   * For example: Properly unlock different game features based on permanent religion upgrades
+   */
 
-    getTU: function (name) {
-      return this.getMeta(name, this.transcendenceUpgrades);
-    },
-    getPact: function (name) {
-      return this.getMeta(name, this.pactsManager.pacts);
-    },
-    /**
-     * Checks if the player has unlocked the ability to sacrifice unicorns to gain unicorn tears.
-     * @return boolean
-     */
-    getHasUnlockedUnicornSacrifice: function () {
-      return (
-        this.game.religionTab.visible && this.game.bld.get("ziggurat").on > 0
-      );
-    },
-    /**
-     * Calculates the max number of batches of a conversion the player can afford.
-     * If the gained resource has a storage cap (such as during a Unicorn Tears
-     * Challenge), it won't go farther than 1 batch above that cap.
-     * @param conversion object	The conversion descriptor to price out
-     * @return A nonnegative integer
-     */
-    _getCanAfford: function (cost) {
-      var spendRes = this.game.resPool.get(cost.spendResName);
-      var gainRes = this.game.resPool.get(cost.gainResName);
-      var amtWeCanAfford = Math.floor(spendRes.value / cost.spendResVal);
-
-      if (gainRes.maxValue && amtWeCanAfford > 1) {
-        // Perform this check only if we can afford 2 or more
-        var amtToReachCap = Math.ceil(
-          (gainRes.maxValue - gainRes.value) / cost.gainPerBatch,
-        );
-        amtWeCanAfford = Math.min(amtWeCanAfford, amtToReachCap);
-        // But don't go below 1 so we always give the player the option to sacrifice 1
-        amtWeCanAfford = Math.max(1, amtWeCanAfford);
-      }
-      return amtWeCanAfford;
-    },
-    /**
-     * Performs a conversion along with handling all side effects.
-     * Returns true if we succeed (& the game-state is affected), false otherwise (& no side effects happen)
-     * @param conversion object	The conversion descriptor to perform
-     * @param amt number	How many batches to convert
-     */
-    _convert: function (cost, amt, log) {
-      // Save references to values we'll use a lot:
-      // "res from" refers to the resource consumed by the transform action
-      // "res to" refers to the resource produced by the transform action
-      var resFromName = cost.spendResName;
-      var resToName = cost.gainResName;
-      var resFromObj = this.game.resPool.get(resFromName); // Reference to the resource object
-      var resToObj = this.game.resPool.get(resToName);
-
-      var priceCount = cost.spendResVal * amt;
-      if (priceCount > resFromObj.value) {
-        return false;
-      }
-
-      var attemptedGainCount = cost.gainPerBatch * amt;
-
-      this.game.resPool.addResEvent(resFromName, -priceCount);
-
-      // Gain the resource & remember the amount we gained, taking into account resource storage limits:
-      var actualGainCount = this.game.resPool.addResEvent(
-        resToName,
-        attemptedGainCount,
-      );
-
-      // Amount of the resource we failed to gain because we hit the cap:
-      var overcap = attemptedGainCount - actualGainCount;
-      if (!resToObj.maxValue) {
-        // Having a falsy maxValue is the game engine's way of saying it's uncapped.
-        overcap = 0;
-      }
+  afterLoad() {
+    //Cryptotheology-based unlock conditions
+    for (var i = 0; i < this.transcendenceUpgrades.length; i++) {
+      var tu = this.transcendenceUpgrades[i];
       if (
-        actualGainCount == 0 &&
-        attemptedGainCount > 0 &&
-        resToObj.value / attemptedGainCount > 1e15
+        this.transcendenceTier >= tu.tier &&
+        (!tu.evaluateLocks || tu.evaluateLocks(this.game))
       ) {
-        // We are in territory where overcap will be triggered due to floating-point precision limits.
-        overcap = 0;
+        tu.unlocked = true;
       }
+      if (tu.val > 0 && tu.unlocks) {
+        this.game.unlock(tu.unlocks);
+      }
+    }
+    //necrocorn deficit affecting
+    var pacts = this.pactsManager.pacts;
+    for (var i = 0; i < pacts.length; i++) {
+      pacts[i].calculateEffects(pacts[i], this.game);
+    }
+    this.getZU("blackPyramid").updateEffects(
+      this.getZU("blackPyramid"),
+      this.game,
+    );
+    console.log("pactsAdjustment");
+    if (
+      !this.getPact("fractured").researched &&
+      this.getZU("blackPyramid").val > 0 &&
+      (this.game.religion.getTU("mausoleum").val > 0 ||
+        this.game.science.getPolicy("radicalXenophobia").researched)
+    ) {
+      this.game.unlock({
+        pacts: [
+          "pactOfCleansing",
+          "pactOfDestruction",
+          "pactOfExtermination",
+          "pactOfPurity",
+          "pactOfArcane",
+          "pactOfChronicler",
+        ],
+      });
+    }
+  }
 
-      if (overcap > 0.001) {
-        // Don't trigger from floating-point errors
-        var pollutionRate = this.game.getEffect(
-          "cathPollutionPerTearOvercapped",
+  /**
+   * Game rule: If the current number of necrocorns is strictly greater than a certain value,
+   * a penalty is applied to necrocorn corruption rate.  This function returns where that threshold is.
+   * @return A number in units of necrocorns, intended for use in necrocorn-related calculations
+   */
+
+  getExistNecrocornThreshold() {
+    return this.game.science.getPolicy("feedingFrenzy").researched ? 1 : 0;
+  }
+
+  /**
+   * This function does 2 things:
+   * (1) It calculates necrocorn production in a way that remembers intermediate values.
+   * (2) It keeps information on the names of all the different modifiers, bonuses, etc.
+   *     This is the information that will be shown to the player in the production breakdown tooltip.
+   *
+   * My intent here is to make adding a new bonus as easy as possible.  Instead of having to add it to both
+   * the UI code and to the effects calculation code, which may be in different files,
+   * it's all contained in one place.
+   *
+   * If a dev wants to add a new upgrade that grants a necrocorn bonus, all they need to do is to add
+   * just a few lines of code to this function specifying the name of the effect & how it's calculated.
+   *
+   * @param pretendExistNecrocorn bool (optional) There's one specific effect whose value is based on
+   *                                   whether or not there are a non-zero number of necrocorns already.
+   *                                   If this flag is true, we pretend we have some necrocorns.
+   *                                   If false, we pretend we have exactly 0 necrocorns.
+   *                                   If this flag is omitted (i.e. left undefined), we will check
+   *                                   how many necrocorns the game-state actually has.
+   * @return An array.  Each element in the array represents an individual bonus/modifier to necrocorn production.
+   *         The point of this array is that the code for the UI can process this array to make it human-readable.
+   *
+   * Each element in the array is an object with the following 3 keys:
+   *	label: string.  What the player will see in the UI as the name for this effect.
+   *	value: number.  Has different meaning depending on the behavior field.
+   *	behavior: string.  How this effect interacts with the others in the list.  Can have 2 possible values:
+   *		"additive" - The value field represents a flat bonus, in units of necrocorns per tick
+   *		"multiplicative" - All additive effects before this point will be multiplied by the value
+   *
+   * But, if all you want are some quick & easy numbers, fear not!  You need not bother with the array elements.
+   * The return value will also have an additional numerical field, in addition to being an array.
+   *	finalCorruptionPerTick: number.  The TOTAL necrocorn production per tick, after applying ALL modifiers.
+   */
+
+  getCorruptionEffects(pretendExistNecrocorn) {
+    var existNecrocorn =
+      pretendExistNecrocorn === undefined
+        ? this.game.resPool.get("necrocorn").value >
+          this.getExistNecrocornThreshold()
+        : pretendExistNecrocorn;
+    /** @type {any} */
+    const effectsList = [];
+    effectsList.finalCorruptionPerTick = 0;
+    effectsList.corruptionProdPerTick = 0;
+    effectsList.deficitPerTick = 0;
+    //effectsList is an ARRAY but it also has properties like an object.  This is intentional.
+
+    //Base production (from Markers, affected by Black Sky Challenge reward)
+    if (this.game.resPool.get("alicorn").value > 0) {
+      effectsList.push({
+        label: $I("res.stack.corruptionFromMarkers"),
+        value: this.game.getEffect("corruptionRatio"),
+        behavior: "additive",
+      });
+    }
+    //Game rule: Necrocorn production is slower if you have necrocorns already.
+    //corruptionBoostRatio reduces this & can eventually turn it into a bonus.
+    if (existNecrocorn) {
+      var multiplier = 0.25 * (1 + this.game.getEffect("corruptionBoostRatio"));
+      effectsList.push({
+        label: $I(
+          multiplier < 1
+            ? "res.stack.corruptionExistPenalty"
+            : "res.stack.religion",
+        ),
+        value: multiplier,
+        behavior: "multiplicative",
+      });
+    }
+    //Black Radiances
+    effectsList.push({
+      label: $I("res.stack.corruptionSorrowBonus"),
+      //30% bls * 20 Radiance should yield ~ 50-75% boost rate which is laughable but we can always buff it
+      value:
+        1 +
+        Math.sqrt(
+          this.game.resPool.get("sorrow").value *
+            this.game.getEffect("blsCorruptionRatio"),
+        ),
+      behavior: "multiplicative",
+    });
+    //Downside of the policy, "Feeding Frenzy"
+    effectsList.push({
+      label: $I("res.stack.corruptionInterference"),
+      value: 1 + this.game.getEffect("necrocornCorruptionInterference"),
+      behavior: "multiplicative",
+    });
+
+    // >>>here<<< is the place to add new bonuses/modifiers/etc. if the devs want to add more content
+    // Just define a label (the i18n string to show to the player, giving this effect a name)
+    // Give it a value & either "additive" or "multiplicative" behavior
+    // The game will recalculate this once per tick, so you can put in a mathematical formula if you want.
+
+    //Calculation time: Go through every effect & apply them, in order.
+    for (var i = 0; i < effectsList.length; i += 1) {
+      var effect = effectsList[i];
+      switch (effect.behavior) {
+        case "additive":
+          effectsList.finalCorruptionPerTick += effect.value;
+          effectsList.corruptionProdPerTick += effect.value;
+          break;
+        case "multiplicative":
+          effectsList.finalCorruptionPerTick *= effect.value;
+          effectsList.corruptionProdPerTick *= effect.value;
+          break;
+        case "siphoning": //Back in the old days, the Siphoning polcy used to work differently.
+          if (effect.value < effectsList.finalCorruptionPerTick) {
+            //We can pay siphoned Pacts in full!
+            effectsList.finalCorruptionPerTick -= effect.value;
+          } else {
+            effectsList.deficitPerTick = Math.max(
+              effect.value - effectsList.finalCorruptionPerTick,
+              0,
+            );
+            //Shrink so it doesn't consume more than we have from other sources.
+            effect.value = effectsList.finalCorruptionPerTick;
+            effectsList.finalCorruptionPerTick = 0;
+          }
+          //Leave effectsList.corruptionProdPerTick unchanged.
+          //Flip value from positive to negative & mark as "additive"
+          effect.value *= -1;
+          effect.behavior = "additive";
+          break;
+      }
+    }
+    return effectsList;
+  }
+
+  /**
+   * Gets the amount of necrocorns corrupted per tick.
+   * @param pretendExistNecrocorn boolean (optional) --If omitted, checks the game-state we're actually in right now.
+   */
+
+  getCorruptionPerTick(pretendExistNecrocorn) {
+    //Recalculate if needed, grab cached value if we can
+    if (typeof pretendExistNecrocorn === "boolean" || !this.corruptionCached) {
+      return this.getCorruptionEffects(pretendExistNecrocorn)
+        .finalCorruptionPerTick;
+    }
+    return this.corruptionCached.finalCorruptionPerTick;
+  }
+
+  update() {
+    if (
+      this.game.resPool.get("faith").value > 0 ||
+      (this.game.challenges.isActive("atheism") &&
+        this.game.bld.get("ziggurat").val > 0)
+    ) {
+      //Re-render when the tab first becomes visible (e.g. right after the first priest
+      // produces faith) so it appears immediately instead of on the player's next action.
+      //Guarded so we only render on the hidden->visible transition, not every tick.
+      if (!this.game.religionTab.visible) {
+        this.game.religionTab.visible = true;
+        this.game.render();
+      }
+    }
+
+    //safe switch for a certain type of pesky bugs with conversion
+    if (isNaN(this.faith)) {
+      this.faith = 0;
+    }
+
+    if (!this.game.challenges.isActive("atheism")) {
+      const solarRevolution = this.getRU("solarRevolution");
+      solarRevolution.calculateEffects(solarRevolution, this.game);
+    }
+
+    //Update cached corruption-related values (only once per tick!)
+    this.corruptionCached = this.getCorruptionEffects();
+
+    var alicorns = this.game.resPool.get("alicorn");
+    if (alicorns.value > 0) {
+      this.corruption += this.getCorruptionPerTick();
+    } else {
+      this.corruption = 0;
+    }
+
+    if (this.corruption >= 1) {
+      var corrupted = this.corruptNecrocorns();
+      if (corrupted > 0) {
+        this.game.msg(
+          $I("religion.msg.corruption"),
+          "important",
+          "alicornCorruption",
         );
-        if (pollutionRate && resToName == "tears") {
-          // Avoid possible Infinity * 0 = NaN
-          // Tears evaporate into a smoky substance
-          this.game.bld.cathPollution += overcap * pollutionRate;
+      }
+    }
+
+    if (this.game.calendar.day >= 0) {
+      this.triggerOrderOfTheVoid(1);
+    }
+  }
+
+  fastforward(daysOffset) {
+    var times = daysOffset * this.game.calendar.ticksPerDay;
+    //safe switch for a certain type of pesky bugs with conversion
+    if (isNaN(this.faith)) {
+      this.faith = 0;
+    }
+
+    // calculate percentage of days in paradox by floor of which reduce days
+    // this is partially duplicating calendar.js fastForward which might need revisiting in the future
+    // TODO: test/necrocorns.test.js for necrocornFastForward
+    var temporalParadoxChance = this.game.getEffect("temporalParadoxChance");
+    if (temporalParadoxChance > 0) {
+      var daysInParadox = 10 + this.game.getEffect("temporalParadoxDay");
+      var daysBetweenParadox =
+        daysInParadox + 100 * Math.max(1, 1 / temporalParadoxChance);
+      var percentTimeInParadox = daysInParadox / daysBetweenParadox;
+
+      daysInParadox = Math.floor(daysOffset * percentTimeInParadox);
+      daysOffset -= daysInParadox;
+    }
+
+    this.necrocornFastForward(daysOffset, times);
+
+    this.triggerOrderOfTheVoid(times);
+  }
+
+  /**
+   * If the necrocorn corruption progress has reached 100%, convert alicorns into necrocorns at a 1:1 ratio.
+   * If the Siphoning policy is active, these necrocorns are immediately used to repay debt.
+   * Otherwise, the player gets to keep them.
+   * If there are not enough alicorns, the corruption progress remains at 100%.
+   * @return The number of necrocorns gained from this.  (Necrocorns spent to pay debt due to Siphoning don't count.  We only count necrocorns if the player gets to keep them.)
+   */
+
+  corruptNecrocorns() {
+    var alicorns = this.game.resPool.get("alicorn");
+    // Prevents alicorn count to fall to 0, which would stop the per-tick generation
+    var maxAlicornsToCorrupt = Math.ceil(alicorns.value) - 1;
+    var alicornsToCorrupt = Math.floor(
+      Math.min(this.corruption, maxAlicornsToCorrupt),
+    );
+    var debtToPay = this.game.getEffect("repayDebtOnNecrocornGeneration")
+      ? Math.floor(this.pactsManager.necrocornDeficit)
+      : 0;
+    if (alicornsToCorrupt > 0) {
+      this.corruption -= alicornsToCorrupt;
+      alicorns.value -= alicornsToCorrupt;
+      if (debtToPay > 0) {
+        //Instead of generating necrocorns, pay back debt.
+        debtToPay = Math.min(debtToPay, alicornsToCorrupt);
+        this.pactsManager.necrocornDeficit -= debtToPay;
+        alicornsToCorrupt -= debtToPay;
+        this.game.msg(
+          debtToPay == 1
+            ? $I("religion.msg.siphoned.one")
+            : $I("religion.msg.siphoned.many", [debtToPay]),
+          null,
+          "alicornCorruption",
+        );
+      }
+      this.game.resPool.get("necrocorn").value += alicornsToCorrupt;
+      this.game.upgrade({
+        zigguratUpgrades: ["skyPalace", "unicornUtopia", "sunspire"],
+      });
+    }
+    if (this.corruption >= 1) {
+      this.corruption = 1;
+    }
+    return alicornsToCorrupt;
+  }
+
+  /**
+   * Internal helper function
+   * Makes assumptions: We have Siphoning Policy, we'll never run out of alicorns to corrupt.
+   * This implementation is designed to properly handle the edge case where Siphoning might prevent
+   * us from generating a necrocorn & transitioning from below to above the threshold.
+   * TODO: Write a test suite to ensure it works properly
+   * It might be theoretically possible to complete this by simulating a max of 3 points, rather than looping.
+   */
+
+  _necrocornsNaiveFastForward_withSiphoning(daysOffset, times) {
+    //Normally, the number of ticks per day is a well-defined constant
+    // (but could change in the future due if redshift paradox handling gets changed)
+    var TICKS_PER_DAY = times / daysOffset;
+    //Nonnegative number, in units of necrocorns per tick:
+    var avgDebtPerTick =
+      -this.game.getEffect("necrocornPerDay") / TICKS_PER_DAY; //game.getEffect returns a NEGATIVE NUMBER if we have active Pacts
+    var corruptionBefore = this.corruption;
+    var debtBefore = this.pactsManager.necrocornDeficit;
+    var threshold = this.getExistNecrocornThreshold();
+    var necrocornRes = this.game.resPool.get("necrocorn"); //Resource object
+    var corruptionPerTickUnpenalized = this.getCorruptionPerTick(
+      false /*pretendExistNecrocorn*/,
+    );
+    var corruptionPerTickPenalized = this.getCorruptionPerTick(
+      true /*pretendExistNecrocorn*/,
+    );
+
+    //---------------------- Calculate # of ticks to spend above/below threshold ----------------------//
+
+    //How many ticks we'll get of necrocorn production while <= the threshold:
+    var ticksUnpenalized = 0;
+    if (necrocornRes.value <= threshold && times > 0) {
+      //Calculate when we'll reach threshold--but due to debt, it effectively moves!
+      //Number of necrocorns we *would* need to generate to surpass threshold
+      // if debt were always zero...
+      var BASEnecrocornsToPassThreshold =
+        1 + Math.floor(threshold - necrocornRes.value);
+
+      //We'll perform this in a number of steps
+      var tryNumber = BASEnecrocornsToPassThreshold;
+      var ticksElapsed = 0;
+      while (ticksElapsed < times) {
+        //Let's project into the future, after we've generated tryNumber necrocorns.
+        //Then we'll see how many more *additional* necrocorns we need in order to pay for the debt we would've accumulated by that time
+        //Then we update tryNumber
+        //STOP when we either run out of time OR we find a tryNumber that's enough
+        ticksElapsed = Math.ceil(
+          (tryNumber - corruptionBefore) / corruptionPerTickUnpenalized,
+        );
+        var projectedDebt = debtBefore + ticksElapsed * avgDebtPerTick; //Amount of debt we'd have at this point in time
+        var targetNecrocorns =
+          BASEnecrocornsToPassThreshold + Math.floor(projectedDebt); //How many necrocorns we WANT to have made by this time
+
+        /*Debug info
+				console.log("By the time we generate " + tryNumber + " necrocorns, it'll have taken " +
+					"us " + ticksElapsed + " ticks.\nBy this time, our current amount of necrocorn " +
+					"debt will have increased to " + projectedDebt + ", so the effective threshold " +
+					"has moved to " + targetNecrocorns + " necrocorns."); //*/
+
+        if (tryNumber >= targetNecrocorns) {
+          break;
+        } else {
+          //This method of making multiple steps may be inefficient
+          //Ideally, we could find a way to do this in 3 steps or less
+          tryNumber = targetNecrocorns;
+          if (
+            avgDebtPerTick >= corruptionPerTickUnpenalized &&
+            tryNumber > (BASEnecrocornsToPassThreshold + debtBefore) * 2
+          ) {
+            //We are clearly not getting any closer to an answer.
+            //This means we will NEVER reach the threshold from where we currently are.
+            tryNumber = Infinity;
+            break;
+          }
         }
-        // Optional parameter to display a message when we overcap:
-        if (typeof log.overcapMsgID === "string") {
-          this.game.msg(
-            $I(log.overcapMsgID, [this.game.getDisplayValueExt(overcap)]),
-            "",
-            log.logfilterID,
-            true /*noBullet*/,
+      }
+      //By now, we've found a solution--either tryNumber contains the exact number of necrocorns
+      // we need in order to reach the effective threshold, or tryNumber is larger than the number
+      // of necrocorns we'll produce in the time period we're calculating.
+      ticksElapsed = Math.ceil(
+        (tryNumber - corruptionBefore) / corruptionPerTickUnpenalized,
+      );
+      ticksUnpenalized = ticksElapsed;
+      if (ticksUnpenalized < 0) {
+        ticksUnpenalized = 0;
+      } //This would happen if we're above the threshold already.
+      if (ticksUnpenalized > times) {
+        ticksUnpenalized = times;
+      } //This would happen if we are fast-forwarding for a very short duration only
+      //So, by now we should have found the correct numbers, or we passed the edge.
+    }
+    //How many ticks we'll get of necrocorn production while > the threshold:
+    var ticksPenalized = times - ticksUnpenalized;
+    var daysUnpenalized = Math.floor(ticksUnpenalized / TICKS_PER_DAY);
+    if (isNaN(daysUnpenalized)) {
+      //Sanity check
+      daysUnpenalized = 0;
+    }
+    var daysPenalized = daysOffset - daysUnpenalized;
+
+    /*Debug info, so you can check my math:
+		console.log("ReligionManager#necrocornsNaiveFastForward for a total of " + daysOffset + " days, corresponding to " + times +
+			" ticks:\nWe are currently at " + necrocornRes.value + " necrocorns, & the threshold is at " +
+			threshold + " necrocorns.\n> " + daysUnpenalized + " days (" + ticksUnpenalized + " ticks) are at base production rate (" +
+			corruptionPerTickUnpenalized + " necrocorn/tick),\n> the remaining " + daysPenalized + " days (" + ticksPenalized +
+			" ticks) are penalized (" + corruptionPerTickPenalized + " necrocorn/tick).");//*/
+
+    //Alright, we'll do this in 2 stages.  First we do unpenalized, then we do penalized.
+    //Within each stage, we do Pact upkeep first, then corruption.
+    if (daysUnpenalized > 0) {
+      this.pactsManager.necrocornConsumptionDays(daysUnpenalized);
+    }
+    if (ticksUnpenalized > 0) {
+      this.corruption += corruptionPerTickUnpenalized * ticksUnpenalized;
+      this.corruptNecrocorns();
+    }
+    //Penalized:
+    if (daysPenalized > 0) {
+      this.pactsManager.necrocornConsumptionDays(daysPenalized);
+    }
+    if (ticksPenalized > 0) {
+      if (necrocornRes.value <= threshold) {
+        console.warn(
+          "Logic error: We should not be producing necrocorns at the unpenalized rate right now!",
+        );
+      }
+      this.corruption += corruptionPerTickPenalized * ticksPenalized;
+    }
+
+    /*Debug info, so you can check my math:
+		console.log("After simulating " + daysPenalized + " days (" + ticksPenalized + " ticks), we have:\n> " +
+			necrocornRes.value + " necrocorns (compare to a threshold of " + threshold + ")\n> " +
+			this.pactsManager.necrocornDeficit + " debt\n> " + this.corruption + " leftover corruption.\n" +
+			"Finished ReligionManager#necrocornsNaiveFastForward for a total of " + daysOffset + " days, corresponding to " + times +
+			" ticks.");//*/
+    this.corruptNecrocorns();
+  }
+
+  /**
+   * Internal helper function.
+   * Makes assumptions: We don't have Siphoning Policy, we'll never run out of alicorns to corrupt.
+   * Does NOT handle the edge case where consumption could take us from above to below the threshold.
+   * TODO: Write a test suite to ensure it works
+   */
+
+  _necrocornsNaiveFastForward_withoutSiphoning(daysOffset, times) {
+    var _corruptionBefore = this.corruption;
+    var threshold = this.getExistNecrocornThreshold();
+    //Number of necrocorns we had at the start:
+    var necrocornsBefore = this.game.resPool.get("necrocorn").value;
+    var corruptionPerTickUnpenalized = this.getCorruptionPerTick(
+      false /*pretendExistNecrocorn*/,
+    );
+    if (corruptionPerTickUnpenalized > 0) {
+      //Avoid divide-by-zero errors
+      var corruptionPerTickPenalized = this.getCorruptionPerTick(
+        true /*pretendExistNecrocorn*/,
+      );
+      //Number of necrocorns we need to generate in order to surpass the threshold
+      var necrocornsToPassThreshold =
+        1 + Math.floor(threshold - necrocornsBefore);
+      //How many ticks we'll get of necrocorn production while <= the threshold:
+      var ticksUnpenalized = Math.ceil(
+        (necrocornsToPassThreshold - this.corruption) /
+          corruptionPerTickUnpenalized,
+      );
+      if (ticksUnpenalized < 0) {
+        ticksUnpenalized = 0;
+      } //This would happen if we're above the threshold already.
+      if (ticksUnpenalized > times) {
+        ticksUnpenalized = times;
+      } //This would happen if we are fast-forwarding for a very short duration only
+      //How many ticks we'll get of necrocorn production while > the threshold:
+      var ticksPenalized = times - ticksUnpenalized;
+
+      this.corruption +=
+        corruptionPerTickUnpenalized * ticksUnpenalized +
+        corruptionPerTickPenalized * ticksPenalized;
+    }
+
+    /*Debug info, so you can check my math:
+		console.log("ReligionManager#necrocornsNaiveFastForward for a total of " + daysOffset + " days, corresponding to " + times +
+			" ticks:\nWe are currently at " + necrocornsBefore + " necrocorns, & the threshold is at " +
+			threshold + " necrocorns.\nWe need to produce " + necrocornsToPassThreshold + " necrocorns to pass the threshold.\n> " + ticksUnpenalized + " ticks are at base production rate (" +
+			corruptionPerTickUnpenalized + " necrocorn/tick),\n> the remaining " + ticksPenalized +
+			" ticks are penalized (" + corruptionPerTickPenalized + " necrocorn/tick).\nWe started at " +
+			corruptionBefore + " corruption; we ended at " + this.corruption + " corruption (increase of " +
+			(this.corruption - corruptionBefore) + ").");//*/
+
+    this.corruptNecrocorns();
+    //------------------------- Pacts consume necrocorns/accumulate debt -------------------------
+    this.pactsManager.necrocornConsumptionDays(daysOffset);
+  }
+
+  /**
+   * A naive function for calculating how the amount of necrocorns evolves over time.
+   * It's inaccurate because it calculates all necrocorn production & all consumption in single chunks.
+   * It doesn't take into account the fact that, without Siphoning, necrocorns are consumed continuously,
+   * which could cause us to fall below the threshold & start generating necrocorns faster all of a sudden.
+   * This DOES take into account how debt increases continuously over time if the player has Siphoning.
+   * It also doesn't take into account what happens if the player runs out of alicorns partway through.
+   * @param daysOffset number The number of days that elapse (used to calculate Pact consumption)
+   * @param times number The number of ticks that elapse (used to calculate corruption)
+   */
+
+  necrocornsNaiveFastForward(daysOffset, times) {
+    var alicorns = this.game.resPool.get("alicorn");
+    if (alicorns.value > 0) {
+      //We can corrupt necrocorns
+      if (this.game.getEffect("repayDebtOnNecrocornGeneration")) {
+        this._necrocornsNaiveFastForward_withSiphoning(daysOffset, times);
+      } else {
+        this._necrocornsNaiveFastForward_withoutSiphoning(daysOffset, times);
+      }
+    } else {
+      //No alicorns, so we can't corrupt necrocorns...but we must still pay for Pacts
+      this.pactsManager.necrocornConsumptionDays(daysOffset);
+    }
+  }
+
+  /**
+   * A function for calculating how the amount of necrocorns evolves over time.
+   * Markers corrupt alicorns into necrocorns, & Pacts consume necrocorns.
+   * This is better than the naive version because it deals with edge cases.
+   * @param daysOffset number The number of days that elapse (used to calculate Pact consumption)
+   * @param times number The number of ticks that elapse (used to calculate corruption)
+   */
+
+  necrocornFastForward(days, times) {
+    //The idea is that necrocornsNaiveFastForward is accurate unless one of the following occurs:
+    // (1) We continuously consume necrocorns & it causes us to transition from *above* to *below* the "exist-necrocorn threshold."
+    //So, the plan is that we'll use the naive solution until we hit one of the above edge cases, fix the edge case, then continue onwards.
+    var threshold = this.getExistNecrocornThreshold();
+    var necrocornRes = this.game.resPool.get("necrocorn"); //Resource object
+    var necrocornPerDay = this.game.getEffect("necrocornPerDay"); //This is a NEGATIVE NUMBER if we have active Pacts
+    var continuouslyConsumeNecrocorns = !this.game.getEffect(
+      "repayDebtOnNecrocornGeneration",
+    );
+    //Normally, the number of ticks per day is a well-defined constant--but this might not be the case in the future if redshift paradox handling gets changed.
+    var ticksPerDay = times / days;
+
+    //Set up a loop!
+    //All variables defined above this point are CONSTANT within the loop.
+    for (
+      var daysRemaining = days, timesRemaining = times, i = 0;
+      daysRemaining > 0 || timesRemaining > 0;
+      i++
+    ) {
+      //Calculate the projected amount of time until we hit edge case #1:
+      var daysUntilWeHitEdgeCase1 = 0;
+      if (continuouslyConsumeNecrocorns && necrocornPerDay < 0) {
+        if (necrocornRes.value > threshold) {
+          var consumptionRate =
+            -necrocornPerDay *
+            this.pactsManager.getNecrocornDeficitConsumptionModifier(); //Positive value, in units of necrocorn/day
+          daysUntilWeHitEdgeCase1 = Math.ceil(
+            (necrocornRes.value - threshold) / consumptionRate,
+          );
+        } else {
+          //We'll need to check for edge case #1 again after we go above the threshold
+          var ticksUntilReachThreshold = Math.ceil(
+            (1 + Math.floor(threshold - necrocornRes.value) - this.corruption) /
+              this.getCorruptionPerTick(false /*we are below threshold*/),
+          );
+          daysUntilWeHitEdgeCase1 = Math.ceil(
+            ticksUntilReachThreshold / ticksPerDay,
           );
         }
-      }
-
-      var descriptiveStrings = [
-        this.game.getDisplayValueExt(priceCount),
-        resFromObj.title,
-        this.game.getDisplayValueExt(actualGainCount),
-        resToObj.title,
-      ];
-      var undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.id,
-        {
-          action: "refine",
-          resFrom: resFromName,
-          resTo: resToName,
-          valFrom: priceCount,
-          valTo: actualGainCount,
-        },
-        $I("ui.undo.religion.refine", descriptiveStrings),
-      );
-
-      this.game.msg(
-        $I(log.logTextID, [
-          this.game.getDisplayValueExt(priceCount),
-          this.game.getDisplayValueExt(actualGainCount),
-        ]),
-        "",
-        log.logfilterID,
-      );
-
-      return true;
-    },
-    getSolarRevolutionRatio: function () {
-      var uncappedBonus = this.getRU("solarRevolution").on
-        ? this.game.getUnlimitedDR(this.faith, 1000) / 100
-        : 0;
-      return (
-        this.game.getLimitedDR(
-          uncappedBonus,
-          10 +
-            this.game.getEffect("solarRevolutionLimit") +
-            (this.game.challenges.getChallenge("atheism").researched
-              ? this.game.religion.transcendenceTier
-              : 0),
-        ) *
-        (1 +
-          this.game.getEffect(
-            "faithSolarRevolutionBoost",
-          )) /*(LDR specified in challenges.js)*/
-      );
-    },
-
-    getApocryphaBonus: function () {
-      return this.game.getUnlimitedDR(this.faithRatio, 0.1) * 0.1;
-    },
-
-    getHGScalingBonus: function () {
-      //TODO: test this
-      var scalingRatio = this.game.getEffect("simScalingRatio");
-      if (!scalingRatio /*|| !this.game.village.maxKittensRatioApplied*/) {
-        return 1;
-      }
-
-      return (
-        (1 /
-          (1 +
-            this.game.getLimitedDR(
-              this.game.getEffect("maxKittensRatio"),
-              1,
-            ))) *
-        (1 + scalingRatio)
-      );
-    },
-
-    /**
-     * Sacrifices as many unicorns as we need to generate the desired quantity of unicorn tears.
-     * If we cannot afford them all, sacrifices the amount we can.
-     * @param tearsToGenerate number
-     */
-    sacrificeUnicornsToTarget: function (tearsToGenerate) {
-      // 2500 unicorns buy one tear per ziggurat level
-      var cost = {
-        spendResName: "unicorns",
-        spendResVal: 2500,
-        gainResName: "tears",
-        gainPerBatch: this.game.bld.get("ziggurat").on,
-      };
-      var numSacrifices = Math.min(
-        Math.ceil(tearsToGenerate / cost.gainPerBatch),
-        this._getCanAfford(cost),
-      );
-      var didWeSacrifice = this._convert(cost, numSacrifices, {
-        overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
-        logTextID: "religion.sacrificeBtn.sacrifice.msg",
-        logfilterID: "unicornSacrifice",
-      });
-      if (didWeSacrifice) {
-        this.game.stats.getStat("unicornsSacrificed").val +=
-          cost.spendResVal * numSacrifices;
-      }
-    },
-
-    turnHGOff: function () {
-      var self = this;
-      this.game.ui.confirm("", $I("turnHGOff.confirmation.msg"), function () {
-        self.activeHolyGenocide = 0;
-        self.getTU("holyGenocide").on = 0;
-      });
-    },
-
-    praise: function () {
-      var faith = this.game.resPool.get("faith");
-      var worshipGainedAmt = faith.value * (1 + this.getApocryphaBonus()); //starting up from 100% ratio will work surprisingly bad
-      this.faith += worshipGainedAmt;
-      this.faith = Math.min(this.faith, Number.MAX_VALUE);
-      this.game.msg(
-        $I("religion.praise.msg", [
-          this.game.getDisplayValueExt(faith.value, false, false, 0),
-        ]),
-        "",
-        "faith",
-      );
-      //Here we go, trying to make more game actions reversible
-      var undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.id,
-        {
-          action: "praise",
-          faithSpent: faith.value,
-          worshipGained: worshipGainedAmt,
-        },
-        $I("ui.undo.religion.praise", [
-          this.game.getDisplayValueExt(worshipGainedAmt),
-        ]),
-      );
-      faith.value = 0.0001; //have a nice autoclicking
-    },
-
-    getApocryphaResetBonus: function (bonusRatio) {
-      //100% Bonus per Transcendence Level
-      if (this.getRU("transcendence").on) {
-        bonusRatio *= Math.pow(1 + this.transcendenceTier, 2);
-      }
-      return (this.faith / 100000) * 0.1 * bonusRatio;
-    },
-
-    resetFaith: function (bonusRatio, withConfirmation) {
-      var worshipBefore = this.faith;
-      var epiphanyBefore = this.faithRatio;
-      if (withConfirmation && !this.game.opts.noConfirm) {
-        var self = this;
-        this.game.ui.confirm(
-          "",
-          $I("religion.adore.confirmation.msg"),
-          function () {
-            self._resetFaithInternal(bonusRatio);
-          },
-        );
       } else {
-        this._resetFaithInternal(bonusRatio);
+        //We are in a situation where edge case #1 cannot happen
+        daysUntilWeHitEdgeCase1 = Infinity;
       }
-      var _worshipAfter = this.faith;
-      var epiphanyAfter = this.faithRatio;
 
-      //Here we go, trying to make more game actions reversible
-      var undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.id,
-        {
-          action: "adore",
-          worshipBefore: worshipBefore,
-          epiphanyGained: epiphanyAfter - epiphanyBefore,
-        },
-        $I("ui.undo.religion.adore"),
+      if (isNaN(daysUntilWeHitEdgeCase1)) {
+        //Sanity check
+        daysUntilWeHitEdgeCase1 = Infinity;
+      }
+      //Alright, now how many do we simulate?
+      var daysToSimulate = Math.min(daysRemaining, daysUntilWeHitEdgeCase1);
+      var timesToSimulate = Math.min(
+        Math.ceil(daysToSimulate * ticksPerDay),
+        timesRemaining,
       );
-    },
-
-    _resetFaithInternal: function (bonusRatio) {
-      var ttPlus1 =
-        (this.game.religion.getRU("transcendence").on
-          ? this.game.religion.transcendenceTier
-          : 0) + 1;
-      this.faithRatio +=
-        (this.faith / 1000000) * ttPlus1 * ttPlus1 * bonusRatio;
-      this.faithRatio = Math.min(this.faithRatio, Number.MAX_VALUE);
-      this.faith = 0.01;
-    },
-
-    transcend: function () {
-      var religion = this.game.religion;
-      if (!religion.getRU("transcendence").on) {
-        return; // :3
+      if (daysToSimulate < 1) {
+        //If we sim 0 days, let's use up all remaining ticks at once.
+        timesToSimulate = timesRemaining;
       }
+      this.necrocornsNaiveFastForward(daysToSimulate, timesToSimulate);
+      daysRemaining -= daysToSimulate;
+      timesRemaining -= timesToSimulate;
+    }
+  }
 
-      var game = this.game;
-      game.ui.confirm(
-        $I("religion.transcend.confirmation.title"),
-        $I("religion.transcend.confirmation.msg"),
+  // Converts the equivalent of 10 % (improved by Void Resonators) of produced faith, but with only a quarter of apocrypha bonus
+
+  triggerOrderOfTheVoid(numberOfTicks) {
+    if (this.game.prestige.getPerk("voidOrder").researched) {
+      var convertedFaith =
+        numberOfTicks *
+        this.game.calcResourcePerTick("faith") *
+        0.1 *
+        (1 + this.game.getEffect("voidResonance"));
+      this.faith += convertedFaith * (1 + this.getApocryphaBonus() / 4);
+    }
+  }
+
+  necrocornDeficitPunishment() {
+    for (var kitten in this.game.village.sim.kittens) {
+      var skills = this.game.village.sim.kittens[kitten].skills;
+      for (var job in skills) {
+        skills[job] = 0;
+      }
+    }
+    this.game.religion.getPact("fractured").on = 1;
+    this.game.religion.getPact("fractured").val = 1;
+    this.game.upgrade({
+      transcendenceUpgrades: ["mausoleum"],
+      policies: ["radicalXenophobia", "feedingFrenzy"],
+      pacts: ["fractured"],
+    });
+    //this.game.religion.getPact("fractured").calculateEffects(this.game.religion.getPact("fractured"), this.game);
+    this.game.religion.necrocornDeficit = 0;
+    this.game.msg(
+      $I("msg.pacts.fractured", [
+        Math.round(100 * this.game.resPool.get("alicorn").value) / 100,
+      ]),
+      "alert",
+      "ai",
+    );
+    this.game.resPool.get("alicorn").value = 0;
+    var blackPyramid = this.game.religion.getZU("blackPyramid");
+    for (var i in blackPyramid.effectsPreDeficit) {
+      blackPyramid.effectsPreDeficit[i] = 0;
+    }
+    this.game.religion
+      .getZU("blackPyramid")
+      .updateEffects(this.game.religion.getZU("blackPyramid"), this.game);
+  }
+
+  getZU(name) {
+    return this.getMeta(name, this.zigguratUpgrades);
+  }
+
+  getRU(name) {
+    return this.getMeta(name, this.religionUpgrades);
+  }
+
+  getTU(name) {
+    return this.getMeta(name, this.transcendenceUpgrades);
+  }
+
+  getPact(name) {
+    return this.getMeta(name, this.pactsManager.pacts);
+  }
+
+  /**
+   * Checks if the player has unlocked the ability to sacrifice unicorns to gain unicorn tears.
+   * @return boolean
+   */
+
+  getHasUnlockedUnicornSacrifice() {
+    return (
+      this.game.religionTab.visible && this.game.bld.get("ziggurat").on > 0
+    );
+  }
+
+  /**
+   * Calculates the max number of batches of a conversion the player can afford.
+   * If the gained resource has a storage cap (such as during a Unicorn Tears
+   * Challenge), it won't go farther than 1 batch above that cap.
+   * @param conversion object	The conversion descriptor to price out
+   * @return A nonnegative integer
+   */
+
+  _getCanAfford(cost) {
+    var spendRes = this.game.resPool.get(cost.spendResName);
+    var gainRes = this.game.resPool.get(cost.gainResName);
+    var amtWeCanAfford = Math.floor(spendRes.value / cost.spendResVal);
+
+    if (gainRes.maxValue && amtWeCanAfford > 1) {
+      // Perform this check only if we can afford 2 or more
+      var amtToReachCap = Math.ceil(
+        (gainRes.maxValue - gainRes.value) / cost.gainPerBatch,
+      );
+      amtWeCanAfford = Math.min(amtWeCanAfford, amtToReachCap);
+      // But don't go below 1 so we always give the player the option to sacrifice 1
+      amtWeCanAfford = Math.max(1, amtWeCanAfford);
+    }
+    return amtWeCanAfford;
+  }
+
+  /**
+   * Performs a conversion along with handling all side effects.
+   * Returns true if we succeed (& the game-state is affected), false otherwise (& no side effects happen)
+   * @param conversion object	The conversion descriptor to perform
+   * @param amt number	How many batches to convert
+   */
+
+  _convert(cost, amt, log) {
+    // Save references to values we'll use a lot:
+    // "res from" refers to the resource consumed by the transform action
+    // "res to" refers to the resource produced by the transform action
+    var resFromName = cost.spendResName;
+    var resToName = cost.gainResName;
+    var resFromObj = this.game.resPool.get(resFromName); // Reference to the resource object
+    var resToObj = this.game.resPool.get(resToName);
+
+    var priceCount = cost.spendResVal * amt;
+    if (priceCount > resFromObj.value) {
+      return false;
+    }
+
+    var attemptedGainCount = cost.gainPerBatch * amt;
+
+    this.game.resPool.addResEvent(resFromName, -priceCount);
+
+    // Gain the resource & remember the amount we gained, taking into account resource storage limits:
+    var actualGainCount = this.game.resPool.addResEvent(
+      resToName,
+      attemptedGainCount,
+    );
+
+    // Amount of the resource we failed to gain because we hit the cap:
+    var overcap = attemptedGainCount - actualGainCount;
+    if (!resToObj.maxValue) {
+      // Having a falsy maxValue is the game engine's way of saying it's uncapped.
+      overcap = 0;
+    }
+    if (
+      actualGainCount == 0 &&
+      attemptedGainCount > 0 &&
+      resToObj.value / attemptedGainCount > 1e15
+    ) {
+      // We are in territory where overcap will be triggered due to floating-point precision limits.
+      overcap = 0;
+    }
+
+    if (overcap > 0.001) {
+      // Don't trigger from floating-point errors
+      var pollutionRate = this.game.getEffect("cathPollutionPerTearOvercapped");
+      if (pollutionRate && resToName == "tears") {
+        // Avoid possible Infinity * 0 = NaN
+        // Tears evaporate into a smoky substance
+        this.game.bld.cathPollution += overcap * pollutionRate;
+      }
+      // Optional parameter to display a message when we overcap:
+      if (typeof log.overcapMsgID === "string") {
+        this.game.msg(
+          $I(log.overcapMsgID, [this.game.getDisplayValueExt(overcap)]),
+          "",
+          log.logfilterID,
+          true /*noBullet*/,
+        );
+      }
+    }
+
+    var descriptiveStrings = [
+      this.game.getDisplayValueExt(priceCount),
+      resFromObj.title,
+      this.game.getDisplayValueExt(actualGainCount),
+      resToObj.title,
+    ];
+    var undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.id,
+      {
+        action: "refine",
+        resFrom: resFromName,
+        resTo: resToName,
+        valFrom: priceCount,
+        valTo: actualGainCount,
+      },
+      $I("ui.undo.religion.refine", descriptiveStrings),
+    );
+
+    this.game.msg(
+      $I(log.logTextID, [
+        this.game.getDisplayValueExt(priceCount),
+        this.game.getDisplayValueExt(actualGainCount),
+      ]),
+      "",
+      log.logfilterID,
+    );
+
+    return true;
+  }
+
+  getSolarRevolutionRatio() {
+    var uncappedBonus = this.getRU("solarRevolution").on
+      ? this.game.getUnlimitedDR(this.faith, 1000) / 100
+      : 0;
+    return (
+      this.game.getLimitedDR(
+        uncappedBonus,
+        10 +
+          this.game.getEffect("solarRevolutionLimit") +
+          (this.game.challenges.getChallenge("atheism").researched
+            ? this.game.religion.transcendenceTier
+            : 0),
+      ) *
+      (1 +
+        this.game.getEffect(
+          "faithSolarRevolutionBoost",
+        )) /*(LDR specified in challenges.js)*/
+    );
+  }
+
+  getApocryphaBonus() {
+    return this.game.getUnlimitedDR(this.faithRatio, 0.1) * 0.1;
+  }
+
+  getHGScalingBonus() {
+    //TODO: test this
+    var scalingRatio = this.game.getEffect("simScalingRatio");
+    if (!scalingRatio /*|| !this.game.village.maxKittensRatioApplied*/) {
+      return 1;
+    }
+
+    return (
+      (1 /
+        (1 +
+          this.game.getLimitedDR(this.game.getEffect("maxKittensRatio"), 1))) *
+      (1 + scalingRatio)
+    );
+  }
+
+  /**
+   * Sacrifices as many unicorns as we need to generate the desired quantity of unicorn tears.
+   * If we cannot afford them all, sacrifices the amount we can.
+   * @param tearsToGenerate number
+   */
+
+  sacrificeUnicornsToTarget(tearsToGenerate) {
+    // 2500 unicorns buy one tear per ziggurat level
+    var cost = {
+      spendResName: "unicorns",
+      spendResVal: 2500,
+      gainResName: "tears",
+      gainPerBatch: this.game.bld.get("ziggurat").on,
+    };
+    var numSacrifices = Math.min(
+      Math.ceil(tearsToGenerate / cost.gainPerBatch),
+      this._getCanAfford(cost),
+    );
+    var didWeSacrifice = this._convert(cost, numSacrifices, {
+      overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
+      logTextID: "religion.sacrificeBtn.sacrifice.msg",
+      logfilterID: "unicornSacrifice",
+    });
+    if (didWeSacrifice) {
+      this.game.stats.getStat("unicornsSacrificed").val +=
+        cost.spendResVal * numSacrifices;
+    }
+  }
+
+  turnHGOff() {
+    var self = this;
+    this.game.ui.confirm("", $I("turnHGOff.confirmation.msg"), function () {
+      self.activeHolyGenocide = 0;
+      self.getTU("holyGenocide").on = 0;
+    });
+  }
+
+  praise() {
+    var faith = this.game.resPool.get("faith");
+    var worshipGainedAmt = faith.value * (1 + this.getApocryphaBonus()); //starting up from 100% ratio will work surprisingly bad
+    this.faith += worshipGainedAmt;
+    this.faith = Math.min(this.faith, Number.MAX_VALUE);
+    this.game.msg(
+      $I("religion.praise.msg", [
+        this.game.getDisplayValueExt(faith.value, false, false, 0),
+      ]),
+      "",
+      "faith",
+    );
+    //Here we go, trying to make more game actions reversible
+    var undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.id,
+      {
+        action: "praise",
+        faithSpent: faith.value,
+        worshipGained: worshipGainedAmt,
+      },
+      $I("ui.undo.religion.praise", [
+        this.game.getDisplayValueExt(worshipGainedAmt),
+      ]),
+    );
+    faith.value = 0.0001; //have a nice autoclicking
+  }
+
+  getApocryphaResetBonus(bonusRatio) {
+    //100% Bonus per Transcendence Level
+    if (this.getRU("transcendence").on) {
+      bonusRatio *= Math.pow(1 + this.transcendenceTier, 2);
+    }
+    return (this.faith / 100000) * 0.1 * bonusRatio;
+  }
+
+  resetFaith(bonusRatio, withConfirmation) {
+    var worshipBefore = this.faith;
+    var epiphanyBefore = this.faithRatio;
+    if (withConfirmation && !this.game.opts.noConfirm) {
+      var self = this;
+      this.game.ui.confirm(
+        "",
+        $I("religion.adore.confirmation.msg"),
         function () {
-          //Transcend one Level at a time
-          var needNextLevel = religion._getTranscendNextPrice();
-
-          if (religion.faithRatio > needNextLevel) {
-            religion.faithRatio -= needNextLevel;
-            religion.tcratio += needNextLevel;
-            religion.transcendenceTier += 1;
-
-            //In the future, we might add more things that care about Transcendence Tier.
-            game.calculateAllEffects();
-            if (
-              game.getFeatureFlag("MAUSOLEUM_PACTS") &&
-              game.religion.getTU("mausoleum").val
-            ) {
-              var blackPyramid = game.religion.getZU("blackPyramid");
-              blackPyramid.cashPreDeficitEffects(game);
-            }
-            game.msg(
-              $I("religion.transcend.msg.success", [
-                religion.transcendenceTier,
-              ]),
-            );
-          } else {
-            game.msg(
-              $I("religion.transcend.msg.failure", [
-                game.toDisplayPercentage(
-                  religion.faithRatio / needNextLevel,
-                  2,
-                  true,
-                ),
-              ]),
-            );
-          }
+          self._resetFaithInternal(bonusRatio);
         },
       );
-    },
+    } else {
+      this._resetFaithInternal(bonusRatio);
+    }
+    var _worshipAfter = this.faith;
+    var epiphanyAfter = this.faithRatio;
 
-    _getTranscendTotalPrice: function (tier) {
-      return this.game.getInverseUnlimitedDR(Math.exp(tier) / 10, 0.1);
-    },
+    //Here we go, trying to make more game actions reversible
+    var undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.id,
+      {
+        action: "adore",
+        worshipBefore: worshipBefore,
+        epiphanyGained: epiphanyAfter - epiphanyBefore,
+      },
+      $I("ui.undo.religion.adore"),
+    );
+  }
 
-    _getTranscendNextPrice: function () {
-      return (
-        this._getTranscendTotalPrice(this.transcendenceTier + 1) -
-        this._getTranscendTotalPrice(this.transcendenceTier)
-      );
-    },
+  _resetFaithInternal(bonusRatio) {
+    var ttPlus1 =
+      (this.game.religion.getRU("transcendence").on
+        ? this.game.religion.transcendenceTier
+        : 0) + 1;
+    this.faithRatio += (this.faith / 1000000) * ttPlus1 * ttPlus1 * bonusRatio;
+    this.faithRatio = Math.min(this.faithRatio, Number.MAX_VALUE);
+    this.faith = 0.01;
+  }
 
-    unlockAll: function () {
-      for (var i in this.religionUpgrades) {
-        this.religionUpgrades[i].unlocked = true;
-        this.religionUpgrades[i].researched = true;
-      }
+  transcend() {
+    var religion = this.game.religion;
+    if (!religion.getRU("transcendence").on) {
+      return; // :3
+    }
 
-      for (var i in this.zigguratUpgrades) {
-        this.zigguratUpgrades[i].unlocked = true;
-      }
+    var game = this.game;
+    game.ui.confirm(
+      $I("religion.transcend.confirmation.title"),
+      $I("religion.transcend.confirmation.msg"),
+      function () {
+        //Transcend one Level at a time
+        var needNextLevel = religion._getTranscendNextPrice();
 
-      for (var i in this.transcendenceUpgrades) {
-        this.transcendenceUpgrades[i].unlocked = true;
-      }
+        if (religion.faithRatio > needNextLevel) {
+          religion.faithRatio -= needNextLevel;
+          religion.tcratio += needNextLevel;
+          religion.transcendenceTier += 1;
 
-      for (var i in this.pacts) {
-        this.pacts[i].unlocked = true;
-      }
+          //In the future, we might add more things that care about Transcendence Tier.
+          game.calculateAllEffects();
+          if (
+            game.getFeatureFlag("MAUSOLEUM_PACTS") &&
+            game.religion.getTU("mausoleum").val
+          ) {
+            var blackPyramid = game.religion.getZU("blackPyramid");
+            blackPyramid.cashPreDeficitEffects(game);
+          }
+          game.msg(
+            $I("religion.transcend.msg.success", [religion.transcendenceTier]),
+          );
+        } else {
+          game.msg(
+            $I("religion.transcend.msg.failure", [
+              game.toDisplayPercentage(
+                religion.faithRatio / needNextLevel,
+                2,
+                true,
+              ),
+            ]),
+          );
+        }
+      },
+    );
+  }
 
-      this.faith = 1000000;
-      this.transcendenceTier = 25;
+  _getTranscendTotalPrice(tier) {
+    return this.game.getInverseUnlimitedDR(Math.exp(tier) / 10, 0.1);
+  }
 
-      this.game.msg("All religion upgrades are unlocked!");
-    },
+  _getTranscendNextPrice() {
+    return (
+      this._getTranscendTotalPrice(this.transcendenceTier + 1) -
+      this._getTranscendTotalPrice(this.transcendenceTier)
+    );
+  }
 
-    undo: function (data) {
-      var resPool = this.game.resPool;
-      if (data.action == "refine") {
-        /*
+  unlockAll() {
+    for (var i in this.religionUpgrades) {
+      this.religionUpgrades[i].unlocked = true;
+      this.religionUpgrades[i].researched = true;
+    }
+
+    for (var i in this.zigguratUpgrades) {
+      this.zigguratUpgrades[i].unlocked = true;
+    }
+
+    for (var i in this.transcendenceUpgrades) {
+      this.transcendenceUpgrades[i].unlocked = true;
+    }
+
+    for (var i in this.pacts) {
+      this.pacts[i].unlocked = true;
+    }
+
+    this.faith = 1000000;
+    this.transcendenceTier = 25;
+
+    this.game.msg("All religion upgrades are unlocked!");
+  }
+
+  undo(data) {
+    var resPool = this.game.resPool;
+    if (data.action == "refine") {
+      /*
 			  undo.addEvent(this.game.religion.id, {
 				action:"refine",
 				resFrom: model.prices[0].name,
@@ -2131,199 +2143,200 @@ dojo.declare(
 				valFrom: priceCount,
 				valTo: actualGainCount
 			*/
-        var resConverted = resPool.get(data.resTo);
-        /*
+      var resConverted = resPool.get(data.resTo);
+      /*
 				if you still have refined resources, roll them back
 				of course the correct way would be to call addResEvent(data.resTo, -data.valTo), 
 				find out actual remaining value
 				and refund it proportionally, but I am to lazy to code it in 
 			*/
-        if (resConverted.value >= data.valTo) {
-          var actualAmountRecovered = resPool.addResEvent(
-            data.resFrom,
-            data.valFrom,
-          );
-          resPool.addResEvent(data.resTo, -data.valTo);
-          var resRefunded = resPool.get(data.resFrom);
-          if (actualAmountRecovered == data.valFrom) {
-            //I dunno about this--this message contains no new information that isn't already displayed.
-            //this.game.msg($I("religion.undo.refine.complete", [this.game.getDisplayValueExt(actualAmountRecovered), (resRefunded.title || resRefunded.name)]), null, "undo", true /*noBullet*/);
-          } else {
-            //This would occur, for instance, if the player un-sacrificed unicorns during a Unicorn Tears Challenge.
-            this.game.msg(
-              $I("religion.undo.refine.incomplete", [
-                this.game.getDisplayValueExt(actualAmountRecovered),
-                resRefunded.title || resRefunded.name,
-              ]),
-              "important",
-              "undo",
-              true /*noBullet*/,
-            );
-          }
-        }
-      } else if (data.action === "praise") {
-        if (this.faith >= data.worshipGained) {
-          this.faith -= data.worshipGained;
-          var amtRecovered = resPool.addResEvent("faith", data.faithSpent);
-          if (amtRecovered > 0) {
-            this.game.msg(
-              $I("religion.undo.praise.regained", [
-                this.game.getDisplayValueExt(amtRecovered),
-              ]),
-              null,
-              "undo",
-              true /*noBullet*/,
-            );
-          } else {
-            //This would happen, for example, if the player had such high faith production that it was capped already
-            this.game.msg(
-              $I("religion.undo.praise.nogain"),
-              "important",
-              "undo",
-              true /*noBullet*/,
-            );
-          }
+      if (resConverted.value >= data.valTo) {
+        var actualAmountRecovered = resPool.addResEvent(
+          data.resFrom,
+          data.valFrom,
+        );
+        resPool.addResEvent(data.resTo, -data.valTo);
+        var resRefunded = resPool.get(data.resFrom);
+        if (actualAmountRecovered == data.valFrom) {
+          //I dunno about this--this message contains no new information that isn't already displayed.
+          //this.game.msg($I("religion.undo.refine.complete", [this.game.getDisplayValueExt(actualAmountRecovered), (resRefunded.title || resRefunded.name)]), null, "undo", true /*noBullet*/);
         } else {
-          //This would happen, for example, if the player had adored the galaxy immediately after praising.
+          //This would occur, for instance, if the player un-sacrificed unicorns during a Unicorn Tears Challenge.
           this.game.msg(
-            $I("religion.undo.praise.failure"),
-            "alert",
+            $I("religion.undo.refine.incomplete", [
+              this.game.getDisplayValueExt(actualAmountRecovered),
+              resRefunded.title || resRefunded.name,
+            ]),
+            "important",
             "undo",
             true /*noBullet*/,
           );
         }
-      } else if (data.action === "adore") {
-        if (this.faithRatio >= data.epiphanyGained) {
-          this.faithRatio -= data.epiphanyGained;
-          this.faith = data.worshipBefore;
+      }
+    } else if (data.action === "praise") {
+      if (this.faith >= data.worshipGained) {
+        this.faith -= data.worshipGained;
+        var amtRecovered = resPool.addResEvent("faith", data.faithSpent);
+        if (amtRecovered > 0) {
           this.game.msg(
-            $I("religion.undo.adore.regained", [
-              this.game.getDisplayValueExt(data.worshipBefore),
+            $I("religion.undo.praise.regained", [
+              this.game.getDisplayValueExt(amtRecovered),
             ]),
             null,
             "undo",
             true /*noBullet*/,
           );
         } else {
-          //This would happen, for example, if the player had transcended immediately after adoring the galaxy.
+          //This would happen, for example, if the player had such high faith production that it was capped already
           this.game.msg(
-            $I("religion.undo.adore.failure"),
-            "alert",
+            $I("religion.undo.praise.nogain"),
+            "important",
             "undo",
             true /*noBullet*/,
           );
         }
-      } else if (data.action === "buildZU") {
-        //This process requires 2 things: the controller & the model.
-        var bld = this.getZU(data.metaId);
-        var props = {
-          //Essential for obtaining the model correctly.
-          id: bld.name,
-          name: bld.label,
-          description: bld.description,
-          building: bld.name,
-        };
-        props.controller = new com.nuclearunicorn.game.ui.ZigguratBtnController(
-          this.game,
+      } else {
+        //This would happen, for example, if the player had adored the galaxy immediately after praising.
+        this.game.msg(
+          $I("religion.undo.praise.failure"),
+          "alert",
+          "undo",
+          true /*noBullet*/,
         );
-        var model = props.controller.fetchModel(props); //We need the model to actually change the data of the building
-        model.refundPercentage = 1.0; //full refund for undo
-        props.controller.sellInternal(
-          model,
-          model.metadata.val - data.val,
-          false /*requireSellLink*/,
+      }
+    } else if (data.action === "adore") {
+      if (this.faithRatio >= data.epiphanyGained) {
+        this.faithRatio -= data.epiphanyGained;
+        this.faith = data.worshipBefore;
+        this.game.msg(
+          $I("religion.undo.adore.regained", [
+            this.game.getDisplayValueExt(data.worshipBefore),
+          ]),
+          null,
+          "undo",
+          true /*noBullet*/,
         );
-      } else if (data.action === "buildRU") {
-        var bld = this.getRU(data.metaId);
-        var props = {
-          id: bld.name,
-          name: bld.label,
-          description: bld.description,
-          building: bld.name,
-        };
-        props.controller =
-          new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(this.game);
-        var model = props.controller.fetchModel(props);
-        model.refundPercentage = 1.0; //full refund for undo
-        props.controller.sellInternal(
-          model,
-          model.metadata.val - data.val,
-          false /*requireSellLink*/,
+      } else {
+        //This would happen, for example, if the player had transcended immediately after adoring the galaxy.
+        this.game.msg(
+          $I("religion.undo.adore.failure"),
+          "alert",
+          "undo",
+          true /*noBullet*/,
         );
-      } else if (data.action === "sellRU") {
-        var bld = this.getRU(data.metaId);
-        var props = {
-          id: bld.name,
-          name: bld.label,
-          description: bld.description,
-          building: bld.name,
-        };
-        props.controller =
-          new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(this.game);
-        var model = props.controller.fetchModel(props);
+      }
+    } else if (data.action === "buildZU") {
+      //This process requires 2 things: the controller & the model.
+      var bld = this.getZU(data.metaId);
+      var props = {
+        //Essential for obtaining the model correctly.
+        id: bld.name,
+        name: bld.label,
+        description: bld.description,
+        building: bld.name,
+      };
+      props.controller = new com.nuclearunicorn.game.ui.ZigguratBtnController(
+        this.game,
+      );
+      var model = props.controller.fetchModel(props); //We need the model to actually change the data of the building
+      model.refundPercentage = 1.0; //full refund for undo
+      props.controller.sellInternal(
+        model,
+        model.metadata.val - data.val,
+        false /*requireSellLink*/,
+      );
+    } else if (data.action === "buildRU") {
+      var bld = this.getRU(data.metaId);
+      var props = {
+        id: bld.name,
+        name: bld.label,
+        description: bld.description,
+        building: bld.name,
+      };
+      props.controller =
+        new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(this.game);
+      var model = props.controller.fetchModel(props);
+      model.refundPercentage = 1.0; //full refund for undo
+      props.controller.sellInternal(
+        model,
+        model.metadata.val - data.val,
+        false /*requireSellLink*/,
+      );
+    } else if (data.action === "sellRU") {
+      var bld = this.getRU(data.metaId);
+      var props = {
+        id: bld.name,
+        name: bld.label,
+        description: bld.description,
+        building: bld.name,
+      };
+      props.controller =
+        new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(this.game);
+      var model = props.controller.fetchModel(props);
 
-        //The meat of the function: un-sell the buildings.
-        //Since buildings are sold for a 50% refund, we need to un-refund everything
-        for (var i = 0; i < data.val; i += 1) {
-          props.controller.incrementValue(model);
-          props.controller.payPriceForUndoRefund(model);
-        }
-        this.game.render();
-      } else if (data.action === "buyPact") {
-        if (this.getPact("fractured").on) {
-          //should fail if fractured
-          this.game.msg(
-            $I("religion.undo.buy.pact.fractured"),
-            "alert",
-            "undo",
-            true /*noBullet*/,
-          );
-        } else {
-          var pact = this.getPact(data.metaId);
-          var props = {
-            id: pact.name,
-            name: pact.label,
-            description: pact.description,
-            building: pact.name,
-          };
-          props.controller = new com.nuclearunicorn.game.ui.PactsBtnController(
-            this.game,
-          );
-          var model = props.controller.fetchModel(props);
-          model.refundPercentage = 1.0; //full refund for undo
-          props.controller.sellInternal(
-            model,
-            model.metadata.val - data.val,
-            false /*requireSellLink*/,
-          );
-
-          //Un-incur necrocorn debt:
-          if (
-            !model.metadata.notAddDeficit &&
-            this.game.getEffect("pactNecrocornUpfrontCost") <= 0
-          ) {
-            //(Necrocorn debt is not incurred if "pactNecrocornUpfrontCost" is positive)
-            this.pactsManager.necrocornDeficit = Math.max(
-              this.pactsManager.necrocornDeficit - 0.5 * data.val,
-              0,
-            );
-          }
-          //Update effects:
-          if (model.metadata.updatePreDeficitEffects) {
-            model.metadata.updatePreDeficitEffects(this.game);
-          }
-          if (!model.metadata.special) {
-            this.game.upgrade({
-              policies: ["feedingFrenzy"],
-            });
-          }
-          this.getZU("blackPyramid").jammed = false;
-        }
+      //The meat of the function: un-sell the buildings.
+      //Since buildings are sold for a 50% refund, we need to un-refund everything
+      for (var i = 0; i < data.val; i += 1) {
+        props.controller.incrementValue(model);
+        props.controller.payPriceForUndoRefund(model);
       }
       this.game.render();
-    },
-  },
-);
+    } else if (data.action === "buyPact") {
+      if (this.getPact("fractured").on) {
+        //should fail if fractured
+        this.game.msg(
+          $I("religion.undo.buy.pact.fractured"),
+          "alert",
+          "undo",
+          true /*noBullet*/,
+        );
+      } else {
+        var pact = this.getPact(data.metaId);
+        var props = {
+          id: pact.name,
+          name: pact.label,
+          description: pact.description,
+          building: pact.name,
+        };
+        props.controller = new com.nuclearunicorn.game.ui.PactsBtnController(
+          this.game,
+        );
+        var model = props.controller.fetchModel(props);
+        model.refundPercentage = 1.0; //full refund for undo
+        props.controller.sellInternal(
+          model,
+          model.metadata.val - data.val,
+          false /*requireSellLink*/,
+        );
+
+        //Un-incur necrocorn debt:
+        if (
+          !model.metadata.notAddDeficit &&
+          this.game.getEffect("pactNecrocornUpfrontCost") <= 0
+        ) {
+          //(Necrocorn debt is not incurred if "pactNecrocornUpfrontCost" is positive)
+          this.pactsManager.necrocornDeficit = Math.max(
+            this.pactsManager.necrocornDeficit - 0.5 * data.val,
+            0,
+          );
+        }
+        //Update effects:
+        if (model.metadata.updatePreDeficitEffects) {
+          model.metadata.updatePreDeficitEffects(this.game);
+        }
+        if (!model.metadata.special) {
+          this.game.upgrade({
+            policies: ["feedingFrenzy"],
+          });
+        }
+        this.getZU("blackPyramid").jammed = false;
+      }
+    }
+    this.game.render();
+  }
+}
+
+registerClass("classes.managers.ReligionManager", ReligionManager);
 
 class PactsManager {
   constructor(game) {

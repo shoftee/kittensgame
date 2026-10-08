@@ -1095,6 +1095,7 @@ interface UpgradeMetadata {
   name: string;
   val?: number;
   on?: number;
+  effects?: Record<string, number>;
   noStackable?: boolean;
   researched?: boolean;
   unlocked?: boolean;
@@ -1316,6 +1317,8 @@ interface TranscendenceUpgradeMetadata extends UpgradeMetadata {
   name: TranscendenceUpgradeName;
   label: string;
   tier: number;
+  priceRules?: boolean;
+  togglable?: boolean;
 }
 
 type SpaceUpgradeName =
@@ -1392,12 +1395,15 @@ type ZigguratUpgradeName =
 interface ZigguratUpgradeMetadata extends UpgradeMetadata {
   name: ZigguratUpgradeName;
   label: string;
-  limitBuild: boolean;
   prices: ResourcePrice[];
   priceRatio: number;
-  effectsPreDeficit: unknown[];
-  getEffectiveValue(game: GamePage): number;
-  updateEffects(self: ZigguratUpgradeMetadata, game: GamePage): void;
+  effectsPreDeficit?: Record<string, number>;
+  cashPreDeficitEffects?(game: GamePage): void;
+  getEffectiveValue?(game: GamePage): number;
+  updateEffects?(self: ZigguratUpgradeMetadata, game: GamePage): void;
+  simpleEffectNames?: string[];
+  prefixEffectNames?: string[];
+  jammed?: boolean;
 }
 
 /**

@@ -517,6 +517,7 @@ interface ResourcePrice {
   name: ResourceName;
   val: number;
   isTemporary?: boolean;
+  priceRatio?: number;
 }
 
 declare namespace com.nuclearunicorn.game.ui {
