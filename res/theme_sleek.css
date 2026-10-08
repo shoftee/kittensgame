@@ -35,7 +35,7 @@
 }
 
 .scheme_sleek .limited,
-.scheme_sleek .btn.modern.disabled.limited span.btnTitle {
+.scheme_sleek .btn.modern.disabled.limited div.btnTitle {
   color: #b32222;
 }
 

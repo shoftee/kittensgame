@@ -1,6 +1,7 @@
 // Unit tests for ButtonController.
 import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { renderLabel } from "@/test/helpers/render-label";
 import { ButtonController } from "@/src/components/ButtonController";
 
 describe("ButtonController", () => {
@@ -20,7 +21,7 @@ describe("ButtonController", () => {
   describe("getName", () => {
     it("wraps model.options.name in a label when controllerOpts.getName is undefined", () => {
       const model = { options: { name: "Test Button" } };
-      const name = controller.getName(model);
+      const name = renderLabel(controller.getName(model));
       expect(name).toBe(
         '<div class="label"><span class="label-content">Test Button</span></div>',
       );

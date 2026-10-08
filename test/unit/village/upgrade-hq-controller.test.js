@@ -2,6 +2,7 @@
 // upgrade-HQ button.
 // Written test-first to pin behavior before the ES2015 class conversion.
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { renderLabel } from "@/test/helpers/render-label";
 import { UpgradeHQController } from "@/src/components/village/UpgradeHQController";
 
 function mapStub(hqLevel = 1) {
@@ -106,7 +107,7 @@ describe("UpgradeHQController", () => {
       const model = controller.fetchModel({});
 
       expect(model.options).toEqual({});
-      expect(model.name).toContain("$village.btn.upgradeHQ$");
+      expect(renderLabel(model.name)).toContain("$village.btn.upgradeHQ$");
       expect(model.description).toBe("$village.btn.upgradeHQ.desc$");
       expect(model.prices).toEqual([{ name: "manpower", val: 312.5 }]);
     });

@@ -294,12 +294,11 @@
   "challendge.btn.confirmation.msg": "Принять этот вызов и начать новую партию?",
   "challendge.btn.desc": "<br>Получить: {0}<br><br>Будет начата новая партия для принятия этого вызова: {1}",
   "challendge.btn.log.message.on.complete": "Поздравляем! Вызов был выполнен: {0}.",
-  "challendge.btn.name.complete": "{0} (Завершено)",
-  "challendge.btn.name.current": "{0} (Текущий)",
+  "challendge.btn.complete": "Завершено",
+  "challendge.btn.active": "Текущий",
 
   "common.collapse.all": "Схлопнуть всё",
   "common.expand.all": "Развернуть всё",
-  "common.warning": " <span class='genericWarning'>(!)</span>",
 
   "cycle.effects.title": "Эффект цикла",
   "cycle.effects.festival.title": "Фестивальный эффект цикла:",
@@ -1199,8 +1198,8 @@
 
   "space.ground.control.label": "Центр контроля полетов",
   "space.newplanet.log.msg": "Ты достиг новой планеты!",
-  "space.mission.name.inprogress": "{0} (в пути)",
-  "space.mission.name.complete": "{0} (завершено)",
+  "space.mission.inprogress": "в пути",
+  "space.mission.complete": "завершено",
   "space.tab.hide.complete.missions": "Спрятать завершённые полеты",
   "space.centaurusSystemMission.label": "Полет в Систему Кентавра",
   "space.centaurusSystemMission.desc": "Система Кентавра - теплая, но далёкая звёздная система.",

@@ -42,7 +42,7 @@ const WActionButton: React.FC<{
       }}
     >
       <div className="btnContent" title="">
-        <span className="btnTitle" dangerouslySetInnerHTML={{ __html: name }} />
+        <div className="btnTitle" dangerouslySetInnerHTML={{ __html: name }} />
       </div>
       <WTooltipContent target={domNodeRef} left={300}>
         <div className="tooltip-inner">

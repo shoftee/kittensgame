@@ -69,11 +69,11 @@ body.scheme_anthracite.with_background_image,
   background-position: top left;
   border: inset 1px #606060;
 }
-.scheme_anthracite .btn.modern.disabled span.btnTitle {
+.scheme_anthracite .btn.modern.disabled div.btnTitle {
   /* to change only the properties of the button name for buttons disabled */
   color: #808080;
 }
-.scheme_anthracite .btn.modern.disabled.limited span.btnTitle {
+.scheme_anthracite .btn.modern.disabled.limited div.btnTitle {
   /* to change only the properties of the button name for buttons limited */
   color: #d42f2b;
 }
@@ -96,11 +96,11 @@ body.scheme_anthracite.with_background_image,
   box-shadow: 2px 2px 4px #000000;
   text-shadow: 1px 1px 1px #000000;
 }
-.scheme_anthracite .btn.modern:not(.disabled) span.btnTitle {
+.scheme_anthracite .btn.modern:not(.disabled) div.btnTitle {
   /* to change only the properties of the button name for buttons enabled */
   color: #d0d0d0;
 }
-.scheme_anthracite .btn:not(.disabled):hover span.btnTitle {
+.scheme_anthracite .btn:not(.disabled):hover div.btnTitle {
   color: #f0f0f0;
 }
 .scheme_anthracite a {
@@ -627,7 +627,7 @@ body.scheme_anthracite.with_background_image,
   border-radius: 0 0 3px 3px;
 }
 /* Apply the right border radius of the button to the rightmost link */
-.scheme_anthracite .btn.modern span.btnTitle + a,
+.scheme_anthracite .btn.modern div.btnTitle + a,
 .scheme_anthracite .btn.modern:not(.hasSellLink) a.off1Link, /* link minus on buildings buttons */
 .scheme_anthracite .btn.modern:not(.hasSellLink) a.unassignLink {
   /* link minus on kittens jobs buttons */
@@ -853,7 +853,7 @@ body.scheme_anthracite.with_background_image,
 .scheme_anthracite .btn.modern a.auto-off {
   background-image: url("img/theme_anthracite_gear_off.png"); /* source of images for graphic design : Volkeyrn */
 }
-.scheme_anthracite .btn.modern.craftOn span.btnTitle {
+.scheme_anthracite .btn.modern.craftOn div.btnTitle {
   /* all buttons with engineer(s) in workshop tab */
   color: #69b65f;
 }

@@ -54,7 +54,7 @@
 }
 
 .scheme_dark .limited,
-.scheme_dark .btn.modern.disabled.limited span.btnTitle {
+.scheme_dark .btn.modern.disabled.limited div.btnTitle {
   color: #b32222;
 }
 

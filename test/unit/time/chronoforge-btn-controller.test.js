@@ -7,6 +7,7 @@ import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
 import { ChronoforgeBtnController } from "@/src/components/time/ChronoforgeBtnController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
+import { renderLabel } from "@/test/helpers/render-label";
 
 function cfuModel(overrides = {}) {
   return {
@@ -74,15 +75,15 @@ describe("ChronoforgeBtnController", () => {
     it("returns the plain label for an upgrade without delay or heat", () => {
       const model = cfuModel({ label: "Blast Furnace" });
 
-      expect(controller.getName(model)).toContain("Blast Furnace");
-      expect(controller.getName(model)).not.toContain("%]");
+      expect(renderLabel(controller.getName(model))).toContain("Blast Furnace");
+      expect(renderLabel(controller.getName(model))).not.toContain("%]");
     });
 
     it("prefixes a seconds delay while automation is off", () => {
       game.getDisplayValueExt.mockImplementation((val) => String(val));
       const model = cfuModel({ label: "Temporal Press", delayTicks: 50 });
 
-      const name = controller.getName(model);
+      const name = renderLabel(controller.getName(model));
 
       // 50 ticks / 5 tps = 10 seconds
       expect(name).toContain("10$unit.s$");
@@ -96,7 +97,7 @@ describe("ChronoforgeBtnController", () => {
         isAutomationEnabled: true,
       });
 
-      const name = controller.getName(model);
+      const name = renderLabel(controller.getName(model));
 
       const expectedEmoji = String.fromCodePoint(0x1f550 + 50 - 1);
       expect(name).toContain(expectedEmoji);
@@ -107,7 +108,7 @@ describe("ChronoforgeBtnController", () => {
       game.getDisplayValueExt.mockImplementation((val) => String(val));
       const model = cfuModel({ label: "Blast Furnace", heat: 250 });
 
-      const name = controller.getName(model);
+      const name = renderLabel(controller.getName(model));
 
       expect(name).toContain("[250%]");
     });

@@ -2,6 +2,7 @@
 // buttons (WJobsPanel). Each row is one job with assign/unassign link lists.
 import { expect } from "@jest/globals";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { renderLabel } from "@/test/helpers/render-label";
 import { JobButtonController } from "@/src/components/village/JobButtonController";
 
 function jobStub(overrides = {}) {
@@ -69,7 +70,7 @@ describe("JobButtonController", () => {
         job: "woodcutter",
       });
 
-      expect(controller.getName(model)).toBe(
+      expect(renderLabel(controller.getName(model))).toBe(
         '<div class="label"><span class="label-content">Woodcutter</span></div> (12)',
       );
     });

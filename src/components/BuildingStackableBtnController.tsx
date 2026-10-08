@@ -1,4 +1,7 @@
+import * as React from "react";
+
 import { BuildingBtnController } from "./BuildingBtnController";
+import WButtonLabel from "./WButtonLabel";
 
 export abstract class BuildingStackableBtnController<
   M extends BuildingBtnModel = BuildingBtnModel,
@@ -63,13 +66,10 @@ export abstract class BuildingStackableBtnController<
     return super.getLinks(model);
   }
 
-  getName(model: M): string {
+  getName(model: M): React.ReactNode {
     const meta = model.metadata;
 
-    const label =
-      '<div class="label"><span class="label-content">' +
-      meta.label +
-      "</span></div>";
+    const label = <WButtonLabel text={meta.label} />;
 
     let amtClass = "amt";
     if (meta.val >= 10000) {
@@ -79,23 +79,36 @@ export abstract class BuildingStackableBtnController<
     if (!meta.val) {
       return label;
     } else if (meta.noStackable) {
-      return label + "<div>" + $I("btn.complete") + "</div>";
+      return (
+        <>
+          {label}
+          <div>{$I("btn.complete")}</div>
+        </>
+      );
     } else if (meta.togglableOnOff) {
-      return label + '<div class="amt">(' + meta.val + ")</div>";
+      return (
+        <>
+          {label}
+          <div className="amt">({meta.val})</div>
+        </>
+      );
     } else if (meta.togglable && meta.on != meta.val) {
       //do not display redundand 1000/1000 to save real estate
       return (
-        label +
-        '<div class="' +
-        amtClass +
-        '">(' +
-        meta.on +
-        "/" +
-        meta.val +
-        ")</div>"
+        <>
+          {label}
+          <div className={amtClass}>
+            ({meta.on}/{meta.val})
+          </div>
+        </>
       );
     } else {
-      return label + '<div class="amt">(' + meta.on + ")</div>";
+      return (
+        <>
+          {label}
+          <div className="amt">({meta.on})</div>
+        </>
+      );
     }
   }
 

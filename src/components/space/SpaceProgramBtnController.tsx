@@ -1,3 +1,5 @@
+import * as React from "react";
+
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
 export class SpaceProgramBtnController extends BuildingStackableBtnController<
@@ -66,16 +68,23 @@ export class SpaceProgramBtnController extends BuildingStackableBtnController<
     super.updateEnabled(model);
   }
 
-  getName(model: SpaceProgramBtnModel): string {
+  getName(model: SpaceProgramBtnModel): React.ReactNode {
     const meta = model.metadata;
 
     if (meta.val == 0) {
       return meta.label;
-    } else if (meta.on == 0) {
-      return $I("space.mission.name.inprogress", [meta.label]);
-    } else {
-      return $I("space.mission.name.complete", [meta.label]);
     }
+
+    const state =
+      meta.on == 0
+        ? $I("space.mission.inprogress")
+        : $I("space.mission.complete");
+
+    return (
+      <>
+        {meta.label} ({state})
+      </>
+    );
   }
 
   buyItem(model: SpaceProgramBtnModel, event?: Event): BuyItemResult {

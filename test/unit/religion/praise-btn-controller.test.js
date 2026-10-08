@@ -1,5 +1,6 @@
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { PraiseBtnController } from "@/src/components/religion/PraiseBtnController";
+import { renderLabel } from "@/test/helpers/render-label";
 
 describe("PraiseBtnController", () => {
   let game;
@@ -23,13 +24,13 @@ describe("PraiseBtnController", () => {
   });
 
   it("shows the plain name while the faith ratio is zero", () => {
-    const name = controller.getName({ options: {} });
+    const name = renderLabel(controller.getName({ options: {} }));
     expect(name).toBe("$religion.praiseBtn.label$");
   });
 
   it("appends the apocrypha progress once faith starts accumulating", () => {
     game.religion.faithRatio = 0.5;
-    const name = controller.getName({ options: {} });
+    const name = renderLabel(controller.getName({ options: {} }));
     expect(name).toContain("$religion.praiseBtn.label$");
     expect(name).toContain("%]");
   });

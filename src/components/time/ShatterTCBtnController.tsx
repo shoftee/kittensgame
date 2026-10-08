@@ -1,3 +1,5 @@
+import * as React from "react";
+
 import { ButtonController } from "../ButtonController";
 
 type ShatterPrices = { void: number; timeCrystal: number };
@@ -71,10 +73,15 @@ export class ShatterTCBtnController extends ButtonController<
     };
   }
 
-  getName(_model: ButtonModel): string {
-    let name = $I("time.shatter.tc");
+  getName(_model: ButtonModel): React.ReactNode {
+    const name = $I("time.shatter.tc");
     if (this.game.time.heat > this.game.getEffect("heatMax")) {
-      name += $I("common.warning");
+      return (
+        <>
+          {name}
+          <span className="genericWarning">(!)</span>
+        </>
+      );
     }
     return name;
   }

@@ -1,3 +1,4 @@
+import { renderLabel } from "@/test/helpers/render-label";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents, undoHasLabel } from "@/test/helpers/undo";
@@ -60,13 +61,13 @@ describe("ZigguratBtnController", () => {
     it("decorates the marker label with the corruption progress", () => {
       const model = { metadata: { name: "marker", label: "Marker", val: 1 } };
 
-      expect(controller.getName(model)).toBe("Marker [4%] (1)");
+      expect(renderLabel(controller.getName(model))).toBe("Marker [4%] (1)");
     });
 
     it("passes the corruption to the percentage formatter", () => {
       const model = { metadata: { name: "marker", label: "Marker", val: 1 } };
 
-      controller.getName(model);
+      renderLabel(controller.getName(model));
 
       expect(game.toDisplayPercentage).toHaveBeenCalledWith(0.5, 0, true);
     });
@@ -74,7 +75,7 @@ describe("ZigguratBtnController", () => {
     it("falls through to the base label for an unbuilt marker", () => {
       const model = { metadata: { name: "marker", label: "Marker", val: 0 } };
 
-      const name = controller.getName(model);
+      const name = renderLabel(controller.getName(model));
 
       expect(name).toContain("Marker");
       expect(name).not.toContain("[");
@@ -83,7 +84,7 @@ describe("ZigguratBtnController", () => {
     it("falls through for a row whose val is undefined", () => {
       const model = { metadata: { name: "ivoryTower", label: "Ivory Tower" } };
 
-      const name = controller.getName(model);
+      const name = renderLabel(controller.getName(model));
 
       expect(name).toContain("Ivory Tower");
       expect(name).not.toContain("[");

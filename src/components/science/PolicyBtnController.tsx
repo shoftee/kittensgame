@@ -1,4 +1,7 @@
+import * as React from "react";
+
 import { NotStackableBtnController } from "../NotStackableBtnController";
+import WButtonLabel from "../WButtonLabel";
 
 type PolicyBuyEvent = Event & { boughtByQueue?: boolean };
 
@@ -22,14 +25,15 @@ export class PolicyBtnController extends NotStackableBtnController<
     return model.metaCached;
   }
 
-  getName(model: PolicyBtnModel): string {
+  getName(model: PolicyBtnModel): React.ReactNode {
     const meta = model.metadata;
     if (meta.blocked) {
-      const label =
-        '<div class="label"><span class="label-content">' +
-        meta.label +
-        "</span></div>";
-      return label + "<div>" + $I("btn.blocked.capital") + "</div>";
+      return (
+        <>
+          <WButtonLabel text={meta.label} />
+          <div>{$I("btn.blocked.capital")}</div>
+        </>
+      );
     }
 
     return super.getName(model);

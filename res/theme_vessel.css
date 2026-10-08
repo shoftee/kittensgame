@@ -686,7 +686,7 @@ body.scheme_vessel {
   margin-bottom: 0 !important;
 }
 /* Apply the right border radius of the button to the rightmost link */
-.scheme_vessel .btn.modern span.btnTitle + a,
+.scheme_vessel .btn.modern div.btnTitle + a,
 .scheme_vessel .btn.modern:not(.hasSellLink) a.off1Link, /* link minus on buildings buttons */
 .scheme_vessel .btn.modern:not(.hasSellLink) a.unassignLink, /* link minus on kittens jobs buttons */
 .scheme_vessel .btn.modern .btnContent a.rightestLink {
@@ -988,11 +988,11 @@ body.scheme_vessel {
   background-image: url("img/theme_vessel_btn_power_off.png"); /* source of images for graphic design : https://pngtree.com/ Volkeyrn: permanent premium member */
   background-position: left 4px center;
 }
-.scheme_vessel .btn.modern.craftOn span.btnTitle {
+.scheme_vessel .btn.modern.craftOn div.btnTitle {
   /* all buttons with engineer(s) in workshop tab */
   color: #00592d;
 }
-.scheme_vessel .btn.modern.craftOn:hover span.btnTitle {
+.scheme_vessel .btn.modern.craftOn:hover div.btnTitle {
   color: #007b3e;
 }
 .scheme_vessel td.craftStuffPanel > span {

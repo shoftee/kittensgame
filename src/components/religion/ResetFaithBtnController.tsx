@@ -1,15 +1,18 @@
+import * as React from "react";
+
 import { ButtonController } from "../ButtonController";
+import WButtonLabel from "../WButtonLabel";
 
 export class ResetFaithBtnController extends ButtonController {
-  getName(_model: ButtonModel): string {
+  getName(_model: ButtonModel): React.ReactNode {
     const ttPlus1 = this.game.religion.transcendenceTier + 1;
     return (
-      '<div class="label"><span class="label-content">' +
-      $I("religion.adoreBtn.label") +
-      "</span></div>" +
-      (this.game.religion.getRU("transcendence")?.on
-        ? "<div>[×" + ttPlus1 * ttPlus1 + "]</div>"
-        : "")
+      <>
+        <WButtonLabel text={$I("religion.adoreBtn.label")} />
+        {this.game.religion.getRU("transcendence")?.on ? (
+          <div>[×{ttPlus1 * ttPlus1}]</div>
+        ) : null}
+      </>
     );
   }
 

@@ -1,3 +1,5 @@
+import * as React from "react";
+
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
 export class BuildingBtnModernController extends BuildingStackableBtnController<
@@ -32,34 +34,31 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
     return meta;
   }
 
-  getName(model: BuildingBtnModernModel): string {
+  getName(model: BuildingBtnModernModel): React.ReactNode {
     const meta = model.metadata;
     if (meta.name == "magneto" && meta.getPhantomMagnetos) {
       const phantoms = meta.getPhantomMagnetos(meta, this.game);
       if (phantoms) {
-        return (
-          (meta.label as string) +
-          " (" +
-          meta.on +
-          "+" +
-          phantoms +
-          "/" +
-          meta.val +
-          ")"
-        );
+        return `${meta.label} (${meta.on}+${phantoms}/${meta.val})`;
       }
     }
 
-    let name = super.getName(model);
-
     const sim = this.game.village.sim;
-    if (meta.name == "hut" && sim.nextKittenProgress && sim.maxKittens <= 10) {
-      name += " [" + (sim.nextKittenProgress * 100).toFixed() + "%]";
-    }
+    const showProgress =
+      meta.name == "hut" && sim.nextKittenProgress && sim.maxKittens <= 10;
+    const label = super.getName(model);
+    const suffixed = showProgress ? (
+      <>
+        {label} [{(sim.nextKittenProgress * 100).toFixed()}%]
+      </>
+    ) : (
+      label
+    );
+
     if (meta.almostLimited) {
-      name = "* " + name + " *";
+      return <>* {suffixed} *</>;
     }
-    return name;
+    return suffixed;
   }
 
   getPrices(model: BuildingBtnModernModel): ResourcePrice[] {

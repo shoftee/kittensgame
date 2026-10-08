@@ -1,4 +1,7 @@
+import * as React from "react";
+
 import { ButtonController } from "../ButtonController";
+import WButtonLabel from "../WButtonLabel";
 
 export class CraftButtonController extends ButtonController<
   CraftButtonOptions,
@@ -29,7 +32,7 @@ export class CraftButtonController extends ButtonController<
     model.visible = model.craft.unlocked;
   }
 
-  getName(model: CraftBtnModel): string {
+  getName(model: CraftBtnModel): React.ReactNode {
     const craft = model.craft;
     if (
       this.game.science.get("mechanization").researched &&
@@ -45,13 +48,11 @@ export class CraftButtonController extends ButtonController<
       }
 
       return (
-        '<div class="label"><span class="label-content">' +
-        model.craft.label +
-        "</span></div><div>(" +
-        craft.value +
-        ')</div><div class="progress">[' +
-        progressDisplayed +
-        "%]</div>"
+        <>
+          <WButtonLabel text={model.craft.label as string} />
+          <div>({craft.value})</div>
+          <div className="progress">[{progressDisplayed}%]</div>
+        </>
       );
     } else {
       return model.craft.label as string;

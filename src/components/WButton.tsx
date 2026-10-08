@@ -76,10 +76,7 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
       }}
     >
       <div className="btnContent" title="">
-        <span
-          className="btnTitle"
-          dangerouslySetInnerHTML={{ __html: model.name ?? "" }}
-        />
+        <div className="btnTitle">{model.name}</div>
         {(segments ?? []).map((entry, i) =>
           Array.isArray(entry) ? (
             <WDropdownSegment key={i} segments={entry} />

@@ -66,7 +66,7 @@ interface AutoPinnedBtnModel extends ButtonModel<ButtonOptions> {
 
 /** The data model a controller builds from options and refreshes every tick. */
 interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
-  name?: string;
+  name?: React.ReactNode;
   description?: string;
   type?: string;
   visible: boolean;
@@ -507,7 +507,7 @@ interface BuyItemResult {
 
 /** The minimal callback surface the view layer wires through controllerOpts. */
 interface ButtonControllerOpts {
-  getName?: (model: ButtonModel) => string;
+  getName?: (model: ButtonModel) => React.ReactNode;
   updateVisible?: (model: ButtonModel) => void;
   updateEnabled?: (model: ButtonModel) => void;
 }

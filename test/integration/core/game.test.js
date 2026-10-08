@@ -1,4 +1,5 @@
 import hoglasave from "@/test/res/save.js";
+import { renderLabel } from "@/test/helpers/render-label";
 import { ButtonController } from "@/src/components/ButtonController";
 import { ShatterTCBtnController } from "@/src/components/time/ShatterTCBtnController";
 
@@ -1220,7 +1221,7 @@ describe("game", () => {
       const { itemBought, reason } = controller.buyItem(model, null);
       expect(itemBought).toBe(true);
       expect(reason).toBe("item-is-free");
-      expect(handlerResult).toBe(
+      expect(renderLabel(handlerResult)).toBe(
         '<div class="label"><span class="label-content">A</span></div>',
       );
     }

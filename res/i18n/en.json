@@ -370,8 +370,8 @@
   "challendge.btn.desc": "<br>Gain: {0}<br><br>Your game will be reset in order to enable this challenge. {1}",
   "challendge.btn.desc.new": "<br>Gain: {0}",
   "challendge.btn.log.message.on.complete": "Congratulations! You complete the challenge {0}.",
-  "challendge.btn.name.complete": "{0}<div>(✓)</div>",
-  "challendge.btn.name.current": "{0}<div>(Active)</div>",
+  "challendge.btn.complete": "✓",
+  "challendge.btn.active": "Active",
   "challendge.reserves.cryochambers.label": "Cryochambers in reserve: {0}",
   "challendge.reserves.panel.label": "Reserves: Store Resources in a Safe Place",
   "challendge.reserves.panel.reclaim.instructions": "You can reclaim reserves when you are not in any challenge.",
@@ -385,7 +385,6 @@
 
   "common.collapse.all": "Collapse all",
   "common.expand.all": "Expand all",
-  "common.warning": "<span class='genericWarning'>(!)</span>",
   "common.upgrade.available": "<div class=\"upgrade-available\">(^)</div>",
 
   "cycle.effects.title": "Cycle Effects",
@@ -1621,8 +1620,8 @@
 
   "space.ground.control.label": "Ground Control",
   "space.newplanet.log.msg": "You've reached a new planet!",
-  "space.mission.name.inprogress": "{0} (in progress)",
-  "space.mission.name.complete": "{0} (complete)",
+  "space.mission.inprogress": "in progress",
+  "space.mission.complete": "complete",
   "space.tab.hide.complete.missions": "Hide complete missions",
   "space.centaurusSystemMission.label": "Centaurus System Mission",
   "space.centaurusSystemMission.desc": "Centaurus System is a warm faraway star system.",
