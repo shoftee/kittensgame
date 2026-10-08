@@ -127,95 +127,22 @@ class BuildingMeta extends classes.Metadata {
 
 registerClass("classes.BuildingMeta", BuildingMeta);
 
-dojo.declare(
-  "classes.managers.BuildingsManager",
-  com.nuclearunicorn.core.TabManager,
-  {
-    game: null,
+class BuildingsManager extends com.nuclearunicorn.core.TabManager {
+  constructor(game) {
+    super();
 
-    metaCache: null,
+    this.game = game;
+    this.metaCache = {};
 
-    groupBuildings: false,
-    twoRows: false,
+    this.groupBuildings = false;
+    this.twoRows = false;
 
     //pollution things
-    cathPollution: 0,
-    cathPollutionPerTick: 0,
-
-    constructor: function (game) {
-      this.game = game;
-      this.metaCache = {};
-      this.registerMeta(false, this.buildingsData, {
-        getEffect: function (bld, effectName) {
-          var effect = 0;
-          //var bldMeta = self.getBuildingExt(bld.name);
-          //var effectValue = bldMeta.get("effects")[effectName];
-          var effectValue;
-          if (bld.stages) {
-            //some specific hack for stagable buildings
-            if (bld.stage >= bld.stages.length) {
-              bld.stage = bld.stages.length - 1;
-            }
-            var currentStage = bld.stages[bld.stage || 0];
-            if (currentStage.effects) {
-              effectValue = currentStage.effects[effectName];
-            } else {
-              effectValue = bld.effects[effectName];
-            }
-          } else {
-            effectValue = bld.effects[effectName];
-          }
-
-          // Need a better way to do this...
-          if (effectName == "coalRatioGlobal") {
-            effect = effectValue;
-            // Max effects and Ratio effects depends on constructed buildings
-          } else if (
-            (effectName.indexOf("Max", effectName.length - 3) != -1 &&
-              bld.name != "library") ||
-            (bld.name == "biolab" &&
-              effectName.indexOf("Ratio", effectName.length - 5) != -1)
-          ) {
-            effect = effectValue * bld.val;
-          } else {
-            effect = effectValue * bld.on;
-            if (bld.name == "magneto" && effectName == "magnetoRatio") {
-              effect += effectValue * bld.getPhantomMagnetos(bld, game);
-            }
-          }
-
-          //probably not the best place to handle this mechanics
-          //----------- move to separate part? -----------
-          if (
-            (effectName == "productionRatio" || effectName == "magnetoRatio") &&
-            game.resPool.energyCons > game.resPool.energyProd
-          ) {
-            effect *= game.resPool.getEnergyDelta();
-          }
-
-          return effect;
-        },
-      });
-      this.setEffectsCachedExisting();
-    },
-
-    setEffectsCachedExisting: function () {
-      this.inherited(arguments);
-      //register effect names on building stages
-      for (var i = 0; i < this.buildingsData.length; i++) {
-        var building = this.buildingsData[i];
-        if (building.stages) {
-          for (var j = 0; j < building.stages.length; j++) {
-            for (var effectName in building.stages[j].effects) {
-              this.effectsCachedExisting[effectName] = 0;
-            }
-          }
-        }
-      }
-    },
+    this.cathPollution = 0;
+    this.cathPollutionPerTick = 0;
 
     //Use getBuildingGroups if you want a metadata array which is updated based on game-state.
-    buildingGroups: [
+    this.buildingGroups = [
       {
         name: "food",
         title: $I("buildings.group.food"),
@@ -285,11 +212,11 @@ dojo.declare(
           "stasisPod",
         ],
       },
-    ],
+    ];
 
     //Canonical order of the buildings,
     //Buildings missing from this list are rendered last
-    buildingsOrder: [
+    this.buildingsOrder = [
       "field",
       "pasture",
       "aqueduct",
@@ -330,23 +257,9 @@ dojo.declare(
       "zebraForge",
       "ivoryTemple",
       "stasisPod",
-    ],
+    ];
 
-    _buildingsOrderIndex: null,
-
-    /**
-     * @return {Object} Map of building name to its position in buildingsOrder, built once and cached
-     */
-    getBuildingsOrderIndex: function () {
-      if (!this._buildingsOrderIndex) {
-        var index = {};
-        this.buildingsOrder.forEach(function (bldName, position) {
-          index[bldName] = position;
-        });
-        this._buildingsOrderIndex = index;
-      }
-      return this._buildingsOrderIndex;
-    },
+    this._buildingsOrderIndex = null;
 
     /***
      ** STACKABLE BUILDINGS'S SPEC **
@@ -413,7 +326,7 @@ dojo.declare(
      *
      */
 
-    buildingsData: [
+    this.buildingsData = [
       //----------------------------------- Food production ----------------------------------------
       {
         name: "field",
@@ -2680,9 +2593,9 @@ dojo.declare(
           self.effects["tMythrilPerTick"] *= amt;
         },
       },
-    ],
+    ];
 
-    effectsBase: {
+    this.effectsBase = {
       catnipMax: 5000,
       woodMax: 200,
       mineralsMax: 250,
@@ -2701,1036 +2614,1111 @@ dojo.declare(
       hutFakeBought: 0,
       logHouseFakeBought: 0,
       mansionFakeBought: 0, //these 3 are for Post Apocalypse pollution based housing cost increase — using getEffect instead of special handling
-    },
-    pollutionEffects: {
+    };
+    this.pollutionEffects = {
       catnipPollutionRatio: 0,
       pollutionHappines: 0,
       solarRevolutionPollution: 0,
       pollutionDissipationRatio: 1e-7,
       pollutionArrivalSlowdown: 0,
-    },
+    };
 
-    //deprecated, use getBuildingExt
-    get: function (name) {
-      for (var i = 0; i < this.buildingsData.length; i++) {
-        var bld = this.buildingsData[i];
-        if (bld.name == name) {
-          return bld;
+    this.registerMeta(false, this.buildingsData, {
+      getEffect: function (bld, effectName) {
+        var effect = 0;
+        //var bldMeta = self.getBuildingExt(bld.name);
+        //var effectValue = bldMeta.get("effects")[effectName];
+        var effectValue;
+        if (bld.stages) {
+          //some specific hack for stagable buildings
+          if (bld.stage >= bld.stages.length) {
+            bld.stage = bld.stages.length - 1;
+          }
+          var currentStage = bld.stages[bld.stage || 0];
+          if (currentStage.effects) {
+            effectValue = currentStage.effects[effectName];
+          } else {
+            effectValue = bld.effects[effectName];
+          }
+        } else {
+          effectValue = bld.effects[effectName];
+        }
+
+        // Need a better way to do this...
+        if (effectName == "coalRatioGlobal") {
+          effect = effectValue;
+          // Max effects and Ratio effects depends on constructed buildings
+        } else if (
+          (effectName.indexOf("Max", effectName.length - 3) != -1 &&
+            bld.name != "library") ||
+          (bld.name == "biolab" &&
+            effectName.indexOf("Ratio", effectName.length - 5) != -1)
+        ) {
+          effect = effectValue * bld.val;
+        } else {
+          effect = effectValue * bld.on;
+          if (bld.name == "magneto" && effectName == "magnetoRatio") {
+            effect += effectValue * bld.getPhantomMagnetos(bld, game);
+          }
+        }
+
+        //probably not the best place to handle this mechanics
+        //----------- move to separate part? -----------
+        if (
+          (effectName == "productionRatio" || effectName == "magnetoRatio") &&
+          game.resPool.energyCons > game.resPool.energyProd
+        ) {
+          effect *= game.resPool.getEnergyDelta();
+        }
+
+        return effect;
+      },
+    });
+    this.setEffectsCachedExisting();
+  }
+
+  setEffectsCachedExisting() {
+    super.setEffectsCachedExisting();
+    //register effect names on building stages
+    for (var i = 0; i < this.buildingsData.length; i++) {
+      var building = this.buildingsData[i];
+      if (building.stages) {
+        for (var j = 0; j < building.stages.length; j++) {
+          for (var effectName in building.stages[j].effects) {
+            this.effectsCachedExisting[effectName] = 0;
+          }
         }
       }
-      console.error("Could not find building data for '" + name + "'");
-    },
+    }
+  }
 
-    /**
-     * Returns a class wrapper around the building metadata
-     */
-    getBuildingExt: function (name) {
-      var bldExt = this.metaCache[name];
-      if (bldExt) {
+  /**
+   * @return {Object} Map of building name to its position in buildingsOrder, built once and cached
+   */
+  getBuildingsOrderIndex() {
+    if (!this._buildingsOrderIndex) {
+      var index = {};
+      this.buildingsOrder.forEach(function (bldName, position) {
+        index[bldName] = position;
+      });
+      this._buildingsOrderIndex = index;
+    }
+    return this._buildingsOrderIndex;
+  }
+
+  //deprecated, use getBuildingExt
+  get(name) {
+    for (var i = 0; i < this.buildingsData.length; i++) {
+      var bld = this.buildingsData[i];
+      if (bld.name == name) {
+        return bld;
+      }
+    }
+    console.error("Could not find building data for '" + name + "'");
+  }
+
+  /**
+   * Returns a class wrapper around the building metadata
+   */
+  getBuildingExt(name) {
+    var bldExt = this.metaCache[name];
+    if (bldExt) {
+      return bldExt;
+    }
+    for (var i = 0; i < this.buildingsData.length; i++) {
+      var bld = this.buildingsData[i];
+      if (bld.name == name) {
+        var bldExt = new classes.BuildingMeta(bld);
+        this.metaCache[name] = bldExt;
         return bldExt;
       }
-      for (var i = 0; i < this.buildingsData.length; i++) {
-        var bld = this.buildingsData[i];
-        if (bld.name == name) {
-          var bldExt = new classes.BuildingMeta(bld);
-          this.metaCache[name] = bldExt;
-          return bldExt;
-        }
-      }
-    },
+    }
+  }
 
-    /**
-     * Returns a deep copy of all building groups.
-     * @param {boolean} includeNonGroupFilters If enabled, includes extra things like "IW", "Togglable", "All", etc.
-     * 			The UI code treats these as special building groups for the sake of player convenience.
-     * @return An array of buildingGroup objects, which have 3 fields: name (string), title (string), buildings (array of strings)
-     */
-    getBuildingGroups: function (includeNonGroupFilters) {
-      var game = this.game;
-      var groupsArr = [];
+  /**
+   * Returns a deep copy of all building groups.
+   * @param {boolean} includeNonGroupFilters If enabled, includes extra things like "IW", "Togglable", "All", etc.
+   * 			The UI code treats these as special building groups for the sake of player convenience.
+   * @return An array of buildingGroup objects, which have 3 fields: name (string), title (string), buildings (array of strings)
+   */
+  getBuildingGroups(includeNonGroupFilters) {
+    var game = this.game;
+    var groupsArr = [];
 
-      //See renderActiveGroup for how these are handled, since their buildings arrays are empty.
-      if (includeNonGroupFilters) {
-        groupsArr.push({
-          name: "all",
-          title: $I("ui.filter.all"),
-          buildings: [],
-        });
-        groupsArr.push({
-          name: "available",
-          title: $I("ui.filter.available"),
-          buildings: [],
-        });
-        groupsArr.push({
-          name: "allEnabled",
-          title: $I("ui.filter.enabled"),
-          buildings: [],
-        });
-        groupsArr.push({
-          name: "togglable",
-          title: $I("ui.filter.togglable"),
-          buildings: [],
-        });
-
-        if (game.ironWill && game.scienceTab.visible) {
-          groupsArr.push({
-            name: "iw",
-            title: $I("ui.filter.ironWill"),
-            buildings: [],
-          });
-        }
-      }
-
-      //Now, deep-copy this.buildingGroups into groupsArr:
-      this.buildingGroups.forEach(function (bldGroup) {
-        groupsArr.push({
-          name: bldGroup.name,
-          title: bldGroup.title,
-          buildings: bldGroup.buildings.slice(), //Shallow-copy array
-        });
+    //See renderActiveGroup for how these are handled, since their buildings arrays are empty.
+    if (includeNonGroupFilters) {
+      groupsArr.push({
+        name: "all",
+        title: $I("ui.filter.all"),
+        buildings: [],
+      });
+      groupsArr.push({
+        name: "available",
+        title: $I("ui.filter.available"),
+        buildings: [],
+      });
+      groupsArr.push({
+        name: "allEnabled",
+        title: $I("ui.filter.enabled"),
+        buildings: [],
+      });
+      groupsArr.push({
+        name: "togglable",
+        title: $I("ui.filter.togglable"),
+        buildings: [],
       });
 
-      //Apply modifications at runtime such as upgrades which give buildings dual purpose:
-      if (game.workshop.get("energyRifts").researched) {
-        var storageGroup = this.getMeta("storage", groupsArr);
-        storageGroup.buildings.push("accelerator");
+      if (game.ironWill && game.scienceTab.visible) {
+        groupsArr.push({
+          name: "iw",
+          title: $I("ui.filter.ironWill"),
+          buildings: [],
+        });
       }
-      return groupsArr;
-    },
+    }
 
-    /**
-     * Render groups as a flat list of leaves, sorted by buildingsOrder.
-     *
-     * @param {Array} groups Array of buildingGroup objects, as returned by getBuildingGroups
-     * @return {Array} Array of building names, each appearing at most once
-     */
-    unrollBuildingGroups: function (groups) {
-      var leaves = [];
-      var seen = {};
-      var order = this.getBuildingsOrderIndex();
-      var unordered = this.buildingsOrder.length; //buildings missing from buildingsOrder go last
+    //Now, deep-copy this.buildingGroups into groupsArr:
+    this.buildingGroups.forEach(function (bldGroup) {
+      groupsArr.push({
+        name: bldGroup.name,
+        title: bldGroup.title,
+        buildings: bldGroup.buildings.slice(), //Shallow-copy array
+      });
+    });
 
-      groups.forEach(function (bldGroup) {
-        bldGroup.buildings.forEach(function (bldName) {
-          if (seen[bldName]) {
-            return; //another group already pulled in this building, e.g. ziggurat
-          }
-          seen[bldName] = true;
-          leaves.push({
-            name: bldName,
-            order: order[bldName] !== undefined ? order[bldName] : unordered,
-            index: leaves.length, //tiebreaker, keeps the sort stable on any engine
-          });
+    //Apply modifications at runtime such as upgrades which give buildings dual purpose:
+    if (game.workshop.get("energyRifts").researched) {
+      var storageGroup = this.getMeta("storage", groupsArr);
+      storageGroup.buildings.push("accelerator");
+    }
+    return groupsArr;
+  }
+
+  /**
+   * Render groups as a flat list of leaves, sorted by buildingsOrder.
+   *
+   * @param {Array} groups Array of buildingGroup objects, as returned by getBuildingGroups
+   * @return {Array} Array of building names, each appearing at most once
+   */
+  unrollBuildingGroups(groups) {
+    var leaves = [];
+    var seen = {};
+    var order = this.getBuildingsOrderIndex();
+    var unordered = this.buildingsOrder.length; //buildings missing from buildingsOrder go last
+
+    groups.forEach(function (bldGroup) {
+      bldGroup.buildings.forEach(function (bldName) {
+        if (seen[bldName]) {
+          return; //another group already pulled in this building, e.g. ziggurat
+        }
+        seen[bldName] = true;
+        leaves.push({
+          name: bldName,
+          order: order[bldName] !== undefined ? order[bldName] : unordered,
+          index: leaves.length, //tiebreaker, keeps the sort stable on any engine
         });
       });
+    });
 
-      leaves.sort(function (a, b) {
-        return a.order - b.order || a.index - b.index;
-      });
-      return leaves.map(function (leaf) {
-        return leaf.name;
-      });
-    },
+    leaves.sort(function (a, b) {
+      return a.order - b.order || a.index - b.index;
+    });
+    return leaves.map(function (leaf) {
+      return leaf.name;
+    });
+  }
 
-    getAutoProductionRatio: function () {
-      var autoProdRatio = 1;
+  getAutoProductionRatio() {
+    var autoProdRatio = 1;
 
-      //	Solar Revolution
-      autoProdRatio *= 1 + this.game.religion.getSolarRevolutionRatio();
+    //	Solar Revolution
+    autoProdRatio *= 1 + this.game.religion.getSolarRevolutionRatio();
 
-      //	SW
-      var steamworks = this.get("steamworks");
-      var swRatio =
-        steamworks.on > 0
-          ? 1 +
-            steamworks.effects["magnetoBoostRatio"] * this.get("steamworks").on
-          : 1;
-      autoProdRatio *= 1 + this.game.getEffect("magnetoRatio") * swRatio;
+    //	SW
+    var steamworks = this.get("steamworks");
+    var swRatio =
+      steamworks.on > 0
+        ? 1 +
+          steamworks.effects["magnetoBoostRatio"] * this.get("steamworks").on
+        : 1;
+    autoProdRatio *= 1 + this.game.getEffect("magnetoRatio") * swRatio;
 
-      // paragon (25%)
-      autoProdRatio *=
-        1 + this.game.prestige.getParagonProductionRatio() * 0.05;
+    // paragon (25%)
+    autoProdRatio *= 1 + this.game.prestige.getParagonProductionRatio() * 0.05;
 
-      // reactors
-      autoProdRatio *= 1 + this.game.getEffect("productionRatio");
+    // reactors
+    autoProdRatio *= 1 + this.game.getEffect("productionRatio");
 
-      return autoProdRatio;
-      //This function must stay atm for Steel Plants
-    },
+    return autoProdRatio;
+    //This function must stay atm for Steel Plants
+  }
 
-    /**
-     * Since there are now dynamic effects affecting price ratio, it should be calculated there
-     * All direct calls to bld.price ratio should be considered deprecated
-     */
-    getPriceRatio: function (bldName) {
-      var bld = this.getBuildingExt(bldName);
-      return this.getPriceRatioWithAccessor(bld);
-    },
+  /**
+   * Since there are now dynamic effects affecting price ratio, it should be calculated there
+   * All direct calls to bld.price ratio should be considered deprecated
+   */
+  getPriceRatio(bldName) {
+    var bld = this.getBuildingExt(bldName);
+    return this.getPriceRatioWithAccessor(bld);
+  }
 
-    getPriceRatioWithAccessor: function (bld) {
-      var ratio = bld.get("priceRatio");
-      var ratioBase = ratio - 1;
+  getPriceRatioWithAccessor(bld) {
+    var ratio = bld.get("priceRatio");
+    var ratioBase = ratio - 1;
 
-      var ratioDiff =
-        this.game.getEffect(bld.meta.name + "PriceRatio") +
-        this.game.getEffect("priceRatio") +
-        this.game.getEffect("mapPriceReduction");
+    var ratioDiff =
+      this.game.getEffect(bld.meta.name + "PriceRatio") +
+      this.game.getEffect("priceRatio") +
+      this.game.getEffect("mapPriceReduction");
 
-      ratioDiff = this.game.getLimitedDR(ratioDiff, ratioBase);
-      return ratio + ratioDiff;
-    },
+    ratioDiff = this.game.getLimitedDR(ratioDiff, ratioBase);
+    return ratio + ratioDiff;
+  }
 
-    /**
-     * For fucks sake, finally we have a non-concrete dynamic price calculation algorithm
-     * It only took a couple of months. TODO: potential performance impact?
-     */
-    getPrices: function (bldName, additionalBought) {
-      var bld = this.getBuildingExt(bldName);
-      return this.getPricesWithAccessor(bld, additionalBought);
-    },
+  /**
+   * For fucks sake, finally we have a non-concrete dynamic price calculation algorithm
+   * It only took a couple of months. TODO: potential performance impact?
+   */
+  getPrices(bldName, additionalBought) {
+    var bld = this.getBuildingExt(bldName);
+    return this.getPricesWithAccessor(bld, additionalBought);
+  }
 
-    getPricesWithAccessor: function (bld, additionalBought) {
-      additionalBought = additionalBought || 0;
-      var bldPrices = bld.get("prices");
-      var bldName = bld.get("name");
-      var bldVal = bld.get("val");
-      var ratio = this.getPriceRatioWithAccessor(bld);
+  getPricesWithAccessor(bld, additionalBought) {
+    additionalBought = additionalBought || 0;
+    var bldPrices = bld.get("prices");
+    var bldName = bld.get("name");
+    var bldVal = bld.get("val");
+    var ratio = this.getPriceRatioWithAccessor(bld);
 
-      var prices = [];
+    var prices = [];
 
-      var pricesDiscount = this.game.getLimitedDR(
-        this.game.getEffect(bldName + "CostReduction"),
-        1,
-      );
-      var priceModifier = 1 - pricesDiscount;
-      var fakeBought =
-        this.game.getEffect(bldName + "FakeBought") + additionalBought;
+    var pricesDiscount = this.game.getLimitedDR(
+      this.game.getEffect(bldName + "CostReduction"),
+      1,
+    );
+    var priceModifier = 1 - pricesDiscount;
+    var fakeBought =
+      this.game.getEffect(bldName + "FakeBought") + additionalBought;
 
-      // The most simple case of all: priceRules tag is not true and we aren't in unicornTears challenge! Allows early escape patch
-      // TODO: code duplication might be solvable!
-      if (
-        !bld.get("priceRules") &&
-        !this.game.challenges.isActive("unicornTears")
-      ) {
-        for (var i = 0; i < bldPrices.length; i++) {
-          var resPriceDiscount = this.game.getLimitedDR(
-            this.game.getEffect(bldPrices[i].name + "CostReduction"),
-            1,
-          );
-          var resPriceModifier = 1 - resPriceDiscount;
-          var cost =
-            bldPrices[i].val *
-            Math.pow(ratio, bldVal + fakeBought) *
-            priceModifier *
-            resPriceModifier;
-          prices.push({
-            val: cost,
-            name: bldPrices[i].name,
-          });
-        }
-        return prices;
-      }
-      if (bld.get("priceRules")) {
-        if (
-          bldName == "stasisPod" &&
-          this.game.resPool.get("zebras").maxValue < 10
-        ) {
-          bldPrices = bld.get("fewZebrasPrices");
-        }
-        for (var i = 0; i < bldPrices.length; i++) {
-          var resPriceDiscount = this.game.getLimitedDR(
-            this.game.getEffect(bldPrices[i].name + "CostReduction"),
-            1,
-          );
-          var resPriceModifier = 1 - resPriceDiscount;
-          var cost =
-            bldPrices[i].val *
-            Math.pow(ratio, bldVal + fakeBought) *
-            priceModifier *
-            resPriceModifier;
-          if (bldPrices[i].multPriceRatio) {
-            cost *= Math.pow(bldPrices[i].multPriceRatio, bldVal + fakeBought);
-          }
-          prices.push({
-            val: cost,
-            name: bldPrices[i].name,
-          });
-        }
-
-        if (
-          this.game.challenges.isActive("blackSky") &&
-          bldName == "calciner" &&
-          bldVal == 0
-        ) {
-          for (var i = 0; i < prices.length; i++) {
-            prices[i].val *= prices[i].name == "titanium" ? 0 : 11;
-          }
-        }
-        if (
-          this.game.challenges.isActive("pacifism") &&
-          bldName == "steamworks" &&
-          bldVal == 0
-        ) {
-          for (var i = 0; i < prices.length; i++) {
-            if (prices[i].name == "blueprint") {
-              prices[i].val =
-                this.game.challenges.getChallenge("pacifism").on * 5 + 1;
-            }
-          }
-        }
-
-        if (
-          this.game.challenges.isActive("postApocalypse") &&
-          bldName == "field" &&
-          this.getPollutionLevel() >= 5 &&
-          bldVal >=
-            Math.max(
-              95 -
-                this.game.time.getVSU("usedCryochambers").val -
-                this.getPollutionLevel(),
-              7 + (this.game.ironWill ? 8 : 0),
-            )
-        ) {
-          var builtWithUnobtanium = Math.max(
-            bldVal + this.game.time.getVSU("usedCryochambers").val - 100,
-            0,
-          );
-          prices.push({
-            val: 15 * Math.pow(ratio, builtWithUnobtanium),
-            name: "unobtainium",
-            isTemporary: true, //can't exploit buy manipulating pollution in postApocalypse
-          });
-        }
-      } else {
-        for (var i = 0; i < bldPrices.length; i++) {
-          var resPriceDiscount = this.game.getLimitedDR(
-            this.game.getEffect(bldPrices[i].name + "CostReduction"),
-            1,
-          );
-          var resPriceModifier = 1 - resPriceDiscount;
-          var cost =
-            bldPrices[i].val *
-            Math.pow(ratio, bldVal + fakeBought) *
-            priceModifier *
-            resPriceModifier;
-          prices.push({
-            val: cost,
-            name: bldPrices[i].name,
-          });
-        }
-      }
-
-      // unicornTears can't really use the priceRules because it affects basically everything!
-      // But this refactor limited the number of checks for other challenge modifying prices and such
-      if (
-        this.game.challenges.isActive("unicornTears") &&
-        bldVal >
-          0 /*For the purposes of Challenge compatibility, the first one will always have its price unmodified.*/
-      ) {
-        prices = this.applyUnicornTearsPrices(
-          bld,
-          bldName,
-          bldVal,
-          priceModifier,
-          bldPrices,
-          prices,
+    // The most simple case of all: priceRules tag is not true and we aren't in unicornTears challenge! Allows early escape patch
+    // TODO: code duplication might be solvable!
+    if (
+      !bld.get("priceRules") &&
+      !this.game.challenges.isActive("unicornTears")
+    ) {
+      for (var i = 0; i < bldPrices.length; i++) {
+        var resPriceDiscount = this.game.getLimitedDR(
+          this.game.getEffect(bldPrices[i].name + "CostReduction"),
+          1,
         );
+        var resPriceModifier = 1 - resPriceDiscount;
+        var cost =
+          bldPrices[i].val *
+          Math.pow(ratio, bldVal + fakeBought) *
+          priceModifier *
+          resPriceModifier;
+        prices.push({
+          val: cost,
+          name: bldPrices[i].name,
+        });
       }
       return prices;
-    },
-
-    applyUnicornTearsPrices: function (
-      bld,
-      bldName,
-      bldVal,
-      priceModifier,
-      bldPrices,
-      prices,
-    ) {
-      //In the Unicorn Tears Challenge, we give each Bonfire building a price of unicorns, unicorn tears, or alicorns.
+    }
+    if (bld.get("priceRules")) {
       if (
-        bldName == "warehouse" &&
-        bld.get("stage") == 0 /*Affects Warehouses but not Spaceports*/
+        bldName == "stasisPod" &&
+        this.game.resPool.get("zebras").maxValue < 10
       ) {
-        //I don't like having these special cases, but I want to avoid the player getting stuck.
+        bldPrices = bld.get("fewZebrasPrices");
+      }
+      for (var i = 0; i < bldPrices.length; i++) {
+        var resPriceDiscount = this.game.getLimitedDR(
+          this.game.getEffect(bldPrices[i].name + "CostReduction"),
+          1,
+        );
+        var resPriceModifier = 1 - resPriceDiscount;
+        var cost =
+          bldPrices[i].val *
+          Math.pow(ratio, bldVal + fakeBought) *
+          priceModifier *
+          resPriceModifier;
+        if (bldPrices[i].multPriceRatio) {
+          cost *= Math.pow(bldPrices[i].multPriceRatio, bldVal + fakeBought);
+        }
         prices.push({
-          name: "unicorns",
-          val: 2 * bldVal * priceModifier, //Linear (not exponential) scaling
+          val: cost,
+          name: bldPrices[i].name,
+        });
+      }
+
+      if (
+        this.game.challenges.isActive("blackSky") &&
+        bldName == "calciner" &&
+        bldVal == 0
+      ) {
+        for (var i = 0; i < prices.length; i++) {
+          prices[i].val *= prices[i].name == "titanium" ? 0 : 11;
+        }
+      }
+      if (
+        this.game.challenges.isActive("pacifism") &&
+        bldName == "steamworks" &&
+        bldVal == 0
+      ) {
+        for (var i = 0; i < prices.length; i++) {
+          if (prices[i].name == "blueprint") {
+            prices[i].val =
+              this.game.challenges.getChallenge("pacifism").on * 5 + 1;
+          }
+        }
+      }
+
+      if (
+        this.game.challenges.isActive("postApocalypse") &&
+        bldName == "field" &&
+        this.getPollutionLevel() >= 5 &&
+        bldVal >=
+          Math.max(
+            95 -
+              this.game.time.getVSU("usedCryochambers").val -
+              this.getPollutionLevel(),
+            7 + (this.game.ironWill ? 8 : 0),
+          )
+      ) {
+        var builtWithUnobtanium = Math.max(
+          bldVal + this.game.time.getVSU("usedCryochambers").val - 100,
+          0,
+        );
+        prices.push({
+          val: 15 * Math.pow(ratio, builtWithUnobtanium),
+          name: "unobtainium",
+          isTemporary: true, //can't exploit buy manipulating pollution in postApocalypse
+        });
+      }
+    } else {
+      for (var i = 0; i < bldPrices.length; i++) {
+        var resPriceDiscount = this.game.getLimitedDR(
+          this.game.getEffect(bldPrices[i].name + "CostReduction"),
+          1,
+        );
+        var resPriceModifier = 1 - resPriceDiscount;
+        var cost =
+          bldPrices[i].val *
+          Math.pow(ratio, bldVal + fakeBought) *
+          priceModifier *
+          resPriceModifier;
+        prices.push({
+          val: cost,
+          name: bldPrices[i].name,
+        });
+      }
+    }
+
+    // unicornTears can't really use the priceRules because it affects basically everything!
+    // But this refactor limited the number of checks for other challenge modifying prices and such
+    if (
+      this.game.challenges.isActive("unicornTears") &&
+      bldVal >
+        0 /*For the purposes of Challenge compatibility, the first one will always have its price unmodified.*/
+    ) {
+      prices = this.applyUnicornTearsPrices(
+        bld,
+        bldName,
+        bldVal,
+        priceModifier,
+        bldPrices,
+        prices,
+      );
+    }
+    return prices;
+  }
+
+  applyUnicornTearsPrices(
+    bld,
+    bldName,
+    bldVal,
+    priceModifier,
+    bldPrices,
+    prices,
+  ) {
+    //In the Unicorn Tears Challenge, we give each Bonfire building a price of unicorns, unicorn tears, or alicorns.
+    if (
+      bldName == "warehouse" &&
+      bld.get("stage") == 0 /*Affects Warehouses but not Spaceports*/
+    ) {
+      //I don't like having these special cases, but I want to avoid the player getting stuck.
+      prices.push({
+        name: "unicorns",
+        val: 2 * bldVal * priceModifier, //Linear (not exponential) scaling
+        isTemporary: true,
+      });
+    } else if (bldName == "harbor") {
+      //I don't like having these special cases, but I want to avoid the player getting stuck.
+      prices.push({
+        name: "tears",
+        val: 2 * bldVal * priceModifier, //Linear (not exponential) scaling
+        isTemporary: true,
+      });
+    } else {
+      //We use the base price of a building (not affected by policies that reduce resource prices) to calculate the weight:
+      var weight = this.game.challenges
+        .getChallenge("unicornTears")
+        .sumPricesWeighted(bldPrices);
+      if (weight > 0) {
+        //We use a price ratio determined by the Unicorn Tears Challenge.
+        weight *= Math.pow(
+          this.game.getEffect("bonfireTearsPriceRatioChallenge"),
+          bldVal - 1,
+        );
+      }
+      if (weight > 1e9) {
+        prices.push({
+          name: "alicorn",
+          val: (Math.log(weight) - 19.7232) * priceModifier, //With a weight of exactly 1e9, this is just a smidge over 1
           isTemporary: true,
         });
-      } else if (bldName == "harbor") {
-        //I don't like having these special cases, but I want to avoid the player getting stuck.
+      } else if (weight > 100000) {
         prices.push({
           name: "tears",
-          val: 2 * bldVal * priceModifier, //Linear (not exponential) scaling
+          val: (weight / 100000) * priceModifier,
           isTemporary: true,
         });
+      } else if (weight >= 100) {
+        prices.push({
+          name: "unicorns",
+          val: (weight / 100) * priceModifier,
+          isTemporary: true,
+        });
+      }
+      //Else, if the weight is under 100, we don't add anything to the price.
+    }
+    return prices;
+  }
+
+  calculatePollutionEffects() {
+    var POL_LBASE = this.getPollutionLevelBase();
+
+    var pollutionLevel = this.getPollutionLevel();
+    var pollution = this.cathPollution;
+    //post apocalypse effects
+    if (this.game.challenges.isActive("postApocalypse")) {
+      this.game.bld.pollutionEffects["pollutionDissipationRatio"] = 0;
+      if (pollutionLevel > 8) {
+        this.game.bld.effectsBase["hutFakeBought"] = pollutionLevel - 8;
+        this.game.bld.effectsBase["logHouseFakeBought"] = pollutionLevel - 8;
+        this.game.bld.effectsBase["mansionFakeBought"] = pollutionLevel - 8;
       } else {
-        //We use the base price of a building (not affected by policies that reduce resource prices) to calculate the weight:
-        var weight = this.game.challenges
-          .getChallenge("unicornTears")
-          .sumPricesWeighted(bldPrices);
-        if (weight > 0) {
-          //We use a price ratio determined by the Unicorn Tears Challenge.
-          weight *= Math.pow(
-            this.game.getEffect("bonfireTearsPriceRatioChallenge"),
-            bldVal - 1,
-          );
-        }
-        if (weight > 1e9) {
-          prices.push({
-            name: "alicorn",
-            val: (Math.log(weight) - 19.7232) * priceModifier, //With a weight of exactly 1e9, this is just a smidge over 1
-            isTemporary: true,
-          });
-        } else if (weight > 100000) {
-          prices.push({
-            name: "tears",
-            val: (weight / 100000) * priceModifier,
-            isTemporary: true,
-          });
-        } else if (weight >= 100) {
-          prices.push({
-            name: "unicorns",
-            val: (weight / 100) * priceModifier,
-            isTemporary: true,
-          });
-        }
-        //Else, if the weight is under 100, we don't add anything to the price.
+        this.game.bld.effectsBase["hutFakeBought"] = 0;
+        this.game.bld.effectsBase["logHouseFakeBought"] = 0;
+        this.game.bld.effectsBase["mansionFakeBought"] = 0;
       }
-      return prices;
-    },
+    }
 
-    calculatePollutionEffects: function () {
-      var POL_LBASE = this.getPollutionLevelBase();
+    if (pollutionLevel >= 4) {
+      this.pollutionEffects["catnipPollutionRatio"] =
+        this.game.getLimitedDR(-0.5 - 0.1 * Math.log(pollution), 10) / 10;
+      this.pollutionEffects["pollutionHappines"] = -Math.log(pollution) * 1.2;
+      this.pollutionEffects["pollutionArrivalSlowdown"] =
+        Math.log10(this.game.bld.cathPollution) * 1.2;
+      this.pollutionEffects["solarRevolutionPollution"] = -Math.min(
+        (1e-10 * (pollution - POL_LBASE * 1000)) / 9,
+        1,
+      ); //linear HERE AND ONLY HERE
+    } else if (pollutionLevel == 3) {
+      this.pollutionEffects["catnipPollutionRatio"] =
+        this.game.getLimitedDR(-0.5 - 0.1 * Math.log(pollution), 10) / 10;
+      this.pollutionEffects["pollutionHappines"] = -Math.log(pollution) * 1.18;
+      this.pollutionEffects["pollutionArrivalSlowdown"] =
+        Math.log10(this.game.bld.cathPollution) * 1.11;
+      this.pollutionEffects["solarRevolutionPollution"] = 0;
+    } else if (pollutionLevel == 2) {
+      this.pollutionEffects["catnipPollutionRatio"] =
+        this.game.getLimitedDR(-0.5 - 0.1 * Math.log(pollution), 10) / 10;
+      this.pollutionEffects["pollutionHappines"] = -Math.log(pollution) * 1.08;
+      this.pollutionEffects["pollutionArrivalSlowdown"] =
+        pollution >= (POL_LBASE * 100) / 2
+          ? 1 + 1.68e-8 * (pollution - (POL_LBASE * 100) / 2)
+          : 0; //linear
+      this.pollutionEffects["solarRevolutionPollution"] = 0;
+    } else if (pollutionLevel == 1) {
+      this.pollutionEffects["catnipPollutionRatio"] =
+        -0.2 - ((pollution - POL_LBASE) * 0.05) / (POL_LBASE * 10); //linear between -0.2 : -0.25;
 
-      var pollutionLevel = this.getPollutionLevel();
-      var pollution = this.cathPollution;
-      //post apocalypse effects
-      if (this.game.challenges.isActive("postApocalypse")) {
-        this.game.bld.pollutionEffects["pollutionDissipationRatio"] = 0;
-        if (pollutionLevel > 8) {
-          this.game.bld.effectsBase["hutFakeBought"] = pollutionLevel - 8;
-          this.game.bld.effectsBase["logHouseFakeBought"] = pollutionLevel - 8;
-          this.game.bld.effectsBase["mansionFakeBought"] = pollutionLevel - 8;
-        } else {
-          this.game.bld.effectsBase["hutFakeBought"] = 0;
-          this.game.bld.effectsBase["logHouseFakeBought"] = 0;
-          this.game.bld.effectsBase["mansionFakeBought"] = 0;
+      this.pollutionEffects["pollutionHappines"] =
+        pollution >= (POL_LBASE * 10) / 2
+          ? -0.00000032 * (pollution - (POL_LBASE * 10) / 2)
+          : 0; //linear
+      this.pollutionEffects["pollutionArrivalSlowdown"] = 0;
+      this.pollutionEffects["solarRevolutionPollution"] = 0;
+    } else if (pollutionLevel == 0) {
+      //0% at 50% pollution, -20% at lvl 1
+      this.pollutionEffects["catnipPollutionRatio"] =
+        pollution >= POL_LBASE / 2
+          ? (-0.2 * (pollution - POL_LBASE / 2)) / (POL_LBASE / 2)
+          : 0; //linear between 0 : -0.2 with first 50% zero
+      this.pollutionEffects["pollutionHappines"] = 0;
+      this.pollutionEffects["pollutionArrivalSlowdown"] = 0;
+      this.pollutionEffects["solarRevolutionPollution"] = 0;
+    }
+
+    //limit negative ratios with 75%
+    if (this.pollutionEffects["catnipPollutionRatio"] < -0.75) {
+      this.pollutionEffects["catnipPollutionRatio"] = -0.75;
+    }
+  }
+  update() {
+    var rerender = false;
+    for (var i = 0; i < this.buildingsData.length; i++) {
+      var bld = this.buildingsData[i];
+      if (!bld.unlocked) {
+        if (this.isUnlocked(bld)) {
+          bld.unlocked = true;
+          rerender = true;
         }
-      }
-
-      if (pollutionLevel >= 4) {
-        this.pollutionEffects["catnipPollutionRatio"] =
-          this.game.getLimitedDR(-0.5 - 0.1 * Math.log(pollution), 10) / 10;
-        this.pollutionEffects["pollutionHappines"] = -Math.log(pollution) * 1.2;
-        this.pollutionEffects["pollutionArrivalSlowdown"] =
-          Math.log10(this.game.bld.cathPollution) * 1.2;
-        this.pollutionEffects["solarRevolutionPollution"] = -Math.min(
-          (1e-10 * (pollution - POL_LBASE * 1000)) / 9,
-          1,
-        ); //linear HERE AND ONLY HERE
-      } else if (pollutionLevel == 3) {
-        this.pollutionEffects["catnipPollutionRatio"] =
-          this.game.getLimitedDR(-0.5 - 0.1 * Math.log(pollution), 10) / 10;
-        this.pollutionEffects["pollutionHappines"] =
-          -Math.log(pollution) * 1.18;
-        this.pollutionEffects["pollutionArrivalSlowdown"] =
-          Math.log10(this.game.bld.cathPollution) * 1.11;
-        this.pollutionEffects["solarRevolutionPollution"] = 0;
-      } else if (pollutionLevel == 2) {
-        this.pollutionEffects["catnipPollutionRatio"] =
-          this.game.getLimitedDR(-0.5 - 0.1 * Math.log(pollution), 10) / 10;
-        this.pollutionEffects["pollutionHappines"] =
-          -Math.log(pollution) * 1.08;
-        this.pollutionEffects["pollutionArrivalSlowdown"] =
-          pollution >= (POL_LBASE * 100) / 2
-            ? 1 + 1.68e-8 * (pollution - (POL_LBASE * 100) / 2)
-            : 0; //linear
-        this.pollutionEffects["solarRevolutionPollution"] = 0;
-      } else if (pollutionLevel == 1) {
-        this.pollutionEffects["catnipPollutionRatio"] =
-          -0.2 - ((pollution - POL_LBASE) * 0.05) / (POL_LBASE * 10); //linear between -0.2 : -0.25;
-
-        this.pollutionEffects["pollutionHappines"] =
-          pollution >= (POL_LBASE * 10) / 2
-            ? -0.00000032 * (pollution - (POL_LBASE * 10) / 2)
-            : 0; //linear
-        this.pollutionEffects["pollutionArrivalSlowdown"] = 0;
-        this.pollutionEffects["solarRevolutionPollution"] = 0;
-      } else if (pollutionLevel == 0) {
-        //0% at 50% pollution, -20% at lvl 1
-        this.pollutionEffects["catnipPollutionRatio"] =
-          pollution >= POL_LBASE / 2
-            ? (-0.2 * (pollution - POL_LBASE / 2)) / (POL_LBASE / 2)
-            : 0; //linear between 0 : -0.2 with first 50% zero
-        this.pollutionEffects["pollutionHappines"] = 0;
-        this.pollutionEffects["pollutionArrivalSlowdown"] = 0;
-        this.pollutionEffects["solarRevolutionPollution"] = 0;
+      } else {
+        //just in case we patched something (shit happens?)
+        if (!this.isUnlockable(bld)) {
+          bld.unlocked = false;
+        }
       }
 
-      //limit negative ratios with 75%
-      if (this.pollutionEffects["catnipPollutionRatio"] < -0.75) {
-        this.pollutionEffects["catnipPollutionRatio"] = -0.75;
-      }
-    },
-    update: function () {
-      var rerender = false;
-      for (var i = 0; i < this.buildingsData.length; i++) {
-        var bld = this.buildingsData[i];
-        if (!bld.unlocked) {
-          if (this.isUnlocked(bld)) {
-            bld.unlocked = true;
-            rerender = true;
-          }
-        } else {
-          //just in case we patched something (shit happens?)
-          if (!this.isUnlockable(bld)) {
-            bld.unlocked = false;
-          }
+      if (
+        bld.action &&
+        (bld.on > 0 || bld.name == "biolab" || bld.name == "aiCore")
+      ) {
+        var amt = bld.action(bld, this.game);
+        if (typeof amt != "undefined") {
+          bld.lackResConvert = amt != 1 && bld.on != 0;
         }
+      }
+    }
 
+    this.calculatePollutionEffects();
+
+    if (rerender) {
+      this.game.render();
+    }
+  }
+
+  getEffect(effectName) {
+    var effect = 0;
+    for (var i = 0; i < this.meta.length; i++) {
+      var effectMeta = this.getMetaEffect(effectName, this.meta[i]);
+      effect += effectMeta;
+    }
+    return effect;
+  }
+
+  isUnlocked(building) {
+    if (!this.isUnlockable(building)) {
+      return false;
+    }
+
+    var isUnlocked = true;
+
+    var building = new classes.BuildingMeta(building).getMeta();
+    var unlockRatio = building.unlockRatio;
+
+    if (building.prices.length && typeof unlockRatio == "number") {
+      for (var i = 0; i < building.prices.length; i++) {
+        var price = building.prices[i];
+        var res = this.game.resPool.get(price.name);
+
+        if (res.value < price.val * unlockRatio) {
+          // 30% required to unlock structure
+          isUnlocked = false;
+          break;
+        }
+      }
+    }
+
+    return isUnlocked;
+  }
+
+  isUnlockable(building) {
+    return building.defaultUnlockable || building.unlockable;
+  }
+
+  save(saveData) {
+    saveData.buildings = this.filterMetadata(
+      this.buildingsData,
+      [
+        "name",
+        "unlocked",
+        "val",
+        "on",
+        "stage",
+        "jammed",
+        "isAutomationEnabled",
+      ],
+      function (key, value) {
+        //discard empty props
+        if (key == "val" || key == "on") {
+          return value === 0 ? undefined : value;
+        }
         if (
-          bld.action &&
-          (bld.on > 0 || bld.name == "biolab" || bld.name == "aiCore")
+          key == "unlocked" ||
+          key == "jammed" /*isAutomationEnabled is true by default*/
         ) {
-          var amt = bld.action(bld, this.game);
-          if (typeof amt != "undefined") {
-            bld.lackResConvert = amt != 1 && bld.on != 0;
-          }
+          return value === false ? undefined : value;
+        }
+        return value;
+      },
+    );
+    if (!saveData.bldData) {
+      saveData.bldData = {};
+    }
+    saveData.bldData.groupBuildings = this.groupBuildings;
+    saveData.bldData.twoRows = this.twoRows;
+    saveData.cathPollution = this.cathPollution;
+  }
+
+  load(saveData) {
+    this.groupBuildings = saveData.bldData
+      ? saveData.bldData.groupBuildings
+      : false;
+    this.twoRows = saveData.bldData ? saveData.bldData.twoRows : false;
+    this.loadMetadata(this.buildingsData, saveData.buildings, "buildings");
+    this.cathPollution = saveData.cathPollution || 0;
+    this.calculatePollutionEffects();
+  }
+
+  resetState() {
+    for (var i = 0; i < this.buildingsData.length; i++) {
+      var bld = this.buildingsData[i];
+
+      bld.unlocked = false;
+      bld.unlockable = bld.defaultUnlockable || false;
+
+      if (typeof bld.stages == "object") {
+        bld.stage = 0;
+        for (var j = 1; j < bld.stages.length; j++) {
+          //stages[0] should always be unlocked
+          bld.stages[j].stageUnlocked = false;
         }
       }
 
-      this.calculatePollutionEffects();
-
-      if (rerender) {
-        this.game.render();
-      }
-    },
-
-    getEffect: function (effectName) {
-      var effect = 0;
-      for (var i = 0; i < this.meta.length; i++) {
-        var effectMeta = this.getMetaEffect(effectName, this.meta[i]);
-        effect += effectMeta;
-      }
-      return effect;
-    },
-
-    isUnlocked: function (building) {
-      if (!this.isUnlockable(building)) {
-        return false;
+      if (bld.jammed != undefined) {
+        bld.jammed = false;
       }
 
-      var isUnlocked = true;
+      this.resetStateStackable(bld);
+    }
 
-      var building = new classes.BuildingMeta(building).getMeta();
-      var unlockRatio = building.unlockRatio;
-
-      if (building.prices.length && typeof unlockRatio == "number") {
-        for (var i = 0; i < building.prices.length; i++) {
-          var price = building.prices[i];
-          var res = this.game.resPool.get(price.name);
-
-          if (res.value < price.val * unlockRatio) {
-            // 30% required to unlock structure
-            isUnlocked = false;
-            break;
-          }
-        }
-      }
-
-      return isUnlocked;
-    },
-
-    isUnlockable: function (building) {
-      return building.defaultUnlockable || building.unlockable;
-    },
-
-    save: function (saveData) {
-      saveData.buildings = this.filterMetadata(
-        this.buildingsData,
-        [
-          "name",
-          "unlocked",
-          "val",
-          "on",
-          "stage",
-          "jammed",
-          "isAutomationEnabled",
-        ],
-        function (key, value) {
-          //discard empty props
-          if (key == "val" || key == "on") {
-            return value === 0 ? undefined : value;
-          }
-          if (
-            key == "unlocked" ||
-            key == "jammed" /*isAutomationEnabled is true by default*/
-          ) {
-            return value === false ? undefined : value;
-          }
-          return value;
-        },
-      );
-      if (!saveData.bldData) {
-        saveData.bldData = {};
-      }
-      saveData.bldData.groupBuildings = this.groupBuildings;
-      saveData.bldData.twoRows = this.twoRows;
-      saveData.cathPollution = this.cathPollution;
-    },
-
-    load: function (saveData) {
-      this.groupBuildings = saveData.bldData
-        ? saveData.bldData.groupBuildings
-        : false;
-      this.twoRows = saveData.bldData ? saveData.bldData.twoRows : false;
-      this.loadMetadata(this.buildingsData, saveData.buildings, "buildings");
-      this.cathPollution = saveData.cathPollution || 0;
-      this.calculatePollutionEffects();
-    },
-
-    resetState: function () {
-      for (var i = 0; i < this.buildingsData.length; i++) {
-        var bld = this.buildingsData[i];
-
-        bld.unlocked = false;
-        bld.unlockable = bld.defaultUnlockable || false;
-
-        if (typeof bld.stages == "object") {
-          bld.stage = 0;
-          for (var j = 1; j < bld.stages.length; j++) {
-            //stages[0] should always be unlocked
-            bld.stages[j].stageUnlocked = false;
-          }
-        }
-
-        if (bld.jammed != undefined) {
-          bld.jammed = false;
-        }
-
-        this.resetStateStackable(bld);
-      }
-
-      this.cathPollution = 0;
-      this.cathPollutionPerTick = 0;
-    },
-    //pollution functions:
-    getCleanEnergy: function () {
-      var solarFarm = this.getBuildingExt("pasture").meta;
-      var hydroPlant = this.getBuildingExt("aqueduct").meta;
-      var reactor = this.getBuildingExt("reactor").meta;
-      var sattelite = this.game.space.getBuilding("sattelite");
-      var cleanEnergyProduced =
-        solarFarm.stage == 1 && solarFarm.stages[1].effects
-          ? solarFarm.stages[1].effects["energyProduction"] * solarFarm.on
-          : 0;
-      cleanEnergyProduced +=
-        hydroPlant.stage == 1 && hydroPlant.stages[1].effects
-          ? hydroPlant.stages[1].effects["energyProduction"] * hydroPlant.on
-          : 0;
-      cleanEnergyProduced +=
-        (reactor.effects["energyProduction"] * reactor.on) / 2;
-      cleanEnergyProduced +=
-        sattelite.effects["energyProduction"] * sattelite.on;
-      return cleanEnergyProduced;
-    },
-    getPollutingEnergy: function () {
-      var magneto = this.getBuildingExt("magneto").meta;
-      var steamworks = this.getBuildingExt("steamworks").meta;
-      var polutinEnergy =
-        magneto.effects["energyProduction"] * magneto.on +
-        steamworks.effects["energyProduction"] * steamworks.on;
-      return polutinEnergy;
-    },
-    getCleanEnergyProdRatio: function () {
-      if (!(this.getCleanEnergy() + this.getPollutingEnergy())) {
-        return 0;
-      }
-      return (
-        this.getCleanEnergy() /
-        (this.getCleanEnergy() + this.getPollutingEnergy())
-      );
-    },
-    getPollutionRatio: function () {
-      return 1 - this.getCleanEnergyProdRatio() / 2;
-    },
-
-    getPollutionLevelBase: function () {
-      return 10000000;
-    },
-
-    getPollutionLevel: function (cathPollution) {
-      if (cathPollution == undefined) {
-        cathPollution = this.cathPollution;
-      }
-      if (cathPollution <= 0) {
-        return 0;
-      }
-      return Math.max(
-        Math.floor(
-          Math.log10((cathPollution * 10) / this.getPollutionLevelBase()),
-        ),
-        0,
-      );
-    },
-
-    getDetailedPollutionInfo: function () {
-      var html = "";
-
-      var currentCathPollution = this.game.bld.cathPollution;
-      var currenCathPerTickPollution = this.game.bld.cathPollutionPerTick;
-
-      html =
-        "Pollution is " +
-        Math.floor(currentCathPollution) +
-        " (" +
-        this.game.getDisplayValueExt(currentCathPollution) +
-        ") " +
-        "<br>Polution per tick is " +
-        Math.floor(currenCathPerTickPollution);
-
-      var pollutionLevel = this.game.bld.getPollutionLevel();
-      html += "<br>Pollution level is " + pollutionLevel;
-
-      if (pollutionLevel >= 0) {
-        html +=
-          "<br>Pollution future effects might be at this pollution level:";
-        html += "<br>— Less catnip production";
-        if (pollutionLevel >= 1) {
-          html +=
-            "<br>— Less kitten happines: " +
-            this.game.bld.pollutionEffects["pollutionHappines"] +
-            "%";
-        }
-        if (pollutionLevel >= 2) {
-          html +=
-            "<br>— Kittens arrive " +
-            this.game.bld.pollutionEffects["pollutionArrivalSlowdown"] +
-            " times slower.";
-        }
-        if (pollutionLevel > 4) {
-          html += "<br>— SR effect doesn't apply to wood and catnip";
-        } else if (pollutionLevel >= 3) {
-          html += "<br>— Less SR effect on wood and catnip";
-        }
-      }
-      if (currenCathPerTickPollution < 0 && currentCathPollution) {
-        var toZero =
-          -currentCathPollution /
-          currenCathPerTickPollution /
-          this.game.calendar.ticksPerDay;
-        html += "<br> To zero " + this.game.toDisplaySeconds(toZero.toFixed());
-      } else if (currenCathPerTickPollution > 0) {
-        var toNextLevel =
-          (Math.pow(10, 1 + pollutionLevel) *
-            this.game.bld.getPollutionLevelBase() -
-            currentCathPollution) /
-          currenCathPerTickPollution /
-          this.game.calendar.ticksPerDay;
-        html +=
-          "<br> To next level " +
-          this.game.toDisplaySeconds(toNextLevel.toFixed());
-      }
-
-      return html;
-    },
-
-    //============ dev =============
-    devAddStorage: function () {
-      this.get("warehouse").val += 10;
-      this.get("warehouse").on += 10;
-      this.get("barn").val += 10;
-      this.get("barn").on += 10;
-      this.get("harbor").val += 10;
-      this.get("harbor").on += 10;
-    },
-
-    gatherCatnip: function () {
-      this.game.resPool.get("catnip").value++;
-    },
-
-    refineCatnip: function () {
-      var craftRatio = this.game.getResCraftRatio("wood");
-      var actualAmtGained = this.game.resPool.addResEvent(
-        "wood",
-        1 + craftRatio,
-      );
-
-      //Add an undo event:
-      var isEnriched = this.game.workshop.get("advancedRefinement").researched;
-      var undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.game.workshop.id,
-        {
-          //This is a crafting event, so its undo should be with the crafting manager
-          metaId: "wood",
-          resGainedAmt: actualAmtGained,
-          resSpent: [{ name: "catnip", val: isEnriched ? 50 : 100 }],
-        },
-        $I("ui.undo.workshop.craft", [
-          this.game.getDisplayValueExt(actualAmtGained),
-          this.game.resPool.get("wood").title,
-        ]),
-      );
-    },
-
-    getUndissipatedPollutionPerTick: function () {
-      return (
-        this.game.getEffect("cathPollutionPerTickProd") *
-          this.getPollutionRatio() *
-          (1 + this.game.getEffect("cathPollutionRatio")) +
-        this.game.getEffect("cathPollutionPerTickCon")
-      );
-    },
-    cacheCathPollutionPerTick: function () {
-      //Avoid NaN errors if cathPollution is infinite by setting dissipation to 0
-      var dissipation = isFinite(this.cathPollution)
-        ? this.cathPollution *
-          this.pollutionEffects["pollutionDissipationRatio"]
+    this.cathPollution = 0;
+    this.cathPollutionPerTick = 0;
+  }
+  //pollution functions:
+  getCleanEnergy() {
+    var solarFarm = this.getBuildingExt("pasture").meta;
+    var hydroPlant = this.getBuildingExt("aqueduct").meta;
+    var reactor = this.getBuildingExt("reactor").meta;
+    var sattelite = this.game.space.getBuilding("sattelite");
+    var cleanEnergyProduced =
+      solarFarm.stage == 1 && solarFarm.stages[1].effects
+        ? solarFarm.stages[1].effects["energyProduction"] * solarFarm.on
         : 0;
-      this.cathPollutionPerTick =
-        this.getUndissipatedPollutionPerTick() - dissipation;
-    },
-    getEquilibriumPollution: function () {
-      //returns pollution value at which pollutionDissipationRatio will make pollutionPerTick equal to 0, or -1 if such value doesn't exits
-      if (this.pollutionEffects["pollutionDissipationRatio"]) {
-        return (
-          this.getUndissipatedPollutionPerTick() /
-          this.pollutionEffects["pollutionDissipationRatio"]
-        );
-      } else if (this.cathPollutionPerTick < 0) {
-        return 0;
-      } else if (this.cathPollutionPerTick == 0) {
-        return this.cathPollution;
-      } else if (this.cathPollutionPerTick > 0) {
-        return Number.POSITIVE_INFINITY;
-      } else {
-        console.log("No equilibrium found");
-        return -1;
+    cleanEnergyProduced +=
+      hydroPlant.stage == 1 && hydroPlant.stages[1].effects
+        ? hydroPlant.stages[1].effects["energyProduction"] * hydroPlant.on
+        : 0;
+    cleanEnergyProduced +=
+      (reactor.effects["energyProduction"] * reactor.on) / 2;
+    cleanEnergyProduced += sattelite.effects["energyProduction"] * sattelite.on;
+    return cleanEnergyProduced;
+  }
+  getPollutingEnergy() {
+    var magneto = this.getBuildingExt("magneto").meta;
+    var steamworks = this.getBuildingExt("steamworks").meta;
+    var polutinEnergy =
+      magneto.effects["energyProduction"] * magneto.on +
+      steamworks.effects["energyProduction"] * steamworks.on;
+    return polutinEnergy;
+  }
+  getCleanEnergyProdRatio() {
+    if (!(this.getCleanEnergy() + this.getPollutingEnergy())) {
+      return 0;
+    }
+    return (
+      this.getCleanEnergy() /
+      (this.getCleanEnergy() + this.getPollutingEnergy())
+    );
+  }
+  getPollutionRatio() {
+    return 1 - this.getCleanEnergyProdRatio() / 2;
+  }
+
+  getPollutionLevelBase() {
+    return 10000000;
+  }
+
+  getPollutionLevel(cathPollution) {
+    if (cathPollution == undefined) {
+      cathPollution = this.cathPollution;
+    }
+    if (cathPollution <= 0) {
+      return 0;
+    }
+    return Math.max(
+      Math.floor(
+        Math.log10((cathPollution * 10) / this.getPollutionLevelBase()),
+      ),
+      0,
+    );
+  }
+
+  getDetailedPollutionInfo() {
+    var html = "";
+
+    var currentCathPollution = this.game.bld.cathPollution;
+    var currenCathPerTickPollution = this.game.bld.cathPollutionPerTick;
+
+    html =
+      "Pollution is " +
+      Math.floor(currentCathPollution) +
+      " (" +
+      this.game.getDisplayValueExt(currentCathPollution) +
+      ") " +
+      "<br>Polution per tick is " +
+      Math.floor(currenCathPerTickPollution);
+
+    var pollutionLevel = this.game.bld.getPollutionLevel();
+    html += "<br>Pollution level is " + pollutionLevel;
+
+    if (pollutionLevel >= 0) {
+      html += "<br>Pollution future effects might be at this pollution level:";
+      html += "<br>— Less catnip production";
+      if (pollutionLevel >= 1) {
+        html +=
+          "<br>— Less kitten happines: " +
+          this.game.bld.pollutionEffects["pollutionHappines"] +
+          "%";
       }
-    },
-    setEquilibriumPollution: function () {
-      var equilibriumPollution = this.getEquilibriumPollution();
-      if (equilibriumPollution != -1) {
-        this.cathPollution = equilibriumPollution;
+      if (pollutionLevel >= 2) {
+        html +=
+          "<br>— Kittens arrive " +
+          this.game.bld.pollutionEffects["pollutionArrivalSlowdown"] +
+          " times slower.";
       }
-    },
-    cathPollutionFastForward: function (ticks, simplified) {
-      if (simplified || !this.pollutionEffects["pollutionDissipationRatio"]) {
-        this.cathPollution += this.cathPollutionPerTick * ticks;
-      } else {
-        /*t = time in ticks, p = pollution, UPPT — undissipated pollution per tick, pdr — pollution dissipation ratio
+      if (pollutionLevel > 4) {
+        html += "<br>— SR effect doesn't apply to wood and catnip";
+      } else if (pollutionLevel >= 3) {
+        html += "<br>— Less SR effect on wood and catnip";
+      }
+    }
+    if (currenCathPerTickPollution < 0 && currentCathPollution) {
+      var toZero =
+        -currentCathPollution /
+        currenCathPerTickPollution /
+        this.game.calendar.ticksPerDay;
+      html += "<br> To zero " + this.game.toDisplaySeconds(toZero.toFixed());
+    } else if (currenCathPerTickPollution > 0) {
+      var toNextLevel =
+        (Math.pow(10, 1 + pollutionLevel) *
+          this.game.bld.getPollutionLevelBase() -
+          currentCathPollution) /
+        currenCathPerTickPollution /
+        this.game.calendar.ticksPerDay;
+      html +=
+        "<br> To next level " +
+        this.game.toDisplaySeconds(toNextLevel.toFixed());
+    }
+
+    return html;
+  }
+
+  //============ dev =============
+  devAddStorage() {
+    this.get("warehouse").val += 10;
+    this.get("warehouse").on += 10;
+    this.get("barn").val += 10;
+    this.get("barn").on += 10;
+    this.get("harbor").val += 10;
+    this.get("harbor").on += 10;
+  }
+
+  gatherCatnip() {
+    this.game.resPool.get("catnip").value++;
+  }
+
+  refineCatnip() {
+    var craftRatio = this.game.getResCraftRatio("wood");
+    var actualAmtGained = this.game.resPool.addResEvent("wood", 1 + craftRatio);
+
+    //Add an undo event:
+    var isEnriched = this.game.workshop.get("advancedRefinement").researched;
+    var undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.workshop.id,
+      {
+        //This is a crafting event, so its undo should be with the crafting manager
+        metaId: "wood",
+        resGainedAmt: actualAmtGained,
+        resSpent: [{ name: "catnip", val: isEnriched ? 50 : 100 }],
+      },
+      $I("ui.undo.workshop.craft", [
+        this.game.getDisplayValueExt(actualAmtGained),
+        this.game.resPool.get("wood").title,
+      ]),
+    );
+  }
+
+  getUndissipatedPollutionPerTick() {
+    return (
+      this.game.getEffect("cathPollutionPerTickProd") *
+        this.getPollutionRatio() *
+        (1 + this.game.getEffect("cathPollutionRatio")) +
+      this.game.getEffect("cathPollutionPerTickCon")
+    );
+  }
+  cacheCathPollutionPerTick() {
+    //Avoid NaN errors if cathPollution is infinite by setting dissipation to 0
+    var dissipation = isFinite(this.cathPollution)
+      ? this.cathPollution * this.pollutionEffects["pollutionDissipationRatio"]
+      : 0;
+    this.cathPollutionPerTick =
+      this.getUndissipatedPollutionPerTick() - dissipation;
+  }
+  getEquilibriumPollution() {
+    //returns pollution value at which pollutionDissipationRatio will make pollutionPerTick equal to 0, or -1 if such value doesn't exits
+    if (this.pollutionEffects["pollutionDissipationRatio"]) {
+      return (
+        this.getUndissipatedPollutionPerTick() /
+        this.pollutionEffects["pollutionDissipationRatio"]
+      );
+    } else if (this.cathPollutionPerTick < 0) {
+      return 0;
+    } else if (this.cathPollutionPerTick == 0) {
+      return this.cathPollution;
+    } else if (this.cathPollutionPerTick > 0) {
+      return Number.POSITIVE_INFINITY;
+    } else {
+      console.log("No equilibrium found");
+      return -1;
+    }
+  }
+  setEquilibriumPollution() {
+    var equilibriumPollution = this.getEquilibriumPollution();
+    if (equilibriumPollution != -1) {
+      this.cathPollution = equilibriumPollution;
+    }
+  }
+  cathPollutionFastForward(ticks, simplified) {
+    if (simplified || !this.pollutionEffects["pollutionDissipationRatio"]) {
+      this.cathPollution += this.cathPollutionPerTick * ticks;
+    } else {
+      /*t = time in ticks, p = pollution, UPPT — undissipated pollution per tick, pdr — pollution dissipation ratio
 			solved differential equation:
 				p(t = 0) = this.cathPollution
 				d(p)/dt = UPPT + pdr * p
 			*/
-        var pdr = -this.pollutionEffects["pollutionDissipationRatio"];
-        var expon = Math.exp(pdr * ticks);
-        var uppt = this.getUndissipatedPollutionPerTick();
-        this.cathPollution = Math.max(
-          ((this.cathPollution * pdr + uppt) * expon - uppt) / pdr,
-          0,
+      var pdr = -this.pollutionEffects["pollutionDissipationRatio"];
+      var expon = Math.exp(pdr * ticks);
+      var uppt = this.getUndissipatedPollutionPerTick();
+      this.cathPollution = Math.max(
+        ((this.cathPollution * pdr + uppt) * expon - uppt) / pdr,
+        0,
+      );
+    }
+  }
+  gflopsFastForward(ticks) {
+    var game = this.game;
+    var aiCore = this.get("aiCore");
+    var gflopsProduced =
+      aiCore.effects["gflopsPerTickBase"] * aiCore.on * ticks;
+    game.resPool.get("gflops").value += gflopsProduced;
+  }
+
+  fastforward(daysOffset) {
+    var game = this.game;
+
+    this.cacheCathPollutionPerTick();
+    this.cathPollutionFastForward(daysOffset * game.calendar.ticksPerDay);
+
+    if (game.opts.enableRedshiftGflops) {
+      this.gflopsFastForward(daysOffset * game.calendar.ticksPerDay);
+    }
+
+    var steamworks = this.get("steamworks");
+    if (
+      steamworks.on < 1 ||
+      !game.workshop.get("factoryAutomation").researched
+    ) {
+      return;
+    }
+
+    if (steamworks.isAutomationEnabled == null) {
+      steamworks.isAutomationEnabled = true;
+    }
+
+    var wood = game.resPool.get("wood");
+    var minerals = game.resPool.get("minerals");
+    var iron = game.resPool.get("iron");
+
+    if (wood.maxValue == 0 || minerals.maxValue == 0) {
+      // Hack to prevent factory automation from starting
+      // when the page is first loaded, before caps are
+      return;
+    }
+
+    var baseAutomationRate = 0.02;
+    // Cap automation at 90% of resource cap to prevent trying to craft more than you have
+    var automationRate = Math.min(
+      baseAutomationRate * (steamworks.on + 1),
+      0.9,
+    );
+
+    var automationDelay =
+      (this.game.calendar.daysPerSeason * this.game.calendar.seasonsPerYear) /
+      (this.game.workshop.get("advancedAutomation").researched ? 2 : 1);
+    var numberOfAutomations = Math.floor(daysOffset / automationDelay);
+
+    function newCrafter(consumedResource, craftedResourceName, isAllowed) {
+      var consumableQuantity = consumedResource.value;
+      var consumableQuantityThreshold =
+        consumedResource.maxValue * (1 - baseAutomationRate);
+      var price = game.workshop.getCraft(craftedResourceName).prices[0].val;
+
+      var numberOfCrafts = 0;
+      var numberOfCraftsForCurrentAutomation = 0;
+      var remainingAutomations = numberOfAutomations;
+      while (
+        isAllowed &&
+        remainingAutomations-- > 0 &&
+        consumableQuantity >= consumableQuantityThreshold &&
+        (numberOfCraftsForCurrentAutomation = Math.floor(
+          (Math.min(consumableQuantity, consumedResource.maxValue) *
+            automationRate) /
+            price,
+        )) > 0
+      ) {
+        numberOfCrafts += numberOfCraftsForCurrentAutomation;
+        consumableQuantity -= numberOfCraftsForCurrentAutomation * price;
+      }
+
+      return {
+        numberOfCrafts: numberOfCrafts,
+        craft: function () {
+          if (this.numberOfCrafts > 0) {
+            game.workshop.craft(craftedResourceName, this.numberOfCrafts);
+          }
+        },
+      };
+    }
+
+    var beamCrafter = newCrafter(wood, "beam", true);
+    var slabCrafter = newCrafter(minerals, "slab", true);
+    var plateCrafter = newCrafter(
+      iron,
+      "plate",
+      game.workshop.get("pneumaticPress").researched,
+    );
+
+    if (
+      beamCrafter.numberOfCrafts == 0 &&
+      slabCrafter.numberOfCrafts == 0 &&
+      plateCrafter.numberOfCrafts == 0
+    ) {
+      return;
+    }
+
+    //Jam until next year
+    steamworks.jammed = true;
+
+    if (!steamworks.isAutomationEnabled) {
+      return;
+    }
+
+    plateCrafter.craft();
+    slabCrafter.craft();
+    beamCrafter.craft();
+  }
+
+  undo(data) {
+    var metaId = data.metaId,
+      amt = data.val;
+
+    var bldMetaRaw = this.get(metaId),
+      bld = new classes.BuildingMeta(bldMetaRaw).getMeta();
+
+    //This is probably the most up-to-date and problemless way to manage building models due to the layers and layers
+    //and layes	of legacy abstractions. I am not happy with it, but c'est la vie.
+    if (data.action == "build") {
+      var props = {
+        key: bld.name,
+        name: bld.label,
+        description: bld.description,
+        building: bld.name,
+      };
+      if (typeof bld.stages == "object") {
+        props.controller = new classes.ui.btn.StagingBldBtnController(
+          this.game,
+        );
+      } else {
+        props.controller = new classes.ui.btn.BuildingBtnModernController(
+          this.game,
         );
       }
-    },
-    gflopsFastForward: function (ticks) {
-      var game = this.game;
-      var aiCore = this.get("aiCore");
-      var gflopsProduced =
-        aiCore.effects["gflopsPerTickBase"] * aiCore.on * ticks;
-      game.resPool.get("gflops").value += gflopsProduced;
-    },
+      var model = props.controller.fetchModel(props);
+      model.refundPercentage = 1.0; //full refund for undo
 
-    fastforward: function (daysOffset) {
-      var game = this.game;
-
-      this.cacheCathPollutionPerTick();
-      this.cathPollutionFastForward(daysOffset * game.calendar.ticksPerDay);
-
-      if (game.opts.enableRedshiftGflops) {
-        this.gflopsFastForward(daysOffset * game.calendar.ticksPerDay);
-      }
-
-      var steamworks = this.get("steamworks");
-      if (
-        steamworks.on < 1 ||
-        !game.workshop.get("factoryAutomation").researched
-      ) {
-        return;
-      }
-
-      if (steamworks.isAutomationEnabled == null) {
-        steamworks.isAutomationEnabled = true;
-      }
-
-      var wood = game.resPool.get("wood");
-      var minerals = game.resPool.get("minerals");
-      var iron = game.resPool.get("iron");
-
-      if (wood.maxValue == 0 || minerals.maxValue == 0) {
-        // Hack to prevent factory automation from starting
-        // when the page is first loaded, before caps are
-        return;
-      }
-
-      var baseAutomationRate = 0.02;
-      // Cap automation at 90% of resource cap to prevent trying to craft more than you have
-      var automationRate = Math.min(
-        baseAutomationRate * (steamworks.on + 1),
-        0.9,
+      //Whoever came with reverse amt notation was probably high. (Was it me?)
+      props.controller.sellInternal(
+        model,
+        model.metadata.val - amt,
+        false /*requireSellLink*/,
       );
-
-      var automationDelay =
-        (this.game.calendar.daysPerSeason * this.game.calendar.seasonsPerYear) /
-        (this.game.workshop.get("advancedAutomation").researched ? 2 : 1);
-      var numberOfAutomations = Math.floor(daysOffset / automationDelay);
-
-      function newCrafter(consumedResource, craftedResourceName, isAllowed) {
-        var consumableQuantity = consumedResource.value;
-        var consumableQuantityThreshold =
-          consumedResource.maxValue * (1 - baseAutomationRate);
-        var price = game.workshop.getCraft(craftedResourceName).prices[0].val;
-
-        var numberOfCrafts = 0;
-        var numberOfCraftsForCurrentAutomation = 0;
-        var remainingAutomations = numberOfAutomations;
-        while (
-          isAllowed &&
-          remainingAutomations-- > 0 &&
-          consumableQuantity >= consumableQuantityThreshold &&
-          (numberOfCraftsForCurrentAutomation = Math.floor(
-            (Math.min(consumableQuantity, consumedResource.maxValue) *
-              automationRate) /
-              price,
-          )) > 0
-        ) {
-          numberOfCrafts += numberOfCraftsForCurrentAutomation;
-          consumableQuantity -= numberOfCraftsForCurrentAutomation * price;
-        }
-
-        return {
-          numberOfCrafts: numberOfCrafts,
-          craft: function () {
-            if (this.numberOfCrafts > 0) {
-              game.workshop.craft(craftedResourceName, this.numberOfCrafts);
-            }
-          },
-        };
-      }
-
-      var beamCrafter = newCrafter(wood, "beam", true);
-      var slabCrafter = newCrafter(minerals, "slab", true);
-      var plateCrafter = newCrafter(
-        iron,
-        "plate",
-        game.workshop.get("pneumaticPress").researched,
-      );
-
-      if (
-        beamCrafter.numberOfCrafts == 0 &&
-        slabCrafter.numberOfCrafts == 0 &&
-        plateCrafter.numberOfCrafts == 0
-      ) {
-        return;
-      }
-
-      //Jam until next year
-      steamworks.jammed = true;
-
-      if (!steamworks.isAutomationEnabled) {
-        return;
-      }
-
-      plateCrafter.craft();
-      slabCrafter.craft();
-      beamCrafter.craft();
-    },
-
-    undo: function (data) {
-      var metaId = data.metaId,
-        amt = data.val;
-
-      var bldMetaRaw = this.get(metaId),
-        bld = new classes.BuildingMeta(bldMetaRaw).getMeta();
-
-      //This is probably the most up-to-date and problemless way to manage building models due to the layers and layers
-      //and layes	of legacy abstractions. I am not happy with it, but c'est la vie.
-      if (data.action == "build") {
-        var props = {
-          key: bld.name,
-          name: bld.label,
-          description: bld.description,
-          building: bld.name,
-        };
-        if (typeof bld.stages == "object") {
-          props.controller = new classes.ui.btn.StagingBldBtnController(
-            this.game,
-          );
-        } else {
-          props.controller = new classes.ui.btn.BuildingBtnModernController(
-            this.game,
-          );
-        }
-        var model = props.controller.fetchModel(props);
-        model.refundPercentage = 1.0; //full refund for undo
-
-        //Whoever came with reverse amt notation was probably high. (Was it me?)
-        props.controller.sellInternal(
-          model,
-          model.metadata.val - amt,
-          false /*requireSellLink*/,
+    } else if (data.action == "sell") {
+      //I spent too long trying to understand why Bloodrizer did it the way she did.
+      //The meat of the function requires 2 things: the controller & the model.
+      var props = {
+        //We need these props for later when we get the model.
+        key: bld.name,
+        name: bld.label,
+        description: bld.description,
+        building: bld.name,
+      };
+      if (typeof bld.stages == "object") {
+        //Be sure to get the proper type of controller for the building we're working with
+        props.controller = new classes.ui.btn.StagingBldBtnController(
+          this.game,
         );
-      } else if (data.action == "sell") {
-        //I spent too long trying to understand why Bloodrizer did it the way she did.
-        //The meat of the function requires 2 things: the controller & the model.
-        var props = {
-          //We need these props for later when we get the model.
-          key: bld.name,
-          name: bld.label,
-          description: bld.description,
-          building: bld.name,
-        };
-        if (typeof bld.stages == "object") {
-          //Be sure to get the proper type of controller for the building we're working with
-          props.controller = new classes.ui.btn.StagingBldBtnController(
-            this.game,
-          );
-        } else {
-          props.controller = new classes.ui.btn.BuildingBtnModernController(
-            this.game,
-          );
-        }
-        var model = props.controller.fetchModel(props); //We need the model to actually change the data of the building
-
-        //The meat of the function: un-sell the buildings.
-        //Since buildings are sold for a 50% refund, we need to un-refund everything
-        for (var i = 0; i < amt; i += 1) {
-          props.controller.incrementValue(model);
-          props.controller.payPriceForUndoRefund(model);
-        }
-        this.game.render();
-      } else if (data.action == "deltagrade") {
-        //Generic term for upgrading/downgrading
-        bldMetaRaw.stage = Math.max(0, bldMetaRaw.stage - amt);
-        this.game.time.queue.onDeltagrade(bld.name);
-
-        //Update because it changed when we changed stages
-        bld = new classes.BuildingMeta(bldMetaRaw).getMeta();
+      } else {
+        props.controller = new classes.ui.btn.BuildingBtnModernController(
+          this.game,
+        );
       }
+      var model = props.controller.fetchModel(props); //We need the model to actually change the data of the building
 
-      this.game.upgrade({ buildings: [bld.name] });
-      this.game.upgrade(bld.upgrades);
+      //The meat of the function: un-sell the buildings.
+      //Since buildings are sold for a 50% refund, we need to un-refund everything
+      for (var i = 0; i < amt; i += 1) {
+        props.controller.incrementValue(model);
+        props.controller.payPriceForUndoRefund(model);
+      }
       this.game.render();
-    } /*,
+    } else if (data.action == "deltagrade") {
+      //Generic term for upgrading/downgrading
+      bldMetaRaw.stage = Math.max(0, bldMetaRaw.stage - amt);
+      this.game.time.queue.onDeltagrade(bld.name);
+
+      //Update because it changed when we changed stages
+      bld = new classes.BuildingMeta(bldMetaRaw).getMeta();
+    }
+
+    this.game.upgrade({ buildings: [bld.name] });
+    this.game.upgrade(bld.upgrades);
+    this.game.render();
+  } /*,
 
 	refund: function(bldId, amt, refundPercentage){
 		refundPercentage = refundPercentage || 0.5;
 
-	}*/,
-  },
-);
+	}*/
+}
+
+registerClass("classes.managers.BuildingsManager", BuildingsManager);
 
 class BuildingsTab extends com.nuclearunicorn.game.ui.tab {
   render(container) {
