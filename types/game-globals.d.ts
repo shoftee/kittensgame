@@ -243,7 +243,7 @@ type SpaceBuildingName =
 
 /**
  * The common fields of one js/buildings.js buildingsData row, verified
- * against the table and its writers; the js/buildings.js:374 schema comment
+ * against the table and its writers; the schema comment above buildingsData
  * documents these plus the per-row one-off hooks (see below).
  */
 interface Building {
@@ -258,10 +258,10 @@ interface Building {
   prices: ResourcePrice[];
   priceRatio?: number;
   effects: Record<string, number>;
-  /** Summed effect row the base controller recomputes per tick (core.js:190). */
+  /** Summed effect row the base controller recomputes per tick. */
   totalEffectsCached?: Record<string, number>;
   unlocked: boolean;
-  /** Tab unlock chain flag; distinct from `unlocked` (game.js:6563 TODO). */
+  /** Tab unlock chain flag; distinct from `unlocked`. */
   unlockable?: boolean;
   defaultUnlockable?: boolean;
   /** Fraction of prices kept in stock before auto-revealing the button. */
@@ -283,27 +283,27 @@ interface Building {
   action?(self: Building, game: GamePage): void;
   /** Upgrades/prices recompute for tears/zebras/etc. */
   calculateEffects?(self: Building, game: GamePage): void;
-  /** Tech names gating the building's availability (js/space.js:1208). */
+  /** Tech names gating the building's availability. */
   requiredTech?: string[];
-  /** Feed GamePage.unlock at each construction (game.js:6525). */
+  /** Feed GamePage.unlock at each construction. */
   unlocks?: Record<string, string[]>;
-  /** Feed GamePage.upgrade at each construction (core.js:2369). */
+  /** Feed GamePage.upgrade at each construction. */
   upgrades?: Record<string, string[]>;
   /** Automatic: player may set `on` anywhere between 0 and val. */
   togglable?: boolean;
   /** Automatic: player may toggle `on` between exactly 0 and val. */
   togglableOnOff?: boolean;
-  /** UI flag for conversion action buildings (js/buildings.js:3194). */
+  /** UI flag for conversion action buildings. */
   lackResConvert?: boolean;
-  /** First construction ends the Iron Will run (js/religion.js:3163). */
+  /** First construction ends the Iron Will run. */
   breakIronWill?: boolean;
-  /** Research-button behavior instead of stackable (core.js:2224). */
+  /** Research-button behavior instead of stackable. */
   noStackable?: boolean;
-  /** scheme/threshold pair feeding ui.unlockScheme (game.js:6614). */
+  /** scheme/threshold pair feeding ui.unlockScheme. */
   unlockScheme?: { name: string; threshold: number };
 }
 
-/** One entry of a staged building's stages table (js/buildings.js:378). */
+/** One entry of a staged building's stages table. */
 interface BuildingStage {
   label: string;
   description?: string;
@@ -1874,17 +1874,17 @@ interface BuildingManager extends TabManager {
   ): ResourcePrice[];
   update(): void;
   cacheCathPollutionPerTick(): void;
-  /** Grouped view of buildingsData, runtime-modified (js/buildings.js:2748). */
+  /** Grouped view of buildingsData, runtime-modified. */
   getBuildingGroups(includeNonGroupFilters: boolean): BuildingGroup[];
   /** Flattens groups to unique building names, sorted by buildingsOrder. */
   unrollBuildingGroups(groups: BuildingGroup[]): string[];
-  /** Degrades catnip into wood (js/buildings.js:3454). */
+  /** Degrades catnip into wood. */
   refineCatnip(): void;
   gatherCatnip(): void;
   getDetailedPollutionInfo(): string;
 }
 
-/** One entry of the getBuildingGroups result (js/buildings.js:2748). */
+/** One entry of the getBuildingGroups result. */
 interface BuildingGroup {
   name: string;
   title: string;
@@ -1925,7 +1925,7 @@ interface TabView {
 interface SpaceManager extends TabManager {
   hideResearched?: boolean;
   programs: SpaceUpgradeMetadata[];
-  /** Flat name list across all planets, rebuilt on update (js/space.js:1082). */
+  /** Flat name list across all planets, rebuilt on update. */
   spaceBuildingsMap: SpaceBuildingName[];
   planets: Planet[];
   getBuilding(name: SpaceBuildingName): SpaceBuilding;
