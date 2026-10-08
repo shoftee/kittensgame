@@ -6565,7 +6565,9 @@ class GamePage {
         } else if (type == "buildings") {
           newUnlock.unlockable = true;
         } else if (type == "stages") {
-          newUnlock.stages[unlockId.stage].stageUnlocked = true;
+          newUnlock.stages[
+            /** @type {{ stage: number }} */ (unlockId).stage
+          ].stageUnlocked = true;
         } else {
           if (!newUnlock) {
             console.warn(

@@ -2,18 +2,16 @@
 /**
  * Weird cat science
  */
-dojo.declare(
-  "classes.managers.ScienceManager",
-  com.nuclearunicorn.core.TabManager,
-  {
-    game: null,
+class ScienceManager extends com.nuclearunicorn.core.TabManager {
+  constructor(game) {
+    super();
 
-    hideResearched: false,
-    policyToggleBlocked: false,
-    policyToggleResearched: false,
+    this.hideResearched = false;
+    this.policyToggleBlocked = false;
+    this.policyToggleResearched = false;
 
     //list of technologies
-    techs: [
+    this.techs = /** @type {Tech[]} */ ([
       {
         name: "calendar",
         label: $I("science.calendar.label"),
@@ -957,13 +955,13 @@ dojo.declare(
         },
         flavor: $I("science.paradoxalKnowledge.flavor"),
       },
-    ],
+    ]);
 
     /**
      * If policy is blocked, it means some conflicting policy was researched first
      * Once policy is blocked, there is no way to unlock it other than reset
      */
-    policies: [
+    this.policies = /** @type {Policy[]} */ ([
       {
         name: "liberty",
         label: $I("policy.liberty.label"),
@@ -1092,6 +1090,7 @@ dojo.declare(
         blocks: [],
         effects: {}, //Empty on purpose; this is a meme policy!
         calculateEffects: function (self, game) {
+          /** @type {Record<string, number>} */
           var effects = {};
           if (game.science.getPolicy("scientificCommunism").researched) {
             var SCIENTIFIC_COMMUNISM_RATIO = 1.25;
@@ -2297,138 +2296,137 @@ dojo.declare(
         blocked: false,
         blocks: ["siphoning", "feedingFrenzy"],
       },
-    ],
+    ]);
 
-    metaCache: null,
-    effectsBase: {
+    this.effectsBase = {
       environmentHappinessBonusModifier: 1,
       environmentUnhappinessModifier: 1,
-    },
-    constructor: function (game) {
-      // note: possible to unlock artificialGravity (and the continuation of
-      //	   the space exploration tech tree) iff SPACE_EXPL feature flag
-      //
-      if (game.getFeatureFlag("SPACE_EXPL")) {
-        for (var i = this.techs.length - 1; i >= 0; i--) {
-          if (this.techs[i].name == "dimensionalPhysics") {
-            if (!this.techs[i].unlocks.tech) {
-              this.techs[i].unlocks.tech = ["artificialGravity"];
-            }
-            break;
-          }
-        }
-      }
+    };
 
-      this.game = game;
-      this.metaCache = {};
-      this.registerMeta("research", this.techs, {
-        getEffect: function (meta, name) {
-          var effect = 0;
-          if (meta.effect) {
-            effect = meta.effects[name] || 0;
-          }
-          return effect;
-        },
-      });
-      this.registerMeta("research", this.policies, {
-        getEffect: function (meta, name) {
-          var effect = 0;
-          if (meta.effect) {
-            effect = meta.effects[name] || 0;
-          }
-          return effect;
-        },
-      });
-      this.setEffectsCachedExisting();
-    },
-
-    get: function (techName) {
-      var tech = this.metaCache[techName];
-      if (tech) {
-        return tech;
-      }
-
+    // note: possible to unlock artificialGravity (and the continuation of
+    //	   the space exploration tech tree) iff SPACE_EXPL feature flag
+    //
+    if (game.getFeatureFlag("SPACE_EXPL")) {
       for (var i = this.techs.length - 1; i >= 0; i--) {
-        if (this.techs[i].name == techName) {
-          this.metaCache[techName] = this.techs[i];
-          return this.techs[i];
+        if (this.techs[i].name == "dimensionalPhysics") {
+          if (!this.techs[i].unlocks.tech) {
+            this.techs[i].unlocks.tech = ["artificialGravity"];
+          }
+          break;
         }
       }
-      console.error("Failed to get tech for tech name '" + techName + "'");
-    },
+    }
 
-    getPolicy: function (name) {
-      return this.getMeta(name, this.policies);
-    },
+    this.game = game;
+    this.metaCache = {};
+    this.registerMeta("research", this.techs, {
+      getEffect: function (meta, name) {
+        var effect = 0;
+        if (meta.effect) {
+          effect = meta.effects[name] || 0;
+        }
+        return effect;
+      },
+    });
+    this.registerMeta("research", this.policies, {
+      getEffect: function (meta, name) {
+        var effect = 0;
+        if (meta.effect) {
+          effect = meta.effects[name] || 0;
+        }
+        return effect;
+      },
+    });
+    this.setEffectsCachedExisting();
+  }
 
-    checkRelation: function (race, embassyNeeded) {
-      var race = this.game.diplomacy.get(race);
-      return race.embassyLevel >= embassyNeeded;
-    },
+  get(techName) {
+    var tech = this.metaCache[techName];
+    if (tech) {
+      return tech;
+    }
 
-    unlockRelations: function () {
-      //Called on load and every time we buy an embassy to unlock Relations.
-      if (this.game.prestige.getPerk("diplomacy").researched) {
-        for (var i = this.policies.length - 1; i >= 0; i--) {
-          if (this.policies[i].isRelation && !this.policies[i].unlocked) {
-            this.game.unlock({ policies: [this.policies[i].name] });
+    for (var i = this.techs.length - 1; i >= 0; i--) {
+      if (this.techs[i].name == techName) {
+        this.metaCache[techName] = this.techs[i];
+        return this.techs[i];
+      }
+    }
+    console.error("Failed to get tech for tech name '" + techName + "'");
+  }
+
+  getPolicy(name) {
+    return this.getMeta(name, this.policies);
+  }
+
+  checkRelation(race, embassyNeeded) {
+    var race = this.game.diplomacy.get(race);
+    return race.embassyLevel >= embassyNeeded;
+  }
+
+  unlockRelations() {
+    //Called on load and every time we buy an embassy to unlock Relations.
+    if (this.game.prestige.getPerk("diplomacy").researched) {
+      for (var i = this.policies.length - 1; i >= 0; i--) {
+        if (this.policies[i].isRelation && !this.policies[i].unlocked) {
+          this.game.unlock({ policies: [this.policies[i].name] });
+        }
+      }
+    }
+  }
+
+  getPrices(tech) {
+    var prices = tech.prices;
+
+    var prices_result = $.extend(true, [], prices); // Create a new array to keep original values
+    prices_result = this.game.village.getEffectLeader(
+      "scientist",
+      prices_result,
+    );
+
+    // this is to force Gold Ore pathway in BSK+IW and avoid soft locks
+    if (this.game.ironWill && this.game.challenges.isActive("blackSky")) {
+      if (tech.name == "construction") {
+        prices_result = prices_result.concat([{ name: "gold", val: 5 }]);
+      }
+    }
+
+    if (this.game.challenges.isActive("unicornTears")) {
+      var priceScaling = this.game.getEffect("scienceTearsPricesChallenge");
+      if (priceScaling > 0) {
+        //If the tech costs manuscripts, add unicorns to the price.
+        //If the tech costs compendia, add unicorn tears to the price.
+        //If the tech costs blueprints, add alicorns to the price.
+        for (var i = 0; i < prices.length; i += 1) {
+          switch (prices[i].name) {
+            case "manuscript":
+              prices_result = prices_result.concat([
+                { name: "unicorns", val: prices[i].val * priceScaling },
+              ]);
+              break;
+            case "compedium":
+              prices_result = prices_result.concat([
+                { name: "tears", val: prices[i].val * priceScaling },
+              ]);
+              break;
+            case "blueprint":
+              //Alicorn requirement is independent of the cost of the tech
+              //Minimum of 1, maximum of 10 with LDR.
+              prices_result = prices_result.concat([
+                {
+                  name: "alicorn",
+                  val: Math.max(1, this.game.getLimitedDR(priceScaling, 10)),
+                },
+              ]);
+              break;
           }
         }
       }
-    },
+    }
 
-    getPrices: function (tech) {
-      var prices = tech.prices;
-
-      var prices_result = $.extend(true, [], prices); // Create a new array to keep original values
-      prices_result = this.game.village.getEffectLeader(
-        "scientist",
-        prices_result,
-      );
-
-      // this is to force Gold Ore pathway in BSK+IW and avoid soft locks
-      if (this.game.ironWill && this.game.challenges.isActive("blackSky")) {
-        if (tech.name == "construction") {
-          prices_result = prices_result.concat([{ name: "gold", val: 5 }]);
-        }
-      }
-
-      if (this.game.challenges.isActive("unicornTears")) {
-        var priceScaling = this.game.getEffect("scienceTearsPricesChallenge");
-        if (priceScaling > 0) {
-          //If the tech costs manuscripts, add unicorns to the price.
-          //If the tech costs compendia, add unicorn tears to the price.
-          //If the tech costs blueprints, add alicorns to the price.
-          for (var i = 0; i < prices.length; i += 1) {
-            switch (prices[i].name) {
-              case "manuscript":
-                prices_result = prices_result.concat([
-                  { name: "unicorns", val: prices[i].val * priceScaling },
-                ]);
-                break;
-              case "compedium":
-                prices_result = prices_result.concat([
-                  { name: "tears", val: prices[i].val * priceScaling },
-                ]);
-                break;
-              case "blueprint":
-                //Alicorn requirement is independent of the cost of the tech
-                //Minimum of 1, maximum of 10 with LDR.
-                prices_result = prices_result.concat([
-                  {
-                    name: "alicorn",
-                    val: Math.max(1, this.game.getLimitedDR(priceScaling, 10)),
-                  },
-                ]);
-                break;
-            }
-          }
-        }
-      }
-
-      return prices_result;
-    },
-    /*getEffect: function(effectName){
+    return prices_result;
+  }
+  /*getEffect: function(effectName){
         var effect = 0;
         for (var i = 0; i < this.meta.length; i++){
             var effectMeta = this.getMetaEffect(effectName, this.meta[i]);
@@ -2436,98 +2434,98 @@ dojo.declare(
         }
         return effect;
     },*/
-    resetState: function () {
-      for (var i = 0; i < this.techs.length; i++) {
-        var tech = this.techs[i];
-        tech.unlocked = tech.name == "calendar";
-        tech.researched = false;
-      }
-      for (var i = 0; i < this.policies.length; i++) {
-        var policy = this.policies[i];
-        policy.unlocked = false;
-        policy.blocked = false;
-        policy.researched = false;
-      }
-      this.hideResearched = false;
-      this.policyToggleBlocked = false;
-      this.policyToggleResearched = false;
-    },
+  resetState() {
+    for (var i = 0; i < this.techs.length; i++) {
+      var tech = this.techs[i];
+      tech.unlocked = tech.name == "calendar";
+      tech.researched = false;
+    }
+    for (var i = 0; i < this.policies.length; i++) {
+      var policy = this.policies[i];
+      policy.unlocked = false;
+      policy.blocked = false;
+      policy.researched = false;
+    }
+    this.hideResearched = false;
+    this.policyToggleBlocked = false;
+    this.policyToggleResearched = false;
+  }
 
-    save: function (saveData) {
-      saveData.science = {
-        hideResearched: this.hideResearched,
-        policyToggleResearched: this.policyToggleResearched,
-        policyToggleBlocked: this.policyToggleBlocked,
-        techs: this.filterMetadata(this.techs, [
-          "name",
-          "unlocked",
-          "researched",
-        ]),
-        policies: this.filterMetadata(this.policies, [
-          "name",
-          "unlocked",
-          "blocked",
-          "researched",
-        ]),
-      };
-    },
+  save(saveData) {
+    saveData.science = {
+      hideResearched: this.hideResearched,
+      policyToggleResearched: this.policyToggleResearched,
+      policyToggleBlocked: this.policyToggleBlocked,
+      techs: this.filterMetadata(this.techs, [
+        "name",
+        "unlocked",
+        "researched",
+      ]),
+      policies: this.filterMetadata(this.policies, [
+        "name",
+        "unlocked",
+        "blocked",
+        "researched",
+      ]),
+    };
+  }
 
-    load: function (saveData) {
-      if (saveData.science) {
-        this.hideResearched = saveData.science.hideResearched;
-        this.policyToggleResearched = saveData.science.policyToggleResearched;
-        this.policyToggleBlocked = saveData.science.policyToggleBlocked;
-        this.loadMetadata(this.techs, saveData.science.techs, "technologies");
-        this.loadMetadata(this.policies, saveData.science.policies, "policies");
+  load(saveData) {
+    if (saveData.science) {
+      this.hideResearched = saveData.science.hideResearched;
+      this.policyToggleResearched = saveData.science.policyToggleResearched;
+      this.policyToggleBlocked = saveData.science.policyToggleBlocked;
+      this.loadMetadata(this.techs, saveData.science.techs, "technologies");
+      this.loadMetadata(this.policies, saveData.science.policies, "policies");
+    }
+  }
+
+  /**
+   * If the game has been updated since the player last played, the devs may have added new features that
+   * are unlocked by techs the player already has.  If that's the case, we need to re-unlock things so
+   * that the player can use the new features as intended.
+   */
+  afterLoad() {
+    //re-unlock technologies in case we have modified something
+    //re-trigger handlers
+    for (var i = this.techs.length - 1; i >= 0; i--) {
+      var tech = this.techs[i];
+      if (!tech.researched) {
+        continue;
       }
-    },
-
-    /**
-     * If the game has been updated since the player last played, the devs may have added new features that
-     * are unlocked by techs the player already has.  If that's the case, we need to re-unlock things so
-     * that the player can use the new features as intended.
-     */
-    afterLoad: function () {
-      //re-unlock technologies in case we have modified something
-      //re-trigger handlers
-      for (var i = this.techs.length - 1; i >= 0; i--) {
-        var tech = this.techs[i];
-        if (!tech.researched) {
-          continue;
-        }
-        if (tech.handler) {
-          tech.handler(this.game);
-        }
-
-        this.game.unlock(tech.unlocks);
-      }
-      //re-unlock policies in case we have modified something
-      for (var i = this.policies.length - 1; i >= 0; i--) {
-        var policy = this.policies[i];
-        if (!policy.researched) {
-          continue;
-        }
-
-        this.game.unlock(policy.unlocks);
-      }
-    },
-
-    unlockAll: function () {
-      for (var i in this.techs) {
-        var tech = this.techs[i];
-        tech.researched = true;
-        tech.unlocked = true;
-        this.game.unlock(tech.unlocks);
-      }
-      for (var i in this.policies) {
-        var policy = this.policies[i];
-        policy.unlocked = true;
-        this.game.unlock(policy.unlocks);
+      if (tech.handler) {
+        tech.handler(this.game);
       }
 
-      this.game.msg("All techs are unlocked!");
-    },
-    /*updateEffectCached: function() {
+      this.game.unlock(tech.unlocks);
+    }
+    //re-unlock policies in case we have modified something
+    for (var i = this.policies.length - 1; i >= 0; i--) {
+      var policy = this.policies[i];
+      if (!policy.researched) {
+        continue;
+      }
+
+      this.game.unlock(policy.unlocks);
+    }
+  }
+
+  unlockAll() {
+    for (var i in this.techs) {
+      var tech = this.techs[i];
+      tech.researched = true;
+      tech.unlocked = true;
+      this.game.unlock(tech.unlocks);
+    }
+    for (var i in this.policies) {
+      var policy = this.policies[i];
+      policy.unlocked = true;
+      this.game.unlock(policy.unlocks);
+    }
+
+    this.game.msg("All techs are unlocked!");
+  }
+  /*updateEffectCached: function() {
         var effectsBase = this.effectsBase;
         if (effectsBase){
              effectsBase = this.game.resPool.addBarnWarehouseRatio(effectsBase);
@@ -2557,10 +2555,11 @@ dojo.declare(
              this.game.globalEffectsCached[name] = typeof(this.game.globalEffectsCached[name]) == "number" ? this.game.globalEffectsCached[name] + effect : effect;
              }
 			 }*/
-    //update: function(){
-    //}
-  },
-);
+  //update: function(){
+  //}
+}
+
+registerClass("classes.managers.ScienceManager", ScienceManager);
 
 class ScienceTab extends com.nuclearunicorn.game.ui.tab {
   render(container) {

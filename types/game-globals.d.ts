@@ -768,19 +768,30 @@ interface Job {
   evaluateLocks?(game: GamePage): boolean;
 }
 
+/** Unlock signal table fed to GamePage.unlock; "stages" rows are {bld, stage} pairs. */
+type UnlockSignal = string | { bld: string; stage: number };
+
 /** science.get(id): tech metadata; researched gates unlocks. */
 interface Tech {
   name: TechId;
   label: string;
+  description: string;
+  effectDesc: string;
+  flavor?: string;
   researched: boolean;
   unlocked?: boolean;
   prices?: ResourcePrice[];
   effects?: Record<string, number>;
+  unlocks?: Record<string, UnlockSignal[]>;
+  upgrades?: Record<string, string[]>;
+  /** Fires on research and again on load while researched. */
+  handler?(game: GamePage): void;
 }
 
 interface Policy {
   name: PolicyId;
   label: string;
+  description: string;
   researched: boolean;
   unlocked?: boolean;
   blocked: boolean;
@@ -790,10 +801,14 @@ interface Policy {
   onResearch?(game: GamePage): void;
   /** Policies re-describe themselves from the live game state. */
   calculateEffects?(self: Policy, game: GamePage): void;
+  evaluateLocks?(game: GamePage): boolean;
   /** Relation policies recompute this on each description render. */
   lastCalculatedBonus?: number;
   /** Absent on the policies whose effects live elsewhere (e.g. the scribes). */
   effects?: Record<string, number>;
+  unlocks?: Record<string, UnlockSignal[]>;
+  upgrades?: Record<string, string[]>;
+  isRelation?: boolean;
 }
 
 interface ScienceManager extends TabManager {
@@ -1885,6 +1900,8 @@ interface ResourceManager extends TabManager {
 
 interface BuildingManager extends TabManager {
   buildingsData: Building[];
+  /** Raw group table (name/title/buildings); getBuildingGroups filters it. */
+  buildingGroups: BuildingGroup[];
   cathPollution: number;
   pollutionEffects: Record<string, number>;
   effectsBase: Record<string, number>;
@@ -1900,6 +1917,7 @@ interface BuildingManager extends TabManager {
   };
   getBuildingExt(name: BuildingName): BuildingExt;
   getBuildingExt(name: string): BuildingExt | undefined;
+  getPrices(bldName: string, additionalBought?: number): ResourcePrice[];
   getPricesWithAccessor(
     bld: BuildingExt,
     additionalBought?: number,
@@ -2216,7 +2234,7 @@ interface GamePage {
   rand(maxExclusive: number): number;
   upgrade(list: Record<string, string[]> | undefined): void;
   /** Unlocks buildings/techs/etc by type-keyed name lists; mutates metadata. */
-  unlock(list: Record<string, string[]>): void;
+  unlock(list: Record<string, UnlockSignal[]>): void;
   religion: ReligionManager;
   winterCatnipPerTick: number;
   /** Send all kittens without a job hunting; consumes catpower. */
