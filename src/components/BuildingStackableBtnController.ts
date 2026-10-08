@@ -1,8 +1,9 @@
 import { BuildingBtnController } from "./BuildingBtnController";
 
-export class BuildingStackableBtnController<
+export abstract class BuildingStackableBtnController<
   M extends BuildingBtnModel = BuildingBtnModel,
-> extends BuildingBtnController<M> {
+  Meta extends MetadataSource = MetadataSource,
+> extends BuildingBtnController<M, Meta> {
   defaults(): M {
     const result = super.defaults();
     result.simplePrices = false;

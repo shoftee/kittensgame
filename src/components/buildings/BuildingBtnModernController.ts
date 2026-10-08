@@ -1,6 +1,9 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-export class BuildingBtnModernController extends BuildingStackableBtnController<BuildingBtnModernModel> {
+export class BuildingBtnModernController extends BuildingStackableBtnController<
+  BuildingBtnModernModel,
+  Building
+> {
   getMetadata(
     model: BuildingBtnModel<BuildingBtnModernOptions>,
   ): Building | null {

@@ -1,10 +1,14 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-export class UpgradeHQController extends BuildingStackableBtnController<UpgradeHQBtnModel> {
+export class UpgradeHQController extends BuildingStackableBtnController<
+  UpgradeHQBtnModel,
+  UpgradeHQMetadata
+> {
   getMetadata(model: UpgradeHQBtnModel): UpgradeHQMetadata {
     const map = this.game.village.map;
     if (!model.metaCached) {
       model.metaCached = {
+        name: "upgradeHQ",
         label: $I("village.btn.upgradeHQ"),
         val: map.hqLevel,
         on: map.hqLevel,

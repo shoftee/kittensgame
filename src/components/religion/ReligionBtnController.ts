@@ -1,6 +1,9 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-export class ReligionBtnController extends BuildingStackableBtnController<ReligionBtnModel> {
+export class ReligionBtnController extends BuildingStackableBtnController<
+  ReligionBtnModel,
+  ReligionUpgradeMetadata
+> {
   defaults(): ReligionBtnModel {
     const result = super.defaults();
     result.tooltipName = false;

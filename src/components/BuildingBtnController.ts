@@ -1,14 +1,9 @@
-import { ButtonController } from "./ButtonController";
+import { MetadataBtnController } from "./MetadataBtnController";
 
-export class BuildingBtnController<
+export abstract class BuildingBtnController<
   M extends BuildingBtnModel = BuildingBtnModel,
-> extends ButtonController<ButtonOptions, M> {
-  initModel(options: ButtonOptions): M {
-    const model = super.initModel(options);
-    model.metadata = this.getMetadata(model);
-    return model;
-  }
-
+  Meta extends MetadataSource = MetadataSource,
+> extends MetadataBtnController<ButtonOptions, Meta, M> {
   fetchModel(options: ButtonOptions): M {
     const self = this;
     const model = super.fetchModel(options);
@@ -86,22 +81,6 @@ export class BuildingBtnController<
     return segments;
   }
 
-  getMetadata(model: M): unknown {
-    if (model.options.building) {
-      const meta = this.game.bld.get(model.options.building);
-      return meta;
-    }
-    return null;
-  }
-
-  getEffects(model: M): Record<string, number> {
-    return model.metadata.effects;
-  }
-
-  getTotalEffects(model: M): Record<string, number> | undefined {
-    return model.metadata.totalEffectsCached;
-  }
-
   projectEffectValue(
     model: M,
     effectName: string,
@@ -165,16 +144,6 @@ export class BuildingBtnController<
       }
     }
     model.prices = this.getPrices(model);
-  }
-
-  getDescription(model: M): string {
-    const description = model.metadata.description;
-    return typeof description != "undefined" ? description : "";
-  }
-
-  getFlavor(model: M): string {
-    const flavor = model.metadata.flavor;
-    return typeof flavor != "undefined" ? flavor : "";
   }
 
   hasSellLink(_model: M): boolean {
@@ -346,10 +315,6 @@ export class BuildingBtnController<
     if (building.on > building.val) {
       building.on = building.val;
     }
-  }
-
-  updateVisible(model: M): void {
-    model.visible = model.metadata.unlocked || this.game.devMode;
   }
 
   handleTogglableOnOffClick(model: M): void {

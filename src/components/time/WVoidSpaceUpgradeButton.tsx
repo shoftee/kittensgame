@@ -7,7 +7,7 @@ import type { VoidSpaceBtnController } from "./VoidSpaceBtnController";
 
 interface Props {
   controller: VoidSpaceBtnController;
-  id: VoidspaceUpgradeName;
+  id: VoidSpaceUpgradeName;
 }
 
 const WVoidSpaceUpgradeButton: React.FC<Props> = ({ controller, id }) => {

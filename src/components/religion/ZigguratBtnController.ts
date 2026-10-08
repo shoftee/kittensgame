@@ -1,6 +1,9 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-export class ZigguratBtnController extends BuildingStackableBtnController<ZigguratBtnModel> {
+export class ZigguratBtnController extends BuildingStackableBtnController<
+  ZigguratBtnModel,
+  ZigguratUpgradeMetadata
+> {
   defaults(): ZigguratBtnModel {
     const result = super.defaults();
     result.tooltipName = false;

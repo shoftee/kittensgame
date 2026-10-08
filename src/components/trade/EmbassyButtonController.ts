@@ -1,6 +1,9 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-export class EmbassyButtonController extends BuildingStackableBtnController<EmbassyBtnModel> {
+export class EmbassyButtonController extends BuildingStackableBtnController<
+  EmbassyBtnModel,
+  EmbassyMetadata
+> {
   //Since all embassies have the same name by default, that'd make the "cheapest embassy"
   // queued item really confusing to use.  So, we use use custom behavior to change the
   // displayed name of the embassy, but only for the tooltip of an item in the queue.
@@ -47,6 +50,7 @@ export class EmbassyButtonController extends BuildingStackableBtnController<Emba
     if (!model.metaCached) {
       const race = model.options.race;
       model.metaCached = {
+        name: race.name,
         label: model.isInQueue
           ? $I("trade.embassy.queue.item", [race.title])
           : $I("trade.embassy.label"),

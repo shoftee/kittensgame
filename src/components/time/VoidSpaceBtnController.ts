@@ -1,7 +1,10 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-export class VoidSpaceBtnController extends BuildingStackableBtnController<VoidSpaceBtnModel> {
-  getMetadata(model: VoidSpaceBtnModel): VoidspaceUpgradeMetadata {
+export class VoidSpaceBtnController extends BuildingStackableBtnController<
+  VoidSpaceBtnModel,
+  VoidSpaceUpgradeMetadata
+> {
+  getMetadata(model: VoidSpaceBtnModel): VoidSpaceUpgradeMetadata {
     if (!model.metaCached) {
       model.metaCached = this.game.time.getVSU(model.options.id);
     }

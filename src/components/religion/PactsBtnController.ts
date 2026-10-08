@@ -1,6 +1,9 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-export class PactsBtnController extends BuildingStackableBtnController<PactBtnModel> {
+export class PactsBtnController extends BuildingStackableBtnController<
+  PactBtnModel,
+  Pact
+> {
   defaults(): PactBtnModel {
     const result = super.defaults();
     result.tooltipName = true;

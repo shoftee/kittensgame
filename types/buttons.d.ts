@@ -53,9 +53,8 @@ interface EmbassyBtnModel extends BuildingBtnModel<EmbassyTooltipOptions> {
  * race each time, with localized strings and the embassy level as val/on. A
  * Race has none of label, description or a duplicated on.
  */
-interface EmbassyMetadata {
-  label: string;
-  description: string;
+interface EmbassyMetadata extends MetadataSource {
+  name: DiplomacyRaceId;
   val: number;
   on: number;
 }
@@ -118,6 +117,7 @@ interface UseHeatBtnModel extends ButtonModel<ButtonOptions> {
  */
 interface MetadataSource {
   name: string;
+  label?: string;
   description?: string;
   flavor?: string;
   effects?: Record<string, number>;
@@ -212,14 +212,14 @@ interface ChronoforgeBtnModel<
 }
 
 interface VoidSpaceBtnOptions extends ButtonOptions {
-  id: VoidspaceUpgradeName;
+  id: VoidSpaceUpgradeName;
 }
 
 interface VoidSpaceBtnModel<
   O extends VoidSpaceBtnOptions = VoidSpaceBtnOptions,
 > extends BuildingBtnModel<O> {
-  metadata: VoidspaceUpgradeMetadata;
-  metaCached?: VoidspaceUpgradeMetadata;
+  metadata: VoidSpaceUpgradeMetadata;
+  metaCached?: VoidSpaceUpgradeMetadata;
 }
 
 interface RefineCatnipButtonOptions extends ButtonOptions {
@@ -241,6 +241,7 @@ interface ZigguratButtonOptions extends ButtonOptions {
 }
 
 interface UpgradeHQMetadata {
+  name: string;
   label: string;
   val: number;
   on: number;

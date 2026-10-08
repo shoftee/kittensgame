@@ -7,11 +7,14 @@ export abstract class MetadataBtnController<
 > extends ButtonController<O, M> {
   initModel(options: O): M {
     const model = super.initModel(options);
-    model.metadata = this.getMetadata(model);
+    const metadata = this.getMetadata(model);
+    if (metadata !== null) {
+      model.metadata = metadata;
+    }
     return model;
   }
 
-  abstract getMetadata(model: M): Meta;
+  abstract getMetadata(model: M): Meta | null;
 
   getEffects(model: M): Record<string, number> | undefined {
     return model.metadata.effects;

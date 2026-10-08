@@ -13,13 +13,33 @@ function modelFor(metadata, metaAccessor) {
   };
 }
 
+// Both controllers are abstract now; getMetadata is what subclasses supply.
+// This stands in for one, the way BuildingBtnModernController does in the game.
+class TestBuildingBtnController extends BuildingBtnController {
+  getMetadata(model) {
+    if (model.options.building) {
+      return this.game.bld.get(model.options.building) ?? null;
+    }
+    return null;
+  }
+}
+
+class TestBuildingStackableBtnController extends BuildingStackableBtnController {
+  getMetadata(model) {
+    if (model.options.building) {
+      return this.game.bld.get(model.options.building) ?? null;
+    }
+    return null;
+  }
+}
+
 describe("BuildingBtnController", () => {
   let game;
   let controller;
 
   beforeEach(() => {
     game = createFakeGame();
-    controller = new BuildingBtnController(game);
+    controller = new TestBuildingBtnController(game);
   });
 
   afterEach(() => {
@@ -28,21 +48,6 @@ describe("BuildingBtnController", () => {
 
   it("is a constructor", () => {
     expect(typeof BuildingBtnController).toBe("function");
-  });
-
-  describe("getMetadata", () => {
-    it("returns the building meta from game.bld", () => {
-      const meta = { name: "mine", on: 1, val: 2 };
-      game.bld.get.mockReturnValue(meta);
-      expect(controller.getMetadata({ options: { building: "mine" } })).toBe(
-        meta,
-      );
-      expect(game.bld.get).toHaveBeenCalledWith("mine");
-    });
-
-    it("returns null when no building is set", () => {
-      expect(controller.getMetadata({ options: {} })).toBeNull();
-    });
   });
 
   describe("fetchModel", () => {
@@ -307,7 +312,7 @@ describe("BuildingStackableBtnController", () => {
   beforeEach(() => {
     game = createFakeGame();
     stubDojoDeferred();
-    controller = new BuildingStackableBtnController(game);
+    controller = new TestBuildingStackableBtnController(game);
   });
 
   afterEach(() => {
@@ -546,7 +551,7 @@ describe("BuildingStackableBtnController", () => {
     // completes without a real price list, leaving us to assert the
     // stackable-specific disabled logic.
     function controllerWithMeta(meta) {
-      const freshController = new BuildingStackableBtnController(game);
+      const freshController = new TestBuildingStackableBtnController(game);
       jest.spyOn(freshController, "hasResources").mockReturnValue(true);
       const model = modelFor(meta);
       model.enabled = true;
@@ -731,7 +736,7 @@ describe("BuildingStackableBtnController", () => {
     // These tests drive the two deferred-based confirmation branches of
     // buyItem: the iron-will break confirmation and the buy-all confirmation.
     function affordableSetup(meta) {
-      const freshController = new BuildingStackableBtnController(game);
+      const freshController = new TestBuildingStackableBtnController(game);
       jest.spyOn(freshController, "hasResources").mockReturnValue(true);
       const model = modelFor(meta);
       model.enabled = true;
@@ -1120,7 +1125,7 @@ describe("BuildingStackableBtnController", () => {
 
   describe("build side effects", () => {
     function buildSetup(meta) {
-      const freshController = new BuildingStackableBtnController(game);
+      const freshController = new TestBuildingStackableBtnController(game);
       jest.spyOn(freshController, "hasResources").mockReturnValue(true);
       const model = modelFor(meta);
       model.enabled = true;

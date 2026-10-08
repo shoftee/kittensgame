@@ -1,6 +1,9 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-export class SpaceProgramBtnController extends BuildingStackableBtnController<SpaceProgramBtnModel> {
+export class SpaceProgramBtnController extends BuildingStackableBtnController<
+  SpaceProgramBtnModel,
+  SpaceUpgradeMetadata
+> {
   getMetadata(model: SpaceProgramBtnModel): SpaceUpgradeMetadata {
     if (!model.metaCached) {
       model.metaCached = this.game.space.getProgram(model.options.id);

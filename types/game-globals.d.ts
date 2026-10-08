@@ -882,6 +882,7 @@ interface EffectDisplayParams {
 }
 
 interface PactEffects {
+  [key: string]: number;
   pactsAvailable: number;
   necrocornPerDay?: number;
   umbraBoostRatio?: number;
@@ -911,10 +912,11 @@ type PactName =
   | "payDebt"
   | "fractured";
 
-interface Pact {
+interface Pact extends MetadataSource {
   name: PactName;
   label: string;
   description: string;
+  effects: PactEffects;
   unlocked: boolean;
   researched?: boolean;
   prices: ResourcePrice[];
@@ -1343,7 +1345,7 @@ interface ChronoforgeUpgradeMetadata extends UpgradeMetadata {
   tooltipNameMobile?: boolean;
 }
 
-type VoidspaceUpgradeName =
+type VoidSpaceUpgradeName =
   | "cryochambers"
   | "usedCryochambers"
   | "voidHoover"
@@ -1351,8 +1353,8 @@ type VoidspaceUpgradeName =
   | "chronocontrol"
   | "voidResonator";
 
-interface VoidspaceUpgradeMetadata extends UpgradeMetadata {
-  name: VoidspaceUpgradeName;
+interface VoidSpaceUpgradeMetadata extends UpgradeMetadata {
+  name: VoidSpaceUpgradeName;
   label: string;
   fixPrices?: ResourcePrice[];
 }
@@ -2014,13 +2016,13 @@ interface TimeManager extends TabManager {
   shatterInGroupCycles(amt: number): void;
   gainTemporalFlux(timestamp: number): void;
   /** Void-space upgrade lookup; undefined when the id is unknown. */
-  getVSU(id: VoidspaceUpgradeName): VoidspaceUpgradeMetadata;
-  getVSU(id: string): VoidspaceUpgradeMetadata | undefined;
+  getVSU(id: VoidSpaceUpgradeName): VoidSpaceUpgradeMetadata;
+  getVSU(id: string): VoidSpaceUpgradeMetadata | undefined;
   /** Chronoforge upgrade lookup; undefined when the id is unknown. */
   getCFU(id: ChronoforgeUpgradeName): ChronoforgeUpgradeMetadata;
   getCFU(id: string): ChronoforgeUpgradeMetadata | undefined;
   chronoforgeUpgrades: ChronoforgeUpgradeMetadata[];
-  voidspaceUpgrades: VoidspaceUpgradeMetadata[];
+  voidspaceUpgrades: VoidSpaceUpgradeMetadata[];
 }
 
 interface VillageTab {

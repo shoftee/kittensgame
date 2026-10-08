@@ -1,6 +1,9 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-export class TranscendenceBtnController extends BuildingStackableBtnController<TranscendenceBtnModel> {
+export class TranscendenceBtnController extends BuildingStackableBtnController<
+  TranscendenceBtnModel,
+  TranscendenceUpgradeMetadata
+> {
   defaults(): TranscendenceBtnModel {
     const result = super.defaults();
     result.tooltipName = false;

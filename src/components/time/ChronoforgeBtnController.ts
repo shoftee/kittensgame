@@ -4,7 +4,10 @@ import { BuildingStackableBtnController } from "../BuildingStackableBtnControlle
  * I wonder if we can get rid of such tremendous amounts of boilerplate code
  */
 
-export class ChronoforgeBtnController extends BuildingStackableBtnController<ChronoforgeBtnModel> {
+export class ChronoforgeBtnController extends BuildingStackableBtnController<
+  ChronoforgeBtnModel,
+  ChronoforgeUpgradeMetadata
+> {
   getMetadata(model: ChronoforgeBtnModel): ChronoforgeUpgradeMetadata {
     if (!model.metaCached) {
       model.metaCached = this.game.time.getCFU(model.options.id);
@@ -23,14 +26,15 @@ export class ChronoforgeBtnController extends BuildingStackableBtnController<Chr
     const meta = model.metadata;
     const game = this.game;
     const label = super.getName(model);
+    const delayTicks = meta.delayTicks ?? 0;
 
-    if (Number(meta.delayTicks) > 0) {
+    if (delayTicks > 0) {
       // It's kind of a happy accident that delayTicks has one of 24 different
       // values & that there are 24 clock emoji.
       const timeStr = meta.isAutomationEnabled
-        ? String.fromCodePoint(0x1f550 + (meta.delayTicks as number) - 1)
+        ? String.fromCodePoint(0x1f550 + delayTicks - 1)
         : game.getDisplayValueExt(
-            (meta.delayTicks as number) / game.ticksPerSecond,
+            delayTicks / game.ticksPerSecond,
             false /*prefix*/,
             false /*usePerTickHack*/,
             1 /*precision*/,
