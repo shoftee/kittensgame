@@ -132,6 +132,7 @@ interface GameResource {
     withConversion: boolean,
   ): number;
   isRefundable(game: GamePage): boolean;
+  isNotRefundable?: boolean;
 }
 
 interface GamePopTrait {
@@ -334,7 +335,7 @@ interface BuildingExt {
   meta: Building;
   /** BuildingMeta wrapper lookup (js/buildings.js classes.Metadata#getMeta). */
   getMeta(): Building;
-  get(attr: string): unknown;
+  get(attr: string): any;
   set(attr: string, value: unknown): void;
 }
 
