@@ -381,7 +381,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
                 season = 3;
               }
 
-              var energyProduction = 2 * (1 + game.getEffect("solarFarmRatio"));
+              let energyProduction = 2 * (1 + game.getEffect("solarFarmRatio"));
               if (season == 3) {
                 energyProduction *= 0.75;
               } else if (season == 1) {
@@ -389,7 +389,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
                 energyProduction *= 1 + game.getEffect("summerSolarFarmRatio"); //LDR specified in challenges.js
               }
 
-              var seasonRatio = game.getEffect("solarFarmSeasonRatio");
+              const seasonRatio = game.getEffect("solarFarmSeasonRatio");
               if (
                 (season == 3 && seasonRatio == 1) ||
                 (season != 1 && seasonRatio == 2)
@@ -404,7 +404,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         ],
         effects: {},
         calculateEffects: function (self, game) {
-          var stageMeta = self.stages[self.stage];
+          const stageMeta = self.stages[self.stage];
           if (stageMeta.calculateEffects) {
             stageMeta.calculateEffects(stageMeta, game);
           }
@@ -445,11 +445,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           energyProduction: 0,
         },
         calculateEffects: function (self, game) {
-          var stageMeta = self.stages[self.stage];
+          const stageMeta = self.stages[self.stage];
           if (self.stage == 0) {
             //do nothing
           } else if (self.stage == 1) {
-            var effects = {
+            const effects = {
               energyProduction: 5,
             };
             effects["energyProduction"] *=
@@ -582,14 +582,14 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           buildings: ["biolab", "observatory"],
         },
         calculateEffects: function (self, game) {
-          var stageMeta = self.stages[self.stage];
-          var effects = {
+          const stageMeta = self.stages[self.stage];
+          const effects = {
             scienceRatio: 0.1,
             scienceMax: 250,
             cultureMax: 10,
           };
 
-          var libraryRatio = game.getEffect("libraryRatio");
+          const libraryRatio = game.getEffect("libraryRatio");
           effects["scienceMax"] *=
             1 + game.bld.get("observatory").on * libraryRatio;
 
@@ -598,7 +598,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             effects["scienceMax"] *= 3; //250->750 base science boos for data centers
             effects["cultureMax"] = 250;
 
-            var biolabBonus =
+            const biolabBonus =
               game.bld.get("biolab").val * game.getEffect("uplinkDCRatio");
             if (game.workshop.get("uplink").researched) {
               effects["scienceMaxCompendia"] *= 1 + biolabBonus;
@@ -613,7 +613,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             //effects["cathPollutionPerTickProd"] = effects["energyConsumption"];
 
             if (game.workshop.get("machineLearning").researched) {
-              var dataCenterAIRatio = game.getEffect("dataCenterAIRatio");
+              let dataCenterAIRatio = game.getEffect("dataCenterAIRatio");
               dataCenterAIRatio *=
                 1 + game.getEffect("aiCoreUpgradeBonus") || 0;
               effects["scienceMaxCompendia"] *=
@@ -690,7 +690,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           starAutoSuccessChance: 0.01,
         },
         calculateEffects: function (self, game) {
-          var ratio = 1 + game.getEffect("observatoryRatio");
+          const ratio = 1 + game.getEffect("observatoryRatio");
           self.effects["scienceRatio"] = ratio * 0.25;
           self.effects["scienceMax"] =
             ratio * (game.workshop.get("astrolabe").researched ? 1500 : 1000);
@@ -747,12 +747,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             game.workshop.get("uplink").researched &&
             game.bld.get("library").stage == 1
           ) {
-            var datacenterBonus =
+            const datacenterBonus =
               game.bld.get("library").val * game.getEffect("uplinkLabRatio");
             self.effects["scienceMax"] *= 1 + datacenterBonus;
           }
 
-          for (var i in self.effects) {
+          for (const i in self.effects) {
             self.effectsCalculated[i] = self.effects[i];
           }
           if (game.workshop.get("biofuel").researched) {
@@ -763,7 +763,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         lackResConvert: false,
         action: function (self, game) {
           if (game.workshop.get("biofuel").researched) {
-            var amt = game.resPool.getAmtDependsOnStock(
+            const amt = game.resPool.getAmtDependsOnStock(
               [
                 {
                   res: "catnip",
@@ -772,7 +772,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
               ],
               self.on,
             );
-            for (var i in self.effects) {
+            for (const i in self.effects) {
               if (i == "catnipPerTickCon" || i == "oilPerTickProd") {
                 self.effects[i] = self.effectsCalculated[i] * amt;
               }
@@ -808,7 +808,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           goldMax: 0,
         },
         calculateEffects: function (self, game) {
-          var effects = {
+          const effects = {
             catnipMax: 5000,
             woodMax: 200,
             mineralsMax: 250,
@@ -875,9 +875,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           },
         ],
         calculateEffects: function (self, game) {
-          var stageMeta = self.stages[self.stage];
+          const stageMeta = self.stages[self.stage];
           /** @type {Record<string, number>} */
-          var effects;
+          let effects;
           if (self.stage == 0) {
             effects = {
               catnipMax: 0,
@@ -975,7 +975,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           goldMax: 0,
         },
         calculateEffects: function (self, game) {
-          var effects = {
+          const effects = {
             catnipMax: 2500,
             woodMax: 700,
             mineralsMax: 950,
@@ -987,17 +987,17 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
           effects["coalMax"] *= 1 + game.getEffect("harborCoalRatio");
 
-          var cargoShips = game.workshop.get("cargoShips");
+          const cargoShips = game.workshop.get("cargoShips");
           if (cargoShips.researched) {
-            var shipVal = game.resPool.get("ship").value;
+            const shipVal = game.resPool.get("ship").value;
 
             //100% to 225% with slow falldown on the 75%
-            var limit =
+            const limit =
               2.25 +
               game.getEffect("shipLimit") *
                 game.bld.get("reactor").on *
                 (1 + game.getEffect("harborLimitRatioPolicy"));
-            var ratio =
+            const ratio =
               1 +
               game.getLimitedDR(
                 cargoShips.effects["harborRatio"] * shipVal,
@@ -1034,7 +1034,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           cathPollutionPerTickProd: 0,
         },
         calculateEffects: function (self, game) {
-          var effects = {
+          const effects = {
             mineralsRatio: 0.2,
             coalPerTickBase: 0,
             cathPollutionPerTickProd: 0.08,
@@ -1073,7 +1073,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           slabCraftRatio: 0,
         },
         calculateEffects: function (self, game) {
-          var effects = {
+          const effects = {
             mineralsRatio: 0.35,
             coalPerTickBase: 0.015,
             uraniumPerTickBase: 0,
@@ -1110,7 +1110,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         effectsCalculated: {},
         lackResConvert: false,
         calculateEffects: function (self, game) {
-          var smelterRatio = 1 + game.getEffect("smelterRatio");
+          const smelterRatio = 1 + game.getEffect("smelterRatio");
           self.effects["ironPerTickAutoprod"] = 0.02 * smelterRatio;
 
           if (game.workshop.get("goldOre").researched) {
@@ -1134,7 +1134,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effects["woodPerTickCon"] = -0.05;
           self.effects["mineralsPerTickCon"] = -0.1;
 
-          for (var i in self.effects) {
+          for (const i in self.effects) {
             self.effectsCalculated[i] = self.effects[i];
           }
         },
@@ -1147,7 +1147,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
           //safe switch for IW to save precious resources, as per players request
           //only if option is enabled, because Chris says so
-          var iron = game.resPool.get("iron");
+          const iron = game.resPool.get("iron");
           if (
             game.ironWill &&
             game.opts.IWSmelter &&
@@ -1157,7 +1157,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             return;
           }
 
-          var amt = game.resPool.getAmtDependsOnStock(
+          const amt = game.resPool.getAmtDependsOnStock(
             [
               { res: "wood", amt: -self.effectsCalculated["woodPerTickCon"] },
               {
@@ -1167,7 +1167,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             ],
             self.on,
           );
-          for (var i in self.effects) {
+          for (const i in self.effects) {
             if (
               i == "woodPerTickCon" ||
               i == "mineralsPerTickCon" ||
@@ -1214,7 +1214,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         basicProductionCalculation: function (self, game) {
           self.effects["mineralsPerTickCon"] = -1.5;
           self.effects["oilPerTickCon"] = -0.024; //base + 0.01
-          var calcinerRatio = game.getEffect("calcinerRatio");
+          const calcinerRatio = game.getEffect("calcinerRatio");
           self.effects["ironPerTickAutoprod"] = 0.15 * (1 + calcinerRatio);
           self.effects["titaniumPerTickAutoprod"] =
             0.0005 * (1 + calcinerRatio * 3);
@@ -1234,7 +1234,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effects["ironPerTickCon"] = 0;
           self.effects["steelPerTickProd"] = 0;
 
-          var steelRatio = game.getEffect("calcinerSteelRatio");
+          const steelRatio = game.getEffect("calcinerSteelRatio");
           if (steelRatio == 0) {
             self.description = $I("buildings.calciner.desc");
             self.isAutomationEnabled = null;
@@ -1251,12 +1251,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
             if (self.isAutomationEnabled) {
               // Second conversion of some of the iron that was just created, to steel
-              var difference =
+              let difference =
                 self.effects["ironPerTickAutoprod"] *
                 steelRatio *
                 game.bld.getAutoProductionRatio(); //HACK
               // Cycle Effect
-              var effectsTemp = {};
+              const effectsTemp = {};
               effectsTemp["iron"] = difference;
               game.calendar.cycleEffectsFestival(effectsTemp);
               difference = effectsTemp["iron"];
@@ -1274,7 +1274,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
               self.effects["steelPerTickProd"] = difference / 100;
 
               if (calledByAction) {
-                var amt = game.resPool.getAmtDependsOnStock(
+                const amt = game.resPool.getAmtDependsOnStock(
                   [
                     { res: "coal", amt: -self.effects["coalPerTickCon"] },
                     { res: "iron", amt: -self.effects["ironPerTickCon"] },
@@ -1316,7 +1316,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             return;
           }
 
-          var amt = game.resPool.getAmtDependsOnStock(
+          let amt = game.resPool.getAmtDependsOnStock(
             [
               {
                 res: "minerals",
@@ -1335,7 +1335,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effects["titaniumPerTickAutoprod"] =
             self.effectsCalculated["titaniumPerTickAutoprod"] * amt;
 
-          var amtFinal = amt;
+          let amtFinal = amt;
 
           //self.effects["coalPerTickAutoprod"] = self.effects["ironPerTickAutoprod"] * game.getEffect("calcinerCoalRatio");
 
@@ -1367,7 +1367,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effects["coalRatioGlobal"] =
             -0.8 + game.getEffect("coalRatioGlobalReduction");
 
-          var amt = 0;
+          let amt = 0;
           if (game.workshop.get("printingPress").researched) {
             amt = 0.0005; // 2 per year per SW
 
@@ -1409,9 +1409,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             return;
           }
 
-          var wood = game.resPool.get("wood");
-          var minerals = game.resPool.get("minerals");
-          var iron = game.resPool.get("iron");
+          const wood = game.resPool.get("wood");
+          const minerals = game.resPool.get("minerals");
+          const iron = game.resPool.get("iron");
 
           if (wood.maxValue == 0 || minerals.maxValue == 0) {
             // Hack to prevent factory automation from starting
@@ -1419,19 +1419,19 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             return;
           }
 
-          var baseAutomationRate = 0.02;
+          const baseAutomationRate = 0.02;
           // Cap automation at 90% of resource cap to prevent trying to craft more than you have
-          var automationRate = Math.min(
+          const automationRate = Math.min(
             baseAutomationRate * (self.on + 1),
             0.9,
           );
 
-          var newCrafter = function (
+          const newCrafter = function (
             consumedResource,
             craftedResourceName,
             isAllowed,
           ) {
-            var consumedQuantity = consumedResource.value * automationRate;
+            const consumedQuantity = consumedResource.value * automationRate;
             return {
               numberOfCrafts:
                 isAllowed &&
@@ -1470,9 +1470,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             };
           };
 
-          var beamCrafter = newCrafter(wood, "beam", true);
-          var slabCrafter = newCrafter(minerals, "slab", true);
-          var plateCrafter = newCrafter(
+          const beamCrafter = newCrafter(wood, "beam", true);
+          const slabCrafter = newCrafter(minerals, "slab", true);
+          const plateCrafter = newCrafter(
             iron,
             "plate",
             game.workshop.get("pneumaticPress").researched,
@@ -1518,7 +1518,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           cathPollutionPerTickProd: 5,
         },
         calculateEffects: function (self, game) {
-          var maxPhantoms = self.getMaxPhantoms(self, game);
+          const maxPhantoms = self.getMaxPhantoms(self, game);
           if (maxPhantoms > 0) {
             self.description =
               $I("buildings.magneto.desc") +
@@ -1529,13 +1529,13 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           }
         },
         action: function (self, game) {
-          var oil = game.resPool.get("oil");
+          const oil = game.resPool.get("oil");
           if (oil.value + self.effects["oilPerTick"] <= 0) {
             self.on--; //Turn off one per tick until oil flow is sufficient
           }
         },
         getMaxPhantoms: function (self, game) {
-          var hydroPlant = game.bld.getBuildingExt("aqueduct").meta;
+          const hydroPlant = game.bld.getBuildingExt("aqueduct").meta;
           if (
             hydroPlant.stage == 1 &&
             game.science.getPolicy("lizardRelationsEcologists").researched
@@ -1596,7 +1596,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         isAutomationEnabled: null,
         calculateEffects: function (self, game) {
           //The upgrade that optionally increases oil prod at the cost of energy:
-          var hasPumpjack = game.workshop.get("pumpjack").researched;
+          const hasPumpjack = game.workshop.get("pumpjack").researched;
           self.togglable = hasPumpjack;
 
           if (hasPumpjack) {
@@ -1613,7 +1613,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             self.isAutomationEnabled = null;
           }
 
-          var oilRatio = 1 + game.getEffect("oilWellRatio");
+          let oilRatio = 1 + game.getEffect("oilWellRatio");
           if (self.isAutomationEnabled == false) {
             oilRatio -= game.workshop.get("pumpjack").effects["oilWellRatio"];
           }
@@ -1652,7 +1652,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           if (self.val) {
             game.time.queue.unlockQueueSource("upgrades");
             if (self.val > 1) {
-              var thePolicy = game.science.getPolicy("scientificCommunism");
+              const thePolicy = game.science.getPolicy("scientificCommunism");
               if (!thePolicy.researched) {
                 thePolicy.blocked = true;
               }
@@ -1687,12 +1687,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         },
         calculateEffects: function (self, game) {
           if (self.val > 0) {
-            var thePolicy = game.science.getPolicy("scientificCommunism");
+            const thePolicy = game.science.getPolicy("scientificCommunism");
             if (!thePolicy.researched) {
               thePolicy.blocked = true;
             }
           }
-          var effects = {
+          const effects = {
             craftRatio:
               0.05 * (1 + game.getEffect("environmentFactoryCraftBonus")),
           };
@@ -1775,7 +1775,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             self.on = 0;
           }
 
-          var stopAutomation =
+          const stopAutomation =
             self.isAutomationEnabled == false ||
             (self.isAutomationEnabled &&
               game.resPool.get("thorium").value <= 0);
@@ -1783,7 +1783,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             ? 0
             : game.getEffect("reactorThoriumPerTick");
 
-          var energyRatio = 1 + game.getEffect("reactorEnergyRatio");
+          let energyRatio = 1 + game.getEffect("reactorEnergyRatio");
           if (stopAutomation) {
             energyRatio -=
               game.workshop.get("thoriumReactors").effects[
@@ -1827,7 +1827,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           }
 
           //------------- limit upgrades ------------
-          var capRatio = 0;
+          let capRatio = 0;
           if (game.workshop.get("energyRifts").researched) {
             capRatio = 1 + game.getEffect("acceleratorRatio");
             self.description =
@@ -1853,7 +1853,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effects["titaniumPerTickCon"] = -0.015;
           self.effects["uraniumPerTickAutoprod"] = 0.0025;
 
-          var amt = game.resPool.getAmtDependsOnStock(
+          const amt = game.resPool.getAmtDependsOnStock(
             [{ res: "titanium", amt: -self.effects["titaniumPerTickCon"] }],
             self.on,
           );
@@ -1924,9 +1924,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effects["goldPerTickCon"] = -0.005; //~5 smelters
           self.effects["manpowerPerTickCon"] = -0.75;
 
-          var manpower = game.resPool.get("manpower");
-          var mpratio = (manpower.maxValue * 0.007) / 100;
-          var autocracyBonus =
+          const manpower = game.resPool.get("manpower");
+          let mpratio = (manpower.maxValue * 0.007) / 100;
+          const autocracyBonus =
             game.getEffect("rankLeaderBonusConversion") *
             (game.village.leader ? game.village.leader.rank : 0);
 
@@ -1941,7 +1941,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             0.3 *
             (1 + game.getEffect("mintIvoryRatio")); //1.5
 
-          var amt = game.resPool.getAmtDependsOnStock(
+          const amt = game.resPool.getAmtDependsOnStock(
             [
               { res: "gold", amt: -self.effects["goldPerTickCon"] },
               { res: "manpower", amt: -self.effects["manpowerPerTickCon"] },
@@ -1995,7 +1995,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effectsCalculated = dojo.clone(self.effects);
         },
         action: function (self, game) {
-          var amt = game.resPool.getAmtDependsOnStock(
+          const amt = game.resPool.getAmtDependsOnStock(
             [
               {
                 res: "catnip",
@@ -2071,12 +2071,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         action: function (self, game) {
           //very ugly and crappy stuff
           if (self.stage == 1) {
-            var btower = self.stages[1];
+            const btower = self.stages[1];
 
             btower.effects["culturePerTickBase"] = 1;
             btower.effects["cultureMax"] = 300;
 
-            var energyRatio = game.resPool.energyProd / game.resPool.energyCons;
+            let energyRatio = game.resPool.energyProd / game.resPool.energyCons;
             if (energyRatio > 1) {
               if (energyRatio > 1.75) {
                 energyRatio = 1.75;
@@ -2087,8 +2087,8 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
                 Math.floor(300 * energyRatio * 1000) / 1000;
             }
 
-            var broadcastTowerRatio = game.getEffect("broadcastTowerRatio");
-            var totalRatio =
+            const broadcastTowerRatio = game.getEffect("broadcastTowerRatio");
+            const totalRatio =
               game.space.getBuilding("sattelite").on * broadcastTowerRatio;
 
             btower.effects["culturePerTickBase"] *= 1 + totalRatio;
@@ -2113,7 +2113,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           faithMax: 0,
         },
         calculateEffects: function (self, game) {
-          var effects = {
+          const effects = {
             culturePerTickBase: 0.05,
             faithPerTickBase: 0,
             cultureMax: 200,
@@ -2124,7 +2124,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           } else {
             self.description = $I("buildings.chapel.desc");
             effects["faithPerTickBase"] = 0.005;
-            var frescoes = game.religion.getRU("frescoes");
+            const frescoes = game.religion.getRU("frescoes");
             if (frescoes.on) {
               //The stripe parameter can be tweaked as needed for the sake of balancing.
               effects["faithMax"] =
@@ -2160,7 +2160,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         },
         calculateEffects: function (self, game) {
           /** @type {Record<string, number>} */
-          var effects;
+          let effects;
           if (!game.challenges.isActive("atheism")) {
             self.description = $I("buildings.temple.desc");
             self.flavor = $I("buildings.temple.flavor");
@@ -2177,39 +2177,39 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
               faithMax: 100,
             };
 
-            var theology = game.science.get("theology");
+            const theology = game.science.get("theology");
             if (theology.researched) {
               effects["faithPerTickBase"] = 0.0015;
             }
 
-            var stainedGlass = game.religion.getRU("stainedGlass");
+            const stainedGlass = game.religion.getRU("stainedGlass");
             if (stainedGlass.on) {
               effects["culturePerTickBase"] += 0.05 * stainedGlass.on;
             }
 
-            var scholastics = game.religion.getRU("scholasticism");
+            const scholastics = game.religion.getRU("scholasticism");
             if (scholastics.on) {
               effects["scienceMax"] = 400 + 100 * scholastics.on;
             }
 
-            var sunAltar = game.religion.getRU("sunAltar");
+            const sunAltar = game.religion.getRU("sunAltar");
             if (sunAltar.on) {
               effects["happiness"] = 0.4 + 0.1 * sunAltar.on;
               effects["faithMax"] += 50 * sunAltar.on;
             }
 
-            var goldenSpire = game.religion.getRU("goldenSpire");
+            const goldenSpire = game.religion.getRU("goldenSpire");
             if (goldenSpire.on) {
               effects["faithMax"] *= 1 + (0.4 + 0.1 * goldenSpire.on);
             }
 
-            var basilica = game.religion.getRU("basilica");
+            const basilica = game.religion.getRU("basilica");
             if (basilica.on) {
               effects["culturePerTickBase"] += 0.2 + 0.05 * (basilica.on - 1);
               effects["cultureMax"] = 75 + 50 * basilica.on;
             }
 
-            var templars = game.religion.getRU("templars");
+            const templars = game.religion.getRU("templars");
             if (templars.on) {
               effects["manpowerMax"] = 50 + 25 * templars.on;
             }
@@ -2273,20 +2273,20 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           tearsMax: 0,
         },
         calculateEffects: function (self, game) {
-          var effects = {
+          let effects = {
             cultureMaxRatio: 0.08,
             unicornsMax: 0,
             tearsMax: 0,
           };
           if (game.science.getPolicy("nagaRelationsCultists").researched) {
             game.upgrade(self.upgrades);
-            var multiplier = game.getEffect("zigguratTempleEffectPolicy");
-            var templeEffects = Object.assign(
+            const multiplier = game.getEffect("zigguratTempleEffectPolicy");
+            const templeEffects = Object.assign(
               {},
               game.bld.getBuildingExt("temple").meta.effects,
             );
 
-            for (var key in templeEffects) {
+            for (const key in templeEffects) {
               templeEffects[key] *= multiplier;
             }
             //Object.keys(templeEffects).forEach(key => {
@@ -2366,7 +2366,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           // Core #4: 6.5; Total: 17  ; Average: 4.25 = 17/4 = (3*4+5)/4
           // etc.
           self.effects["energyConsumption"] = (3 * self.on + 5) / 4;
-          var gflopsPerTickBase =
+          const gflopsPerTickBase =
             0.02 * (1 + game.getEffect("aiCoreProductivness"));
           self.effects["gflopsPerTickBase"] = gflopsPerTickBase;
           self.effects["aiLevel"] = Math.round(
@@ -2443,12 +2443,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           //"bloodstoneCraftRatio" : 0.01
         },
         calculateEffects: function (self, game) {
-          var zebraPreparations = 41 + game.getEffect("zebraPreparations");
-          var zebrasMax = game.resPool.get("zebras").maxValue;
-          var difference = zebrasMax - zebraPreparations * 0.75;
+          const zebraPreparations = 41 + game.getEffect("zebraPreparations");
+          const zebrasMax = game.resPool.get("zebras").maxValue;
+          const difference = zebrasMax - zebraPreparations * 0.75;
           if (game.workshop.getZebraUpgrade("bloodstoneInstitute").researched) {
-            var unlimited = self.on * (game.ironWill ? 1 : 0.1) * zebrasMax;
-            var limit = zebraPreparations;
+            const unlimited = self.on * (game.ironWill ? 1 : 0.1) * zebrasMax;
+            const limit = zebraPreparations;
             self.effects["bloodstoneRatio"] =
               (0.01 * game.getLimitedDR(unlimited, limit)) / self.on;
           }
@@ -2578,7 +2578,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
               manpowerMax: 10,
             };
           }
-          var amt = game.resPool.getAmtDependsOnStock(
+          const amt = game.resPool.getAmtDependsOnStock(
             [
               { res: "ivory", amt: -self.effects["ivoryPerTickCon"] },
               { res: "titanium", amt: -self.effects["titaniumPerTickCon"] },
@@ -2625,16 +2625,16 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
     this.registerMeta(false, this.buildingsData, {
       getEffect: function (bld, effectName) {
-        var effect = 0;
+        let effect = 0;
         //var bldMeta = self.getBuildingExt(bld.name);
         //var effectValue = bldMeta.get("effects")[effectName];
-        var effectValue;
+        let effectValue;
         if (bld.stages) {
           //some specific hack for stagable buildings
           if (bld.stage >= bld.stages.length) {
             bld.stage = bld.stages.length - 1;
           }
-          var currentStage = bld.stages[bld.stage || 0];
+          const currentStage = bld.stages[bld.stage || 0];
           if (currentStage.effects) {
             effectValue = currentStage.effects[effectName];
           } else {
@@ -2680,11 +2680,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   setEffectsCachedExisting() {
     super.setEffectsCachedExisting();
     //register effect names on building stages
-    for (var i = 0; i < this.buildingsData.length; i++) {
-      var building = this.buildingsData[i];
+    for (let i = 0; i < this.buildingsData.length; i++) {
+      const building = this.buildingsData[i];
       if (building.stages) {
-        for (var j = 0; j < building.stages.length; j++) {
-          for (var effectName in building.stages[j].effects) {
+        for (let j = 0; j < building.stages.length; j++) {
+          for (const effectName in building.stages[j].effects) {
             this.effectsCachedExisting[effectName] = 0;
           }
         }
@@ -2697,7 +2697,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
    */
   getBuildingsOrderIndex() {
     if (!this._buildingsOrderIndex) {
-      var index = {};
+      const index = {};
       this.buildingsOrder.forEach(function (bldName, position) {
         index[bldName] = position;
       });
@@ -2708,8 +2708,8 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
   //deprecated, use getBuildingExt
   get(name) {
-    for (var i = 0; i < this.buildingsData.length; i++) {
-      var bld = this.buildingsData[i];
+    for (let i = 0; i < this.buildingsData.length; i++) {
+      const bld = this.buildingsData[i];
       if (bld.name == name) {
         return bld;
       }
@@ -2721,14 +2721,14 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
    * Returns a class wrapper around the building metadata
    */
   getBuildingExt(name) {
-    var bldExt = this.metaCache[name];
+    let bldExt = this.metaCache[name];
     if (bldExt) {
       return bldExt;
     }
-    for (var i = 0; i < this.buildingsData.length; i++) {
-      var bld = this.buildingsData[i];
+    for (let i = 0; i < this.buildingsData.length; i++) {
+      const bld = this.buildingsData[i];
       if (bld.name == name) {
-        var bldExt = new classes.BuildingMeta(bld);
+        bldExt = new classes.BuildingMeta(bld);
         this.metaCache[name] = bldExt;
         return bldExt;
       }
@@ -2742,8 +2742,8 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
    * @return An array of buildingGroup objects, which have 3 fields: name (string), title (string), buildings (array of strings)
    */
   getBuildingGroups(includeNonGroupFilters) {
-    var game = this.game;
-    var groupsArr = [];
+    const game = this.game;
+    const groupsArr = [];
 
     //See renderActiveGroup for how these are handled, since their buildings arrays are empty.
     if (includeNonGroupFilters) {
@@ -2788,7 +2788,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
     //Apply modifications at runtime such as upgrades which give buildings dual purpose:
     if (game.workshop.get("energyRifts").researched) {
-      var storageGroup = this.getMeta("storage", groupsArr);
+      const storageGroup = this.getMeta("storage", groupsArr);
       storageGroup.buildings.push("accelerator");
     }
     return groupsArr;
@@ -2801,10 +2801,10 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
    * @return {Array} Array of building names, each appearing at most once
    */
   unrollBuildingGroups(groups) {
-    var leaves = [];
-    var seen = {};
-    var order = this.getBuildingsOrderIndex();
-    var unordered = this.buildingsOrder.length; //buildings missing from buildingsOrder go last
+    const leaves = [];
+    const seen = {};
+    const order = this.getBuildingsOrderIndex();
+    const unordered = this.buildingsOrder.length; //buildings missing from buildingsOrder go last
 
     groups.forEach(function (bldGroup) {
       bldGroup.buildings.forEach(function (bldName) {
@@ -2829,14 +2829,14 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
 
   getAutoProductionRatio() {
-    var autoProdRatio = 1;
+    let autoProdRatio = 1;
 
     //	Solar Revolution
     autoProdRatio *= 1 + this.game.religion.getSolarRevolutionRatio();
 
     //	SW
-    var steamworks = this.get("steamworks");
-    var swRatio =
+    const steamworks = this.get("steamworks");
+    const swRatio =
       steamworks.on > 0
         ? 1 +
           steamworks.effects["magnetoBoostRatio"] * this.get("steamworks").on
@@ -2858,15 +2858,15 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
    * All direct calls to bld.price ratio should be considered deprecated
    */
   getPriceRatio(bldName) {
-    var bld = this.getBuildingExt(bldName);
+    const bld = this.getBuildingExt(bldName);
     return this.getPriceRatioWithAccessor(bld);
   }
 
   getPriceRatioWithAccessor(bld) {
-    var ratio = bld.get("priceRatio");
-    var ratioBase = ratio - 1;
+    const ratio = bld.get("priceRatio");
+    const ratioBase = ratio - 1;
 
-    var ratioDiff =
+    let ratioDiff =
       this.game.getEffect(bld.meta.name + "PriceRatio") +
       this.game.getEffect("priceRatio") +
       this.game.getEffect("mapPriceReduction");
@@ -2880,25 +2880,25 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
    * It only took a couple of months. TODO: potential performance impact?
    */
   getPrices(bldName, additionalBought) {
-    var bld = this.getBuildingExt(bldName);
+    const bld = this.getBuildingExt(bldName);
     return this.getPricesWithAccessor(bld, additionalBought);
   }
 
   getPricesWithAccessor(bld, additionalBought) {
     additionalBought = additionalBought || 0;
-    var bldPrices = bld.get("prices");
-    var bldName = bld.get("name");
-    var bldVal = bld.get("val");
-    var ratio = this.getPriceRatioWithAccessor(bld);
+    let bldPrices = bld.get("prices");
+    const bldName = bld.get("name");
+    const bldVal = bld.get("val");
+    const ratio = this.getPriceRatioWithAccessor(bld);
 
-    var prices = [];
+    let prices = [];
 
-    var pricesDiscount = this.game.getLimitedDR(
+    const pricesDiscount = this.game.getLimitedDR(
       this.game.getEffect(bldName + "CostReduction"),
       1,
     );
-    var priceModifier = 1 - pricesDiscount;
-    var fakeBought =
+    const priceModifier = 1 - pricesDiscount;
+    const fakeBought =
       this.game.getEffect(bldName + "FakeBought") + additionalBought;
 
     // The most simple case of all: priceRules tag is not true and we aren't in unicornTears challenge! Allows early escape patch
@@ -2907,13 +2907,13 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       !bld.get("priceRules") &&
       !this.game.challenges.isActive("unicornTears")
     ) {
-      for (var i = 0; i < bldPrices.length; i++) {
-        var resPriceDiscount = this.game.getLimitedDR(
+      for (let i = 0; i < bldPrices.length; i++) {
+        const resPriceDiscount = this.game.getLimitedDR(
           this.game.getEffect(bldPrices[i].name + "CostReduction"),
           1,
         );
-        var resPriceModifier = 1 - resPriceDiscount;
-        var cost =
+        const resPriceModifier = 1 - resPriceDiscount;
+        const cost =
           bldPrices[i].val *
           Math.pow(ratio, bldVal + fakeBought) *
           priceModifier *
@@ -2932,13 +2932,13 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       ) {
         bldPrices = bld.get("fewZebrasPrices");
       }
-      for (var i = 0; i < bldPrices.length; i++) {
-        var resPriceDiscount = this.game.getLimitedDR(
+      for (let i = 0; i < bldPrices.length; i++) {
+        const resPriceDiscount = this.game.getLimitedDR(
           this.game.getEffect(bldPrices[i].name + "CostReduction"),
           1,
         );
-        var resPriceModifier = 1 - resPriceDiscount;
-        var cost =
+        const resPriceModifier = 1 - resPriceDiscount;
+        let cost =
           bldPrices[i].val *
           Math.pow(ratio, bldVal + fakeBought) *
           priceModifier *
@@ -2957,7 +2957,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         bldName == "calciner" &&
         bldVal == 0
       ) {
-        for (var i = 0; i < prices.length; i++) {
+        for (let i = 0; i < prices.length; i++) {
           prices[i].val *= prices[i].name == "titanium" ? 0 : 11;
         }
       }
@@ -2966,7 +2966,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         bldName == "steamworks" &&
         bldVal == 0
       ) {
-        for (var i = 0; i < prices.length; i++) {
+        for (let i = 0; i < prices.length; i++) {
           if (prices[i].name == "blueprint") {
             prices[i].val =
               this.game.challenges.getChallenge("pacifism").on * 5 + 1;
@@ -2986,7 +2986,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             7 + (this.game.ironWill ? 8 : 0),
           )
       ) {
-        var builtWithUnobtanium = Math.max(
+        const builtWithUnobtanium = Math.max(
           bldVal + this.game.time.getVSU("usedCryochambers").val - 100,
           0,
         );
@@ -2997,13 +2997,13 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         });
       }
     } else {
-      for (var i = 0; i < bldPrices.length; i++) {
-        var resPriceDiscount = this.game.getLimitedDR(
+      for (let i = 0; i < bldPrices.length; i++) {
+        const resPriceDiscount = this.game.getLimitedDR(
           this.game.getEffect(bldPrices[i].name + "CostReduction"),
           1,
         );
-        var resPriceModifier = 1 - resPriceDiscount;
-        var cost =
+        const resPriceModifier = 1 - resPriceDiscount;
+        const cost =
           bldPrices[i].val *
           Math.pow(ratio, bldVal + fakeBought) *
           priceModifier *
@@ -3062,7 +3062,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       });
     } else {
       //We use the base price of a building (not affected by policies that reduce resource prices) to calculate the weight:
-      var weight = this.game.challenges
+      let weight = this.game.challenges
         .getChallenge("unicornTears")
         .sumPricesWeighted(bldPrices);
       if (weight > 0) {
@@ -3097,10 +3097,10 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
 
   calculatePollutionEffects() {
-    var POL_LBASE = this.getPollutionLevelBase();
+    const POL_LBASE = this.getPollutionLevelBase();
 
-    var pollutionLevel = this.getPollutionLevel();
-    var pollution = this.cathPollution;
+    const pollutionLevel = this.getPollutionLevel();
+    const pollution = this.cathPollution;
     //post apocalypse effects
     if (this.game.challenges.isActive("postApocalypse")) {
       this.game.bld.pollutionEffects["pollutionDissipationRatio"] = 0;
@@ -3168,9 +3168,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
   update() {
-    var rerender = false;
-    for (var i = 0; i < this.buildingsData.length; i++) {
-      var bld = this.buildingsData[i];
+    let rerender = false;
+    for (let i = 0; i < this.buildingsData.length; i++) {
+      const bld = this.buildingsData[i];
       if (!bld.unlocked) {
         if (this.isUnlocked(bld)) {
           bld.unlocked = true;
@@ -3187,7 +3187,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         bld.action &&
         (bld.on > 0 || bld.name == "biolab" || bld.name == "aiCore")
       ) {
-        var amt = bld.action(bld, this.game);
+        const amt = bld.action(bld, this.game);
         if (typeof amt != "undefined") {
           bld.lackResConvert = amt != 1 && bld.on != 0;
         }
@@ -3202,9 +3202,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
 
   getEffect(effectName) {
-    var effect = 0;
-    for (var i = 0; i < this.meta.length; i++) {
-      var effectMeta = this.getMetaEffect(effectName, this.meta[i]);
+    let effect = 0;
+    for (let i = 0; i < this.meta.length; i++) {
+      const effectMeta = this.getMetaEffect(effectName, this.meta[i]);
       effect += effectMeta;
     }
     return effect;
@@ -3215,15 +3215,15 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       return false;
     }
 
-    var isUnlocked = true;
+    let isUnlocked = true;
 
-    var building = new classes.BuildingMeta(building).getMeta();
-    var unlockRatio = building.unlockRatio;
+    const bld = new classes.BuildingMeta(building).getMeta();
+    const unlockRatio = bld.unlockRatio;
 
-    if (building.prices.length && typeof unlockRatio == "number") {
-      for (var i = 0; i < building.prices.length; i++) {
-        var price = building.prices[i];
-        var res = this.game.resPool.get(price.name);
+    if (bld.prices.length && typeof unlockRatio == "number") {
+      for (let i = 0; i < bld.prices.length; i++) {
+        const price = bld.prices[i];
+        const res = this.game.resPool.get(price.name);
 
         if (res.value < price.val * unlockRatio) {
           // 30% required to unlock structure
@@ -3285,15 +3285,15 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
 
   resetState() {
-    for (var i = 0; i < this.buildingsData.length; i++) {
-      var bld = this.buildingsData[i];
+    for (let i = 0; i < this.buildingsData.length; i++) {
+      const bld = this.buildingsData[i];
 
       bld.unlocked = false;
       bld.unlockable = bld.defaultUnlockable || false;
 
       if (typeof bld.stages == "object") {
         bld.stage = 0;
-        for (var j = 1; j < bld.stages.length; j++) {
+        for (let j = 1; j < bld.stages.length; j++) {
           //stages[0] should always be unlocked
           bld.stages[j].stageUnlocked = false;
         }
@@ -3311,11 +3311,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
   //pollution functions:
   getCleanEnergy() {
-    var solarFarm = this.getBuildingExt("pasture").meta;
-    var hydroPlant = this.getBuildingExt("aqueduct").meta;
-    var reactor = this.getBuildingExt("reactor").meta;
-    var sattelite = this.game.space.getBuilding("sattelite");
-    var cleanEnergyProduced =
+    const solarFarm = this.getBuildingExt("pasture").meta;
+    const hydroPlant = this.getBuildingExt("aqueduct").meta;
+    const reactor = this.getBuildingExt("reactor").meta;
+    const sattelite = this.game.space.getBuilding("sattelite");
+    let cleanEnergyProduced =
       solarFarm.stage == 1 && solarFarm.stages[1].effects
         ? solarFarm.stages[1].effects["energyProduction"] * solarFarm.on
         : 0;
@@ -3329,9 +3329,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     return cleanEnergyProduced;
   }
   getPollutingEnergy() {
-    var magneto = this.getBuildingExt("magneto").meta;
-    var steamworks = this.getBuildingExt("steamworks").meta;
-    var polutinEnergy =
+    const magneto = this.getBuildingExt("magneto").meta;
+    const steamworks = this.getBuildingExt("steamworks").meta;
+    const polutinEnergy =
       magneto.effects["energyProduction"] * magneto.on +
       steamworks.effects["energyProduction"] * steamworks.on;
     return polutinEnergy;
@@ -3369,10 +3369,10 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
 
   getDetailedPollutionInfo() {
-    var html = "";
+    let html = "";
 
-    var currentCathPollution = this.game.bld.cathPollution;
-    var currenCathPerTickPollution = this.game.bld.cathPollutionPerTick;
+    const currentCathPollution = this.game.bld.cathPollution;
+    const currenCathPerTickPollution = this.game.bld.cathPollutionPerTick;
 
     html =
       "Pollution is " +
@@ -3383,7 +3383,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       "<br>Polution per tick is " +
       Math.floor(currenCathPerTickPollution);
 
-    var pollutionLevel = this.game.bld.getPollutionLevel();
+    const pollutionLevel = this.game.bld.getPollutionLevel();
     html += "<br>Pollution level is " + pollutionLevel;
 
     if (pollutionLevel >= 0) {
@@ -3408,13 +3408,13 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       }
     }
     if (currenCathPerTickPollution < 0 && currentCathPollution) {
-      var toZero =
+      const toZero =
         -currentCathPollution /
         currenCathPerTickPollution /
         this.game.calendar.ticksPerDay;
       html += "<br> To zero " + this.game.toDisplaySeconds(toZero.toFixed());
     } else if (currenCathPerTickPollution > 0) {
-      var toNextLevel =
+      const toNextLevel =
         (Math.pow(10, 1 + pollutionLevel) *
           this.game.bld.getPollutionLevelBase() -
           currentCathPollution) /
@@ -3443,12 +3443,15 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
 
   refineCatnip() {
-    var craftRatio = this.game.getResCraftRatio("wood");
-    var actualAmtGained = this.game.resPool.addResEvent("wood", 1 + craftRatio);
+    const craftRatio = this.game.getResCraftRatio("wood");
+    const actualAmtGained = this.game.resPool.addResEvent(
+      "wood",
+      1 + craftRatio,
+    );
 
     //Add an undo event:
-    var isEnriched = this.game.workshop.get("advancedRefinement").researched;
-    var undo = this.game.registerUndoChange();
+    const isEnriched = this.game.workshop.get("advancedRefinement").researched;
+    const undo = this.game.registerUndoChange();
     undo.addEvent(
       this.game.workshop.id,
       {
@@ -3474,7 +3477,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
   cacheCathPollutionPerTick() {
     //Avoid NaN errors if cathPollution is infinite by setting dissipation to 0
-    var dissipation = isFinite(this.cathPollution)
+    const dissipation = isFinite(this.cathPollution)
       ? this.cathPollution * this.pollutionEffects["pollutionDissipationRatio"]
       : 0;
     this.cathPollutionPerTick =
@@ -3499,7 +3502,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
   setEquilibriumPollution() {
-    var equilibriumPollution = this.getEquilibriumPollution();
+    const equilibriumPollution = this.getEquilibriumPollution();
     if (equilibriumPollution != -1) {
       this.cathPollution = equilibriumPollution;
     }
@@ -3513,9 +3516,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 				p(t = 0) = this.cathPollution
 				d(p)/dt = UPPT + pdr * p
 			*/
-      var pdr = -this.pollutionEffects["pollutionDissipationRatio"];
-      var expon = Math.exp(pdr * ticks);
-      var uppt = this.getUndissipatedPollutionPerTick();
+      const pdr = -this.pollutionEffects["pollutionDissipationRatio"];
+      const expon = Math.exp(pdr * ticks);
+      const uppt = this.getUndissipatedPollutionPerTick();
       this.cathPollution = Math.max(
         ((this.cathPollution * pdr + uppt) * expon - uppt) / pdr,
         0,
@@ -3523,15 +3526,15 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
   gflopsFastForward(ticks) {
-    var game = this.game;
-    var aiCore = this.get("aiCore");
-    var gflopsProduced =
+    const game = this.game;
+    const aiCore = this.get("aiCore");
+    const gflopsProduced =
       aiCore.effects["gflopsPerTickBase"] * aiCore.on * ticks;
     game.resPool.get("gflops").value += gflopsProduced;
   }
 
   fastforward(daysOffset) {
-    var game = this.game;
+    const game = this.game;
 
     this.cacheCathPollutionPerTick();
     this.cathPollutionFastForward(daysOffset * game.calendar.ticksPerDay);
@@ -3540,7 +3543,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       this.gflopsFastForward(daysOffset * game.calendar.ticksPerDay);
     }
 
-    var steamworks = this.get("steamworks");
+    const steamworks = this.get("steamworks");
     if (
       steamworks.on < 1 ||
       !game.workshop.get("factoryAutomation").researched
@@ -3552,9 +3555,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       steamworks.isAutomationEnabled = true;
     }
 
-    var wood = game.resPool.get("wood");
-    var minerals = game.resPool.get("minerals");
-    var iron = game.resPool.get("iron");
+    const wood = game.resPool.get("wood");
+    const minerals = game.resPool.get("minerals");
+    const iron = game.resPool.get("iron");
 
     if (wood.maxValue == 0 || minerals.maxValue == 0) {
       // Hack to prevent factory automation from starting
@@ -3562,27 +3565,27 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       return;
     }
 
-    var baseAutomationRate = 0.02;
+    const baseAutomationRate = 0.02;
     // Cap automation at 90% of resource cap to prevent trying to craft more than you have
-    var automationRate = Math.min(
+    const automationRate = Math.min(
       baseAutomationRate * (steamworks.on + 1),
       0.9,
     );
 
-    var automationDelay =
+    const automationDelay =
       (this.game.calendar.daysPerSeason * this.game.calendar.seasonsPerYear) /
       (this.game.workshop.get("advancedAutomation").researched ? 2 : 1);
-    var numberOfAutomations = Math.floor(daysOffset / automationDelay);
+    const numberOfAutomations = Math.floor(daysOffset / automationDelay);
 
     function newCrafter(consumedResource, craftedResourceName, isAllowed) {
-      var consumableQuantity = consumedResource.value;
-      var consumableQuantityThreshold =
+      let consumableQuantity = consumedResource.value;
+      const consumableQuantityThreshold =
         consumedResource.maxValue * (1 - baseAutomationRate);
-      var price = game.workshop.getCraft(craftedResourceName).prices[0].val;
+      const price = game.workshop.getCraft(craftedResourceName).prices[0].val;
 
-      var numberOfCrafts = 0;
-      var numberOfCraftsForCurrentAutomation = 0;
-      var remainingAutomations = numberOfAutomations;
+      let numberOfCrafts = 0;
+      let numberOfCraftsForCurrentAutomation = 0;
+      let remainingAutomations = numberOfAutomations;
       while (
         isAllowed &&
         remainingAutomations-- > 0 &&
@@ -3607,9 +3610,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       };
     }
 
-    var beamCrafter = newCrafter(wood, "beam", true);
-    var slabCrafter = newCrafter(minerals, "slab", true);
-    var plateCrafter = newCrafter(
+    const beamCrafter = newCrafter(wood, "beam", true);
+    const slabCrafter = newCrafter(minerals, "slab", true);
+    const plateCrafter = newCrafter(
       iron,
       "plate",
       game.workshop.get("pneumaticPress").researched,
@@ -3636,16 +3639,16 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
 
   undo(data) {
-    var metaId = data.metaId,
+    const metaId = data.metaId,
       amt = data.val;
 
-    var bldMetaRaw = this.get(metaId),
-      bld = new classes.BuildingMeta(bldMetaRaw).getMeta();
+    const bldMetaRaw = this.get(metaId);
+    let bld = new classes.BuildingMeta(bldMetaRaw).getMeta();
 
     //This is probably the most up-to-date and problemless way to manage building models due to the layers and layers
     //and layes	of legacy abstractions. I am not happy with it, but c'est la vie.
     if (data.action == "build") {
-      var props = {
+      const props = {
         key: bld.name,
         name: bld.label,
         description: bld.description,
@@ -3660,7 +3663,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           this.game,
         );
       }
-      var model = props.controller.fetchModel(props);
+      const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
 
       //Whoever came with reverse amt notation was probably high. (Was it me?)
@@ -3672,7 +3675,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     } else if (data.action == "sell") {
       //I spent too long trying to understand why Bloodrizer did it the way she did.
       //The meat of the function requires 2 things: the controller & the model.
-      var props = {
+      const props = {
         //We need these props for later when we get the model.
         key: bld.name,
         name: bld.label,
@@ -3689,11 +3692,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           this.game,
         );
       }
-      var model = props.controller.fetchModel(props); //We need the model to actually change the data of the building
+      const model = props.controller.fetchModel(props); //We need the model to actually change the data of the building
 
       //The meat of the function: un-sell the buildings.
       //Since buildings are sold for a 50% refund, we need to un-refund everything
-      for (var i = 0; i < amt; i += 1) {
+      for (let i = 0; i < amt; i += 1) {
         props.controller.incrementValue(model);
         props.controller.payPriceForUndoRefund(model);
       }
