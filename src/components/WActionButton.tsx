@@ -31,8 +31,14 @@ const WActionButton: React.FC<{
       ref={domNodeRef}
       tabIndex={0}
       aria-description={description}
-      className={clsx("btn", "nosel", "modern", clicked && "clicked")}
-      style={{ position: "relative", display: visible ? "block" : "none" }}
+      className={clsx(
+        "btn",
+        "nosel",
+        "modern",
+        clicked && "clicked",
+        !visible && "hidden",
+      )}
+      style={{ position: "relative" }}
       onAnimationEnd={() => setClicked(false)}
       onClick={onAction}
       onKeyDown={(event) => {
