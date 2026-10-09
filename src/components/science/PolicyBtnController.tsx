@@ -115,12 +115,8 @@ export class PolicyBtnController extends NotStackableBtnController<
       return { reason: "blocked" };
     } else if (
       model.metadata.name == "transkittenism" &&
-      (
-        this.game.bld.getBuildingExt("aiCore").meta.effects as Record<
-          string,
-          number
-        >
-      )["aiLevel"] >= 15
+      (this.game.bld.getBuildingExt("aiCore").meta.effects?.["aiLevel"] ?? 0) >=
+        15
     ) {
       this.game.msg($I("msg.policy.aiNotMerges"), "alert", "ai");
       return { reason: "blocked" };

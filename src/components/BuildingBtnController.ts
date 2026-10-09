@@ -170,8 +170,8 @@ export abstract class BuildingBtnController<
 
     if (building.on >= amt) {
       building.on = (building.on as number) - amt;
-      if (building.stages) {
-        const meta = (model.metaAccessor as BuildingExt).meta;
+      if (building.stages && model.metaAccessor) {
+        const meta = model.metaAccessor.meta;
         meta.on = (meta.on as number) - amt; //stage hack
       }
       this.metadataHasChanged(model);
@@ -183,8 +183,8 @@ export abstract class BuildingBtnController<
     const building = model.metadata;
     if (building.on) {
       building.on = 0;
-      if (building.stages) {
-        (model.metaAccessor as BuildingExt).meta.on = 0; //stage hack
+      if (building.stages && model.metaAccessor) {
+        model.metaAccessor.meta.on = 0; //stage hack
       }
       this.metadataHasChanged(model);
       this.game.upgrade(building.upgrades);
@@ -201,8 +201,8 @@ export abstract class BuildingBtnController<
 
     if (building.on + amt <= building.val) {
       building.on = (building.on as number) + amt;
-      if (building.stages) {
-        const meta = (model.metaAccessor as BuildingExt).meta;
+      if (building.stages && model.metaAccessor) {
+        const meta = model.metaAccessor.meta;
         meta.on = (meta.on as number) + amt; //stage hack
       }
       this.metadataHasChanged(model);
@@ -214,8 +214,8 @@ export abstract class BuildingBtnController<
     const building = model.metadata;
     if (building.on < building.val) {
       building.on = building.val;
-      if (building.stages) {
-        (model.metaAccessor as BuildingExt).meta.on = building.val; //stage hack
+      if (building.stages && model.metaAccessor) {
+        model.metaAccessor.meta.on = building.val; //stage hack
       }
       this.metadataHasChanged(model);
       this.game.upgrade(building.upgrades);
