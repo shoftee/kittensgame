@@ -699,33 +699,6 @@ registerClass(
   ContentRowRenderer,
 );
 
-dojo.declare("mixin.IChildrenAware", null, {
-  children: null,
-
-  constructor: function () {
-    this.children = [];
-  },
-
-  addChild: function (child) {
-    if (!child) {
-      throw "Child can't be null";
-    }
-    this.children.push(child);
-  },
-
-  render: function (container) {
-    this.children.forEach(function (e, i) {
-      e.render(container);
-    });
-  },
-
-  update: function () {
-    this.children.forEach(function (e, i) {
-      e.update();
-    });
-  },
-});
-
 /**
  * Collapsible panel for a tab
  */

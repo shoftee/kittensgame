@@ -1976,10 +1976,10 @@ interface BuildingGroup {
 
 /**
  * The core.js Tab view chain: com.nuclearunicorn.game.ui.tab extends
- * [ContentRowRenderer, mixin.IChildrenAware]. The `this` type for any
- * dojo.declare'd tab view (js/<x>.js classes ending in ...Modern / tab);
- * checked files annotate callbacks with `@this {XxxTab}` where the checker
- * cannot infer it (jsconfig runs without noImplicitThis).
+ * ContentRowRenderer. The `this` type for any tab view class (js/<x>.js
+ * classes ending in ...Modern / tab); checked files annotate callbacks with
+ * `@this {XxxTab}` where the checker cannot infer it (jsconfig runs without
+ * noImplicitThis).
  */
 interface TabView {
   game: GamePage;
@@ -1990,7 +1990,6 @@ interface TabView {
   content: HTMLElement | null;
   initRenderer(content: HTMLElement): void;
   getElementContainer(id: number): HTMLElement;
-  /** IChildrenAware */
   children: { render(container: HTMLElement): void; update(): void }[];
   addChild(child: object): void;
   /** Tab base */
