@@ -727,12 +727,12 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
         this.game.getEffect("happinessKittenProductionRatio");
 
     //Calculate effects once per village update loop
-    const _effects = {};
-    _effects["boostFromLeader"] = this.game.getEffect("boostFromLeader");
-    _effects["masterSkillMultiplier"] = this.game.getEffect(
+    const effects = {};
+    effects["boostFromLeader"] = this.game.getEffect("boostFromLeader");
+    effects["masterSkillMultiplier"] = this.game.getEffect(
       "masterSkillMultiplier",
     );
-    _effects["skillMultiplier"] = this.game.getEffect("skillMultiplier");
+    effects["skillMultiplier"] = this.game.getEffect("skillMultiplier");
 
     const boostPerRankByJob = {}; //<job>BoostPerRank, filled in on demand
     const automationBonusByCraft = {}; //<craft>AutomationBonus, filled in on demand
@@ -762,8 +762,8 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
           //TODO: move to the village manager
           const mod = this.game.village.getValueModifierPerSkill(
             kitten.skills[kitten.job] || 0,
-            _effects["masterSkillMultiplier"],
-            _effects["skillMultiplier"],
+            effects["masterSkillMultiplier"],
+            effects["skillMultiplier"],
           );
 
           if (boostPerRankByJob[kitten.job] === undefined) {
@@ -787,7 +787,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
                 diff *=
                   1 +
                   (this.getLeaderBonus(this.game.village.leader.rank) - 1) *
-                    _effects["boostFromLeader"];
+                    effects["boostFromLeader"];
               }
               diff *= happiness; //alter positive resource production from jobs
             }
@@ -833,7 +833,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
                 diff *=
                   1 +
                   (this.getLeaderBonus(this.game.village.leader.rank) - 1) *
-                    _effects["boostFromLeader"];
+                    effects["boostFromLeader"];
               }
               diff *= happiness;
             }
@@ -977,17 +977,17 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
   save(saveData) {
     const kittens = [];
     for (const i in this.sim.kittens) {
-      const _kitten = this.sim.kittens[i].save(
+      const kitten = this.sim.kittens[i].save(
         true /*this.game.opts.compressSaveFile*/,
         this.jobNames,
       );
-      kittens.push(_kitten);
+      kittens.push(kitten);
     }
 
     const loadouts = [];
     for (const i in this.loadoutController.loadouts) {
-      const _loadout = this.loadoutController.loadouts[i].save();
-      loadouts.push(_loadout);
+      const loadout = this.loadoutController.loadouts[i].save();
+      loadouts.push(loadout);
     }
 
     saveData.village = {
@@ -1045,16 +1045,16 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
         this.map.currentBiome = saveData.village.currentBiome;
         this.map.lastBiome = saveData.village.lastBiome;
         //migrate old biome.level to biome.val / biome.on
-        for (const _bi in this.map.biomes) {
-          const _biome = this.map.biomes[_bi];
-          if (_biome.level !== undefined) {
-            if (_biome.val === undefined) {
-              _biome.val = _biome.level;
+        for (const i in this.map.biomes) {
+          const biome = this.map.biomes[i];
+          if (biome.level !== undefined) {
+            if (biome.val === undefined) {
+              biome.val = biome.level;
             }
-            if (_biome.on === undefined) {
-              _biome.on = _biome.level;
+            if (biome.on === undefined) {
+              biome.on = biome.level;
             }
-            delete _biome.level;
+            delete biome.level;
           }
         }
         //conditions may have changed since the save was made, so re-evaluate them
@@ -1624,7 +1624,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  getStyledName(kitten, isLeaderPanel) {
+  getStyledName(kitten, _isLeaderPanel) {
     if (
       !this.game.religion.getPact("fractured").val ||
       !this.game.getFeatureFlag("MAUSOLEUM_PACTS")
