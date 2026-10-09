@@ -51,12 +51,10 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
         model.resourceIsLimited && "limited",
         model.twoRow && "twoRow",
         clicked && "clicked",
+        !model.visible && "hidden",
         className,
       )}
-      style={{
-        position: "relative",
-        display: model.visible ? "block" : "none",
-      }}
+      style={{ position: "relative" }}
       onAnimationEnd={onAnimateEnd}
       onClick={(event) => activate(event.nativeEvent)}
       onKeyDown={(event) => {
