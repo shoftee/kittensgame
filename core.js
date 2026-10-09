@@ -17,16 +17,6 @@ if (document.all && !window.localStorage) {
 var buyType = "";
 
 /**
- * The result of dojo.declare is captured in a plain global var so the type
- * checker can infer the class shape from the object literal and follow the
- * inheritance chain. dojo.declare still registers the dotted path
- * (com.nuclearunicorn.core.Control) exactly as before.
- */
-var Control = dojo.declare("com.nuclearunicorn.core.Control", null, {
-  //Base control class. Must be a superclass for all game components.
-});
-
-/**
  * core.js - a collection of base classes shared among all components of the game.
  * UI controls go there.
  *
@@ -38,7 +28,7 @@ var Control = dojo.declare("com.nuclearunicorn.core.Control", null, {
  * A base class for every tab manager component like science, village, bld, etc
  * Ideally every manager should be a subclass of a TabManager. See reference implementation in religion.js
  */
-class TabManager extends Control {
+class TabManager {
   //effectsCachedExisting is a table of the names of every possible effect on each item in this game tab.
   //If an effect somehow isn't in here, the TabManager doesn't know it exists.
   /** @type {Record<string, number>} */
@@ -56,7 +46,6 @@ class TabManager extends Control {
   effectsBase = null;
 
   constructor() {
-    super();
     this.effectsCachedExisting = {};
     this.meta = [];
     this.panelData = {};
