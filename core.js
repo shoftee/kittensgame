@@ -647,15 +647,15 @@ class Spacer {
 
 registerClass("com.nuclearunicorn.game.ui.Spacer", Spacer);
 
-dojo.declare("com.nuclearunicorn.game.ui.ContentRowRenderer", null, {
-  twoRows: false, //by default every tab/panel has one row only
+class ContentRowRenderer {
+  twoRows = false; //by default every tab/panel has one row only
 
-  leftRow: null,
-  rightRow: null,
+  leftRow = null;
+  rightRow = null;
   /** @type {HTMLElement} */
-  content: null,
+  content = null;
 
-  initRenderer: function (content) {
+  initRenderer(content) {
     this.content = content;
 
     if (this.twoRows) {
@@ -676,12 +676,12 @@ dojo.declare("com.nuclearunicorn.game.ui.ContentRowRenderer", null, {
         tr,
       );
     }
-  },
+  }
 
   /**
    * Get a DOM Node container for an array element with a given index, starting with 0
    */
-  getElementContainer: function (id) {
+  getElementContainer(id) {
     if (!this.twoRows) {
       return this.content;
     }
@@ -691,8 +691,13 @@ dojo.declare("com.nuclearunicorn.game.ui.ContentRowRenderer", null, {
     } else {
       return this.rightRow;
     }
-  },
-});
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.ContentRowRenderer",
+  ContentRowRenderer,
+);
 
 dojo.declare("mixin.IChildrenAware", null, {
   children: null,
