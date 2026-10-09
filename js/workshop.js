@@ -2589,7 +2589,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
 
     for (let i = this.upgrades.length - 1; i >= 0; i--) {
       if (this.upgrades[i].name === upgradeName) {
-        this.metaCache[upgrade] = this.upgrades[i];
+        this.metaCache[upgradeName] = this.upgrades[i];
         return this.upgrades[i];
       }
     }
@@ -2611,7 +2611,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     }
     for (let i = this.zebraUpgrades.length - 1; i >= 0; i--) {
       if (this.zebraUpgrades[i].name === zebraUpgradeName) {
-        this.metaCache[zebraUpgrade] = this.zebraUpgrades[i];
+        this.metaCache[zebraUpgradeName] = this.zebraUpgrades[i];
         return this.zebraUpgrades[i];
       }
     }
