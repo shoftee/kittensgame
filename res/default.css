@@ -245,6 +245,10 @@ select > option {
   margin-right: auto;
 }
 
+.btn.hasDropdown {
+  position: relative;
+}
+
 .btn:hover {
   cursor: pointer;
 }

@@ -38,6 +38,10 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
     onAction(event);
   };
 
+  const hasDropdown = (segments ?? []).some(
+    (entry) => Array.isArray(entry) && entry.length > 0,
+  );
+
   return (
     <div
       ref={domNodeRef}
@@ -51,9 +55,9 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
         model.twoRow && "twoRow",
         clicked && "clicked",
         !model.visible && "hidden",
+        hasDropdown && "hasDropdown",
         className,
       )}
-      style={{ position: "relative" }}
       onAnimationEnd={onAnimateEnd}
       onClick={(event) => activate(event.nativeEvent)}
       onKeyDown={(event) => {
