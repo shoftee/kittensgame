@@ -9,7 +9,7 @@ export class ResetFaithBtnController extends ButtonController {
     return (
       <>
         <WButtonLabel text={$I("religion.adoreBtn.label")} />
-        {this.game.religion.getRU("transcendence")?.on ? (
+        {this.game.religion.getRU("transcendence").on ? (
           <div>[×{ttPlus1 * ttPlus1}]</div>
         ) : null}
       </>
@@ -25,7 +25,7 @@ export class ResetFaithBtnController extends ButtonController {
   }
 
   updateVisible(model: ButtonModel): void {
-    model.visible = Boolean(this.game.religion.getRU("apocripha")?.on);
+    model.visible = Boolean(this.game.religion.getRU("apocripha").on);
   }
 
   getLinks(
