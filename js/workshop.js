@@ -1,13 +1,12 @@
 // @ts-check
-dojo.declare(
-  "classes.managers.WorkshopManager",
-  com.nuclearunicorn.core.TabManager,
-  {
-    game: null,
+class WorkshopManager extends com.nuclearunicorn.core.TabManager {
+  constructor(game) {
+    super();
 
-    hideResearched: false,
+    this.game = game;
+    this.hideResearched = false;
 
-    upgrades: [
+    this.upgrades = [
       //--------------------- food upgrades ----------------------
       {
         name: "mineralHoes",
@@ -2190,13 +2189,13 @@ dojo.declare(
         ],
         unlocks: {},
       },
-    ],
+    ];
 
     //=============================================================
     //					     CRAFT RECIPES
     //=============================================================
 
-    crafts: [
+    this.crafts = [
       {
         name: "wood",
         label: $I("workshop.crafts.wood.label"),
@@ -2434,9 +2433,9 @@ dojo.declare(
         progressHandicap: 10000,
         tier: 7,
       },
-    ],
+    ];
 
-    zebraUpgrades: [
+    this.zebraUpgrades = [
       {
         name: "darkRevolution",
         label: $I("workshop.zebraUpgrade.darkRevolution.label"),
@@ -2566,308 +2565,273 @@ dojo.declare(
           );
         },
       },
-    ],
-    effectsBase: {
+    ];
+
+    this.effectsBase = {
       oilMax: 0,
       scienceMax: 0,
       cultureMax: 0,
       faithMax: 0,
-    },
+    };
 
-    metaCache: null,
+    this.metaCache = {};
 
-    constructor: function (game) {
-      this.game = game;
-      this.metaCache = {};
-      this.registerMeta("research", this.upgrades, null);
-      this.registerMeta("research", this.zebraUpgrades, null);
-      this.setEffectsCachedExisting();
-    },
+    this.registerMeta("research", this.upgrades, null);
+    this.registerMeta("research", this.zebraUpgrades, null);
+    this.setEffectsCachedExisting();
+  }
 
-    get: function (upgradeName) {
-      var upgrade = this.metaCache[upgradeName];
-      if (upgrade) {
-        return upgrade;
+  get(upgradeName) {
+    var upgrade = this.metaCache[upgradeName];
+    if (upgrade) {
+      return upgrade;
+    }
+
+    for (var i = this.upgrades.length - 1; i >= 0; i--) {
+      if (this.upgrades[i].name === upgradeName) {
+        this.metaCache[upgrade] = this.upgrades[i];
+        return this.upgrades[i];
       }
+    }
+    console.error("Failed to get upgrade for id '" + upgradeName + "'");
+  }
 
-      for (var i = this.upgrades.length - 1; i >= 0; i--) {
-        if (this.upgrades[i].name === upgradeName) {
-          this.metaCache[upgrade] = this.upgrades[i];
-          return this.upgrades[i];
-        }
+  getCraft(craftName) {
+    for (var i = this.crafts.length - 1; i >= 0; i--) {
+      if (this.crafts[i].name === craftName) {
+        return this.crafts[i];
       }
-      console.error("Failed to get upgrade for id '" + upgradeName + "'");
-    },
+    }
+  }
 
-    getCraft: function (craftName) {
-      for (var i = this.crafts.length - 1; i >= 0; i--) {
-        if (this.crafts[i].name === craftName) {
-          return this.crafts[i];
-        }
+  getZebraUpgrade(zebraUpgradeName) {
+    var zebraUpgrade = this.metaCache[zebraUpgradeName];
+    if (zebraUpgrade) {
+      return zebraUpgrade;
+    }
+    for (var i = this.zebraUpgrades.length - 1; i >= 0; i--) {
+      if (this.zebraUpgrades[i].name === zebraUpgradeName) {
+        this.metaCache[zebraUpgrade] = this.zebraUpgrades[i];
+        return this.zebraUpgrades[i];
       }
-    },
+    }
+    console.error("Failed to get upgrade for id '" + zebraUpgradeName + "'");
+  }
 
-    getZebraUpgrade: function (zebraUpgradeName) {
-      var zebraUpgrade = this.metaCache[zebraUpgradeName];
-      if (zebraUpgrade) {
-        return zebraUpgrade;
-      }
-      for (var i = this.zebraUpgrades.length - 1; i >= 0; i--) {
-        if (this.zebraUpgrades[i].name === zebraUpgradeName) {
-          this.metaCache[zebraUpgrade] = this.zebraUpgrades[i];
-          return this.zebraUpgrades[i];
-        }
-      }
-      console.error("Failed to get upgrade for id '" + zebraUpgradeName + "'");
-    },
-
-    resetState: function () {
-      for (var i = 0; i < this.upgrades.length; i++) {
-        var upgrade = this.upgrades[i];
-        if (
-          upgrade.name == "mineralHoes" ||
-          upgrade.name == "ironHoes" ||
-          upgrade.name == "mineralAxes" ||
-          upgrade.name == "ironAxes" ||
-          upgrade.name == "stoneBarns" ||
-          upgrade.name == "reinforcedBarns"
-        ) {
-          upgrade.unlocked = true;
-        } else {
-          upgrade.unlocked = false;
-        }
-        upgrade.researched = false;
-      }
-
-      for (i = 0; i < this.crafts.length; i++) {
-        var craft = this.crafts[i];
-        if (
-          craft.name == "wood" ||
-          craft.name == "beam" ||
-          craft.name == "slab" ||
-          craft.name == "plate" ||
-          craft.name == "gear" ||
-          craft.name == "scaffold" ||
-          craft.name == "manuscript" ||
-          craft.name == "megalith"
-        ) {
-          craft.unlocked = true;
-        } else {
-          craft.unlocked = false;
-        }
-        craft.value = 0;
-        craft.progress = 0;
-        if (typeof craft.progressHandicap == "undefined") {
-          craft.progressHandicap = 1;
-        }
-      }
-      for (var i = 0; i < this.zebraUpgrades.length; i++) {
-        var zebraUpgrade = this.zebraUpgrades[i];
-        zebraUpgrade.researched = false;
-        zebraUpgrade.unlocked = false;
-      }
-
-      //ugh
-      this.getCraft("wood").prices = [{ name: "catnip", val: 100 }];
-
-      this.hideResearched = false;
-    },
-
-    save: function (saveData) {
-      saveData.workshop = {
-        hideResearched: this.hideResearched,
-        upgrades: this.filterMetadata(this.upgrades, [
-          "name",
-          "unlocked",
-          "researched",
-        ]),
-        crafts: this.filterMetadata(this.crafts, [
-          "name",
-          "unlocked",
-          "value",
-          "progress",
-        ]),
-        zebraUpgrades: this.filterMetadata(this.zebraUpgrades, [
-          "name",
-          "unlocked",
-          "researched",
-        ]),
-      };
-    },
-
-    load: function (saveData) {
-      if (!saveData["workshop"]) {
-        return;
-      }
-
-      this.hideResearched = saveData.workshop.hideResearched;
-      this.loadMetadata(this.upgrades, saveData.workshop.upgrades, "upgrades");
-      this.loadMetadata(this.crafts, saveData.workshop.crafts, "crafts");
-      this.loadMetadata(
-        this.zebraUpgrades,
-        saveData.workshop.zebraUpgrades,
-        "zebraUpgrades",
-      );
-
-      for (var i = 0; i < this.upgrades.length; i++) {
-        var upgrade = this.upgrades[i];
-        if (upgrade.researched) {
-          if (upgrade.handler) {
-            upgrade.handler(this.game); //just in case update workshop upgrade effects
-          }
-          if (upgrade.unlocks) {
-            this.game.unlock(upgrade.unlocks);
-          }
-        }
-      }
-      for (var i = 0; i < this.zebraUpgrades.length; i++) {
-        var zebraUpgrade = this.zebraUpgrades[i];
-        if (zebraUpgrade.researched) {
-          if (zebraUpgrade.handler) {
-            zebraUpgrade.handler(this.game); //just in case update workshop upgrade effects
-          }
-          if (zebraUpgrade.unlocks) {
-            this.game.unlock(zebraUpgrade.unlocks);
-          }
-        }
-      }
-    },
-
-    getCraftPrice: function (craft) {
-      if (craft.name != "ship" && craft.name != "manuscript") {
-        return craft.prices;
-      }
-
+  resetState() {
+    for (var i = 0; i < this.upgrades.length; i++) {
+      var upgrade = this.upgrades[i];
       if (
-        craft.name == "manuscript" &&
-        this.game.science.getPolicy("tradition").researched
+        upgrade.name == "mineralHoes" ||
+        upgrade.name == "ironHoes" ||
+        upgrade.name == "mineralAxes" ||
+        upgrade.name == "ironAxes" ||
+        upgrade.name == "stoneBarns" ||
+        upgrade.name == "reinforcedBarns"
       ) {
-        return [
-          { name: "parchment", val: 20 },
-          { name: "culture", val: 300 },
-        ];
-      }
-
-      //special ship hack
-      var prices = dojo.clone(craft.prices);
-      for (var i = prices.length - 1; i >= 0; i--) {
-        if (prices[i].name == "starchart") {
-          prices[i].val =
-            prices[i].val *
-            (1 -
-              this.game.getLimitedDR(
-                this.game.getEffect("satnavRatio") *
-                  this.game.space.getBuilding("sattelite").on,
-                0.75,
-              ));
-        }
-      }
-      return prices;
-    },
-
-    craft: function (res, amt, suppressUndo, forceAll, bypassResourceCheck) {
-      var craft = this.getCraft(res);
-      var craftRatio = this.game.getResCraftRatio(res);
-      amt = Math.ceil(amt);
-      var craftAmt = amt * (1 + craftRatio);
-
-      //prevent undo giving free res
-      if (amt < 0 && this.game.resPool.get(res).value < Math.abs(craftAmt)) {
-        return false;
-      }
-
-      var prices = dojo.clone(this.getCraftPrice(craft));
-
-      for (var i = prices.length - 1; i >= 0; i--) {
-        prices[i].val *= amt;
-      }
-
-      if (bypassResourceCheck || this.game.resPool.hasRes(prices)) {
-        this.game.resPool.payPrices(prices);
-        var actualAmtGained = this.game.resPool.addResEvent(res, craftAmt);
-        if (craft.upgrades) {
-          this.game.upgrade(craft.upgrades);
-        }
-
-        this.game.stats.getStat("totalCrafts").val++;
-        this.game.stats.getStatCurrent("totalCrafts").val++;
-
-        if (!suppressUndo) {
-          var undo = this.game.registerUndoChange();
-          undo.addEvent(
-            this.id,
-            {
-              metaId: res, //Internal ID of the craft recipe & also of the resource that's the product
-              resGainedAmt: actualAmtGained,
-              resSpent: prices,
-            },
-            $I("ui.undo.workshop.craft", [
-              this.game.getDisplayValueExt(actualAmtGained),
-              this.game.resPool.get(res).title,
-            ]),
-          );
-          // (Note: We use res.title instead of craft.label because this way the English version makes consistent grammatical sense.)
-        }
-
-        return true;
-      } else if (forceAll) {
-        //console.log("not enough resources for ", prices, ", crafting as much as possible");
-        this.craftAll(res);
-        return true;
+        upgrade.unlocked = true;
       } else {
-        //console.log("not enough resources for ", prices, ", aborting craft");
-        return false;
+        upgrade.unlocked = false;
       }
-    },
-    //might need a refractor here.
-    getConsumptionEngineers: function () {
-      var result = {};
-      var kittenResProductionModifier = this.game.workshop.get("neuralNetworks")
-        .researched
-        ? 2
-        : 1;
-      kittenResProductionModifier *= this.game.religion.getHGScalingBonus();
-      for (var ind in this.crafts) {
-        var craft = this.crafts[ind];
-        var kittenResProduction =
-          this.game.village.getResProduction()["ES" + craft.name] || 0;
-        kittenResProduction *= kittenResProductionModifier;
-        if (!kittenResProduction) {
-          continue;
-        }
-        var tierCraftRatio =
-          this.game.getEffect("t" + craft.tier + "CraftRatio") +
-            this.game.getEffect("UniversalKnowHow") || 0;
-        if (tierCraftRatio == 0) {
-          tierCraftRatio = 1;
-        }
+      upgrade.researched = false;
+    }
 
-        // One (bonus / handicap) crafts per engineer per 10 minutes
-        var effectPerTick =
-          (kittenResProduction * tierCraftRatio) /
-          (600 * this.game.ticksPerSecond * craft.progressHandicap);
-        for (var priceInd in craft.prices) {
-          var price = craft.prices[priceInd];
-          if (!result[price.name]) {
-            result[price.name] = -price.val * effectPerTick;
-          } else {
-            result[price.name] -= price.val * effectPerTick;
-          }
+    for (i = 0; i < this.crafts.length; i++) {
+      var craft = this.crafts[i];
+      if (
+        craft.name == "wood" ||
+        craft.name == "beam" ||
+        craft.name == "slab" ||
+        craft.name == "plate" ||
+        craft.name == "gear" ||
+        craft.name == "scaffold" ||
+        craft.name == "manuscript" ||
+        craft.name == "megalith"
+      ) {
+        craft.unlocked = true;
+      } else {
+        craft.unlocked = false;
+      }
+      craft.value = 0;
+      craft.progress = 0;
+      if (typeof craft.progressHandicap == "undefined") {
+        craft.progressHandicap = 1;
+      }
+    }
+    for (var i = 0; i < this.zebraUpgrades.length; i++) {
+      var zebraUpgrade = this.zebraUpgrades[i];
+      zebraUpgrade.researched = false;
+      zebraUpgrade.unlocked = false;
+    }
+
+    //ugh
+    this.getCraft("wood").prices = [{ name: "catnip", val: 100 }];
+
+    this.hideResearched = false;
+  }
+
+  save(saveData) {
+    saveData.workshop = {
+      hideResearched: this.hideResearched,
+      upgrades: this.filterMetadata(this.upgrades, [
+        "name",
+        "unlocked",
+        "researched",
+      ]),
+      crafts: this.filterMetadata(this.crafts, [
+        "name",
+        "unlocked",
+        "value",
+        "progress",
+      ]),
+      zebraUpgrades: this.filterMetadata(this.zebraUpgrades, [
+        "name",
+        "unlocked",
+        "researched",
+      ]),
+    };
+  }
+
+  load(saveData) {
+    if (!saveData["workshop"]) {
+      return;
+    }
+
+    this.hideResearched = saveData.workshop.hideResearched;
+    this.loadMetadata(this.upgrades, saveData.workshop.upgrades, "upgrades");
+    this.loadMetadata(this.crafts, saveData.workshop.crafts, "crafts");
+    this.loadMetadata(
+      this.zebraUpgrades,
+      saveData.workshop.zebraUpgrades,
+      "zebraUpgrades",
+    );
+
+    for (var i = 0; i < this.upgrades.length; i++) {
+      var upgrade = this.upgrades[i];
+      if (upgrade.researched) {
+        if (upgrade.handler) {
+          upgrade.handler(this.game); //just in case update workshop upgrade effects
+        }
+        if (upgrade.unlocks) {
+          this.game.unlock(upgrade.unlocks);
         }
       }
-      return result;
-    },
-    getEffectEngineer: function (resName, afterCraft) {
-      var craft = this.getCraft(resName);
-      if (craft == null) {
-        return 0;
+    }
+    for (var i = 0; i < this.zebraUpgrades.length; i++) {
+      var zebraUpgrade = this.zebraUpgrades[i];
+      if (zebraUpgrade.researched) {
+        if (zebraUpgrade.handler) {
+          zebraUpgrade.handler(this.game); //just in case update workshop upgrade effects
+        }
+        if (zebraUpgrade.unlocks) {
+          this.game.unlock(zebraUpgrade.unlocks);
+        }
+      }
+    }
+  }
+
+  getCraftPrice(craft) {
+    if (craft.name != "ship" && craft.name != "manuscript") {
+      return craft.prices;
+    }
+
+    if (
+      craft.name == "manuscript" &&
+      this.game.science.getPolicy("tradition").researched
+    ) {
+      return [
+        { name: "parchment", val: 20 },
+        { name: "culture", val: 300 },
+      ];
+    }
+
+    //special ship hack
+    var prices = dojo.clone(craft.prices);
+    for (var i = prices.length - 1; i >= 0; i--) {
+      if (prices[i].name == "starchart") {
+        prices[i].val =
+          prices[i].val *
+          (1 -
+            this.game.getLimitedDR(
+              this.game.getEffect("satnavRatio") *
+                this.game.space.getBuilding("sattelite").on,
+              0.75,
+            ));
+      }
+    }
+    return prices;
+  }
+
+  craft(res, amt, suppressUndo, forceAll, bypassResourceCheck) {
+    var craft = this.getCraft(res);
+    var craftRatio = this.game.getResCraftRatio(res);
+    amt = Math.ceil(amt);
+    var craftAmt = amt * (1 + craftRatio);
+
+    //prevent undo giving free res
+    if (amt < 0 && this.game.resPool.get(res).value < Math.abs(craftAmt)) {
+      return false;
+    }
+
+    var prices = dojo.clone(this.getCraftPrice(craft));
+
+    for (var i = prices.length - 1; i >= 0; i--) {
+      prices[i].val *= amt;
+    }
+
+    if (bypassResourceCheck || this.game.resPool.hasRes(prices)) {
+      this.game.resPool.payPrices(prices);
+      var actualAmtGained = this.game.resPool.addResEvent(res, craftAmt);
+      if (craft.upgrades) {
+        this.game.upgrade(craft.upgrades);
       }
 
+      this.game.stats.getStat("totalCrafts").val++;
+      this.game.stats.getStatCurrent("totalCrafts").val++;
+
+      if (!suppressUndo) {
+        var undo = this.game.registerUndoChange();
+        undo.addEvent(
+          this.id,
+          {
+            metaId: res, //Internal ID of the craft recipe & also of the resource that's the product
+            resGainedAmt: actualAmtGained,
+            resSpent: prices,
+          },
+          $I("ui.undo.workshop.craft", [
+            this.game.getDisplayValueExt(actualAmtGained),
+            this.game.resPool.get(res).title,
+          ]),
+        );
+        // (Note: We use res.title instead of craft.label because this way the English version makes consistent grammatical sense.)
+      }
+
+      return true;
+    } else if (forceAll) {
+      //console.log("not enough resources for ", prices, ", crafting as much as possible");
+      this.craftAll(res);
+      return true;
+    } else {
+      //console.log("not enough resources for ", prices, ", aborting craft");
+      return false;
+    }
+  }
+  //might need a refractor here.
+  getConsumptionEngineers() {
+    var result = {};
+    var kittenResProductionModifier = this.game.workshop.get("neuralNetworks")
+      .researched
+      ? 2
+      : 1;
+    kittenResProductionModifier *= this.game.religion.getHGScalingBonus();
+    for (var ind in this.crafts) {
+      var craft = this.crafts[ind];
       var kittenResProduction =
-        (this.game.village.getResProduction()["ES" + resName] || 0) *
-        (this.game.workshop.get("neuralNetworks").researched ? 2 : 1);
-      kittenResProduction *= this.game.religion.getHGScalingBonus();
-
+        this.game.village.getResProduction()["ES" + craft.name] || 0;
+      kittenResProduction *= kittenResProductionModifier;
+      if (!kittenResProduction) {
+        continue;
+      }
       var tierCraftRatio =
         this.game.getEffect("t" + craft.tier + "CraftRatio") +
           this.game.getEffect("UniversalKnowHow") || 0;
@@ -2879,267 +2843,299 @@ dojo.declare(
       var effectPerTick =
         (kittenResProduction * tierCraftRatio) /
         (600 * this.game.ticksPerSecond * craft.progressHandicap);
-      return (
-        effectPerTick *
-        (1 + (afterCraft ? this.game.getResCraftRatio(resName) : 0))
-      );
-    },
+      for (var priceInd in craft.prices) {
+        var price = craft.prices[priceInd];
+        if (!result[price.name]) {
+          result[price.name] = -price.val * effectPerTick;
+        } else {
+          result[price.name] -= price.val * effectPerTick;
+        }
+      }
+    }
+    return result;
+  }
+  getEffectEngineer(resName, afterCraft) {
+    var craft = this.getCraft(resName);
+    if (craft == null) {
+      return 0;
+    }
 
-    /**
-     * This function un-crafts something.  The idea is that the undo system will delegate any crafting-related
-     * undo commands to this function here.
-     * If the product of the craft cannot be returned (like, if it's been spent), the undo will fail & nothing will be refunded.
-     * Otherwise, the player will get a full refund, regaining the resources that were actually spent.
-     * If, in the intervening time (between crafting & getting a refund), the craft ratio changes,
-     * 	the refund uses the value that the craft ratio had at the time the original craft was performed.
-     * 	(No exploit by changing leaders!)
-     * @param data		object	Contains all pertinent information needed to undo the craft.
-     * 		metaId: string, name of the resource produced as a result of the craft
-     * 		resGainedAmt: number, amount of the resource produced as a result of the craft
-     * 		resSpent: array of objects, names & amounts of resources spent as a part of the craft
-     * 			Objects have the structure { name: <string>, val: <number> }
-     */
-    undo: function (data) {
-      var resPool = this.game.resPool;
-      //Fail the un-craft if we cannot get the player a full refund:
-      if (resPool.get(data.metaId).value < data.resGainedAmt) {
+    var kittenResProduction =
+      (this.game.village.getResProduction()["ES" + resName] || 0) *
+      (this.game.workshop.get("neuralNetworks").researched ? 2 : 1);
+    kittenResProduction *= this.game.religion.getHGScalingBonus();
+
+    var tierCraftRatio =
+      this.game.getEffect("t" + craft.tier + "CraftRatio") +
+        this.game.getEffect("UniversalKnowHow") || 0;
+    if (tierCraftRatio == 0) {
+      tierCraftRatio = 1;
+    }
+
+    // One (bonus / handicap) crafts per engineer per 10 minutes
+    var effectPerTick =
+      (kittenResProduction * tierCraftRatio) /
+      (600 * this.game.ticksPerSecond * craft.progressHandicap);
+    return (
+      effectPerTick *
+      (1 + (afterCraft ? this.game.getResCraftRatio(resName) : 0))
+    );
+  }
+
+  /**
+   * This function un-crafts something.  The idea is that the undo system will delegate any crafting-related
+   * undo commands to this function here.
+   * If the product of the craft cannot be returned (like, if it's been spent), the undo will fail & nothing will be refunded.
+   * Otherwise, the player will get a full refund, regaining the resources that were actually spent.
+   * If, in the intervening time (between crafting & getting a refund), the craft ratio changes,
+   * 	the refund uses the value that the craft ratio had at the time the original craft was performed.
+   * 	(No exploit by changing leaders!)
+   * @param data		object	Contains all pertinent information needed to undo the craft.
+   * 		metaId: string, name of the resource produced as a result of the craft
+   * 		resGainedAmt: number, amount of the resource produced as a result of the craft
+   * 		resSpent: array of objects, names & amounts of resources spent as a part of the craft
+   * 			Objects have the structure { name: <string>, val: <number> }
+   */
+  undo(data) {
+    var resPool = this.game.resPool;
+    //Fail the un-craft if we cannot get the player a full refund:
+    if (resPool.get(data.metaId).value < data.resGainedAmt) {
+      this.game.msg(
+        $I("workshop.undo.failure", [resPool.get(data.metaId).title]),
+        "alert",
+        "undo",
+        true /*noBullet*/,
+      );
+      return;
+    }
+    //Else, player is eligible for a full refund:
+    resPool.addResEvent(data.metaId, -data.resGainedAmt);
+    data.resSpent.forEach((priceLine) => {
+      var amt = resPool.addResEvent(priceLine.name, priceLine.val);
+      if (amt) {
+        //amt could be 0 due to a rounding error.  In that case, don't show it.
         this.game.msg(
-          $I("workshop.undo.failure", [resPool.get(data.metaId).title]),
-          "alert",
+          $I("workshop.undo.regain", [
+            this.game.getDisplayValueExt(amt),
+            resPool.get(priceLine.name).title,
+          ]),
+          null,
           "undo",
           true /*noBullet*/,
         );
-        return;
       }
-      //Else, player is eligible for a full refund:
-      resPool.addResEvent(data.metaId, -data.resGainedAmt);
-      data.resSpent.forEach(function (priceLine) {
-        var amt = resPool.addResEvent(priceLine.name, priceLine.val);
-        if (amt) {
-          //amt could be 0 due to a rounding error.  In that case, don't show it.
-          this.game.msg(
-            $I("workshop.undo.regain", [
-              this.game.getDisplayValueExt(amt),
-              resPool.get(priceLine.name).title,
-            ]),
-            null,
-            "undo",
-            true /*noBullet*/,
-          );
-        }
-      });
-    },
+    });
+  }
 
-    //returns a total number of resoruces possible to craft for this recipe
-    getCraftAllCount: function (craftName) {
-      var recipe = this.getCraft(craftName);
-      var prices = this.getCraftPrice(recipe);
-      return Math.floor(this._getCraftAllCountInternal(recipe, prices));
-    },
+  //returns a total number of resoruces possible to craft for this recipe
+  getCraftAllCount(craftName) {
+    var recipe = this.getCraft(craftName);
+    var prices = this.getCraftPrice(recipe);
+    return Math.floor(this._getCraftAllCountInternal(recipe, prices));
+  }
 
-    _getCraftAllCountInternal: function (recipe, prices) {
-      var minAmt = Number.MAX_VALUE;
-      for (var j = prices.length - 1; j >= 0; j--) {
-        var totalRes = this.game.resPool.get(prices[j].name).value;
-        var allAmt = totalRes / prices[j].val; // we need fraction here, do floor later
-        if (allAmt < minAmt) {
-          minAmt = allAmt;
-        }
+  _getCraftAllCountInternal(recipe, prices) {
+    var minAmt = Number.MAX_VALUE;
+    for (var j = prices.length - 1; j >= 0; j--) {
+      var totalRes = this.game.resPool.get(prices[j].name).value;
+      var allAmt = totalRes / prices[j].val; // we need fraction here, do floor later
+      if (allAmt < minAmt) {
+        minAmt = allAmt;
       }
-      return minAmt;
-    },
+    }
+    return minAmt;
+  }
 
-    //Crafts maximum possible amount for given recipe name
-    craftAll: function (craftName) {
-      var minAmt = this.getCraftAllCount(craftName);
-      if (0 < minAmt && minAmt < Number.MAX_VALUE) {
-        var craftRatio = this.game.getResCraftRatio(craftName);
-        var res = this.game.resPool.get(craftName);
-        if (
-          this.craft(
-            craftName,
-            minAmt,
-            false /* allow undo */,
-            false /* don't force all */,
-            true /* bypass resource check */,
-          )
-        ) {
-          this.game.msg(
-            $I("workshop.crafted.msg", [
-              this.game.getDisplayValueExt(minAmt * (1 + craftRatio)),
-              res.title || craftName,
-            ]),
-            null,
-            "craft",
-          );
-        }
+  //Crafts maximum possible amount for given recipe name
+  craftAll(craftName) {
+    var minAmt = this.getCraftAllCount(craftName);
+    if (0 < minAmt && minAmt < Number.MAX_VALUE) {
+      var craftRatio = this.game.getResCraftRatio(craftName);
+      var res = this.game.resPool.get(craftName);
+      if (
+        this.craft(
+          craftName,
+          minAmt,
+          false /* allow undo */,
+          false /* don't force all */,
+          true /* bypass resource check */,
+        )
+      ) {
+        this.game.msg(
+          $I("workshop.crafted.msg", [
+            this.game.getDisplayValueExt(minAmt * (1 + craftRatio)),
+            res.title || craftName,
+          ]),
+          null,
+          "craft",
+        );
       }
-    },
+    }
+  }
 
-    clearEngineers: function () {
-      for (var i = this.crafts.length - 1; i >= 0; i--) {
-        this.crafts[i].value = 0;
-      }
-      this.game.village.sim.clearCraftJobs();
-    },
+  clearEngineers() {
+    for (var i = this.crafts.length - 1; i >= 0; i--) {
+      this.crafts[i].value = 0;
+    }
+    this.game.village.sim.clearCraftJobs();
+  }
 
-    update: function () {
-      this.fastforward(1 / this.game.calendar.ticksPerDay);
-    },
+  update() {
+    this.fastforward(1 / this.game.calendar.ticksPerDay);
+  }
 
-    fastforward: function (daysOffset) {
-      var times = daysOffset * this.game.calendar.ticksPerDay;
+  fastforward(daysOffset) {
+    var times = daysOffset * this.game.calendar.ticksPerDay;
 
-      //-------------	 this is a poor place for this kind of functionality ------------
-      //-------------	todo: move somewhere to bld? ------------------------------------
+    //-------------	 this is a poor place for this kind of functionality ------------
+    //-------------	todo: move somewhere to bld? ------------------------------------
 
-      this.effectsBase["oilMax"] = Math.floor(
-        this.game.resPool.get("tanker").value * 500,
-      );
+    this.effectsBase["oilMax"] = Math.floor(
+      this.game.resPool.get("tanker").value * 500,
+    );
 
-      var scienceMaxCap = this.game.bld.getEffect("scienceMax");
-      scienceMaxCap +=
-        this.game.getEffect("pyramidSpaceCompendiumRatio") *
-        this.game.space.getEffect("scienceMax"); //lets treat trasnfered science max from space same way
-      if (this.game.ironWill) {
-        scienceMaxCap *= 10;
-      }
-      if (this.game.prestige.getPerk("codexLeviathanianus").researched) {
-        var blackLibrary = this.game.religion.getTU("blackLibrary");
-        var ttBoostRatio =
-          1 +
-          blackLibrary.val *
-            (blackLibrary.effects["compendiaTTBoostRatio"] +
-              this.game.getEffect("blackLibraryBonus"));
-        scienceMaxCap *=
-          1 + 0.05 * ttBoostRatio * this.game.religion.transcendenceTier;
-      }
-      scienceMaxCap += this.game.bld.getEffect("scienceMaxCompendia");
+    var scienceMaxCap = this.game.bld.getEffect("scienceMax");
+    scienceMaxCap +=
+      this.game.getEffect("pyramidSpaceCompendiumRatio") *
+      this.game.space.getEffect("scienceMax"); //lets treat trasnfered science max from space same way
+    if (this.game.ironWill) {
+      scienceMaxCap *= 10;
+    }
+    if (this.game.prestige.getPerk("codexLeviathanianus").researched) {
+      var blackLibrary = this.game.religion.getTU("blackLibrary");
+      var ttBoostRatio =
+        1 +
+        blackLibrary.val *
+          (blackLibrary.effects["compendiaTTBoostRatio"] +
+            this.game.getEffect("blackLibraryBonus"));
+      scienceMaxCap *=
+        1 + 0.05 * ttBoostRatio * this.game.religion.transcendenceTier;
+    }
+    scienceMaxCap += this.game.bld.getEffect("scienceMaxCompendia");
 
-      // there is a lot of ongoing discussing about the necessity of compedia unnerf, and the original intention of ch40krun was never to allow it
-      /* // Quadratic increase, so that deep enough run will eventually unnerf the compendia cap
+    // there is a lot of ongoing discussing about the necessity of compedia unnerf, and the original intention of ch40krun was never to allow it
+    /* // Quadratic increase, so that deep enough run will eventually unnerf the compendia cap
 		var darkFutureRatio = Math.max(this.game.calendar.year / this.game.calendar.darkFutureBeginning, 1);
 		scienceMaxCap *= darkFutureRatio * darkFutureRatio; */
 
-      var compendiaScienceMax = Math.floor(
-        this.game.resPool.get("compedium").value * 10,
-      );
-      this.effectsBase["scienceMax"] = Math.min(
-        compendiaScienceMax,
-        scienceMaxCap,
-      );
+    var compendiaScienceMax = Math.floor(
+      this.game.resPool.get("compedium").value * 10,
+    );
+    this.effectsBase["scienceMax"] = Math.min(
+      compendiaScienceMax,
+      scienceMaxCap,
+    );
 
-      var cultureBonusRaw = Math.floor(
-        this.game.resPool.get("manuscript").value,
-      );
-      this.effectsBase["cultureMax"] = this.game.getUnlimitedDR(
-        cultureBonusRaw,
-        0.01,
-      );
-      this.effectsBase["cultureMax"] *=
-        1 + this.game.getEffect("cultureFromManuscripts");
+    var cultureBonusRaw = Math.floor(this.game.resPool.get("manuscript").value);
+    this.effectsBase["cultureMax"] = this.game.getUnlimitedDR(
+      cultureBonusRaw,
+      0.01,
+    );
+    this.effectsBase["cultureMax"] *=
+      1 + this.game.getEffect("cultureFromManuscripts");
 
-      var faithFromManuscripts = this.game.getEffect("faithFromManuscripts");
-      if (faithFromManuscripts > 0) {
-        var faithMaxBld = this.game.bld.getEffect("faithMax");
-        var unimpededCap = 10000 + faithMaxBld * 0.15;
-        var STRIPE = 0.02; //Scaling parameter for UDR
-        var threshold = this.game.getInverseUnlimitedDR(unimpededCap, STRIPE);
-        if (cultureBonusRaw > threshold) {
-          //Above threshold, use harsher logarithmic scaling.
-          //Every factor of ×10 increases the effect by 5% (additive),
-          //  capped at +900% (tame infinity).
-          var scaling = this.game.getLimitedDR(
-            1 + 0.021715 * Math.log(cultureBonusRaw / threshold),
-            10,
-          );
-          this.effectsBase["faithMax"] = unimpededCap * scaling;
-        } else {
-          //Below threshold, use simple UDR.
-          this.effectsBase["faithMax"] = this.game.getUnlimitedDR(
-            cultureBonusRaw,
-            STRIPE,
-          );
-        }
-        //Apply multiplier from policies:
-        this.effectsBase["faithMax"] *= faithFromManuscripts;
+    var faithFromManuscripts = this.game.getEffect("faithFromManuscripts");
+    if (faithFromManuscripts > 0) {
+      var faithMaxBld = this.game.bld.getEffect("faithMax");
+      var unimpededCap = 10000 + faithMaxBld * 0.15;
+      var STRIPE = 0.02; //Scaling parameter for UDR
+      var threshold = this.game.getInverseUnlimitedDR(unimpededCap, STRIPE);
+      if (cultureBonusRaw > threshold) {
+        //Above threshold, use harsher logarithmic scaling.
+        //Every factor of ×10 increases the effect by 5% (additive),
+        //  capped at +900% (tame infinity).
+        var scaling = this.game.getLimitedDR(
+          1 + 0.021715 * Math.log(cultureBonusRaw / threshold),
+          10,
+        );
+        this.effectsBase["faithMax"] = unimpededCap * scaling;
       } else {
-        this.effectsBase["faithMax"] = 0;
+        //Below threshold, use simple UDR.
+        this.effectsBase["faithMax"] = this.game.getUnlimitedDR(
+          cultureBonusRaw,
+          STRIPE,
+        );
+      }
+      //Apply multiplier from policies:
+      this.effectsBase["faithMax"] *= faithFromManuscripts;
+    } else {
+      this.effectsBase["faithMax"] = 0;
+    }
+
+    //sanity check
+    if (this.game.village.getFreeEngineers() < 0) {
+      this.clearEngineers();
+    }
+    this.craftByEngineers(times);
+  }
+
+  craftByEngineers(times) {
+    for (var i = 0; i < this.crafts.length; i++) {
+      var craft = this.crafts[i];
+
+      var prices = this.getCraftPrice(craft);
+
+      //check and cache if you can't craft even once due to storage limits
+      craft.isLimited = this.game.resPool.isStorageLimited(prices);
+
+      if (craft.value == 0) {
+        continue;
       }
 
-      //sanity check
-      if (this.game.village.getFreeEngineers() < 0) {
-        this.clearEngineers();
-      }
-      this.craftByEngineers(times);
-    },
-
-    craftByEngineers: function (times) {
-      for (var i = 0; i < this.crafts.length; i++) {
-        var craft = this.crafts[i];
-
-        var prices = this.getCraftPrice(craft);
-
-        //check and cache if you can't craft even once due to storage limits
-        craft.isLimited = this.game.resPool.isStorageLimited(prices);
-
-        if (craft.value == 0) {
-          continue;
+      var currentProgress =
+        Math.max(craft.progress, 0) +
+        times * this.getEffectEngineer(craft.name, false);
+      if (currentProgress >= 1) {
+        var currentProgress = Math.min(
+          currentProgress,
+          this._getCraftAllCountInternal(craft, prices),
+        );
+        var units = Math.floor(currentProgress);
+        if (!craft.isLimited && this.craft(craft.name, units, true)) {
+          craft.progress = currentProgress - units;
         }
-
-        var currentProgress =
-          Math.max(craft.progress, 0) +
-          times * this.getEffectEngineer(craft.name, false);
-        if (currentProgress >= 1) {
-          var currentProgress = Math.min(
-            currentProgress,
-            this._getCraftAllCountInternal(craft, prices),
-          );
-          var units = Math.floor(currentProgress);
-          if (!craft.isLimited && this.craft(craft.name, units, true)) {
-            craft.progress = currentProgress - units;
-          }
-        } else if (this.game.resPool.hasRes(prices, currentProgress)) {
-          craft.isLimitedAmt = false;
-          craft.progress = currentProgress;
-        } else {
-          craft.isLimitedAmt = true;
-        }
+      } else if (this.game.resPool.hasRes(prices, currentProgress)) {
+        craft.isLimitedAmt = false;
+        craft.progress = currentProgress;
+      } else {
+        craft.isLimitedAmt = true;
       }
-    },
+    }
+  }
 
-    unlock: function (upgrade) {
-      upgrade.researched = true;
+  unlock(upgrade) {
+    upgrade.researched = true;
 
-      if (upgrade.handler) {
-        upgrade.handler(this.game);
-      }
+    if (upgrade.handler) {
+      upgrade.handler(this.game);
+    }
 
-      if (upgrade.unlocks) {
-        this.game.unlock(upgrade.unlocks);
-      }
+    if (upgrade.unlocks) {
+      this.game.unlock(upgrade.unlocks);
+    }
 
-      if (upgrade.upgrades) {
-        // Hack so the new upgrade's effects are counted
-        this.game.upgrade(upgrade.upgrades);
-      }
-    },
+    if (upgrade.upgrades) {
+      // Hack so the new upgrade's effects are counted
+      this.game.upgrade(upgrade.upgrades);
+    }
+  }
 
-    unlockAll: function () {
-      for (var i in this.upgrades) {
-        this.unlock(this.upgrades[i]);
-      }
+  unlockAll() {
+    for (var i in this.upgrades) {
+      this.unlock(this.upgrades[i]);
+    }
 
-      for (var i in this.crafts) {
-        this.crafts[i].unlocked = true;
-      }
-      for (var i in this.zebraUpgrades) {
-        this.zebraUpgrades[i].unlocked = true;
-      }
-      this.game.msg($I("workshop.all.upgrades.unlocked"));
-    },
-  },
-);
+    for (var i in this.crafts) {
+      this.crafts[i].unlocked = true;
+    }
+    for (var i in this.zebraUpgrades) {
+      this.zebraUpgrades[i].unlocked = true;
+    }
+    this.game.msg($I("workshop.all.upgrades.unlocked"));
+  }
+}
+
+registerClass("classes.managers.WorkshopManager", WorkshopManager);
 
 class Workshop extends com.nuclearunicorn.game.ui.tab {
   render(container) {

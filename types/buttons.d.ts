@@ -302,8 +302,8 @@ interface UpgradeBtnMetadata {
   prices?: ResourcePrice[];
   effects?: Record<string, number>;
   totalEffectsCached?: Record<string, number>;
-  unlocks?: Record<string, UnlockSignal[]>;
-  upgrades?: Record<string, string[]>;
+  unlocks?: Record<string, MetaSignal[]>;
+  upgrades?: Record<string, MetaSignal[]>;
   handler?: (game: GamePage, meta: UpgradeBtnMetadata) => void;
   updateEffects?: (self: UpgradeBtnMetadata, game: GamePage) => void;
 }

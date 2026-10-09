@@ -444,7 +444,7 @@ describe("game", () => {
       [7e153 / price, 7e153, 7e153 * price],
       [1e308 / price, 1e308, Number.MAX_VALUE],
     ];
-    game.workshop.unlock("fluxCondensator");
+    game.workshop.unlock(game.workshop.get("fluxCondensator"));
     for (const [low, tv, high] of chronoVector) {
       game.resPool.get("relic").value = tv;
       game.resPool.get("blackcoin").value = 0;

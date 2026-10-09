@@ -708,7 +708,7 @@ interface CraftRecipe {
   name: CraftName;
   label?: string;
   description?: string;
-  unlocked: boolean;
+  unlocked?: boolean;
   /** Engineers assigned to this craft. */
   value?: number;
   /** Auto-craft progress, 0..1 (workshop.fastforward). */
@@ -720,6 +720,8 @@ interface CraftRecipe {
   isLimited?: boolean;
   isLimitedAmt?: boolean;
   prices?: ResourcePrice[];
+  ignoreBonuses?: boolean;
+  upgrades?: Record<string, string[]>;
 }
 
 interface ResourcePrice {
@@ -796,8 +798,8 @@ interface Job {
   evaluateLocks?(game: GamePage): boolean;
 }
 
-/** Unlock signal table fed to GamePage.unlock; "stages" rows are {bld, stage} pairs. */
-type UnlockSignal = string | { bld: string; stage: number };
+/** Metadata-row signal fed to GamePage.unlock / GamePage.upgrade; "stages" rows are {bld, stage} pairs. */
+type MetaSignal = string | { bld: StagedBuildingName; stage: number };
 
 /** science.get(id): tech metadata; researched gates unlocks. */
 interface Tech {
@@ -810,7 +812,7 @@ interface Tech {
   unlocked?: boolean;
   prices?: ResourcePrice[];
   effects?: Record<string, number>;
-  unlocks?: Record<string, UnlockSignal[]>;
+  unlocks?: Record<string, MetaSignal[]>;
   upgrades?: Record<string, string[]>;
   /** Fires on research and again on load while researched. */
   handler?(game: GamePage): void;
@@ -834,7 +836,7 @@ interface Policy {
   lastCalculatedBonus?: number;
   /** Absent on the policies whose effects live elsewhere (e.g. the scribes). */
   effects?: Record<string, number>;
-  unlocks?: Record<string, UnlockSignal[]>;
+  unlocks?: Record<string, MetaSignal[]>;
   upgrades?: Record<string, string[]>;
   isRelation?: boolean;
 }
@@ -1154,11 +1156,12 @@ interface UpgradeMetadata {
   description?: string;
   /** Perk/challenge chains: type-keyed name lists fed to GamePage.unlock. */
   unlocks?: Record<string, string[]>;
-  upgrades?: Record<string, string[]>;
+  upgrades?: Record<string, MetaSignal[]>;
   /** RU reprice and TU unlock rules recomputed from the live game state. */
   calculateEffects?(self: UpgradeMetadata, game: GamePage): void;
   /** Tier gates (mausoleum, darkParacosm) rechecked on transcend/load. */
   evaluateLocks?(game: GamePage): boolean;
+  handler?(game: GamePage): void;
   [key: string]: unknown;
 }
 
@@ -2266,9 +2269,9 @@ interface GamePage {
   discardParagon(): void;
   /** Seeded PRNG (0..maxExclusive). */
   rand(maxExclusive: number): number;
-  upgrade(list: Record<string, string[]> | undefined): void;
+  upgrade(list: Record<string, MetaSignal[]> | undefined): void;
   /** Unlocks buildings/techs/etc by type-keyed name lists; mutates metadata. */
-  unlock(list: Record<string, UnlockSignal[]>): void;
+  unlock(list: Record<string, MetaSignal[]>): void;
   religion: ReligionManager;
   winterCatnipPerTick: number;
   /** Send all kittens without a job hunting; consumes catpower. */
