@@ -38,7 +38,6 @@ const WActionButton: React.FC<{
         clicked && "clicked",
         !visible && "hidden",
       )}
-      style={{ position: "relative" }}
       onAnimationEnd={() => setClicked(false)}
       onClick={onAction}
       onKeyDown={(event) => {
