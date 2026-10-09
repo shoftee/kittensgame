@@ -40,7 +40,7 @@ export class StagingBldBtnController extends BuildingBtnModernController {
 
   getEffects(
     model: StagingBldBtnModel<StagingBldButtonOptions>,
-  ): Record<string, number> {
+  ): Record<string, number> | undefined {
     let effects = model.metadata.effects;
     const stages = model.metadata.stages;
     const currentStage = stages[model.metadata.stage];

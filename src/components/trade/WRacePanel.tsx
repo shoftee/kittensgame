@@ -77,7 +77,7 @@ function buildRaceTradeLines(race: Race): TradeLineView[] {
   if (race.name == "zebras") {
     const zebraRelationModifierTitanium =
       game.getEffect("zebraRelationModifier") *
-      (game.bld.getBuildingExt("tradepost")?.meta.effects["tradeRatio"] ?? 0);
+      (game.bld.getBuildingExt("tradepost")?.meta.effects?.["tradeRatio"] ?? 0);
     const titanium = game.resPool.get("titanium");
     const displayedVal = game.diplomacy.getDisplayTradeValue(
       (1.5 + game.resPool.get("ship").value * 0.03) *

@@ -256,14 +256,15 @@ interface Building {
   on?: number;
   /** Mirrors `on` for buildings without a fixed price ratio. Absent on table rows until resetState. */
   val?: number;
-  prices: ResourcePrice[];
+  prices?: ResourcePrice[];
   priceRatio?: number;
-  effects: Record<string, number>;
+  effects?: Record<string, number>;
   /** Summed effect row the base controller recomputes per tick. */
   totalEffectsCached?: Record<string, number>;
-  unlocked: boolean;
+  unlocked?: boolean;
   /** Tab unlock chain flag; distinct from `unlocked`. */
   unlockable?: boolean;
+  effectsCalculated?: Record<string, number>;
   defaultUnlockable?: boolean;
   /** Fraction of prices kept in stock before auto-revealing the button. */
   unlockRatio?: number;
@@ -286,6 +287,14 @@ interface Building {
   updateEffects?(self: Building, game: GamePage): void;
   /** Upgrades/prices recompute for tears/zebras/etc. */
   calculateEffects?(self: Building, game: GamePage): void;
+  calculateEnergyProduction?(game: GamePage, season: number): number;
+  basicProductionCalculation?(self: Building, game: GamePage): void;
+  steelProductionCalculation?(
+    self: Building,
+    game: GamePage,
+    calledByAction?: boolean,
+  ): number;
+  canSell?(self: Building, game: GamePage): boolean;
   /** Tech names gating the building's availability; false means never auto-unlock. */
   requiredTech?: string[] | false;
   /** Feed GamePage.unlock at each construction. */
@@ -310,12 +319,19 @@ interface Building {
 interface BuildingStage {
   label: string;
   description?: string;
+  flavor?: string;
   prices?: ResourcePrice[];
   priceRatio?: number;
   effects?: Record<string, number>;
   stageUnlocked?: boolean;
+  unlockRatio?: number;
+  unlockScheme?: { name: string; threshold: number };
+  priceRules?: boolean;
+  isAutomationEnabled?: boolean | null;
+  togglable?: boolean;
+  calculateEnergyProduction?(game: GamePage, season: number): number;
   /** Replaces the building's calculateEffects for this stage. */
-  calculateEffects?(self: Building, game: GamePage): void;
+  calculateEffects?(self: BuildingStage, game: GamePage): void;
 }
 
 type StagedBuildingName =
@@ -700,11 +716,13 @@ interface CraftRecipe {
   /** Cached storage-limit flags maintained by craftByEngineers. */
   isLimited?: boolean;
   isLimitedAmt?: boolean;
+  prices?: ResourcePrice[];
 }
 
 interface ResourcePrice {
   name: ResourceName;
   val: number;
+  multPriceRatio?: number;
 }
 
 /** A sparse per-resource amount map, as a trade yield or its undo record. */
@@ -1905,7 +1923,7 @@ interface ResourceManager extends TabManager {
   createResource(name: string): GameResource;
 }
 
-interface BuildingManager extends TabManager {
+interface BuildingsManager extends TabManager {
   buildingsData: Building[];
   /** Raw group table (name/title/buildings); getBuildingGroups filters it. */
   buildingGroups: BuildingGroup[];
@@ -2264,7 +2282,7 @@ interface GamePage {
   tabs: TabView[];
   ui: UIManager;
   resPool: ResourceManager;
-  bld: BuildingManager;
+  bld: BuildingsManager;
   space: SpaceManager;
   time: TimeManager;
   stats: StatsManager;

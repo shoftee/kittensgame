@@ -23,7 +23,7 @@ export class PlanetBuildingBtnController extends BuildingStackableBtnController<
     const meta = model.metadata;
     const ratio = meta.priceRatio || 1.15;
 
-    const prices = dojo.clone(meta.prices);
+    const prices = dojo.clone(meta.prices) as ResourcePrice[];
     const pricesDiscount = this.game.getLimitedDR(
       this.game.getEffect(meta.name + "CostReduction"),
       1,
