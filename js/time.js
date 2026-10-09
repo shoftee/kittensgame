@@ -1,390 +1,22 @@
 // @ts-check
-dojo.declare(
-  "classes.managers.TimeManager",
-  com.nuclearunicorn.core.TabManager,
-  {
-    game: null,
-    testShatter: 0, //0 is current function call, 1 is shatterInGroupCycles, 2 is shatterInCycles (deprecated)
+class TimeManager extends com.nuclearunicorn.core.TabManager {
+  constructor(game) {
+    super();
+
+    this.game = game;
+    this.testShatter = 0; //0 is current function call, 1 is shatterInGroupCycles, 2 is shatterInCycles (deprecated)
     /*
      * Amount of years skipped by CF time jumps
      */
-    flux: 0,
+    this.flux = 0;
 
     //should not be visible to player other than on time tab
-    heat: 0,
-    isAccelerated: false,
+    this.heat = 0;
+    this.isAccelerated = false;
 
-    timestamp: null /*please don't move timestamp to resource*/,
+    this.timestamp = null; /*please don't move timestamp to resource*/
 
-    queue: null,
-
-    constructor: function (game) {
-      this.game = game;
-
-      this.registerMeta(false, this.chronoforgeUpgrades, {
-        //Custom provider: Don't count effects of Temporal Presses if we haven't researched Chronoforge yet.
-        //If TPs are carried over, they can make Energy challenges harder for no good reason.
-        getEffect: function (cfu, effectName) {
-          if (!game.workshop.get("chronoforge").researched) {
-            return 0;
-          }
-          return cfu.effects ? cfu.effects[effectName] * cfu.on : 0;
-        },
-      });
-      this.registerMeta("stackable", this.voidspaceUpgrades, null);
-      this.setEffectsCachedExisting();
-      this.queue = new classes.queue.manager(game);
-    },
-
-    save: function (saveData) {
-      saveData.time = {
-        timestamp: this.game.pauseTimestamp || Date.now(),
-        flux: this.flux,
-        heat: this.heat,
-        testShatter: this.testShatter, //temporary
-        isAccelerated: this.isAccelerated,
-        cfu: this.filterMetadata(this.chronoforgeUpgrades, [
-          "name",
-          "val",
-          "on",
-          "heat",
-          "delayTicks",
-          "unlocked",
-          "isAutomationEnabled",
-        ]),
-        vsu: this.filterMetadata(this.voidspaceUpgrades, ["name", "val", "on"]),
-        queueItems: this.queue.queueItems,
-        queueSources: this.queue.queueSources,
-      };
-      this._forceChronoFurnaceStop(saveData.time.cfu);
-    },
-
-    _forceChronoFurnaceStop: function (cfuSave) {
-      for (var i = 0; i < cfuSave.length; i++) {
-        var upgrade = cfuSave[i];
-        if (upgrade.name == "blastFurnace") {
-          upgrade.isAutomationEnabled = false;
-          return;
-        }
-      }
-    },
-
-    load: function (saveData) {
-      if (!saveData["time"]) {
-        return;
-      }
-
-      this.flux = saveData["time"].flux || 0;
-      this.heat = saveData["time"].heat || 0;
-      this.testShatter = saveData["time"].testShatter || 0; //temporary
-      this.isAccelerated = saveData["time"].isAccelerated || false;
-      this.loadMetadata(
-        this.chronoforgeUpgrades,
-        saveData.time.cfu,
-        "chronoforgeUpgrades",
-      );
-      this.loadMetadata(
-        this.voidspaceUpgrades,
-        saveData.time.vsu,
-        "voidspaceUpgrades",
-      );
-
-      this.getCFU("timeBoiler").unlocked = this.getCFU("blastFurnace").val > 0;
-
-      if (saveData.time.usedCryochambers) {
-        //after reset
-        this.loadMetadata(
-          this.voidspaceUpgrades,
-          saveData.time.usedCryochambers,
-          "usedCryochambers",
-        );
-      }
-
-      if (this.getVSU("usedCryochambers").val > 0) {
-        this.getVSU("usedCryochambers").unlocked = true;
-      }
-
-      console.log(
-        "restored save data timestamp as",
-        saveData["time"].timestamp,
-      );
-      var ts = saveData["time"].timestamp || Date.now();
-
-      this.gainTemporalFlux(ts);
-      this.timestamp = ts;
-      this.queue.queueItems = saveData["time"].queueItems || [];
-      this.queue.queueSources =
-        saveData["time"].queueSources || this.queue.queueSourcesDefault;
-      if (
-        !Object.keys(this.queue.queueSources).length ||
-        typeof this.queue.queueSources["buildings"] != "boolean"
-      ) {
-        this.queue.queueSources = this.queue.queueSourcesDefault;
-      }
-      this.queue.alphabeticalSort = saveData["time"].queueAlphabeticalSort;
-      for (var i in this.queue.queueSourcesDefault) {
-        if (this.queue.queueSources[i] === undefined) {
-          this.queue.queueSources[i] = this.queue.queueSourcesDefault[i];
-        }
-      }
-
-      this.queue.updateQueueSourcesArr();
-
-      //TODO: move me to UI
-      /*if(!this.game.getFeatureFlag("QUEUE")){
-            $("#queueLink").hide();
-        }*/
-    },
-
-    gainTemporalFlux: function (timestamp) {
-      if (!this.game.science.get("calendar").researched) {
-        return;
-      }
-
-      var now = Date.now();
-      var delta = now - (timestamp || 0);
-      if (delta <= 0) {
-        return;
-      }
-
-      // Update temporalFluxMax from values loaded
-      this.game.updateCaches();
-      this.game.resPool.updateMaxValueByName("temporalFlux");
-
-      var temporalAccelerator = this.getCFU("temporalAccelerator");
-      var energyRatio =
-        1 + temporalAccelerator.val * temporalAccelerator.effects["timeRatio"];
-      var temporalFluxGained = Math.round(
-        (delta / (60 * 1000)) * (this.game.ticksPerSecond * energyRatio),
-      ); // 5 every 60 seconds
-
-      var temporalFluxAdded = this.game.resPool.addResEvent(
-        "temporalFlux",
-        temporalFluxGained,
-      );
-
-      var bonusSeconds = Math.floor(
-        temporalFluxAdded / this.game.ticksPerSecond,
-      );
-      if (bonusSeconds > 0) {
-        this.game.msg($I("time.redshift.temporalFlux", [bonusSeconds]));
-      }
-    },
-
-    resetState: function () {
-      this.isAccelerated = false;
-
-      this.timestamp = Date.now();
-      this.flux = 0;
-      this.heat = 0;
-
-      for (var i = 0; i < this.chronoforgeUpgrades.length; i++) {
-        var bld = this.chronoforgeUpgrades[i];
-        this.resetStateStackable(bld);
-      }
-      for (var i = 0; i < this.voidspaceUpgrades.length; i++) {
-        var bld = this.voidspaceUpgrades[i];
-        this.resetStateStackable(bld);
-      }
-
-      this.queue.resetState();
-    },
-
-    update: function () {
-      if (
-        this.isAccelerated &&
-        this.game.resPool.get("temporalFlux").value > 0
-      ) {
-        this.game.resPool.addResEvent("temporalFlux", -1);
-      }
-      if (!this.game.resPool.get("temporalFlux").value) {
-        this.isAccelerated = false;
-      }
-
-      //if we have spare chronoheat
-      if (this.heat > 0) {
-        var perTick = Math.min(this.game.getEffect("heatPerTick"), this.heat);
-        var efficiency = 1 + this.game.getEffect("heatEfficiency");
-        this.getCFU("blastFurnace").heat += perTick * efficiency;
-        this.heat -= perTick;
-        if (this.heat < 0) {
-          this.heat = 0;
-        }
-      }
-
-      for (var i in this.chronoforgeUpgrades) {
-        var cfu = this.chronoforgeUpgrades[i];
-        if (cfu.action) {
-          cfu.action(cfu, this.game);
-        }
-      }
-      this.calculateRedshift();
-    },
-
-    updateQueue: function () {
-      if (this.game.getFeatureFlag("QUEUE")) {
-        this.queue.update();
-
-        //TODO: use dedicated flag for queue tab
-        if (this.game.isMobile()) {
-          this.game.queueTab.update();
-        }
-      }
-    },
-
-    applyRedshift: function (daysOffset, ignoreCalendar) {
-      //populate cached per tickValues
-      this.game.resPool.update();
-      this.game.space.update(); // Need to recalc effects based on proper max antimatter
-      this.game.updateResources();
-      var resourceLimits = this.game.resPool.fastforward(daysOffset);
-
-      var numberEvents = 0;
-      if (!ignoreCalendar) {
-        numberEvents = this.game.calendar.fastForward(daysOffset);
-      }
-      this.game.bld.fastforward(daysOffset);
-      this.game.workshop.fastforward(daysOffset);
-      this.game.village.fastforward(daysOffset);
-      this.game.space.fastforward(daysOffset);
-      this.game.religion.fastforward(daysOffset);
-
-      this.game.resPool.enforceLimits(resourceLimits);
-
-      // Transfer chronoheat to the forge
-      if (this.heat > 0) {
-        //if we have spare chronoheat
-        var perTickHeatTransfer = this.game.getEffect("heatPerTick");
-        var heatAttemptTransfer =
-          daysOffset * this.game.calendar.ticksPerDay * perTickHeatTransfer;
-        var heatTransfer = Math.min(this.heat, heatAttemptTransfer);
-        var blastFurnace = this.getCFU("blastFurnace");
-        var efficiency = 1 + this.game.getEffect("heatEfficiency");
-        blastFurnace.heat += heatTransfer * efficiency;
-        this.heat -= heatTransfer;
-
-        // Shatter time crystals from the heated forge
-        if (
-          blastFurnace.on &&
-          blastFurnace.isAutomationEnabled &&
-          blastFurnace.heat >= 100
-        ) {
-          var amt = Math.floor(blastFurnace.heat / 100);
-          blastFurnace.heat -= 100 * amt;
-          //this.shatter(amt);
-          if (this.testShatter == 1) {
-            this.shatterInGroupCycles(amt);
-          }
-          //else if(this.testShatter == 2) {this.shatterInCycles(amt);}
-          //shatterInCycles is deprecated
-          else {
-            this.shatter(amt);
-          }
-        }
-      }
-      return numberEvents;
-    },
-    calculateRedshift: function () {
-      var isRedshiftEnabled = this.game.isMobile()
-        ? true
-        : this.game.opts.enableRedshift;
-
-      var currentTimestamp = Date.now();
-      var delta = isRedshiftEnabled ? currentTimestamp - this.timestamp : 0;
-      //console.log("redshift delta:", delta, "old ts:", this.timestamp, "new timestamp:", currentTimestamp);
-
-      this.timestamp = currentTimestamp;
-      if (delta <= 0) {
-        return;
-      }
-      var daysOffset = Math.round(delta / 2000);
-
-      /*avoid shift because of UI lags*/
-      if (daysOffset < 3) {
-        return;
-      }
-
-      var maxYears =
-        this.game.calendar.year >= 1000 ||
-        this.game.resPool.get("paragon").value > 0
-          ? 40
-          : 10;
-      var offset =
-        this.game.calendar.daysPerSeason *
-        this.game.calendar.seasonsPerYear *
-        maxYears;
-      var numberEvents = 0;
-      //limit redshift offset by 1 year
-      if (daysOffset > offset) {
-        daysOffset = offset;
-      }
-      if (this.game.getFeatureFlag("QUEUE_REDSHIFT")) {
-        //console.log( "Calculating queue redshift for the following queue:", this.queue.queueItems );
-        var result = this.queue.getFirstItemEtaDay();
-        var daysOffsetLeft = daysOffset;
-        var redshiftQueueWorked = true;
-        if (!result[1]) {
-          numberEvents = this.applyRedshift(daysOffsetLeft, true);
-          daysOffsetLeft = 0;
-        }
-        while (daysOffsetLeft > 0) {
-          result = this.queue.getFirstItemEtaDay();
-          if (!result[1]) {
-            this.applyRedshift(daysOffsetLeft, true);
-            daysOffsetLeft = 0;
-            break;
-          }
-          if (result[1] && redshiftQueueWorked) {
-            var daysNeeded = result[0]; // + 5; //let's have a little bit more days in case steamwork automation messes things up.
-            if (daysNeeded < 1) {
-              //There are legitimate cases in which the number of days needed would be less than 1.
-              //However, if we were to allow daysNeeded to be 0, there'd be risk of an infinite loop,
-              //so we set the minimum value to 1.
-              //console.log( "Estimated days needed for queue item", this.queue.queueItems[ 0 ], "is too small; setting to a minimum value." );
-              daysNeeded = 1;
-            }
-            daysNeeded /=
-              this.game.calendar.daysPerSeason *
-              this.game.calendar.seasonsPerYear;
-            daysNeeded = Math.ceil(daysNeeded);
-            daysNeeded *=
-              this.game.calendar.daysPerSeason *
-              this.game.calendar.seasonsPerYear;
-            if (daysNeeded > daysOffsetLeft) {
-              this.applyRedshift(daysOffsetLeft, true);
-              daysOffsetLeft = 0;
-              this.queue.update();
-              break;
-            }
-            this.applyRedshift(daysNeeded, true);
-            daysOffsetLeft -= daysNeeded;
-            this.queue.update();
-            /*if (!redshiftQueueWorked){
-                        console.warn("Redshift queue failed to build", this.queue.queueItems[0]);
-                    }*/
-          } else {
-            this.applyRedshift(daysOffsetLeft, true);
-            daysOffsetLeft = 0;
-          }
-        }
-        numberEvents = this.game.calendar.fastForward(daysOffset);
-        //console.log( "Queue redshift calculations finished.  This is the new queue:", this.queue.queueItems );
-      } else {
-        numberEvents = this.applyRedshift(daysOffset);
-      }
-
-      this.game.msg(
-        $I("time.redshift", [daysOffset]) +
-          (numberEvents
-            ? " " +
-              $I("time.redshift.ext", [
-                this.game.getDisplayValueExt(numberEvents),
-              ])
-            : ""),
-      );
-    },
-
-    chronoforgeUpgrades: [
+    this.chronoforgeUpgrades = [
       {
         name: "temporalBattery",
         label: $I("time.cfu.temporalBattery.label"),
@@ -633,9 +265,9 @@ dojo.declare(
         isAutomationEnabled: null,
         unlocked: false,
       },
-    ],
+    ];
 
-    voidspaceUpgrades: [
+    this.voidspaceUpgrades = [
       {
         name: "cryochambers",
         label: $I("time.vsu.cryochambers.label"),
@@ -755,119 +387,474 @@ dojo.declare(
         },
         unlocked: false,
       },
-    ],
+    ];
 
-    effectsBase: {
+    this.effectsBase = {
       heatPerTick: 0.01,
       heatMax: 100,
       temporalFluxMax: 60 * 10 * 5, //10 minutes (5 == this.game.ticksPerSecond)
-    },
+    };
 
-    getCFU: function (id) {
-      return this.getMeta(id, this.chronoforgeUpgrades);
-    },
-
-    getVSU: function (id) {
-      return this.getMeta(id, this.voidspaceUpgrades);
-    },
-
-    shatter: function (amt) {
-      amt = amt || 1;
-
-      var game = this.game;
-      var cal = game.calendar;
-
-      var routeSpeed = game.getEffect("routeSpeed") || 1;
-      var shatterTCGain =
-        game.getEffect("shatterTCGain") * (1 + game.getEffect("rrRatio"));
-      var triggersOrderOfTheVoid = game.getEffect("voidResonance") > 0;
-
-      var daysPerYear = cal.daysPerSeason * cal.seasonsPerYear;
-      var remainingDaysInFirstYear =
-        cal.daysPerSeason * (cal.seasonsPerYear - cal.season) - cal.day;
-      cal.day = 0;
-      cal.season = 0;
-
-      for (let i = 0; i < amt; i++) {
-        var remainingDaysInCurrentYear =
-          i == 0 ? remainingDaysInFirstYear : daysPerYear;
-        var remainingTicksInCurrentYear =
-          remainingDaysInCurrentYear * cal.ticksPerDay;
-
-        // Space ETA
-        for (const j in game.space.planets) {
-          var planet = game.space.planets[j];
-          if (planet.unlocked && !planet.reached) {
-            planet.routeDays = Math.max(
-              0,
-              planet.routeDays - remainingDaysInCurrentYear * routeSpeed,
-            );
-          }
+    this.registerMeta(false, this.chronoforgeUpgrades, {
+      //Custom provider: Don't count effects of Temporal Presses if we haven't researched Chronoforge yet.
+      //If TPs are carried over, they can make Energy challenges harder for no good reason.
+      getEffect: function (cfu, effectName) {
+        if (!game.workshop.get("chronoforge").researched) {
+          return 0;
         }
+        return cfu.effects ? cfu.effects[effectName] * cfu.on : 0;
+      },
+    });
+    this.registerMeta("stackable", this.voidspaceUpgrades, null);
+    this.setEffectsCachedExisting();
+    this.queue = new classes.queue.manager(game);
+  }
 
-        // ShatterTC gain
-        if (shatterTCGain > 0) {
-          // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
-          var limits = {};
-          for (let j = 0; j < game.resPool.resources.length; j++) {
-            var res = game.resPool.resources[j];
-            limits[res.name] = Math.max(
-              res.value,
-              res.maxValue || Number.MAX_VALUE,
-            );
-            game.resPool.addRes(
-              res,
-              game.getResourcePerTick(res.name, true) *
-                remainingTicksInCurrentYear *
-                shatterTCGain,
-              false,
-              true,
-            );
+  save(saveData) {
+    saveData.time = {
+      timestamp: this.game.pauseTimestamp || Date.now(),
+      flux: this.flux,
+      heat: this.heat,
+      testShatter: this.testShatter, //temporary
+      isAccelerated: this.isAccelerated,
+      cfu: this.filterMetadata(this.chronoforgeUpgrades, [
+        "name",
+        "val",
+        "on",
+        "heat",
+        "delayTicks",
+        "unlocked",
+        "isAutomationEnabled",
+      ]),
+      vsu: this.filterMetadata(this.voidspaceUpgrades, ["name", "val", "on"]),
+      queueItems: this.queue.queueItems,
+      queueSources: this.queue.queueSources,
+    };
+    this._forceChronoFurnaceStop(saveData.time.cfu);
+  }
+
+  _forceChronoFurnaceStop(cfuSave) {
+    for (var i = 0; i < cfuSave.length; i++) {
+      var upgrade = cfuSave[i];
+      if (upgrade.name == "blastFurnace") {
+        upgrade.isAutomationEnabled = false;
+        return;
+      }
+    }
+  }
+
+  load(saveData) {
+    if (!saveData["time"]) {
+      return;
+    }
+
+    this.flux = saveData["time"].flux || 0;
+    this.heat = saveData["time"].heat || 0;
+    this.testShatter = saveData["time"].testShatter || 0; //temporary
+    this.isAccelerated = saveData["time"].isAccelerated || false;
+    this.loadMetadata(
+      this.chronoforgeUpgrades,
+      saveData.time.cfu,
+      "chronoforgeUpgrades",
+    );
+    this.loadMetadata(
+      this.voidspaceUpgrades,
+      saveData.time.vsu,
+      "voidspaceUpgrades",
+    );
+
+    this.getCFU("timeBoiler").unlocked = this.getCFU("blastFurnace").val > 0;
+
+    if (saveData.time.usedCryochambers) {
+      //after reset
+      this.loadMetadata(
+        this.voidspaceUpgrades,
+        saveData.time.usedCryochambers,
+        "usedCryochambers",
+      );
+    }
+
+    if (this.getVSU("usedCryochambers").val > 0) {
+      this.getVSU("usedCryochambers").unlocked = true;
+    }
+
+    console.log("restored save data timestamp as", saveData["time"].timestamp);
+    var ts = saveData["time"].timestamp || Date.now();
+
+    this.gainTemporalFlux(ts);
+    this.timestamp = ts;
+    this.queue.queueItems = saveData["time"].queueItems || [];
+    this.queue.queueSources =
+      saveData["time"].queueSources || this.queue.queueSourcesDefault;
+    if (
+      !Object.keys(this.queue.queueSources).length ||
+      typeof this.queue.queueSources["buildings"] != "boolean"
+    ) {
+      this.queue.queueSources = this.queue.queueSourcesDefault;
+    }
+    this.queue.alphabeticalSort = saveData["time"].queueAlphabeticalSort;
+    for (var i in this.queue.queueSourcesDefault) {
+      if (this.queue.queueSources[i] === undefined) {
+        this.queue.queueSources[i] = this.queue.queueSourcesDefault[i];
+      }
+    }
+
+    this.queue.updateQueueSourcesArr();
+
+    //TODO: move me to UI
+    /*if(!this.game.getFeatureFlag("QUEUE")){
+            $("#queueLink").hide();
+        }*/
+  }
+
+  gainTemporalFlux(timestamp) {
+    if (!this.game.science.get("calendar").researched) {
+      return;
+    }
+
+    var now = Date.now();
+    var delta = now - (timestamp || 0);
+    if (delta <= 0) {
+      return;
+    }
+
+    // Update temporalFluxMax from values loaded
+    this.game.updateCaches();
+    this.game.resPool.updateMaxValueByName("temporalFlux");
+
+    var temporalAccelerator = this.getCFU("temporalAccelerator");
+    var energyRatio =
+      1 + temporalAccelerator.val * temporalAccelerator.effects["timeRatio"];
+    var temporalFluxGained = Math.round(
+      (delta / (60 * 1000)) * (this.game.ticksPerSecond * energyRatio),
+    ); // 5 every 60 seconds
+
+    var temporalFluxAdded = this.game.resPool.addResEvent(
+      "temporalFlux",
+      temporalFluxGained,
+    );
+
+    var bonusSeconds = Math.floor(temporalFluxAdded / this.game.ticksPerSecond);
+    if (bonusSeconds > 0) {
+      this.game.msg($I("time.redshift.temporalFlux", [bonusSeconds]));
+    }
+  }
+
+  resetState() {
+    this.isAccelerated = false;
+
+    this.timestamp = Date.now();
+    this.flux = 0;
+    this.heat = 0;
+
+    for (var i = 0; i < this.chronoforgeUpgrades.length; i++) {
+      var bld = this.chronoforgeUpgrades[i];
+      this.resetStateStackable(bld);
+    }
+    for (var i = 0; i < this.voidspaceUpgrades.length; i++) {
+      var vsu = this.voidspaceUpgrades[i];
+      this.resetStateStackable(vsu);
+    }
+
+    this.queue.resetState();
+  }
+
+  update() {
+    if (this.isAccelerated && this.game.resPool.get("temporalFlux").value > 0) {
+      this.game.resPool.addResEvent("temporalFlux", -1);
+    }
+    if (!this.game.resPool.get("temporalFlux").value) {
+      this.isAccelerated = false;
+    }
+
+    //if we have spare chronoheat
+    if (this.heat > 0) {
+      var perTick = Math.min(this.game.getEffect("heatPerTick"), this.heat);
+      var efficiency = 1 + this.game.getEffect("heatEfficiency");
+      this.getCFU("blastFurnace").heat += perTick * efficiency;
+      this.heat -= perTick;
+      if (this.heat < 0) {
+        this.heat = 0;
+      }
+    }
+
+    for (var i in this.chronoforgeUpgrades) {
+      var cfu = this.chronoforgeUpgrades[i];
+      if (cfu.action) {
+        cfu.action(cfu, this.game);
+      }
+    }
+    this.calculateRedshift();
+  }
+
+  updateQueue() {
+    if (this.game.getFeatureFlag("QUEUE")) {
+      this.queue.update();
+
+      //TODO: use dedicated flag for queue tab
+      if (this.game.isMobile()) {
+        this.game.queueTab.update();
+      }
+    }
+  }
+
+  applyRedshift(daysOffset, ignoreCalendar) {
+    //populate cached per tickValues
+    this.game.resPool.update();
+    this.game.space.update(); // Need to recalc effects based on proper max antimatter
+    this.game.updateResources();
+    var resourceLimits = this.game.resPool.fastforward(daysOffset);
+
+    var numberEvents = 0;
+    if (!ignoreCalendar) {
+      numberEvents = this.game.calendar.fastForward(daysOffset);
+    }
+    this.game.bld.fastforward(daysOffset);
+    this.game.workshop.fastforward(daysOffset);
+    this.game.village.fastforward(daysOffset);
+    this.game.space.fastforward(daysOffset);
+    this.game.religion.fastforward(daysOffset);
+
+    this.game.resPool.enforceLimits(resourceLimits);
+
+    // Transfer chronoheat to the forge
+    if (this.heat > 0) {
+      //if we have spare chronoheat
+      var perTickHeatTransfer = this.game.getEffect("heatPerTick");
+      var heatAttemptTransfer =
+        daysOffset * this.game.calendar.ticksPerDay * perTickHeatTransfer;
+      var heatTransfer = Math.min(this.heat, heatAttemptTransfer);
+      var blastFurnace = this.getCFU("blastFurnace");
+      var efficiency = 1 + this.game.getEffect("heatEfficiency");
+      blastFurnace.heat += heatTransfer * efficiency;
+      this.heat -= heatTransfer;
+
+      // Shatter time crystals from the heated forge
+      if (
+        blastFurnace.on &&
+        blastFurnace.isAutomationEnabled &&
+        blastFurnace.heat >= 100
+      ) {
+        var amt = Math.floor(blastFurnace.heat / 100);
+        blastFurnace.heat -= 100 * amt;
+        //this.shatter(amt);
+        if (this.testShatter == 1) {
+          this.shatterInGroupCycles(amt);
+        }
+        //else if(this.testShatter == 2) {this.shatterInCycles(amt);}
+        //shatterInCycles is deprecated
+        else {
+          this.shatter(amt);
+        }
+      }
+    }
+    return numberEvents;
+  }
+  calculateRedshift() {
+    var isRedshiftEnabled = this.game.isMobile()
+      ? true
+      : this.game.opts.enableRedshift;
+
+    var currentTimestamp = Date.now();
+    var delta = isRedshiftEnabled ? currentTimestamp - this.timestamp : 0;
+    //console.log("redshift delta:", delta, "old ts:", this.timestamp, "new timestamp:", currentTimestamp);
+
+    this.timestamp = currentTimestamp;
+    if (delta <= 0) {
+      return;
+    }
+    var daysOffset = Math.round(delta / 2000);
+
+    /*avoid shift because of UI lags*/
+    if (daysOffset < 3) {
+      return;
+    }
+
+    var maxYears =
+      this.game.calendar.year >= 1000 ||
+      this.game.resPool.get("paragon").value > 0
+        ? 40
+        : 10;
+    var offset =
+      this.game.calendar.daysPerSeason *
+      this.game.calendar.seasonsPerYear *
+      maxYears;
+    var numberEvents = 0;
+    //limit redshift offset by 1 year
+    if (daysOffset > offset) {
+      daysOffset = offset;
+    }
+    if (this.game.getFeatureFlag("QUEUE_REDSHIFT")) {
+      //console.log( "Calculating queue redshift for the following queue:", this.queue.queueItems );
+      var result = this.queue.getFirstItemEtaDay();
+      var daysOffsetLeft = daysOffset;
+      var redshiftQueueWorked = true;
+      if (!result[1]) {
+        numberEvents = this.applyRedshift(daysOffsetLeft, true);
+        daysOffsetLeft = 0;
+      }
+      while (daysOffsetLeft > 0) {
+        result = this.queue.getFirstItemEtaDay();
+        if (!result[1]) {
+          this.applyRedshift(daysOffsetLeft, true);
+          daysOffsetLeft = 0;
+          break;
+        }
+        if (result[1] && redshiftQueueWorked) {
+          var daysNeeded = result[0]; // + 5; //let's have a little bit more days in case steamwork automation messes things up.
+          if (daysNeeded < 1) {
+            //There are legitimate cases in which the number of days needed would be less than 1.
+            //However, if we were to allow daysNeeded to be 0, there'd be risk of an infinite loop,
+            //so we set the minimum value to 1.
+            //console.log( "Estimated days needed for queue item", this.queue.queueItems[ 0 ], "is too small; setting to a minimum value." );
+            daysNeeded = 1;
           }
-          if (this.game.workshop.get("chronoEngineers").researched) {
-            this.game.workshop.craftByEngineers(
-              remainingTicksInCurrentYear * shatterTCGain,
-            );
+          daysNeeded /=
+            this.game.calendar.daysPerSeason *
+            this.game.calendar.seasonsPerYear;
+          daysNeeded = Math.ceil(daysNeeded);
+          daysNeeded *=
+            this.game.calendar.daysPerSeason *
+            this.game.calendar.seasonsPerYear;
+          if (daysNeeded > daysOffsetLeft) {
+            this.applyRedshift(daysOffsetLeft, true);
+            daysOffsetLeft = 0;
+            this.queue.update();
+            break;
           }
-          for (var j = 0; j < game.resPool.resources.length; j++) {
-            var res = game.resPool.resources[j];
-            res.value = Math.min(res.value, limits[res.name]);
-          }
-          game.bld.cacheCathPollutionPerTick();
-          game.bld.cathPollutionFastForward(
+          this.applyRedshift(daysNeeded, true);
+          daysOffsetLeft -= daysNeeded;
+          this.queue.update();
+          /*if (!redshiftQueueWorked){
+                        console.warn("Redshift queue failed to build", this.queue.queueItems[0]);
+                    }*/
+        } else {
+          this.applyRedshift(daysOffsetLeft, true);
+          daysOffsetLeft = 0;
+        }
+      }
+      numberEvents = this.game.calendar.fastForward(daysOffset);
+      //console.log( "Queue redshift calculations finished.  This is the new queue:", this.queue.queueItems );
+    } else {
+      numberEvents = this.applyRedshift(daysOffset);
+    }
+
+    this.game.msg(
+      $I("time.redshift", [daysOffset]) +
+        (numberEvents
+          ? " " +
+            $I("time.redshift.ext", [
+              this.game.getDisplayValueExt(numberEvents),
+            ])
+          : ""),
+    );
+  }
+
+  getCFU(id) {
+    return this.getMeta(id, this.chronoforgeUpgrades);
+  }
+
+  getVSU(id) {
+    return this.getMeta(id, this.voidspaceUpgrades);
+  }
+
+  shatter(amt) {
+    amt = amt || 1;
+
+    var game = this.game;
+    var cal = game.calendar;
+
+    var routeSpeed = game.getEffect("routeSpeed") || 1;
+    var shatterTCGain =
+      game.getEffect("shatterTCGain") * (1 + game.getEffect("rrRatio"));
+    var triggersOrderOfTheVoid = game.getEffect("voidResonance") > 0;
+
+    var daysPerYear = cal.daysPerSeason * cal.seasonsPerYear;
+    var remainingDaysInFirstYear =
+      cal.daysPerSeason * (cal.seasonsPerYear - cal.season) - cal.day;
+    cal.day = 0;
+    cal.season = 0;
+
+    for (let i = 0; i < amt; i++) {
+      var remainingDaysInCurrentYear =
+        i == 0 ? remainingDaysInFirstYear : daysPerYear;
+      var remainingTicksInCurrentYear =
+        remainingDaysInCurrentYear * cal.ticksPerDay;
+
+      // Space ETA
+      for (const j in game.space.planets) {
+        var planet = game.space.planets[j];
+        if (planet.unlocked && !planet.reached) {
+          planet.routeDays = Math.max(
+            0,
+            planet.routeDays - remainingDaysInCurrentYear * routeSpeed,
+          );
+        }
+      }
+
+      // ShatterTC gain
+      if (shatterTCGain > 0) {
+        // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
+        var limits = {};
+        for (let j = 0; j < game.resPool.resources.length; j++) {
+          var res = game.resPool.resources[j];
+          limits[res.name] = Math.max(
+            res.value,
+            res.maxValue || Number.MAX_VALUE,
+          );
+          game.resPool.addRes(
+            res,
+            game.getResourcePerTick(res.name, true) *
+              remainingTicksInCurrentYear *
+              shatterTCGain,
+            false,
+            true,
+          );
+        }
+        if (this.game.workshop.get("chronoEngineers").researched) {
+          this.game.workshop.craftByEngineers(
             remainingTicksInCurrentYear * shatterTCGain,
           );
         }
-
-        if (triggersOrderOfTheVoid) {
-          game.religion.triggerOrderOfTheVoid(remainingTicksInCurrentYear);
+        for (var j = 0; j < game.resPool.resources.length; j++) {
+          var res = game.resPool.resources[j];
+          res.value = Math.min(res.value, limits[res.name]);
         }
-
-        // Calendar
-        cal.year++;
-        cal.onNewYear(i + 1 == amt);
+        game.bld.cacheCathPollutionPerTick();
+        game.bld.cathPollutionFastForward(
+          remainingTicksInCurrentYear * shatterTCGain,
+        );
       }
 
-      if (amt == 1) {
-        game.msg($I("time.tc.shatterOne"), "", "tcShatter");
-      } else {
-        game.msg($I("time.tc.shatter", [amt]), "", "tcShatter");
+      if (triggersOrderOfTheVoid) {
+        game.religion.triggerOrderOfTheVoid(remainingTicksInCurrentYear);
       }
 
-      this.flux += amt - 1 + remainingDaysInFirstYear / daysPerYear;
+      // Calendar
+      cal.year++;
+      cal.onNewYear(i + 1 == amt);
+    }
 
-      game.challenges.getChallenge("1000Years").unlocked = true;
-      if (game.challenges.isActive("1000Years") && cal.year >= 1000) {
-        game.challenges.researchChallenge("1000Years");
-      }
+    if (amt == 1) {
+      game.msg($I("time.tc.shatterOne"), "", "tcShatter");
+    } else {
+      game.msg($I("time.tc.shatter", [amt]), "", "tcShatter");
+    }
 
-      // Apply seasonEffect for the newSeason
-      game.upgrade({
-        buildings: ["pasture"],
-      });
-      this.updateQueue();
-    },
-    /* shatterInCycles does this:
+    this.flux += amt - 1 + remainingDaysInFirstYear / daysPerYear;
+
+    game.challenges.getChallenge("1000Years").unlocked = true;
+    if (game.challenges.isActive("1000Years") && cal.year >= 1000) {
+      game.challenges.researchChallenge("1000Years");
+    }
+
+    // Apply seasonEffect for the newSeason
+    game.upgrade({
+      buildings: ["pasture"],
+    });
+    this.updateQueue();
+  }
+  /* shatterInCycles does this:
     1) indepenently calculates space travel
     2) while there are still years left:
         2.1)calculates how many years are spent in left in this cycle
@@ -879,120 +866,116 @@ dojo.declare(
     likely to be deprecated after shatterInGroupCycles is finished
        Note from another dev: it's deprecated already, so does that mean shatterInGroupCycles is finished now?
     */
-    shatterInCycles: function (amt) {
-      amt = amt || 1;
-      var maxYearsShattered = amt;
+  shatterInCycles(amt) {
+    amt = amt || 1;
+    var maxYearsShattered = amt;
 
-      var game = this.game;
-      var cal = game.calendar;
-      var endYear = cal.year + amt;
+    var game = this.game;
+    var cal = game.calendar;
+    var endYear = cal.year + amt;
 
-      var routeSpeed = game.getEffect("routeSpeed") || 1;
-      var shatterTCGain =
-        game.getEffect("shatterTCGain") * (1 + game.getEffect("rrRatio"));
-      var triggersOrderOfTheVoid = game.getEffect("voidResonance") > 0;
+    var routeSpeed = game.getEffect("routeSpeed") || 1;
+    var shatterTCGain =
+      game.getEffect("shatterTCGain") * (1 + game.getEffect("rrRatio"));
+    var triggersOrderOfTheVoid = game.getEffect("voidResonance") > 0;
 
-      var daysPerYear = cal.daysPerSeason * cal.seasonsPerYear;
-      var remainingDaysInFirstYear =
-        cal.daysPerSeason * (cal.seasonsPerYear - cal.season) - cal.day;
-      var remainingDaysInFirstYearSaved = remainingDaysInFirstYear;
-      cal.day = 0;
-      cal.season = 0;
-      // Space ETA
-      var remainingDays = remainingDaysInFirstYear + (amt - 1) * daysPerYear;
-      for (var j in game.space.planets) {
-        var planet = game.space.planets[j];
-        if (planet.unlocked && !planet.reached) {
-          planet.routeDays = Math.max(
-            0,
-            planet.routeDays - remainingDays * routeSpeed,
+    var daysPerYear = cal.daysPerSeason * cal.seasonsPerYear;
+    var remainingDaysInFirstYear =
+      cal.daysPerSeason * (cal.seasonsPerYear - cal.season) - cal.day;
+    var remainingDaysInFirstYearSaved = remainingDaysInFirstYear;
+    cal.day = 0;
+    cal.season = 0;
+    // Space ETA
+    var remainingDays = remainingDaysInFirstYear + (amt - 1) * daysPerYear;
+    for (var j in game.space.planets) {
+      var planet = game.space.planets[j];
+      if (planet.unlocked && !planet.reached) {
+        planet.routeDays = Math.max(
+          0,
+          planet.routeDays - remainingDays * routeSpeed,
+        );
+      }
+    }
+
+    while (maxYearsShattered > 0) {
+      var remainingYearsInCurrentCycle = Math.min(
+        cal.yearsPerCycle - cal.cycleYear,
+        maxYearsShattered,
+      );
+      var remainingDaysInCurrentCycle =
+        (remainingYearsInCurrentCycle - 1) * daysPerYear +
+        remainingDaysInFirstYear;
+      var remainingTicksInCurrentCycle =
+        remainingDaysInCurrentCycle * cal.ticksPerDay;
+
+      // ShatterTC gain
+      if (shatterTCGain > 0) {
+        // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
+        var limits = {};
+        for (let j = 0; j < game.resPool.resources.length; j++) {
+          var res = game.resPool.resources[j];
+          limits[res.name] = Math.max(
+            res.value,
+            res.maxValue || Number.POSITIVE_INFINITY,
+          );
+          game.resPool.addRes(
+            res,
+            game.getResourcePerTick(res.name, true) *
+              remainingTicksInCurrentCycle *
+              shatterTCGain,
+            false,
+            true,
           );
         }
-      }
-
-      while (maxYearsShattered > 0) {
-        var remainingYearsInCurrentCycle = Math.min(
-          cal.yearsPerCycle - cal.cycleYear,
-          maxYearsShattered,
-        );
-        var remainingDaysInCurrentCycle =
-          (remainingYearsInCurrentCycle - 1) * daysPerYear +
-          remainingDaysInFirstYear;
-        var remainingTicksInCurrentCycle =
-          remainingDaysInCurrentCycle * cal.ticksPerDay;
-
-        // ShatterTC gain
-        if (shatterTCGain > 0) {
-          // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
-          var limits = {};
-          for (let j = 0; j < game.resPool.resources.length; j++) {
-            var res = game.resPool.resources[j];
-            limits[res.name] = Math.max(
-              res.value,
-              res.maxValue || Number.POSITIVE_INFINITY,
-            );
-            game.resPool.addRes(
-              res,
-              game.getResourcePerTick(res.name, true) *
-                remainingTicksInCurrentCycle *
-                shatterTCGain,
-              false,
-              true,
-            );
-          }
-          if (this.game.workshop.get("chronoEngineers").researched) {
-            this.game.workshop.craftByEngineers(
-              remainingTicksInCurrentCycle * shatterTCGain,
-            );
-          }
-          for (let j = 0; j < game.resPool.resources.length; j++) {
-            var res = game.resPool.resources[j];
-            res.value = Math.min(res.value, limits[res.name]);
-          }
-          game.bld.cacheCathPollutionPerTick();
-          game.bld.cathPollutionFastForward(
+        if (this.game.workshop.get("chronoEngineers").researched) {
+          this.game.workshop.craftByEngineers(
             remainingTicksInCurrentCycle * shatterTCGain,
           );
         }
-
-        if (triggersOrderOfTheVoid) {
-          game.religion.triggerOrderOfTheVoid(remainingTicksInCurrentCycle);
+        for (let j = 0; j < game.resPool.resources.length; j++) {
+          var res = game.resPool.resources[j];
+          res.value = Math.min(res.value, limits[res.name]);
         }
-
-        // Calendar
-        cal.year += remainingYearsInCurrentCycle;
-        cal.onNewYears(
-          endYear == cal.year,
-          remainingYearsInCurrentCycle,
-          false,
+        game.bld.cacheCathPollutionPerTick();
+        game.bld.cathPollutionFastForward(
+          remainingTicksInCurrentCycle * shatterTCGain,
         );
-        cal.calculateMilleniumProduction(
-          cal.getMilleniaChanged(
-            cal.year - remainingYearsInCurrentCycle,
-            cal.year,
-          ),
-        );
-        maxYearsShattered -= remainingYearsInCurrentCycle;
-        remainingDaysInFirstYear = cal.daysPerSeason * cal.seasonsPerYear;
       }
-      if (amt == 1) {
-        game.msg($I("time.tc.shatterOne"), "", "tcShatter");
-      } else {
-        game.msg($I("time.tc.shatter", [amt]), "", "tcShatter");
-      }
-      this.flux += amt - 1 + remainingDaysInFirstYearSaved / daysPerYear;
 
-      game.challenges.getChallenge("1000Years").unlocked = true;
-      if (game.challenges.isActive("1000Years") && cal.year >= 1000) {
-        game.challenges.researchChallenge("1000Years");
+      if (triggersOrderOfTheVoid) {
+        game.religion.triggerOrderOfTheVoid(remainingTicksInCurrentCycle);
       }
-      // Apply seasonEffect for the newSeason
-      this.game.upgrade({
-        buildings: ["pasture"],
-      });
-      this.updateQueue();
-    },
-    /*
+
+      // Calendar
+      cal.year += remainingYearsInCurrentCycle;
+      cal.onNewYears(endYear == cal.year, remainingYearsInCurrentCycle, false);
+      cal.calculateMilleniumProduction(
+        cal.getMilleniaChanged(
+          cal.year - remainingYearsInCurrentCycle,
+          cal.year,
+        ),
+      );
+      maxYearsShattered -= remainingYearsInCurrentCycle;
+      remainingDaysInFirstYear = cal.daysPerSeason * cal.seasonsPerYear;
+    }
+    if (amt == 1) {
+      game.msg($I("time.tc.shatterOne"), "", "tcShatter");
+    } else {
+      game.msg($I("time.tc.shatter", [amt]), "", "tcShatter");
+    }
+    this.flux += amt - 1 + remainingDaysInFirstYearSaved / daysPerYear;
+
+    game.challenges.getChallenge("1000Years").unlocked = true;
+    if (game.challenges.isActive("1000Years") && cal.year >= 1000) {
+      game.challenges.researchChallenge("1000Years");
+    }
+    // Apply seasonEffect for the newSeason
+    this.game.upgrade({
+      buildings: ["pasture"],
+    });
+    this.updateQueue();
+  }
+  /*
     shatterInGroupCycles does this:
     1) indepenently calculates space travel
     2) calculates how many years are spent in each cycle (optimised for amt%50 == 0)
@@ -1002,360 +985,356 @@ dojo.declare(
     4)calculates Millenium production
     5)calculates flux
     */
-    shatterInGroupCycles: function (amt) {
-      amt = amt || 1;
-      if (amt == 1) {
-        this.shatter(1);
-        return;
-      }
-      var maxYearsShattered = amt;
+  shatterInGroupCycles(amt) {
+    amt = amt || 1;
+    if (amt == 1) {
+      this.shatter(1);
+      return;
+    }
+    var maxYearsShattered = amt;
 
-      var game = this.game;
-      var cal = game.calendar;
-      var startYear = cal.year;
-      var endYear = cal.year + amt;
+    var game = this.game;
+    var cal = game.calendar;
+    var startYear = cal.year;
+    var endYear = cal.year + amt;
 
-      var routeSpeed = game.getEffect("routeSpeed") || 1;
-      var shatterTCGain =
-        game.getEffect("shatterTCGain") * (1 + game.getEffect("rrRatio"));
-      var triggersOrderOfTheVoid = game.getEffect("voidResonance") > 0;
+    var routeSpeed = game.getEffect("routeSpeed") || 1;
+    var shatterTCGain =
+      game.getEffect("shatterTCGain") * (1 + game.getEffect("rrRatio"));
+    var triggersOrderOfTheVoid = game.getEffect("voidResonance") > 0;
 
-      var daysPerYear = cal.daysPerSeason * cal.seasonsPerYear;
-      var remainingDaysInFirstYear =
-        cal.daysPerSeason * (cal.seasonsPerYear - cal.season) - cal.day;
-      var remainingDaysInFirstYearSaved = remainingDaysInFirstYear;
-      cal.day = 0;
-      cal.season = 0;
-      var aiLevel = this.game.bld.get("aiCore").effects["aiLevel"];
-      var aiApocalypseLevel = 0;
-      if (
-        aiLevel > 14 &&
-        this.game.science.getPolicy("transkittenism").researched != true &&
-        amt != 1
-      ) {
-        //if amt == 1 we just use usual onNewYear calendar function
-        aiApocalypseLevel = aiLevel - 14;
+    var daysPerYear = cal.daysPerSeason * cal.seasonsPerYear;
+    var remainingDaysInFirstYear =
+      cal.daysPerSeason * (cal.seasonsPerYear - cal.season) - cal.day;
+    var remainingDaysInFirstYearSaved = remainingDaysInFirstYear;
+    cal.day = 0;
+    cal.season = 0;
+    var aiLevel = this.game.bld.get("aiCore").effects["aiLevel"];
+    var aiApocalypseLevel = 0;
+    if (
+      aiLevel > 14 &&
+      this.game.science.getPolicy("transkittenism").researched != true &&
+      amt != 1
+    ) {
+      //if amt == 1 we just use usual onNewYear calendar function
+      aiApocalypseLevel = aiLevel - 14;
+    }
+    var aiDestructionMod = -Math.min(1, aiApocalypseLevel * 0.01);
+    // Space ETA
+    var remainingDays = remainingDaysInFirstYear + (amt - 1) * daysPerYear;
+    for (var j in game.space.planets) {
+      var planet = game.space.planets[j];
+      if (planet.unlocked && !planet.reached) {
+        planet.routeDays = Math.max(
+          0,
+          planet.routeDays - remainingDays * routeSpeed,
+        );
       }
-      var aiDestructionMod = -Math.min(1, aiApocalypseLevel * 0.01);
-      // Space ETA
-      var remainingDays = remainingDaysInFirstYear + (amt - 1) * daysPerYear;
-      for (var j in game.space.planets) {
-        var planet = game.space.planets[j];
-        if (planet.unlocked && !planet.reached) {
-          planet.routeDays = Math.max(
-            0,
-            planet.routeDays - remainingDays * routeSpeed,
-          );
-        }
+    }
+    var remainingCyclesYears = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    if (maxYearsShattered % 50 == 0) {
+      for (j in remainingCyclesYears) {
+        remainingCyclesYears[j] = maxYearsShattered / 10;
       }
-      var remainingCyclesYears = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-      if (maxYearsShattered % 50 == 0) {
-        for (j in remainingCyclesYears) {
-          remainingCyclesYears[j] = maxYearsShattered / 10;
-        }
-      } else {
-        var wholeCycleYears = maxYearsShattered - (maxYearsShattered % 50);
-        for (j in remainingCyclesYears) {
-          remainingCyclesYears[j] = wholeCycleYears / 10;
-        }
-        maxYearsShattered -= wholeCycleYears;
-        remainingCyclesYears[cal.cycle] += Math.min(
-          cal.yearsPerCycle - cal.cycleYear,
+    } else {
+      var wholeCycleYears = maxYearsShattered - (maxYearsShattered % 50);
+      for (j in remainingCyclesYears) {
+        remainingCyclesYears[j] = wholeCycleYears / 10;
+      }
+      maxYearsShattered -= wholeCycleYears;
+      remainingCyclesYears[cal.cycle] += Math.min(
+        cal.yearsPerCycle - cal.cycleYear,
+        maxYearsShattered,
+      );
+      maxYearsShattered -= Math.min(
+        cal.yearsPerCycle - cal.cycleYear,
+        maxYearsShattered,
+      );
+      for (let j = 1; j < cal.cyclesPerEra; j++) {
+        remainingCyclesYears[(cal.cycle + j) % 10] += Math.min(
+          cal.yearsPerCycle,
           maxYearsShattered,
         );
-        maxYearsShattered -= Math.min(
-          cal.yearsPerCycle - cal.cycleYear,
-          maxYearsShattered,
-        );
-        for (let j = 1; j < cal.cyclesPerEra; j++) {
-          remainingCyclesYears[(cal.cycle + j) % 10] += Math.min(
-            cal.yearsPerCycle,
-            maxYearsShattered,
-          );
-          maxYearsShattered += -Math.min(cal.yearsPerCycle, maxYearsShattered);
-        }
+        maxYearsShattered += -Math.min(cal.yearsPerCycle, maxYearsShattered);
       }
-      maxYearsShattered = amt;
-      var startingCycleNum = cal.cycle;
-      for (var cycleNum = 0; cycleNum < cal.cyclesPerEra; cycleNum++) {
-        var yearsInCurrentCycle =
-          remainingCyclesYears[(cycleNum + startingCycleNum) % 10];
-        if (!yearsInCurrentCycle) {
-          continue;
-        }
-        var daysInCurrentCycle =
-          (yearsInCurrentCycle - 1) * daysPerYear + remainingDaysInFirstYear;
-        var ticksInCurrentCycle = daysInCurrentCycle * cal.ticksPerDay;
+    }
+    maxYearsShattered = amt;
+    var startingCycleNum = cal.cycle;
+    for (var cycleNum = 0; cycleNum < cal.cyclesPerEra; cycleNum++) {
+      var yearsInCurrentCycle =
+        remainingCyclesYears[(cycleNum + startingCycleNum) % 10];
+      if (!yearsInCurrentCycle) {
+        continue;
+      }
+      var daysInCurrentCycle =
+        (yearsInCurrentCycle - 1) * daysPerYear + remainingDaysInFirstYear;
+      var ticksInCurrentCycle = daysInCurrentCycle * cal.ticksPerDay;
 
-        // ShatterTC gain
-        if (shatterTCGain > 0) {
-          if (yearsInCurrentCycle == 1) {
-            //no need to do AI Apocalypse twice
-            aiApocalypseLevel = 0;
+      // ShatterTC gain
+      if (shatterTCGain > 0) {
+        if (yearsInCurrentCycle == 1) {
+          //no need to do AI Apocalypse twice
+          aiApocalypseLevel = 0;
+        }
+        // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
+        var limits = {};
+        var delta = {};
+        for (let j = 0; j < game.resPool.resources.length; j++) {
+          var res = game.resPool.resources[j];
+          var resLimit = Math.max(
+            res.value,
+            res.maxValue || Number.POSITIVE_INFINITY,
+          );
+          var deltaRes = game.resPool.addRes(
+            res,
+            game.getResourcePerTick(res.name, true) *
+              ticksInCurrentCycle *
+              shatterTCGain,
+            false,
+            true,
+          );
+          if (aiApocalypseLevel && res.aiCanDestroy) {
+            delta[res.name] = deltaRes;
           }
-          // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
-          var limits = {};
-          var delta = {};
-          for (let j = 0; j < game.resPool.resources.length; j++) {
-            var res = game.resPool.resources[j];
-            var resLimit = Math.max(
-              res.value,
-              res.maxValue || Number.POSITIVE_INFINITY,
-            );
-            var deltaRes = game.resPool.addRes(
-              res,
-              game.getResourcePerTick(res.name, true) *
-                ticksInCurrentCycle *
-                shatterTCGain,
-              false,
-              true,
-            );
-            if (aiApocalypseLevel && res.aiCanDestroy) {
-              delta[res.name] = deltaRes;
-            }
-            limits[res.name] = resLimit;
-          }
-          if (this.game.workshop.get("chronoEngineers").researched) {
-            this.game.workshop.craftByEngineers(
-              ticksInCurrentCycle * shatterTCGain,
-            );
-          }
-          for (let j = 0; j < game.resPool.resources.length; j++) {
-            var res = game.resPool.resources[j];
-            /*
+          limits[res.name] = resLimit;
+        }
+        if (this.game.workshop.get("chronoEngineers").researched) {
+          this.game.workshop.craftByEngineers(
+            ticksInCurrentCycle * shatterTCGain,
+          );
+        }
+        for (let j = 0; j < game.resPool.resources.length; j++) {
+          var res = game.resPool.resources[j];
+          /*
                     if resource can be destroyed by ai:
                         1) and isn't overcapped, and production would cause it to be capped for each year, decrease the cap
                         2) and doesn't have a cap, it will just decrease the number of resources by decreasing it using power function on starting value and sum of geometric progression for produced value
                         3) and (last possible option is that it) we can also limit the cap
                         NOTE: aiDestructionMod is A NEGATIVE VALUE!!!
                     */
-            if (aiApocalypseLevel && res.aiCanDestroy) {
-              //console.log(res.name);
-              var oldVal = res.value - delta[res.name];
-              delta[res.name] /= yearsInCurrentCycle || 1;
-              if (
-                resLimit == res.MaxValue &&
-                oldVal +
-                  delta[res.name] -
-                  (oldVal + delta[res.name]) * aiDestructionMod >=
-                  resLimit
-              ) {
-                resLimit =
-                  Math.min(resLimit, res.value) * (1 + aiDestructionMod);
-              } else if (!res.maxValue) {
-                delta[res.name] = Math.max(delta[res.name], 0);
-                //using sum of geometrical progression:
-                var decreaseOfDelta =
-                  (-delta[res.name] *
-                    (1 -
-                      Math.abs(
-                        Math.pow(aiDestructionMod, yearsInCurrentCycle),
-                      ))) /
-                  (Math.abs(1 - aiDestructionMod) || 1);
-                game.resPool.addResEvent(
-                  res.name,
-                  decreaseOfDelta -
-                    oldVal *
-                      (1 - Math.pow(1 + aiDestructionMod, yearsInCurrentCycle)),
-                ); //this is no longer broken
-              } else /*if (resLimit == res.value)*/ {
-                resLimit =
-                  Math.min(resLimit, res.value) *
-                  Math.pow(1 + aiDestructionMod, yearsInCurrentCycle);
-              }
+          if (aiApocalypseLevel && res.aiCanDestroy) {
+            //console.log(res.name);
+            var oldVal = res.value - delta[res.name];
+            delta[res.name] /= yearsInCurrentCycle || 1;
+            if (
+              resLimit == res.MaxValue &&
+              oldVal +
+                delta[res.name] -
+                (oldVal + delta[res.name]) * aiDestructionMod >=
+                resLimit
+            ) {
+              resLimit = Math.min(resLimit, res.value) * (1 + aiDestructionMod);
+            } else if (!res.maxValue) {
+              delta[res.name] = Math.max(delta[res.name], 0);
+              //using sum of geometrical progression:
+              var decreaseOfDelta =
+                (-delta[res.name] *
+                  (1 -
+                    Math.abs(
+                      Math.pow(aiDestructionMod, yearsInCurrentCycle),
+                    ))) /
+                (Math.abs(1 - aiDestructionMod) || 1);
+              game.resPool.addResEvent(
+                res.name,
+                decreaseOfDelta -
+                  oldVal *
+                    (1 - Math.pow(1 + aiDestructionMod, yearsInCurrentCycle)),
+              ); //this is no longer broken
+            } else /*if (resLimit == res.value)*/ {
+              resLimit =
+                Math.min(resLimit, res.value) *
+                Math.pow(1 + aiDestructionMod, yearsInCurrentCycle);
             }
-            res.value = Math.min(res.value, limits[res.name]);
           }
-          game.bld.cacheCathPollutionPerTick();
-          game.bld.cathPollutionFastForward(
-            ticksInCurrentCycle * shatterTCGain,
-          );
+          res.value = Math.min(res.value, limits[res.name]);
         }
-
-        if (triggersOrderOfTheVoid) {
-          game.religion.triggerOrderOfTheVoid(ticksInCurrentCycle);
-        }
-
-        // Calendar
-        cal.year += Math.min(5, maxYearsShattered);
-        cal.onNewYears(
-          endYear == cal.year,
-          Math.min(5, maxYearsShattered),
-          false,
-        );
-        maxYearsShattered -= Math.min(5, maxYearsShattered);
-        remainingDaysInFirstYear = cal.daysPerSeason * cal.seasonsPerYear;
+        game.bld.cacheCathPollutionPerTick();
+        game.bld.cathPollutionFastForward(ticksInCurrentCycle * shatterTCGain);
       }
-      if (maxYearsShattered < 0) {
-        console.error("max years shattered negative " + maxYearsShattered);
+
+      if (triggersOrderOfTheVoid) {
+        game.religion.triggerOrderOfTheVoid(ticksInCurrentCycle);
       }
-      cal.year += maxYearsShattered;
-      cal.onNewYears(endYear == cal.year, maxYearsShattered, false);
-      cal.calculateMilleniumProduction(
-        cal.getMilleniaChanged(startYear, cal.year),
+
+      // Calendar
+      cal.year += Math.min(5, maxYearsShattered);
+      cal.onNewYears(
+        endYear == cal.year,
+        Math.min(5, maxYearsShattered),
+        false,
       );
-      if (amt == 1) {
-        game.msg($I("time.tc.shatterOne"), "", "tcShatter");
-      } else {
-        game.msg($I("time.tc.shatter", [amt]), "", "tcShatter");
-      }
+      maxYearsShattered -= Math.min(5, maxYearsShattered);
+      remainingDaysInFirstYear = cal.daysPerSeason * cal.seasonsPerYear;
+    }
+    if (maxYearsShattered < 0) {
+      console.error("max years shattered negative " + maxYearsShattered);
+    }
+    cal.year += maxYearsShattered;
+    cal.onNewYears(endYear == cal.year, maxYearsShattered, false);
+    cal.calculateMilleniumProduction(
+      cal.getMilleniaChanged(startYear, cal.year),
+    );
+    if (amt == 1) {
+      game.msg($I("time.tc.shatterOne"), "", "tcShatter");
+    } else {
+      game.msg($I("time.tc.shatter", [amt]), "", "tcShatter");
+    }
 
-      if (aiApocalypseLevel) {
+    if (aiApocalypseLevel) {
+      this.game.msg(
+        $I("ai.apocalypse.msg", [aiApocalypseLevel]),
+        "alert",
+        "ai",
+      );
+    }
+    this.flux += amt - 1 + remainingDaysInFirstYearSaved / daysPerYear;
+
+    game.challenges.getChallenge("1000Years").unlocked = true;
+    if (game.challenges.isActive("1000Years") && cal.year >= 1000) {
+      game.challenges.researchChallenge("1000Years");
+    }
+    // Apply seasonEffect for the newSeason
+    this.game.upgrade({
+      buildings: ["pasture"],
+    });
+    this.updateQueue();
+  }
+  compareShatterTime(
+    shatters,
+    times,
+    ignoreOldFunction,
+    ignoreShatterInCycles,
+    ignoreGroupCycles,
+  ) {
+    if (!ignoreOldFunction) {
+      var oldShatterD1 = new Date();
+      for (var i = 0; i < times; i++) {
+        this.shatter(shatters);
+      }
+      var oldShatterD2 = new Date();
+      //Average time in milliseconds to resolve 1 batch of *shatters* shatters, averaged across *times* trials
+      console.log(
+        "Old shatter average = " +
+          (oldShatterD2.getTime() - oldShatterD1.getTime()) / times +
+          " ms",
+      );
+    }
+    if (!ignoreGroupCycles) {
+      var newShatterD1 = new Date();
+      for (var i = 0; i < times; i++) {
+        this.shatterInGroupCycles(shatters);
+      }
+      var newShatterD2 = new Date();
+      console.log(
+        "Group shatter average = " +
+          (newShatterD2.getTime() - newShatterD1.getTime()) / times +
+          " ms",
+      );
+    }
+    if (!ignoreShatterInCycles) {
+      //shatterInCycles is currently deprecated
+      var new1ShatterD1 = new Date();
+      for (var i = 0; i < times; i++) {
+        this.shatterInCycles(shatters);
+      }
+      var new1ShatterD2 = new Date();
+      console.log(
+        "Cycle shatter average = " +
+          (new1ShatterD2.getTime() - new1ShatterD1.getTime()) / times +
+          " ms",
+      );
+    }
+
+    if (!ignoreOldFunction && !ignoreGroupCycles) {
+      console.log(
+        "newEfficensy = " +
+          (oldShatterD2.getTime() - oldShatterD1.getTime()) /
+            (newShatterD2.getTime() - newShatterD1.getTime()),
+      );
+    }
+
+    if (!ignoreOldFunction && !ignoreShatterInCycles) {
+      //shatterInCycles is currently deprecated
+      console.log(
+        "new1Efficensy = " +
+          (oldShatterD2.getTime() - oldShatterD1.getTime()) /
+            (new1ShatterD2.getTime() - new1ShatterD1.getTime()),
+      );
+    }
+  }
+  unlockAll() {
+    for (var i in this.cfu) {
+      this.cfu[i].unlocked = true;
+    }
+    this.game.msg("All time upgrades are unlocked");
+  }
+
+  undo(data) {
+    if (data.action === "buildCFU") {
+      var bld = this.getCFU(data.metaId);
+      var props = {
+        id: bld.name,
+        name: bld.label,
+        description: bld.description,
+        building: bld.name,
+      };
+      props.controller = new classes.ui.time.ChronoforgeBtnController(
+        this.game,
+      );
+      var model = props.controller.fetchModel(props);
+      model.refundPercentage = 1.0; //full refund for undo
+      props.controller.sellInternal(
+        model,
+        model.metadata.val - data.val,
+        false /*requireSellLink*/,
+      );
+    } else if (data.action === "buildVSU") {
+      var bld = this.getVSU(data.metaId);
+      var props = {
+        id: bld.name,
+        name: bld.label,
+        description: bld.description,
+        building: bld.name,
+      };
+      props.controller = new classes.ui.time.VoidSpaceBtnController(this.game);
+      var model = props.controller.fetchModel(props);
+      model.refundPercentage = 1.0; //full refund for undo
+      props.controller.sellInternal(
+        model,
+        model.metadata.val - data.val,
+        false /*requireSellLink*/,
+      );
+    } else if (data.action === "fixCryochamber") {
+      //Update the building metadata:
+      var controller = new classes.ui.time.FixCryochamberBtnController(
+        this.game,
+      );
+      var amtFixed = controller.undoFixCryochambers(data.val);
+
+      //Update resource amounts (full refund):
+      var prices = controller.getPrices({} /*model*/); //Due to how it's implemented, we can get away with using an empty object as our model
+      var resPool = this.game.resPool;
+      prices.forEach(function (priceLine) {
+        //priceLine has the form {name: string, val: number}
+        var refundVal = resPool.addResEvent(
+          priceLine.name,
+          priceLine.val * amtFixed,
+        );
         this.game.msg(
-          $I("ai.apocalypse.msg", [aiApocalypseLevel]),
-          "alert",
-          "ai",
+          $I("workshop.undo.regain", [
+            this.game.getDisplayValueExt(refundVal),
+            resPool.get(priceLine.name).title,
+          ]),
+          null,
+          "undo",
+          true /*noBullet*/,
         );
-      }
-      this.flux += amt - 1 + remainingDaysInFirstYearSaved / daysPerYear;
-
-      game.challenges.getChallenge("1000Years").unlocked = true;
-      if (game.challenges.isActive("1000Years") && cal.year >= 1000) {
-        game.challenges.researchChallenge("1000Years");
-      }
-      // Apply seasonEffect for the newSeason
-      this.game.upgrade({
-        buildings: ["pasture"],
       });
-      this.updateQueue();
-    },
-    compareShatterTime: function (
-      shatters,
-      times,
-      ignoreOldFunction,
-      ignoreShatterInCycles,
-      ignoreGroupCycles,
-    ) {
-      if (!ignoreOldFunction) {
-        var oldShatterD1 = new Date();
-        for (var i = 0; i < times; i++) {
-          this.shatter(shatters);
-        }
-        var oldShatterD2 = new Date();
-        //Average time in milliseconds to resolve 1 batch of *shatters* shatters, averaged across *times* trials
-        console.log(
-          "Old shatter average = " +
-            (oldShatterD2.getTime() - oldShatterD1.getTime()) / times +
-            " ms",
-        );
-      }
-      if (!ignoreGroupCycles) {
-        var newShatterD1 = new Date();
-        for (var i = 0; i < times; i++) {
-          this.shatterInGroupCycles(shatters);
-        }
-        var newShatterD2 = new Date();
-        console.log(
-          "Group shatter average = " +
-            (newShatterD2.getTime() - newShatterD1.getTime()) / times +
-            " ms",
-        );
-      }
-      if (!ignoreShatterInCycles) {
-        //shatterInCycles is currently deprecated
-        var new1ShatterD1 = new Date();
-        for (var i = 0; i < times; i++) {
-          this.shatterInCycles(shatters);
-        }
-        var new1ShatterD2 = new Date();
-        console.log(
-          "Cycle shatter average = " +
-            (new1ShatterD2.getTime() - new1ShatterD1.getTime()) / times +
-            " ms",
-        );
-      }
+    }
+  }
+}
 
-      if (!ignoreOldFunction && !ignoreGroupCycles) {
-        console.log(
-          "newEfficensy = " +
-            (oldShatterD2.getTime() - oldShatterD1.getTime()) /
-              (newShatterD2.getTime() - newShatterD1.getTime()),
-        );
-      }
-
-      if (!ignoreOldFunction && !ignoreShatterInCycles) {
-        //shatterInCycles is currently deprecated
-        console.log(
-          "new1Efficensy = " +
-            (oldShatterD2.getTime() - oldShatterD1.getTime()) /
-              (new1ShatterD2.getTime() - new1ShatterD1.getTime()),
-        );
-      }
-    },
-    unlockAll: function () {
-      for (var i in this.cfu) {
-        this.cfu[i].unlocked = true;
-      }
-      this.game.msg("All time upgrades are unlocked");
-    },
-
-    undo: function (data) {
-      if (data.action === "buildCFU") {
-        var bld = this.getCFU(data.metaId);
-        var props = {
-          id: bld.name,
-          name: bld.label,
-          description: bld.description,
-          building: bld.name,
-        };
-        props.controller = new classes.ui.time.ChronoforgeBtnController(
-          this.game,
-        );
-        var model = props.controller.fetchModel(props);
-        model.refundPercentage = 1.0; //full refund for undo
-        props.controller.sellInternal(
-          model,
-          model.metadata.val - data.val,
-          false /*requireSellLink*/,
-        );
-      } else if (data.action === "buildVSU") {
-        var bld = this.getVSU(data.metaId);
-        var props = {
-          id: bld.name,
-          name: bld.label,
-          description: bld.description,
-          building: bld.name,
-        };
-        props.controller = new classes.ui.time.VoidSpaceBtnController(
-          this.game,
-        );
-        var model = props.controller.fetchModel(props);
-        model.refundPercentage = 1.0; //full refund for undo
-        props.controller.sellInternal(
-          model,
-          model.metadata.val - data.val,
-          false /*requireSellLink*/,
-        );
-      } else if (data.action === "fixCryochamber") {
-        //Update the building metadata:
-        var controller = new classes.ui.time.FixCryochamberBtnController(
-          this.game,
-        );
-        var amtFixed = controller.undoFixCryochambers(data.val);
-
-        //Update resource amounts (full refund):
-        var prices = controller.getPrices({} /*model*/); //Due to how it's implemented, we can get away with using an empty object as our model
-        var resPool = this.game.resPool;
-        prices.forEach(function (priceLine) {
-          //priceLine has the form {name: string, val: number}
-          var refundVal = resPool.addResEvent(
-            priceLine.name,
-            priceLine.val * amtFixed,
-          );
-          this.game.msg(
-            $I("workshop.undo.regain", [
-              this.game.getDisplayValueExt(refundVal),
-              resPool.get(priceLine.name).title,
-            ]),
-            null,
-            "undo",
-            true /*noBullet*/,
-          );
-        });
-      }
-    },
-  },
-);
+registerClass("classes.managers.TimeManager", TimeManager);
 
 class TimeTab extends com.nuclearunicorn.game.ui.tab {
   render(container) {

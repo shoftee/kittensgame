@@ -98,6 +98,7 @@ class QueueManager {
    * For now ignores per day and per year production.
    * Corruption is also ignored.
    */
+  /** @returns {[number, boolean]} */
   getFirstItemEtaDay() {
     if (this.queueItems.length == 0) {
       return [0, false];

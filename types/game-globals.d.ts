@@ -1396,9 +1396,11 @@ type ChronoforgeUpgradeName =
 interface ChronoforgeUpgradeMetadata extends UpgradeMetadata {
   name: ChronoforgeUpgradeName;
   label: string;
-  limitBuild: number;
+  limitBuild?: number;
   delayTicks?: number;
   tooltipNameMobile?: boolean;
+  action?(self: ChronoforgeUpgradeMetadata, game: GamePage): void;
+  updateEffects?(self: ChronoforgeUpgradeMetadata, game: GamePage): void;
 }
 
 type VoidSpaceUpgradeName =
@@ -1413,6 +1415,8 @@ interface VoidSpaceUpgradeMetadata extends UpgradeMetadata {
   name: VoidSpaceUpgradeName;
   label: string;
   fixPrices?: ResourcePrice[];
+  limitBuild?: number;
+  calculateEffects?(self: VoidSpaceUpgradeMetadata, game: GamePage): void;
 }
 
 interface ZebraUpgradeMetadata extends UpgradeMetadata {
@@ -2071,6 +2075,7 @@ interface QueueManager {
   getQueueElementModel(item: QueueItem): QueueItemModel;
   getQueueOptions(typeIdState: string): QueueOptions[];
   queueLength(): number;
+  getFirstItemEtaDay(): [number, boolean];
   /** Drops a queued build of `building` after its stage changes (js/buildings.js). */
   onDeltagrade(building: BuildingName): void;
   setAlphabeticalSort(value: boolean): void;
