@@ -22,7 +22,6 @@ import { com, classes, mixin } from "@/test/helpers/namespaces";
 // scanning core.js, game.js, shims.js and js/*.js).
 const DECLARE_CLASSES = [
   "com.nuclearunicorn.core.Control",
-  "com.nuclearunicorn.core.TabManager",
   "com.nuclearunicorn.game.ui.ContentRowRenderer",
   "mixin.IChildrenAware",
 ];
@@ -103,7 +102,7 @@ describe("dojo/ES class hierarchy invariants", () => {
     // the harness leaves on declare classes that pass through this suite's
     // boot: spot-check the count instead of walking namespaces (a namespace
     // walk hangs under jest's module registry).
-    expect(DECLARE_CLASSES.length).toBeGreaterThan(3);
+    expect(DECLARE_CLASSES.length).toBeGreaterThan(2);
   });
 
   it("no declare class inherits from an ES class", () => {

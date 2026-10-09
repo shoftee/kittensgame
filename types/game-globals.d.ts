@@ -750,8 +750,7 @@ type JobName =
 
 /**
  * The core.js TabManager base class; every js/<x>.js manager inherits it
- * (dojo.declare chain rooted at com.nuclearunicorn.core.TabManager), except
- * the standalone DiplomacyManager. game/updateEffectCached/filterMetadata
+ * (ES class TabManager in core.js), except the standalone DiplomacyManager. game/updateEffectCached/filterMetadata
  * are inherited surface; the save-blob accessors are not on the base class -
  * every manager implements its own, all with the same SaveData shape.
  */
@@ -774,7 +773,7 @@ interface TabManager {
     metaId?: string,
   ): void;
   /** Collapse-state mirror, keyed by panel title; written by registerPanel's onToggle hook. */
-  panelData: Record<string, Panel>;
+  panelData: Record<string, { collapsed: boolean }>;
   /**
    * Registers a panel with the manager. When panels are toggled, panel.onToggle will be called.
    */

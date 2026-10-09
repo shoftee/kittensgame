@@ -38,51 +38,31 @@ var Control = dojo.declare("com.nuclearunicorn.core.Control", null, {
  * A base class for every tab manager component like science, village, bld, etc
  * Ideally every manager should be a subclass of a TabManager. See reference implementation in religion.js
  */
-var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
-  /**
-   * This may not be obvious, but all objects instantiated there will be STATIC and shared among all the instances of the class.
-   *
-   * Wrong:
-   *
-   * >>  arrayField: []
-   *
-   * Correct:
-   *
-   * >>  arrayField: null,
-   * >>
-   * >>  constructor: function() { this.arrayField = []; }
-   */
-
+class TabManager extends Control {
   //effectsCachedExisting is a table of the names of every possible effect on each item in this game tab.
   //If an effect somehow isn't in here, the TabManager doesn't know it exists.
   /** @type {Record<string, number>} */
-  effectsCachedExisting: null,
+  effectsCachedExisting = null;
   /** @type {{meta: any[], provider?: {getEffect: (item: any, effectName: string) => number}}[]} */
-  meta: null,
+  meta = null;
   /** @type {Record<string, {collapsed: boolean}>} */
-  panelData: null,
+  panelData = null;
 
   //Declared by subclasses; listed here so the base methods that rely on
   //them (updateEffectCached, etc.) are part of the checked contract.
   /** @type {GamePage} the instance type is declared in game.js */
-  game: null,
+  game = null;
   /** @type {Record<string, number>} */
-  effectsBase: null,
+  effectsBase = null;
 
-  /**
-   * Constructors are INHERITED automatically and CHAINED in the class hierarchy
-   */
-  constructor: function () {
+  constructor() {
+    super();
     this.effectsCachedExisting = {};
     this.meta = [];
     this.panelData = {};
-  },
+  }
 
-  /**
-   * Methods however are NOT. Use this.inherited(arguments) to call a base method;
-   */
-
-  registerPanel: function (id, panel) {
+  registerPanel(id, panel) {
     if (!this.panelData[id]) {
       this.panelData[id] = {
         collapsed: panel.collapsed,
@@ -92,13 +72,13 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
     dojo.connect(panel, "onToggle", this, function (collapsed) {
       this.panelData[id].collapsed = collapsed;
     });
-  },
+  }
 
   /**
    * @param meta	- metadata set (e.g. buildings list, upgrades list, etc)
    * @param provider - any object having getEffect(metaElem, effectName) method
    */
-  registerMeta: function (type, meta, provider) {
+  registerMeta(type, meta, provider) {
     if (!type) {
       this.meta.push({ meta: meta, provider: provider });
     } else if (type == "research") {
@@ -120,12 +100,12 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
         },
       });
     }
-  },
+  }
 
   /*
 		TODO: do we need this? can this be simplified?
 	*/
-  setEffectsCachedExisting: function () {
+  setEffectsCachedExisting() {
     // Set effectsCachedExisting based on meta
     for (var a = 0; a < this.meta.length; a++) {
       if (this.meta[a].meta) {
@@ -142,9 +122,9 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
         this.effectsCachedExisting[effect] = 0;
       }
     }
-  },
+  }
 
-  updateEffectCached: function () {
+  updateEffectCached() {
     var effectsBase = this.effectsBase;
     if (effectsBase) {
       effectsBase = this.game.resPool.addBarnWarehouseRatio(effectsBase);
@@ -180,9 +160,9 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
           ? globalEffects[name] + effect
           : effect;
     }
-  },
+  }
 
-  updateMetaEffectCached: function (metadata) {
+  updateMetaEffectCached(metadata) {
     //The object named "metadata" is a group of items from a panel in a tab in the game.
     //For example, all Bonfire buildings, or all Order of the Sun upgrades, or all policies.
     for (var i = 0; i < metadata.meta.length; i++) {
@@ -224,9 +204,9 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
         }
       }
     }
-  },
+  }
 
-  _hasLimitedDiminishingReturn: function (name) {
+  _hasLimitedDiminishingReturn(name) {
     return (
       name == "catnipDemandRatio" ||
       name == "fursDemandRatio" ||
@@ -234,7 +214,7 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
       name == "spiceDemandRatio" ||
       name == "unhappinessRatio"
     );
-  },
+  }
 
   /**
    * Returns a cached combined value of effect of all managers, for effect existing in the manager
@@ -265,7 +245,7 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
    * Returns an effect from a generic array of effects like gamePage.bld.buildingsData
    * Replacement for getEffect() method
    */
-  getMetaEffect: function (name, metadata) {
+  getMetaEffect(name, metadata) {
     var totalEffect = 0;
     if (!metadata.meta) {
       return 0;
@@ -285,9 +265,9 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
     }
 
     return totalEffect || 0;
-  },
+  }
 
-  getMeta: function (name, metadata) {
+  getMeta(name, metadata) {
     for (var i = 0; i < metadata.length; i++) {
       var meta = metadata[i];
 
@@ -296,14 +276,14 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
       }
     }
     console.error("Could not find metadata for", name, "in", metadata);
-  },
+  }
 
   /**
    * @param {string} [metaId] A human-readable name for the metadata we're trying to load.
    * 				Optional parameter displayed only in error logging messages.
    * 				Exists for developer convenience purposes.
    */
-  loadMetadata: function (meta, saveMeta, metaId) {
+  loadMetadata(meta, saveMeta, metaId) {
     if (!saveMeta) {
       console.trace();
       console.warn(
@@ -346,7 +326,7 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
         }
       }
     }
-  },
+  }
 
   /**
    *
@@ -356,7 +336,7 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
    * If returns undefined, metadata field will not be serialized
    * @returns
    */
-  filterMetadata: function (meta, fields, replacer) {
+  filterMetadata(meta, fields, replacer) {
     var filtered = [];
     for (var i = 0; i < meta.length; i++) {
       var clone = {};
@@ -381,14 +361,14 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
       filtered.push(clone);
     }
     return filtered;
-  },
+  }
 
   //TODO: add saveMetadata
 
   /**
    * TODO: this logic is very confusing. Ideally the only place devs need to change should be building metadata.
    */
-  resetStateStackable: function (bld) {
+  resetStateStackable(bld) {
     bld.val = 0;
     bld.on = 0;
     if (bld.noStackable == "undefined") {
@@ -421,12 +401,14 @@ var TabManager = dojo.declare("com.nuclearunicorn.core.TabManager", Control, {
             : true;
       }
     }
-  },
+  }
 
-  resetStateResearch: function () {
+  resetStateResearch() {
     //TODO
-  },
-});
+  }
+}
+
+registerClass("com.nuclearunicorn.core.TabManager", TabManager);
 
 /**
  * Simple class from a right-sided console in the game UI
