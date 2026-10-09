@@ -254,24 +254,6 @@ class Console {
 
 registerClass("com.nuclearunicorn.game.log.Console", Console);
 
-class Spacer {
-  constructor(title) {
-    this.title = title;
-  }
-
-  render(container) {
-    dojo.create(
-      "div",
-      { innerHTML: this.title, className: "spacer" },
-      container,
-    );
-  }
-
-  update() {}
-}
-
-registerClass("com.nuclearunicorn.game.ui.Spacer", Spacer);
-
 class ContentRowRenderer {
   twoRows = false; //by default every tab/panel has one row only
 
