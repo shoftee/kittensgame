@@ -127,6 +127,7 @@ try {
   };
 
   require("../core");
+  require("../src/managers/TabManager.ts");
   require("../src/components/ButtonController.tsx");
   require("../src/components/MetadataBtnController.ts");
   require("../src/components/buildings/BuildingBtnModernController.tsx");

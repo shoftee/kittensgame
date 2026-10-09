@@ -749,8 +749,8 @@ type JobName =
   | "ambassador";
 
 /**
- * The core.js TabManager base class; every js/<x>.js manager inherits it
- * (ES class TabManager in core.js), except the standalone DiplomacyManager. game/updateEffectCached/filterMetadata
+ * The TabManager base class (ES class in src/managers/TabManager.ts); every
+ * js/<x>.js manager inherits it, except the standalone DiplomacyManager. game/updateEffectCached/filterMetadata
  * are inherited surface; the save-blob accessors are not on the base class -
  * every manager implements its own, all with the same SaveData shape.
  */
@@ -2250,6 +2250,8 @@ interface GamePage {
   science: ScienceManager;
   challenges: ChallengesManager;
   prestige: PrestigeManager;
+  /** Per-tick cache of every effect contributed by every tab manager. */
+  globalEffectsCached: Record<string, number>;
   updateCaches(): void;
   /** True while the iron-will challenge is running (no kittens, no housing). */
   ironWill: boolean;
