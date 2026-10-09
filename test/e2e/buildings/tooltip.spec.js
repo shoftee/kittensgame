@@ -34,7 +34,7 @@ test.describe("building button tooltip", () => {
 
   async function openHutTooltip(page) {
     const hutButton = page
-      .locator(".btn.nosel.modern")
+      .locator(".btn.modern")
       .filter({ hasText: /^Hut$/ })
       .first();
     await expect(hutButton).toBeVisible();
@@ -99,7 +99,7 @@ test.describe("building button tooltip", () => {
     });
 
     const mansionButton = page
-      .locator(".btn.nosel.modern")
+      .locator(".btn.modern")
       .filter({ hasText: /^Mansion$/ })
       .first();
     await expect(mansionButton).toBeVisible();

@@ -30,7 +30,7 @@ async function openWorkshopTab(page) {
 
 const craftButton = (page, label) =>
   page
-    .locator(".btn.nosel.modern")
+    .locator(".btn.modern")
     .filter({ hasText: new RegExp("^" + label) })
     .first();
 

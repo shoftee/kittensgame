@@ -4,7 +4,7 @@ const { setupWorkshopTest, openWorkshopTab } = require("./helpers");
 
 const woodenBeamButton = (page) =>
   page
-    .locator(".btn.nosel.modern")
+    .locator(".btn.modern")
     .filter({ hasText: /^Wooden Beam/ })
     .first();
 

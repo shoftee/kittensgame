@@ -33,7 +33,6 @@ const WActionButton: React.FC<{
       aria-description={description}
       className={clsx(
         "btn",
-        "nosel",
         "modern",
         clicked && "clicked",
         !visible && "hidden",

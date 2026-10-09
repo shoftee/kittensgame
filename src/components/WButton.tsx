@@ -45,7 +45,6 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
       aria-description={model.description}
       className={clsx(
         "btn",
-        "nosel",
         "modern",
         !model.enabled && "disabled",
         model.resourceIsLimited && "limited",
