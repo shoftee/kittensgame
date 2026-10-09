@@ -252,10 +252,10 @@ interface Building {
   label?: string;
   description?: string;
   flavor?: string;
-  /** Player-visible toggle state (huts, minary...). */
-  on: number;
-  /** Mirrors `on` for buildings without a fixed price ratio. */
-  val: number;
+  /** Player-visible toggle state (huts, minary...). Absent on table rows until resetState. */
+  on?: number;
+  /** Mirrors `on` for buildings without a fixed price ratio. Absent on table rows until resetState. */
+  val?: number;
   prices: ResourcePrice[];
   priceRatio?: number;
   effects: Record<string, number>;
@@ -282,10 +282,12 @@ interface Building {
   fewZebrasPrices?: ResourcePrice[];
   /** Per-tick hook for self-modifying buildings (magnetos, factories). */
   action?(self: Building, game: GamePage): void;
+  /** Separated effect refresh (aiCore, timeBoilers, hydroponics). */
+  updateEffects?(self: Building, game: GamePage): void;
   /** Upgrades/prices recompute for tears/zebras/etc. */
   calculateEffects?(self: Building, game: GamePage): void;
-  /** Tech names gating the building's availability. */
-  requiredTech?: string[];
+  /** Tech names gating the building's availability; false means never auto-unlock. */
+  requiredTech?: string[] | false;
   /** Feed GamePage.unlock at each construction. */
   unlocks?: Record<string, string[]>;
   /** Feed GamePage.upgrade at each construction. */
@@ -357,10 +359,15 @@ interface Planet {
   name: PlanetName;
   label: string;
   routeDays: number;
-  /** True once the planet has been sent a mission. */
-  reached: boolean;
-  unlocked: boolean;
+  /** Route days restored by resetState; captured at construction. */
+  routeDaysDefault?: number;
+  /** True once the planet has been sent a mission. Set by resetState. */
+  reached?: boolean;
+  /** Set by resetState. */
+  unlocked?: boolean;
   buildings?: SpaceBuilding[];
+  /** One-off hook fired while the planet table is walked (cath). */
+  calculateEffects?(self: Planet, game: GamePage): void;
 }
 
 interface Season {

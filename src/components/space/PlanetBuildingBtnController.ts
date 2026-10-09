@@ -31,9 +31,9 @@ export class PlanetBuildingBtnController extends BuildingStackableBtnController<
     const priceModifier = 1 - pricesDiscount;
     for (let i = 0; i < prices.length; i++) {
       if (prices[i].name !== "oil") {
-        prices[i].val = prices[i].val * Math.pow(ratio, meta.val);
+        prices[i].val = prices[i].val * Math.pow(ratio, meta.val as number);
       } else {
-        prices[i].val = prices[i].val * Math.pow(1.05, meta.val);
+        prices[i].val = prices[i].val * Math.pow(1.05, meta.val as number);
         const reductionRatio = this.game.getLimitedDR(
           this.game.getEffect("oilReductionRatio"),
           0.75,

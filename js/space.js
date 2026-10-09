@@ -2,10 +2,14 @@
 /**
  * Behold the bringer of light!
  */
-dojo.declare(
-  "classes.managers.SpaceManager",
-  com.nuclearunicorn.core.TabManager,
-  {
+class SpaceManager extends com.nuclearunicorn.core.TabManager {
+  constructor(game) {
+    super();
+
+    this.game = game;
+    this.hideResearched = false;
+    this.spaceBuildingsMap = [];
+
     /*
      * Planets and celestial bodies from left to right:
      *
@@ -13,13 +17,7 @@ dojo.declare(
      *
      */
 
-    game: null,
-
-    hideResearched: false,
-
-    spaceBuildingsMap: [],
-
-    programs: [
+    this.programs = [
       {
         name: "orbitalLaunch",
         label: $I("space.orbitalLaunch.label"),
@@ -215,11 +213,11 @@ dojo.declare(
           planet: ["furthestRing"],
         },
       },
-    ],
+    ];
 
     //============================================================================
 
-    planets: [
+    this.planets = [
       {
         name: "cath",
         label: $I("space.planet.cath.label"),
@@ -1036,368 +1034,365 @@ dojo.declare(
           //TBD
         ],
       },
-    ],
-
-    metaCache: null,
+    ];
 
     //============================================================================
 
-    constructor: function (game) {
-      this.game = game;
-      this.metaCache = {};
-      this.registerMeta("stackable", this.programs, null);
-      for (var i in this.planets) {
-        var planet = this.planets[i];
-        this.registerMeta(false, planet.buildings, {
-          getEffect: function (building, effectName) {
-            if (!building.effects) {
-              return 0;
-            } else {
-              //There are 4 specially calculated effects that aren't supposed to be multiplied by the number of buildings,
-              //because they're properties of the building category as a whole, not any individual building.
-              if (
-                effectName === "hashrate" ||
-                effectName === "hashRateLevel" ||
-                effectName === "nextHashLevelAt" ||
-                effectName === "hrProgress"
-              ) {
-                //For these 4 specially calculated effects, don't multiply by building.on and don't apply spaceRatio.
-                return building.effects[effectName];
-              }
-              //Else, this isn't one of the special effects, so compute it normally.
-              var spaceRatio =
-                effectName == "spaceRatio" &&
-                game.resPool.energyCons > game.resPool.energyProd
-                  ? game.resPool.getEnergyDelta()
-                  : 1;
-              return building.effects[effectName] * building.on * spaceRatio;
-            }
-          },
-        });
-      }
-      // Keep default route days to reset state after reset or load
-      for (const i in this.planets) {
-        this.planets[i].routeDaysDefault = this.planets[i].routeDays;
-      }
-      this.setEffectsCachedExisting();
-
-      // Cache spaceBuildingsMap
-      for (let i = 0; i < this.planets.length; i++) {
-        var spaceBuildings = this.planets[i].buildings.map(function (building) {
-          return building.name;
-        });
-        for (let j = 0; j < spaceBuildings.length; j++) {
-          this.spaceBuildingsMap.push(spaceBuildings[j]);
-        }
-      }
-    },
-
-    resetState: function () {
-      for (var i = 0; i < this.programs.length; i++) {
-        var program = this.programs[i];
-
-        program.unlocked = program.name == "orbitalLaunch";
-        program.noStackable = true;
-
-        this.resetStateStackable(program);
-      }
-
-      for (i = 0; i < this.planets.length; i++) {
-        var planet = this.planets[i];
-        planet.unlocked = false;
-        planet.reached = false;
-        planet.routeDays = planet.routeDaysDefault;
-
-        if (planet.buildings) {
-          for (var j = 0; j < planet.buildings.length; j++) {
-            var program = planet.buildings[j];
-            program.unlocked = false;
-
-            this.resetStateStackable(program);
-          }
-        }
-      }
-
-      this.hideResearched = false;
-    },
-
-    save: function (saveData) {
-      var planets = this.filterMetadata(this.planets, [
-        "name",
-        "buildings",
-        "reached",
-        "unlocked",
-        "routeDays",
-      ]);
-
-      for (var i = 0; i < planets.length; i++) {
-        var planet = planets[i];
-        if (planet.buildings) {
-          planet.buildings = this.filterMetadata(planet.buildings, [
-            "name",
-            "val",
-            "on",
-            "unlocked",
-          ]);
-        }
-      }
-
-      saveData.space = {
-        hideResearched: this.hideResearched,
-        programs: this.filterMetadata(this.programs, [
-          "name",
-          "val",
-          "on",
-          "unlocked",
-        ]),
-        planets: planets,
-      };
-    },
-
-    load: function (saveData) {
-      if (!saveData.space) {
-        return;
-      }
-
-      this.hideResearched = saveData.space.hideResearched || false;
-      this.loadMetadata(this.programs, saveData.space.programs, "programs");
-      this.loadMetadata(this.planets, saveData.space.planets, "planets");
-
-      //TODO: move to some common method?
-      for (var i = this.programs.length - 1; i >= 0; i--) {
-        var program = this.programs[i];
-        if (program.val && program.unlocks) {
-          this.game.unlock(program.unlocks);
-        }
-      }
-
-      for (var i = this.planets.length - 1; i >= 0; i--) {
-        var planet = this.planets[i];
-        if (planet.buildings) {
-          for (var j = planet.buildings.length - 1; j >= 0; j--) {
-            var bld = planet.buildings[j];
-            if (bld.val && bld.unlocks) {
-              this.game.unlock(bld.unlocks);
-            }
-          }
-        }
-      }
-    },
-
-    update: function () {
-      for (const i in this.planets) {
-        var planet = this.planets[i];
-
-        if (!planet.reached && planet.unlocked) {
-          if (planet.routeDays > 0) {
-            var routeSpeed =
-              this.game.getEffect("routeSpeed") != 0
-                ? this.game.getEffect("routeSpeed")
-                : 1;
-            planet.routeDays -= routeSpeed / this.game.calendar.ticksPerDay;
+    this.game = game;
+    this.metaCache = {};
+    this.registerMeta("stackable", this.programs, null);
+    for (var i in this.planets) {
+      var planet = this.planets[i];
+      this.registerMeta(false, planet.buildings, {
+        getEffect: function (building, effectName) {
+          if (!building.effects) {
+            return 0;
           } else {
-            planet.routeDays = 0;
-            planet.reached = true;
-            this.game.time.queue.unlockQueueSource("spaceBuilding");
-            this.game.msg($I("space.newplanet.log.msg"), "important");
+            //There are 4 specially calculated effects that aren't supposed to be multiplied by the number of buildings,
+            //because they're properties of the building category as a whole, not any individual building.
+            if (
+              effectName === "hashrate" ||
+              effectName === "hashRateLevel" ||
+              effectName === "nextHashLevelAt" ||
+              effectName === "hrProgress"
+            ) {
+              //For these 4 specially calculated effects, don't multiply by building.on and don't apply spaceRatio.
+              return building.effects[effectName];
+            }
+            //Else, this isn't one of the special effects, so compute it normally.
+            var spaceRatio =
+              effectName == "spaceRatio" &&
+              game.resPool.energyCons > game.resPool.energyProd
+                ? game.resPool.getEnergyDelta()
+                : 1;
+            return building.effects[effectName] * building.on * spaceRatio;
           }
-        }
+        },
+      });
+    }
+    // Keep default route days to reset state after reset or load
+    for (const i in this.planets) {
+      this.planets[i].routeDaysDefault = this.planets[i].routeDays;
+    }
+    this.setEffectsCachedExisting();
 
-        for (const j in planet.buildings) {
+    // Cache spaceBuildingsMap
+    for (let i = 0; i < this.planets.length; i++) {
+      var spaceBuildings = this.planets[i].buildings.map(function (building) {
+        return building.name;
+      });
+      for (let j = 0; j < spaceBuildings.length; j++) {
+        this.spaceBuildingsMap.push(spaceBuildings[j]);
+      }
+    }
+  }
+
+  resetState() {
+    for (var i = 0; i < this.programs.length; i++) {
+      var program = this.programs[i];
+
+      program.unlocked = program.name == "orbitalLaunch";
+      program.noStackable = true;
+
+      this.resetStateStackable(program);
+    }
+
+    for (i = 0; i < this.planets.length; i++) {
+      var planet = this.planets[i];
+      planet.unlocked = false;
+      planet.reached = false;
+      planet.routeDays = planet.routeDaysDefault;
+
+      if (planet.buildings) {
+        for (var j = 0; j < planet.buildings.length; j++) {
           var bld = planet.buildings[j];
+          bld.unlocked = false;
 
-          if (!bld.unlocked && planet.reached) {
-            if (typeof bld.requiredTech == "undefined") {
-              bld.unlocked = true;
-            } else if (bld.requiredTech) {
-              var isUnlocked = true;
-              for (let i = bld.requiredTech.length - 1; i >= 0; i--) {
-                var tech = this.game.science.get(bld.requiredTech[i]);
-                if (!tech.researched) {
-                  isUnlocked = false;
-                }
+          this.resetStateStackable(bld);
+        }
+      }
+    }
+
+    this.hideResearched = false;
+  }
+
+  save(saveData) {
+    var planets = this.filterMetadata(this.planets, [
+      "name",
+      "buildings",
+      "reached",
+      "unlocked",
+      "routeDays",
+    ]);
+
+    for (var i = 0; i < planets.length; i++) {
+      var planet = planets[i];
+      if (planet.buildings) {
+        planet.buildings = this.filterMetadata(
+          /** @type {SpaceBuilding[]} */ (planet.buildings),
+          ["name", "val", "on", "unlocked"],
+        );
+      }
+    }
+
+    saveData.space = {
+      hideResearched: this.hideResearched,
+      programs: this.filterMetadata(this.programs, [
+        "name",
+        "val",
+        "on",
+        "unlocked",
+      ]),
+      planets: planets,
+    };
+  }
+
+  load(saveData) {
+    if (!saveData.space) {
+      return;
+    }
+
+    this.hideResearched = saveData.space.hideResearched || false;
+    this.loadMetadata(this.programs, saveData.space.programs, "programs");
+    this.loadMetadata(this.planets, saveData.space.planets, "planets");
+
+    //TODO: move to some common method?
+    for (var i = this.programs.length - 1; i >= 0; i--) {
+      var program = this.programs[i];
+      if (program.val && program.unlocks) {
+        this.game.unlock(program.unlocks);
+      }
+    }
+
+    for (var i = this.planets.length - 1; i >= 0; i--) {
+      var planet = this.planets[i];
+      if (planet.buildings) {
+        for (var j = planet.buildings.length - 1; j >= 0; j--) {
+          var bld = planet.buildings[j];
+          if (bld.val && bld.unlocks) {
+            this.game.unlock(bld.unlocks);
+          }
+        }
+      }
+    }
+  }
+
+  update() {
+    for (const i in this.planets) {
+      var planet = this.planets[i];
+
+      if (!planet.reached && planet.unlocked) {
+        if (planet.routeDays > 0) {
+          var routeSpeed =
+            this.game.getEffect("routeSpeed") != 0
+              ? this.game.getEffect("routeSpeed")
+              : 1;
+          planet.routeDays -= routeSpeed / this.game.calendar.ticksPerDay;
+        } else {
+          planet.routeDays = 0;
+          planet.reached = true;
+          this.game.time.queue.unlockQueueSource("spaceBuilding");
+          this.game.msg($I("space.newplanet.log.msg"), "important");
+        }
+      }
+
+      for (const j in planet.buildings) {
+        var bld = planet.buildings[j];
+
+        if (!bld.unlocked && planet.reached) {
+          if (typeof bld.requiredTech == "undefined") {
+            bld.unlocked = true;
+          } else if (bld.requiredTech) {
+            var isUnlocked = true;
+            for (let i = bld.requiredTech.length - 1; i >= 0; i--) {
+              var tech = this.game.science.get(bld.requiredTech[i]);
+              if (!tech.researched) {
+                isUnlocked = false;
               }
-              bld.unlocked = isUnlocked;
             }
-          }
-
-          if (bld.action && (bld.val > 0 || bld.name == "entangler")) {
-            //Entanglers need to update hashrate level if we import a save that has 0 of them
-            var amt = bld.action(bld, this.game);
-            if (typeof amt != "undefined") {
-              bld.lackResConvert = amt != 1 && bld.on != 0;
-            }
-            this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+            bld.unlocked = isUnlocked;
           }
         }
+
+        if (bld.action && (bld.val > 0 || bld.name == "entangler")) {
+          //Entanglers need to update hashrate level if we import a save that has 0 of them
+          var amt = bld.action(bld, this.game);
+          if (typeof amt != "undefined") {
+            bld.lackResConvert = amt != 1 && bld.on != 0;
+          }
+          this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+        }
       }
+    }
 
-      for (var i = 0; i < this.programs.length; i++) {
-        var program = this.programs[i];
+    for (var i = 0; i < this.programs.length; i++) {
+      var program = this.programs[i];
 
-        if (program.val > 0 && !program.on) {
-          if (program.unlocks && program.unlocks.planet) {
-            var planet = this.getPlanet(program.unlocks.planet[0]);
-            if (planet && planet.reached) {
-              program.on = 1;
-            }
-          } else {
-            program.on = 1; //just set on if no corresponding planet
+      if (program.val > 0 && !program.on) {
+        if (program.unlocks && program.unlocks.planet) {
+          var planet = this.getPlanet(program.unlocks.planet[0]);
+          if (planet && planet.reached) {
+            program.on = 1;
+          }
+        } else {
+          program.on = 1; //just set on if no corresponding planet
+        }
+      }
+    }
+  }
+
+  fastforward(daysOffset) {
+    var times = daysOffset * this.game.calendar.ticksPerDay;
+    for (var i in this.planets) {
+      var planet = this.planets[i];
+
+      if (!planet.reached && planet.unlocked) {
+        if (planet.routeDays > 0) {
+          var routeSpeed =
+            this.game.getEffect("routeSpeed") != 0
+              ? this.game.getEffect("routeSpeed")
+              : 1;
+          planet.routeDays -=
+            (times * routeSpeed) / this.game.calendar.ticksPerDay;
+        }
+      }
+    }
+
+    var entangler = this.getBuilding("entangler");
+
+    var existingGFlops = this.game.resPool.get("gflops").value;
+    var gflopsPerTick = entangler.effects.gflopsConsumption * entangler.on;
+    var gflopsAttemptConsume = gflopsPerTick * times;
+
+    var gflopsConsume = Math.min(existingGFlops, gflopsAttemptConsume);
+    if (gflopsConsume <= 0) {
+      return;
+    }
+
+    this.game.resPool.addResEvent("gflops", -gflopsConsume);
+    this.game.resPool.addResEvent("hashrates", gflopsConsume);
+  }
+
+  getProgram(name) {
+    if (this.metaCache[name]) {
+      return this.metaCache[name];
+    }
+
+    for (var i = this.programs.length - 1; i >= 0; i--) {
+      var program = this.programs[i];
+      if (program.name == name) {
+        this.metaCache[name] = program;
+        return program;
+      }
+    }
+  }
+
+  getBuilding(name) {
+    if (this.metaCache[name]) {
+      return this.metaCache[name];
+    }
+
+    for (var i = this.planets.length - 1; i >= 0; i--) {
+      var planet = this.planets[i];
+      if (planet.buildings) {
+        for (var j = planet.buildings.length - 1; j >= 0; j--) {
+          var bld = planet.buildings[j];
+          if (bld.name == name) {
+            this.metaCache[name] = bld;
+            return bld;
           }
         }
       }
-    },
+    }
+  }
 
-    fastforward: function (daysOffset) {
-      var times = daysOffset * this.game.calendar.ticksPerDay;
-      for (var i in this.planets) {
-        var planet = this.planets[i];
+  /** @returns {Planet | undefined} */
+  getPlanet(name) {
+    return this.getMeta(name, this.planets);
+  }
 
-        if (!planet.reached && planet.unlocked) {
-          if (planet.routeDays > 0) {
-            var routeSpeed =
-              this.game.getEffect("routeSpeed") != 0
-                ? this.game.getEffect("routeSpeed")
-                : 1;
-            planet.routeDays -=
-              (times * routeSpeed) / this.game.calendar.ticksPerDay;
-          }
-        }
+  /**
+   * This method is probably slow as hell, revisit it
+   */
+  getAutoProductionRatio(useTransferBonus) {
+    var ratio = 1 + this.game.getEffect("spaceRatio");
+    if (useTransferBonus) {
+      ratio *=
+        1 +
+        (this.game.bld.getAutoProductionRatio(false, 0.05) - 1) *
+          this.game.getEffect("prodTransferBonus");
+    }
+
+    if (this.game.workshop.get("spaceManufacturing").researched) {
+      var factory = this.game.bld.get("factory");
+      ratio *= 1 + factory.on * factory.effects["craftRatio"] * 0.75;
+    }
+    return ratio;
+  }
+
+  unlockAll() {
+    for (var i in this.planets) {
+      this.planets[i].unlocked = true;
+    }
+
+    for (var i in this.programs) {
+      this.programs[i].unlocked = true;
+    }
+    this.game.msg("All space upgrades are unlocked");
+  }
+  getEffect(effectName) {
+    var effect = 0;
+    for (var i = 0; i < this.meta.length; i++) {
+      var effectMeta = this.getMetaEffect(effectName, this.meta[i]);
+      effect += effectMeta;
+    }
+    return effect;
+  }
+
+  undo(data) {
+    if (data.action === "build") {
+      var bld = this.getBuilding(data.metaId);
+      var props = {
+        id: bld.name,
+        name: bld.label,
+        description: bld.description,
+        building: bld.name,
+      };
+      props.controller = new classes.ui.space.PlanetBuildingBtnController(
+        this.game,
+      );
+      var model = props.controller.fetchModel(props);
+      model.refundPercentage = 1.0; //full refund for undo
+      props.controller.sellInternal(
+        model,
+        model.metadata.val - data.val,
+        false /*requireSellLink*/,
+      );
+    } else if (data.action === "sell") {
+      var bld = this.getBuilding(data.metaId);
+      var props = {
+        id: bld.name,
+        name: bld.label,
+        description: bld.description,
+        building: bld.name,
+      };
+      props.controller = new classes.ui.space.PlanetBuildingBtnController(
+        this.game,
+      );
+      var model = props.controller.fetchModel(props);
+
+      //The meat of the function: un-sell the buildings.
+      //Since buildings are sold for a 50% refund, we need to un-refund everything
+      for (var i = 0; i < data.val; i += 1) {
+        props.controller.incrementValue(model);
+        props.controller.payPriceForUndoRefund(model);
       }
+      this.game.render();
+    }
+  }
+}
 
-      var entangler = this.getBuilding("entangler");
-
-      var existingGFlops = this.game.resPool.get("gflops").value;
-      var gflopsPerTick = entangler.effects.gflopsConsumption * entangler.on;
-      var gflopsAttemptConsume = gflopsPerTick * times;
-
-      var gflopsConsume = Math.min(existingGFlops, gflopsAttemptConsume);
-      if (gflopsConsume <= 0) {
-        return;
-      }
-
-      this.game.resPool.addResEvent("gflops", -gflopsConsume);
-      this.game.resPool.addResEvent("hashrates", gflopsConsume);
-    },
-
-    getProgram: function (name) {
-      if (this.metaCache[name]) {
-        return this.metaCache[name];
-      }
-
-      for (var i = this.programs.length - 1; i >= 0; i--) {
-        var program = this.programs[i];
-        if (program.name == name) {
-          this.metaCache[name] = program;
-          return program;
-        }
-      }
-    },
-
-    getBuilding: function (name) {
-      if (this.metaCache[name]) {
-        return this.metaCache[name];
-      }
-
-      for (var i = this.planets.length - 1; i >= 0; i--) {
-        var planet = this.planets[i];
-        if (planet.buildings) {
-          for (var j = planet.buildings.length - 1; j >= 0; j--) {
-            var bld = planet.buildings[j];
-            if (bld.name == name) {
-              this.metaCache[name] = bld;
-              return bld;
-            }
-          }
-        }
-      }
-    },
-
-    getPlanet: function (name) {
-      return this.getMeta(name, this.planets);
-    },
-
-    /**
-     * This method is probably slow as hell, revisit it
-     */
-    getAutoProductionRatio: function (useTransferBonus) {
-      var ratio = 1 + this.game.getEffect("spaceRatio");
-      if (useTransferBonus) {
-        ratio *=
-          1 +
-          (this.game.bld.getAutoProductionRatio(false, 0.05) - 1) *
-            this.game.getEffect("prodTransferBonus");
-      }
-
-      if (this.game.workshop.get("spaceManufacturing").researched) {
-        var factory = this.game.bld.get("factory");
-        ratio *= 1 + factory.on * factory.effects["craftRatio"] * 0.75;
-      }
-      return ratio;
-    },
-
-    unlockAll: function () {
-      for (var i in this.planets) {
-        this.planets[i].unlocked = true;
-      }
-
-      for (var i in this.programs) {
-        this.programs[i].unlocked = true;
-      }
-      this.game.msg("All space upgrades are unlocked");
-    },
-    getEffect: function (effectName) {
-      var effect = 0;
-      for (var i = 0; i < this.meta.length; i++) {
-        var effectMeta = this.getMetaEffect(effectName, this.meta[i]);
-        effect += effectMeta;
-      }
-      return effect;
-    },
-
-    undo: function (data) {
-      if (data.action === "build") {
-        var bld = this.getBuilding(data.metaId);
-        var props = {
-          id: bld.name,
-          name: bld.label,
-          description: bld.description,
-          building: bld.name,
-        };
-        props.controller = new classes.ui.space.PlanetBuildingBtnController(
-          this.game,
-        );
-        var model = props.controller.fetchModel(props);
-        model.refundPercentage = 1.0; //full refund for undo
-        props.controller.sellInternal(
-          model,
-          model.metadata.val - data.val,
-          false /*requireSellLink*/,
-        );
-      } else if (data.action === "sell") {
-        var bld = this.getBuilding(data.metaId);
-        var props = {
-          id: bld.name,
-          name: bld.label,
-          description: bld.description,
-          building: bld.name,
-        };
-        props.controller = new classes.ui.space.PlanetBuildingBtnController(
-          this.game,
-        );
-        var model = props.controller.fetchModel(props);
-
-        //The meat of the function: un-sell the buildings.
-        //Since buildings are sold for a 50% refund, we need to un-refund everything
-        for (var i = 0; i < data.val; i += 1) {
-          props.controller.incrementValue(model);
-          props.controller.payPriceForUndoRefund(model);
-        }
-        this.game.render();
-      }
-    },
-  },
-);
+registerClass("classes.managers.SpaceManager", SpaceManager);
 
 class SpaceTab extends com.nuclearunicorn.game.ui.tab {
   render(container) {

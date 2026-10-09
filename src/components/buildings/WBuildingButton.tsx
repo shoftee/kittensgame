@@ -19,10 +19,11 @@ const WBuildingButton: React.FC<Props> = ({ model, controller }) => {
       className={clsx(
         model.sellLink && "hasSellLink",
         model.sellLink &&
-          (model.metadata.val > 9 || model.metadata.name.length > 10) &&
+          ((model.metadata.val as number) > 9 ||
+            model.metadata.name.length > 10) &&
           "small-text",
         (model.togglable || model.togglableOnOffLink) &&
-          model.metadata.on > 0 &&
+          (model.metadata.on as number) > 0 &&
           (model.metadata.lackResConvert ? "bldlackResConvert" : "bldEnabled"),
       )}
       onAction={(event) => {
