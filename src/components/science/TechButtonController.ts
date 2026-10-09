@@ -29,7 +29,7 @@ export class TechButtonController extends NotStackableBtnController<
 
   updateVisible(model: TechBtnModel): void {
     const meta = model.metadata;
-    model.visible = meta.unlocked as boolean;
+    model.visible = meta.unlocked;
 
     if (meta.researched && this.game.science.hideResearched) {
       model.visible = false;

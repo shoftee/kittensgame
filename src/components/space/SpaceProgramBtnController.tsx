@@ -55,7 +55,7 @@ export class SpaceProgramBtnController extends BuildingStackableBtnController<
       model.visible = false;
       return;
     }
-    model.visible = meta.unlocked as boolean;
+    model.visible = meta.unlocked;
   }
 
   updateEnabled(model: SpaceProgramBtnModel): void {

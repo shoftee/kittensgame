@@ -88,7 +88,7 @@ export class ChallengeBtnController extends MetadataBtnController<
   }
 
   updateVisible(model: ChallengeBtnModel): void {
-    model.visible = model.metadata.unlocked as boolean;
+    model.visible = model.metadata.unlocked;
   }
 
   updateEnabled(model: ChallengeBtnModel): void {

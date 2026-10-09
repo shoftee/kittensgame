@@ -54,7 +54,7 @@ export class PolicyBtnController extends NotStackableBtnController<
 
   updateVisible(model: PolicyBtnModel): void {
     const meta = model.metadata;
-    model.visible = meta.unlocked as boolean;
+    model.visible = meta.unlocked;
     if (meta.researched && this.game.science.policyToggleResearched) {
       model.visible = false;
     }

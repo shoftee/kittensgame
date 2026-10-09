@@ -69,7 +69,7 @@ interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
   name?: React.ReactNode;
   description?: string;
   type?: string;
-  visible: boolean;
+  visible?: boolean;
   enabled: boolean;
   options: O;
   handler?: (model: ButtonModel, event: Event) => void;

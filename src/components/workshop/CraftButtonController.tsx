@@ -29,7 +29,7 @@ export class CraftButtonController extends ButtonController<
   }
 
   updateVisible(model: CraftBtnModel): void {
-    model.visible = model.craft.unlocked as boolean;
+    model.visible = model.craft.unlocked;
   }
 
   getName(model: CraftBtnModel): React.ReactNode {
