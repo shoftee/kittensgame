@@ -1830,6 +1830,23 @@ interface PrestigeManager extends TabManager {
  */
 type TooltipPayload = string | React.ReactNode;
 
+/**
+ * One entry in the right-side message log. Built by com.nuclearunicorn.game.log.Console#msg
+ * (src/console.ts) and handed to UIManager.notifyLogEvent; year/season stay null until the
+ * calendar tech is researched.
+ */
+interface ConsoleMessage {
+  text: string;
+  type?: string;
+  tag?: string;
+  noBullet?: boolean;
+  id: string;
+  hasCalendarTech: boolean;
+  year: string | null;
+  seasonTitle: string | null;
+  seasonTitleShorten: string | null;
+}
+
 interface UIManager {
   /** The id of the currently displayed tab. */
   activeTabId: string;
@@ -1857,6 +1874,9 @@ interface UIManager {
   resetConsole(): void;
   updateOptions(): void;
   renderFilters(): void;
+  /** Re-renders the right-side log from console.messages. */
+  renderConsoleLog(): void;
+  notifyLogEvent(logmsg: ConsoleMessage): void;
   /** UI state persists straight to localStorage; the save blob is not involved. */
   save(): void;
   load(): void;
