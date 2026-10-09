@@ -1623,67 +1623,6 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
         return [20000, value];
     }
   }
-
-  getStyledName(kitten, _isLeaderPanel) {
-    if (
-      !this.game.religion.getPact("fractured").val ||
-      !this.game.getFeatureFlag("MAUSOLEUM_PACTS")
-    ) {
-      return (
-        "<span class='name color-" +
-        (kitten.color &&
-        com.nuclearunicorn.game.village.Kitten.colors[kitten.color + 1]
-          ? com.nuclearunicorn.game.village.Kitten.colors[kitten.color + 1]
-              .color
-          : "none") +
-        " variety-" +
-        (kitten.variety &&
-        com.nuclearunicorn.game.village.Kitten.varieties[kitten.variety + 1]
-          ? com.nuclearunicorn.game.village.Kitten.varieties[kitten.variety + 1]
-              .style
-          : "none") +
-        "'>" +
-        kitten.name +
-        " " +
-        kitten.surname +
-        "</span>"
-      );
-    } else {
-      if (!kitten.randTimer) {
-        const color_and_variety = this.game.createRandomVarietyAndColor(
-          this.game.rand(76),
-          this.game.rand(76),
-        );
-        kitten.fakeColor = color_and_variety[0];
-        kitten.fakeName =
-          this.game.createRandomName() +
-          this.game.createRandomName(1, "    -/_") +
-          this.game.createRandomName();
-        kitten.fakeVariety = color_and_variety[1];
-        kitten.randTimer = 10 + this.game.rand(41);
-      } else {
-        kitten.randTimer += -1;
-      }
-      return (
-        "<span class='name color-" +
-        (kitten.fakeColor &&
-        com.nuclearunicorn.game.village.Kitten.colors[kitten.fakeColor + 1]
-          ? com.nuclearunicorn.game.village.Kitten.colors[kitten.fakeColor + 1]
-              .color
-          : "none") +
-        " variety-" +
-        (kitten.fakeVariety &&
-        com.nuclearunicorn.game.village.Kitten.varieties[kitten.fakeVariety + 1]
-          ? com.nuclearunicorn.game.village.Kitten.varieties[
-              kitten.fakeVariety + 1
-            ].style
-          : "none") +
-        "'>" +
-        /*"shade"*/ kitten.fakeName +
-        "</span>"
-      );
-    }
-  }
 }
 
 registerClass("classes.managers.VillageManager", VillageManager);

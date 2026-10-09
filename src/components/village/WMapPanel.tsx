@@ -5,6 +5,7 @@ import { useContextForceUpdate } from "../ForceUpdateContext";
 import WPanel from "../WPanel";
 import WTooltipContent from "../WTooltipContent";
 import WBiomeButton from "./WBiomeButton";
+import WKittenName from "./WKittenName";
 import WUpgradeHQButton from "./WUpgradeHQButton";
 
 const WMapPanel: React.FC = () => {
@@ -167,11 +168,7 @@ const WMapPanel: React.FC = () => {
         <span>{$I("village.census.lbl.leader")}:</span>{" "}
         {leader ? (
           <>
-            <span
-              dangerouslySetInnerHTML={{
-                __html: game.village.getStyledName(leader, true),
-              }}
-            />
+            <WKittenName kitten={leader} />
             {", "}
             <span>Lvl</span>{" "}
             {game.village.getCombatLevel(leader.combatExp ?? 0)}

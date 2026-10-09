@@ -4,6 +4,7 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WPanel from "../WPanel";
 import WTooltipContent from "../WTooltipContent";
+import WKittenName from "./WKittenName";
 
 const censusState = {
   filterJob: null as string | null,
@@ -143,11 +144,7 @@ const WCensusBlock: React.FC<{ kitten: GamePop }> = ({ kitten }) => {
     >
       <div className="census-content">
         <div className="info">
-          <span
-            dangerouslySetInnerHTML={{
-              __html: game.village.getStyledName(kitten),
-            }}
-          />
+          <WKittenName kitten={kitten} />
           {", "}
           {hidden ? "???" : kitten.age} {$I("village.census.age")}
           {", "}
@@ -301,11 +298,7 @@ const WCensusPanel: React.FC = () => {
             <span>{$I("village.census.lbl.leader")}:</span>{" "}
             {leader ? (
               <>
-                <span
-                  dangerouslySetInnerHTML={{
-                    __html: game.village.getStyledName(leader, true),
-                  }}
-                />
+                <WKittenName kitten={leader} />
                 {", "}
                 {leader.trait.name == "none"
                   ? $I("village.census.trait.none")

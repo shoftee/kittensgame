@@ -169,6 +169,9 @@ interface GamePop {
   variety?: number;
   fakeColor?: number;
   fakeVariety?: number;
+  /** Display stand-in while the fractured pact hides the kittens (village name span). */
+  fakeName?: string;
+  randTimer?: number;
   combatExp?: number;
   save(compress: boolean, jobNames: string[]): unknown;
 }
@@ -1708,7 +1711,6 @@ interface VillageManager extends TabManager {
   getBiome(biomeId: string): Biome | undefined;
   /** Null when the village has no leader (village.js keeps leader: null). */
   leader: GamePop | null;
-  getStyledName(kitten: GamePop, isLeaderPanel?: boolean): string;
   /** Metadata lookup; undefined when the job name is unknown. */
   getJob(jobName: JobName): Job;
   getJob(jobName: string): Job | undefined;
@@ -2255,6 +2257,8 @@ interface GamePage {
     chanceColor?: number | null,
     chanceVariety?: number | null,
   ): [number, number];
+  /** Random gibberish name; `lenConst` fixes the length, `charPool` the alphabet. */
+  createRandomName(lenConst?: number, charPool?: string): string;
   gatherClicks: number;
   gatherTimeoutHandler: ReturnType<typeof setTimeout> | undefined;
   /** Whether the science tab's pollution readout is shown. */

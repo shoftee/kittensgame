@@ -39,7 +39,6 @@ export function createFakeGame(overrides = {}) {
     bld: { get: jest.fn(), refineCatnip: jest.fn() },
     village: {
       getKittens: jest.fn(),
-      getStyledName: jest.fn((k) => k.name),
       huntFifth: jest.fn(),
       huntHalf: jest.fn(),
       huntAll: jest.fn(),
