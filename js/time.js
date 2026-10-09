@@ -61,7 +61,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
           if (self.on < self.val) {
             self.on = self.val;
           }
-          var delay = game.time.getCFU("controlledDelay");
+          const delay = game.time.getCFU("controlledDelay");
           if (delay.delayTicks > 0) {
             //Timer should count down even if automation is paused.
             //Not affected by Tempus Fugit.
@@ -74,17 +74,17 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
           }
 
           if (self.heat >= 100) {
-            var limit = 5;
+            let limit = 5;
             //limit calculations needed per tick;
             //with fast shatter use shatterYearBoost from temporalPress instead
-            var test_shatter = game.time.testShatter;
+            const test_shatter = game.time.testShatter;
             if (
               game.time.getCFU("temporalPress").isAutomationEnabled &&
               test_shatter == 1
             ) {
               limit = Math.max(limit, game.getEffect("shatterYearBoost"));
             }
-            var amt = Math.floor(self.heat / 100);
+            let amt = Math.floor(self.heat / 100);
             if (amt > limit) {
               amt = limit;
             }
@@ -122,7 +122,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
         },
         // TODO Actually "action" is almost always just updating effects (unclear from the name), better separate the 2 concerns: update effects (can be done several times per tick) and perform specific action (only once per tick!)
         // TODO Separation of concerns currently done only for AI Core, Time Boilers and Hydroponics (REQUIRED by non-proportional effect!), will be systematized later
-        updateEffects: function (self, game) {
+        updateEffects: function (self, _game) {
           // TB #1: 10; Total:  10; Average: 10
           // TB #2: 30; Total:  40; Average: 20
           // TB #3: 50; Total:  90; Average: 30
@@ -149,7 +149,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
         ],
         priceRatio: 1, //Affordable scaling
         limitBuild: 25, //Hard-capped at 5 sec delay.
-        calculateEffects: function (self, game) {
+        calculateEffects: function (self, _game) {
           if (self.isAutomationEnabled == null) {
             //force non-null value
             self.isAutomationEnabled = false;
@@ -434,8 +434,8 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
   }
 
   _forceChronoFurnaceStop(cfuSave) {
-    for (var i = 0; i < cfuSave.length; i++) {
-      var upgrade = cfuSave[i];
+    for (let i = 0; i < cfuSave.length; i++) {
+      const upgrade = cfuSave[i];
       if (upgrade.name == "blastFurnace") {
         upgrade.isAutomationEnabled = false;
         return;
@@ -479,7 +479,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     }
 
     console.log("restored save data timestamp as", saveData["time"].timestamp);
-    var ts = saveData["time"].timestamp || Date.now();
+    const ts = saveData["time"].timestamp || Date.now();
 
     this.gainTemporalFlux(ts);
     this.timestamp = ts;
@@ -493,7 +493,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       this.queue.queueSources = this.queue.queueSourcesDefault;
     }
     this.queue.alphabeticalSort = saveData["time"].queueAlphabeticalSort;
-    for (var i in this.queue.queueSourcesDefault) {
+    for (const i in this.queue.queueSourcesDefault) {
       if (this.queue.queueSources[i] === undefined) {
         this.queue.queueSources[i] = this.queue.queueSourcesDefault[i];
       }
@@ -512,8 +512,8 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       return;
     }
 
-    var now = Date.now();
-    var delta = now - (timestamp || 0);
+    const now = Date.now();
+    const delta = now - (timestamp || 0);
     if (delta <= 0) {
       return;
     }
@@ -522,19 +522,21 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     this.game.resPool.updateMaxValueByName("temporalFlux");
 
-    var temporalAccelerator = this.getCFU("temporalAccelerator");
-    var energyRatio =
+    const temporalAccelerator = this.getCFU("temporalAccelerator");
+    const energyRatio =
       1 + temporalAccelerator.val * temporalAccelerator.effects["timeRatio"];
-    var temporalFluxGained = Math.round(
+    const temporalFluxGained = Math.round(
       (delta / (60 * 1000)) * (this.game.ticksPerSecond * energyRatio),
     ); // 5 every 60 seconds
 
-    var temporalFluxAdded = this.game.resPool.addResEvent(
+    const temporalFluxAdded = this.game.resPool.addResEvent(
       "temporalFlux",
       temporalFluxGained,
     );
 
-    var bonusSeconds = Math.floor(temporalFluxAdded / this.game.ticksPerSecond);
+    const bonusSeconds = Math.floor(
+      temporalFluxAdded / this.game.ticksPerSecond,
+    );
     if (bonusSeconds > 0) {
       this.game.msg($I("time.redshift.temporalFlux", [bonusSeconds]));
     }
@@ -547,12 +549,12 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.flux = 0;
     this.heat = 0;
 
-    for (var i = 0; i < this.chronoforgeUpgrades.length; i++) {
-      var bld = this.chronoforgeUpgrades[i];
+    for (let i = 0; i < this.chronoforgeUpgrades.length; i++) {
+      const bld = this.chronoforgeUpgrades[i];
       this.resetStateStackable(bld);
     }
-    for (var i = 0; i < this.voidspaceUpgrades.length; i++) {
-      var vsu = this.voidspaceUpgrades[i];
+    for (let i = 0; i < this.voidspaceUpgrades.length; i++) {
+      const vsu = this.voidspaceUpgrades[i];
       this.resetStateStackable(vsu);
     }
 
@@ -569,8 +571,8 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
 
     //if we have spare chronoheat
     if (this.heat > 0) {
-      var perTick = Math.min(this.game.getEffect("heatPerTick"), this.heat);
-      var efficiency = 1 + this.game.getEffect("heatEfficiency");
+      const perTick = Math.min(this.game.getEffect("heatPerTick"), this.heat);
+      const efficiency = 1 + this.game.getEffect("heatEfficiency");
       this.getCFU("blastFurnace").heat += perTick * efficiency;
       this.heat -= perTick;
       if (this.heat < 0) {
@@ -578,8 +580,8 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       }
     }
 
-    for (var i in this.chronoforgeUpgrades) {
-      var cfu = this.chronoforgeUpgrades[i];
+    for (const i in this.chronoforgeUpgrades) {
+      const cfu = this.chronoforgeUpgrades[i];
       if (cfu.action) {
         cfu.action(cfu, this.game);
       }
@@ -603,9 +605,9 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.game.resPool.update();
     this.game.space.update(); // Need to recalc effects based on proper max antimatter
     this.game.updateResources();
-    var resourceLimits = this.game.resPool.fastforward(daysOffset);
+    const resourceLimits = this.game.resPool.fastforward(daysOffset);
 
-    var numberEvents = 0;
+    let numberEvents = 0;
     if (!ignoreCalendar) {
       numberEvents = this.game.calendar.fastForward(daysOffset);
     }
@@ -620,12 +622,12 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     // Transfer chronoheat to the forge
     if (this.heat > 0) {
       //if we have spare chronoheat
-      var perTickHeatTransfer = this.game.getEffect("heatPerTick");
-      var heatAttemptTransfer =
+      const perTickHeatTransfer = this.game.getEffect("heatPerTick");
+      const heatAttemptTransfer =
         daysOffset * this.game.calendar.ticksPerDay * perTickHeatTransfer;
-      var heatTransfer = Math.min(this.heat, heatAttemptTransfer);
-      var blastFurnace = this.getCFU("blastFurnace");
-      var efficiency = 1 + this.game.getEffect("heatEfficiency");
+      const heatTransfer = Math.min(this.heat, heatAttemptTransfer);
+      const blastFurnace = this.getCFU("blastFurnace");
+      const efficiency = 1 + this.game.getEffect("heatEfficiency");
       blastFurnace.heat += heatTransfer * efficiency;
       this.heat -= heatTransfer;
 
@@ -635,7 +637,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
         blastFurnace.isAutomationEnabled &&
         blastFurnace.heat >= 100
       ) {
-        var amt = Math.floor(blastFurnace.heat / 100);
+        const amt = Math.floor(blastFurnace.heat / 100);
         blastFurnace.heat -= 100 * amt;
         //this.shatter(amt);
         if (this.testShatter == 1) {
@@ -650,45 +652,46 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     }
     return numberEvents;
   }
+
   calculateRedshift() {
-    var isRedshiftEnabled = this.game.isMobile()
+    const isRedshiftEnabled = this.game.isMobile()
       ? true
       : this.game.opts.enableRedshift;
 
-    var currentTimestamp = Date.now();
-    var delta = isRedshiftEnabled ? currentTimestamp - this.timestamp : 0;
+    const currentTimestamp = Date.now();
+    const delta = isRedshiftEnabled ? currentTimestamp - this.timestamp : 0;
     //console.log("redshift delta:", delta, "old ts:", this.timestamp, "new timestamp:", currentTimestamp);
 
     this.timestamp = currentTimestamp;
     if (delta <= 0) {
       return;
     }
-    var daysOffset = Math.round(delta / 2000);
+    let daysOffset = Math.round(delta / 2000);
 
     /*avoid shift because of UI lags*/
     if (daysOffset < 3) {
       return;
     }
 
-    var maxYears =
+    const maxYears =
       this.game.calendar.year >= 1000 ||
       this.game.resPool.get("paragon").value > 0
         ? 40
         : 10;
-    var offset =
+    const offset =
       this.game.calendar.daysPerSeason *
       this.game.calendar.seasonsPerYear *
       maxYears;
-    var numberEvents = 0;
+    let numberEvents = 0;
     //limit redshift offset by 1 year
     if (daysOffset > offset) {
       daysOffset = offset;
     }
     if (this.game.getFeatureFlag("QUEUE_REDSHIFT")) {
       //console.log( "Calculating queue redshift for the following queue:", this.queue.queueItems );
-      var result = this.queue.getFirstItemEtaDay();
-      var daysOffsetLeft = daysOffset;
-      var redshiftQueueWorked = true;
+      let result = this.queue.getFirstItemEtaDay();
+      let daysOffsetLeft = daysOffset;
+      const redshiftQueueWorked = true;
       if (!result[1]) {
         numberEvents = this.applyRedshift(daysOffsetLeft, true);
         daysOffsetLeft = 0;
@@ -701,7 +704,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
           break;
         }
         if (result[1] && redshiftQueueWorked) {
-          var daysNeeded = result[0]; // + 5; //let's have a little bit more days in case steamwork automation messes things up.
+          let daysNeeded = result[0]; // + 5; //let's have a little bit more days in case steamwork automation messes things up.
           if (daysNeeded < 1) {
             //There are legitimate cases in which the number of days needed would be less than 1.
             //However, if we were to allow daysNeeded to be 0, there'd be risk of an infinite loop,
@@ -761,29 +764,29 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
   shatter(amt) {
     amt = amt || 1;
 
-    var game = this.game;
-    var cal = game.calendar;
+    const game = this.game;
+    const cal = game.calendar;
 
-    var routeSpeed = game.getEffect("routeSpeed") || 1;
-    var shatterTCGain =
+    const routeSpeed = game.getEffect("routeSpeed") || 1;
+    const shatterTCGain =
       game.getEffect("shatterTCGain") * (1 + game.getEffect("rrRatio"));
-    var triggersOrderOfTheVoid = game.getEffect("voidResonance") > 0;
+    const triggersOrderOfTheVoid = game.getEffect("voidResonance") > 0;
 
-    var daysPerYear = cal.daysPerSeason * cal.seasonsPerYear;
-    var remainingDaysInFirstYear =
+    const daysPerYear = cal.daysPerSeason * cal.seasonsPerYear;
+    const remainingDaysInFirstYear =
       cal.daysPerSeason * (cal.seasonsPerYear - cal.season) - cal.day;
     cal.day = 0;
     cal.season = 0;
 
     for (let i = 0; i < amt; i++) {
-      var remainingDaysInCurrentYear =
+      const remainingDaysInCurrentYear =
         i == 0 ? remainingDaysInFirstYear : daysPerYear;
-      var remainingTicksInCurrentYear =
+      const remainingTicksInCurrentYear =
         remainingDaysInCurrentYear * cal.ticksPerDay;
 
       // Space ETA
       for (const j in game.space.planets) {
-        var planet = game.space.planets[j];
+        const planet = game.space.planets[j];
         if (planet.unlocked && !planet.reached) {
           planet.routeDays = Math.max(
             0,
@@ -795,9 +798,9 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       // ShatterTC gain
       if (shatterTCGain > 0) {
         // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
-        var limits = {};
+        const limits = {};
         for (let j = 0; j < game.resPool.resources.length; j++) {
-          var res = game.resPool.resources[j];
+          const res = game.resPool.resources[j];
           limits[res.name] = Math.max(
             res.value,
             res.maxValue || Number.MAX_VALUE,
@@ -816,8 +819,8 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
             remainingTicksInCurrentYear * shatterTCGain,
           );
         }
-        for (var j = 0; j < game.resPool.resources.length; j++) {
-          var res = game.resPool.resources[j];
+        for (let j = 0; j < game.resPool.resources.length; j++) {
+          const res = game.resPool.resources[j];
           res.value = Math.min(res.value, limits[res.name]);
         }
         game.bld.cacheCathPollutionPerTick();
@@ -854,6 +857,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     });
     this.updateQueue();
   }
+
   /* shatterInCycles does this:
     1) indepenently calculates space travel
     2) while there are still years left:
@@ -868,27 +872,27 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     */
   shatterInCycles(amt) {
     amt = amt || 1;
-    var maxYearsShattered = amt;
+    let maxYearsShattered = amt;
 
-    var game = this.game;
-    var cal = game.calendar;
-    var endYear = cal.year + amt;
+    const game = this.game;
+    const cal = game.calendar;
+    const endYear = cal.year + amt;
 
-    var routeSpeed = game.getEffect("routeSpeed") || 1;
-    var shatterTCGain =
+    const routeSpeed = game.getEffect("routeSpeed") || 1;
+    const shatterTCGain =
       game.getEffect("shatterTCGain") * (1 + game.getEffect("rrRatio"));
-    var triggersOrderOfTheVoid = game.getEffect("voidResonance") > 0;
+    const triggersOrderOfTheVoid = game.getEffect("voidResonance") > 0;
 
-    var daysPerYear = cal.daysPerSeason * cal.seasonsPerYear;
-    var remainingDaysInFirstYear =
+    const daysPerYear = cal.daysPerSeason * cal.seasonsPerYear;
+    let remainingDaysInFirstYear =
       cal.daysPerSeason * (cal.seasonsPerYear - cal.season) - cal.day;
-    var remainingDaysInFirstYearSaved = remainingDaysInFirstYear;
+    const remainingDaysInFirstYearSaved = remainingDaysInFirstYear;
     cal.day = 0;
     cal.season = 0;
     // Space ETA
-    var remainingDays = remainingDaysInFirstYear + (amt - 1) * daysPerYear;
-    for (var j in game.space.planets) {
-      var planet = game.space.planets[j];
+    const remainingDays = remainingDaysInFirstYear + (amt - 1) * daysPerYear;
+    for (const j in game.space.planets) {
+      const planet = game.space.planets[j];
       if (planet.unlocked && !planet.reached) {
         planet.routeDays = Math.max(
           0,
@@ -898,22 +902,22 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     }
 
     while (maxYearsShattered > 0) {
-      var remainingYearsInCurrentCycle = Math.min(
+      const remainingYearsInCurrentCycle = Math.min(
         cal.yearsPerCycle - cal.cycleYear,
         maxYearsShattered,
       );
-      var remainingDaysInCurrentCycle =
+      const remainingDaysInCurrentCycle =
         (remainingYearsInCurrentCycle - 1) * daysPerYear +
         remainingDaysInFirstYear;
-      var remainingTicksInCurrentCycle =
+      const remainingTicksInCurrentCycle =
         remainingDaysInCurrentCycle * cal.ticksPerDay;
 
       // ShatterTC gain
       if (shatterTCGain > 0) {
         // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
-        var limits = {};
+        const limits = {};
         for (let j = 0; j < game.resPool.resources.length; j++) {
-          var res = game.resPool.resources[j];
+          const res = game.resPool.resources[j];
           limits[res.name] = Math.max(
             res.value,
             res.maxValue || Number.POSITIVE_INFINITY,
@@ -933,7 +937,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
           );
         }
         for (let j = 0; j < game.resPool.resources.length; j++) {
-          var res = game.resPool.resources[j];
+          const res = game.resPool.resources[j];
           res.value = Math.min(res.value, limits[res.name]);
         }
         game.bld.cacheCathPollutionPerTick();
@@ -975,6 +979,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     });
     this.updateQueue();
   }
+
   /*
     shatterInGroupCycles does this:
     1) indepenently calculates space travel
@@ -991,26 +996,26 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       this.shatter(1);
       return;
     }
-    var maxYearsShattered = amt;
+    let maxYearsShattered = amt;
 
-    var game = this.game;
-    var cal = game.calendar;
-    var startYear = cal.year;
-    var endYear = cal.year + amt;
+    const game = this.game;
+    const cal = game.calendar;
+    const startYear = cal.year;
+    const endYear = cal.year + amt;
 
-    var routeSpeed = game.getEffect("routeSpeed") || 1;
-    var shatterTCGain =
+    const routeSpeed = game.getEffect("routeSpeed") || 1;
+    const shatterTCGain =
       game.getEffect("shatterTCGain") * (1 + game.getEffect("rrRatio"));
-    var triggersOrderOfTheVoid = game.getEffect("voidResonance") > 0;
+    const triggersOrderOfTheVoid = game.getEffect("voidResonance") > 0;
 
-    var daysPerYear = cal.daysPerSeason * cal.seasonsPerYear;
-    var remainingDaysInFirstYear =
+    const daysPerYear = cal.daysPerSeason * cal.seasonsPerYear;
+    let remainingDaysInFirstYear =
       cal.daysPerSeason * (cal.seasonsPerYear - cal.season) - cal.day;
-    var remainingDaysInFirstYearSaved = remainingDaysInFirstYear;
+    const remainingDaysInFirstYearSaved = remainingDaysInFirstYear;
     cal.day = 0;
     cal.season = 0;
-    var aiLevel = this.game.bld.get("aiCore").effects["aiLevel"];
-    var aiApocalypseLevel = 0;
+    const aiLevel = this.game.bld.get("aiCore").effects["aiLevel"];
+    let aiApocalypseLevel = 0;
     if (
       aiLevel > 14 &&
       this.game.science.getPolicy("transkittenism").researched != true &&
@@ -1019,11 +1024,11 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       //if amt == 1 we just use usual onNewYear calendar function
       aiApocalypseLevel = aiLevel - 14;
     }
-    var aiDestructionMod = -Math.min(1, aiApocalypseLevel * 0.01);
+    const aiDestructionMod = -Math.min(1, aiApocalypseLevel * 0.01);
     // Space ETA
-    var remainingDays = remainingDaysInFirstYear + (amt - 1) * daysPerYear;
-    for (var j in game.space.planets) {
-      var planet = game.space.planets[j];
+    const remainingDays = remainingDaysInFirstYear + (amt - 1) * daysPerYear;
+    for (const j in game.space.planets) {
+      const planet = game.space.planets[j];
       if (planet.unlocked && !planet.reached) {
         planet.routeDays = Math.max(
           0,
@@ -1031,14 +1036,14 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
         );
       }
     }
-    var remainingCyclesYears = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const remainingCyclesYears = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     if (maxYearsShattered % 50 == 0) {
-      for (j in remainingCyclesYears) {
+      for (const j in remainingCyclesYears) {
         remainingCyclesYears[j] = maxYearsShattered / 10;
       }
     } else {
-      var wholeCycleYears = maxYearsShattered - (maxYearsShattered % 50);
-      for (j in remainingCyclesYears) {
+      const wholeCycleYears = maxYearsShattered - (maxYearsShattered % 50);
+      for (const j in remainingCyclesYears) {
         remainingCyclesYears[j] = wholeCycleYears / 10;
       }
       maxYearsShattered -= wholeCycleYears;
@@ -1059,16 +1064,16 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       }
     }
     maxYearsShattered = amt;
-    var startingCycleNum = cal.cycle;
-    for (var cycleNum = 0; cycleNum < cal.cyclesPerEra; cycleNum++) {
-      var yearsInCurrentCycle =
+    const startingCycleNum = cal.cycle;
+    for (let cycleNum = 0; cycleNum < cal.cyclesPerEra; cycleNum++) {
+      const yearsInCurrentCycle =
         remainingCyclesYears[(cycleNum + startingCycleNum) % 10];
       if (!yearsInCurrentCycle) {
         continue;
       }
-      var daysInCurrentCycle =
+      const daysInCurrentCycle =
         (yearsInCurrentCycle - 1) * daysPerYear + remainingDaysInFirstYear;
-      var ticksInCurrentCycle = daysInCurrentCycle * cal.ticksPerDay;
+      const ticksInCurrentCycle = daysInCurrentCycle * cal.ticksPerDay;
 
       // ShatterTC gain
       if (shatterTCGain > 0) {
@@ -1077,15 +1082,16 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
           aiApocalypseLevel = 0;
         }
         // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
-        var limits = {};
-        var delta = {};
+        const limits = {};
+        const delta = {};
+        let resLimit;
         for (let j = 0; j < game.resPool.resources.length; j++) {
-          var res = game.resPool.resources[j];
-          var resLimit = Math.max(
+          const res = game.resPool.resources[j];
+          resLimit = Math.max(
             res.value,
             res.maxValue || Number.POSITIVE_INFINITY,
           );
-          var deltaRes = game.resPool.addRes(
+          const deltaRes = game.resPool.addRes(
             res,
             game.getResourcePerTick(res.name, true) *
               ticksInCurrentCycle *
@@ -1104,7 +1110,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
           );
         }
         for (let j = 0; j < game.resPool.resources.length; j++) {
-          var res = game.resPool.resources[j];
+          const res = game.resPool.resources[j];
           /*
                     if resource can be destroyed by ai:
                         1) and isn't overcapped, and production would cause it to be capped for each year, decrease the cap
@@ -1114,7 +1120,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
                     */
           if (aiApocalypseLevel && res.aiCanDestroy) {
             //console.log(res.name);
-            var oldVal = res.value - delta[res.name];
+            const oldVal = res.value - delta[res.name];
             delta[res.name] /= yearsInCurrentCycle || 1;
             if (
               resLimit == res.MaxValue &&
@@ -1127,7 +1133,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
             } else if (!res.maxValue) {
               delta[res.name] = Math.max(delta[res.name], 0);
               //using sum of geometrical progression:
-              var decreaseOfDelta =
+              const decreaseOfDelta =
                 (-delta[res.name] *
                   (1 -
                     Math.abs(
@@ -1199,6 +1205,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     });
     this.updateQueue();
   }
+
   compareShatterTime(
     shatters,
     times,
@@ -1206,12 +1213,18 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     ignoreShatterInCycles,
     ignoreGroupCycles,
   ) {
+    let oldShatterD1 = new Date();
+    let oldShatterD2 = new Date();
+    let newShatterD1 = new Date();
+    let newShatterD2 = new Date();
+    let new1ShatterD1 = new Date();
+    let new1ShatterD2 = new Date();
     if (!ignoreOldFunction) {
-      var oldShatterD1 = new Date();
-      for (var i = 0; i < times; i++) {
+      oldShatterD1 = new Date();
+      for (let i = 0; i < times; i++) {
         this.shatter(shatters);
       }
-      var oldShatterD2 = new Date();
+      oldShatterD2 = new Date();
       //Average time in milliseconds to resolve 1 batch of *shatters* shatters, averaged across *times* trials
       console.log(
         "Old shatter average = " +
@@ -1220,11 +1233,11 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       );
     }
     if (!ignoreGroupCycles) {
-      var newShatterD1 = new Date();
-      for (var i = 0; i < times; i++) {
+      newShatterD1 = new Date();
+      for (let i = 0; i < times; i++) {
         this.shatterInGroupCycles(shatters);
       }
-      var newShatterD2 = new Date();
+      newShatterD2 = new Date();
       console.log(
         "Group shatter average = " +
           (newShatterD2.getTime() - newShatterD1.getTime()) / times +
@@ -1233,11 +1246,11 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     }
     if (!ignoreShatterInCycles) {
       //shatterInCycles is currently deprecated
-      var new1ShatterD1 = new Date();
-      for (var i = 0; i < times; i++) {
+      new1ShatterD1 = new Date();
+      for (let i = 0; i < times; i++) {
         this.shatterInCycles(shatters);
       }
-      var new1ShatterD2 = new Date();
+      new1ShatterD2 = new Date();
       console.log(
         "Cycle shatter average = " +
           (new1ShatterD2.getTime() - new1ShatterD1.getTime()) / times +
@@ -1262,8 +1275,9 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       );
     }
   }
+
   unlockAll() {
-    for (var i in this.cfu) {
+    for (const i in this.cfu) {
       this.cfu[i].unlocked = true;
     }
     this.game.msg("All time upgrades are unlocked");
@@ -1271,8 +1285,8 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
 
   undo(data) {
     if (data.action === "buildCFU") {
-      var bld = this.getCFU(data.metaId);
-      var props = {
+      const bld = this.getCFU(data.metaId);
+      const props = {
         id: bld.name,
         name: bld.label,
         description: bld.description,
@@ -1281,7 +1295,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       props.controller = new classes.ui.time.ChronoforgeBtnController(
         this.game,
       );
-      var model = props.controller.fetchModel(props);
+      const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
         model,
@@ -1289,15 +1303,15 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
         false /*requireSellLink*/,
       );
     } else if (data.action === "buildVSU") {
-      var bld = this.getVSU(data.metaId);
-      var props = {
+      const bld = this.getVSU(data.metaId);
+      const props = {
         id: bld.name,
         name: bld.label,
         description: bld.description,
         building: bld.name,
       };
       props.controller = new classes.ui.time.VoidSpaceBtnController(this.game);
-      var model = props.controller.fetchModel(props);
+      const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
         model,
@@ -1306,17 +1320,17 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       );
     } else if (data.action === "fixCryochamber") {
       //Update the building metadata:
-      var controller = new classes.ui.time.FixCryochamberBtnController(
+      const controller = new classes.ui.time.FixCryochamberBtnController(
         this.game,
       );
-      var amtFixed = controller.undoFixCryochambers(data.val);
+      const amtFixed = controller.undoFixCryochambers(data.val);
 
       //Update resource amounts (full refund):
-      var prices = controller.getPrices({} /*model*/); //Due to how it's implemented, we can get away with using an empty object as our model
-      var resPool = this.game.resPool;
+      const prices = controller.getPrices({} /*model*/); //Due to how it's implemented, we can get away with using an empty object as our model
+      const resPool = this.game.resPool;
       prices.forEach(function (priceLine) {
         //priceLine has the form {name: string, val: number}
-        var refundVal = resPool.addResEvent(
+        const refundVal = resPool.addResEvent(
           priceLine.name,
           priceLine.val * amtFixed,
         );
