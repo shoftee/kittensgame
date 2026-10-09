@@ -24,62 +24,10 @@ var buyType = "";
  * The next file to check is `game.js`
  */
 
-class ContentRowRenderer {
-  twoRows = false; //by default every tab/panel has one row only
-
-  leftRow = null;
-  rightRow = null;
-  /** @type {HTMLElement} */
-  content = null;
-
-  initRenderer(content) {
-    this.content = content;
-
-    if (this.twoRows) {
-      var table = dojo.create(
-        "table",
-        {
-          cellpadding: "0",
-          cellspacing: "0",
-          style: { width: "100%" },
-        },
-        content,
-      );
-      var tr = dojo.create("tr", {}, table);
-      this.leftRow = dojo.create("td", { style: { verticalAlign: "top" } }, tr);
-      this.rightRow = dojo.create(
-        "td",
-        { style: { verticalAlign: "top" } },
-        tr,
-      );
-    }
-  }
-
-  /**
-   * Get a DOM Node container for an array element with a given index, starting with 0
-   */
-  getElementContainer(id) {
-    if (!this.twoRows) {
-      return this.content;
-    }
-
-    if (id % 2 == 0) {
-      return this.leftRow;
-    } else {
-      return this.rightRow;
-    }
-  }
-}
-
-registerClass(
-  "com.nuclearunicorn.game.ui.ContentRowRenderer",
-  ContentRowRenderer,
-);
-
 /**
  * Tab
  */
-class Tab extends com.nuclearunicorn.game.ui.ContentRowRenderer {
+class Tab {
   game = null;
 
   tabId = null;
@@ -97,7 +45,6 @@ class Tab extends com.nuclearunicorn.game.ui.ContentRowRenderer {
   }
 
   constructor(opts, game) {
-    super();
     this.tabName = opts.name;
     this.tabId = opts.id;
 
@@ -108,7 +55,6 @@ class Tab extends com.nuclearunicorn.game.ui.ContentRowRenderer {
     this.children.forEach(function (e, i) {
       e.render(tabContainer);
     });
-    this.initRenderer(tabContainer);
   }
 
   update() {
