@@ -12,50 +12,6 @@ var buyType = "";
  */
 
 /**
- * Tab
- */
-class Tab {
-  game = null;
-
-  tabId = null;
-  tabName = null;
-  domNode = null;
-  visible = true;
-
-  children = [];
-
-  addChild(child) {
-    if (!child) {
-      throw "Child can't be null";
-    }
-    this.children.push(child);
-  }
-
-  constructor(opts, game) {
-    this.tabName = opts.name;
-    this.tabId = opts.id;
-
-    this.game = game;
-  }
-
-  render(tabContainer) {
-    this.children.forEach(function (e, i) {
-      e.render(tabContainer);
-    });
-  }
-
-  update() {
-    this.children.forEach(function (e, i) {
-      e.update();
-    });
-  }
-
-  updateTab() {}
-}
-
-registerClass("com.nuclearunicorn.game.ui.tab", Tab);
-
-/**
  * Tooltip utils.
  *
  * {

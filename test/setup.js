@@ -121,6 +121,7 @@ try {
   };
 
   require("../core");
+  require("../src/components/Tab.ts");
   require("../src/console.ts");
   require("../src/managers/TabManager.ts");
   require("../src/components/ButtonController.tsx");

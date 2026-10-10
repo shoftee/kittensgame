@@ -2003,10 +2003,6 @@ interface BuildingGroup {
  */
 interface TabView {
   game: GamePage;
-  children: { render(container: HTMLElement): void; update(): void }[];
-  addChild(child: object): void;
-  /** Tab base */
-  buttons: { update(): void }[];
   tabId: string | null;
   tabName: string | null;
   domNode: HTMLElement | null;
@@ -2014,7 +2010,6 @@ interface TabView {
   render(tabContainer: HTMLElement): void;
   update(): void;
   updateTab(): void;
-  addButton(button: object): void;
 }
 
 interface SpaceManager extends TabManager {
