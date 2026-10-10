@@ -3167,6 +3167,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       this.pollutionEffects["catnipPollutionRatio"] = -0.75;
     }
   }
+
   update() {
     let rerender = false;
     for (let i = 0; i < this.buildingsData.length; i++) {
@@ -3309,6 +3310,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.cathPollution = 0;
     this.cathPollutionPerTick = 0;
   }
+
   //pollution functions:
   getCleanEnergy() {
     const solarFarm = this.getBuildingExt("pasture").meta;
@@ -3328,6 +3330,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     cleanEnergyProduced += sattelite.effects["energyProduction"] * sattelite.on;
     return cleanEnergyProduced;
   }
+
   getPollutingEnergy() {
     const magneto = this.getBuildingExt("magneto").meta;
     const steamworks = this.getBuildingExt("steamworks").meta;
@@ -3336,6 +3339,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       steamworks.effects["energyProduction"] * steamworks.on;
     return polutinEnergy;
   }
+
   getCleanEnergyProdRatio() {
     if (!(this.getCleanEnergy() + this.getPollutingEnergy())) {
       return 0;
@@ -3345,6 +3349,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       (this.getCleanEnergy() + this.getPollutingEnergy())
     );
   }
+
   getPollutionRatio() {
     return 1 - this.getCleanEnergyProdRatio() / 2;
   }
@@ -3475,6 +3480,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       this.game.getEffect("cathPollutionPerTickCon")
     );
   }
+
   cacheCathPollutionPerTick() {
     //Avoid NaN errors if cathPollution is infinite by setting dissipation to 0
     const dissipation = isFinite(this.cathPollution)
@@ -3483,6 +3489,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.cathPollutionPerTick =
       this.getUndissipatedPollutionPerTick() - dissipation;
   }
+
   getEquilibriumPollution() {
     //returns pollution value at which pollutionDissipationRatio will make pollutionPerTick equal to 0, or -1 if such value doesn't exits
     if (this.pollutionEffects["pollutionDissipationRatio"]) {
@@ -3501,12 +3508,14 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       return -1;
     }
   }
+
   setEquilibriumPollution() {
     const equilibriumPollution = this.getEquilibriumPollution();
     if (equilibriumPollution != -1) {
       this.cathPollution = equilibriumPollution;
     }
   }
+
   cathPollutionFastForward(ticks, simplified) {
     if (simplified || !this.pollutionEffects["pollutionDissipationRatio"]) {
       this.cathPollution += this.cathPollutionPerTick * ticks;
@@ -3525,6 +3534,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       );
     }
   }
+
   gflopsFastForward(ticks) {
     const game = this.game;
     const aiCore = this.get("aiCore");
@@ -3713,12 +3723,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.game.upgrade({ buildings: [bld.name] });
     this.game.upgrade(bld.upgrades);
     this.game.render();
-  } /*,
-
-	refund: function(bldId, amt, refundPercentage){
-		refundPercentage = refundPercentage || 0.5;
-
-	}*/
+  }
 }
 
 registerClass("classes.managers.BuildingsManager", BuildingsManager);
