@@ -2725,11 +2725,7 @@ class GamePage {
 
   //update winter catnip consumption for the UI every 5-10 seconds to avoid calculating it every tick
   updateWinterCatnip() {
-    this.winterCatnipPerTick = this.calcResourcePerTick("catnip", {
-      modifiers: {
-        catnip: 0.25,
-      },
-    }); //calculate estimate winter per tick for catnip;
+    this.winterCatnipPerTick = this.calcResourcePerTick("catnip"); //calculate estimate winter per tick for catnip;
   }
 
   heartbeat() {
@@ -3788,10 +3784,9 @@ class GamePage {
    * below recomputes the same thing as a displayable breakdown - the two must be
    * kept in step by hand.
    * @param {ResourceName|PseudoResourceName} resName
-   * @param {any} [_season] - season override; the current one is used otherwise
    * @returns {number} 0 rather than NaN when the maths degenerates
    */
-  calcResourcePerTick(resName, _season) {
+  calcResourcePerTick(resName) {
     const res = this.resPool.get(resName);
 
     // BUILDING PerTickBase
@@ -4043,11 +4038,9 @@ class GamePage {
   /**
    * Generates a stack of resource modifiers. (TODO: use it with resource per tick calculation logic)
    * @param {ResourceName|PseudoResourceName} resName
-   * @param {boolean} [_calcAutomatedEffect]
-   * @param {any} [_season]
    * @returns {ResStack} undefined for an unknown resource
    */
-  getResourcePerTickStack(resName, _calcAutomatedEffect, _season) {
+  getResourcePerTickStack(resName) {
     /** @type {ResStack} */
     const stack = [];
 
