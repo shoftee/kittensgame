@@ -1,3 +1,4 @@
+import WReligionTab from "../components/religion/WReligionTab";
 import { Tab } from "../components/Tab";
 
 export class ReligionTab extends Tab {

@@ -1,3 +1,4 @@
+import WWorkshopTab from "../components/workshop/WWorkshopTab";
 import { Tab } from "../components/Tab";
 
 export class Workshop extends Tab {

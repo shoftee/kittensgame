@@ -25,13 +25,4 @@ const WScienceTab: React.FC = () => {
     </ForceUpdateProvider>
   );
 };
-
-declare global {
-  interface Window {
-    WScienceTab: typeof WScienceTab;
-  }
-}
-
-window.WScienceTab = WScienceTab;
-
 export default WScienceTab;

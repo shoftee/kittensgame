@@ -1,3 +1,4 @@
+import WBuildingsTab from "../components/buildings/WBuildingsTab";
 import { Tab } from "../components/Tab";
 
 export class BuildingsTab extends Tab {

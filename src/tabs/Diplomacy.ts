@@ -1,3 +1,4 @@
+import WTradeTab from "../components/trade/WTradeTab";
 import { Tab } from "../components/Tab";
 
 export class Diplomacy extends Tab {

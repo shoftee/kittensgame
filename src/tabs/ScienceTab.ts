@@ -1,3 +1,4 @@
+import WScienceTab from "../components/science/WScienceTab";
 import { Tab } from "../components/Tab";
 
 export class ScienceTab extends Tab {

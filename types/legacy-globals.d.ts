@@ -135,17 +135,7 @@ declare function renderSync(
 /** Components already migrated to React.FC */
 declare var WApp: any;
 declare var WTabBar: any;
-declare var WChallengesTab: any;
-declare var WTradeTab: any;
-declare var WTimeTab: any;
-declare var WAchievementsTab: any;
-declare var WStatsTab: any;
-declare var WScienceTab: any;
-declare var WSpaceTab: any;
-declare var WReligionTab: any;
-declare var WWorkshopTab: any;
 declare var WVillageTab: any;
-declare var WBuildingsTab: any;
 
 /** mitt (vendored, lib/mitt.js) — tiny pub/sub bus */
 declare var mitt: <T = any>(

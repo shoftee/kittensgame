@@ -54,13 +54,4 @@ const WStatsTab: React.FC = () => {
     </div>
   );
 };
-
-declare global {
-  interface Window {
-    WStatsTab: typeof WStatsTab;
-  }
-}
-
-window.WStatsTab = WStatsTab;
-
 export default WStatsTab;

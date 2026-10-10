@@ -1,3 +1,4 @@
+import WTimeTab from "../components/time/WTimeTab";
 import { Tab } from "../components/Tab";
 
 export class TimeTab extends Tab {

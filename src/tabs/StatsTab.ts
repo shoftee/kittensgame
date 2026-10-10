@@ -1,3 +1,4 @@
+import WStatsTab from "../components/stats/WStatsTab";
 import { Tab } from "../components/Tab";
 
 export class StatsTab extends Tab {
@@ -5,7 +6,7 @@ export class StatsTab extends Tab {
     if (!this.reactRoot) {
       this.reactRoot = createRoot(container);
     }
-    renderSync(this.reactRoot, $r(WStatsTab, { game: this.game }));
+    renderSync(this.reactRoot, $r(WStatsTab));
   }
 }
 

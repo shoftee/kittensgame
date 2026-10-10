@@ -36,13 +36,4 @@ const WSpaceTab: React.FC = () => {
     </ForceUpdateProvider>
   );
 };
-
-declare global {
-  interface Window {
-    WSpaceTab: typeof WSpaceTab;
-  }
-}
-
-window.WSpaceTab = WSpaceTab;
-
 export default WSpaceTab;

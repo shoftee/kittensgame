@@ -1,3 +1,4 @@
+import WAchievementsTab from "../components/achievements/WAchievementsTab";
 import { Tab } from "../components/Tab";
 
 export class AchTab extends Tab {

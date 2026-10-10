@@ -1,3 +1,4 @@
+import WSpaceTab from "../components/space/WSpaceTab";
 import { Tab } from "../components/Tab";
 
 export class SpaceTab extends Tab {
