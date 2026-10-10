@@ -245,26 +245,27 @@ class Calendar {
     this.observeClear();
     this.game.stats.getStat("eventsObserved").val++;
 
-    var celestialBonus = this.game.workshop.get("celestialMechanics").researched
+    const celestialBonus = this.game.workshop.get("celestialMechanics")
+      .researched
       ? this.game.ironWill
         ? 1.6
         : 1.2
       : 1;
-    var sciBonus =
+    let sciBonus =
       25 * celestialBonus * (1 + this.game.getEffect("scienceRatio"));
-    var isSilent = this.game.workshop.get("seti").researched;
+    const isSilent = this.game.workshop.get("seti").researched;
 
     if (this.game.science.get("astronomy").researched) {
-      var timeRatioBonus = 1 + this.game.getEffect("timeRatio") * 0.25;
-      var chanceRatio =
+      const timeRatioBonus = 1 + this.game.getEffect("timeRatio") * 0.25;
+      const chanceRatio =
         (this.game.prestige.getPerk("chronomancy").researched ? 1.1 : 1) *
         timeRatioBonus;
-      var eventChance =
+      let eventChance =
         (0.0025 + this.game.getEffect("starEventChance")) * chanceRatio;
       if (this.game.prestige.getPerk("astromancy").researched) {
         eventChance *= 2;
       }
-      var starcharts =
+      const starcharts =
         eventChance <= 1
           ? 1
           : Math.floor(eventChance) +
@@ -273,7 +274,7 @@ class Calendar {
               ? 1
               : 0);
       sciBonus *= starcharts;
-      var sciGain = this.game.resPool.addResEvent("science", sciBonus);
+      const sciGain = this.game.resPool.addResEvent("science", sciBonus);
 
       if (sciGain > 0 && !isSilent) {
         this.game.msg(
@@ -292,7 +293,7 @@ class Calendar {
       }
       this.game.resPool.addResEvent("starchart", starcharts);
     } else {
-      var sciGain = this.game.resPool.addResEvent("science", sciBonus);
+      const sciGain = this.game.resPool.addResEvent("science", sciBonus);
 
       if (sciGain > 0 && !isSilent) {
         this.game.msg(
@@ -308,8 +309,8 @@ class Calendar {
   observeTimeout() {
     this.observeClear();
 
-    var autoChance = this.getAstroEventAutoChance();
-    var rand = this.game.rand(100);
+    const autoChance = this.getAstroEventAutoChance();
+    const rand = this.game.rand(100);
     if (rand <= autoChance * 100) {
       this.observeHandler();
     }
@@ -321,10 +322,10 @@ class Calendar {
 
   cycleEffectsBasics(effects, building_name) {
     if (this.game.prestige.getPerk("numerology").researched) {
-      var list_effects_cycle = this.cycles[this.cycle].effects;
+      const list_effects_cycle = this.cycles[this.cycle].effects;
 
-      for (var effect in effects) {
-        var effect_cycle = building_name + "-" + effect;
+      for (const effect in effects) {
+        const effect_cycle = building_name + "-" + effect;
         if (typeof list_effects_cycle[effect_cycle] !== "undefined") {
           effects[effect] *= list_effects_cycle[effect_cycle];
         }
@@ -343,10 +344,11 @@ class Calendar {
       this.game.prestige.getPerk("numeromancy").researched &&
       this.game.calendar.festivalDays
     ) {
-      var list_festivalEffects_cycle = this.cycles[this.cycle].festivalEffects;
+      const list_festivalEffects_cycle =
+        this.cycles[this.cycle].festivalEffects;
 
-      for (var effect in effects) {
-        var effect_cycle = effect;
+      for (const effect in effects) {
+        const effect_cycle = effect;
         if (typeof list_festivalEffects_cycle[effect_cycle] !== "undefined") {
           effects[effect] *= list_festivalEffects_cycle[effect_cycle];
           effects[effect] *= 1 + this.game.getEffect("festivalRatio");
@@ -368,12 +370,12 @@ class Calendar {
 
   // Returns a number in the interval [0,1]
   getAstroEventAutoChance() {
-    var game = this.game;
+    const game = this.game;
     if (game.workshop.get("seti").researched) {
       return 1;
     }
     // Else, no SETI, so calculate based on Observatories:
-    var autoChance = game.getEffect("starAutoSuccessChance");
+    let autoChance = game.getEffect("starAutoSuccessChance");
     if (game.prestige.getPerk("astromancy").researched) {
       autoChance *= 2;
     }
@@ -397,12 +399,13 @@ class Calendar {
    * @param message whether to show a log message for unicorn arrivals.
    */
   giveAlicornmancyYearlyUnicorns(numTwoYears, message) {
-    var hasAlicornmancy = this.game.prestige.getPerk("alicornmancy").researched;
-    var hasPacifism = this.game.challenges.isActive("pacifism");
-    var hasAnimal = this.game.science.get("animal").researched;
-    var unicorns = this.game.resPool.get("unicorns");
+    const hasAlicornmancy =
+      this.game.prestige.getPerk("alicornmancy").researched;
+    const hasPacifism = this.game.challenges.isActive("pacifism");
+    const hasAnimal = this.game.science.get("animal").researched;
+    const unicorns = this.game.resPool.get("unicorns");
     if (hasAlicornmancy && hasPacifism && hasAnimal && unicorns.value < 2) {
-      var delta = Math.min(2 - unicorns.value, numTwoYears);
+      const delta = Math.min(2 - unicorns.value, numTwoYears);
       this.game.resPool.addResEvent("unicorns", delta);
       if (message) {
         this.game.msg($I("calendar.msg.unicorn"));
@@ -419,7 +422,7 @@ class Calendar {
   }
 
   darkFutureYears(withImpedance) {
-    var darkFutureActualBeginning =
+    const darkFutureActualBeginning =
       this.darkFutureBeginning +
       (withImpedance ? this.game.getEffect("timeImpedance") : 0);
     return this.year - darkFutureActualBeginning;
@@ -433,12 +436,12 @@ class Calendar {
       }
     }
 
-    var previousIntDay = Math.floor(this.day);
-    var timeAccelerationRatio = this.game.timeAccelerationRatio();
+    const previousIntDay = Math.floor(this.day);
+    const timeAccelerationRatio = this.game.timeAccelerationRatio();
     this.day += (1 + timeAccelerationRatio) / this.ticksPerDay;
     this._roundToCentiday();
 
-    var ticksPerYear =
+    const ticksPerYear =
       this.ticksPerDay * this.daysPerSeason * this.seasonsPerYear;
     if (this.day < 0) {
       this.game.time.flux -= 1 / (1 + timeAccelerationRatio) / ticksPerYear;
@@ -450,8 +453,8 @@ class Calendar {
       return;
     }
 
-    var newSeason = false;
-    var newYear = false;
+    let newSeason = false;
+    let newYear = false;
     if (this.day >= this.daysPerSeason) {
       this.day -= this.daysPerSeason;
       this._roundToCentiday();
@@ -459,7 +462,9 @@ class Calendar {
       newSeason = true;
 
       // Temporal paradox
-      var temporalParadoxChance = this.game.getEffect("temporalParadoxChance");
+      const temporalParadoxChance = this.game.getEffect(
+        "temporalParadoxChance",
+      );
       if (Math.random() < temporalParadoxChance) {
         this.day = -10 - this.game.getEffect("temporalParadoxDay");
       }
@@ -518,11 +523,11 @@ class Calendar {
       }
     }
 
-    var timeRatioBonus = 1 + this.game.getEffect("timeRatio") * 0.25;
-    var chanceRatio =
+    const timeRatioBonus = 1 + this.game.getEffect("timeRatio") * 0.25;
+    const chanceRatio =
       (this.game.prestige.getPerk("chronomancy").researched ? 1.1 : 1) *
       timeRatioBonus;
-    var unicornChanceRatio =
+    const unicornChanceRatio =
       (this.game.prestige.getPerk("unicornmancy").researched ? 1.1 : 1) *
       timeRatioBonus;
 
@@ -555,7 +560,7 @@ class Calendar {
     }
     //------------------------- astronomical events -------------------------
     if (this.getAreAstroEventsUnlocked()) {
-      var eventChance =
+      let eventChance =
         (0.0025 + this.game.getEffect("starEventChance")) * chanceRatio;
       if (this.game.prestige.getPerk("astromancy").researched) {
         eventChance *= 2;
@@ -590,35 +595,38 @@ class Calendar {
     }
 
     //------------------------- meteors -------------------------
-    var iwChance = 0;
+    let iwChance = 0;
     if (this.game.ironWill) {
       iwChance = 40; // +0.4 additional chance of falling meteors
     }
 
-    var baseChance = 10 * chanceRatio;
+    const baseChance = 10 * chanceRatio;
     if (
       this.game.rand(10000) < baseChance + iwChance &&
       this.game.science.get("mining").researched
     ) {
       // 0.1% chance of meteors
 
-      var mineralsAmt = 50 + 25 * this.game.getEffect("mineralsRatio");
-      var minerologyBonus = this.game.getEffect("academyMeteorBonus");
+      let mineralsAmt = 50 + 25 * this.game.getEffect("mineralsRatio");
+      const minerologyBonus = this.game.getEffect("academyMeteorBonus");
 
       if (this.game.ironWill) {
         mineralsAmt += mineralsAmt * 0.1; // +10% of minerals for iron will
         mineralsAmt *= 1 + this.game.getEffect("mineralsPolicyRatio") / 3;
       }
       mineralsAmt *= 1 + minerologyBonus;
-      var mineralsGain = this.game.resPool.addResEvent("minerals", mineralsAmt);
+      const mineralsGain = this.game.resPool.addResEvent(
+        "minerals",
+        mineralsAmt,
+      );
 
-      var sciGain = 0;
+      let sciGain = 0;
       if (this.game.workshop.get("celestialMechanics").researched) {
-        var sciBonus = 15 * (1 + this.game.getEffect("scienceRatio"));
+        let sciBonus = 15 * (1 + this.game.getEffect("scienceRatio"));
         sciBonus *= 1 + minerologyBonus;
         sciGain = this.game.resPool.addResEvent("science", sciBonus);
       }
-      var ironGain = 0;
+      let ironGain = 0;
       if (this.game.workshop.get("prospecting").researched) {
         ironGain = this.game.resPool.addResEvent(
           "iron",
@@ -627,7 +635,7 @@ class Calendar {
       }
 
       if (mineralsGain > 0 || sciGain > 0 || ironGain > 0) {
-        var meteorMsg = $I("calendar.msg.meteor");
+        let meteorMsg = $I("calendar.msg.meteor");
 
         if (mineralsGain > 0) {
           meteorMsg +=
@@ -659,8 +667,8 @@ class Calendar {
 
     //------------------------- 0.035% chance of spawning unicorns in pacifism -----------------
     if (this.game.challenges.isActive("pacifism")) {
-      var animal = this.game.science.get("animal");
-      var unicorns = this.game.resPool.get("unicorns");
+      const animal = this.game.science.get("animal");
+      const unicorns = this.game.resPool.get("unicorns");
       if (
         this.game.rand(100000) <= 17 * unicornChanceRatio &&
         unicorns.value < 2 &&
@@ -671,11 +679,11 @@ class Calendar {
       }
     }
     //------------------------- 0.035% chance of spawning unicorns in Iron Will -----------------
-    var zebras = this.game.resPool.get("zebras");
+    const zebras = this.game.resPool.get("zebras");
 
     if (this.game.ironWill) {
-      var archery = this.game.science.get("archery");
-      var unicorns = this.game.resPool.get("unicorns");
+      const archery = this.game.science.get("archery");
+      const unicorns = this.game.resPool.get("unicorns");
       if (
         this.game.rand(100000) <= 17 * unicornChanceRatio &&
         unicorns.value < 2 &&
@@ -689,7 +697,7 @@ class Calendar {
         this.game.resPool.addResEvent("zebras", 1);
         this.game.msg($I("calendar.msg.zebra.hunter"));
       } else if (zebras.value > 0 && zebras.value < zebras.maxValue) {
-        var chanceModifier =
+        const chanceModifier =
           this.game.workshop.getZebraUpgrade("darkBrew").researched &&
           this.festivalDays
             ? 2 + this.game.getEffect("festivalArrivalRatio")
@@ -701,7 +709,7 @@ class Calendar {
         }
       }
     } else {
-      var zTreshold = 0;
+      let zTreshold = 0;
       if (this.game.prestige.getPerk("zebraDiplomacy").researched) {
         zTreshold = Math.floor(0.1 * zebras.maxValue); // 5 - 10% of hunters will stay
       }
@@ -721,12 +729,12 @@ class Calendar {
     // TODO: maybe it is a good idea to start moving daily events to json metadata
     //-------------------------  -------------------
 
-    var riftChance = this.game.getEffect("riftChance"); // 5 OPTK
+    const riftChance = this.game.getEffect("riftChance"); // 5 OPTK
     if (this.game.rand(10000) < riftChance * 10000 * unicornChanceRatio) {
       // 10% of ziggurat buildings bonus
-      var unicornBonus =
+      const unicornBonus =
         500 * (1 + this.game.getEffect("unicornsRatioReligion") * 0.1);
-      var unicornsGain = this.game.resPool.addResEvent(
+      const unicornsGain = this.game.resPool.addResEvent(
         "unicorns",
         unicornBonus,
       );
@@ -740,12 +748,12 @@ class Calendar {
       }
     }
     //----------------------------------------------
-    var aliChance = this.game.getEffect("alicornChance"); // 0.2 OPTK
+    let aliChance = this.game.getEffect("alicornChance"); // 0.2 OPTK
     aliChance *=
       1 +
       this.game.getLimitedDR(this.game.getEffect("alicornPerTickRatio"), 1.2);
     if (this.game.rand(100000) < aliChance * 100000) {
-      var alicornsGain = this.game.resPool.addResEvent("alicorn", 1);
+      const alicornsGain = this.game.resPool.addResEvent("alicorn", 1);
       if (alicornsGain > 0) {
         this.game.msg($I("calendar.msg.alicorn"), "important", "alicornRift");
       }
@@ -756,9 +764,9 @@ class Calendar {
     }
 
     // -------------- ivory meteors ---------------
-    var meteorChance = 0 + this.game.getEffect("ivoryMeteorChance"); // 5 OPTK
+    const meteorChance = 0 + this.game.getEffect("ivoryMeteorChance"); // 5 OPTK
     if (this.game.rand(10000) < meteorChance * 10000 * unicornChanceRatio) {
-      var ivory =
+      const ivory =
         250 +
         this.game.rand(1500) * (1 + this.game.getEffect("ivoryMeteorRatio"));
       this.game.msg(
@@ -772,10 +780,10 @@ class Calendar {
 
     // -------------- Enforce storage limits in Unicorn Tears Challenge ---------------
     if (this.game.challenges.isActive("unicornTears")) {
-      var unicorns = this.game.resPool.get("unicorns");
+      const unicorns = this.game.resPool.get("unicorns");
       if (unicorns.value > unicorns.maxValue) {
         // Unicorns wander away (always in integer amounts!)
-        var amtLost = Math.ceil(unicorns.value - unicorns.maxValue);
+        const amtLost = Math.ceil(unicorns.value - unicorns.maxValue);
         this.game.resPool.addResEvent("unicorns", -amtLost);
         // Mostly a joke way to get T-Mythril, really
         this.game.resPool.addResEvent("tMythril", amtLost * 0.00075); // 1000 unicorns -> 0.75 T-Mythril
@@ -785,10 +793,10 @@ class Calendar {
           ]),
         );
       }
-      var tears = this.game.resPool.get("tears");
+      const tears = this.game.resPool.get("tears");
       if (tears.value > tears.maxValue) {
         // Tears spill out of the container
-        var amtLost = tears.value - tears.maxValue;
+        const amtLost = tears.value - tears.maxValue;
         this.game.resPool.addResEvent("tears", -amtLost);
         // Tears evaporate into a smoky substance
         this.game.bld.cathPollution +=
@@ -799,10 +807,10 @@ class Calendar {
           ]),
         );
       }
-      var alicorns = this.game.resPool.get("alicorn");
+      const alicorns = this.game.resPool.get("alicorn");
       if (alicorns.value > alicorns.maxValue) {
         // Alicorns ascend back into the sky (always in integer amounts!)
-        var amtLost = Math.ceil(alicorns.value - alicorns.maxValue);
+        const amtLost = Math.ceil(alicorns.value - alicorns.maxValue);
         this.game.resPool.addResEvent("alicorn", -amtLost);
         this.game.msg(
           $I("calendar.msg.alicorn.departed", [
@@ -820,29 +828,29 @@ class Calendar {
   }
 
   fastForward(daysOffset) {
-    var timeRatioBonus = 1 + this.game.getEffect("timeRatio") * 0.25;
-    var chanceRatio =
+    const timeRatioBonus = 1 + this.game.getEffect("timeRatio") * 0.25;
+    const chanceRatio =
       (this.game.prestige.getPerk("chronomancy").researched ? 1.1 : 1) *
       timeRatioBonus;
-    var unicornChanceRatio =
+    const unicornChanceRatio =
       (this.game.prestige.getPerk("unicornmancy").researched ? 1.1 : 1) *
       timeRatioBonus;
 
     // Auto observable events
-    var numberEvents = 0,
+    let numberEvents = 0,
       totalNumberOfEvents = 0;
     if (
       this.getAreAstroEventsUnlocked() &&
       !this.game.challenges.isActive("blackSky")
     ) {
       // blackSky should block rare astr. events
-      var eventChance =
+      let eventChance =
         (0.0025 + this.game.getEffect("starEventChance")) * chanceRatio;
       if (this.game.prestige.getPerk("astromancy").researched) {
         eventChance *= 2;
       }
 
-      var autoChance = this.getAstroEventAutoChance();
+      const autoChance = this.getAstroEventAutoChance();
       // console.log("eventChance="+eventChance+", autoChance="+autoChance);
       numberEvents = Math.round(daysOffset * eventChance * autoChance);
       // console.log("number of startcharts="+numberEvents);
@@ -850,14 +858,14 @@ class Calendar {
         this.game.resPool.addResEvent("starchart", numberEvents);
       }
 
-      var celestialBonus = this.game.workshop.get("celestialMechanics")
+      const celestialBonus = this.game.workshop.get("celestialMechanics")
         .researched
         ? this.game.ironWill
           ? 1.6
           : 1.2
         : 1;
 
-      var sciBonus =
+      const sciBonus =
         numberEvents *
         25 *
         celestialBonus *
@@ -868,19 +876,19 @@ class Calendar {
     }
 
     //------------------------- meteors -------------------------
-    var iwChance = 0;
+    let iwChance = 0;
     if (this.game.ironWill) {
       iwChance = 40; // +0.4 additional chance of falling meteors
     }
 
-    var baseChance = 10 * chanceRatio;
+    const baseChance = 10 * chanceRatio;
     if (this.game.science.get("mining").researched) {
       // 0.1% chance of meteors
 
       numberEvents = Math.round((daysOffset * (baseChance + iwChance)) / 10000);
 
-      var mineralsAmt = 50 + 25 * this.game.getEffect("mineralsRatio");
-      var minerologyBonus = this.game.getEffect("academyMeteorBonus");
+      let mineralsAmt = 50 + 25 * this.game.getEffect("mineralsRatio");
+      const minerologyBonus = this.game.getEffect("academyMeteorBonus");
 
       if (this.game.ironWill) {
         mineralsAmt += mineralsAmt * 0.1; // +10% of minerals for iron will
@@ -890,7 +898,7 @@ class Calendar {
       this.game.resPool.addResEvent("minerals", numberEvents * mineralsAmt);
 
       if (this.game.workshop.get("celestialMechanics").researched) {
-        var sciBonus = 15 * (1 + this.game.getEffect("scienceRatio"));
+        const sciBonus = 15 * (1 + this.game.getEffect("scienceRatio"));
         this.game.resPool.addResEvent("science", numberEvents * sciBonus);
       }
 
@@ -907,11 +915,11 @@ class Calendar {
     }
 
     //------------------------- 0.035% chance of spawning unicorns in Iron Will -----------------
-    var zebras = this.game.resPool.get("zebras");
+    const zebras = this.game.resPool.get("zebras");
 
     if (this.game.ironWill) {
-      var archery = this.game.science.get("archery");
-      var unicorns = this.game.resPool.get("unicorns");
+      const archery = this.game.science.get("archery");
+      const unicorns = this.game.resPool.get("unicorns");
 
       if (unicorns.value < 2 && archery.researched) {
         numberEvents = Math.round(
@@ -929,8 +937,8 @@ class Calendar {
     }
     //------------------------- 0.035% chance of spawning unicorns in Pacifism -----------------
     if (this.game.challenges.isActive("pacifism")) {
-      var animal = this.game.science.get("animal");
-      var unicorns = this.game.resPool.get("unicorns");
+      const animal = this.game.science.get("animal");
+      const unicorns = this.game.resPool.get("unicorns");
       if (unicorns.value < 2 && animal.researched) {
         numberEvents = Math.round(
           (daysOffset * 17 * unicornChanceRatio) / 100000,
@@ -942,13 +950,13 @@ class Calendar {
     // TODO: maybe it is a good idea to start moving daily events to json metadata
     //----------------------------------------------
 
-    var riftChance = this.game.getEffect("riftChance"); // 5 OPTK
+    const riftChance = this.game.getEffect("riftChance"); // 5 OPTK
     numberEvents = Math.round(daysOffset * riftChance * unicornChanceRatio);
     this.game.resPool.addResEvent("unicorns", numberEvents * 500);
     totalNumberOfEvents += numberEvents;
 
     //----------------------------------------------
-    var aliChance = this.game.getEffect("alicornChance"); // 0.2 OPTK
+    let aliChance = this.game.getEffect("alicornChance"); // 0.2 OPTK
     aliChance *=
       1 +
       this.game.getLimitedDR(this.game.getEffect("alicornPerTickRatio"), 1.2);
@@ -962,22 +970,22 @@ class Calendar {
     totalNumberOfEvents += numberEvents;
 
     // -------------- ivory meteors ---------------
-    var meteorChance = 0 + this.game.getEffect("ivoryMeteorChance"); //5 OPTK
+    const meteorChance = 0 + this.game.getEffect("ivoryMeteorChance"); //5 OPTK
     numberEvents = Math.round(daysOffset * meteorChance * unicornChanceRatio);
     if (numberEvents) {
-      var ivory =
+      const ivory =
         250 +
         this.game.rand(1500) * (1 + this.game.getEffect("ivoryMeteorRatio"));
       this.game.resPool.addResEvent("ivory", ivory * numberEvents);
     }
     totalNumberOfEvents += numberEvents;
 
-    var yearsOffset = Math.floor(
+    let yearsOffset = Math.floor(
       daysOffset / (this.daysPerSeason * this.seasonsPerYear),
     );
 
     // antimatter
-    var resPool = this.game.resPool;
+    const resPool = this.game.resPool;
     if (resPool.energyProd >= resPool.energyCons) {
       resPool.addResEvent(
         "antimatter",
@@ -985,7 +993,7 @@ class Calendar {
       );
     }
 
-    var beacons = this.game.space.getBuilding("spaceBeacon");
+    const beacons = this.game.space.getBuilding("spaceBeacon");
     beacons.action(beacons, this.game);
     this.game.updateCaches();
     this.game.resPool.addResPerTick(
@@ -994,13 +1002,13 @@ class Calendar {
     );
 
     // not sure if it is a good idea
-    var temporalParadoxChance = this.game.getEffect("temporalParadoxChance");
+    const temporalParadoxChance = this.game.getEffect("temporalParadoxChance");
     if (temporalParadoxChance > 0) {
       // calculate amount of void earned on average per day, then multiply by days and percentage of time in paradox
-      var daysInParadox = 10 + this.game.getEffect("temporalParadoxDay");
-      var daysBetweenParadox =
+      const daysInParadox = 10 + this.game.getEffect("temporalParadoxDay");
+      const daysBetweenParadox =
         daysInParadox + 100 * Math.max(1, 1 / temporalParadoxChance);
-      var percentTimeInParadox = daysInParadox / daysBetweenParadox;
+      const percentTimeInParadox = daysInParadox / daysBetweenParadox;
 
       this.game.resPool.addResEvent(
         "void",
@@ -1014,7 +1022,7 @@ class Calendar {
 
     // Adjust crypto price
     if (this.game.science.get("antimatter").researched) {
-      var logIncrease = this.game.math.loopOrGaussianApproximation(
+      const logIncrease = this.game.math.loopOrGaussianApproximation(
         daysOffset - 1,
         false,
         1.249927083463528e-6,
@@ -1022,7 +1030,7 @@ class Calendar {
         this.game.math.log1p(-1 / 40000),
         this.game.math.log1p(1 / 40000),
         function () {
-          var y = Math.random();
+          const y = Math.random();
           return y < 0.3
             ? this.game.math.log1p((y - 0.3) / (0.3 * 40000))
             : y < 0.6
@@ -1044,7 +1052,7 @@ class Calendar {
     }
 
     // calculate millenium difference
-    var paragon =
+    const paragon =
       Math.floor((this.year + yearsOffset) / 1000) -
       Math.floor(this.year / 1000);
     if (paragon > 0) {
@@ -1052,12 +1060,12 @@ class Calendar {
       this.game.stats.getStat("totalParagon").val += paragon;
     }
     this.game.religion.pactsManager.pactsMilleniumKarmaKittens(paragon);
-    var oldYear = this.year;
+    const oldYear = this.year;
     this.year += yearsOffset;
     this.game.stats.getStat("totalYears").val += yearsOffset;
 
     // how many times did we cross a 2-year boundary?
-    var numTwoYears = Math.floor(this.year / 2) - Math.floor(oldYear / 2);
+    const numTwoYears = Math.floor(this.year / 2) - Math.floor(oldYear / 2);
     if (numTwoYears > 0) {
       this.giveAlicornmancyYearlyUnicorns(numTwoYears, false);
     }
@@ -1070,10 +1078,10 @@ class Calendar {
     this.eventChance = 0;
 
     if (this.year > 3) {
-      var coldChance = 175;
-      var warmChance = 175;
+      let coldChance = 175;
+      let warmChance = 175;
 
-      var effect = 1000 * this.game.getEffect("coldChance"); // LDR specified in challenges.js
+      const effect = 1000 * this.game.getEffect("coldChance"); // LDR specified in challenges.js
       coldChance += effect;
       warmChance -= effect;
       if (warmChance < 0) {
@@ -1087,7 +1095,7 @@ class Calendar {
         coldChance = 0;
       }
 
-      var rand = this.game.rand(1000);
+      const rand = this.game.rand(1000);
       if (rand < warmChance) {
         this.weather = "warm";
       } else if (rand < warmChance + coldChance) {
@@ -1122,7 +1130,7 @@ class Calendar {
   }
 
   calculateMilleniumProduction(milleniums) {
-    var paragonRatio = this.game.getFeatureFlag("DARK_PARACOSM")
+    const paragonRatio = this.game.getFeatureFlag("DARK_PARACOSM")
       ? 1 + this.game.getEffect("milleninumParagon")
       : 1;
     this.game.resPool.addResEvent("paragon", milleniums * paragonRatio);
@@ -1131,7 +1139,7 @@ class Calendar {
   }
 
   onNewYears(updateUI, years, milleniumChangeCalculated) {
-    var ty = this.game.stats.getStat("totalYears");
+    const ty = this.game.stats.getStat("totalYears");
     ty.val += years;
 
     if (ty.val < this.year) {
@@ -1151,10 +1159,10 @@ class Calendar {
       );
     }
 
-    var pyramidVal = this.game.religion
+    const pyramidVal = this.game.religion
       .getZU("blackPyramid")
       .getEffectiveValue(this.game);
-    var markerVal = this.game.religion
+    const markerVal = this.game.religion
       .getZU("marker")
       .getEffectiveValue(this.game);
 
@@ -1174,7 +1182,7 @@ class Calendar {
 
     this.cycleYear += years;
     if (this.cycleYear >= this.yearsPerCycle) {
-      var cyclesChange = Math.floor(this.cycleYear / this.yearsPerCycle);
+      const cyclesChange = Math.floor(this.cycleYear / this.yearsPerCycle);
       this.cycleYear = this.cycleYear % this.yearsPerCycle;
       if (cyclesChange + this.cycle >= this.cyclesPerEra) {
         this.cycle = (cyclesChange + this.cycle) % this.cyclesPerEra;
@@ -1193,7 +1201,7 @@ class Calendar {
       spaceBuilding: this.game.space.spaceBuildingsMap,
     });
 
-    var resPool = this.game.resPool;
+    const resPool = this.game.resPool;
     if (resPool.energyProd >= resPool.energyCons) {
       resPool.addResEvent(
         "antimatter",
@@ -1206,15 +1214,15 @@ class Calendar {
       this.game.getResourceOnYearProduction("temporalFlux") * years,
     );
 
-    var aiLevel = this.game.bld.get("aiCore").effects["aiLevel"];
+    const aiLevel = this.game.bld.get("aiCore").effects["aiLevel"];
     if (
       aiLevel > 14 &&
       this.game.science.getPolicy("transkittenism").researched != true
     ) {
-      var aiApocalypseLevel = aiLevel - 14;
+      const aiApocalypseLevel = aiLevel - 14;
       if (!this.game.getEffect("shatterTCGain")) {
-        for (var i in this.game.resPool.resources) {
-          var res = this.game.resPool.resources[i];
+        for (const i in this.game.resPool.resources) {
+          const res = this.game.resPool.resources[i];
           if (res.aiCanDestroy) {
             resPool.addResEvent(
               res.name,
@@ -1239,7 +1247,7 @@ class Calendar {
   }
 
   onNewYear(updateUI) {
-    var ty = this.game.stats.getStat("totalYears");
+    const ty = this.game.stats.getStat("totalYears");
     ty.val++;
 
     if (ty.val < this.year) {
@@ -1257,16 +1265,16 @@ class Calendar {
     if (this.year % 1000 === 0) {
       this.game.resPool.addResEvent("paragon", 1);
       this.game.stats.getStat("totalParagon").val++;
-      var _kittens = this.game.resPool.get("kittens").value;
+      const _kittens = this.game.resPool.get("kittens").value;
 
       // holy genocide karma effect
       this.game.religion.pactsManager.pactsMilleniumKarmaKittens(1);
     }
 
-    var pyramidVal = this.game.religion
+    const pyramidVal = this.game.religion
       .getZU("blackPyramid")
       .getEffectiveValue(this.game);
-    var markerVal = this.game.religion
+    const markerVal = this.game.religion
       .getZU("marker")
       .getEffectiveValue(this.game);
 
@@ -1293,7 +1301,7 @@ class Calendar {
       spaceBuilding: this.game.space.spaceBuildingsMap,
     });
 
-    var resPool = this.game.resPool;
+    const resPool = this.game.resPool;
     if (resPool.energyProd >= resPool.energyCons) {
       resPool.addResEvent(
         "antimatter",
@@ -1306,19 +1314,19 @@ class Calendar {
       this.game.getResourceOnYearProduction("temporalFlux"),
     );
 
-    var aiLevel = this.game.bld.get("aiCore").effects["aiLevel"];
+    const aiLevel = this.game.bld.get("aiCore").effects["aiLevel"];
     if (
       aiLevel > 14 &&
       this.game.science.getPolicy("transkittenism").researched != true
     ) {
-      var aiApocalypseLevel = aiLevel - 14;
+      const aiApocalypseLevel = aiLevel - 14;
       this.game.msg(
         $I("ai.apocalypse.msg", [aiApocalypseLevel]),
         "alert",
         "ai",
       );
-      for (var i in this.game.resPool.resources) {
-        var res = this.game.resPool.resources[i];
+      for (const i in this.game.resPool.resources) {
+        const res = this.game.resPool.resources[i];
         if (res.aiCanDestroy) {
           resPool.addResEvent(res.name, -res.value * 0.01 * aiApocalypseLevel);
         }
@@ -1347,7 +1355,7 @@ class Calendar {
    * isHodl defaults to the active mode, pass it to price against the one we just left
    */
   getCryptoPrice(isHodl) {
-    var hodl = isHodl === undefined ? this.game.opts.hodl : isHodl;
+    const hodl = isHodl === undefined ? this.game.opts.hodl : isHodl;
     return hodl ? this.game.server.bcoinPrice : this.cryptoPrice;
   }
 
@@ -1372,7 +1380,7 @@ class Calendar {
   }
 
   getWeatherMod(res) {
-    var mod = this.getCurSeason().modifiers[res.name]
+    let mod = this.getCurSeason().modifiers[res.name]
       ? this.getCurSeason().modifiers[res.name]
       : 1;
 
@@ -1414,14 +1422,18 @@ class Calendar {
   }
 
   getCurSeasonTitle() {
-    var winterIsComingNumeral = this.game.challenges.isActive("winterIsComing")
+    const winterIsComingNumeral = this.game.challenges.isActive(
+      "winterIsComing",
+    )
       ? this.getWinterIsComingNumeral()
       : "";
     return this.getCurSeason().title + winterIsComingNumeral;
   }
 
   getCurSeasonTitleShorten() {
-    var winterIsComingNumeral = this.game.challenges.isActive("winterIsComing")
+    const winterIsComingNumeral = this.game.challenges.isActive(
+      "winterIsComing",
+    )
       ? this.getWinterIsComingNumeral()
       : "";
     return this.getCurSeason().shortTitle + winterIsComingNumeral;
