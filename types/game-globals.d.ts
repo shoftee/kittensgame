@@ -1634,6 +1634,8 @@ interface DiplomacyManager extends TabManager {
   hasUnlockedRaces(): boolean;
   unlockElders(): void;
   update(): void;
+  /** Stores the per-tick ambassador effects computed by VillageManager#actionAmbassadors. */
+  setAmbassadorEffects(effects: Record<string, number>): void;
   getAmbassadorEffect(effectName: string): number;
   /** The seeded races are always present; an unknown id is a bug (it logs and returns undefined). */
   get(name: DiplomacyRaceId): Race;

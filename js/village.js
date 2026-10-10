@@ -594,7 +594,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     }
     this.getJob("ambassador").lackResConvert = effectScaling < 1;
 
-    this.game.diplomacy.cachedAmbassadorEffects = {};
+    const ambassadorEffects = {};
     for (const effectName in this.getJob("ambassador").modifiers) {
       let effectAmt = effectScaling * (villageEffectsMap[effectName] || 0);
       if (
@@ -608,8 +608,9 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
         //Past a certain point, it gets harder to increase the cap...
         effectAmt = Math.sqrt(effectAmt);
       }
-      this.game.diplomacy.cachedAmbassadorEffects[effectName] = effectAmt;
+      ambassadorEffects[effectName] = effectAmt;
     }
+    this.game.diplomacy.setAmbassadorEffects(ambassadorEffects);
   }
 
   fastforward(daysOffset) {
