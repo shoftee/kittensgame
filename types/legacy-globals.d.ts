@@ -127,6 +127,10 @@ declare var registerClass: (className: string, cls: any) => void;
 declare var unsafeWindow: any;
 declare var $r: typeof React.createElement;
 declare var createRoot: typeof import("react-dom/client").createRoot;
+declare function renderSync(
+  root: ReturnType<typeof createRoot>,
+  element: React.ReactNode,
+): void;
 
 /** Components already migrated to React.FC */
 declare var WApp: any;
@@ -158,6 +162,7 @@ declare const subscribe: (
   fn: (game: unknown) => void,
 ) => unknown;
 declare const unsubscribe: (handle: unknown) => void;
+declare const publish: (topic: string, arg?: any) => void;
 
 interface Window {
   /** New Relic browser agent; absent unless the page was served with it */

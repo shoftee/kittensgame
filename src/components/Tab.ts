@@ -1,3 +1,5 @@
+import type { Root as ReactRoot } from "react-dom/client";
+
 interface TabOptions {
   name: string;
   id: string;
@@ -10,6 +12,7 @@ export class Tab {
   tabName: string | null = null;
   domNode: HTMLElement | null = null;
   visible = true;
+  reactRoot: ReactRoot | null = null;
 
   constructor(opts: TabOptions, game: GamePage) {
     this.tabName = opts.name;

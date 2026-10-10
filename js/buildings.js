@@ -3722,14 +3722,3 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 }
 
 registerClass("classes.managers.BuildingsManager", BuildingsManager);
-
-class BuildingsTab extends com.nuclearunicorn.game.ui.tab {
-  render(container) {
-    if (!this.reactRoot) {
-      this.reactRoot = createRoot(container);
-    }
-    renderSync(this.reactRoot, $r(WBuildingsTab));
-  }
-}
-
-registerClass("com.nuclearunicorn.game.ui.tab.Buildings", BuildingsTab);

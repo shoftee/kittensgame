@@ -234,16 +234,3 @@ class StatsManager extends com.nuclearunicorn.core.TabManager {
 }
 
 registerClass("classes.managers.StatsManager", StatsManager);
-
-class StatsTab extends com.nuclearunicorn.game.ui.tab {
-  render(container) {
-    // The tab's content div persists across renders, so the root is created
-    // once and reused.
-    if (!this.reactRoot) {
-      this.reactRoot = createRoot(container);
-    }
-    renderSync(this.reactRoot, $r(WStatsTab, { game: this.game }));
-  }
-}
-
-registerClass("classes.tab.StatsTab", StatsTab);

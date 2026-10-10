@@ -2560,14 +2560,3 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
 }
 
 registerClass("classes.managers.ScienceManager", ScienceManager);
-
-class ScienceTab extends com.nuclearunicorn.game.ui.tab {
-  render(container) {
-    if (!this.reactRoot) {
-      this.reactRoot = createRoot(container);
-    }
-    renderSync(this.reactRoot, $r(WScienceTab));
-  }
-}
-
-registerClass("com.nuclearunicorn.game.ui.tab.Science", ScienceTab);
