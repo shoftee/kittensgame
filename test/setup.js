@@ -106,12 +106,6 @@ try {
   global.LZString = require("../lib/lz-string.js");
   require("../lib/system.js");
 
-  global.LCstorage = window.localStorage;
-  if (document.all && !window.localStorage) {
-    global.LCstorage = {};
-    global.LCstorage.removeItem = function () {};
-  }
-
   global.mitt = require("../lib/mitt.js");
   require("../shims");
   require("../config");
