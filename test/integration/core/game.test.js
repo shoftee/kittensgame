@@ -1339,4 +1339,17 @@ describe("game", () => {
     );
     errorSpy.mockRestore();
   });
+
+  test("the effect cache tracks metadata changes on every model pass", () => {
+    const tech = game.science.get("construction");
+
+    game.updateModel();
+    tech.researched = true;
+    game.updateModel();
+    expect(game.getEffect("queueCap")).toBe(1);
+
+    tech.researched = false;
+    game.updateModel();
+    expect(game.getEffect("queueCap")).toBe(0);
+  });
 });

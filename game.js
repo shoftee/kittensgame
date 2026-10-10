@@ -2606,13 +2606,6 @@ class GamePage {
       10,
     ); //every 2 seconds
 
-    this.timer.addEvent(
-      dojo.hitch(this, function () {
-        this.updateCaches();
-      }),
-      5,
-    ); //once per 5 ticks
-
     //Update descriptions of some policies where it's a pain to call game.upgrade every time something changes.
     this.timer.addEvent(
       dojo.hitch(this, function () {
@@ -4777,6 +4770,7 @@ class GamePage {
     kittens.value = this.village.getKittens(); //just a simple way to display them
     kittens.maxValue = this.village.sim.maxKittens; //for HG
 
+    this.updateCaches();
     this.timer.update();
   }
 
