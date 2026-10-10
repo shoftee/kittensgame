@@ -135,7 +135,6 @@ declare function renderSync(
 /** Components already migrated to React.FC */
 declare var WApp: any;
 declare var WTabBar: any;
-declare var WVillageTab: any;
 
 /** mitt (vendored, lib/mitt.js) — tiny pub/sub bus */
 declare var mitt: <T = any>(

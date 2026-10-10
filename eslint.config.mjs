@@ -103,7 +103,6 @@ export default tseslint.config(
         WToolbar: "readonly",
         WQueue: "readonly",
         WChiral: "readonly",
-        WVillageTab: "readonly",
         WButton: "readonly",
         WTabBar: "readonly",
         WApp: "readonly",

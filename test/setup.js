@@ -132,6 +132,7 @@ try {
   require("../src/tabs/SpaceTab.ts");
   require("../src/tabs/StatsTab.ts");
   require("../src/tabs/TimeTab.ts");
+  require("../src/tabs/Village.ts");
   require("../src/tabs/Workshop.ts");
   require("../src/console.ts");
   require("../src/managers/TabManager.ts");
