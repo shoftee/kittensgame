@@ -1,12 +1,12 @@
-import WWorkshopTab from "../components/workshop/WWorkshopTab";
+import WTradeTab from "../components/trade/WTradeTab";
 import { Tab } from "../components/Tab";
 
-export class Workshop extends Tab {
+export class DiplomacyTab extends Tab {
   render(container: HTMLElement): void {
     if (!this.reactRoot) {
       this.reactRoot = createRoot(container);
     }
-    renderSync(this.reactRoot, $r(WWorkshopTab));
+    renderSync(this.reactRoot, $r(WTradeTab));
   }
 
   updateTab(): void {
@@ -14,4 +14,4 @@ export class Workshop extends Tab {
   }
 }
 
-registerClass("com.nuclearunicorn.game.ui.tab.Workshop", Workshop);
+registerClass("com.nuclearunicorn.game.ui.tab.Diplomacy", DiplomacyTab);

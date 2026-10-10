@@ -1,7 +1,7 @@
 import WVillageTab from "../components/village/WVillageTab";
 import { Tab } from "../components/Tab";
 
-export class Village extends Tab {
+export class VillageTab extends Tab {
   render(container: HTMLElement): void {
     if (!this.reactRoot) {
       this.reactRoot = createRoot(container);
@@ -99,4 +99,4 @@ export class Village extends Tab {
   requestCensusRefresh(): void {}
 }
 
-registerClass("com.nuclearunicorn.game.ui.tab.Village", Village);
+registerClass("com.nuclearunicorn.game.ui.tab.Village", VillageTab);

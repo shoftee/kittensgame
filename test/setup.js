@@ -125,7 +125,7 @@ try {
   require("../src/tabs/AchTab.ts");
   require("../src/tabs/BuildingsTab.ts");
   require("../src/tabs/ChallengesTab.ts");
-  require("../src/tabs/Diplomacy.ts");
+  require("../src/tabs/DiplomacyTab.ts");
   require("../src/tabs/QueueTab.ts");
   require("../src/tabs/ReligionTab.ts");
   require("../src/tabs/ScienceTab.ts");
@@ -133,8 +133,8 @@ try {
   require("../src/tabs/SpaceTab.ts");
   require("../src/tabs/StatsTab.ts");
   require("../src/tabs/TimeTab.ts");
-  require("../src/tabs/Village.ts");
-  require("../src/tabs/Workshop.ts");
+  require("../src/tabs/VillageTab.ts");
+  require("../src/tabs/WorkshopTab.ts");
   require("../src/console.ts");
   require("../src/managers/TabManager.ts");
   require("../src/components/ButtonController.tsx");
