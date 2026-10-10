@@ -1540,6 +1540,45 @@ interface AchievementsManager extends TabManager {
   update(): void;
 }
 
+/**
+ * One boolean game option's metadata, as registered in SettingsManager#settingsArr.
+ * The values themselves live in GamePage#opts, keyed by name.
+ */
+interface SettingOption {
+  name: string;
+  /** Value used until the player picks one; registerSettings rejects anything else. */
+  defaultValue: boolean;
+  /** Web label; an option without one is hidden from the web UI, so it stays mobile-only. */
+  label?: string;
+  /** "(?)" hover tooltip HTML next to the web label. */
+  tooltip?: string;
+  mobileTitle?: string;
+  mobileDesc?: string;
+  /** Rendered under "More..." in the options menu. */
+  isExtra?: boolean;
+  /** Re-renders the options UI when this one is toggled. */
+  triggerUpdateUI?: boolean;
+  /** Hidden unless dev mode is on. */
+  devModeOnly?: boolean;
+  showOnlyIfKSDetected?: boolean;
+  /** Side effect on a genuine change; registration and reset skip it. */
+  onChange?(game: GamePage, oldValue: boolean, newValue: boolean): void;
+}
+
+/** Owns the boolean game options; reads and writes GamePage#opts by setting name. */
+interface SettingsManager extends TabManager {
+  settingsArr: SettingOption[];
+  /** Array-style iteration over every registered option, with an optional thisArg. */
+  forEach<A>(
+    callbackFn: (this: A, setting: SettingOption) => void,
+    thisArg: A,
+  ): void;
+  forEach(callbackFn: (setting: SettingOption) => void): void;
+  get(setting: SettingOption | string): boolean;
+  set(setting: SettingOption | string, newValue: boolean): void;
+  getSetting(name: string): SettingOption | undefined;
+}
+
 interface GameOptions {
   highlightUnavailable?: boolean;
   usePercentageConsumptionValues?: boolean;
@@ -2293,6 +2332,7 @@ interface GamePage {
   /** Craft as many batches as the stock affords. */
   craftAll(resName: CraftName): void;
   opts: GameOptions;
+  settings: SettingsManager;
   registerUndoChange(): UndoChange;
 
   workshop: WorkshopManager;

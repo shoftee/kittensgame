@@ -56,6 +56,8 @@ interface JQueryGlobal {
 }
 
 interface JQueryNode {
+  /** Selections are array-like; `[0]` is the first matched element. */
+  [index: number]: HTMLElement;
   hide(): void;
   show(): void;
   val(): string;

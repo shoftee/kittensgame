@@ -129,6 +129,7 @@ try {
   require("../src/tabs/QueueTab.ts");
   require("../src/tabs/ReligionTab.ts");
   require("../src/tabs/ScienceTab.ts");
+  require("../src/tabs/SettingsTab.ts");
   require("../src/tabs/SpaceTab.ts");
   require("../src/tabs/StatsTab.ts");
   require("../src/tabs/TimeTab.ts");
