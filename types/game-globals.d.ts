@@ -750,7 +750,7 @@ type JobName =
 
 /**
  * The TabManager base class (ES class in src/managers/TabManager.ts); every
- * js/<x>.js manager inherits it, except the standalone DiplomacyManager. game/updateEffectCached/filterMetadata
+ * js/<x>.js manager inherits it. game/updateEffectCached/filterMetadata
  * are inherited surface; the save-blob accessors are not on the base class -
  * every manager implements its own, all with the same SaveData shape.
  */
@@ -1627,7 +1627,6 @@ interface WorkshopManager extends TabManager {
 }
 
 interface DiplomacyManager extends TabManager {
-  game: GamePage;
   races: Race[];
   baseManpowerCost: number;
   onNewDay(): void;

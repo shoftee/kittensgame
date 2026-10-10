@@ -2,8 +2,10 @@
 /**
  * Diplomacy
  */
-class DiplomacyManager {
+class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
+    super();
+
     /** @type {GamePage} */
     this.game = game;
 
@@ -699,7 +701,7 @@ class DiplomacyManager {
 
   save(saveData) {
     saveData.diplomacy = {
-      races: this.game.bld.filterMetadata(this.races, [
+      races: this.filterMetadata(this.races, [
         "name",
         "embassyLevel",
         "unlocked",
@@ -716,7 +718,7 @@ class DiplomacyManager {
 
   load(saveData) {
     if (saveData.diplomacy) {
-      this.game.bld.loadMetadata(this.races, saveData.diplomacy.races, "races");
+      this.loadMetadata(this.races, saveData.diplomacy.races, "races");
       this.get("leviathans").autoPinned =
         saveData.diplomacy.autoPinLeviathans || false;
     }
