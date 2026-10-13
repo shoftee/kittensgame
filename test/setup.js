@@ -136,6 +136,7 @@ try {
   require("../src/tabs/VillageTab.ts");
   require("../src/tabs/WorkshopTab.ts");
   require("../src/console.ts");
+  require("../src/data/building-data.ts");
   require("../src/managers/TabManager.ts");
   require("../src/components/ButtonController.tsx");
   require("../src/components/MetadataBtnController.ts");

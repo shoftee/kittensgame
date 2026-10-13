@@ -96,6 +96,7 @@ export default tseslint.config(
         TooltipPosition: "readonly",
         ButtonModernHelper: "readonly",
         EmbassyButtonHelper: "readonly",
+        BuildingData: "readonly",
 
         // Ported React components exposed on window by src/components/*
         WLeftPanel: "readonly",

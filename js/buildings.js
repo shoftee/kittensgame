@@ -141,124 +141,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.cathPollution = 0;
     this.cathPollutionPerTick = 0;
 
-    //Use getBuildingGroups if you want a metadata array which is updated based on game-state.
-    this.buildingGroups = [
-      {
-        name: "food",
-        title: $I("buildings.group.food"),
-        buildings: ["field", "pasture", "aqueduct"],
-      },
-      {
-        name: "population",
-        title: $I("buildings.group.population"),
-        buildings: ["hut", "logHouse", "mansion"],
-      },
-      {
-        name: "science",
-        title: $I("buildings.group.science"),
-        buildings: ["library", "academy", "observatory", "biolab"],
-      },
-      {
-        name: "storage",
-        title: $I("buildings.group.storage"),
-        buildings: ["barn", "warehouse", "harbor"],
-      },
-      {
-        name: "resource",
-        title: $I("buildings.group.resource"),
-        buildings: ["mine", "quarry", "lumberMill", "oilWell", "accelerator"],
-      },
-      {
-        name: "industry",
-        title: $I("buildings.group.industry"),
-        buildings: [
-          "steamworks",
-          "magneto",
-          "smelter",
-          "calciner",
-          "factory",
-          "reactor",
-        ],
-      },
-      {
-        name: "culture",
-        title: $I("buildings.group.culture"),
-        buildings: ["amphitheatre", "chapel", "temple", "ziggurat"],
-      },
-      {
-        name: "other",
-        title: $I("buildings.group.other"),
-        buildings: [
-          "workshop",
-          "tradepost",
-          "mint",
-          "unicornPasture",
-          "brewery",
-        ],
-      },
-      {
-        name: "megastructures",
-        title: $I("buildings.group.megastructures"),
-        buildings: ["ziggurat", "chronosphere", "aiCore"],
-      },
-      {
-        name: "zebraBuildings",
-        title: $I("buildings.group.zebraBuildings"),
-        buildings: [
-          "zebraOutpost",
-          "zebraWorkshop",
-          "zebraForge",
-          "ivoryTemple",
-          "stasisPod",
-        ],
-      },
-    ];
-
-    //Canonical order of the buildings,
-    //Buildings missing from this list are rendered last
-    this.buildingsOrder = [
-      "field",
-      "pasture",
-      "aqueduct",
-      "hut",
-      "logHouse",
-      "mansion",
-      "library",
-      "academy",
-      "observatory",
-      "biolab",
-      "barn",
-      "warehouse",
-      "harbor",
-      "mine",
-      "quarry",
-      "lumberMill",
-      "oilWell",
-      "accelerator",
-      "steamworks",
-      "magneto",
-      "smelter",
-      "calciner",
-      "factory",
-      "reactor",
-      "amphitheatre",
-      "chapel",
-      "temple",
-      "workshop",
-      "tradepost",
-      "mint",
-      "unicornPasture",
-      "brewery",
-      "aiCore",
-      "chronosphere",
-      "ziggurat",
-      "zebraOutpost",
-      "zebraWorkshop",
-      "zebraForge",
-      "ivoryTemple",
-      "stasisPod",
-    ];
-
     this._buildingsOrderIndex = null;
 
     /***
@@ -284,14 +166,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
      * Spec:
      *
      * name MANDATORY: string identifier for coding
-     * label MANDATORY: string identifier displayed in the game
-     * description OPTIONAL: string displayed in tooltip to precise what is the building
-     * flavor OPTIONAL: string displayed in tooltip to joke
      *
      * stages OPTIONAL: object containing at least the setting of two stages. Each stage is a normal building with those differences :
      * 	• stageUnlocked: which stage is set at the begining (one of stages has stageUnlocked == true, others stageUnlocked == false)
      * 	• do not set name, calculateEffects neither action : it must be set only in "principal" building
-     * 	• set label, description, prices, priceRatio, flavor and effects (stage's effects must be set in "principal" building too, see effects spec here)
+     * 	• set prices, priceRatio and effects (stage's effects must be set in "principal" building too, see effects spec here)
      * stage MANDATORY if stages: number selecting building's stage
      *
      * unlocked MANDATORY: boolean defining if the building is available for the player or not
@@ -330,8 +209,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       //----------------------------------- Food production ----------------------------------------
       {
         name: "field",
-        label: $I("buildings.field.label"),
-        description: $I("buildings.field.desc"),
         unlockRatio: 0.3,
         defaultUnlockable: true,
         prices: [{ name: "catnip", val: 10 }],
@@ -339,7 +216,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         effects: {
           catnipPerTickBase: 0.125,
         },
-        flavor: $I("buildings.field.flavor"),
         unlockScheme: {
           name: "catnip",
           threshold: 56 /* need one barn */,
@@ -350,8 +226,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         unlockRatio: 0.3,
         stages: [
           {
-            label: $I("buildings.pasture.label"),
-            description: $I("buildings.pasture.desc"),
             prices: [
               { name: "catnip", val: 100 },
               { name: "wood", val: 10 },
@@ -360,12 +234,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             effects: {
               catnipDemandRatio: -0.005,
             },
-            flavor: $I("buildings.pasture.flavor"),
             stageUnlocked: true,
           },
           {
-            label: $I("buildings.solarfarm.label"),
-            description: $I("buildings.solarfarm.desc"),
             prices: [{ name: "titanium", val: 250 }],
             priceRatio: 1.15,
             calculateEffects: function (self, game) {
@@ -415,19 +286,14 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         unlockRatio: 0.3,
         stages: [
           {
-            label: $I("buildings.aqueduct.label"),
-            description: $I("buildings.aqueduct.desc"),
             prices: [{ name: "minerals", val: 75 }],
             priceRatio: 1.12,
             effects: {
               catnipRatio: 0.03,
             },
-            flavor: $I("buildings.aqueduct.flavor"),
             stageUnlocked: true,
           },
           {
-            label: $I("buildings.hydroplant.label"),
-            description: $I("buildings.hydroplant.desc"),
             prices: [
               { name: "titanium", val: 2500 },
               { name: "concrate", val: 100 },
@@ -464,8 +330,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       //----------------------------------- Population ----------------------------------------
       {
         name: "hut",
-        label: $I("buildings.hut.label"),
-        description: $I("buildings.hut.desc"),
         unlockRatio: 0.3,
         prices: [{ name: "wood", val: 5 }],
         priceRatio: 2.5,
@@ -483,12 +347,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         },
         breakIronWill: true, //har har har
         almostLimited: false,
-        flavor: $I("buildings.hut.flavor"),
       },
       {
         name: "logHouse",
-        label: $I("buildings.logHouse.label"),
-        description: $I("buildings.logHouse.desc"),
         unlockRatio: 0.3,
         prices: [
           { name: "wood", val: 200 },
@@ -507,12 +368,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         },
         breakIronWill: true,
         almostLimited: false,
-        flavor: $I("buildings.logHouse.flavor"),
       },
       {
         name: "mansion",
-        label: $I("buildings.mansion.label"),
-        description: $I("buildings.mansion.desc"),
         prices: [
           { name: "titanium", val: 25 },
           { name: "slab", val: 185 },
@@ -531,15 +389,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         },
         breakIronWill: true,
         almostLimited: false,
-        flavor: $I("buildings.mansion.flavor"),
       },
       //----------------------------------- Science ----------------------------------------
       {
         name: "library",
         stages: [
           {
-            label: $I("buildings.library.label"),
-            description: $I("buildings.library.desc"),
             unlockRatio: 0.3,
             prices: [{ name: "wood", val: 25 }],
             effects: {
@@ -548,11 +403,8 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
               cultureMax: 0,
             },
             stageUnlocked: true,
-            flavor: $I("buildings.library.flavor"),
           },
           {
-            label: $I("buildings.dataCenter.label"),
-            description: $I("buildings.dataCenter.desc"),
             prices: [
               { name: "steel", val: 100 },
               { name: "concrate", val: 10 },
@@ -634,8 +486,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "academy",
-        label: $I("buildings.academy.label"),
-        description: $I("buildings.academy.desc"),
         unlockRatio: 0.3,
         prices: [
           { name: "wood", val: 50 },
@@ -665,7 +515,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             self.effects["skillXP"] = 0.0005;
           }
         },
-        flavor: $I("buildings.academy.flavor"),
         unlockScheme: {
           name: "school",
           threshold: 68,
@@ -673,8 +522,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "observatory",
-        label: $I("buildings.observatory.label"),
-        description: $I("buildings.observatory.desc"),
         prices: [
           { name: "iron", val: 750 },
           { name: "science", val: 1000 },
@@ -695,12 +542,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effects["scienceMax"] =
             ratio * (game.workshop.get("astrolabe").researched ? 1500 : 1000);
         },
-        flavor: $I("buildings.observatory.flavor"),
       },
       {
         name: "biolab",
-        label: $I("buildings.biolab.label"),
-        description: $I("buildings.biolab.desc"),
         prices: [
           { name: "science", val: 1500 },
           { name: "slab", val: 100 },
@@ -788,13 +632,10 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             return amt;
           }
         },
-        flavor: $I("buildings.biolab.flavor"),
       },
       //----------------------------------- Resource storage -------------------------------------------
       {
         name: "barn",
-        label: $I("buildings.barn.label"),
-        description: $I("buildings.barn.desc"),
         unlockRatio: 0.3,
         prices: [{ name: "wood", val: 50 }],
         priceRatio: 1.75,
@@ -820,16 +661,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
           self.effects = game.resPool.addBarnWarehouseRatio(effects);
         },
-        flavor: $I("buildings.barn.flavor"),
       },
       {
         name: "warehouse",
         isAutomationEnabled: null,
         stages: [
           {
-            label: $I("buildings.warehouse.label"),
-            description: $I("buildings.warehouse.desc"),
-            flavor: $I("buildings.warehouse.flavor"),
             prices: [
               { name: "beam", val: 1.5 },
               { name: "slab", val: 2 },
@@ -848,9 +685,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             togglable: false,
           },
           {
-            label: $I("buildings.spaceport.label"),
-            description: $I("buildings.spaceport.desc"),
-            flavor: $I("buildings.spaceport.flavor"),
             prices: [
               { name: "titanium", val: 10000 },
               { name: "eludium", val: 500 },
@@ -910,14 +744,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
               //etc.
               effects["energyConsumption"] = 0.5 * (self.on - 9) + 45 / self.on;
             }
-            if (game.workshop.get("freightfulExchange").researched) {
-              stageMeta.description =
-                $I("buildings.spaceport.desc") +
-                "<br>" +
-                $I("buildings.spaceport.desc.automation");
-            } else {
-              stageMeta.description = $I("buildings.spaceport.desc");
-            }
             if (
               game.workshop.get("freightfulExchange").researched &&
               self.isAutomationEnabled === null
@@ -949,7 +775,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         unlocks: {
           upgrades: ["transportSuperposition"],
         },
-        flavor: $I("buildings.warehouse.flavor"),
         unlockScheme: {
           name: "minimalist",
           threshold: 10,
@@ -957,8 +782,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "harbor",
-        label: $I("buildings.harbor.label"),
-        description: $I("buildings.harbor.desc"),
         prices: [
           { name: "slab", val: 50 },
           { name: "plate", val: 75 },
@@ -1015,13 +838,10 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
           self.effects = game.resPool.addBarnWarehouseRatio(effects);
         },
-        flavor: $I("buildings.harbor.flavor"),
       },
       //----------------------------------- Resource production ----------------------------------------
       {
         name: "mine",
-        label: $I("buildings.mine.label"),
-        description: $I("buildings.mine.desc"),
         unlockRatio: 0.15,
         prices: [{ name: "wood", val: 100 }],
         priceRatio: 1.15,
@@ -1048,7 +868,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effects = effects;
           self.togglable = game.science.get("ecology").researched;
         },
-        flavor: $I("buildings.mine.flavor"),
         unlockScheme: {
           name: "anthracite",
           threshold: 92, // 92% carbon content in coal to have anthracite
@@ -1056,8 +875,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "quarry",
-        label: $I("buildings.quarry.label"),
-        description: $I("buildings.quarry.desc"),
         unlockRatio: 0.3,
         prices: [
           { name: "slab", val: 1000 },
@@ -1089,12 +906,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effects = effects;
           self.togglable = game.science.get("ecology").researched;
         },
-        flavor: $I("buildings.quarry.flavor"),
       },
       {
         name: "smelter",
-        label: $I("buildings.smelter.label"),
-        description: $I("buildings.smelter.desc"),
         unlockRatio: 0.15,
         prices: [{ name: "minerals", val: 200 }],
         priceRatio: 1.15,
@@ -1182,12 +996,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
           return amt;
         },
-        flavor: $I("buildings.smelter.flavor"),
       },
       {
         name: "calciner",
-        label: $I("buildings.calciner.label"),
-        description: $I("buildings.calciner.desc"),
         prices: [
           { name: "titanium", val: 15 },
           { name: "oil", val: 500 },
@@ -1236,15 +1047,8 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
           const steelRatio = game.getEffect("calcinerSteelRatio");
           if (steelRatio == 0) {
-            self.description = $I("buildings.calciner.desc");
             self.isAutomationEnabled = null;
           } else {
-            self.description =
-              $I("buildings.calciner.desc") +
-              "<br>" +
-              $I("buildings.calciner.desc.automation", [
-                (100 * steelRatio).toFixed(),
-              ]);
             if (self.isAutomationEnabled == null) {
               self.isAutomationEnabled = true;
             }
@@ -1348,8 +1152,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "steamworks",
-        label: $I("buildings.steamworks.label"),
-        description: $I("buildings.steamworks.desc"),
         prices: [
           { name: "steel", val: 65 },
           { name: "gear", val: 20 },
@@ -1381,16 +1183,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effects["manuscriptPerTickProd"] = amt;
           self.effects["magnetoBoostRatio"] =
             0.15 + game.getEffect("magnetoBoostBonusPolicy");
-
-          //Update description to explain what automation does:
-          if (game.workshop.get("factoryAutomation").researched) {
-            self.description =
-              $I("buildings.steamworks.desc") +
-              "<br>" +
-              $I("buildings.steamworks.desc.automation");
-          } else {
-            self.description = $I("buildings.steamworks.desc");
-          }
         },
         jammed: false,
         togglableOnOff: true,
@@ -1499,12 +1291,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           plateCrafter.craft();
           game.msg($I("bld.msg.automation"), null, "workshopAutomation");
         },
-        flavor: $I("buildings.steamworks.flavor"),
       },
       {
         name: "magneto",
-        label: $I("buildings.magneto.label"),
-        description: $I("buildings.magneto.desc"),
         prices: [
           { name: "gear", val: 5 },
           { name: "alloy", val: 10 },
@@ -1516,17 +1305,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           energyProduction: 5,
           magnetoRatio: 0.02,
           cathPollutionPerTickProd: 5,
-        },
-        calculateEffects: function (self, game) {
-          const maxPhantoms = self.getMaxPhantoms(self, game);
-          if (maxPhantoms > 0) {
-            self.description =
-              $I("buildings.magneto.desc") +
-              "<br>" +
-              $I("buildings.magneto.phantoms", [maxPhantoms]);
-          } else {
-            self.description = $I("buildings.magneto.desc");
-          }
         },
         action: function (self, game) {
           const oil = game.resPool.get("oil");
@@ -1559,8 +1337,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "lumberMill",
-        label: $I("buildings.lumberMill.label"),
-        description: $I("buildings.lumberMill.desc"),
         unlockRatio: 0.3,
         prices: [
           { name: "wood", val: 100 },
@@ -1575,12 +1351,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effects["woodRatio"] =
             0.1 + game.getEffect("lumberMillRatio") * 0.1;
         },
-        flavor: $I("buildings.lumberMill.flavor"),
       },
       {
         name: "oilWell",
-        label: $I("buildings.oilWell.label"),
-        description: $I("buildings.oilWell.desc"),
         prices: [
           { name: "steel", val: 50 },
           { name: "gear", val: 25 },
@@ -1600,16 +1373,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.togglable = hasPumpjack;
 
           if (hasPumpjack) {
-            self.description =
-              $I("buildings.oilWell.desc") +
-              "<br>" +
-              $I("buildings.oilWell.desc.automation");
             if (self.isAutomationEnabled == null) {
               //force non-null value
               self.isAutomationEnabled = true;
             }
           } else {
-            self.description = $I("buildings.oilWell.desc");
             self.isAutomationEnabled = null;
           }
 
@@ -1624,7 +1392,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             ? 1
             : 0;
         },
-        flavor: $I("buildings.oilWell.flavor"),
         unlockScheme: {
           name: "oil",
           threshold: 73,
@@ -1633,8 +1400,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       //----------------------------------- Other ----------------------------------------
       {
         name: "workshop",
-        label: $I("buildings.workshop.label"),
-        description: $I("buildings.workshop.desc"),
         defaultUnlockable: true,
         unlockRatio: 0.0025,
         prices: [
@@ -1659,12 +1424,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             }
           }
         },
-        flavor: $I("buildings.workshop.flavor"),
       },
       {
         name: "factory",
-        label: $I("buildings.factory.label"),
-        description: $I("buildings.factory.desc"),
         prices: [
           { name: "titanium", val: 2000 },
           { name: "plate", val: 2500 },
@@ -1704,16 +1466,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
           effects["energyConsumption"] = 2;
           if (game.workshop.get("carbonSequestration").researched) {
-            self.description =
-              $I("buildings.factory.desc") +
-              "<br>" +
-              $I("buildings.factory.desc.automation");
             self.isAutomationEnabled =
               self.isAutomationEnabled === null
                 ? true
                 : self.isAutomationEnabled;
           } else {
-            self.description = $I("buildings.factory.desc");
             self.isAutomationEnabled = null;
           }
           effects["energyConsumption"] *= self.isAutomationEnabled ? 2 : 1;
@@ -1730,8 +1487,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "reactor",
-        label: $I("buildings.reactor.label"),
-        description: $I("buildings.reactor.desc"),
         prices: [
           { name: "titanium", val: 3500 },
           { name: "plate", val: 5000 },
@@ -1754,15 +1509,10 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           self.effects["uraniumPerTick"] =
             -0.001 * (1 - game.getEffect("uraniumRatio"));
           if (game.workshop.get("thoriumReactors").researched) {
-            self.description =
-              $I("buildings.reactor.desc") +
-              "<br>" +
-              $I("buildings.reactor.desc.automation");
             if (self.isAutomationEnabled == null) {
               self.isAutomationEnabled = true; //force non-null value
             }
           } else {
-            self.description = $I("buildings.reactor.desc");
             self.isAutomationEnabled = null;
           }
         },
@@ -1793,12 +1543,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           }
           self.effects["energyProduction"] = 10 * energyRatio;
         },
-        flavor: $I("buildings.reactor.flavor"),
       },
       {
         name: "accelerator",
-        label: $I("buildings.accelerator.label"),
-        description: $I("buildings.accelerator.desc"),
         prices: [
           { name: "titanium", val: 7500 },
           { name: "uranium", val: 25 },
@@ -1830,12 +1577,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           let capRatio = 0;
           if (game.workshop.get("energyRifts").researched) {
             capRatio = 1 + game.getEffect("acceleratorRatio");
-            self.description =
-              $I("buildings.accelerator.desc") +
-              "<br>" +
-              $I("buildings.accelerator.desc2");
-          } else {
-            self.description = $I("buildings.accelerator.desc");
           }
 
           self.effects["catnipMax"] = 30000 * capRatio;
@@ -1862,12 +1603,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
           return amt;
         },
-        flavor: $I("buildings.accelerator.flavor"),
       },
       {
         name: "tradepost",
-        label: $I("buildings.tradepost.label"),
-        description: $I("buildings.tradepost.desc"),
         unlockRatio: 0.3,
         prices: [
           { name: "wood", val: 500 },
@@ -1891,12 +1629,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         upgrades: {
           challenges: ["pacifism"],
         },
-        flavor: $I("buildings.tradepost.flavor"),
       },
       {
         name: "mint",
-        label: $I("buildings.mint.label"),
-        description: $I("buildings.mint.desc"),
         prices: [
           { name: "minerals", val: 5000 },
           { name: "gold", val: 500 },
@@ -1962,8 +1697,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "brewery",
-        label: $I("buildings.brewery.label"),
-        description: $I("buildings.brewery.desc"),
         unlockRatio: 0.2,
         prices: [
           { name: "wood", val: 1000 },
@@ -2017,7 +1750,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             self.effectsCalculated["manpowerRatio"] * amt;
           return amt;
         },
-        flavor: $I("buildings.brewery.flavor"),
         unlocks: {
           zebraUpgrades: ["darkBrew"],
         },
@@ -2036,8 +1768,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         },
         stages: [
           {
-            label: $I("buildings.amphitheatre.label"),
-            description: $I("buildings.amphitheatre.desc"),
             prices: [
               { name: "wood", val: 200 },
               { name: "minerals", val: 1200 },
@@ -2050,11 +1780,8 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
               cultureMax: 50,
             },
             stageUnlocked: true,
-            flavor: $I("buildings.amphitheatre.flavor"),
           },
           {
-            label: $I("buildings.broadcasttower.label"),
-            description: $I("buildings.broadcasttower.desc"),
             prices: [
               { name: "iron", val: 1250 },
               { name: "titanium", val: 75 },
@@ -2098,8 +1825,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "chapel",
-        label: $I("buildings.chapel.label"),
-        description: $I("buildings.chapel.desc"),
         prices: [
           { name: "minerals", val: 2000 },
           { name: "culture", val: 250 },
@@ -2119,10 +1844,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             cultureMax: 200,
             faithMax: 0,
           };
-          if (game.challenges.isActive("atheism")) {
-            self.description = $I("buildings.chapel.desc.atheism");
-          } else {
-            self.description = $I("buildings.chapel.desc");
+          if (!game.challenges.isActive("atheism")) {
             effects["faithPerTickBase"] = 0.005;
             const frescoes = game.religion.getRU("frescoes");
             if (frescoes.on) {
@@ -2137,8 +1859,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "temple",
-        label: $I("buildings.temple.label"),
-        description: $I("buildings.temple.desc"),
         prices: [
           { name: "gold", val: 50 },
           { name: "slab", val: 25 },
@@ -2162,8 +1882,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           /** @type {Record<string, number>} */
           let effects;
           if (!game.challenges.isActive("atheism")) {
-            self.description = $I("buildings.temple.desc");
-            self.flavor = $I("buildings.temple.flavor");
             if (self.val > 0) {
               game.time.queue.unlockQueueSource("religion");
             }
@@ -2214,8 +1932,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
               effects["manpowerMax"] = 50 + 25 * templars.on;
             }
           } else {
-            self.description = $I("buildings.temple.desc.atheism");
-            self.flavor = $I("buildings.temple.flavor.atheism");
             effects = {
               culturePerTickBase: 0.1,
             };
@@ -2223,12 +1939,9 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
           self.effects = effects;
         },
-        flavor: $I("buildings.temple.flavor"),
       },
       {
         name: "unicornPasture",
-        label: $I("buildings.unicornPasture.label"),
-        description: $I("buildings.unicornPasture.desc"),
         unlockRatio: 0.3,
         prices: [{ name: "unicorns", val: 2 }],
         priceRatio: 1.75,
@@ -2249,14 +1962,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             self.effects["unicornsMax"] = 0;
           }
         },
-        flavor: $I("buildings.unicornPasture.flavor"),
       },
       //----------------------------------- Wonders ----------------------------------------
 
       {
         name: "ziggurat",
-        label: $I("buildings.ziggurat.label"),
-        description: $I("buildings.ziggurat.desc"),
         unlockRatio: 0.01,
         prices: [
           { name: "scaffold", val: 50 },
@@ -2308,8 +2018,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "chronosphere",
-        label: $I("buildings.chronosphere.label"),
-        description: $I("buildings.chronosphere.desc"),
         prices: [
           { name: "unobtainium", val: 2500 },
           { name: "science", val: 250000 },
@@ -2336,8 +2044,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "aiCore",
-        label: $I("buildings.aicore.label"),
-        description: $I("buildings.aicore.desc"),
         unlockRatio: 0.01,
         prices: [
           { name: "antimatter", val: 125 },
@@ -2378,7 +2084,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             self.effects["gflopsPerTickBase"] * self.on;
           self.updateEffects(self, game);
         },
-        flavor: $I("buildings.aicore.flavor"),
         canSell: function (self, game) {
           if (
             game.science.getPolicy("transkittenism").researched == true ||
@@ -2395,8 +2100,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       //----------------- HoD stuff --------------------------
       {
         name: "zebraOutpost",
-        label: $I("buildings.zebraOutpost.label"),
-        description: $I("buildings.zebraOutpost.desc"),
         unlockRatio: 0.01,
         prices: [{ name: "bloodstone", val: 1 }],
         priceRatio: 1.35,
@@ -2428,8 +2131,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "zebraWorkshop",
-        label: $I("buildings.zebraWorkshop.label"),
-        description: $I("buildings.zebraWorkshop.desc"),
         unlockRatio: 0.01,
         prices: [{ name: "bloodstone", val: 5 }],
         unlocks: {
@@ -2467,8 +2168,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "zebraForge",
-        label: $I("buildings.zebraForge.label"),
-        description: $I("buildings.zebraForge.desc"),
         unlockRatio: 0.01,
         prices: [{ name: "bloodstone", val: 50 }],
         unlocks: {
@@ -2504,8 +2203,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "stasisPod",
-        label: $I("buildings.stasisPod.label"),
-        description: $I("buildings.stasisPod.desc"),
         unlockRatio: 0.01,
         prices: [
           { name: "tMythril", val: 1 },
@@ -2530,8 +2227,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       {
         name: "ivoryTemple",
         defaultUnlockable: true,
-        label: $I("buildings.ivoryTemple.label"),
-        description: $I("buildings.ivoryTemple.desc"),
         unlockRatio: 0.1,
         prices: [
           { name: "tMythril", val: 1 },
@@ -2698,7 +2393,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   getBuildingsOrderIndex() {
     if (!this._buildingsOrderIndex) {
       const index = {};
-      this.buildingsOrder.forEach(function (bldName, position) {
+      BuildingData.buildingsOrder.forEach(function (bldName, position) {
         index[bldName] = position;
       });
       this._buildingsOrderIndex = index;
@@ -2749,39 +2444,39 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     if (includeNonGroupFilters) {
       groupsArr.push({
         name: "all",
-        title: $I("ui.filter.all"),
+        title: BuildingData.getFilterTitle("all"),
         buildings: [],
       });
       groupsArr.push({
         name: "available",
-        title: $I("ui.filter.available"),
+        title: BuildingData.getFilterTitle("available"),
         buildings: [],
       });
       groupsArr.push({
         name: "allEnabled",
-        title: $I("ui.filter.enabled"),
+        title: BuildingData.getFilterTitle("allEnabled"),
         buildings: [],
       });
       groupsArr.push({
         name: "togglable",
-        title: $I("ui.filter.togglable"),
+        title: BuildingData.getFilterTitle("togglable"),
         buildings: [],
       });
 
       if (game.ironWill && game.scienceTab.visible) {
         groupsArr.push({
           name: "iw",
-          title: $I("ui.filter.ironWill"),
+          title: BuildingData.getFilterTitle("iw"),
           buildings: [],
         });
       }
     }
 
-    //Now, deep-copy this.buildingGroups into groupsArr:
-    this.buildingGroups.forEach(function (bldGroup) {
+    // Now, deep-copy BuildingData.buildingGroups into groupsArr:
+    BuildingData.buildingGroups.forEach(function (bldGroup) {
       groupsArr.push({
         name: bldGroup.name,
-        title: bldGroup.title,
+        title: BuildingData.getGroupTitle(bldGroup.name),
         buildings: bldGroup.buildings.slice(), //Shallow-copy array
       });
     });
@@ -2804,7 +2499,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     const leaves = [];
     const seen = {};
     const order = this.getBuildingsOrderIndex();
-    const unordered = this.buildingsOrder.length; //buildings missing from buildingsOrder go last
+    const unordered = BuildingData.buildingsOrder.length; // buildings missing from buildingsOrder go last
 
     groups.forEach(function (bldGroup) {
       bldGroup.buildings.forEach(function (bldName) {
@@ -3660,8 +3355,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     if (data.action == "build") {
       const props = {
         key: bld.name,
-        name: bld.label,
-        description: bld.description,
         building: bld.name,
       };
       if (typeof bld.stages == "object") {
@@ -3688,8 +3381,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       const props = {
         //We need these props for later when we get the model.
         key: bld.name,
-        name: bld.label,
-        description: bld.description,
         building: bld.name,
       };
       if (typeof bld.stages == "object") {

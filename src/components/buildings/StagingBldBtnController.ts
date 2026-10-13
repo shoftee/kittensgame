@@ -1,3 +1,4 @@
+import BuildingData from "../../data/building-data";
 import { BuildingBtnModernController } from "./BuildingBtnModernController";
 
 export class StagingBldBtnController extends BuildingBtnModernController {
@@ -96,16 +97,6 @@ export class StagingBldBtnController extends BuildingBtnModernController {
     return stageLinks;
   }
 
-  getDescription(model: StagingBldBtnModel<StagingBldButtonOptions>): string {
-    if (model.metadata.stages) {
-      const stages = model.metaAccessor.meta.stages;
-      const description = stages[model.metaAccessor.meta.stage].description;
-      return typeof description != "undefined" ? description : "";
-    }
-    const description = model.metadata.description;
-    return typeof description != "undefined" ? description : "";
-  }
-
   handleToggleAutomationLinkClick(
     model: StagingBldBtnModel<StagingBldButtonOptions>,
   ): void {
@@ -146,9 +137,14 @@ export class StagingBldBtnController extends BuildingBtnModernController {
   ): void {
     const metadataRaw = this.getMetadataRaw(model);
     const undo = this.game.registerUndoChange();
-    const stages = metadataRaw.stages;
-    const labelBefore = stages[metadataRaw.stage].label;
-    const labelAfter = stages[Math.max(0, metadataRaw.stage + delta)].label;
+    const labelBefore = BuildingData.getLabel(
+      metadataRaw.name,
+      metadataRaw.stage,
+    );
+    const labelAfter = BuildingData.getLabel(
+      metadataRaw.name,
+      Math.max(0, metadataRaw.stage + delta),
+    );
     undo.addEvent(
       this.game.bld.id,
       {

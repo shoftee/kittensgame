@@ -281,23 +281,22 @@ describe("classes.queue.manager", () => {
       const { sut, game } = queueHarness();
       game.bld = {
         buildingsData: [
-          { name: "field", label: "Catnip field", unlocked: true },
+          { name: "field", unlocked: true },
           {
             name: "pasture",
-            label: "Pasture",
             unlocked: true,
-            stages: [{ label: "Pasture" }, { label: "Solar farm" }],
+            stages: [{}, {}],
             stage: 1,
           },
-          { name: "hidden", label: "Hidden", unlocked: false },
+          { name: "hidden", unlocked: false },
         ],
       };
 
       const options = sut.getQueueOptionsUnsorted("buildings");
 
       expect(options).toEqual([
-        { name: "field", label: "Catnip field" },
-        { name: "pasture", label: "Solar farm" },
+        { name: "field", label: "$buildings.field.label$" },
+        { name: "pasture", label: "$buildings.solarfarm.label$" },
       ]);
     });
 
@@ -305,16 +304,20 @@ describe("classes.queue.manager", () => {
       const { sut, game } = queueHarness();
       game.bld = {
         buildingsData: [
-          { name: "zebra", label: "Zebra", unlocked: true },
-          { name: "aqueduct", label: "Aqueduct", unlocked: true },
+          { name: "field", unlocked: true },
+          { name: "aqueduct", unlocked: true },
         ],
       };
 
       sut.alphabeticalSort = false;
-      expect(sut.getQueueOptions("buildings")[0].label).toBe("Zebra");
+      expect(sut.getQueueOptions("buildings")[0].label).toBe(
+        "$buildings.field.label$",
+      );
 
       sut.alphabeticalSort = true;
-      expect(sut.getQueueOptions("buildings")[0].label).toBe("Aqueduct");
+      expect(sut.getQueueOptions("buildings")[0].label).toBe(
+        "$buildings.aqueduct.label$",
+      );
     });
 
     it("tech options exclude researched techs", () => {
@@ -652,8 +655,8 @@ describe("classes.queue.manager", () => {
       game.bld = {
         getBuildingExt: jest.fn(() => ({
           meta: {
-            label: "Pasture",
-            stages: [{ label: "Pasture" }, { label: "Solar farm" }],
+            name: "pasture",
+            stages: [{}, {}],
             stage: 1,
           },
         })),
@@ -661,7 +664,7 @@ describe("classes.queue.manager", () => {
 
       sut.onDeltagrade("pasture");
 
-      expect(sut.queueItems[0].label).toBe("Solar farm");
+      expect(sut.queueItems[0].label).toBe("$buildings.solarfarm.label$");
     });
 
     it("ignores entries for other items and non-building types", () => {

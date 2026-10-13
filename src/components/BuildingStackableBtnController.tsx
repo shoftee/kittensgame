@@ -62,6 +62,10 @@ export abstract class BuildingStackableBtnController<
     return super.getDescription(model);
   }
 
+  getLabel(model: M): string | undefined {
+    return model.metadata.label;
+  }
+
   getLinks(model: M): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
     return super.getLinks(model);
   }
@@ -69,7 +73,7 @@ export abstract class BuildingStackableBtnController<
   getName(model: M): React.ReactNode {
     const meta = model.metadata;
 
-    const label = <WButtonLabel text={meta.label} />;
+    const label = <WButtonLabel text={this.getLabel(model)} />;
 
     let amtClass = "amt";
     if (meta.val >= 10000) {
@@ -349,7 +353,10 @@ export abstract class BuildingStackableBtnController<
     }
 
     if (counter > 1) {
-      this.game.msg($I("construct.all.msg", [meta.label, counter]), "notice");
+      this.game.msg(
+        $I("construct.all.msg", [this.getLabel(model), counter]),
+        "notice",
+      );
     }
 
     if (meta.breakIronWill) {

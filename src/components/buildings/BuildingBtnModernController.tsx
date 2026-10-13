@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import BuildingData from "../../data/building-data";
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
 export class BuildingBtnModernController extends BuildingStackableBtnController<
@@ -34,12 +35,34 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
     return meta;
   }
 
+  getLabel(model: BuildingBtnModernModel): string | undefined {
+    return BuildingData.getLabel(model.metadata.name, model.metadata.stage);
+  }
+
+  getDescription(model: BuildingBtnModernModel): string {
+    return BuildingData.getDescription(
+      model.metadata.name,
+      model.metadata.stage,
+      this.game,
+    );
+  }
+
+  getFlavor(model: BuildingBtnModernModel): string {
+    return (
+      BuildingData.getFlavor(
+        model.metadata.name,
+        model.metadata.stage,
+        this.game,
+      ) ?? ""
+    );
+  }
+
   getName(model: BuildingBtnModernModel): React.ReactNode {
     const meta = model.metadata;
     if (meta.name == "magneto" && meta.getPhantomMagnetos) {
       const phantoms = meta.getPhantomMagnetos(meta, this.game);
       if (phantoms) {
-        return `${meta.label} (${meta.on}+${phantoms}/${meta.val})`;
+        return `${this.getLabel(model)} (${meta.on}+${phantoms}/${meta.val})`;
       }
     }
 
@@ -90,7 +113,7 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
         metaId: model.options.building,
         val: counter,
       },
-      $I("ui.undo.bld.build", [counter, model.metadata.label]),
+      $I("ui.undo.bld.build", [counter, this.getLabel(model)]),
     );
     return counter;
   }
@@ -107,7 +130,7 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
           metaId: model.metadata.name,
           val: amtSold,
         },
-        $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
+        $I("ui.undo.bld.sell", [amtSold, this.getLabel(model)]),
       );
     }
     return amtSold;

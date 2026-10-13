@@ -1030,15 +1030,15 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         blocks: ["monarchy", "republic", "liberalism"],
         calculateEffects: function (self, game) {
           let uncappedHousing = 0;
-          for (let i = 0; i < game.bld.buildingGroups.length; i++) {
-            if (game.bld.buildingGroups[i].name == "population") {
+          for (let i = 0; i < BuildingData.buildingGroups.length; i++) {
+            if (BuildingData.buildingGroups[i].name == "population") {
               for (
                 let k = 0;
-                k < game.bld.buildingGroups[i].buildings.length;
+                k < BuildingData.buildingGroups[i].buildings.length;
                 k++
               ) {
                 const building = game.bld.getBuildingExt(
-                  game.bld.buildingGroups[i].buildings[k],
+                  BuildingData.buildingGroups[i].buildings[k],
                 );
                 if (
                   !game.resPool.isStorageLimited(

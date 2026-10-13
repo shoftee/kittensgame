@@ -131,41 +131,28 @@ describe("StagingBldBtnController", () => {
 
   describe("getDescription", () => {
     it("returns the current stage description when the building is staged", () => {
-      const model = {
-        metadata: { stages: [{}, { description: "A launch pad" }] },
-        metaAccessor: {
-          meta: {
-            stages: [
-              { label: "Warehouse" },
-              { label: "Spaceport", description: "A launch pad" },
-            ],
-            stage: 1,
-          },
-        },
-      };
-      expect(controller.getDescription(model)).toBe("A launch pad");
+      game.workshop.get = jest.fn(() => ({ researched: false }));
+      const model = { metadata: { name: "warehouse", stage: 1 } };
+      expect(controller.getDescription(model)).toBe(
+        "$buildings.spaceport.desc$",
+      );
     });
 
-    it("returns an empty string when the current stage has no description", () => {
-      const model = {
-        metadata: { stages: [{}, {}] },
-        metaAccessor: {
-          meta: {
-            stages: [{ label: "Warehouse" }, { label: "Spaceport" }],
-            stage: 0,
-          },
-        },
-      };
-      expect(controller.getDescription(model)).toBe("");
+    it("appends the automation hint once freightful exchange is researched", () => {
+      game.workshop.get = jest.fn(() => ({ researched: true }));
+      const model = { metadata: { name: "warehouse", stage: 1 } };
+      expect(controller.getDescription(model)).toBe(
+        "$buildings.spaceport.desc$<br>$buildings.spaceport.desc.automation$",
+      );
     });
 
     it("returns the building description for an unstaged building", () => {
-      const model = { metadata: { description: "Stores goods" } };
-      expect(controller.getDescription(model)).toBe("Stores goods");
+      const model = { metadata: { name: "barn" } };
+      expect(controller.getDescription(model)).toBe("$buildings.barn.desc$");
     });
 
     it("returns an empty string when no description exists", () => {
-      const model = { metadata: {} };
+      const model = { metadata: { name: "nonexistent" } };
       expect(controller.getDescription(model)).toBe("");
     });
   });
@@ -178,17 +165,10 @@ describe("StagingBldBtnController", () => {
     // `automationFlag` sets the stage-hack flag read by this controller
     // (metaAccessor.meta.isAutomationEnabled).
     function fetchWithMeta({ automationFlag, bld }) {
-      // The base chain reads metaAccessor.meta.stages[.stage].description, so
-      // the accessor meta needs a current stage with a description.
+      // fetchModel reads the stage-hack flags off the accessor meta, so the
+      // accessor meta needs a staged building with a current stage.
       const meta = {
-        stages: [
-          { label: "Warehouse", description: "Stores goods" },
-          {
-            label: "Spaceport",
-            description: "A launch pad",
-            stageUnlocked: true,
-          },
-        ],
+        stages: [{}, { stageUnlocked: true }],
         stage: 0,
       };
       if (automationFlag !== undefined) {
@@ -370,7 +350,6 @@ describe("StagingBldBtnController", () => {
         stage: 0,
         val: 3,
         on: 3,
-        stages: [{ label: "Warehouse" }, { label: "Spaceport" }],
       };
       jest.spyOn(controller, "getMetadataRaw").mockReturnValue(raw);
       jest.spyOn(controller, "sellInternal").mockImplementation(() => {});
@@ -390,12 +369,12 @@ describe("StagingBldBtnController", () => {
       expect(game.upgrade).toHaveBeenCalled();
       expect(game.render).toHaveBeenCalled();
       // The undo registration uses the upgrade label with both stage names
-      // interpolated ($I("ui.undo.bld.upgrade", [Warehouse, Spaceport]);
+      // interpolated ($I("ui.undo.bld.upgrade", [warehouse, spaceport]);
       // here rendered by the shared mock as "$ui.undo.bld.upgrade$[...]").
       expect(
         undoHasExactLabel(
           undoEvents,
-          "$ui.undo.bld.upgrade$[Warehouse|Spaceport]",
+          "$ui.undo.bld.upgrade$[$buildings.warehouse.label$|$buildings.spaceport.label$]",
         ),
       ).toBe(true);
       expect(
@@ -409,7 +388,6 @@ describe("StagingBldBtnController", () => {
         stage: 1,
         val: 3,
         on: 3,
-        stages: [{ label: "Warehouse" }, { label: "Spaceport" }],
       };
       jest.spyOn(controller, "getMetadataRaw").mockReturnValue(raw);
       jest.spyOn(controller, "sellInternal").mockImplementation(() => {});
@@ -429,12 +407,12 @@ describe("StagingBldBtnController", () => {
       expect(game.upgrade).toHaveBeenCalled();
       expect(game.render).toHaveBeenCalled();
       // The undo registration uses the downgrade label with both stage names
-      // interpolated ($I("ui.undo.bld.downgrade", [Spaceport, Warehouse]);
+      // interpolated ($I("ui.undo.bld.downgrade", [spaceport, warehouse]);
       // here rendered by the shared mock as "$ui.undo.bld.downgrade$[...]").
       expect(
         undoHasExactLabel(
           undoEvents,
-          "$ui.undo.bld.downgrade$[Spaceport|Warehouse]",
+          "$ui.undo.bld.downgrade$[$buildings.spaceport.label$|$buildings.warehouse.label$]",
         ),
       ).toBe(true);
       expect(
@@ -448,7 +426,6 @@ describe("StagingBldBtnController", () => {
         stage: 0,
         val: 0,
         on: 0,
-        stages: [{ label: "Warehouse" }, { label: "Spaceport" }],
       };
       jest.spyOn(controller, "getMetadataRaw").mockReturnValue(raw);
       jest.spyOn(controller, "sellInternal").mockImplementation(() => {});
@@ -475,7 +452,6 @@ describe("StagingBldBtnController", () => {
         val: 0,
         on: 0,
         calculateEffects,
-        stages: [{ label: "Warehouse" }, { label: "Spaceport" }],
       };
       jest.spyOn(controller, "getMetadataRaw").mockReturnValue(raw);
       jest.spyOn(controller, "sellInternal").mockImplementation(() => {});

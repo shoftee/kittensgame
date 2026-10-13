@@ -52,8 +52,6 @@ const WBuildingsTab: React.FC = () => {
     const building = ext.getMeta();
     const controller = building.stages ? stagingController : buildingController;
     const model = controller.fetchModel({
-      name: building.label,
-      description: building.description,
       building: building.name,
       type: "buildings",
       twoRow: twoRows,

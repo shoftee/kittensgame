@@ -393,16 +393,9 @@ class QueueManager {
             continue;
           }
 
-          const name = building.name;
-          let label = building.label;
-          if (building.stages) {
-            if (building.stages) {
-              label = building.stages[building.stage].label;
-            }
-          }
           options.push({
-            name: name,
-            label: label,
+            name: building.name,
+            label: BuildingData.getLabel(building.name, building.stage),
           });
         }
         return options;
@@ -652,8 +645,6 @@ class QueueManager {
         const bld = new classes.BuildingMeta(itemMetaRaw).getMeta();
         props = {
           key: bld.name,
-          name: bld.label,
-          description: bld.description,
           building: bld.name,
           isInQueue: true,
         };
@@ -805,11 +796,7 @@ class QueueManager {
       // Else, we have here a valid queue item matching the name of what was deltagraded.
       if (item.type === "buildings") {
         const building = buildingsManager.getBuildingExt(itemName).meta;
-        let newLabel = building.label;
-        if (building.stages) {
-          newLabel = building.stages[building.stage].label;
-        }
-        item.label = newLabel;
+        item.label = BuildingData.getLabel(building.name, building.stage);
       }
     });
   }

@@ -252,9 +252,6 @@ type SpaceBuildingName =
  */
 interface Building {
   name: BuildingName;
-  label?: string;
-  description?: string;
-  flavor?: string;
   /** Player-visible toggle state (huts, minary...). Absent on table rows until resetState. */
   on?: number;
   /** Mirrors `on` for buildings without a fixed price ratio. Absent on table rows until resetState. */
@@ -320,9 +317,6 @@ interface Building {
 
 /** One entry of a staged building's stages table. */
 interface BuildingStage {
-  label: string;
-  description?: string;
-  flavor?: string;
   prices?: ResourcePrice[];
   priceRatio?: number;
   effects?: Record<string, number>;
@@ -349,6 +343,9 @@ interface StagedBuilding extends Building {
 interface SpaceBuilding extends Building {
   name: SpaceBuildingName;
   tooltipNameMobile?: boolean;
+  label: string;
+  description?: string;
+  flavor?: string;
 }
 
 /** The meta-cache wrapper getBuildingExt returns (classes.BuildingMeta). */
@@ -1993,8 +1990,6 @@ interface ResourceManager extends TabManager {
 
 interface BuildingsManager extends TabManager {
   buildingsData: Building[];
-  /** Raw group table (name/title/buildings); getBuildingGroups filters it. */
-  buildingGroups: BuildingGroup[];
   cathPollution: number;
   pollutionEffects: Record<string, number>;
   effectsBase: Record<string, number>;

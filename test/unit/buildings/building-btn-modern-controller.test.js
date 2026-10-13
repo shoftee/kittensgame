@@ -36,7 +36,6 @@ describe("BuildingBtnModernController", () => {
 
   const rawMeta = (overrides = {}) => ({
     name: "warehouse",
-    label: "Warehouse",
     val: 3,
     on: 3,
     ...overrides,
@@ -121,7 +120,6 @@ describe("BuildingBtnModernController", () => {
     it("renders the magneto count with phantoms", () => {
       const meta = rawMeta({
         name: "magneto",
-        label: "Magneto",
         on: 3,
         val: 5,
         getPhantomMagnetos: () => 2,
@@ -129,7 +127,7 @@ describe("BuildingBtnModernController", () => {
 
       const name = renderLabel(controller.getName({ metadata: meta }));
 
-      expect(name).toBe("Magneto (3+2/5)");
+      expect(name).toBe("$buildings.magneto.label$ (3+2/5)");
     });
 
     it("falls through to the inherited name when a magneto has no phantoms", () => {
@@ -140,7 +138,6 @@ describe("BuildingBtnModernController", () => {
       inherited.mockReturnValue("base-name");
       const meta = rawMeta({
         name: "magneto",
-        label: "Magneto",
         on: 1,
         val: 1,
         getPhantomMagnetos: () => 0,
@@ -154,11 +151,11 @@ describe("BuildingBtnModernController", () => {
 
     it("appends the kitten progress for a hut near the kitten cap", () => {
       game.village.sim = { nextKittenProgress: 0.5, maxKittens: 5 };
-      const meta = rawMeta({ name: "hut", label: "Hut", val: 1, on: 1 });
+      const meta = rawMeta({ name: "hut", val: 1, on: 1 });
 
       const name = renderLabel(controller.getName({ metadata: meta }));
 
-      expect(name).toContain("Hut");
+      expect(name).toContain("$buildings.hut.label$");
       expect(name).toContain("[50%]");
     });
 
@@ -198,7 +195,7 @@ describe("BuildingBtnModernController", () => {
       expect(undo.addEvent).toHaveBeenCalledWith(
         game.bld.id,
         { action: "build", metaId: "warehouse", val: 3 },
-        "$ui.undo.bld.build$[3|Warehouse]",
+        "$ui.undo.bld.build$[3|$buildings.warehouse.label$]",
       );
     });
 
@@ -237,7 +234,7 @@ describe("BuildingBtnModernController", () => {
       expect(undo.addEvent).toHaveBeenCalledWith(
         game.bld.id,
         { action: "sell", metaId: "warehouse", val: 2 },
-        "$ui.undo.bld.sell$[2|Warehouse]",
+        "$ui.undo.bld.sell$[2|$buildings.warehouse.label$]",
       );
     });
 
