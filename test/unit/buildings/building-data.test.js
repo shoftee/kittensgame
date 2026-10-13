@@ -56,14 +56,14 @@ describe("BuildingData", () => {
       );
     });
 
-    it("returns an empty string for an unknown building", () => {
-      expect(BuildingData.getDescription("nonexistent", undefined, game)).toBe(
-        "",
-      );
+    it("returns undefined for an unknown building", () => {
+      expect(
+        BuildingData.getDescription("nonexistent", undefined, game),
+      ).toBeUndefined();
     });
 
-    it("returns an empty string for a stage beyond the staged building", () => {
-      expect(BuildingData.getDescription("pasture", 5, game)).toBe("");
+    it("returns undefined for a stage beyond the staged building", () => {
+      expect(BuildingData.getDescription("pasture", 5, game)).toBeUndefined();
     });
 
     it("appends the spaceport automation hint once freightful exchange is researched", () => {

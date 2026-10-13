@@ -151,9 +151,9 @@ describe("StagingBldBtnController", () => {
       expect(controller.getDescription(model)).toBe("$buildings.barn.desc$");
     });
 
-    it("returns an empty string when no description exists", () => {
+    it("returns undefined when no description exists", () => {
       const model = { metadata: { name: "nonexistent" } };
-      expect(controller.getDescription(model)).toBe("");
+      expect(controller.getDescription(model)).toBeUndefined();
     });
   });
 

@@ -20,7 +20,7 @@ declare var BuildingData: {
     name: BuildingName,
     stage: number | undefined,
     game: GamePage,
-  ): string;
+  ): string | undefined;
   getFlavor(
     name: BuildingName,
     stage: number | undefined,

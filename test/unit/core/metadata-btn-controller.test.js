@@ -111,10 +111,12 @@ describe("MetadataBtnController", () => {
       ).toBe("Builds stuff");
     });
 
-    it("returns an empty string when there is no description", () => {
+    it("returns undefined when there is no description", () => {
       const controller = controllerWith({ name: "mine" });
 
-      expect(controller.getDescription(modelWith({ name: "mine" }))).toBe("");
+      expect(
+        controller.getDescription(modelWith({ name: "mine" })),
+      ).toBeUndefined();
     });
   });
 
@@ -127,10 +129,10 @@ describe("MetadataBtnController", () => {
       ).toBe("Smells");
     });
 
-    it("returns an empty string when there is no flavor", () => {
+    it("returns undefined when there is no flavor", () => {
       const controller = controllerWith({ name: "mine" });
 
-      expect(controller.getFlavor(modelWith({ name: "mine" }))).toBe("");
+      expect(controller.getFlavor(modelWith({ name: "mine" }))).toBeUndefined();
     });
   });
 

@@ -39,7 +39,7 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
     return BuildingData.getLabel(model.metadata.name, model.metadata.stage);
   }
 
-  getDescription(model: BuildingBtnModernModel): string {
+  getDescription(model: BuildingBtnModernModel): string | undefined {
     return BuildingData.getDescription(
       model.metadata.name,
       model.metadata.stage,
@@ -47,13 +47,11 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
     );
   }
 
-  getFlavor(model: BuildingBtnModernModel): string {
-    return (
-      BuildingData.getFlavor(
-        model.metadata.name,
-        model.metadata.stage,
-        this.game,
-      ) ?? ""
+  getFlavor(model: BuildingBtnModernModel): string | undefined {
+    return BuildingData.getFlavor(
+      model.metadata.name,
+      model.metadata.stage,
+      this.game,
     );
   }
 

@@ -131,8 +131,8 @@ export class ButtonController<
     return <WButtonLabel text={model.options.name} />;
   }
 
-  getDescription(model: M): string {
-    return model.options.description ?? "";
+  getDescription(model: M): string | undefined {
+    return model.options.description;
   }
 
   getType(model: M): string {

@@ -171,9 +171,9 @@ describe("BuildingBtnController", () => {
       expect(controller.getDescription(model)).toBe("Digs minerals");
     });
 
-    it("getDescription returns empty string when undefined", () => {
+    it("getDescription returns undefined when the metadata has no description", () => {
       const model = modelFor({ name: "mine" });
-      expect(controller.getDescription(model)).toBe("");
+      expect(controller.getDescription(model)).toBeUndefined();
     });
 
     it("getFlavor returns the building flavor", () => {

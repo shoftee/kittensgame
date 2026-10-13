@@ -462,8 +462,8 @@ class BuildingData {
     name: BuildingName,
     stage: number | undefined,
     game: GamePage,
-  ): string {
-    return resolveText(currentText(name, stage)?.description, game) ?? "";
+  ): string | undefined {
+    return resolveText(currentText(name, stage)?.description, game);
   }
 
   static getFlavor(

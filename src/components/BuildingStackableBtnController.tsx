@@ -58,7 +58,7 @@ export abstract class BuildingStackableBtnController<
     super.fetchExtendedModel(model);
   }
 
-  getDescription(model: M): string {
+  getDescription(model: M): string | undefined {
     return super.getDescription(model);
   }
 
