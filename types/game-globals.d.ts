@@ -2007,7 +2007,7 @@ interface BuildingsManager extends TabManager {
   getBuildingExt(name: string): BuildingExt | undefined;
   getPrices(bldName: string, additionalBought?: number): ResourcePrice[];
   getPricesWithAccessor(
-    bld: BuildingExt,
+    accessor: BuildingExt,
     additionalBought?: number,
   ): ResourcePrice[];
   update(): void;

@@ -2444,16 +2444,16 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
    * All direct calls to bld.price ratio should be considered deprecated
    */
   getPriceRatio(bldName) {
-    const bld = this.getBuildingExt(bldName);
-    return this.getPriceRatioWithAccessor(bld);
+    const accessor = this.getBuildingExt(bldName);
+    return this.getPriceRatioWithAccessor(accessor);
   }
 
-  getPriceRatioWithAccessor(bld) {
-    const ratio = bld.get("priceRatio");
+  getPriceRatioWithAccessor(accessor) {
+    const ratio = accessor.get("priceRatio");
     const ratioBase = ratio - 1;
 
     let ratioDiff =
-      this.game.getEffect(bld.meta.name + "PriceRatio") +
+      this.game.getEffect(accessor.meta.name + "PriceRatio") +
       this.game.getEffect("priceRatio") +
       this.game.getEffect("mapPriceReduction");
 
@@ -2466,16 +2466,16 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
    * It only took a couple of months. TODO: potential performance impact?
    */
   getPrices(bldName, additionalBought) {
-    const bld = this.getBuildingExt(bldName);
-    return this.getPricesWithAccessor(bld, additionalBought);
+    const accessor = this.getBuildingExt(bldName);
+    return this.getPricesWithAccessor(accessor, additionalBought);
   }
 
-  getPricesWithAccessor(bld, additionalBought) {
+  getPricesWithAccessor(accessor, additionalBought) {
     additionalBought = additionalBought || 0;
-    let bldPrices = bld.get("prices");
-    const bldName = bld.get("name");
-    const bldVal = bld.get("val");
-    const ratio = this.getPriceRatioWithAccessor(bld);
+    let bldPrices = accessor.get("prices");
+    const bldName = accessor.get("name");
+    const bldVal = accessor.get("val");
+    const ratio = this.getPriceRatioWithAccessor(accessor);
 
     let prices = [];
 
@@ -2490,7 +2490,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     // The most simple case of all: priceRules tag is not true and we aren't in unicornTears challenge! Allows early escape patch
     // TODO: code duplication might be solvable!
     if (
-      !bld.get("priceRules") &&
+      !accessor.get("priceRules") &&
       !this.game.challenges.isActive("unicornTears")
     ) {
       for (let i = 0; i < bldPrices.length; i++) {
@@ -2511,12 +2511,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       }
       return prices;
     }
-    if (bld.get("priceRules")) {
+    if (accessor.get("priceRules")) {
       if (
         bldName == "stasisPod" &&
         this.game.resPool.get("zebras").maxValue < 10
       ) {
-        bldPrices = bld.get("fewZebrasPrices");
+        bldPrices = accessor.get("fewZebrasPrices");
       }
       for (let i = 0; i < bldPrices.length; i++) {
         const resPriceDiscount = this.game.getLimitedDR(
@@ -2609,7 +2609,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         0 /*For the purposes of Challenge compatibility, the first one will always have its price unmodified.*/
     ) {
       prices = this.applyUnicornTearsPrices(
-        bld,
+        accessor,
         bldName,
         bldVal,
         priceModifier,
@@ -2621,7 +2621,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
 
   applyUnicornTearsPrices(
-    bld,
+    accessor,
     bldName,
     bldVal,
     priceModifier,
@@ -2631,7 +2631,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     //In the Unicorn Tears Challenge, we give each Bonfire building a price of unicorns, unicorn tears, or alicorns.
     if (
       bldName == "warehouse" &&
-      bld.get("stage") == 0 /*Affects Warehouses but not Spaceports*/
+      accessor.get("stage") == 0 /*Affects Warehouses but not Spaceports*/
     ) {
       //I don't like having these special cases, but I want to avoid the player getting stuck.
       prices.push({
