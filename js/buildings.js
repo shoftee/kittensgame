@@ -141,8 +141,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.cathPollution = 0;
     this.cathPollutionPerTick = 0;
 
-    this._buildingsOrderIndex = null;
-
     /***
      ** STACKABLE BUILDINGS'S SPEC **
      *
@@ -2387,20 +2385,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  /**
-   * @return {Object} Map of building name to its position in buildingsOrder, built once and cached
-   */
-  getBuildingsOrderIndex() {
-    if (!this._buildingsOrderIndex) {
-      const index = {};
-      BuildingData.buildingsOrder.forEach(function (bldName, position) {
-        index[bldName] = position;
-      });
-      this._buildingsOrderIndex = index;
-    }
-    return this._buildingsOrderIndex;
-  }
-
   //deprecated, use getBuildingExt
   get(name) {
     for (let i = 0; i < this.buildingsData.length; i++) {
@@ -2428,99 +2412,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         return bldExt;
       }
     }
-  }
-
-  /**
-   * Returns a deep copy of all building groups.
-   * @param {boolean} includeNonGroupFilters If enabled, includes extra things like "IW", "Togglable", "All", etc.
-   * 			The UI code treats these as special building groups for the sake of player convenience.
-   * @return An array of buildingGroup objects, which have 3 fields: name (string), title (string), buildings (array of strings)
-   */
-  getBuildingGroups(includeNonGroupFilters) {
-    const game = this.game;
-    const groupsArr = [];
-
-    //See renderActiveGroup for how these are handled, since their buildings arrays are empty.
-    if (includeNonGroupFilters) {
-      groupsArr.push({
-        name: "all",
-        title: BuildingData.getFilterTitle("all"),
-        buildings: [],
-      });
-      groupsArr.push({
-        name: "available",
-        title: BuildingData.getFilterTitle("available"),
-        buildings: [],
-      });
-      groupsArr.push({
-        name: "allEnabled",
-        title: BuildingData.getFilterTitle("allEnabled"),
-        buildings: [],
-      });
-      groupsArr.push({
-        name: "togglable",
-        title: BuildingData.getFilterTitle("togglable"),
-        buildings: [],
-      });
-
-      if (game.ironWill && game.scienceTab.visible) {
-        groupsArr.push({
-          name: "iw",
-          title: BuildingData.getFilterTitle("iw"),
-          buildings: [],
-        });
-      }
-    }
-
-    // Now, deep-copy BuildingData.buildingGroups into groupsArr:
-    BuildingData.buildingGroups.forEach(function (bldGroup) {
-      groupsArr.push({
-        name: bldGroup.name,
-        title: BuildingData.getGroupTitle(bldGroup.name),
-        buildings: bldGroup.buildings.slice(), //Shallow-copy array
-      });
-    });
-
-    //Apply modifications at runtime such as upgrades which give buildings dual purpose:
-    if (game.workshop.get("energyRifts").researched) {
-      const storageGroup = this.getMeta("storage", groupsArr);
-      storageGroup.buildings.push("accelerator");
-    }
-    return groupsArr;
-  }
-
-  /**
-   * Render groups as a flat list of leaves, sorted by buildingsOrder.
-   *
-   * @param {Array} groups Array of buildingGroup objects, as returned by getBuildingGroups
-   * @return {Array} Array of building names, each appearing at most once
-   */
-  unrollBuildingGroups(groups) {
-    const leaves = [];
-    const seen = {};
-    const order = this.getBuildingsOrderIndex();
-    const unordered = BuildingData.buildingsOrder.length; // buildings missing from buildingsOrder go last
-
-    groups.forEach(function (bldGroup) {
-      bldGroup.buildings.forEach(function (bldName) {
-        if (seen[bldName]) {
-          return; //another group already pulled in this building, e.g. ziggurat
-        }
-        seen[bldName] = true;
-        leaves.push({
-          name: bldName,
-          order: order[bldName] !== undefined ? order[bldName] : unordered,
-          index: leaves.length, //tiebreaker, keeps the sort stable on any engine
-        });
-      });
-    });
-
-    leaves.sort(function (a, b) {
-      return a.order - b.order || a.index - b.index;
-    });
-    return leaves.map(function (leaf) {
-      return leaf.name;
-    });
   }
 
   getAutoProductionRatio() {

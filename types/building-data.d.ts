@@ -26,8 +26,7 @@ declare var BuildingData: {
     stage: number | undefined,
     game: GamePage,
   ): string | undefined;
-  buildingGroups: { name: BuildingGroupName; buildings: BuildingName[] }[];
+  getGroups(game: GamePage): BuildingGroup[];
   buildingsOrder: BuildingName[];
-  getGroupTitle(name: BuildingGroupName): string;
   getFilterTitle(name: BuildingFilterName): string;
 };

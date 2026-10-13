@@ -1030,32 +1030,26 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         blocks: ["monarchy", "republic", "liberalism"],
         calculateEffects: function (self, game) {
           let uncappedHousing = 0;
-          for (let i = 0; i < BuildingData.buildingGroups.length; i++) {
-            if (BuildingData.buildingGroups[i].name == "population") {
-              for (
-                let k = 0;
-                k < BuildingData.buildingGroups[i].buildings.length;
-                k++
-              ) {
-                const building = game.bld.getBuildingExt(
-                  BuildingData.buildingGroups[i].buildings[k],
+          const populationGroup = BuildingData.getGroups(game).find(
+            (group) => group.name == "population",
+          );
+          for (let k = 0; k < populationGroup.buildings.length; k++) {
+            const building = game.bld.getBuildingExt(
+              populationGroup.buildings[k],
+            );
+            if (
+              !game.resPool.isStorageLimited(
+                game.bld.getPrices(building.meta.name),
+              )
+            ) {
+              uncappedHousing += 1;
+              building.meta.almostLimited =
+                self.researched &&
+                game.resPool.isStorageLimited(
+                  game.bld.getPrices(building.meta.name, 1),
                 );
-                if (
-                  !game.resPool.isStorageLimited(
-                    game.bld.getPrices(building.meta.name),
-                  )
-                ) {
-                  uncappedHousing += 1;
-                  building.meta.almostLimited =
-                    self.researched &&
-                    game.resPool.isStorageLimited(
-                      game.bld.getPrices(building.meta.name, 1),
-                    );
-                } else {
-                  building.meta.almostLimited = false;
-                }
-              }
-              break;
+            } else {
+              building.meta.almostLimited = false;
             }
           }
           self.effects["rankLeaderBonusConversion"] = 0.004 * uncappedHousing;

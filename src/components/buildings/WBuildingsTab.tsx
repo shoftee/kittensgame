@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import * as React from "react";
 
+import BuildingData from "../../data/building-data";
 import { ForceUpdateProvider } from "../ForceUpdateContext";
 import { usePerMount, useUiUpdate } from "../hooks";
 import { BuildingBtnModernController } from "./BuildingBtnModernController";
@@ -9,7 +10,13 @@ import WBuildingButton from "./WBuildingButton";
 import WGatherButton from "./WGatherButton";
 import WRefineButton from "./WRefineButton";
 
-const AGGREGATE_GROUPS = ["all", "available", "allEnabled", "togglable", "iw"];
+const FILTER_GROUPS: BuildingFilterName[] = [
+  "all",
+  "available",
+  "allEnabled",
+  "togglable",
+  "iw",
+];
 
 const hasVisibleBuildings = (group: BuildingGroup): boolean =>
   !group.buildings.length ||
@@ -26,11 +33,20 @@ const WBuildingsTab: React.FC = () => {
     () => new StagingBldBtnController(game),
   );
 
-  const groups = game.bld.getBuildingGroups(true);
+  const groups: BuildingGroup[] = [
+    ...FILTER_GROUPS.filter(
+      (name) => name !== "iw" || (game.ironWill && game.scienceTab.visible),
+    ).map((name) => ({
+      name,
+      title: BuildingData.getFilterTitle(name),
+      buildings: [],
+    })),
+    ...BuildingData.getGroups(game),
+  ];
   const activeGroup = selectedGroup ?? groups[0].name;
 
   const twoRows = activeGroup === "all" || activeGroup === "iw";
-  const isAggregate = AGGREGATE_GROUPS.includes(activeGroup);
+  const isAggregate = FILTER_GROUPS.some((name) => name === activeGroup);
 
   const sequence: React.ReactNode[] = [];
   if (isAggregate) {
@@ -44,7 +60,14 @@ const WBuildingsTab: React.FC = () => {
       )
     : groups.filter((group) => group.name === activeGroup);
 
-  for (const name of game.bld.unrollBuildingGroups(activeGroups)) {
+  const visibleNames = new Set(
+    activeGroups.flatMap((group) => group.buildings),
+  );
+
+  for (const name of BuildingData.buildingsOrder) {
+    if (!visibleNames.has(name)) {
+      continue;
+    }
     const ext = game.bld.getBuildingExt(name);
     if (!ext) {
       continue;

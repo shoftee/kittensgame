@@ -300,9 +300,11 @@ const buildingTexts: Partial<Record<BuildingName, BuildingTextEntry>> = {
   },
 };
 
+type BuildingsResolver = (game: GamePage) => BuildingName[];
+
 interface BuildingGroupDef {
   name: BuildingGroupName;
-  buildings: BuildingName[];
+  buildings: BuildingName[] | BuildingsResolver;
 }
 
 const buildingGroups: BuildingGroupDef[] = [
@@ -320,7 +322,10 @@ const buildingGroups: BuildingGroupDef[] = [
   },
   {
     name: "storage",
-    buildings: ["barn", "warehouse", "harbor"],
+    buildings: (game) =>
+      game.workshop.get("energyRifts").researched
+        ? ["barn", "warehouse", "harbor", "accelerator"]
+        : ["barn", "warehouse", "harbor"],
   },
   {
     name: "resource",
@@ -469,12 +474,18 @@ class BuildingData {
     return resolveText(currentText(name, stage)?.flavor, game);
   }
 
-  static buildingGroups = buildingGroups;
-  static buildingsOrder = buildingsOrder;
-
-  static getGroupTitle(name: BuildingGroupName): string {
-    return groupTitles[name];
+  static getGroups(game: GamePage): BuildingGroup[] {
+    return buildingGroups.map((group) => ({
+      name: group.name,
+      title: groupTitles[group.name],
+      buildings:
+        typeof group.buildings === "function"
+          ? group.buildings(game)
+          : group.buildings,
+    }));
   }
+
+  static buildingsOrder = buildingsOrder;
 
   static getFilterTitle(name: BuildingFilterName): string {
     return filterTitles[name];

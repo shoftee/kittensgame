@@ -2012,17 +2012,13 @@ interface BuildingsManager extends TabManager {
   ): ResourcePrice[];
   update(): void;
   cacheCathPollutionPerTick(): void;
-  /** Grouped view of buildingsData, runtime-modified. */
-  getBuildingGroups(includeNonGroupFilters: boolean): BuildingGroup[];
-  /** Flattens groups to unique building names, sorted by buildingsOrder. */
-  unrollBuildingGroups(groups: BuildingGroup[]): string[];
   /** Degrades catnip into wood. */
   refineCatnip(): void;
   gatherCatnip(): void;
   getDetailedPollutionInfo(): string;
 }
 
-/** One entry of the getBuildingGroups result. */
+/** One entry of the building-group listing: a filter tab or a BuildingData group. */
 interface BuildingGroup {
   name: string;
   title: string;
@@ -2259,6 +2255,7 @@ interface GamePage {
   lastBackup: number;
   villageTab: VillageTab;
   workshopTab: TabView;
+  scienceTab: TabView;
   isLocalhost: boolean;
   /** Touch/mobile layout flag (game.js user-agent check). */
   isMobile(): boolean;
