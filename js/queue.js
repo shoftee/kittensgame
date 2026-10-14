@@ -495,7 +495,7 @@ class QueueManager {
           if (technology.unlocked && !technology.researched) {
             options.push({
               name: technology.name,
-              label: technology.label,
+              label: TechData.getLabel(technology.name),
             });
           }
         }

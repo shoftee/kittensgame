@@ -323,17 +323,12 @@ describe("classes.queue.manager", () => {
     it("tech options exclude researched techs", () => {
       const { sut, game } = queueHarness();
       game.science.techs = [
-        {
-          name: "calendar",
-          label: "Calendar",
-          unlocked: true,
-          researched: true,
-        },
-        { name: "mining", label: "Mining", unlocked: true, researched: false },
+        { name: "calendar", unlocked: true, researched: true },
+        { name: "mining", unlocked: true, researched: false },
       ];
 
       expect(sut.getQueueOptionsUnsorted("tech")).toEqual([
-        { name: "mining", label: "Mining" },
+        { name: "mining", label: "$science.mining.label$" },
       ]);
     });
 

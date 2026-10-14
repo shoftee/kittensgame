@@ -64,9 +64,13 @@ export abstract class NotStackableBtnController<
     model.visible = model.metadata.unlocked || this.game.devMode;
   }
 
+  getLabel(model: M): string | undefined {
+    return model.metadata.label;
+  }
+
   getName(model: M): React.ReactNode {
     const meta = model.metadata;
-    const label = <WButtonLabel text={meta.label} />;
+    const label = <WButtonLabel text={this.getLabel(model)} />;
     if (meta.researched) {
       return (
         <>

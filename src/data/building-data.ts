@@ -1,13 +1,7 @@
-type TextResolver = (game: GamePage) => string;
+import { resolveText, type TextEntry } from "./text";
 
-interface BuildingText {
-  label?: string;
-  description?: string | TextResolver;
-  flavor?: string | TextResolver;
-}
-
-interface BuildingTextEntry extends BuildingText {
-  stages?: BuildingText[];
+interface BuildingTextEntry extends TextEntry {
+  stages?: TextEntry[];
 }
 
 const buildingTexts: Partial<Record<BuildingName, BuildingTextEntry>> = {
@@ -435,7 +429,7 @@ const filterTitles: Record<BuildingFilterName, string> = {
 function currentText(
   name: BuildingName,
   stage?: number,
-): BuildingText | undefined {
+): TextEntry | undefined {
   const entry = buildingTexts[name];
   if (!entry) {
     return undefined;
@@ -444,13 +438,6 @@ function currentText(
     return entry.stages[stage ?? 0] ?? entry;
   }
   return entry;
-}
-
-function resolveText(
-  value: string | TextResolver | undefined,
-  game: GamePage,
-): string | undefined {
-  return typeof value === "function" ? value(game) : value;
 }
 
 class BuildingData {

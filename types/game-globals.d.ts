@@ -800,10 +800,6 @@ type MetaSignal = string | { bld: StagedBuildingName; stage: number };
 /** science.get(id): tech metadata; researched gates unlocks. */
 interface Tech {
   name: TechId;
-  label: string;
-  description: string;
-  effectDesc: string;
-  flavor?: string;
   researched: boolean;
   unlocked?: boolean;
   prices?: ResourcePrice[];
