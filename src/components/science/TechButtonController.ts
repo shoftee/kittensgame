@@ -23,12 +23,12 @@ export class TechButtonController extends NotStackableBtnController<
     return model.metaCached;
   }
 
-  getLabel(model: TechBtnModel): string | undefined {
+  getLabel(model: TechBtnModel): string {
     return TechData.getLabel(model.metadata.name);
   }
 
   getDescription(model: TechBtnModel): string {
-    const description = TechData.getDescription(model.metadata.name) ?? "";
+    const description = TechData.getDescription(model.metadata.name);
     const effectDesc = TechData.getEffectDesc(model.metadata.name);
     if (effectDesc && model.metadata.researched) {
       return description + "<br>" + $I("res.effect") + ": " + effectDesc;

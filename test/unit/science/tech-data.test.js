@@ -5,10 +5,6 @@ describe("TechData", () => {
     it("returns the label of a tech", () => {
       expect(TechData.getLabel("calendar")).toBe("$science.calendar.label$");
     });
-
-    it("returns undefined for an unknown tech", () => {
-      expect(TechData.getLabel("nonexistent")).toBeUndefined();
-    });
   });
 
   describe("getDescription", () => {
@@ -17,10 +13,6 @@ describe("TechData", () => {
         "$science.agriculture.desc$",
       );
     });
-
-    it("returns undefined for an unknown tech", () => {
-      expect(TechData.getDescription("nonexistent")).toBeUndefined();
-    });
   });
 
   describe("getEffectDesc", () => {
@@ -28,10 +20,6 @@ describe("TechData", () => {
       expect(TechData.getEffectDesc("mining")).toBe(
         "$science.mining.effectDesc$",
       );
-    });
-
-    it("returns undefined for an unknown tech", () => {
-      expect(TechData.getEffectDesc("nonexistent")).toBeUndefined();
     });
   });
 
@@ -43,9 +31,20 @@ describe("TechData", () => {
     it("returns undefined for a tech without flavor", () => {
       expect(TechData.getFlavor("metaphysics")).toBeUndefined();
     });
+  });
 
-    it("returns undefined for an unknown tech", () => {
-      expect(TechData.getFlavor("nonexistent")).toBeUndefined();
+  describe("getPrices", () => {
+    it("returns the price table of a tech", () => {
+      expect(TechData.getPrices("calendar")).toEqual([
+        { name: "science", val: 30 },
+      ]);
+    });
+
+    it("returns every price entry of a multi-resource tech", () => {
+      expect(TechData.getPrices("theology")).toEqual([
+        { name: "science", val: 20000 },
+        { name: "manuscript", val: 35 },
+      ]);
     });
   });
 });

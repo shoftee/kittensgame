@@ -14,7 +14,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     this.techs = /** @type {Tech[]} */ ([
       {
         name: "calendar",
-        prices: [{ name: "science", val: 30 }],
         unlocks: {
           tabs: ["time"],
           tech: ["agriculture"],
@@ -22,7 +21,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "agriculture",
-        prices: [{ name: "science", val: 100 }],
         unlocks: {
           buildings: ["barn"],
           jobs: ["farmer"],
@@ -32,7 +30,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "archery",
-        prices: [{ name: "science", val: 300 }],
         unlocks: {
           buildings: ["zebraOutpost", "zebraWorkshop", "zebraForge"],
           jobs: ["hunter"],
@@ -41,7 +38,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "mining",
-        prices: [{ name: "science", val: 500 }],
         unlocks: {
           buildings: ["mine", "workshop"],
           tech: ["metal"],
@@ -50,7 +46,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "metal",
-        prices: [{ name: "science", val: 900 }],
         unlocks: {
           buildings: ["smelter"],
           upgrades: ["huntingArmor", "prospecting"],
@@ -58,7 +53,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "animal",
-        prices: [{ name: "science", val: 500 }], //mostly does nothing, so price is lower
         unlocks: {
           buildings: ["pasture", "unicornPasture"],
           tech: ["civil", "math", "construction"],
@@ -68,19 +62,16 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       {
         /*==============	NOT USED ANYMORE   ============*/
         name: "brewery",
-        prices: [{ name: "science", val: 1200 }],
       },
       //--------------------------------------------------
       {
         name: "civil",
-        prices: [{ name: "science", val: 1500 }],
         unlocks: {
           tech: ["currency"], //currency
         },
       },
       {
         name: "math",
-        prices: [{ name: "science", val: 1000 }],
         unlocks: {
           tabs: ["stats"],
           buildings: ["academy"],
@@ -89,7 +80,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "construction",
-        prices: [{ name: "science", val: 1300 }],
         effects: {
           queueCap: 1,
         },
@@ -101,7 +91,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "engineering",
-        prices: [{ name: "science", val: 1500 }],
         unlocks: {
           buildings: ["aqueduct"],
           tech: ["writing"],
@@ -110,7 +99,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "currency",
-        prices: [{ name: "science", val: 2200 }],
         unlocks: {
           buildings: ["tradepost"],
           policies: ["diplomacy", "isolationism"],
@@ -119,7 +107,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "writing",
-        prices: [{ name: "science", val: 3600 }],
         unlocks: {
           buildings: ["amphitheatre"],
           tech: ["philosophy", "machinery", "steel"],
@@ -130,7 +117,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "philosophy",
-        prices: [{ name: "science", val: 9500 }],
         unlocks: {
           buildings: ["temple"],
           tech: ["theology"],
@@ -140,7 +126,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "machinery",
-        prices: [{ name: "science", val: 15000 }],
         unlocks: {
           buildings: ["steamworks"],
           upgrades: ["printingPress", "factoryAutomation", "crossbow"],
@@ -148,7 +133,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "steel",
-        prices: [{ name: "science", val: 12000 }],
         unlocks: {
           upgrades: [
             "deepMining",
@@ -163,10 +147,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "theology",
-        prices: [
-          { name: "science", val: 20000 },
-          { name: "manuscript", val: 35 },
-        ],
         unlocks: {
           jobs: ["priest"],
           tech: ["astronomy", "cryptotheology"],
@@ -177,10 +157,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "astronomy",
-        prices: [
-          { name: "science", val: 28000 },
-          { name: "manuscript", val: 65 },
-        ],
         unlocks: {
           buildings: ["observatory"],
           tech: ["navigation"],
@@ -194,10 +170,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "navigation",
-        prices: [
-          { name: "science", val: 35000 },
-          { name: "manuscript", val: 100 },
-        ],
         unlocks: {
           buildings: ["harbor"],
           tech: ["physics", "archeology", "architecture"],
@@ -213,10 +185,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "architecture",
-        prices: [
-          { name: "science", val: 42000 },
-          { name: "compedium", val: 10 },
-        ],
         unlocks: {
           buildings: ["mansion", "mint"],
           tech: ["acoustics"],
@@ -224,10 +192,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "physics",
-        prices: [
-          { name: "science", val: 50000 },
-          { name: "compedium", val: 35 },
-        ],
         unlocks: {
           tech: ["chemistry", "electricity", "metaphysics"],
           upgrades: ["pneumaticPress", "pyrolysis", "steelSaw"],
@@ -236,17 +200,9 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "metaphysics",
-        prices: [
-          { name: "unobtainium", val: 5 },
-          { name: "science", val: 55000 },
-        ],
       },
       {
         name: "chemistry",
-        prices: [
-          { name: "science", val: 60000 },
-          { name: "compedium", val: 50 },
-        ],
         unlocks: {
           buildings: ["calciner", "oilWell"],
           upgrades: ["alloyAxe", "alloyArmor", "alloyWarehouses", "alloyBarns"],
@@ -255,10 +211,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "acoustics",
-        prices: [
-          { name: "science", val: 60000 },
-          { name: "compedium", val: 60 },
-        ],
         unlocks: {
           buildings: ["chapel"],
           tech: ["drama"],
@@ -266,20 +218,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "drama",
-        prices: [
-          { name: "science", val: 90000 },
-          { name: "parchment", val: 5000 },
-        ],
         unlocks: {
           buildings: ["brewery"],
         },
       },
       {
         name: "archeology",
-        prices: [
-          { name: "science", val: 65000 },
-          { name: "compedium", val: 65 },
-        ],
         unlocks: {
           buildings: ["quarry"],
           jobs: ["geologist"],
@@ -290,10 +234,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "electricity",
-        prices: [
-          { name: "science", val: 75000 },
-          { name: "compedium", val: 85 },
-        ],
         unlocks: {
           buildings: ["magneto"],
           tech: ["industrialization"],
@@ -301,10 +241,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "biology",
-        prices: [
-          { name: "science", val: 85000 },
-          { name: "compedium", val: 100 },
-        ],
         unlocks: {
           buildings: ["biolab"],
           crafts: ["plastic"],
@@ -314,10 +250,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "biochemistry",
-        prices: [
-          { name: "science", val: 145000 },
-          { name: "compedium", val: 500 },
-        ],
         unlocks: {
           tech: ["genetics"],
           upgrades: ["biofuel"],
@@ -325,20 +257,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "genetics",
-        prices: [
-          { name: "science", val: 190000 },
-          { name: "compedium", val: 1500 },
-        ],
         unlocks: {
           upgrades: ["unicornSelection", "gmo"],
         },
       },
       {
         name: "industrialization",
-        prices: [
-          { name: "science", val: 100000 },
-          { name: "blueprint", val: 25 },
-        ],
         unlocks: {
           tech: ["mechanization", "metalurgy", "combustion"],
           upgrades: ["barges", "advancedAutomation", "logistics"],
@@ -347,10 +271,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "mechanization",
-        prices: [
-          { name: "science", val: 115000 },
-          { name: "blueprint", val: 45 },
-        ],
         unlocks: {
           buildings: ["factory"],
           jobs: ["engineer"],
@@ -361,20 +281,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "metalurgy",
-        prices: [
-          { name: "science", val: 125000 },
-          { name: "blueprint", val: 60 },
-        ],
         unlocks: {
           upgrades: ["electrolyticSmelting", "oxidation", "miningDrill"],
         },
       },
       {
         name: "combustion",
-        prices: [
-          { name: "science", val: 115000 },
-          { name: "blueprint", val: 45 },
-        ],
         unlocks: {
           tech: ["ecology"],
           upgrades: ["offsetPress", "fuelInjectors", "oilRefinery"],
@@ -382,10 +294,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "ecology",
-        prices: [
-          { name: "science", val: 125000 },
-          { name: "blueprint", val: 55 },
-        ],
         unlocks: {
           stages: [{ bld: "pasture", stage: 1 }], // Solar Farm
           policies: ["conservation", "openWoodlands"],
@@ -397,10 +305,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "electronics",
-        prices: [
-          { name: "science", val: 135000 },
-          { name: "blueprint", val: 70 },
-        ],
         unlocks: {
           stages: [
             { bld: "library", stage: 1 }, // Data Center
@@ -420,10 +324,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "robotics",
-        prices: [
-          { name: "science", val: 140000 },
-          { name: "blueprint", val: 80 },
-        ],
         unlocks: {
           stages: [{ bld: "aqueduct", stage: 1 }], // Hydro Plant
           tech: ["ai"],
@@ -438,10 +338,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "ai",
-        prices: [
-          { name: "science", val: 250000 },
-          { name: "blueprint", val: 150 },
-        ],
         unlocks: {
           buildings: ["aiCore"],
           tech: ["quantumCryptography"],
@@ -450,30 +346,18 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "quantumCryptography",
-        prices: [
-          { name: "science", val: 1250000 },
-          { name: "relic", val: 1024 },
-        ],
         unlocks: {
           tech: ["blackchain"],
         },
       },
       {
         name: "blackchain",
-        prices: [
-          { name: "science", val: 5000000 },
-          { name: "relic", val: 4096 },
-        ],
         unlocks: {
           upgrades: ["invisibleBlackHand"],
         },
       },
       {
         name: "nuclearFission",
-        prices: [
-          { name: "science", val: 150000 },
-          { name: "blueprint", val: 100 },
-        ],
         unlocks: {
           buildings: ["reactor"],
           tech: ["nanotechnology", "particlePhysics"],
@@ -482,10 +366,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "rocketry",
-        prices: [
-          { name: "science", val: 175000 },
-          { name: "blueprint", val: 125 },
-        ],
         unlocks: {
           tabs: ["space"],
           tech: ["sattelites", "oilProcessing"],
@@ -497,10 +377,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "oilProcessing",
-        prices: [
-          { name: "science", val: 215000 },
-          { name: "blueprint", val: 150 },
-        ],
         unlocks: {
           upgrades: ["factoryProcessing"],
           crafts: ["kerosene"],
@@ -508,10 +384,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "sattelites",
-        prices: [
-          { name: "science", val: 190000 },
-          { name: "blueprint", val: 125 },
-        ],
         unlocks: {
           tech: ["orbitalEngineering"],
           upgrades: [
@@ -525,10 +397,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "orbitalEngineering",
-        prices: [
-          { name: "science", val: 250000 },
-          { name: "blueprint", val: 250 },
-        ],
         unlocks: {
           tech: ["exogeology", "thorium"],
           upgrades: [
@@ -543,10 +411,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "thorium",
-        prices: [
-          { name: "science", val: 375000 },
-          { name: "blueprint", val: 375 },
-        ],
         unlocks: {
           upgrades: ["thoriumReactors", "thoriumEngine", "qdot"],
           crafts: ["thorium"],
@@ -554,10 +418,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "exogeology",
-        prices: [
-          { name: "science", val: 275000 },
-          { name: "blueprint", val: 250 },
-        ],
         unlocks: {
           tech: ["advExogeology"],
           upgrades: [
@@ -571,10 +431,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "advExogeology",
-        prices: [
-          { name: "science", val: 325000 },
-          { name: "blueprint", val: 350 },
-        ],
         unlocks: {
           upgrades: [
             "eludiumCracker",
@@ -589,10 +445,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "nanotechnology",
-        prices: [
-          { name: "science", val: 200000 },
-          { name: "blueprint", val: 150 },
-        ],
         unlocks: {
           tech: ["superconductors"],
           upgrades: [
@@ -605,10 +457,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "superconductors",
-        prices: [
-          { name: "science", val: 225000 },
-          { name: "blueprint", val: 175 },
-        ],
         unlocks: {
           tech: ["antimatter"],
           upgrades: ["coldFusion", "spaceManufacturing", "cryocomputing"],
@@ -616,11 +464,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "antimatter",
-        prices: [
-          { name: "science", val: 500000 },
-          { name: "antimatter", val: 1 },
-          { name: "relic", val: 1 },
-        ],
         unlocks: {
           tech: ["terraformation"],
           upgrades: ["amReactors", "amBases", "amDrive", "amFission"],
@@ -628,37 +471,21 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "terraformation",
-        prices: [
-          { name: "science", val: 750000 },
-          { name: "relic", val: 5 },
-        ],
         unlocks: {
           tech: ["hydroponics"],
         },
       },
       {
         name: "hydroponics",
-        prices: [
-          { name: "science", val: 1000000 },
-          { name: "relic", val: 25 },
-        ],
         unlocks: {
           tech: ["exogeophysics"],
         },
       },
       {
         name: "exogeophysics",
-        prices: [
-          { name: "science", val: 25000000 },
-          { name: "relic", val: 500 },
-        ],
       },
       {
         name: "particlePhysics",
-        prices: [
-          { name: "science", val: 185000 },
-          { name: "blueprint", val: 135 },
-        ],
         unlocks: {
           buildings: ["accelerator"],
           tech: ["chronophysics", "dimensionalPhysics"],
@@ -667,7 +494,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "dimensionalPhysics",
-        prices: [{ name: "science", val: 235000 }],
         unlocks: {
           upgrades: ["energyRifts", "lhc", "transportSuperposition"],
           // tech: ["artificialGravity"] -- see SPACE_EXPL feature flag
@@ -675,17 +501,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "artificialGravity",
-        prices: [{ name: "science", val: 320000 }],
         unlocks: {
           upgrades: ["spiceNavigation", "longRangeSpaceships"],
         },
       },
       {
         name: "chronophysics",
-        prices: [
-          { name: "science", val: 250000 },
-          { name: "timeCrystal", val: 5 },
-        ],
         unlocks: {
           buildings: ["chronosphere", "stasisPod"],
           tech: ["tachyonTheory"],
@@ -694,11 +515,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "tachyonTheory",
-        prices: [
-          { name: "science", val: 750000 },
-          { name: "timeCrystal", val: 25 },
-          { name: "relic", val: 1 },
-        ],
         unlocks: {
           tech: ["voidSpace"],
           upgrades: ["tachyonAccelerators", "chronoforge", "chronoEngineers"],
@@ -706,10 +522,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "cryptotheology",
-        prices: [
-          { name: "science", val: 650000 },
-          { name: "relic", val: 5 },
-        ],
         unlocks: {
           upgrades: ["relicStation"],
         },
@@ -719,11 +531,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "voidSpace",
-        prices: [
-          { name: "science", val: 800000 },
-          { name: "timeCrystal", val: 30 },
-          { name: "void", val: 100 },
-        ],
         unlocks: {
           tech: ["paradoxalKnowledge"],
           upgrades: ["voidAspiration"],
@@ -738,11 +545,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "paradoxalKnowledge",
-        prices: [
-          { name: "science", val: 1000000 },
-          { name: "timeCrystal", val: 40 },
-          { name: "void", val: 250 },
-        ],
         unlocks: {
           upgrades: ["distorsion"],
           chronoforge: ["ressourceRetrieval"],
@@ -2164,7 +1966,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
   }
 
   getPrices(tech) {
-    const prices = tech.prices;
+    const prices = TechData.getPrices(tech.name);
 
     let prices_result = $.extend(true, [], prices); // Create a new array to keep original values
     prices_result = this.game.village.getEffectLeader(

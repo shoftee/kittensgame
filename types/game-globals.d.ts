@@ -802,7 +802,6 @@ interface Tech {
   name: TechId;
   researched: boolean;
   unlocked?: boolean;
-  prices?: ResourcePrice[];
   effects?: Record<string, number>;
   unlocks?: Record<string, MetaSignal[]>;
   upgrades?: Record<string, string[]>;

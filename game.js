@@ -5951,9 +5951,10 @@ class GamePage {
         continue;
       }
       if (tech.researched) {
-        for (const j in tech.prices) {
-          if (tech.prices[j].name == "science") {
-            totalScience += tech.prices[j].val;
+        const prices = TechData.getPrices(tech.name);
+        for (const j in prices) {
+          if (prices[j].name == "science") {
+            totalScience += prices[j].val;
             break;
           }
         }
