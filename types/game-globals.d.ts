@@ -812,7 +812,6 @@ interface Policy {
   researched: boolean;
   unlocked?: boolean;
   blocked: boolean;
-  blocks: PolicyId[];
   requiredLeaderJob?: string;
   onResearch?(game: GamePage): void;
   calculateEffects?(self: Policy, game: GamePage): void;
@@ -821,8 +820,6 @@ interface Policy {
   lastCalculatedBonus?: number;
   /** Absent on the policies whose effects live elsewhere (e.g. the scribes). */
   effects?: Record<string, number>;
-  unlocks?: Record<string, MetaSignal[]>;
-  upgrades?: Record<string, string[]>;
   isRelation?: boolean;
 }
 

@@ -154,8 +154,9 @@ export class PolicyBtnController extends NotStackableBtnController<
       );
       return { reason: "blocked" };
     } else if (model.metadata.blocked != true) {
-      for (let i = 0; i < model.metadata.blocks.length; i++) {
-        if (this.game.science.getPolicy(model.metadata.blocks[i]).researched) {
+      const blocks = PolicyData.getBlocks(model.metadata.name);
+      for (let i = 0; i < blocks.length; i++) {
+        if (this.game.science.getPolicy(blocks[i]).researched) {
           model.metadata.blocked = true;
           return { reason: "blocked" };
         }
@@ -232,14 +233,19 @@ export class PolicyBtnController extends NotStackableBtnController<
     this.game.render();
   }
 
+  getUnlocks(model: PolicyBtnModel): Record<string, MetaSignal[]> | undefined {
+    return PolicyData.getUnlocks(model.metadata.name);
+  }
+
+  getUpgrades(model: PolicyBtnModel): Record<string, string[]> | undefined {
+    return PolicyData.getUpgrades(model.metadata.name, this.game);
+  }
+
   onPurchase(model: PolicyBtnModel): void {
     super.onPurchase(model);
     const meta = model.metadata;
-    if (meta.blocks) {
-      for (const i in meta.blocks) {
-        const policy = this.game.science.getPolicy(meta.blocks[i]);
-        policy.blocked = true;
-      }
+    for (const blocked of PolicyData.getBlocks(meta.name)) {
+      this.game.science.getPolicy(blocked).blocked = true;
     }
     if (meta.onResearch) {
       meta.onResearch(this.game);

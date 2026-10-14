@@ -566,10 +566,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["tradition"],
-        unlocks: {
-          policies: ["authocracy", "republic"],
-        },
         calculateEffects: function (self, game) {
           self.effects["maxKittens"] = game.ironWill ? 0 : 1;
         },
@@ -583,10 +579,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["liberty"],
-        unlocks: {
-          policies: ["authocracy", "monarchy"],
-        },
       },
       //----------------	classical age --------------------
       {
@@ -595,14 +587,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           goldPolicyRatio: -0.1,
         },
         unlocked: false,
-        upgrades: {
-          buildings: ["factory"],
-        },
         blocked: false,
-        blocks: ["authocracy", "republic", "communism"],
-        unlocks: {
-          policies: ["liberalism", "fascism"],
-        },
       },
       {
         name: "authocracy",
@@ -611,7 +596,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["monarchy", "republic", "liberalism"],
         calculateEffects: function (self, game) {
           let uncappedHousing = 0;
           const populationGroup = BuildingData.getGroups(game).find(
@@ -638,9 +622,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           }
           self.effects["rankLeaderBonusConversion"] = 0.004 * uncappedHousing;
         },
-        unlocks: {
-          policies: ["communism", "fascism", "socialism"],
-        },
       },
       {
         name: "republic",
@@ -649,17 +630,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["monarchy", "authocracy", "fascism"],
-        unlocks: {
-          policies: ["liberalism", "communism", "socialism"],
-        },
       },
       //----------------	meme --------------------
       {
         name: "socialism",
         unlocked: false,
         blocked: false,
-        blocks: [],
         effects: {}, //Empty on purpose; this is a meme policy!
         calculateEffects: function (self, game) {
           /** @type {Record<string, number>} */
@@ -671,9 +647,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
             }
           }
           self.effects = effects;
-        },
-        unlocks: {
-          policies: ["scientificCommunism"],
         },
       },
       {
@@ -688,10 +661,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           );
         },
         blocked: false,
-        blocks: [],
-        upgrades: {
-          policies: ["socialism"],
-        },
       },
       //----------------	industrial age --------------------
       {
@@ -702,7 +671,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["communism", "fascism"],
         evaluateLocks: function (game) {
           return (
             (game.science.getPolicy("monarchy").researched ||
@@ -721,7 +689,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["liberalism", "fascism"],
         evaluateLocks: function (game) {
           return (
             (game.science.getPolicy("republic").researched ||
@@ -737,7 +704,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["liberalism", "communism"],
         evaluateLocks: function (game) {
           return (
             (game.science.getPolicy("monarchy").researched ||
@@ -756,7 +722,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["theocracy", "expansionism"],
       },
       {
         name: "theocracy",
@@ -766,7 +731,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         requiredLeaderJob: "priest",
-        blocks: ["technocracy", "expansionism"],
       },
       {
         name: "expansionism",
@@ -775,7 +739,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["technocracy", "theocracy"],
       },
       //----------------	tier 5 age --------------------
       {
@@ -786,11 +749,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["necrocracy", "radicalXenophobia"],
-        upgrades: {
-          buildings: ["library"],
-          spaceBuilding: ["moonBase"],
-        },
       },
       {
         name: "necrocracy",
@@ -800,17 +758,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["transkittenism", "radicalXenophobia"],
       },
       {
         name: "radicalXenophobia",
         effects: {
           mausoleumBonus: 1,
           pactsAvailable: 5,
-        },
-        upgrades: {
-          transcendenceUpgrades: ["mausoleum"],
-          policies: ["feedingFrenzy"],
         },
         calculateEffects: function (self, game) {
           self.effects["pactsAvailable"] = 5;
@@ -822,19 +775,8 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           }
           game.updateCaches();
         },
-        unlocks: {
-          pacts: [
-            "pactOfCleansing",
-            "pactOfDestruction",
-            "pactOfExtermination",
-            "pactOfPurity",
-            "pactOfChronicler",
-            "pactOfArcane",
-          ],
-        },
         unlocked: false,
         blocked: false,
-        blocks: ["transkittenism", "necrocracy"],
       },
       //----------------    Foreign Policy --------------------
       {
@@ -843,11 +785,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           tradeCatpowerDiscount: 5,
         },
         unlocked: false,
-        unlocks: {
-          policies: ["knowledgeSharing", "culturalExchange"],
-        },
         blocked: false,
-        blocks: ["isolationism"],
       },
       {
         name: "isolationism",
@@ -855,11 +793,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           tradeGoldDiscount: 1,
         },
         unlocked: false,
-        unlocks: {
-          policies: ["bigStickPolicy", "cityOnAHill"],
-        },
         blocked: false,
-        blocks: ["diplomacy"],
       },
       {
         name: "zebraRelationsAppeasement",
@@ -869,7 +803,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["zebraRelationsBellicosity"],
       },
       {
         name: "zebraRelationsBellicosity",
@@ -879,7 +812,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["zebraRelationsAppeasement"],
       },
       {
         name: "knowledgeSharing",
@@ -888,7 +820,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["culturalExchange"],
         evaluateLocks: function (game) {
           return (
             game.science.getPolicy("diplomacy").researched &&
@@ -903,7 +834,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["knowledgeSharing"],
         evaluateLocks: function (game) {
           return (
             game.science.getPolicy("diplomacy").researched &&
@@ -918,7 +848,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["cityOnAHill"],
         evaluateLocks: function (game) {
           return (
             game.science.getPolicy("isolationism").researched &&
@@ -934,7 +863,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["bigStickPolicy"],
         evaluateLocks: function (game) {
           return (
             game.science.getPolicy("isolationism").researched &&
@@ -949,7 +877,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["militarizeSpace"],
         evaluateLocks: function (game) {
           return game.space.getBuilding("sattelite").val > 0;
         },
@@ -960,12 +887,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           satelliteSynergyBonus: 0.1,
         },
         unlocked: false,
-        upgrades: {
-          spaceBuilding: ["sattelite"],
-          buildings: ["observatory"],
-        },
         blocked: false,
-        blocks: ["outerSpaceTreaty"],
         evaluateLocks: function (game) {
           return (
             game.space.getBuilding("sattelite").val > 0 &&
@@ -983,10 +905,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["lizardRelationsPriests", "lizardRelationsDiplomats"],
-        upgrades: {
-          buildings: ["magneto"],
-        },
         /*calculateEffects: function(self,game){
 			var cathPollution = Math.floor(game.bld.cathPollution);
 			if (cathPollution < 0.5e9) {
@@ -1013,7 +931,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["lizardRelationsEcologists", "lizardRelationsDiplomats"],
         calculateEffects: function (self, game) {
           game.science.unlockRelations(); //Hack: Check relations by being upgraded by diplomacy and on load
         },
@@ -1029,7 +946,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["lizardRelationsEcologists", "lizardRelationsPriests"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("lizards", 20);
         },
@@ -1040,7 +956,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["sharkRelationsMerchants", "sharkRelationsBotanists"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("sharks", 20);
         },
@@ -1052,7 +967,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["sharkRelationsScribes", "sharkRelationsBotanists"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("sharks", 20);
         },
@@ -1069,7 +983,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["sharkRelationsScribes", "sharkRelationsMerchants"],
         calculateEffects: function (self, game) {
           if (game.ironWill) {
             self.effects["refinePolicyRatio"] = 0;
@@ -1078,9 +991,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
             self.effects["refinePolicyRatio"] = 0.25;
             self.effects["woodRatio"] = 0;
           }
-        },
-        upgrades: {
-          buildings: ["biolab", "brewery"],
         },
         evaluateLocks: function (game) {
           return game.science.checkRelation("sharks", 20);
@@ -1094,7 +1004,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["griffinRelationsMachinists", "griffinRelationsScouts"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("griffins", 20);
         },
@@ -1107,7 +1016,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["griffinRelationsMachinists", "griffinRelationsMetallurgists"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("griffins", 20);
         },
@@ -1120,10 +1028,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["griffinRelationsMetallurgists", "griffinRelationsScouts"],
-        upgrades: {
-          buildings: ["steamworks"],
-        },
         evaluateLocks: function (game) {
           return game.science.checkRelation("griffins", 20);
         },
@@ -1136,10 +1040,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        upgrades: {
-          buildings: ["quarry"],
-        },
-        blocks: ["nagaRelationsCultists", "nagaRelationsArchitects"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("nagas", 20);
         },
@@ -1152,10 +1052,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        upgrades: {
-          buildings: ["ziggurat"],
-        },
-        blocks: ["nagaRelationsMasons", "nagaRelationsArchitects"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("nagas", 20);
         },
@@ -1169,7 +1065,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["nagaRelationsMasons", "nagaRelationsCultists"],
         calculateEffects: function (self, game) {
           const nagaEmbassies = game.diplomacy.get("nagas").embassyLevel;
           self.effects["nagaBlueprintTradeChance"] = Math.min(
@@ -1196,7 +1091,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["spiderRelationsChemists", "spiderRelationsPaleontologists"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("spiders", 10);
         },
@@ -1214,7 +1108,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["spiderRelationsGeologists", "spiderRelationsPaleontologists"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("spiders", 10);
         },
@@ -1249,7 +1142,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["spiderRelationsChemists", "spiderRelationsGeologists"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("spiders", 10);
         },
@@ -1263,10 +1155,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["dragonRelationsAstrologers", "dragonRelationsDynamicists"],
-        upgrades: {
-          buildings: ["harbor"],
-        },
         evaluateLocks: function (game) {
           return game.science.checkRelation("dragons", 10);
         },
@@ -1280,7 +1168,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["dragonRelationsPhysicists", "dragonRelationsDynamicists"],
         calculateEffects: function (self, game) {
           const cycle = game.calendar.cycleYear + 1;
           self.effects["starEventChance"] = cycle * 0.004;
@@ -1300,7 +1187,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["dragonRelationsPhysicists", "dragonRelationsAstrologers"],
         calculateEffects: function (_self, _game) {},
         evaluateLocks: function (game) {
           return game.science.checkRelation("dragons", 10);
@@ -1315,13 +1201,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["epicurianism"],
-        unlocks: {
-          policies: ["rationality", "mysticism", "rationing", "frugality"],
-        },
-        upgrades: {
-          buildings: ["brewery"],
-        },
       },
       {
         name: "epicurianism",
@@ -1330,10 +1209,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["stoicism"],
-        unlocks: {
-          policies: ["rationality", "mysticism", "carnivale", "extravagance"],
-        },
       },
       {
         name: "carnivale",
@@ -1343,7 +1218,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["extravagance"],
       },
       {
         name: "extravagance",
@@ -1353,7 +1227,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["carnivale"],
       },
       {
         name: "rationing",
@@ -1363,7 +1236,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["frugality"],
       },
       {
         name: "frugality",
@@ -1372,10 +1244,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["rationing"],
-        upgrades: {
-          buildings: ["mint"],
-        },
       },
       {
         name: "rationality",
@@ -1385,7 +1253,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["mysticism"],
       },
       {
         name: "mysticism",
@@ -1395,7 +1262,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["rationality"],
       },
       //----------------   Environmental Policy   --------------------
       {
@@ -1406,11 +1272,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           cathPollutionRatio: 0.05,
         },
         unlocked: false,
-        unlocks: {
-          policies: ["sustainability", "fullIndustrialization"],
-        },
         blocked: false,
-        blocks: ["clearCutting", "environmentalism"],
       },
       {
         name: "clearCutting",
@@ -1420,11 +1282,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           cathPollutionRatio: 0.05,
         },
         unlocked: false,
-        unlocks: {
-          policies: ["sustainability", "fullIndustrialization"],
-        },
         blocked: false,
-        blocks: ["stripMining", "environmentalism"],
       },
       {
         name: "environmentalism",
@@ -1433,11 +1291,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           cathPollutionRatio: -0.05,
         },
         unlocked: false,
-        unlocks: {
-          policies: ["conservation", "openWoodlands"],
-        },
         blocked: false,
-        blocks: ["stripMining", "clearCutting"],
       },
       {
         name: "sustainability",
@@ -1447,7 +1301,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["fullIndustrialization"],
         evaluateLocks: function (game) {
           return (
             (game.science.getPolicy("stripMining").researched ||
@@ -1458,16 +1311,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "fullIndustrialization",
-        upgrades: {
-          buildings: ["factory"],
-        },
         effects: {
           environmentFactoryCraftBonus: 0.05,
           cathPollutionRatio: 0.05,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["sustainability"],
         evaluateLocks: function (game) {
           return (
             (game.science.getPolicy("stripMining").researched ||
@@ -1484,7 +1333,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["openWoodlands"],
         evaluateLocks: function (game) {
           return (
             game.science.getPolicy("environmentalism").researched &&
@@ -1501,7 +1349,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["conservation"],
         evaluateLocks: function (game) {
           return (
             game.science.getPolicy("environmentalism").researched &&
@@ -1517,7 +1364,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         name: "cryochamberExtraction",
         unlocked: false,
         blocked: false,
-        blocks: ["terraformingInsight"],
         onResearch: function (game) {
           //single use policy
           game.time.getVSU("usedCryochambers").val += 1;
@@ -1531,7 +1377,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["cryochamberExtraction"],
       } /*{
         name: "spaceBasedTerraforming",
         label: $I("policy.spaceBasedTerraforming.label"),
@@ -1581,7 +1426,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["feedingFrenzy", "upfrontPayment"],
       },
       {
         name: "feedingFrenzy",
@@ -1614,7 +1458,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["siphoning", "upfrontPayment"],
       },
       {
         name: "upfrontPayment",
@@ -1626,17 +1469,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         calculateEffects: function (self, game) {
           if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
             self.unlocked = false;
-            return;
-          }
-          if (!self.upgrades) {
-            //This will happen only once.
-            //Set upgrades table to include ALL Pacts in the game.
-            //This way, it'll automatically include new Pacts added by any future updates!
-            self.upgrades = {
-              pacts: game.religion.pactsManager.pacts.map(function (pactMeta) {
-                return pactMeta.name;
-              }),
-            };
           }
         },
         evaluateLocks: function (game) {
@@ -1658,10 +1490,8 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
             );
           }
         },
-        upgrades: null, //To be initialized later
         unlocked: false,
         blocked: false,
-        blocks: ["siphoning", "feedingFrenzy"],
       },
     ]);
 
@@ -1873,7 +1703,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         continue;
       }
 
-      this.game.unlock(policy.unlocks);
+      this.game.unlock(PolicyData.getUnlocks(policy.name));
     }
   }
 
@@ -1887,7 +1717,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     for (const i in this.policies) {
       const policy = this.policies[i];
       policy.unlocked = true;
-      this.game.unlock(policy.unlocks);
+      this.game.unlock(PolicyData.getUnlocks(policy.name));
     }
 
     this.game.msg("All techs are unlocked!");

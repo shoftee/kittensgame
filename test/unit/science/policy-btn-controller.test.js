@@ -14,7 +14,6 @@ function policyModel(overrides = {}) {
       unlocked: true,
       researched: false,
       blocked: false,
-      blocks: [],
       ...overrides,
     },
   };
@@ -229,9 +228,9 @@ describe("classes.ui.PolicyBtnController", () => {
 
     it("marks the policy blocked when a policy it blocks is already researched", () => {
       game.science = scienceStub({
-        otherPolicy: { name: "otherPolicy", researched: true },
+        tradition: { name: "tradition", researched: true },
       });
-      const model = policyModel({ blocks: ["otherPolicy"] });
+      const model = policyModel();
 
       expect(controller.shouldBeBought(model, game, true)).toEqual({
         reason: "blocked",
@@ -242,9 +241,9 @@ describe("classes.ui.PolicyBtnController", () => {
     it("stays unblocked when the policies it blocks aren't researched", () => {
       game.opts.noConfirm = true;
       game.science = scienceStub({
-        otherPolicy: { name: "otherPolicy", researched: false },
+        tradition: { name: "tradition", researched: false },
       });
-      const model = policyModel({ blocks: ["otherPolicy"] });
+      const model = policyModel();
 
       expect(controller.shouldBeBought(model, game, true)).toEqual({
         reason: "paid-for",
@@ -388,30 +387,21 @@ describe("classes.ui.PolicyBtnController", () => {
   describe("onPurchase", () => {
     it("blocks every policy this one blocks", () => {
       game.science = scienceStub({
-        otherPolicy: { name: "otherPolicy", researched: false },
+        tradition: { name: "tradition", researched: false },
       });
-      const model = policyModel({ blocks: ["otherPolicy"] });
+      const model = policyModel();
 
       controller.onPurchase(model);
 
-      expect(game.science.getPolicy("otherPolicy").blocked).toBe(true);
+      expect(game.science.getPolicy("tradition").blocked).toBe(true);
     });
 
     it("marks nothing when the policy blocks nothing", () => {
       game.science = scienceStub();
-      const model = policyModel({ blocks: [] });
+      const model = policyModel({ name: "socialism" });
 
       controller.onPurchase(model);
 
-      expect(game.science.getPolicy).not.toHaveBeenCalled();
-    });
-
-    it("tolerates a policy without a blocks list at all", () => {
-      game.science = scienceStub();
-      const model = policyModel();
-      delete model.metadata.blocks;
-
-      expect(() => controller.onPurchase(model)).not.toThrow();
       expect(game.science.getPolicy).not.toHaveBeenCalled();
     });
 

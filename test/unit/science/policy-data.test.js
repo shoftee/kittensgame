@@ -82,4 +82,48 @@ describe("PolicyData", () => {
       ]);
     });
   });
+
+  describe("getBlocks", () => {
+    it("returns the policies a policy blocks", () => {
+      expect(PolicyData.getBlocks("liberty")).toEqual(["tradition"]);
+    });
+
+    it("returns an empty list for a policy that blocks nothing", () => {
+      expect(PolicyData.getBlocks("socialism")).toEqual([]);
+    });
+  });
+
+  describe("getUnlocks", () => {
+    it("returns the unlock signals of a policy", () => {
+      expect(PolicyData.getUnlocks("liberty")).toEqual({
+        policies: ["authocracy", "republic"],
+      });
+    });
+
+    it("returns undefined for a policy without unlocks", () => {
+      expect(PolicyData.getUnlocks("fascism")).toBeUndefined();
+    });
+  });
+
+  describe("getUpgrades", () => {
+    it("returns the recalculation list of a policy", () => {
+      expect(PolicyData.getUpgrades("monarchy", game)).toEqual({
+        buildings: ["factory"],
+      });
+    });
+
+    it("derives upfrontPayment upgrades from the live pacts table", () => {
+      game.religion.pactsManager = {
+        pacts: [{ name: "pactOfCleansing" }, { name: "fractured" }],
+      };
+
+      expect(PolicyData.getUpgrades("upfrontPayment", game)).toEqual({
+        pacts: ["pactOfCleansing", "fractured"],
+      });
+    });
+
+    it("returns undefined for a policy without upgrades", () => {
+      expect(PolicyData.getUpgrades("fascism", game)).toBeUndefined();
+    });
+  });
 });

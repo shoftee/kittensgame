@@ -133,13 +133,23 @@ export abstract class NotStackableBtnController<
       meta.handler(this.game, meta);
     }
 
-    if (meta.unlocks) {
-      this.game.unlock(meta.unlocks);
+    const unlocks = this.getUnlocks(model);
+    if (unlocks) {
+      this.game.unlock(unlocks);
     }
 
-    if (meta.upgrades) {
-      this.game.upgrade(meta.upgrades);
+    const upgrades = this.getUpgrades(model);
+    if (upgrades) {
+      this.game.upgrade(upgrades);
     }
+  }
+
+  getUnlocks(model: M): Record<string, MetaSignal[]> | undefined {
+    return model.metadata.unlocks;
+  }
+
+  getUpgrades(model: M): Record<string, MetaSignal[]> | undefined {
+    return model.metadata.upgrades;
   }
 
   abstract getMetadata(model: M): UpgradeBtnMetadata;

@@ -19,7 +19,6 @@ function policyMetadata(overrides = {}) {
     unlocked: true,
     researched: false,
     blocked: false,
-    blocks: [],
     effects: {},
     ...overrides,
   };
