@@ -15,12 +15,10 @@ const { stubDojoDeferred } = require("@/test/helpers/dojo");
 
 function policyMetadata(overrides = {}) {
   return {
-    name: "testPolicy",
-    label: "Test Policy",
+    name: "liberty",
     unlocked: true,
     researched: false,
     blocked: false,
-    prices: [{ name: "culture", val: 100 }],
     blocks: [],
     effects: {},
     ...overrides,
@@ -65,7 +63,7 @@ describe("WPolicyButton", () => {
           ForceUpdateProvider,
           { forceUpdate },
           React.createElement(WPolicyButton, {
-            id: "testPolicy",
+            id: "liberty",
             controller,
           }),
         ),

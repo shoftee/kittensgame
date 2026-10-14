@@ -8,14 +8,12 @@ import { renderLabel } from "@/test/helpers/render-label";
 
 function policyModel(overrides = {}) {
   return {
-    options: { id: "testPolicy" },
+    options: { id: "liberty" },
     metadata: {
-      name: "testPolicy",
-      label: "Test Policy",
+      name: "liberty",
       unlocked: true,
       researched: false,
       blocked: false,
-      prices: [{ name: "culture", val: 100 }],
       blocks: [],
       ...overrides,
     },
@@ -72,7 +70,7 @@ describe("classes.ui.PolicyBtnController", () => {
     it("caches the policy metadata from game.science", () => {
       const policy = policyModel().metadata;
       game.science.getPolicy.mockReturnValue(policy);
-      const model = { options: { id: "testPolicy" } };
+      const model = { options: { id: "liberty" } };
 
       expect(controller.getMetadata(model)).toBe(policy);
       expect(controller.getMetadata(model)).toBe(policy);
@@ -82,18 +80,22 @@ describe("classes.ui.PolicyBtnController", () => {
 
   describe("getName", () => {
     it("labels a blocked policy with the blocked marker", () => {
-      const model = policyModel({ blocked: true, label: "Test Policy" });
+      const model = policyModel({ blocked: true });
 
-      expect(renderLabel(controller.getName(model))).toContain("Test Policy");
+      expect(renderLabel(controller.getName(model))).toContain(
+        "$policy.liberty.label$",
+      );
       expect(renderLabel(controller.getName(model))).toContain(
         "$btn.blocked.capital$",
       );
     });
 
     it("uses the inherited label for an unblocked policy", () => {
-      const model = policyModel({ label: "Test Policy" });
+      const model = policyModel();
 
-      expect(renderLabel(controller.getName(model))).toContain("Test Policy");
+      expect(renderLabel(controller.getName(model))).toContain(
+        "$policy.liberty.label$",
+      );
       expect(renderLabel(controller.getName(model))).not.toContain(
         "$btn.blocked.capital$",
       );
@@ -106,7 +108,7 @@ describe("classes.ui.PolicyBtnController", () => {
       const model = policyModel();
 
       expect(controller.getPrices(model)).toEqual([
-        { name: "culture", val: 100 },
+        { name: "culture", val: 150 },
       ]);
     });
 
@@ -115,7 +117,7 @@ describe("classes.ui.PolicyBtnController", () => {
       const model = policyModel();
 
       expect(controller.getPrices(model)).toEqual([
-        { name: "culture", val: 100 * 1.25 * 1.25 },
+        { name: "culture", val: 150 * 1.25 * 1.25 },
       ]);
     });
   });
@@ -218,7 +220,7 @@ describe("classes.ui.PolicyBtnController", () => {
         effects: { pactNecrocornUpfrontCost: 100 },
       });
 
-      // required = 100*2 pacts + 100 policy price = 300 > 50 necrocorns
+      // required = 100*2 pacts + 1 policy price = 201 > 50 necrocorns
       expect(controller.shouldBeBought(model, game, true)).toEqual({
         reason: "blocked",
       });

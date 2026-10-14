@@ -2609,10 +2609,10 @@ class GamePage {
       10,
     ); //every 2 seconds
 
-    //Update descriptions of some policies where it's a pain to call game.upgrade every time something changes.
+    //Re-evaluate state-dependent policy hooks where it's a pain to call game.upgrade every time something changes.
     this.timer.addEvent(
       dojo.hitch(this, function () {
-        const policies = ["upfrontPayment", "sharkRelationsMerchants"];
+        const policies = ["upfrontPayment"];
         for (let i = 0; i < policies.length; i++) {
           const thePolicy = game.science.getPolicy(policies[i]);
           thePolicy.calculateEffects(thePolicy, this);

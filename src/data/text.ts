@@ -7,8 +7,16 @@ export interface TextEntry {
 }
 
 export function resolveText(
+  value: string | TextResolver,
+  game: GamePage,
+): string;
+export function resolveText(
   value: string | TextResolver | undefined,
   game: GamePage,
-): string | undefined {
+): string | undefined;
+export function resolveText(
+  value: string | TextResolver | undefined,
+  game: GamePage,
+) {
   return typeof value === "function" ? value(game) : value;
 }

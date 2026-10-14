@@ -866,23 +866,10 @@ describe("classes.queue.manager", () => {
     it("policies options exclude researched and blocked ones", () => {
       const { sut, game } = queueHarness();
       game.science.policies = [
-        {
-          name: "liberty",
-          label: "Liberty",
-          unlocked: true,
-          researched: true,
-          blocked: false,
-        },
-        {
-          name: "tradition",
-          label: "Tradition",
-          unlocked: true,
-          researched: false,
-          blocked: true,
-        },
+        { name: "liberty", unlocked: true, researched: true, blocked: false },
+        { name: "tradition", unlocked: true, researched: false, blocked: true },
         {
           name: "diplomacy",
-          label: "Diplomacy",
           unlocked: true,
           researched: false,
           blocked: false,
@@ -890,7 +877,7 @@ describe("classes.queue.manager", () => {
       ];
 
       expect(sut.getQueueOptionsUnsorted("policies")).toEqual([
-        { name: "diplomacy", label: "Diplomacy" },
+        { name: "diplomacy", label: "$policy.diplomacy.label$" },
       ]);
     });
 

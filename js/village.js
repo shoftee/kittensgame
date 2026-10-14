@@ -752,7 +752,10 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
           theocracy.requiredLeaderJob,
         ).title;
         this.game.msg(
-          $I("msg.policy.wrongLeaderJobDemoted", [theocracy.label, jobTitle]),
+          $I("msg.policy.wrongLeaderJobDemoted", [
+            PolicyData.getLabel(theocracy.name),
+            jobTitle,
+          ]),
           "important",
         );
       }
@@ -892,7 +895,10 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
       //can't assign non-priest leaders if orderOfTheStars is researched
       const jobTitle = this.getJob(theocracy.requiredLeaderJob).title;
       this.game.msg(
-        $I("msg.policy.kittenNotMadeLeader", [theocracy.label, jobTitle]),
+        $I("msg.policy.kittenNotMadeLeader", [
+          PolicyData.getLabel(theocracy.name),
+          jobTitle,
+        ]),
         "important",
       );
       return;

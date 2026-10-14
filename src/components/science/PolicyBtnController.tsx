@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import PolicyData from "../../data/policy-data";
 import { NotStackableBtnController } from "../NotStackableBtnController";
 import WButtonLabel from "../WButtonLabel";
 
@@ -25,12 +26,20 @@ export class PolicyBtnController extends NotStackableBtnController<
     return model.metaCached;
   }
 
+  getLabel(model: PolicyBtnModel): string {
+    return PolicyData.getLabel(model.metadata.name);
+  }
+
+  getDescription(model: PolicyBtnModel): string {
+    return PolicyData.getDescription(model.metadata.name, this.game);
+  }
+
   getName(model: PolicyBtnModel): React.ReactNode {
     const meta = model.metadata;
     if (meta.blocked) {
       return (
         <>
-          <WButtonLabel text={meta.label} />
+          <WButtonLabel text={this.getLabel(model)} />
           <div>{$I("btn.blocked.capital")}</div>
         </>
       );
@@ -42,11 +51,12 @@ export class PolicyBtnController extends NotStackableBtnController<
   getPrices(model: PolicyBtnModel): ResourcePrice[] {
     const meta = model.metadata;
     const policyFakeBought = this.game.getEffect("policyFakeBought");
+    const basePrices = PolicyData.getPrices(meta.name);
     const prices: ResourcePrice[] = [];
-    for (let i = 0; i < meta.prices.length; i++) {
+    for (let i = 0; i < basePrices.length; i++) {
       prices.push({
-        val: meta.prices[i].val * Math.pow(1.25, policyFakeBought),
-        name: meta.prices[i].name,
+        val: basePrices[i].val * Math.pow(1.25, policyFakeBought),
+        name: basePrices[i].name,
       });
     }
     return prices;
@@ -107,7 +117,7 @@ export class PolicyBtnController extends NotStackableBtnController<
       ).title;
       this.game.msg(
         $I("msg.policy.wrongLeaderJobForResearch", [
-          model.metadata.label,
+          this.getLabel(model),
           jobTitle,
         ]),
         "important",

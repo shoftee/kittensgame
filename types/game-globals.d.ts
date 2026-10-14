@@ -571,8 +571,6 @@ type PolicyId =
   | "openWoodlands"
   | "cryochamberExtraction"
   | "terraformingInsight"
-  | "spaceBasedTerraforming"
-  | "clearSkies"
   | "siphoning"
   | "feedingFrenzy"
   | "upfrontPayment";
@@ -811,16 +809,12 @@ interface Tech {
 
 interface Policy {
   name: PolicyId;
-  label: string;
-  description: string;
   researched: boolean;
   unlocked?: boolean;
   blocked: boolean;
   blocks: PolicyId[];
-  prices: ResourcePrice[];
   requiredLeaderJob?: string;
   onResearch?(game: GamePage): void;
-  /** Policies re-describe themselves from the live game state. */
   calculateEffects?(self: Policy, game: GamePage): void;
   evaluateLocks?(game: GamePage): boolean;
   /** Relation policies recompute this on each description render. */

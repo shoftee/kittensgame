@@ -551,7 +551,7 @@ class QueueManager {
           if (policy.unlocked && !policy.researched && !policy.blocked) {
             options.push({
               name: policy.name,
-              label: policy.label,
+              label: PolicyData.getLabel(policy.name),
             });
           }
         }
