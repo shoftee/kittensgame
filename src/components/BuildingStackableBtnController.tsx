@@ -393,9 +393,6 @@ export abstract class BuildingStackableBtnController<
     if (meta.updateEffects) {
       meta.updateEffects(meta, this.game);
     }
-    if (meta.upgrades) {
-      this.game.upgrade(meta.upgrades);
-    }
     this.publishMetaChanged(meta);
 
     return counter;

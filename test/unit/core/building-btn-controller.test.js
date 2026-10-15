@@ -222,31 +222,6 @@ describe("BuildingBtnController", () => {
       controller.offAll(model);
       expect(meta.on).toBe(0);
     });
-
-    it("on still dispatches a declared upgrades list for unconverted metas", () => {
-      const meta = {
-        name: "sattelite",
-        val: 2,
-        on: 0,
-        upgrades: {
-          buildings: ["observatory"],
-          challenges: ["blackSky"],
-        },
-      };
-      const model = modelFor(meta);
-      const changed = [];
-      const handle = subscribe("buildings/buildingChanged", (name) =>
-        changed.push(name),
-      );
-      controller.on(model);
-      unsubscribe(handle);
-      expect(meta.on).toBe(1);
-      expect(game.upgrade).toHaveBeenCalledWith({
-        buildings: ["observatory"],
-        challenges: ["blackSky"],
-      });
-      expect(changed).toEqual(["sattelite"]);
-    });
   });
 
   describe("updateVisible", () => {
@@ -1093,22 +1068,6 @@ describe("BuildingStackableBtnController", () => {
       expect(model.metadata.val).toBe(5);
     });
 
-    it("omits updateEffects when the metadata doesn't declare it", () => {
-      const { controller: freshController, model } = affordableSetup({
-        name: "mine",
-        val: 0,
-        on: 0,
-        upgrades: { buildings: ["library"] },
-        prices: [{ name: "minerals", val: 10 }],
-        priceRatio: 1,
-      });
-      model.metadata.updateEffects = undefined;
-
-      freshController.build(model, 1);
-
-      expect(game.upgrade).toHaveBeenCalledWith({ buildings: ["library"] });
-    });
-
     it("buyItemAll forces the buy-all path", () => {
       game.opts.noConfirm = true;
       const { controller: freshController, model } = affordableSetup({
@@ -1237,14 +1196,13 @@ describe("BuildingStackableBtnController", () => {
       );
     });
 
-    it("unlocks and upgrades what the metadata declares", () => {
+    it("unlocks what the metadata declares and runs its updateEffects", () => {
       const updateEffects = jest.fn();
       const { controller: freshController, model } = buildSetup({
         name: "mine",
         val: 0,
         on: 0,
         unlocks: { policies: ["civil"] },
-        upgrades: { buildings: ["library"] },
         updateEffects,
         prices: [{ name: "minerals", val: 10 }],
         priceRatio: 1,
@@ -1254,7 +1212,6 @@ describe("BuildingStackableBtnController", () => {
 
       expect(game.unlock).toHaveBeenCalledWith({ policies: ["civil"] });
       expect(updateEffects).toHaveBeenCalledWith(model.metadata, game);
-      expect(game.upgrade).toHaveBeenCalledWith({ buildings: ["library"] });
     });
 
     it("unlocks a scheme once the build count reaches its threshold", () => {

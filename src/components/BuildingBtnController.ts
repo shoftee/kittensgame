@@ -186,9 +186,6 @@ export abstract class BuildingBtnController<
         meta.on = (meta.on as number) - amt; //stage hack
       }
       this.metadataHasChanged(model);
-      if (building.upgrades) {
-        this.game.upgrade(building.upgrades);
-      }
       this.publishMetaChanged(building);
     }
   }
@@ -201,9 +198,6 @@ export abstract class BuildingBtnController<
         model.metaAccessor.meta.on = 0; //stage hack
       }
       this.metadataHasChanged(model);
-      if (building.upgrades) {
-        this.game.upgrade(building.upgrades);
-      }
       this.publishMetaChanged(building);
     }
   }
@@ -223,9 +217,6 @@ export abstract class BuildingBtnController<
         meta.on = (meta.on as number) + amt; //stage hack
       }
       this.metadataHasChanged(model);
-      if (building.upgrades) {
-        this.game.upgrade(building.upgrades);
-      }
       this.publishMetaChanged(building);
     }
   }
@@ -238,9 +229,6 @@ export abstract class BuildingBtnController<
         model.metaAccessor.meta.on = building.val; //stage hack
       }
       this.metadataHasChanged(model);
-      if (building.upgrades) {
-        this.game.upgrade(building.upgrades);
-      }
       this.publishMetaChanged(building);
     }
   }
@@ -327,9 +315,6 @@ export abstract class BuildingBtnController<
     }
 
     this.metadataHasChanged(model);
-    if (building.upgrades) {
-      this.game.upgrade(building.upgrades);
-    }
     this.publishMetaChanged(building);
     this.game.render();
     return counter;
@@ -349,9 +334,6 @@ export abstract class BuildingBtnController<
     const building = model.metadata;
 
     building.on = building.on ? 0 : building.val; //legacy safe switch
-    if (building.upgrades) {
-      this.game.upgrade(building.upgrades);
-    }
     this.publishMetaChanged(building);
   }
 

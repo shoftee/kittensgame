@@ -172,6 +172,10 @@ const zigguratUpgradeSensitiveBuildings = {
   unicornGraveyard: ["ziggurat"],
 };
 
+const spaceBuildingSensitiveBuildings = {
+  sattelite: ["observatory"],
+};
+
 class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -189,6 +193,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       "religion/zigguratUpgradeChanged",
       this.onZigguratUpgradeChanged.bind(this),
     );
+    subscribe("space/buildingChanged", this.onSpaceBuildingChanged.bind(this));
 
     this.groupBuildings = false;
     this.twoRows = false;
@@ -2415,6 +2420,21 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
   onZigguratUpgradeChanged(name) {
     const buildings = zigguratUpgradeSensitiveBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.get(bldName);
+      if (bld.calculateEffects) {
+        bld.calculateEffects(bld, this.game);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onSpaceBuildingChanged(name) {
+    const buildings = spaceBuildingSensitiveBuildings[name];
     if (!buildings) {
       return;
     }
