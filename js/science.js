@@ -2,6 +2,11 @@
 /**
  * Weird cat science
  */
+const policySensitivePolicies = {
+  scientificCommunism: ["socialism"],
+  radicalXenophobia: ["feedingFrenzy"],
+};
+
 class ScienceManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -1364,11 +1369,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         name: "cryochamberExtraction",
         unlocked: false,
         blocked: false,
-        onResearch: function (game) {
-          //single use policy
-          game.time.getVSU("usedCryochambers").val += 1;
-          game.time.getVSU("usedCryochambers").on += 1;
-        },
       },
       {
         name: "terraformingInsight",
@@ -1478,18 +1478,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
             game.religion.getZU("marker").val
           );
         },
-        onResearch: function (game) {
-          //Upon purchasing this policy, the player must immediately pay the upfront cost for all active Pacts.
-          const requiredPayment =
-            this.effects["pactNecrocornUpfrontCost"] *
-            game.religion.pactsManager.countActivePacts();
-          if (requiredPayment > 0) {
-            game.resPool.addResEvent("necrocorn", -requiredPayment);
-            game.msg(
-              $I("policy.upfrontPayment.payment.complete", [requiredPayment]),
-            );
-          }
-        },
         unlocked: false,
         blocked: false,
       },
@@ -1535,6 +1523,21 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
     });
     this.setEffectsCachedExisting();
+
+    subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
+  }
+
+  onPolicyResearched(name) {
+    const policies = policySensitivePolicies[name];
+    if (!policies) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const policyName of policies) {
+      const policy = this.getPolicy(policyName);
+      policy.calculateEffects(policy, this.game);
+    }
+    this.game.updateCaches();
   }
 
   get(techName) {

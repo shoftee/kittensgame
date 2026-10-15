@@ -1,15 +1,11 @@
 import { resolveText, type TextEntry, type TextResolver } from "./text";
 
-type PolicyUpgrades = Record<string, string[]>;
-type PolicyUpgradesResolver = (game: GamePage) => PolicyUpgrades;
-
 interface PolicyEntry extends TextEntry {
   label: string;
   description: string | TextResolver;
   prices: ResourcePrice[];
   blocks: PolicyId[];
   unlocks?: Record<string, MetaSignal[]>;
-  upgrades?: PolicyUpgrades | PolicyUpgradesResolver;
 }
 
 const policyEntries: Record<PolicyId, PolicyEntry> = {
@@ -38,9 +34,6 @@ const policyEntries: Record<PolicyId, PolicyEntry> = {
     blocks: ["authocracy", "republic", "communism"],
     unlocks: {
       policies: ["liberalism", "fascism"],
-    },
-    upgrades: {
-      buildings: ["factory"],
     },
   },
   authocracy: {
@@ -75,9 +68,6 @@ const policyEntries: Record<PolicyId, PolicyEntry> = {
     description: $I("policy.scientificCommunism.desc"),
     prices: [{ name: "culture", val: 8500 }],
     blocks: [],
-    upgrades: {
-      policies: ["socialism"],
-    },
   },
   liberalism: {
     label: $I("policy.liberalism.label"),
@@ -120,10 +110,6 @@ const policyEntries: Record<PolicyId, PolicyEntry> = {
     description: $I("policy.transkittenism.desc"),
     prices: [{ name: "culture", val: 1500000 }],
     blocks: ["necrocracy", "radicalXenophobia"],
-    upgrades: {
-      buildings: ["library"],
-      spaceBuilding: ["moonBase"],
-    },
   },
   necrocracy: {
     label: $I("policy.necrocracy.label"),
@@ -145,10 +131,6 @@ const policyEntries: Record<PolicyId, PolicyEntry> = {
         "pactOfChronicler",
         "pactOfArcane",
       ],
-    },
-    upgrades: {
-      transcendenceUpgrades: ["mausoleum"],
-      policies: ["feedingFrenzy"],
     },
   },
   diplomacy: {
@@ -216,19 +198,12 @@ const policyEntries: Record<PolicyId, PolicyEntry> = {
     description: $I("policy.militarizeSpace.desc"),
     prices: [{ name: "culture", val: 10000 }],
     blocks: ["outerSpaceTreaty"],
-    upgrades: {
-      spaceBuilding: ["sattelite"],
-      buildings: ["observatory"],
-    },
   },
   lizardRelationsEcologists: {
     label: $I("policy.lizardRelationsEcologists.label"),
     description: $I("policy.lizardRelationsEcologists.desc"),
     prices: [{ name: "culture", val: 2100 }],
     blocks: ["lizardRelationsPriests", "lizardRelationsDiplomats"],
-    upgrades: {
-      buildings: ["magneto"],
-    },
   },
   lizardRelationsPriests: {
     label: $I("policy.lizardRelationsPriests.label"),
@@ -279,9 +254,6 @@ const policyEntries: Record<PolicyId, PolicyEntry> = {
     description: $I("policy.sharkRelationsBotanists.desc"),
     prices: [{ name: "culture", val: 2200 }],
     blocks: ["sharkRelationsScribes", "sharkRelationsMerchants"],
-    upgrades: {
-      buildings: ["biolab", "brewery"],
-    },
   },
   griffinRelationsMetallurgists: {
     label: $I("policy.griffinRelationsMetallurgists.label"),
@@ -300,27 +272,18 @@ const policyEntries: Record<PolicyId, PolicyEntry> = {
     description: $I("policy.griffinRelationsMachinists.desc"),
     prices: [{ name: "culture", val: 16000 }],
     blocks: ["griffinRelationsMetallurgists", "griffinRelationsScouts"],
-    upgrades: {
-      buildings: ["steamworks"],
-    },
   },
   nagaRelationsMasons: {
     label: $I("policy.nagaRelationsMasons.label"),
     description: $I("policy.nagaRelationsMasons.desc"),
     prices: [{ name: "culture", val: 8000 }],
     blocks: ["nagaRelationsCultists", "nagaRelationsArchitects"],
-    upgrades: {
-      buildings: ["quarry"],
-    },
   },
   nagaRelationsCultists: {
     label: $I("policy.nagaRelationsCultists.label"),
     description: $I("policy.nagaRelationsCultists.desc"),
     prices: [{ name: "culture", val: 8000 }],
     blocks: ["nagaRelationsMasons", "nagaRelationsArchitects"],
-    upgrades: {
-      buildings: ["ziggurat"],
-    },
   },
   nagaRelationsArchitects: {
     label: $I("policy.nagaRelationsArchitects.label"),
@@ -351,9 +314,6 @@ const policyEntries: Record<PolicyId, PolicyEntry> = {
     description: $I("policy.dragonRelationsPhysicists.desc"),
     prices: [{ name: "culture", val: 30000 }],
     blocks: ["dragonRelationsAstrologers", "dragonRelationsDynamicists"],
-    upgrades: {
-      buildings: ["harbor"],
-    },
   },
   dragonRelationsAstrologers: {
     label: $I("policy.dragonRelationsAstrologers.label"),
@@ -374,9 +334,6 @@ const policyEntries: Record<PolicyId, PolicyEntry> = {
     blocks: ["epicurianism"],
     unlocks: {
       policies: ["rationality", "mysticism", "rationing", "frugality"],
-    },
-    upgrades: {
-      buildings: ["brewery"],
     },
   },
   epicurianism: {
@@ -411,9 +368,6 @@ const policyEntries: Record<PolicyId, PolicyEntry> = {
     description: $I("policy.frugality.desc"),
     prices: [{ name: "culture", val: 3500 }],
     blocks: ["rationing"],
-    upgrades: {
-      buildings: ["mint"],
-    },
   },
   rationality: {
     label: $I("policy.rationality.label"),
@@ -465,9 +419,6 @@ const policyEntries: Record<PolicyId, PolicyEntry> = {
     description: $I("policy.fullIndustrialization.desc"),
     prices: [{ name: "culture", val: 10000 }],
     blocks: ["sustainability"],
-    upgrades: {
-      buildings: ["factory"],
-    },
   },
   conservation: {
     label: $I("policy.conservation.label"),
@@ -528,9 +479,6 @@ const policyEntries: Record<PolicyId, PolicyEntry> = {
     },
     prices: [{ name: "necrocorn", val: 1 }],
     blocks: ["siphoning", "feedingFrenzy"],
-    upgrades: (game) => ({
-      pacts: game.religion.pactsManager.pacts.map((pact) => pact.name),
-    }),
   },
 };
 
@@ -553,14 +501,6 @@ class PolicyData {
 
   static getUnlocks(name: PolicyId): Record<string, MetaSignal[]> | undefined {
     return policyEntries[name].unlocks;
-  }
-
-  static getUpgrades(
-    name: PolicyId,
-    game: GamePage,
-  ): PolicyUpgrades | undefined {
-    const upgrades = policyEntries[name].upgrades;
-    return typeof upgrades === "function" ? upgrades(game) : upgrades;
   }
 }
 

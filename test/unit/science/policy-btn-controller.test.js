@@ -405,13 +405,16 @@ describe("classes.ui.PolicyBtnController", () => {
       expect(game.science.getPolicy).not.toHaveBeenCalled();
     });
 
-    it("runs the onResearch hook", () => {
-      const onResearch = jest.fn();
-      const model = policyModel({ onResearch });
+    it("publishes the policyResearched event for consumers to react to", () => {
+      const researched = [];
+      const handle = subscribe("science/policyResearched", (name) =>
+        researched.push(name),
+      );
 
-      controller.onPurchase(model);
+      controller.onPurchase(policyModel());
+      unsubscribe(handle);
 
-      expect(onResearch).toHaveBeenCalledWith(game);
+      expect(researched).toEqual(["liberty"]);
     });
   });
 });

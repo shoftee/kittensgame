@@ -2,6 +2,11 @@
 /**
  * Behold the bringer of light!
  */
+const policySensitiveSpaceBuildings = {
+  transkittenism: ["moonBase"],
+  militarizeSpace: ["sattelite"],
+};
+
 class SpaceManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -9,6 +14,8 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.game = game;
     this.hideResearched = false;
     this.spaceBuildingsMap = [];
+
+    subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
 
     /*
      * Planets and celestial bodies from left to right:
@@ -1086,6 +1093,20 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
         this.spaceBuildingsMap.push(spaceBuildings[j]);
       }
     }
+  }
+
+  onPolicyResearched(name) {
+    const buildings = policySensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      bld.calculateEffects(bld, this.game);
+      this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+    }
+    this.game.updateCaches();
   }
 
   resetState() {

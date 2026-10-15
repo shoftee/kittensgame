@@ -8,6 +8,8 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
 
     this.game = game;
 
+    subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
+
     //your TT level!
     this.transcendenceTier = 0;
 
@@ -983,6 +985,32 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     this.pactsManager = new classes.religion.PactsManager(game);
     this.registerMeta("stackable", this.pactsManager.pacts, null);
     this.setEffectsCachedExisting();
+  }
+
+  onPolicyResearched(name) {
+    if (name === "radicalXenophobia") {
+      this.game.updateCaches();
+      const mausoleum = this.getTU("mausoleum");
+      mausoleum.calculateEffects(mausoleum, this.game);
+      this.game.updateCaches();
+    } else if (name === "upfrontPayment") {
+      this.game.updateCaches();
+      for (const pact of this.pactsManager.pacts) {
+        pact.calculateEffects(pact, this.game);
+      }
+      this.game.updateCaches();
+      //Upon purchasing this policy, the player must immediately pay the upfront cost for all active Pacts.
+      const policy = this.game.science.getPolicy(name);
+      const requiredPayment =
+        policy.effects["pactNecrocornUpfrontCost"] *
+        this.pactsManager.countActivePacts();
+      if (requiredPayment > 0) {
+        this.game.resPool.addResEvent("necrocorn", -requiredPayment);
+        this.game.msg(
+          $I("policy.upfrontPayment.payment.complete", [requiredPayment]),
+        );
+      }
+    }
   }
 
   resetState() {

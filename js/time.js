@@ -4,6 +4,9 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     super();
 
     this.game = game;
+
+    subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
+
     this.testShatter = 0; //0 is current function call, 1 is shatterInGroupCycles, 2 is shatterInCycles (deprecated)
     /*
      * Amount of years skipped by CF time jumps
@@ -408,6 +411,16 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.registerMeta("stackable", this.voidspaceUpgrades, null);
     this.setEffectsCachedExisting();
     this.queue = new classes.queue.manager(game);
+  }
+
+  onPolicyResearched(name) {
+    if (name !== "cryochamberExtraction") {
+      return;
+    }
+    //single use policy
+    const usedCryochambers = this.getVSU("usedCryochambers");
+    usedCryochambers.val += 1;
+    usedCryochambers.on += 1;
   }
 
   save(saveData) {

@@ -138,18 +138,13 @@ export abstract class NotStackableBtnController<
       this.game.unlock(unlocks);
     }
 
-    const upgrades = this.getUpgrades(model);
-    if (upgrades) {
-      this.game.upgrade(upgrades);
+    if (meta.upgrades) {
+      this.game.upgrade(meta.upgrades);
     }
   }
 
   getUnlocks(model: M): Record<string, MetaSignal[]> | undefined {
     return model.metadata.unlocks;
-  }
-
-  getUpgrades(model: M): Record<string, MetaSignal[]> | undefined {
-    return model.metadata.upgrades;
   }
 
   abstract getMetadata(model: M): UpgradeBtnMetadata;

@@ -127,12 +127,29 @@ class BuildingMeta extends classes.Metadata {
 
 registerClass("classes.BuildingMeta", BuildingMeta);
 
+const policySensitiveBuildings = {
+  monarchy: ["factory"],
+  fullIndustrialization: ["factory"],
+  transkittenism: ["library"],
+  militarizeSpace: ["observatory"],
+  lizardRelationsEcologists: ["magneto"],
+  sharkRelationsBotanists: ["biolab", "brewery"],
+  griffinRelationsMachinists: ["steamworks"],
+  nagaRelationsMasons: ["quarry"],
+  nagaRelationsCultists: ["ziggurat"],
+  dragonRelationsPhysicists: ["harbor"],
+  stoicism: ["brewery"],
+  frugality: ["mint"],
+};
+
 class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
 
     this.game = game;
     this.metaCache = {};
+
+    subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
 
     this.groupBuildings = false;
     this.twoRows = false;
@@ -2368,6 +2385,21 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       },
     });
     this.setEffectsCachedExisting();
+  }
+
+  onPolicyResearched(name) {
+    const buildings = policySensitiveBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.get(bldName);
+      if (bld.calculateEffects) {
+        bld.calculateEffects(bld, this.game);
+      }
+    }
+    this.game.updateCaches();
   }
 
   setEffectsCachedExisting() {

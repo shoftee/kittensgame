@@ -813,7 +813,6 @@ interface Policy {
   unlocked?: boolean;
   blocked: boolean;
   requiredLeaderJob?: string;
-  onResearch?(game: GamePage): void;
   calculateEffects?(self: Policy, game: GamePage): void;
   evaluateLocks?(game: GamePage): boolean;
   /** Relation policies recompute this on each description render. */

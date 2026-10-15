@@ -237,19 +237,13 @@ export class PolicyBtnController extends NotStackableBtnController<
     return PolicyData.getUnlocks(model.metadata.name);
   }
 
-  getUpgrades(model: PolicyBtnModel): Record<string, string[]> | undefined {
-    return PolicyData.getUpgrades(model.metadata.name, this.game);
-  }
-
   onPurchase(model: PolicyBtnModel): void {
     super.onPurchase(model);
     const meta = model.metadata;
     for (const blocked of PolicyData.getBlocks(meta.name)) {
       this.game.science.getPolicy(blocked).blocked = true;
     }
-    if (meta.onResearch) {
-      meta.onResearch(this.game);
-    }
+    publish("science/policyResearched", meta.name);
   }
 }
 

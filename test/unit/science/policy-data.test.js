@@ -104,26 +104,4 @@ describe("PolicyData", () => {
       expect(PolicyData.getUnlocks("fascism")).toBeUndefined();
     });
   });
-
-  describe("getUpgrades", () => {
-    it("returns the recalculation list of a policy", () => {
-      expect(PolicyData.getUpgrades("monarchy", game)).toEqual({
-        buildings: ["factory"],
-      });
-    });
-
-    it("derives upfrontPayment upgrades from the live pacts table", () => {
-      game.religion.pactsManager = {
-        pacts: [{ name: "pactOfCleansing" }, { name: "fractured" }],
-      };
-
-      expect(PolicyData.getUpgrades("upfrontPayment", game)).toEqual({
-        pacts: ["pactOfCleansing", "fractured"],
-      });
-    });
-
-    it("returns undefined for a policy without upgrades", () => {
-      expect(PolicyData.getUpgrades("fascism", game)).toBeUndefined();
-    });
-  });
 });
