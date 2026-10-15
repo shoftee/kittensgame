@@ -250,5 +250,46 @@ describe("ButtonController", () => {
       controller.updateEffectModels(model);
       expect(model.effectModels).toEqual([{ name: "productionRatio" }]);
     });
+
+    it("shows the projected per-unit value when the multiplier is off", () => {
+      jest.spyOn(controller, "getEffects").mockReturnValue({
+        productionRatio: 0.05,
+      });
+      jest.spyOn(controller, "getTotalEffects").mockReturnValue({
+        productionRatio: 5,
+      });
+      const model = {
+        multiplyEffects: false,
+        metadata: { on: 100 },
+        effectModels: null,
+      };
+      controller.updateEffectModels(model);
+      expect(game.getEffectDisplayParams).toHaveBeenCalledWith(
+        "productionRatio",
+        0.05,
+        false,
+      );
+    });
+
+    it("shows the whole-stack totals when the multiplier is on", () => {
+      jest.spyOn(controller, "getEffects").mockReturnValue({
+        productionRatio: 0.05,
+      });
+      jest.spyOn(controller, "getTotalEffects").mockReturnValue({
+        productionRatio: 5,
+      });
+      game.ui.isEffectMultiplierEnabled.mockReturnValue(true);
+      const model = {
+        multiplyEffects: true,
+        metadata: { on: 100 },
+        effectModels: null,
+      };
+      controller.updateEffectModels(model);
+      expect(game.getEffectDisplayParams).toHaveBeenCalledWith(
+        "productionRatio",
+        5,
+        false,
+      );
+    });
   });
 });
