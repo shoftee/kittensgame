@@ -647,7 +647,7 @@ class DesktopUI extends UISystem {
 
     //this.toolbar.update();
 
-    if (this.game.ticks % 5 == 0 && this.tooltipUpdateFunc) {
+    if (this.tooltipUpdateFunc) {
       this.tooltipUpdateFunc();
     }
 

@@ -147,3 +147,23 @@ describe("DesktopUI.hideTooltip", () => {
     expect(tooltipNode.style.display).toBe("none");
   });
 });
+
+describe("DesktopUI.update", () => {
+  it("refreshes an open tooltip on every tick", () => {
+    const ui = Object.create(classes.ui.DesktopUI.prototype);
+    const refresh = jest.fn();
+    ui.game = {
+      ticks: 1,
+      tabs: [],
+      undoChange: null,
+      selectedBuildingDomNode: null,
+    };
+    ui.activeTabId = "Bonfire";
+    ui.tooltipUpdateFunc = refresh;
+    ui.tooltipOwnerDomNode = null;
+
+    ui.update();
+
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+});
