@@ -15,6 +15,10 @@ export class VoidSpaceBtnController extends BuildingStackableBtnController<
     return "voidSpace";
   }
 
+  getMetaChangedEvent(): string {
+    return "time/voidSpaceUpgradeChanged";
+  }
+
   getName(model: VoidSpaceBtnModel): React.ReactNode {
     const meta = model.metadata;
     if (meta.name == "cryochambers" && meta.on != meta.val) {

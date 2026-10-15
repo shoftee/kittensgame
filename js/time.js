@@ -11,6 +11,11 @@ const zigguratUpgradeSensitiveChronoforgeUpgrades = {
   blackPyramid: ["temporalImpedance"],
 };
 
+const chronoforgeUpgradeSensitiveChronoforgeUpgrades = {
+  timeBoiler: ["blastFurnace"],
+  temporalAccelerator: ["temporalImpedance"],
+};
+
 class TimeManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -26,6 +31,10 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     subscribe(
       "religion/zigguratUpgradeChanged",
       this.onZigguratUpgradeChanged.bind(this),
+    );
+    subscribe(
+      "time/chronoforgeUpgradeChanged",
+      this.onChronoforgeUpgradeChanged.bind(this),
     );
 
     this.testShatter = 0; //0 is current function call, 1 is shatterInGroupCycles, 2 is shatterInCycles (deprecated)
@@ -141,9 +150,6 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
           heatMaxExpansion: 10,
           energyConsumption: 1,
         },
-        upgrades: {
-          chronoforge: ["blastFurnace"],
-        },
         // TODO Actually "action" is almost always just updating effects (unclear from the name), better separate the 2 concerns: update effects (can be done several times per tick) and perform specific action (only once per tick!)
         // TODO Separation of concerns currently done only for AI Core, Time Boilers and Hydroponics (REQUIRED by non-proportional effect!), will be systematized later
         updateEffects: function (self, _game) {
@@ -208,9 +214,6 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
           game.time.testShatter = self.isAutomationEnabled ? 1 : 0;
         },
         isAutomationEnabled: null,
-        upgrades: {
-          chronoforge: ["temporalImpedance"],
-        },
         unlocked: true,
       },
       {
@@ -307,9 +310,6 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
         effects: {
           maxKittens: 1,
         },
-        upgrades: {
-          voidSpace: ["cryochambers"],
-        },
         calculateEffects: function (self, game) {
           self.limitBuild =
             game.bld.get("chronosphere").on +
@@ -363,9 +363,6 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
         effects: {
           umbraBoostRatio: 0.1,
           globalResourceRatio: 0.02,
-        },
-        upgrades: {
-          spaceBuilding: ["hrHarvester"],
         },
         unlocked: false,
       },
@@ -473,6 +470,19 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
 
   onZigguratUpgradeChanged(name) {
     const chronoUpgrades = zigguratUpgradeSensitiveChronoforgeUpgrades[name];
+    if (!chronoUpgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of chronoUpgrades) {
+      const upgrade = this.getCFU(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onChronoforgeUpgradeChanged(name) {
+    const chronoUpgrades = chronoforgeUpgradeSensitiveChronoforgeUpgrades[name];
     if (!chronoUpgrades) {
       return;
     }

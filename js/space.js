@@ -24,6 +24,10 @@ const pactSensitiveSpaceBuildings = {
   pactOfChronicler: ["hrHarvester"],
 };
 
+const voidSpaceUpgradeSensitiveSpaceBuildings = {
+  voidRift: ["hrHarvester"],
+};
+
 class SpaceManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -43,6 +47,10 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
       this.onZigguratUpgradeChanged.bind(this),
     );
     subscribe("religion/pactChanged", this.onPactChanged.bind(this));
+    subscribe(
+      "time/voidSpaceUpgradeChanged",
+      this.onVoidSpaceUpgradeChanged.bind(this),
+    );
 
     /*
      * Planets and celestial bodies from left to right:
@@ -1195,6 +1203,25 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
 
   onPactChanged(name) {
     const buildings = pactSensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      if (bld.calculateEffects) {
+        bld.calculateEffects(bld, this.game);
+        this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      }
+      if (bld.unlockScheme && bld.val >= bld.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(bld.unlockScheme.name);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onVoidSpaceUpgradeChanged(name) {
+    const buildings = voidSpaceUpgradeSensitiveSpaceBuildings[name];
     if (!buildings) {
       return;
     }
