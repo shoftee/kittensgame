@@ -186,9 +186,14 @@ describe("BuildingBtnController", () => {
     it("on increments the working count", () => {
       const meta = { name: "mine", val: 5, on: 2 };
       const model = modelFor(meta);
+      const changed = [];
+      const handle = subscribe("buildings/buildingChanged", (name) =>
+        changed.push(name),
+      );
       controller.on(model);
+      unsubscribe(handle);
       expect(meta.on).toBe(3);
-      expect(game.upgrade).toHaveBeenCalled();
+      expect(changed).toEqual(["mine"]);
     });
 
     it("on caps the working count at val", () => {
@@ -201,9 +206,14 @@ describe("BuildingBtnController", () => {
     it("off decrements the working count", () => {
       const meta = { name: "mine", val: 5, on: 3 };
       const model = modelFor(meta);
+      const changed = [];
+      const handle = subscribe("buildings/buildingChanged", (name) =>
+        changed.push(name),
+      );
       controller.off(model);
+      unsubscribe(handle);
       expect(meta.on).toBe(2);
-      expect(game.upgrade).toHaveBeenCalled();
+      expect(changed).toEqual(["mine"]);
     });
 
     it("offAll zeroes the working count", () => {
@@ -211,6 +221,27 @@ describe("BuildingBtnController", () => {
       const model = modelFor(meta);
       controller.offAll(model);
       expect(meta.on).toBe(0);
+    });
+
+    it("on still dispatches a declared upgrades list for unconverted metas", () => {
+      const meta = {
+        name: "scholasticism",
+        val: 2,
+        on: 0,
+        upgrades: { buildings: ["temple", "ziggurat"] },
+      };
+      const model = modelFor(meta);
+      const changed = [];
+      const handle = subscribe("buildings/buildingChanged", (name) =>
+        changed.push(name),
+      );
+      controller.on(model);
+      unsubscribe(handle);
+      expect(meta.on).toBe(1);
+      expect(game.upgrade).toHaveBeenCalledWith({
+        buildings: ["temple", "ziggurat"],
+      });
+      expect(changed).toEqual(["scholasticism"]);
     });
   });
 

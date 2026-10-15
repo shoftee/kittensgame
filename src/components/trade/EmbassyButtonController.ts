@@ -4,6 +4,10 @@ export class EmbassyButtonController extends BuildingStackableBtnController<
   EmbassyBtnModel,
   EmbassyMetadata
 > {
+  getMetaChangedEvent(): undefined {
+    return undefined;
+  }
+
   //Since all embassies have the same name by default, that'd make the "cheapest embassy"
   // queued item really confusing to use.  So, we use use custom behavior to change the
   // displayed name of the embassy, but only for the tooltip of an item in the queue.

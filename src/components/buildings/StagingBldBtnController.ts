@@ -184,7 +184,7 @@ export class StagingBldBtnController extends BuildingBtnModernController {
     }
     this.game.time.queue.onDeltagrade(model.options.building);
 
-    this.game.upgrade(metadataRaw.upgrades);
+    this.publishMetaChanged(metadataRaw);
     this.game.render();
   }
 

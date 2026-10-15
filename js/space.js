@@ -7,6 +7,11 @@ const policySensitiveSpaceBuildings = {
   militarizeSpace: ["sattelite"],
 };
 
+const buildingSensitiveSpaceBuildings = {
+  warehouse: ["moonBase", "planetCracker", "cryostation"],
+  aiCore: ["moonBase"],
+};
+
 class SpaceManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -16,6 +21,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.spaceBuildingsMap = [];
 
     subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
+    subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
 
     /*
      * Planets and celestial bodies from left to right:
@@ -1105,6 +1111,23 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
       const bld = this.getBuilding(bldName);
       bld.calculateEffects(bld, this.game);
       this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+    }
+    this.game.updateCaches();
+  }
+
+  onBuildingChanged(name) {
+    const buildings = buildingSensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      bld.calculateEffects(bld, this.game);
+      this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      if (bld.unlockScheme && bld.val >= bld.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(bld.unlockScheme.name);
+      }
     }
     this.game.updateCaches();
   }

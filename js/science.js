@@ -7,6 +7,12 @@ const policySensitivePolicies = {
   radicalXenophobia: ["feedingFrenzy"],
 };
 
+const buildingSensitivePolicies = {
+  hut: ["authocracy"],
+  logHouse: ["authocracy"],
+  mansion: ["authocracy"],
+};
+
 class ScienceManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -1525,10 +1531,24 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     this.setEffectsCachedExisting();
 
     subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
+    subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
   }
 
   onPolicyResearched(name) {
     const policies = policySensitivePolicies[name];
+    if (!policies) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const policyName of policies) {
+      const policy = this.getPolicy(policyName);
+      policy.calculateEffects(policy, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onBuildingChanged(name) {
+    const policies = buildingSensitivePolicies[name];
     if (!policies) {
       return;
     }

@@ -4,6 +4,10 @@ export class UpgradeHQController extends BuildingStackableBtnController<
   UpgradeHQBtnModel,
   UpgradeHQMetadata
 > {
+  getMetaChangedEvent(): undefined {
+    return undefined;
+  }
+
   getMetadata(model: UpgradeHQBtnModel): UpgradeHQMetadata {
     const map = this.game.village.map;
     if (!model.metaCached) {

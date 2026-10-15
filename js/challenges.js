@@ -1,4 +1,8 @@
 // @ts-check
+const buildingSensitiveChallenges = {
+  tradepost: ["pacifism"],
+};
+
 class ChallengesManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -538,6 +542,21 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
     this.setEffectsCachedExisting();
     this.reserves = new classes.ReservesManager(game);
     this.currentChallenge = null;
+
+    subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
+  }
+
+  onBuildingChanged(name) {
+    const challenges = buildingSensitiveChallenges[name];
+    if (!challenges) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const challengeName of challenges) {
+      const challenge = this.getChallenge(challengeName);
+      challenge.calculateEffects(challenge, this.game);
+    }
+    this.game.updateCaches();
   }
 
   resetState() {

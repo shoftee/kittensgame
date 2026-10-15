@@ -390,12 +390,13 @@ export abstract class BuildingStackableBtnController<
       this.game.ui.unlockScheme(meta.unlockScheme.name);
     }
 
+    if (meta.updateEffects) {
+      meta.updateEffects(meta, this.game);
+    }
     if (meta.upgrades) {
-      if (meta.updateEffects) {
-        meta.updateEffects(meta, this.game);
-      }
       this.game.upgrade(meta.upgrades);
     }
+    this.publishMetaChanged(meta);
 
     return counter;
   }

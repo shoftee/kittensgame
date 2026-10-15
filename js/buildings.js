@@ -142,6 +142,22 @@ const policySensitiveBuildings = {
   frugality: ["mint"],
 };
 
+const buildingSensitiveBuildings = {
+  aqueduct: ["magneto"],
+  library: ["biolab", "observatory"],
+  observatory: ["library"],
+  biolab: ["library"],
+  reactor: ["harbor"],
+  temple: ["ziggurat"],
+  ziggurat: ["temple"],
+  aiCore: ["library"],
+  chronosphere: ["stasisPod"],
+  zebraOutpost: ["zebraWorkshop"],
+  zebraWorkshop: ["zebraWorkshop"],
+  zebraForge: ["zebraOutpost"],
+  stasisPod: ["zebraOutpost"],
+};
+
 class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -150,6 +166,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.metaCache = {};
 
     subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
+    subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
 
     this.groupBuildings = false;
     this.twoRows = false;
@@ -205,7 +222,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
      * togglableOnOff AUTOMATIC: boolean defining if on can be modifiy either 0 OR val by the player
      *
      * unlocks OPTIONAL: list, at each construction, calls game.unlock() with variables in unlocks to unlock parts of the game
-     * upgrades OPTIONAL: list, at each construction, calls game.upgrade() with variables in upgrades which will calls calculateEffects of some buildings (see calculateEffects spec here)
      *
      * effects MANDATORY: object containing static effects of the building AND all effects set in calculateEffects stages with a val of 0 AND all effects set in action with a basic value (to display when there is no building)
      * calculateEffects OPTIONAL: function called by game.upgrade() to calculated some effects. Effects calculate here can't be calculated in action too. Don't forget to check every possibilities (mandatory "else" if there is an "if" for example).
@@ -338,9 +354,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             stageMeta.effects = effects;
           }
         },
-        upgrades: {
-          buildings: ["magneto"],
-        },
       },
       //----------------------------------- Population ----------------------------------------
       {
@@ -352,9 +365,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         unlocks: {
           //unlock village tab
           tabs: ["village"],
-        },
-        upgrades: {
-          policies: ["authocracy"],
         },
         effects: {
           manpowerMax: 75,
@@ -378,9 +388,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         unlocks: {
           tabs: ["village"],
         },
-        upgrades: {
-          policies: ["authocracy"],
-        },
         breakIronWill: true,
         almostLimited: false,
       },
@@ -398,9 +405,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocks: {
           tabs: ["village"],
-        },
-        upgrades: {
-          policies: ["authocracy"],
         },
         breakIronWill: true,
         almostLimited: false,
@@ -444,9 +448,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         unlocks: {
           tabs: ["science"],
           jobs: ["scholar"],
-        },
-        upgrades: {
-          buildings: ["biolab", "observatory"],
         },
         calculateEffects: function (self, game) {
           const stageMeta = self.stages[self.stage];
@@ -544,9 +545,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           { name: "scaffold", val: 50 },
         ],
         priceRatio: 1.1,
-        upgrades: {
-          buildings: ["library"],
-        },
         effects: {
           starEventChance: 0.002,
           starAutoSuccessChance: 0.01,
@@ -576,9 +574,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           energyConsumption: 0,
           compediumCraftRatio: 0,
           compediumGlobalCraftRatio: 0,
-        },
-        upgrades: {
-          buildings: ["library"],
         },
         effectsCalculated: {},
         calculateEffects: function (self, game) {
@@ -783,9 +778,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             }
             stageMeta.effects = effects;
           }
-        },
-        upgrades: {
-          spaceBuilding: ["moonBase", "planetCracker", "cryostation"],
         },
         unlocks: {
           upgrades: ["transportSuperposition"],
@@ -1509,9 +1501,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           { name: "blueprint", val: 25 },
         ],
         priceRatio: 1.15,
-        upgrades: {
-          buildings: ["harbor"],
-        },
         effects: {
           uraniumPerTick: -0.001,
           thoriumPerTick: 0,
@@ -1640,9 +1629,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             .researched
             ? 0.0035
             : 0;
-        },
-        upgrades: {
-          challenges: ["pacifism"],
         },
       },
       {
@@ -1881,9 +1867,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           { name: "manuscript", val: 10 },
         ],
         priceRatio: 1.15,
-        upgrades: {
-          buildings: ["ziggurat"],
-        },
         effects: {
           culturePerTickBase: 0,
           faithPerTickBase: 0,
@@ -1989,9 +1972,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           { name: "megalith", val: 50 },
         ],
         priceRatio: 1.25,
-        upgrades: {
-          buildings: ["temple"],
-        },
         effects: {
           cultureMaxRatio: 0.08,
           unicornsMax: 0,
@@ -2004,7 +1984,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             tearsMax: 0,
           };
           if (game.science.getPolicy("nagaRelationsCultists").researched) {
-            game.upgrade(self.upgrades);
+            publish("buildings/buildingChanged", self.name);
             const multiplier = game.getEffect("zigguratTempleEffectPolicy");
             const templeEffects = Object.assign(
               {},
@@ -2046,10 +2026,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           temporalFluxProduction: 0,
           energyConsumption: 0,
         },
-        upgrades: {
-          voidSpace: ["cryochambers"],
-          buildings: ["stasisPod"],
-        },
         calculateEffects: function (self, game) {
           self.effects["energyConsumption"] = 20;
           self.effects["temporalFluxProduction"] = game.getEffect(
@@ -2069,10 +2045,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         effects: {
           gflopsPerTickBase: 0.02,
           energyConsumption: 2,
-        },
-        upgrades: {
-          buildings: ["library"],
-          spaceBuilding: ["moonBase"],
         },
         unlockScheme: {
           name: "cyber",
@@ -2137,11 +2109,8 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           if (self.val < 1 || self.jammed) {
             return;
           }
-          game.upgrade(self.upgrades);
+          publish("buildings/buildingChanged", self.name);
           self.jammed = true;
-        },
-        upgrades: {
-          buildings: ["zebraWorkshop"],
         },
       },
       {
@@ -2177,9 +2146,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
             game.time.queue.unlockQueueSource("zebraUpgrades");
           }
         },
-        upgrades: {
-          buildings: ["zebraWorkshop"],
-        },
       },
       {
         name: "zebraForge",
@@ -2209,11 +2175,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           if (game.workshop.getZebraUpgrade("rangefinders").researched) {
             self.effects["bloodstoneRatio"] = 0.01;
           }
-          game.upgrade(self.upgrades);
-        },
-        upgrades: {
-          // buildings: ["zebraOutpost", "zebraWorkshop"]
-          buildings: ["zebraOutpost"],
+          publish("buildings/buildingChanged", self.name);
         },
       },
       {
@@ -2233,9 +2195,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         zebraRequired: 1,
         effects: {
           zebrasMax: 1,
-        },
-        upgrades: {
-          buildings: ["zebraOutpost"],
         },
         priceRules: true,
       },
@@ -2389,6 +2348,21 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
   onPolicyResearched(name) {
     const buildings = policySensitiveBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.get(bldName);
+      if (bld.calculateEffects) {
+        bld.calculateEffects(bld, this.game);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onBuildingChanged(name) {
+    const buildings = buildingSensitiveBuildings[name];
     if (!buildings) {
       return;
     }
@@ -3335,7 +3309,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     }
 
     this.game.upgrade({ buildings: [bld.name] });
-    this.game.upgrade(bld.upgrades);
+    publish("buildings/buildingChanged", bld.name);
     this.game.render();
   }
 }

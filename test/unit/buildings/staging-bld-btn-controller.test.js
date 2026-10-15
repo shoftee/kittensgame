@@ -359,14 +359,19 @@ describe("StagingBldBtnController", () => {
       };
       const undoEvents = captureUndoEvents(game);
 
+      const changed = [];
+      const handle = subscribe("buildings/buildingChanged", (name) =>
+        changed.push(name),
+      );
       controller.deltagrade(model, +1);
+      unsubscribe(handle);
 
       expect(raw.stage).toBe(1);
       expect(raw.val).toBe(0);
       expect(raw.on).toBe(0);
       expect(controller.sellInternal).toHaveBeenCalledWith(model, 0, false);
       expect(game.time.queue.onDeltagrade).toHaveBeenCalledWith("warehouse");
-      expect(game.upgrade).toHaveBeenCalled();
+      expect(changed).toEqual(["warehouse"]);
       expect(game.render).toHaveBeenCalled();
       // The undo registration uses the upgrade label with both stage names
       // interpolated ($I("ui.undo.bld.upgrade", [warehouse, spaceport]);
@@ -397,14 +402,19 @@ describe("StagingBldBtnController", () => {
       };
       const undoEvents = captureUndoEvents(game);
 
+      const changed = [];
+      const handle = subscribe("buildings/buildingChanged", (name) =>
+        changed.push(name),
+      );
       controller.deltagrade(model, -1);
+      unsubscribe(handle);
 
       expect(raw.stage).toBe(0);
       expect(raw.val).toBe(0);
       expect(raw.on).toBe(0);
       expect(controller.sellInternal).toHaveBeenCalledWith(model, 0, false);
       expect(game.time.queue.onDeltagrade).toHaveBeenCalledWith("warehouse");
-      expect(game.upgrade).toHaveBeenCalled();
+      expect(changed).toEqual(["warehouse"]);
       expect(game.render).toHaveBeenCalled();
       // The undo registration uses the downgrade label with both stage names
       // interpolated ($I("ui.undo.bld.downgrade", [spaceport, warehouse]);

@@ -1,4 +1,8 @@
 // @ts-check
+const buildingSensitiveVoidUpgrades = {
+  chronosphere: ["cryochambers"],
+};
+
 class TimeManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -6,6 +10,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.game = game;
 
     subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
+    subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
 
     this.testShatter = 0; //0 is current function call, 1 is shatterInGroupCycles, 2 is shatterInCycles (deprecated)
     /*
@@ -421,6 +426,19 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     const usedCryochambers = this.getVSU("usedCryochambers");
     usedCryochambers.val += 1;
     usedCryochambers.on += 1;
+  }
+
+  onBuildingChanged(name) {
+    const upgrades = buildingSensitiveVoidUpgrades[name];
+    if (!upgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of upgrades) {
+      const upgrade = this.getVSU(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
+    }
+    this.game.updateCaches();
   }
 
   save(saveData) {
