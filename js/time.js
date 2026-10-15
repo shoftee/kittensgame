@@ -16,6 +16,10 @@ const chronoforgeUpgradeSensitiveChronoforgeUpgrades = {
   temporalAccelerator: ["temporalImpedance"],
 };
 
+const challengeSensitiveChronoforgeUpgrades = {
+  "1000Years": ["temporalPress"],
+};
+
 class TimeManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -35,6 +39,10 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     subscribe(
       "time/chronoforgeUpgradeChanged",
       this.onChronoforgeUpgradeChanged.bind(this),
+    );
+    subscribe(
+      "challenges/challengeChanged",
+      this.onChallengeChanged.bind(this),
     );
 
     this.testShatter = 0; //0 is current function call, 1 is shatterInGroupCycles, 2 is shatterInCycles (deprecated)
@@ -483,6 +491,19 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
 
   onChronoforgeUpgradeChanged(name) {
     const chronoUpgrades = chronoforgeUpgradeSensitiveChronoforgeUpgrades[name];
+    if (!chronoUpgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of chronoUpgrades) {
+      const upgrade = this.getCFU(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onChallengeChanged(name) {
+    const chronoUpgrades = challengeSensitiveChronoforgeUpgrades[name];
     if (!chronoUpgrades) {
       return;
     }

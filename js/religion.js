@@ -19,6 +19,10 @@ const transcendenceUpgradeSensitivePacts = {
   mausoleum: ["fractured"],
 };
 
+const challengeSensitiveZigguratUpgrades = {
+  blackSky: ["marker"],
+};
+
 class ReligionManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -33,6 +37,10 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     subscribe(
       "religion/transcendenceUpgradeChanged",
       this.onTranscendenceUpgradeChanged.bind(this),
+    );
+    subscribe(
+      "challenges/challengeChanged",
+      this.onChallengeChanged.bind(this),
     );
 
     //your TT level!
@@ -1007,6 +1015,19 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     for (const pactName of pacts) {
       const pact = this.getPact(pactName);
       pact.calculateEffects(pact, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onChallengeChanged(name) {
+    const upgrades = challengeSensitiveZigguratUpgrades[name];
+    if (!upgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of upgrades) {
+      const upgrade = this.getZU(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
     }
     this.game.updateCaches();
   }

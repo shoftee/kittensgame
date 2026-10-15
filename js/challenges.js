@@ -34,9 +34,6 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
         description: $I("challendge.winterIsComing.desc"),
         effectDesc: $I("challendge.winterIsComing.effect.desc"),
         defaultUnlocked: true,
-        upgrades: {
-          buildings: ["pasture"],
-        },
         effects: {
           springCatnipRatio: 0.05,
           summerSolarFarmRatio: 0.05,
@@ -215,10 +212,7 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
             self.effects["heatEfficiency"] = 0.1;
             self.effects["heatCompression"] = 0.05;
           }
-          game.upgrade(self.upgrades); //this is a hack, might need to think of a better sollution later
-        },
-        upgrades: {
-          chronoforge: ["temporalPress"],
+          publish("challenges/challengeChanged", self.name);
         },
         unlocks: {
           chronoforge: ["temporalPress"],
@@ -248,16 +242,13 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
             self.effects["bskSattelitePenalty"] = 0;
             game.bld.getBuildingExt("calciner").meta.priceRules = undefined;
           }
-          game.upgrade(self.upgrades);
+          publish("challenges/challengeChanged", self.name);
         },
         checkCompletionCondition: function (game) {
           return (
             game.space.getBuilding("spaceBeacon").val >
             (game.challenges.getChallenge("blackSky").on || 0)
           );
-        },
-        upgrades: {
-          zigguratUpgrades: ["marker"],
         },
       },
       {
@@ -300,7 +291,7 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
               self.getTradeBonusEffect(game);
             game.bld.getBuildingExt("steamworks").meta.priceRules = undefined;
           }
-          game.upgrade(self.upgrades); //this is a hack, might need to think of a better sollution later
+          publish("challenges/challengeChanged", self.name);
         },
         updateTradeKnowledgeRatio: function (self, game) {
           self.effects["tradeKnowledgeRatio"] = self.getTradeBonusEffect(game);
@@ -322,9 +313,6 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
           }
 
           return game.science.getPolicy("outerSpaceTreaty").researched;
-        },
-        upgrades: {
-          upgrades: ["compositeBow", "crossbow", "railgun"],
         },
         reserveDelay: true,
         getTradeBonusEffect: function (game) {
