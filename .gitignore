@@ -7,4 +7,5 @@ playwright-report/
 .yarn/
 .aider*
 .agents/
+.backlog/
 .handoff/
