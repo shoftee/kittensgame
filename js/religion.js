@@ -2,6 +2,23 @@
 /**
  * Behold the bringer of light!
  */
+const religionUpgradeSensitiveReligionUpgrades = {
+  transcendence: [
+    "solarchant",
+    "scholasticism",
+    "goldenSpire",
+    "sunAltar",
+    "stainedGlass",
+    "basilica",
+    "templars",
+    "frescoes",
+  ],
+};
+
+const transcendenceUpgradeSensitivePacts = {
+  mausoleum: ["fractured"],
+};
+
 class ReligionManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -9,6 +26,14 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     this.game = game;
 
     subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
+    subscribe(
+      "religion/religionUpgradeChanged",
+      this.onReligionUpgradeChanged.bind(this),
+    );
+    subscribe(
+      "religion/transcendenceUpgradeChanged",
+      this.onTranscendenceUpgradeChanged.bind(this),
+    );
 
     //your TT level!
     this.transcendenceTier = 0;
@@ -337,9 +362,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           cultureMaxRatioBonus: 0.01,
           blackLibraryBonus: 0.02,
         },
-        upgrades: {
-          buildings: ["ziggurat"],
-        },
         unlocks: {
           zigguratUpgrades: ["unicornNecropolis"],
         },
@@ -395,10 +417,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           "PerYearRatio",
         ],
         prefixEffectNames: ["craftRatio", "UniversalKnowHow", "timeRatio"],
-        upgrades: {
-          spaceBuilding: ["spaceBeacon"],
-          chronoforge: ["temporalImpedance"],
-        },
         calculateEffects: function (self, game) {
           self.togglable = false;
           if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
@@ -467,7 +485,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
             }
           }
           if (existsDifference) {
-            game.upgrade(self.upgrades);
+            publish("religion/zigguratUpgradeChanged", self.name);
           }
         },
         unlocked: false,
@@ -509,9 +527,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         effects: {
           //none
         },
-        upgrades: {
-          buildings: ["temple", "ziggurat"],
-        },
         calculateEffects: function (self, game) {
           self.noStackable = game.religion.getRU("transcendence").on == 0;
         },
@@ -530,9 +545,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         faith: 500,
         effects: {
           //none
-        },
-        upgrades: {
-          buildings: ["temple", "ziggurat"],
         },
         calculateEffects: function (self, game) {
           self.noStackable = game.religion.getRU("transcendence").on == 0;
@@ -553,9 +565,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         effects: {
           //none
         },
-        upgrades: {
-          buildings: ["temple", "ziggurat"],
-        },
         calculateEffects: function (self, game) {
           self.noStackable = game.religion.getRU("transcendence").on == 0;
         },
@@ -573,9 +582,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         faith: 750,
         effects: {
           //none
-        },
-        upgrades: {
-          buildings: ["temple", "ziggurat"],
         },
         calculateEffects: function (self, game) {
           self.noStackable = game.religion.getRU("transcendence").on == 0;
@@ -613,9 +619,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         effects: {
           //none
         },
-        upgrades: {
-          buildings: ["temple", "ziggurat"],
-        },
         calculateEffects: function (self, game) {
           self.noStackable = game.religion.getRU("transcendence").on == 0;
         },
@@ -633,9 +636,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         faith: 75000,
         effects: {
           //none
-        },
-        upgrades: {
-          buildings: ["temple", "ziggurat"],
         },
         calculateEffects: function (self, game) {
           self.noStackable = game.religion.getRU("transcendence").on == 0;
@@ -668,18 +668,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         faith: 125000,
         effects: {
           //none
-        },
-        upgrades: {
-          religion: [
-            "solarchant",
-            "scholasticism",
-            "goldenSpire",
-            "sunAltar",
-            "stainedGlass",
-            "basilica",
-            "templars",
-            "frescoes",
-          ],
         },
         noStackable: true,
       },
@@ -715,9 +703,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         noStackable: true,
         priceRatio: 2.5,
         flavor: $I("religion.ru.frescoes.flavor"),
-        upgrades: {
-          buildings: ["chapel"],
-        },
       },
     ];
 
@@ -748,9 +733,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         priceRatio: 1.15,
         effects: {
           relicRefineRatio: 1.0,
-        },
-        upgrades: {
-          spaceBuilding: ["spaceBeacon"],
         },
         unlocked: false,
         flavor: $I("religion.tu.blackNexus.flavor"),
@@ -819,9 +801,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           timeRatio: 0.1,
           rrRatio: 0.02,
         },
-        upgrades: {
-          chronoforge: ["temporalImpedance", "temporalPress"],
-        },
         unlocks: {
           chronoforge: ["temporalPress"],
         },
@@ -858,10 +837,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         ],
         effects: {
           pactsAvailable: 1,
-        },
-        upgrades: {
-          pacts: ["fractured"],
-          policies: ["feedingFrenzy"],
         },
         unlocked: false,
         unlocks: {
@@ -911,9 +886,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           activeHG: 0,
         },
         unlocked: false,
-        upgrades: {
-          jobs: ["ambassador"],
-        },
         unlocks: {
           challenges: ["postApocalypse"],
         },
@@ -1011,6 +983,38 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         );
       }
     }
+  }
+
+  onReligionUpgradeChanged(name) {
+    const upgrades = religionUpgradeSensitiveReligionUpgrades[name];
+    if (!upgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of upgrades) {
+      const upgrade = this.getRU(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onTranscendenceUpgradeChanged(name) {
+    const pacts = transcendenceUpgradeSensitivePacts[name];
+    if (!pacts) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const pactName of pacts) {
+      const pact = this.getPact(pactName);
+      pact.calculateEffects(pact, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  isTranscendenceUpgrade(name) {
+    return religionUpgradeSensitiveReligionUpgrades.transcendence.includes(
+      name,
+    );
   }
 
   resetState() {
@@ -2530,9 +2534,6 @@ class PactsManager {
             "pactNecrocornConsumption",
           );
           game.religion.getZU("blackPyramid").jammed = false;
-        },
-        upgrades: {
-          spaceBuilding: ["hrHarvester"],
         },
       },
       {

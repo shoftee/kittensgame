@@ -1023,6 +1023,7 @@ interface ReligionManager extends TabManager {
   sacrificeUnicornsToTarget(amount: number): void;
   getPact(pactId: PactName): Pact;
   getPact(pactId: string): Pact | undefined;
+  isTranscendenceUpgrade(name: ReligionUpgradeName): boolean;
   praise(event?: Event): void;
   update(): void;
   resetFaith(bonusRatio: number, withConfirmation?: boolean): void;

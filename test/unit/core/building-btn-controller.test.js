@@ -225,10 +225,10 @@ describe("BuildingBtnController", () => {
 
     it("on still dispatches a declared upgrades list for unconverted metas", () => {
       const meta = {
-        name: "scholasticism",
+        name: "timeBoiler",
         val: 2,
         on: 0,
-        upgrades: { buildings: ["temple", "ziggurat"] },
+        upgrades: { chronoforge: ["blastFurnace"] },
       };
       const model = modelFor(meta);
       const changed = [];
@@ -239,9 +239,9 @@ describe("BuildingBtnController", () => {
       unsubscribe(handle);
       expect(meta.on).toBe(1);
       expect(game.upgrade).toHaveBeenCalledWith({
-        buildings: ["temple", "ziggurat"],
+        chronoforge: ["blastFurnace"],
       });
-      expect(changed).toEqual(["scholasticism"]);
+      expect(changed).toEqual(["timeBoiler"]);
     });
   });
 

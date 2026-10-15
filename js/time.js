@@ -3,6 +3,14 @@ const buildingSensitiveVoidUpgrades = {
   chronosphere: ["cryochambers"],
 };
 
+const transcendenceUpgradeSensitiveChronoforgeUpgrades = {
+  blazar: ["temporalImpedance", "temporalPress"],
+};
+
+const zigguratUpgradeSensitiveChronoforgeUpgrades = {
+  blackPyramid: ["temporalImpedance"],
+};
+
 class TimeManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -11,6 +19,14 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
 
     subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
     subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
+    subscribe(
+      "religion/transcendenceUpgradeChanged",
+      this.onTranscendenceUpgradeChanged.bind(this),
+    );
+    subscribe(
+      "religion/zigguratUpgradeChanged",
+      this.onZigguratUpgradeChanged.bind(this),
+    );
 
     this.testShatter = 0; //0 is current function call, 1 is shatterInGroupCycles, 2 is shatterInCycles (deprecated)
     /*
@@ -429,13 +445,40 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
   }
 
   onBuildingChanged(name) {
-    const upgrades = buildingSensitiveVoidUpgrades[name];
-    if (!upgrades) {
+    const voidUpgrades = buildingSensitiveVoidUpgrades[name];
+    if (!voidUpgrades) {
       return;
     }
     this.game.updateCaches();
-    for (const upgradeName of upgrades) {
+    for (const upgradeName of voidUpgrades) {
       const upgrade = this.getVSU(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onTranscendenceUpgradeChanged(name) {
+    const chronoUpgrades =
+      transcendenceUpgradeSensitiveChronoforgeUpgrades[name];
+    if (!chronoUpgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of chronoUpgrades) {
+      const upgrade = this.getCFU(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onZigguratUpgradeChanged(name) {
+    const chronoUpgrades = zigguratUpgradeSensitiveChronoforgeUpgrades[name];
+    if (!chronoUpgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of chronoUpgrades) {
+      const upgrade = this.getCFU(upgradeName);
       upgrade.calculateEffects(upgrade, this.game);
     }
     this.game.updateCaches();

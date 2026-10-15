@@ -22,9 +22,6 @@ const WOrderOfTheSunPanel: React.FC = () => {
     return null;
   }
 
-  const stackableAfterTranscendence =
-    game.religion.getRU("transcendence").upgrades?.religion ?? [];
-
   return (
     <WPanel
       manager={game.religion}
@@ -35,7 +32,7 @@ const WOrderOfTheSunPanel: React.FC = () => {
         <React.Fragment key={upgr.name}>
           <WStackableButton
             controller={
-              stackableAfterTranscendence.includes(upgr.name)
+              game.religion.isTranscendenceUpgrade(upgr.name)
                 ? ootsController
                 : religionController
             }

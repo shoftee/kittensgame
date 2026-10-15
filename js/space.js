@@ -12,6 +12,18 @@ const buildingSensitiveSpaceBuildings = {
   aiCore: ["moonBase"],
 };
 
+const transcendenceUpgradeSensitiveSpaceBuildings = {
+  blackNexus: ["spaceBeacon"],
+};
+
+const zigguratUpgradeSensitiveSpaceBuildings = {
+  blackPyramid: ["spaceBeacon"],
+};
+
+const pactSensitiveSpaceBuildings = {
+  pactOfChronicler: ["hrHarvester"],
+};
+
 class SpaceManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -22,6 +34,15 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
 
     subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
     subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
+    subscribe(
+      "religion/transcendenceUpgradeChanged",
+      this.onTranscendenceUpgradeChanged.bind(this),
+    );
+    subscribe(
+      "religion/zigguratUpgradeChanged",
+      this.onZigguratUpgradeChanged.bind(this),
+    );
+    subscribe("religion/pactChanged", this.onPactChanged.bind(this));
 
     /*
      * Planets and celestial bodies from left to right:
@@ -1123,8 +1144,67 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const bldName of buildings) {
       const bld = this.getBuilding(bldName);
-      bld.calculateEffects(bld, this.game);
-      this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      if (bld.calculateEffects) {
+        bld.calculateEffects(bld, this.game);
+        this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      }
+      if (bld.unlockScheme && bld.val >= bld.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(bld.unlockScheme.name);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onTranscendenceUpgradeChanged(name) {
+    const buildings = transcendenceUpgradeSensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      if (bld.calculateEffects) {
+        bld.calculateEffects(bld, this.game);
+        this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      }
+      if (bld.unlockScheme && bld.val >= bld.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(bld.unlockScheme.name);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onZigguratUpgradeChanged(name) {
+    const buildings = zigguratUpgradeSensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      if (bld.calculateEffects) {
+        bld.calculateEffects(bld, this.game);
+        this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      }
+      if (bld.unlockScheme && bld.val >= bld.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(bld.unlockScheme.name);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onPactChanged(name) {
+    const buildings = pactSensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      if (bld.calculateEffects) {
+        bld.calculateEffects(bld, this.game);
+        this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      }
       if (bld.unlockScheme && bld.val >= bld.unlockScheme.threshold) {
         this.game.ui.unlockScheme(bld.unlockScheme.name);
       }

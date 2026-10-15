@@ -14,6 +14,10 @@ export class ZigguratBtnController extends BuildingStackableBtnController<
     return "zigguratUpgrades";
   }
 
+  getMetaChangedEvent(): string {
+    return "religion/zigguratUpgradeChanged";
+  }
+
   getMetadata(model: ZigguratBtnModel): ZigguratUpgradeMetadata {
     if (!model.metaCached) {
       model.metaCached = this.game.religion.getZU(model.options.id);

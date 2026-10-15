@@ -13,6 +13,10 @@ const buildingSensitivePolicies = {
   mansion: ["authocracy"],
 };
 
+const transcendenceUpgradeSensitivePolicies = {
+  mausoleum: ["feedingFrenzy"],
+};
+
 class ScienceManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -1532,6 +1536,10 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
 
     subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
     subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
+    subscribe(
+      "religion/transcendenceUpgradeChanged",
+      this.onTranscendenceUpgradeChanged.bind(this),
+    );
   }
 
   onPolicyResearched(name) {
@@ -1549,6 +1557,19 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
 
   onBuildingChanged(name) {
     const policies = buildingSensitivePolicies[name];
+    if (!policies) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const policyName of policies) {
+      const policy = this.getPolicy(policyName);
+      policy.calculateEffects(policy, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onTranscendenceUpgradeChanged(name) {
+    const policies = transcendenceUpgradeSensitivePolicies[name];
     if (!policies) {
       return;
     }

@@ -10,6 +10,10 @@ export class PactsBtnController extends BuildingStackableBtnController<
     return result;
   }
 
+  getMetaChangedEvent(): string {
+    return "religion/pactChanged";
+  }
+
   getMetadata(model: PactBtnModel): Pact {
     if (!model.metaCached) {
       model.metaCached = this.game.religion.getPact(model.options.id);
@@ -109,12 +113,10 @@ export class PactsBtnController extends BuildingStackableBtnController<
         this.game.ui.unlockScheme(meta.unlockScheme.name);
       }
 
-      if (meta.upgrades) {
-        if (meta.updateEffects) {
-          meta.updateEffects(meta, this.game);
-        }
-        this.game.upgrade(meta.upgrades);
+      if (meta.updateEffects) {
+        meta.updateEffects(meta, this.game);
       }
+      this.publishMetaChanged(meta);
       if (meta.updatePreDeficitEffects) {
         meta.updatePreDeficitEffects(this.game);
       }

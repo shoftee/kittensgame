@@ -158,6 +158,20 @@ const buildingSensitiveBuildings = {
   stasisPod: ["zebraOutpost"],
 };
 
+const religionUpgradeSensitiveBuildings = {
+  scholasticism: ["temple", "ziggurat"],
+  goldenSpire: ["temple", "ziggurat"],
+  sunAltar: ["temple", "ziggurat"],
+  stainedGlass: ["temple", "ziggurat"],
+  basilica: ["temple", "ziggurat"],
+  templars: ["temple", "ziggurat"],
+  frescoes: ["chapel"],
+};
+
+const zigguratUpgradeSensitiveBuildings = {
+  unicornGraveyard: ["ziggurat"],
+};
+
 class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -167,6 +181,14 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
     subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
     subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
+    subscribe(
+      "religion/religionUpgradeChanged",
+      this.onReligionUpgradeChanged.bind(this),
+    );
+    subscribe(
+      "religion/zigguratUpgradeChanged",
+      this.onZigguratUpgradeChanged.bind(this),
+    );
 
     this.groupBuildings = false;
     this.twoRows = false;
@@ -2363,6 +2385,36 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
 
   onBuildingChanged(name) {
     const buildings = buildingSensitiveBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.get(bldName);
+      if (bld.calculateEffects) {
+        bld.calculateEffects(bld, this.game);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onReligionUpgradeChanged(name) {
+    const buildings = religionUpgradeSensitiveBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.get(bldName);
+      if (bld.calculateEffects) {
+        bld.calculateEffects(bld, this.game);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onZigguratUpgradeChanged(name) {
+    const buildings = zigguratUpgradeSensitiveBuildings[name];
     if (!buildings) {
       return;
     }

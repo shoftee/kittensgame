@@ -304,35 +304,37 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
       expect(blackPyramid.jammed).toBe(false);
     });
 
-    it("runs unlocks, scheme, and upgrades declared by the pact", () => {
+    it("runs unlocks, scheme, and effects declared by the pact", () => {
       game.getEffect.mockReturnValue(5);
       const updateEffects = jest.fn();
       const unlockScheme = { name: "testScheme", threshold: 1 };
       const model = buildSetup({
         unlocks: { policies: ["feedingFrenzy"] },
         unlockScheme,
-        upgrades: { buildings: ["zigguratCenter"] },
         updateEffects,
       });
+      const changed = [];
+      const handle = subscribe("religion/pactChanged", (name) =>
+        changed.push(name),
+      );
 
       controller.build(model, 1);
+      unsubscribe(handle);
 
       expect(game.unlock).toHaveBeenCalledWith({ policies: ["feedingFrenzy"] });
       expect(updateEffects).toHaveBeenCalledWith(model.metadata, game);
-      expect(game.upgrade).toHaveBeenCalledWith({
-        buildings: ["zigguratCenter"],
-      });
+      expect(changed).toEqual(["pactOfCleansing"]);
       expect(game.ui.unlockScheme).toHaveBeenCalledWith("testScheme");
     });
 
-    it("does not run updateEffects when there are no upgrades", () => {
+    it("runs updateEffects without an upgrades list", () => {
       game.getEffect.mockReturnValue(5);
       const updateEffects = jest.fn();
       const model = buildSetup({ updateEffects });
 
       controller.build(model, 1);
 
-      expect(updateEffects).not.toHaveBeenCalled();
+      expect(updateEffects).toHaveBeenCalled();
     });
 
     it("builds nothing when the outer gate is closed (disabled, no devMode)", () => {
@@ -356,15 +358,18 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
       expect(built).toBe(3);
     });
 
-    it("skips updateEffects when upgrades exist but no updateEffects declared", () => {
+    it("publishes pactChanged when no updateEffects is declared", () => {
       game.getEffect.mockReturnValue(5);
-      const model = buildSetup({ upgrades: { buildings: ["zigguratCenter"] } });
+      const model = buildSetup();
+      const changed = [];
+      const handle = subscribe("religion/pactChanged", (name) =>
+        changed.push(name),
+      );
 
       controller.build(model, 1);
+      unsubscribe(handle);
 
-      expect(game.upgrade).toHaveBeenCalledWith({
-        buildings: ["zigguratCenter"],
-      });
+      expect(changed).toEqual(["pactOfCleansing"]);
     });
 
     it("registers a buyPact undo event", () => {

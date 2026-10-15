@@ -1,4 +1,8 @@
 // @ts-check
+const transcendenceUpgradeSensitiveJobs = {
+  holyGenocide: ["ambassador"],
+};
+
 class VillageManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -258,6 +262,24 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     this.traits = [];
     //this.loadouts = [];
     this.loadoutController = new classes.village.LoadoutController(game);
+
+    subscribe(
+      "religion/transcendenceUpgradeChanged",
+      this.onTranscendenceUpgradeChanged.bind(this),
+    );
+  }
+
+  onTranscendenceUpgradeChanged(name) {
+    const jobs = transcendenceUpgradeSensitiveJobs[name];
+    if (!jobs) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const jobName of jobs) {
+      const job = this.getJob(jobName);
+      job.calculateEffects(job, this.game);
+    }
+    this.game.updateCaches();
   }
 
   getRankExp(rank) {
