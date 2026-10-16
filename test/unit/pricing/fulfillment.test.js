@@ -1,0 +1,323 @@
+// Unit tests for FulfillmentManager.
+import { createFakeGame } from "@/test/helpers/fake-game";
+import { FulfillmentManager } from "@/src/managers/fulfillment";
+
+describe("FulfillmentManager", () => {
+  let game;
+  let manager;
+
+  beforeEach(() => {
+    game = createFakeGame();
+    manager = new FulfillmentManager(game);
+  });
+
+  describe("computePriceFulfillment", () => {
+    function setRes(name, { value = 0, maxValue = 0 } = {}) {
+      game.resPool.get.mockImplementation((n) => ({
+        name: n,
+        title: n,
+        value,
+        maxValue,
+      }));
+    }
+
+    it("marks a line enough when the resource covers the cost", () => {
+      setRes("wood", { value: 100 });
+
+      const f = manager.computePriceFulfillment([{ name: "wood", val: 100 }]);
+
+      expect(f.lines[0].enough).toBe(true);
+      expect(f.lines[0].shortfall).toBe(0);
+      expect(f.affordable).toBe(true);
+    });
+
+    it("reports the shortfall when the resource falls short", () => {
+      setRes("wood", { value: 40 });
+
+      const f = manager.computePriceFulfillment([{ name: "wood", val: 100 }]);
+
+      expect(f.lines[0].enough).toBe(false);
+      expect(f.lines[0].have).toBe(40);
+      expect(f.lines[0].shortfall).toBe(60);
+      expect(f.affordable).toBe(false);
+    });
+
+    it("scales costs by the amt multiplier", () => {
+      setRes("wood", { value: 150 });
+
+      const f = manager.computePriceFulfillment(
+        [{ name: "wood", val: 100 }],
+        2,
+      );
+
+      expect(f.lines[0].val).toBe(200);
+      expect(f.lines[0].enough).toBe(false);
+      expect(f.lines[0].shortfall).toBe(50);
+    });
+
+    it("flags infinite prices", () => {
+      setRes("wood", { value: 100 });
+
+      const f = manager.computePriceFulfillment([
+        { name: "wood", val: Infinity },
+      ]);
+
+      expect(f.lines[0].infinite).toBe(true);
+      expect(f.lines[0].enough).toBe(false);
+    });
+
+    it("flags prices over the storage cap and base values over the cap", () => {
+      setRes("minerals", { value: 50, maxValue: 80 });
+
+      const over = manager.computePriceFulfillment([
+        { name: "minerals", val: 100 },
+      ]);
+      expect(over.lines[0].valOverCap).toBe(true);
+
+      const under = manager.computePriceFulfillment([
+        { name: "minerals", val: 70, baseVal: 90 },
+      ]);
+      expect(under.lines[0].valOverCap).toBe(false);
+      expect(under.lines[0].baseValOverCap).toBe(true);
+    });
+
+    it("is not over the cap when the resource has no cap", () => {
+      setRes("oil", { value: 10, maxValue: 0 });
+
+      const f = manager.computePriceFulfillment([{ name: "oil", val: 500 }]);
+
+      expect(f.lines[0].valOverCap).toBe(false);
+      expect(f.lines[0].baseValOverCap).toBe(false);
+    });
+
+    it("computes eta from the per-tick rate when short", () => {
+      setRes("wood", { value: 40 });
+      game.getResourcePerTick.mockReturnValue(2);
+      game.getTicksPerSecondUI.mockReturnValue(2);
+
+      const f = manager.computePriceFulfillment([{ name: "wood", val: 100 }]);
+
+      expect(f.lines[0].eta).toBe(15);
+    });
+
+    it("leaves eta at zero when enough or when the rate is not positive", () => {
+      setRes("wood", { value: 100 });
+      expect(
+        manager.computePriceFulfillment([{ name: "wood", val: 50 }]).lines[0]
+          .eta,
+      ).toBe(0);
+
+      setRes("wood", { value: 40 });
+      game.getResourcePerTick.mockReturnValue(0);
+      expect(
+        manager.computePriceFulfillment([{ name: "wood", val: 50 }]).lines[0]
+          .eta,
+      ).toBe(0);
+    });
+
+    it("is affordable only when every line is enough", () => {
+      game.resPool.get.mockImplementation((n) => ({
+        name: n,
+        title: n,
+        value: n === "wood" ? 100 : 1,
+        maxValue: 0,
+      }));
+
+      const f = manager.computePriceFulfillment([
+        { name: "wood", val: 50 },
+        { name: "minerals", val: 50 },
+      ]);
+
+      expect(f.affordable).toBe(false);
+      expect(f.lines[0].enough).toBe(true);
+      expect(f.lines[1].enough).toBe(false);
+    });
+
+    it("delegates storageLimited to resPool.isStorageLimited", () => {
+      game.resPool.isStorageLimited.mockReturnValue(true);
+      const prices = [{ name: "wood", val: 50 }];
+
+      const f = manager.computePriceFulfillment(prices);
+
+      expect(f.storageLimited).toBe(true);
+      expect(game.resPool.isStorageLimited).toHaveBeenCalledWith(prices);
+    });
+
+    it("handles an empty or missing price list", () => {
+      expect(manager.computePriceFulfillment([]).affordable).toBe(true);
+      expect(manager.computePriceFulfillment(null).lines).toEqual([]);
+    });
+  });
+
+  describe("update", () => {
+    beforeEach(() => {
+      game.bld = {
+        buildingsData: [{ name: "field" }],
+        getBuildingExt: jest.fn((name) => ({ meta: { name } })),
+        getPricesWithAccessor: jest.fn(() => [{ name: "catnip", val: 60 }]),
+      };
+      game.science = {
+        techs: [
+          { name: "archery", prices: [{ name: "science", val: 100 }] },
+          { name: "calendar" },
+        ],
+        policies: [
+          { name: "liberty", prices: [{ name: "culture", val: 100 }] },
+        ],
+        getPrices: jest.fn((tech) => tech.prices),
+      };
+      game.workshop = {
+        upgrades: [{ name: "saw", prices: [{ name: "wood", val: 30 }] }],
+        zebraUpgrades: [
+          { name: "zebraCircus", prices: [{ name: "catnip", val: 1000 }] },
+        ],
+        crafts: [{ name: "panels", prices: [{ name: "wood", val: 10 }] }],
+        getCraftPrice: jest.fn((craft) => craft.prices),
+      };
+      game.religion = {
+        religionUpgrades: [
+          { name: "theology", prices: [{ name: "faith", val: 25 }] },
+        ],
+        zigguratUpgrades: [
+          { name: "crated", prices: [{ name: "gold", val: 5 }] },
+        ],
+        transcendenceUpgrades: [
+          { name: "sacredKings", prices: [{ name: "unicorns", val: 5 }] },
+        ],
+        pactsManager: {
+          pacts: [
+            { name: "pactOfCleansing", prices: [{ name: "relic", val: 100 }] },
+          ],
+        },
+      };
+      game.space = {
+        programs: [
+          { name: "orbitalLaunch", prices: [{ name: "oil", val: 15000 }] },
+        ],
+        planets: [
+          {
+            name: "liar",
+            buildings: [
+              { name: "missionControl", prices: [{ name: "oil", val: 100 }] },
+            ],
+          },
+        ],
+      };
+      game.time = {
+        chronoforgeUpgrades: [
+          { name: "nanohands", prices: [{ name: "time", val: 50 }] },
+        ],
+        voidspaceUpgrades: [
+          { name: "cryochambers", prices: [{ name: "karma", val: 500 }] },
+        ],
+      };
+      game.diplomacy = {
+        races: [
+          {
+            name: "sharks",
+            embassyPrices: [{ name: "catnip", val: 100 }],
+            embassyLevel: 0,
+          },
+        ],
+      };
+
+      manager.update();
+    });
+
+    it("stores fulfillment for every recipe family", () => {
+      const keys = [
+        "bld:field",
+        "tech:archery",
+        "policy:liberty",
+        "upg:saw",
+        "zebra:zebraCircus",
+        "craft:panels",
+        "ru:theology",
+        "zu:crated",
+        "tu:sacredKings",
+        "pact:pactOfCleansing",
+        "program:orbitalLaunch",
+        "spaceBld:missionControl",
+        "cfu:nanohands",
+        "vsu:cryochambers",
+        "embassy:sharks",
+      ];
+      for (const key of keys) {
+        expect(manager.get(key)).toBeDefined();
+      }
+    });
+
+    it("skips recipes without prices", () => {
+      expect(manager.get("tech:calendar")).toBeUndefined();
+    });
+
+    it("reports per-line state from current resources", () => {
+      game.resPool.get.mockImplementation((name) => ({
+        name,
+        value: 5,
+        maxValue: 0,
+      }));
+
+      manager.update();
+
+      const f = manager.get("upg:saw");
+      expect(f.affordable).toBe(false);
+      expect(f.lines[0]).toMatchObject({
+        name: "wood",
+        val: 30,
+        have: 5,
+        shortfall: 25,
+      });
+    });
+
+    it("refreshes persisted state on each update", () => {
+      expect(manager.get("upg:saw").affordable).toBe(true);
+
+      game.resPool.get.mockImplementation((name) => ({
+        name,
+        value: 0,
+        maxValue: 0,
+      }));
+      manager.update();
+
+      expect(manager.get("upg:saw").affordable).toBe(false);
+    });
+
+    it("prices buildings through getPricesWithAccessor", () => {
+      expect(game.bld.getPricesWithAccessor).toHaveBeenCalled();
+      expect(manager.get("bld:field").lines[0].name).toBe("catnip");
+    });
+
+    it("prices techs through science.getPrices", () => {
+      expect(game.science.getPrices).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "archery" }),
+      );
+    });
+
+    it("prices crafts through workshop.getCraftPrice", () => {
+      expect(game.workshop.getCraftPrice).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "panels" }),
+      );
+    });
+
+    it("scales policy prices by policyFakeBought", () => {
+      const base = manager.get("policy:liberty").lines[0].val;
+
+      game.getEffect.mockImplementation((name) =>
+        name === "policyFakeBought" ? 1 : 0,
+      );
+      manager.update();
+
+      expect(manager.get("policy:liberty").lines[0].val).toBeCloseTo(
+        base * 1.25,
+      );
+    });
+
+    it("prices embassies through EmbassyData", () => {
+      expect(manager.get("embassy:sharks").lines[0]).toMatchObject({
+        name: "catnip",
+        val: 100,
+      });
+    });
+  });
+});
