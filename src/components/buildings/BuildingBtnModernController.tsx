@@ -2,11 +2,17 @@ import * as React from "react";
 
 import BuildingData from "../../data/building-data";
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
+import { BuildingModernTooltipController } from "../../tooltips/BuildingModernTooltipController";
 
 export class BuildingBtnModernController extends BuildingStackableBtnController<
   BuildingBtnModernModel,
   Building
 > {
+  protected createTooltipController(): ButtonTooltipController {
+    return new BuildingModernTooltipController();
+  }
+
   getMetadata(
     model: BuildingBtnModel<BuildingBtnModernOptions>,
   ): Building | null {
@@ -41,14 +47,6 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
 
   getDescription(model: BuildingBtnModernModel): string | undefined {
     return BuildingData.getDescription(
-      model.metadata.name,
-      model.metadata.stage,
-      this.game,
-    );
-  }
-
-  getFlavor(model: BuildingBtnModernModel): string | undefined {
-    return BuildingData.getFlavor(
       model.metadata.name,
       model.metadata.stage,
       this.game,

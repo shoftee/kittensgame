@@ -131,24 +131,6 @@ describe("ButtonController", () => {
     });
   });
 
-  describe("effect accessors", () => {
-    it("getFlavor returns undefined", () => {
-      expect(controller.getFlavor({})).toBeUndefined();
-    });
-
-    it("getEffects returns undefined", () => {
-      expect(controller.getEffects({})).toBeUndefined();
-    });
-
-    it("getTotalEffects returns undefined", () => {
-      expect(controller.getTotalEffects({})).toBeUndefined();
-    });
-
-    it("projectEffectValue returns the value unchanged", () => {
-      expect(controller.projectEffectValue({}, "foo", 7)).toBe(7);
-    });
-  });
-
   describe("getLinks", () => {
     it("returns no links by default", () => {
       expect(controller.getLinks({})).toEqual([]);

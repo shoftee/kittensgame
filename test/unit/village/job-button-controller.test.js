@@ -88,7 +88,9 @@ describe("JobButtonController", () => {
     it("reports the job modifiers", () => {
       const model = controller.initModel({ job: "woodcutter" });
 
-      expect(controller.getEffects(model)).toEqual({ woodcutter: 1 });
+      expect(controller.getTooltipController().getEffects(model)).toEqual({
+        woodcutter: 1,
+      });
     });
   });
 
@@ -96,7 +98,9 @@ describe("JobButtonController", () => {
     it("reports the job flavor", () => {
       const model = controller.initModel({ job: "woodcutter" });
 
-      expect(controller.getFlavor(model)).toBe("Chop chop.");
+      expect(controller.getTooltipController().getFlavor(model)).toBe(
+        "Chop chop.",
+      );
     });
   });
 

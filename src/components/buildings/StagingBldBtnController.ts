@@ -1,7 +1,13 @@
 import BuildingData from "../../data/building-data";
 import { BuildingBtnModernController } from "./BuildingBtnModernController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
+import { StagingBldTooltipController } from "../../tooltips/StagingBldTooltipController";
 
 export class StagingBldBtnController extends BuildingBtnModernController {
+  protected createTooltipController(): ButtonTooltipController {
+    return new StagingBldTooltipController();
+  }
+
   fetchModel(
     options: StagingBldButtonOptions,
   ): StagingBldBtnModel<StagingBldButtonOptions> {
@@ -37,24 +43,6 @@ export class StagingBldBtnController extends BuildingBtnModernController {
     const segments = super.getLinks(model);
     segments.push(...model.stageLinks);
     return segments;
-  }
-
-  getEffects(
-    model: StagingBldBtnModel<StagingBldButtonOptions>,
-  ): Record<string, number> | undefined {
-    let effects = model.metadata.effects;
-    const stages = model.metadata.stages;
-    const currentStage = stages[model.metadata.stage];
-    if (currentStage && currentStage.effects) {
-      effects = currentStage.effects;
-    }
-    return effects;
-  }
-
-  getTotalEffects(
-    model: StagingBldBtnModel<StagingBldButtonOptions>,
-  ): Record<string, number> | undefined {
-    return this.getMetadataRaw(model).totalEffectsCached;
   }
 
   getStageLinks(

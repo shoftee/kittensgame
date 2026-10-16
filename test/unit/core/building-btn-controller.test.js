@@ -178,7 +178,7 @@ describe("BuildingBtnController", () => {
 
     it("getFlavor returns the building flavor", () => {
       const model = modelFor({ name: "mine", flavor: "Shiny" });
-      expect(controller.getFlavor(model)).toBe("Shiny");
+      expect(controller.getTooltipController().getFlavor(model)).toBe("Shiny");
     });
   });
 

@@ -1,3 +1,4 @@
+import EmbassyData from "../../data/embassy-data";
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
 import { EmbassyButtonTooltipController } from "../../tooltips/EmbassyButtonTooltipController";
@@ -7,7 +8,7 @@ export class EmbassyButtonController extends BuildingStackableBtnController<
   EmbassyMetadata
 > {
   protected createTooltipController(): ButtonTooltipController {
-    return new EmbassyButtonTooltipController(this);
+    return new EmbassyButtonTooltipController();
   }
 
   getMetaChangedEvent(): undefined {
@@ -21,39 +22,6 @@ export class EmbassyButtonController extends BuildingStackableBtnController<
     const model = super.initModel(options);
     model.tooltipName = Boolean(options.isInQueue);
     return model;
-  }
-
-  getEffects(model: EmbassyBtnModel): Record<string, number> {
-    const scienceManager = this.game.science;
-    const race = model.options.race;
-    const lizardDiplomats = scienceManager.getPolicy(
-      "lizardRelationsDiplomats",
-    );
-    const nagaArchitects = scienceManager.getPolicy("nagaRelationsArchitects");
-    const spiderGeologists = scienceManager.getPolicy(
-      "spiderRelationsGeologists",
-    );
-
-    //Build a table to hold total effects of all embassies from this race:
-    const retVal: Record<string, number> = {};
-    if (race.standing == 0 && lizardDiplomats?.researched) {
-      $.extend(true, retVal, {
-        raceSpecificStanding:
-          race.embassyLevel * this.game.getEffect("neutralRaceEmbassyStanding"),
-      });
-    }
-    if (race.name == "nagas" && nagaArchitects?.researched) {
-      $.extend(true, retVal, nagaArchitects.effects);
-    }
-    if (race.name == "spiders" && spiderGeologists?.researched) {
-      $.extend(true, retVal, spiderGeologists.effects);
-    }
-    return retVal;
-  }
-
-  //Force this to return a falsy value so the game uses normal getEffects() instead
-  getTotalEffects(_model: EmbassyBtnModel): undefined {
-    return undefined;
   }
 
   getMetadata(model: EmbassyBtnModel): EmbassyMetadata {
@@ -73,20 +41,7 @@ export class EmbassyButtonController extends BuildingStackableBtnController<
   }
 
   getPrices(model: EmbassyBtnModel): ResourcePrice[] {
-    const prices = dojo.clone(
-      model.options.race.embassyPrices as ResourcePrice[],
-    );
-    const priceCoeficient = 1 - this.game.getEffect("embassyCostReduction");
-    for (let i = 0; i < prices.length; i++) {
-      prices[i].val *=
-        priceCoeficient *
-        Math.pow(
-          1.15,
-          model.options.race.embassyLevel +
-            this.game.getEffect("embassyFakeBought"),
-        );
-    }
-    return prices;
+    return EmbassyData.getPrices(model.options.race, this.game);
   }
 
   fetchModel(options: EmbassyTooltipOptions): EmbassyBtnModel {

@@ -521,6 +521,10 @@ interface ResourcePrice {
   priceRatio?: number;
 }
 
+interface PriceSource extends ResourcePrice {
+  baseVal?: number;
+}
+
 declare namespace com.nuclearunicorn.game.ui {
   export interface ButtonController {
     game: GamePage;

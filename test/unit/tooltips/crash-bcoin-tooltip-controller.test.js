@@ -13,11 +13,13 @@ describe("CrashBcoinTooltipController", () => {
     restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
+    global.game = game;
     controller = new CrashBcoinButtonController(game);
   });
 
   afterEach(() => {
     restoreDojo();
+    delete global.game;
     jest.restoreAllMocks();
   });
 

@@ -2,8 +2,6 @@ import * as React from "react";
 import WButtonLabel from "./WButtonLabel";
 import { ButtonTooltipController } from "../tooltips/ButtonTooltipController";
 
-export type PriceSource = ResourcePrice & { baseVal?: number };
-
 export class ButtonController<
   O extends ButtonOptions = ButtonOptions,
   M extends ButtonModel<O> = ButtonModel<O>,
@@ -28,7 +26,7 @@ export class ButtonController<
   }
 
   protected createTooltipController(): ButtonTooltipController {
-    return new ButtonTooltipController(this);
+    return new ButtonTooltipController();
   }
 
   fetchModel(options: O): M {
@@ -80,26 +78,6 @@ export class ButtonController<
 
   getLinks(_model: M): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
     return [];
-  }
-
-  getFlavor(_model: M): string | undefined {
-    return undefined;
-  }
-
-  getEffects(_model: M): Record<string, number> | undefined {
-    return undefined;
-  }
-
-  getTotalEffects(_model: M): Record<string, number> | undefined {
-    return undefined;
-  }
-
-  projectEffectValue(
-    _model: M,
-    _effectName: string,
-    currentValue: number,
-  ): number {
-    return currentValue;
   }
 
   hasResources(model: M, prices?: ResourcePrice[]): boolean {

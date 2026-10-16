@@ -1,12 +1,18 @@
 import * as React from "react";
 
 import { ButtonController } from "./ButtonController";
+import { ButtonTooltipController } from "../tooltips/ButtonTooltipController";
+import { MetadataTooltipController } from "../tooltips/MetadataTooltipController";
 import WButtonLabel from "./WButtonLabel";
 
 export abstract class NotStackableBtnController<
   O extends ButtonOptions,
   M extends ButtonModel<O> & { metadata: UpgradeBtnMetadata },
 > extends ButtonController<O, M> {
+  protected createTooltipController(): ButtonTooltipController {
+    return new MetadataTooltipController();
+  }
+
   getDescription(model: M): string {
     const meta = model.metadata;
     const description =
@@ -16,48 +22,6 @@ export abstract class NotStackableBtnController<
     } else {
       return description;
     }
-  }
-
-  getFlavor(model: M): string {
-    const flavor = model.metadata.flavor;
-    return typeof flavor != "undefined" ? flavor : "";
-  }
-
-  getEffects(model: M): Record<string, number> | undefined {
-    return model.metadata.effects;
-  }
-
-  getTotalEffects(model: M): Record<string, number> | undefined {
-    return model.metadata.totalEffectsCached;
-  }
-
-  projectEffectValue(
-    model: M,
-    effectName: string,
-    currentValue: number,
-  ): number {
-    const underlying = model.metadata;
-    if (!underlying.updateEffects) {
-      return currentValue;
-    }
-
-    const effects = underlying.effects as Record<string, number>;
-    const metaName = underlying.name as string;
-    underlying.on = (underlying.on ?? 0) + 1;
-    underlying.updateEffects(underlying, this.game);
-    this.game.calendar.cycleEffectsBasics(effects, metaName);
-    const nextEffectValue = effects[effectName];
-    underlying.on = (underlying.on ?? 0) - 1;
-    underlying.updateEffects(underlying, this.game);
-    this.game.calendar.cycleEffectsBasics(effects, metaName);
-
-    if (!nextEffectValue) {
-      return currentValue;
-    }
-    return (
-      nextEffectValue * ((underlying.on ?? 0) + 1) -
-      currentValue * (underlying.on ?? 0)
-    );
   }
 
   updateVisible(model: M): void {

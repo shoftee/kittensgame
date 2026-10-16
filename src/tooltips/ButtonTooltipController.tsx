@@ -1,7 +1,3 @@
-import type {
-  ButtonController,
-  PriceSource,
-} from "../components/ButtonController";
 import clsx from "clsx";
 import * as React from "react";
 
@@ -10,14 +6,7 @@ import WFlavorText from "./WFlavorText";
 import WTooltipName from "./WTooltipName";
 
 export class ButtonTooltipController {
-  constructor(readonly button: ButtonController) {}
-
-  get game(): GamePage {
-    return this.button.game;
-  }
-
   getSellTooltip(model: SellTooltipModel): React.ReactElement {
-    const game = this.game;
     return (
       <div className="tooltip-inner">
         <WDescText
@@ -45,9 +34,6 @@ export class ButtonTooltipController {
   }
 
   build(model: ButtonTooltipModel): React.ReactElement {
-    // Some aspects of the metadata may have changed,
-    // so fetch the latest version of the model:
-    model = this.button.fetchModel(model.options);
     this.extendModel(model);
 
     const metadata = model.metadata;
@@ -62,7 +48,7 @@ export class ButtonTooltipController {
       <div className="tooltip-inner">
         <WTooltipName name={model.tooltipName ? model.name : undefined} />
         <WDescText
-          description={this.button.getDescription(model)}
+          description={model.description}
           hasDetails={hasDetails}
           hasPrices={Boolean(prices && prices.length)}
         />
@@ -79,12 +65,13 @@ export class ButtonTooltipController {
   }
 
   renderMetadataRows(metadata?: ButtonTooltipMetadata): React.ReactNode {
-    const game = this.game;
-    return [
-      renderAutomation(game, metadata),
-      renderPollution(game, metadata),
-      renderAlmostLimited(metadata),
-    ];
+    return (
+      <React.Fragment>
+        {renderAutomation(metadata)}
+        {renderPollution(metadata)}
+        {renderAlmostLimited(metadata)}
+      </React.Fragment>
+    );
   }
 
   renderPrices(prices?: PriceLineModel[]): React.ReactNode {
@@ -122,8 +109,30 @@ export class ButtonTooltipController {
 
   extendModel(model: ButtonTooltipModel): void {
     model.priceModels = this.buildPriceModels(model);
-    model.flavor = this.button.getFlavor(model);
+    model.flavor = this.getFlavor(model);
     this.updateEffectModels(model);
+  }
+
+  getFlavor(_model: ButtonTooltipModel): string | undefined {
+    return undefined;
+  }
+
+  getEffects(_model: ButtonTooltipModel): Record<string, number> | undefined {
+    return undefined;
+  }
+
+  getTotalEffects(
+    _model: ButtonTooltipModel,
+  ): Record<string, number> | undefined {
+    return undefined;
+  }
+
+  projectEffectValue(
+    _model: ButtonTooltipModel,
+    _effectName: string,
+    currentValue: number,
+  ): number {
+    return currentValue;
   }
 
   buildPriceModels(model: ButtonTooltipModel): PriceLineModel[] {
@@ -151,7 +160,6 @@ export class ButtonTooltipController {
     simplePrices?: boolean,
     indent?: number,
   ): PriceLineModel {
-    const game = this.game;
     const res = game.resPool.get(price.name);
     const hasRes = res.value >= price.val;
 
@@ -234,7 +242,7 @@ export class ButtonTooltipController {
   }
 
   updateEffectModels(model: ButtonTooltipModel): void {
-    const effectsList = this.button.getEffects(model);
+    const effectsList = this.getEffects(model);
     model.effectModels = [];
     if (!effectsList || Object.keys(effectsList).length === 0) {
       return;
@@ -242,25 +250,21 @@ export class ButtonTooltipController {
 
     let displayEffects = effectsList;
     const isEffectMultiplierEnabled =
-      model.multiplyEffects && this.game.ui.isEffectMultiplierEnabled();
+      model.multiplyEffects && game.ui.isEffectMultiplierEnabled();
     if (isEffectMultiplierEnabled) {
-      displayEffects = this.button.getTotalEffects(model) || effectsList;
+      displayEffects = this.getTotalEffects(model) || effectsList;
     }
     for (const effectName in effectsList) {
-      const effectMeta = this.game.getEffectMeta(effectName);
+      const effectMeta = game.getEffectMeta(effectName);
       let effectValue = displayEffects[effectName];
       if (
         !isEffectMultiplierEnabled &&
         effectMeta.calculation !== "nonProportional"
       ) {
-        effectValue = this.button.projectEffectValue(
-          model,
-          effectName,
-          effectValue,
-        );
+        effectValue = this.projectEffectValue(model, effectName, effectValue);
       }
 
-      const displayParams = this.game.getEffectDisplayParams(
+      const displayParams = game.getEffectDisplayParams(
         effectName,
         effectValue,
         false,
@@ -273,10 +277,7 @@ export class ButtonTooltipController {
   }
 }
 
-function renderAutomation(
-  game: GamePage,
-  metadata?: ButtonTooltipMetadata,
-): React.ReactNode {
+function renderAutomation(metadata?: ButtonTooltipMetadata): React.ReactNode {
   if (!metadata || typeof metadata.isAutomationEnabled !== "boolean") {
     return null;
   }
@@ -295,10 +296,7 @@ function renderAutomation(
   );
 }
 
-function renderPollution(
-  game: GamePage,
-  metadata?: ButtonTooltipMetadata,
-): React.ReactNode {
+function renderPollution(metadata?: ButtonTooltipMetadata): React.ReactNode {
   if (
     !metadata ||
     !metadata.effects ||

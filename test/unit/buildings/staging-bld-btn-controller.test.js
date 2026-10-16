@@ -12,10 +12,12 @@ describe("StagingBldBtnController", () => {
     game = createFakeGame({
       time: { queue: { onDeltagrade: jest.fn() } },
     });
+    global.game = game;
     controller = new StagingBldBtnController(game);
   });
 
   afterEach(() => {
+    delete global.game;
     jest.restoreAllMocks();
   });
 
@@ -114,7 +116,9 @@ describe("StagingBldBtnController", () => {
           stage: 1,
         },
       };
-      expect(controller.getEffects(model)).toEqual({ energyProduction: 2 });
+      expect(controller.getTooltipController().getEffects(model)).toEqual({
+        energyProduction: 2,
+      });
     });
 
     it("falls back to the building effects when the current stage has none", () => {
@@ -125,7 +129,9 @@ describe("StagingBldBtnController", () => {
           effects: { catnipMax: 50 },
         },
       };
-      expect(controller.getEffects(model)).toEqual({ catnipMax: 50 });
+      expect(controller.getTooltipController().getEffects(model)).toEqual({
+        catnipMax: 50,
+      });
     });
   });
 
@@ -272,8 +278,12 @@ describe("StagingBldBtnController", () => {
   describe("getTotalEffects", () => {
     it("returns the cached total effects from the raw metadata", () => {
       const raw = { totalEffectsCached: { energyConsumption: -5 } };
-      jest.spyOn(controller, "getMetadataRaw").mockReturnValue(raw);
-      expect(controller.getTotalEffects({})).toEqual({
+      game.bld.get.mockReturnValue(raw);
+      expect(
+        controller
+          .getTooltipController()
+          .getTotalEffects({ metadata: { name: "reactor" } }),
+      ).toEqual({
         energyConsumption: -5,
       });
     });

@@ -14,10 +14,12 @@ describe("EmbassyButtonController", () => {
     restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
+    global.game = game;
     controller = new EmbassyButtonController(game);
   });
 
   afterEach(() => {
+    delete global.game;
     restoreDojo();
   });
 
@@ -54,14 +56,18 @@ describe("EmbassyButtonController", () => {
         researched: name === "lizardRelationsDiplomats",
       }));
       game.getEffect.mockReturnValue(100);
-      const effects = controller.getEffects({ options: { race } });
+      const effects = controller
+        .getTooltipController()
+        .getEffects({ options: { race } });
       expect(effects.raceSpecificStanding).toBe(3 * 100);
     });
 
     it("is empty for a race with standing and no researched policies", () => {
       const race = { name: "sharks", standing: 0.5, embassyLevel: 2 };
       game.science.getPolicy.mockReturnValue({ researched: false });
-      const effects = controller.getEffects({ options: { race } });
+      const effects = controller
+        .getTooltipController()
+        .getEffects({ options: { race } });
       expect(effects).toEqual({});
     });
 
@@ -74,7 +80,9 @@ describe("EmbassyButtonController", () => {
         researched: name === "nagaRelationsArchitects",
         effects: { productionRatio: 0.1 },
       }));
-      const effects = controller.getEffects({ options: { race } });
+      const effects = controller
+        .getTooltipController()
+        .getEffects({ options: { race } });
       expect(effects.productionRatio).toBe(0.1);
     });
 
@@ -84,7 +92,9 @@ describe("EmbassyButtonController", () => {
         researched: name === "spiderRelationsGeologists",
         effects: { geologistBonus: 0.2 },
       }));
-      const effects = controller.getEffects({ options: { race } });
+      const effects = controller
+        .getTooltipController()
+        .getEffects({ options: { race } });
       expect(effects.geologistBonus).toBe(0.2);
     });
 
@@ -97,7 +107,9 @@ describe("EmbassyButtonController", () => {
         effects: { productionRatio: 0.1 },
       }));
       game.getEffect.mockReturnValue(100);
-      const effects = controller.getEffects({ options: { race } });
+      const effects = controller
+        .getTooltipController()
+        .getEffects({ options: { race } });
       expect(effects.raceSpecificStanding).toBe(300);
       expect(effects.productionRatio).toBe(0.1);
     });
@@ -105,7 +117,9 @@ describe("EmbassyButtonController", () => {
 
   describe("getTotalEffects", () => {
     it("returns undefined so normal getEffects is used", () => {
-      expect(controller.getTotalEffects({})).toBeUndefined();
+      expect(
+        controller.getTooltipController().getTotalEffects({}),
+      ).toBeUndefined();
     });
   });
 

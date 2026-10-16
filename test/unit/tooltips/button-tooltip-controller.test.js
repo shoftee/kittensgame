@@ -1,17 +1,37 @@
 // Unit tests for ButtonTooltipController.
 import { createFakeGame } from "@/test/helpers/fake-game";
-import { ButtonController } from "@/src/components/ButtonController";
 import { ButtonTooltipController } from "@/src/tooltips/ButtonTooltipController";
 
 describe("ButtonTooltipController", () => {
   let game;
-  let controller;
   let tooltip;
 
   beforeEach(() => {
     game = createFakeGame();
-    controller = new ButtonController(game);
-    tooltip = new ButtonTooltipController(controller);
+    global.game = game;
+    tooltip = new ButtonTooltipController();
+  });
+
+  afterEach(() => {
+    delete global.game;
+  });
+
+  describe("effect hooks", () => {
+    it("getFlavor returns undefined", () => {
+      expect(tooltip.getFlavor({})).toBeUndefined();
+    });
+
+    it("getEffects returns undefined", () => {
+      expect(tooltip.getEffects({})).toBeUndefined();
+    });
+
+    it("getTotalEffects returns undefined", () => {
+      expect(tooltip.getTotalEffects({})).toBeUndefined();
+    });
+
+    it("projectEffectValue returns the value unchanged", () => {
+      expect(tooltip.projectEffectValue({}, "foo", 7)).toBe(7);
+    });
   });
 
   describe("createPriceLineModel", () => {
@@ -85,7 +105,7 @@ describe("ButtonTooltipController", () => {
 
   describe("updateEffectModels", () => {
     it("leaves effectModels empty when getEffects has no entries", () => {
-      jest.spyOn(controller, "getEffects").mockReturnValue({});
+      jest.spyOn(tooltip, "getEffects").mockReturnValue({});
       const model = {
         multiplyEffects: false,
         metadata: { on: 0 },
@@ -96,7 +116,7 @@ describe("ButtonTooltipController", () => {
     });
 
     it("builds effectModels from getEffects entries", () => {
-      jest.spyOn(controller, "getEffects").mockReturnValue({
+      jest.spyOn(tooltip, "getEffects").mockReturnValue({
         productionRatio: 0.05,
       });
       game.getEffectMeta.mockReturnValue({ calculation: "linear" });
@@ -111,10 +131,10 @@ describe("ButtonTooltipController", () => {
     });
 
     it("shows the projected per-unit value when the multiplier is off", () => {
-      jest.spyOn(controller, "getEffects").mockReturnValue({
+      jest.spyOn(tooltip, "getEffects").mockReturnValue({
         productionRatio: 0.05,
       });
-      jest.spyOn(controller, "getTotalEffects").mockReturnValue({
+      jest.spyOn(tooltip, "getTotalEffects").mockReturnValue({
         productionRatio: 5,
       });
       const model = {
@@ -131,10 +151,10 @@ describe("ButtonTooltipController", () => {
     });
 
     it("shows the whole-stack totals when the multiplier is on", () => {
-      jest.spyOn(controller, "getEffects").mockReturnValue({
+      jest.spyOn(tooltip, "getEffects").mockReturnValue({
         productionRatio: 0.05,
       });
-      jest.spyOn(controller, "getTotalEffects").mockReturnValue({
+      jest.spyOn(tooltip, "getTotalEffects").mockReturnValue({
         productionRatio: 5,
       });
       game.ui.isEffectMultiplierEnabled.mockReturnValue(true);

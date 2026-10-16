@@ -1,11 +1,17 @@
 import * as React from "react";
 
 import { ButtonController } from "../ButtonController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
+import { JobTooltipController } from "../../tooltips/JobTooltipController";
 
 export class JobButtonController extends ButtonController<
   JobButtonOptions,
   JobBtnModel
 > {
+  protected createTooltipController(): ButtonTooltipController {
+    return new JobTooltipController();
+  }
+
   defaults(): JobBtnModel {
     const result = super.defaults();
     result.tooltipName = true;
@@ -182,15 +188,5 @@ export class JobButtonController extends ButtonController<
     model: JobBtnModel,
   ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
     return [model.unassignLinks, model.assignLinks];
-  }
-
-  getEffects(model: JobBtnModel): JobModifiers {
-    const job = model.job;
-    return job.modifiers;
-  }
-
-  getFlavor(model: JobBtnModel): string | undefined {
-    const job = model.job;
-    return job.flavor;
   }
 }
