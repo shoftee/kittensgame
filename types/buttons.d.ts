@@ -531,6 +531,8 @@ type FulfillmentKey = {
   [T in FulfillmentRecipeType]: `${T}:${RecipeNameByType[T]}`;
 }[FulfillmentRecipeType];
 
+type CraftFulfillmentKey = Extract<FulfillmentKey, `craft:${string}`>;
+
 declare namespace com.nuclearunicorn.game.ui {
   export interface ButtonController {
     game: GamePage;

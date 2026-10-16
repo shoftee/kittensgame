@@ -52,6 +52,18 @@ export class FulfillmentManager {
     );
   }
 
+  maxAffordable(key: CraftFulfillmentKey): number {
+    const fulfillment = this.get(key);
+    if (!fulfillment || !fulfillment.lines.length) {
+      return 0;
+    }
+    return Math.min(
+      ...fulfillment.lines.map((line) =>
+        Math.floor(this.game.resPool.get(line.name).value / line.val),
+      ),
+    );
+  }
+
   getAffordableAmount(cost: ResourceConversionCost): number {
     const spendRes = this.game.resPool.get(cost.spendResName);
     const gainRes = this.game.resPool.get(cost.gainResName);

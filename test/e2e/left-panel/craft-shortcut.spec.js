@@ -3,7 +3,7 @@
 // test/integration/w-craft-shortcut.test.js; what needs a real browser here is the
 // shared #tooltip hover wiring and the end-to-end craft transaction.
 const { test, expect } = require("../fixtures");
-const { loadGame, setupCraft } = require("../helpers");
+const { loadGame, setupCraft, tick } = require("../helpers");
 
 // Grant catnip so the craft shortcuts are affordable (wood costs 100 catnip).
 async function grantCatnip(page) {
@@ -29,6 +29,7 @@ test("clicking the 1% craft shortcut crafts a fraction of all", async ({
   await loadGame(page);
   await setupCraft(page, "wood");
   await grantCatnip(page);
+  await page.evaluate(tick);
   const woodRow = page.locator(".res-row.craft.resource_wood").first();
   await expect(woodRow).toBeVisible();
 

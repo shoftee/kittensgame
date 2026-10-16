@@ -208,7 +208,16 @@ describe("FulfillmentManager", () => {
         zebraUpgrades: [
           { name: "zebraCircus", prices: [{ name: "catnip", val: 1000 }] },
         ],
-        crafts: [{ name: "panels", prices: [{ name: "wood", val: 10 }] }],
+        crafts: [
+          { name: "panels", prices: [{ name: "wood", val: 10 }] },
+          {
+            name: "steel",
+            prices: [
+              { name: "coal", val: 100 },
+              { name: "iron", val: 100 },
+            ],
+          },
+        ],
         getCraftPrice: jest.fn((craft) => craft.prices),
         get: jest.fn(() => ({ researched: false })),
       };
@@ -337,6 +346,20 @@ describe("FulfillmentManager", () => {
 
     it("affordableAt is false for untracked keys", () => {
       expect(manager.affordableAt("tech:calendar", 1)).toBe(false);
+    });
+
+    it("maxAffordable returns the tightest batch count across lines", () => {
+      game.resPool.get.mockImplementation((name) => ({
+        name,
+        value: name === "coal" ? 420 : 260,
+        maxValue: 0,
+      }));
+
+      expect(manager.maxAffordable("craft:steel")).toBe(2);
+    });
+
+    it("maxAffordable is 0 for untracked recipes", () => {
+      expect(manager.maxAffordable("craft:slab")).toBe(0);
     });
 
     it("stores synthetic action recipes", () => {

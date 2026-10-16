@@ -2,7 +2,7 @@
 // resource, consuming its recipe price components. Steel (coal + iron) is the
 // multi-ingredient craft used here.
 const { test, expect } = require("../fixtures");
-const { loadGame, round3 } = require("../helpers");
+const { loadGame, round3, tick } = require("../helpers");
 
 // Build a workshop, unlock steel + its recipe, and grant coal/iron so the
 // steel craft row is visible and its shortcuts affordable.
@@ -50,6 +50,7 @@ test("clicking a steel craft shortcut consumes its price components", async ({
 }) => {
   await loadGame(page);
   await setupSteel(page);
+  await page.evaluate(tick);
 
   const steelRow = page.locator(".res-row.craft.resource_steel").first();
   await expect(steelRow).toBeVisible();

@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import * as React from "react";
 
+import WPriceLine from "../components/WPriceLine";
 import WDescText from "./WDescText";
 import WFlavorText from "./WFlavorText";
 import WTooltipName from "./WTooltipName";
@@ -97,7 +98,7 @@ export class ButtonTooltipController {
     if (!prices || !prices.length) {
       return null;
     }
-    return prices.map((price, i) => buildPriceLineRecursive(price, 0, i));
+    return prices.map((price, i) => <WPriceLine key={i} price={price} />);
   }
 
   renderEffects(
@@ -331,37 +332,6 @@ function renderAlmostLimited(model: ButtonTooltipModel): React.ReactNode {
     <div className="desc small almostlimited">
       {$I("btn.almostlimited.tooltip")}
     </div>
-  );
-}
-
-function buildPriceLineRecursive(
-  price: PriceLineModel,
-  indent: number,
-  key: React.Key,
-) {
-  return (
-    <React.Fragment key={key}>
-      <div className="price-block" style={{ overflow: "hidden" }}>
-        <span
-          className={clsx(indent && "rawRes")}
-          style={{ float: "left", paddingRight: "10px" }}
-        >
-          {"\xa0".repeat(3 * indent)}
-          {price.title}
-        </span>
-        <span
-          className={clsx(!price.hasResources && "noRes")}
-          style={{ float: "right" }}
-        >
-          {price.displayValue}
-        </span>
-      </div>
-      {price.children
-        ? price.children.map((child, i) =>
-            buildPriceLineRecursive(child, indent + 1, key + "-" + i),
-          )
-        : null}
-    </React.Fragment>
   );
 }
 
