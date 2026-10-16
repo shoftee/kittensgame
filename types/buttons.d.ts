@@ -78,15 +78,9 @@ interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
   twoRow: boolean | null | undefined;
   highlightUnavailable?: boolean;
   resourceIsLimited?: boolean;
-  multiplyEffects: boolean;
   isInQueue: boolean;
   refundPercentage: number;
-  priceModels?: PriceLineModel[];
-  effectModels?: EffectModel[];
-  flavor?: string;
-  tooltipName?: boolean;
   tooltipNameMobile?: boolean;
-  simplePrices?: boolean;
   /** Highlights the priced resources in the left panel while hovered. */
   hasResourceHover?: boolean;
 }

@@ -16,6 +16,17 @@ interface EmbassyChanceLine {
 const TOTAL_TRADES_TO_SEE_CHANCES = 50;
 
 export class EmbassyButtonTooltipController extends ButtonTooltipController {
+  constructor() {
+    super({ simplePrices: false });
+  }
+
+  showName(model: ButtonTooltipModel): boolean {
+    //Since all embassies have the same name by default, that'd make the "cheapest embassy"
+    // queued item really confusing to use.  So, we show the displayed name of the
+    // embassy, but only for the tooltip of an item in the queue.
+    return Boolean((model.options as EmbassyTooltipOptions).isInQueue);
+  }
+
   build(model: ButtonTooltipModel): React.ReactElement {
     const options = model.options as EmbassyTooltipOptions;
     if (options.recalculateCheapestRace) {
@@ -44,7 +55,7 @@ export class EmbassyButtonTooltipController extends ButtonTooltipController {
 
     return (
       <div className="tooltip-inner">
-        <WTooltipName name={model.tooltipName ? model.name : undefined} />
+        <WTooltipName name={this.showName(model) ? model.name : undefined} />
         <WDescText description={model.description} hasDetails={hasDetails} />
         {hasDetails ? (
           <React.Fragment>

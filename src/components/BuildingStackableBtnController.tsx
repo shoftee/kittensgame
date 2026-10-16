@@ -3,15 +3,15 @@ import * as React from "react";
 import { BuildingBtnController } from "./BuildingBtnController";
 import WButtonLabel from "./WButtonLabel";
 
+import { ButtonTooltipController } from "../tooltips/ButtonTooltipController";
+import { BuildingStackableTooltipController } from "../tooltips/BuildingStackableTooltipController";
+
 export abstract class BuildingStackableBtnController<
   M extends BuildingBtnModel = BuildingBtnModel,
   Meta extends MetadataSource = MetadataSource,
 > extends BuildingBtnController<M, Meta> {
-  defaults(): M {
-    const result = super.defaults();
-    result.simplePrices = false;
-    result.multiplyEffects = true;
-    return result;
+  protected createTooltipController(): ButtonTooltipController {
+    return new BuildingStackableTooltipController();
   }
 
   fetchModel(options: ButtonOptions): M {

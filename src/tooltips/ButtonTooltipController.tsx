@@ -5,7 +5,27 @@ import WDescText from "./WDescText";
 import WFlavorText from "./WFlavorText";
 import WTooltipName from "./WTooltipName";
 
+export interface ButtonTooltipOptions {
+  showName?: boolean;
+  simplePrices?: boolean;
+  multiplyEffects?: boolean;
+}
+
 export class ButtonTooltipController {
+  constructor(protected readonly options: ButtonTooltipOptions = {}) {}
+
+  showName(_model: ButtonTooltipModel): boolean {
+    return this.options.showName ?? false;
+  }
+
+  simplePrices(_model: ButtonTooltipModel): boolean {
+    return this.options.simplePrices ?? true;
+  }
+
+  multiplyEffects(_model: ButtonTooltipModel): boolean {
+    return this.options.multiplyEffects ?? false;
+  }
+
   getSellTooltip(model: SellTooltipModel): React.ReactElement {
     return (
       <div className="tooltip-inner">
@@ -46,7 +66,7 @@ export class ButtonTooltipController {
 
     return (
       <div className="tooltip-inner">
-        <WTooltipName name={model.tooltipName ? model.name : undefined} />
+        <WTooltipName name={this.showName(model) ? model.name : undefined} />
         <WDescText
           description={model.description}
           hasDetails={hasDetails}
@@ -152,7 +172,7 @@ export class ButtonTooltipController {
     model: ButtonTooltipModel,
     price: PriceSource,
   ): PriceLineModel {
-    return this.buildPriceLineModel(price, model.simplePrices);
+    return this.buildPriceLineModel(price, this.simplePrices(model));
   }
 
   buildPriceLineModel(
@@ -250,7 +270,7 @@ export class ButtonTooltipController {
 
     let displayEffects = effectsList;
     const isEffectMultiplierEnabled =
-      model.multiplyEffects && game.ui.isEffectMultiplierEnabled();
+      this.multiplyEffects(model) && game.ui.isEffectMultiplierEnabled();
     if (isEffectMultiplierEnabled) {
       displayEffects = this.getTotalEffects(model) || effectsList;
     }

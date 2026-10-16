@@ -22,12 +22,6 @@ describe("com.nuclearunicorn.game.ui.ZebraUpgradeButtonController", () => {
     expectRegistered("com.nuclearunicorn.game.ui.ZebraUpgradeButtonController");
   });
 
-  it("shows the tooltip name and full prices by default", () => {
-    const defaults = controller.defaults();
-    expect(defaults.tooltipName).toBe(true);
-    expect(defaults.simplePrices).toBe(false);
-  });
-
   it("caches the zebra upgrade metadata on the model", () => {
     const upgrade = {
       name: "bloodstoneInstitute",

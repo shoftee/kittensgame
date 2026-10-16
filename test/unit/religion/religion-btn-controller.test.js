@@ -42,12 +42,6 @@ describe("ReligionBtnController", () => {
     expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
-  describe("defaults", () => {
-    it("hides the tooltip name", () => {
-      expect(controller.defaults().tooltipName).toBe(false);
-    });
-  });
-
   describe("getType", () => {
     it("reports its type as religion", () => {
       expect(controller.getType()).toBe("religion");

@@ -15,15 +15,6 @@ export class EmbassyButtonController extends BuildingStackableBtnController<
     return undefined;
   }
 
-  //Since all embassies have the same name by default, that'd make the "cheapest embassy"
-  // queued item really confusing to use.  So, we use use custom behavior to change the
-  // displayed name of the embassy, but only for the tooltip of an item in the queue.
-  initModel(options: EmbassyTooltipOptions): EmbassyBtnModel {
-    const model = super.initModel(options);
-    model.tooltipName = Boolean(options.isInQueue);
-    return model;
-  }
-
   getMetadata(model: EmbassyBtnModel): EmbassyMetadata {
     if (!model.metaCached) {
       const race = model.options.race;

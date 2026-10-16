@@ -45,13 +45,7 @@ describe("TradeButtonController", () => {
 
   describe("defaults", () => {
     it("sets hasResourceHover to true", () => {
-      const defaults = controller.defaults();
-      expect(defaults.hasResourceHover).toBe(true);
-    });
-
-    it("sets simplePrices to false", () => {
-      const defaults = controller.defaults();
-      expect(defaults.simplePrices).toBe(false);
+      expect(controller.defaults().hasResourceHover).toBe(true);
     });
   });
 

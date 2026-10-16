@@ -1,13 +1,13 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
+import { BuildingStackableTooltipController } from "../../tooltips/BuildingStackableTooltipController";
 
 export class PactsBtnController extends BuildingStackableBtnController<
   PactBtnModel,
   Pact
 > {
-  defaults(): PactBtnModel {
-    const result = super.defaults();
-    result.tooltipName = true;
-    return result;
+  protected createTooltipController(): ButtonTooltipController {
+    return new BuildingStackableTooltipController({ showName: true });
   }
 
   getMetaChangedEvent(): string {

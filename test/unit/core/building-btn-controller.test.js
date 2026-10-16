@@ -334,16 +334,6 @@ describe("BuildingStackableBtnController", () => {
     expect(typeof BuildingStackableBtnController).toBe("function");
   });
 
-  describe("defaults", () => {
-    it("sets simplePrices to false", () => {
-      expect(controller.defaults().simplePrices).toBe(false);
-    });
-
-    it("sets multiplyEffects to true", () => {
-      expect(controller.defaults().multiplyEffects).toBe(true);
-    });
-  });
-
   describe("fetchModel", () => {
     function fetchTogglable(meta) {
       game.bld.get.mockReturnValue(meta);

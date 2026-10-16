@@ -16,6 +16,19 @@ describe("ButtonTooltipController", () => {
     delete global.game;
   });
 
+  describe("options", () => {
+    it("defaults to hidden name, detailed prices, no effect multiplier", () => {
+      expect(tooltip.showName({})).toBe(false);
+      expect(tooltip.simplePrices({})).toBe(true);
+      expect(tooltip.multiplyEffects({})).toBe(false);
+    });
+
+    it("shows the name when the showName option is set", () => {
+      const named = new ButtonTooltipController({ showName: true });
+      expect(named.showName({})).toBe(true);
+    });
+  });
+
   describe("effect hooks", () => {
     it("getFlavor returns undefined", () => {
       expect(tooltip.getFlavor({})).toBeUndefined();
@@ -35,8 +48,8 @@ describe("ButtonTooltipController", () => {
   });
 
   describe("createPriceLineModel", () => {
-    it("delegates to buildPriceLineModel with model.simplePrices", () => {
-      const model = { simplePrices: true };
+    it("delegates to buildPriceLineModel with the simplePrices option", () => {
+      const model = {};
       const price = { name: "wood", val: 10 };
       game.resPool.get.mockReturnValue({
         name: "wood",
@@ -52,7 +65,7 @@ describe("ButtonTooltipController", () => {
     });
 
     it("marks a resource as not affordable when value is below cost", () => {
-      const model = { simplePrices: false };
+      const tooltip = new ButtonTooltipController({ simplePrices: false });
       game.resPool.get.mockReturnValue({
         name: "wood",
         title: "Wood",
@@ -60,10 +73,13 @@ describe("ButtonTooltipController", () => {
         maxValue: 1000,
         craftable: false,
       });
-      const line = tooltip.createPriceLineModel(model, {
-        name: "wood",
-        val: 10,
-      });
+      const line = tooltip.createPriceLineModel(
+        {},
+        {
+          name: "wood",
+          val: 10,
+        },
+      );
       expect(line.hasResources).toBe(false);
     });
   });
@@ -107,7 +123,6 @@ describe("ButtonTooltipController", () => {
     it("leaves effectModels empty when getEffects has no entries", () => {
       jest.spyOn(tooltip, "getEffects").mockReturnValue({});
       const model = {
-        multiplyEffects: false,
         metadata: { on: 0 },
         effectModels: null,
       };
@@ -122,7 +137,6 @@ describe("ButtonTooltipController", () => {
       game.getEffectMeta.mockReturnValue({ calculation: "linear" });
       game.getEffectDisplayParams.mockReturnValue({ name: "productionRatio" });
       const model = {
-        multiplyEffects: false,
         metadata: { on: 0 },
         effectModels: null,
       };
@@ -138,7 +152,6 @@ describe("ButtonTooltipController", () => {
         productionRatio: 5,
       });
       const model = {
-        multiplyEffects: false,
         metadata: { on: 100 },
         effectModels: null,
       };
@@ -151,6 +164,7 @@ describe("ButtonTooltipController", () => {
     });
 
     it("shows the whole-stack totals when the multiplier is on", () => {
+      const tooltip = new ButtonTooltipController({ multiplyEffects: true });
       jest.spyOn(tooltip, "getEffects").mockReturnValue({
         productionRatio: 0.05,
       });
@@ -159,7 +173,6 @@ describe("ButtonTooltipController", () => {
       });
       game.ui.isEffectMultiplierEnabled.mockReturnValue(true);
       const model = {
-        multiplyEffects: true,
         metadata: { on: 100 },
         effectModels: null,
       };

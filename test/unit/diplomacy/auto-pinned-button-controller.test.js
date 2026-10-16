@@ -29,13 +29,7 @@ describe("AutoPinnedButtonController", () => {
 
   describe("defaults", () => {
     it("sets hasResourceHover to false", () => {
-      const defaults = controller.defaults();
-      expect(defaults.hasResourceHover).toBe(false);
-    });
-
-    it("sets simplePrices to false", () => {
-      const defaults = controller.defaults();
-      expect(defaults.simplePrices).toBe(false);
+      expect(controller.defaults().hasResourceHover).toBe(false);
     });
   });
 

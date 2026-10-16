@@ -68,12 +68,6 @@ describe("com.nuclearunicorn.game.ui.LoadoutButtonController", () => {
     expect(controller).toBeInstanceOf(ButtonController);
   });
 
-  describe("defaults", () => {
-    it("shows the tooltip name", () => {
-      expect(controller.defaults().tooltipName).toBe(true);
-    });
-  });
-
   describe("clickHandler", () => {
     it("applies the model's loadout", () => {
       const loadout = makeLoadout();

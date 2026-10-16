@@ -4,12 +4,6 @@ export class ZigguratBtnController extends BuildingStackableBtnController<
   ZigguratBtnModel,
   ZigguratUpgradeMetadata
 > {
-  defaults(): ZigguratBtnModel {
-    const result = super.defaults();
-    result.tooltipName = false;
-    return result;
-  }
-
   getType(): "zigguratUpgrades" {
     return "zigguratUpgrades";
   }

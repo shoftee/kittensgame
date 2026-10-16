@@ -43,12 +43,6 @@ describe("JobButtonController", () => {
     jest.restoreAllMocks();
   });
 
-  describe("defaults", () => {
-    it("shows the tooltip name", () => {
-      expect(controller.defaults().tooltipName).toBe(true);
-    });
-  });
-
   describe("initModel", () => {
     it("attaches the job looked up by the option name", () => {
       const model = controller.initModel({

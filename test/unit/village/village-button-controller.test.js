@@ -17,10 +17,6 @@ describe("VillageButtonController", () => {
   });
 
   describe("defaults", () => {
-    it("disables simple prices", () => {
-      expect(controller.defaults().simplePrices).toBe(false);
-    });
-
     it("enables the resource hover default", () => {
       expect(controller.defaults().hasResourceHover).toBe(true);
     });

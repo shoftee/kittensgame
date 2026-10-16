@@ -8,14 +8,7 @@ export class TechButtonController extends NotStackableBtnController<
   TechBtnModel
 > {
   protected createTooltipController(): ButtonTooltipController {
-    return new TechTooltipController();
-  }
-
-  defaults(): TechBtnModel {
-    const result = super.defaults();
-    result.tooltipName = true;
-    result.simplePrices = false;
-    return result;
+    return new TechTooltipController({ showName: true, simplePrices: false });
   }
 
   getType(): "tech" {

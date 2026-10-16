@@ -1,13 +1,17 @@
 import { ButtonController } from "../ButtonController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
 
 export class TradeButtonController extends ButtonController<
   ButtonOptions & { race: Race },
   TradeBtnModel
 > {
+  protected createTooltipController(): ButtonTooltipController {
+    return new ButtonTooltipController({ simplePrices: false });
+  }
+
   defaults(): TradeBtnModel {
     const result = super.defaults();
     result.hasResourceHover = true;
-    result.simplePrices = false;
     return result;
   }
 

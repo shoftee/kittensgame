@@ -1,6 +1,8 @@
 import * as React from "react";
 
 import { MetadataBtnController } from "../MetadataBtnController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
+import { MetadataTooltipController } from "../../tooltips/MetadataTooltipController";
 import WButtonLabel from "../WButtonLabel";
 
 export class ChallengeBtnController extends MetadataBtnController<
@@ -8,12 +10,10 @@ export class ChallengeBtnController extends MetadataBtnController<
   Challenge,
   ChallengeBtnModel
 > {
-  initModel(options: ChallengeBtnOptions): ChallengeBtnModel {
-    const model = super.initModel(options);
+  protected createTooltipController(): ButtonTooltipController {
     // When the player holds the SHIFT key, it'll multiply
     // Challenge effects by number of times completed.
-    model.multiplyEffects = true;
-    return model;
+    return new MetadataTooltipController({ multiplyEffects: true });
   }
 
   getMetadata(model: ChallengeBtnModel): Challenge {

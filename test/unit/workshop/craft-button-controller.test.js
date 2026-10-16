@@ -83,9 +83,8 @@ describe("CraftButtonController", () => {
   });
 
   describe("defaults", () => {
-    it("sets hasResourceHover and simplePrices", () => {
+    it("sets hasResourceHover", () => {
       expect(controller.defaults().hasResourceHover).toBe(true);
-      expect(controller.defaults().simplePrices).toBe(false);
     });
   });
 

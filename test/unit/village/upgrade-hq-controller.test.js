@@ -40,12 +40,6 @@ describe("UpgradeHQController", () => {
     jest.restoreAllMocks();
   });
 
-  describe("defaults", () => {
-    it("disables simple prices", () => {
-      expect(controller.defaults().simplePrices).toBe(false);
-    });
-  });
-
   describe("getMetadata", () => {
     it("synthesizes metadata from the map's HQ level and caches it", () => {
       const model = hqModel();

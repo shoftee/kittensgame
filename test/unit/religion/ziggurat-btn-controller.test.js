@@ -22,10 +22,6 @@ describe("ZigguratBtnController", () => {
     expectRegistered("com.nuclearunicorn.game.ui.ZigguratBtnController");
   });
 
-  it("hides the tooltip name", () => {
-    expect(controller.defaults().tooltipName).toBe(false);
-  });
-
   it("keys the build queue factory under zigguratUpgrades", () => {
     expect(controller.getType()).toBe("zigguratUpgrades");
   });

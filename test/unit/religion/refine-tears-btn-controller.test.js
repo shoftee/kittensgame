@@ -78,10 +78,6 @@ describe("RefineTearsBtnController", () => {
     it("enables the resource hover default", () => {
       expect(controller.defaults().hasResourceHover).toBe(true);
     });
-
-    it("keeps the base simplePrices default", () => {
-      expect(controller.defaults().simplePrices).toBe(true);
-    });
   });
 
   describe("updateVisible", () => {

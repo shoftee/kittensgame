@@ -9,13 +9,7 @@ export class JobButtonController extends ButtonController<
   JobBtnModel
 > {
   protected createTooltipController(): ButtonTooltipController {
-    return new JobTooltipController();
-  }
-
-  defaults(): JobBtnModel {
-    const result = super.defaults();
-    result.tooltipName = true;
-    return result;
+    return new JobTooltipController({ showName: true });
   }
 
   initModel(options: JobButtonOptions): JobBtnModel {

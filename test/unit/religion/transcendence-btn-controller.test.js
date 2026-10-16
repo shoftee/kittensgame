@@ -27,12 +27,6 @@ describe("TranscendenceBtnController", () => {
     expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
-  describe("defaults", () => {
-    it("hides the tooltip name", () => {
-      expect(controller.defaults().tooltipName).toBe(false);
-    });
-  });
-
   describe("getMetadata", () => {
     it("looks the upgrade up by id", () => {
       const metadata = { name: "blackObelisk" };

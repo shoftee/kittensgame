@@ -41,14 +41,6 @@ describe("com.nuclearunicorn.game.ui.TechButtonController", () => {
     expectRegistered("com.nuclearunicorn.game.ui.TechButtonController");
   });
 
-  describe("defaults", () => {
-    it("shows the tooltip name and full prices", () => {
-      const defaults = controller.defaults();
-      expect(defaults.tooltipName).toBe(true);
-      expect(defaults.simplePrices).toBe(false);
-    });
-  });
-
   describe("getType", () => {
     it("reports its type as tech", () => {
       expect(controller.getType()).toBe("tech");

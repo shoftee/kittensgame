@@ -4,12 +4,6 @@ export class TranscendenceBtnController extends BuildingStackableBtnController<
   TranscendenceBtnModel,
   TranscendenceUpgradeMetadata
 > {
-  defaults(): TranscendenceBtnModel {
-    const result = super.defaults();
-    result.tooltipName = false;
-    return result;
-  }
-
   getMetaChangedEvent(): string {
     return "religion/transcendenceUpgradeChanged";
   }

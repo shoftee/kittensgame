@@ -1,9 +1,14 @@
 import { ButtonController } from "../ButtonController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
 
 export abstract class TransformBtnController extends ButtonController<
   ButtonOptions,
   TransformBtnModel
 > {
+  protected createTooltipController(): ButtonTooltipController {
+    return new ButtonTooltipController({ simplePrices: false });
+  }
+
   /** What one batch gains; subclasses override. */
   abstract _gain(): ResourceConversionGain;
   /** The messages this conversion reports itself with; subclasses override. */
@@ -12,7 +17,6 @@ export abstract class TransformBtnController extends ButtonController<
   defaults(): TransformBtnModel {
     const result = super.defaults();
     result.hasResourceHover = true;
-    result.simplePrices = false;
     return result;
   }
 

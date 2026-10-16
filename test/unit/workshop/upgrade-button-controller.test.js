@@ -29,14 +29,6 @@ describe("com.nuclearunicorn.game.ui.UpgradeButtonController", () => {
     expectRegistered("com.nuclearunicorn.game.ui.UpgradeButtonController");
   });
 
-  describe("defaults", () => {
-    it("shows the tooltip name and full prices", () => {
-      const defaults = controller.defaults();
-      expect(defaults.tooltipName).toBe(true);
-      expect(defaults.simplePrices).toBe(false);
-    });
-  });
-
   describe("getType", () => {
     it("reports its type as upgrades", () => {
       expect(controller.getType()).toBe("upgrades");

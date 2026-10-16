@@ -4,12 +4,6 @@ export class ReligionBtnController extends BuildingStackableBtnController<
   ReligionBtnModel,
   ReligionUpgradeMetadata
 > {
-  defaults(): ReligionBtnModel {
-    const result = super.defaults();
-    result.tooltipName = false;
-    return result;
-  }
-
   getType(): "religion" {
     return "religion";
   }

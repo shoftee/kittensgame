@@ -53,12 +53,6 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
     expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
-  describe("defaults", () => {
-    it("shows the tooltip name", () => {
-      expect(controller.defaults().tooltipName).toBe(true);
-    });
-  });
-
   describe("getMetadata", () => {
     it("caches the pact metadata on the model", () => {
       const meta = pactModel().metadata;

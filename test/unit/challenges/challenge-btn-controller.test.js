@@ -38,13 +38,6 @@ describe("ChallengeBtnController", () => {
     expect(controller).toBeInstanceOf(MetadataBtnController);
   });
 
-  describe("initModel", () => {
-    it("sets multiplyEffects to true", () => {
-      const model = controller.initModel({});
-      expect(model.multiplyEffects).toBe(true);
-    });
-  });
-
   describe("getMetadata", () => {
     it("returns challenge metadata from game.challenges.getChallenge", () => {
       const challengeMeta = { name: "testChallenge", label: "Test" };

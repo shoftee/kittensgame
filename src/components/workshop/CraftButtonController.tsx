@@ -1,16 +1,20 @@
 import * as React from "react";
 
 import { ButtonController } from "../ButtonController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
 import WButtonLabel from "../WButtonLabel";
 
 export class CraftButtonController extends ButtonController<
   CraftButtonOptions,
   CraftBtnModel
 > {
+  protected createTooltipController(): ButtonTooltipController {
+    return new ButtonTooltipController({ simplePrices: false });
+  }
+
   defaults(): CraftBtnModel {
     const result = super.defaults();
     result.hasResourceHover = true;
-    result.simplePrices = false;
     return result;
   }
 

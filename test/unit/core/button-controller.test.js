@@ -118,16 +118,8 @@ describe("ButtonController", () => {
   });
 
   describe("defaults", () => {
-    it("sets simplePrices to true", () => {
-      expect(controller.defaults().simplePrices).toBe(true);
-    });
-
     it("sets hasResourceHover to false", () => {
       expect(controller.defaults().hasResourceHover).toBe(false);
-    });
-
-    it("sets tooltipName to false", () => {
-      expect(controller.defaults().tooltipName).toBe(false);
     });
   });
 

@@ -1,14 +1,16 @@
 import { NotStackableBtnController } from "../NotStackableBtnController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
+import { MetadataTooltipController } from "../../tooltips/MetadataTooltipController";
 
 export class ZebraUpgradeButtonController extends NotStackableBtnController<
   ZebraUpgradeOptions,
   ZebraUpgradeBtnModel
 > {
-  defaults(): ZebraUpgradeBtnModel {
-    const result = super.defaults();
-    result.tooltipName = true;
-    result.simplePrices = false;
-    return result;
+  protected createTooltipController(): ButtonTooltipController {
+    return new MetadataTooltipController({
+      showName: true,
+      simplePrices: false,
+    });
   }
 
   getMetadata(model: ZebraUpgradeBtnModel): ZebraUpgradeMetadata {

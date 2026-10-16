@@ -57,14 +57,6 @@ describe("classes.ui.PolicyBtnController", () => {
     expectRegistered("classes.ui.PolicyBtnController");
   });
 
-  describe("defaults", () => {
-    it("shows the tooltip name and full prices", () => {
-      const defaults = controller.defaults();
-      expect(defaults.tooltipName).toBe(true);
-      expect(defaults.simplePrices).toBe(false);
-    });
-  });
-
   describe("getMetadata", () => {
     it("caches the policy metadata from game.science", () => {
       const policy = policyModel().metadata;

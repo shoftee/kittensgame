@@ -33,10 +33,6 @@ describe("CrashBcoinButtonController", () => {
     it("sets hasResourceHover to true", () => {
       expect(controller.defaults().hasResourceHover).toBe(true);
     });
-
-    it("sets simplePrices to true", () => {
-      expect(controller.defaults().simplePrices).toBe(true);
-    });
   });
 
   describe("content", () => {

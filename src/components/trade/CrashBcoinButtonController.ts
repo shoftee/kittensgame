@@ -4,7 +4,6 @@ export class CrashBcoinButtonController extends ButtonController {
   defaults(): ButtonModel {
     const result = super.defaults();
     result.hasResourceHover = true;
-    result.simplePrices = true;
     result.tooltipNameMobile = true;
     return result;
   }

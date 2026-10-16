@@ -65,12 +65,9 @@ export class ButtonController<
       twoRow: null,
       refundPercentage: 0.5,
 
-      simplePrices: true,
       hasResourceHover: false,
-      tooltipName: false,
       highlightUnavailable: false,
       resourceIsLimited: false,
-      multiplyEffects: false,
 
       isInQueue: false,
     } as unknown as M;

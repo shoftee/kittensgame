@@ -31,24 +31,6 @@ describe("EmbassyButtonController", () => {
     expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
-  describe("defaults", () => {
-    it("sets simplePrices to false", () => {
-      expect(controller.defaults().simplePrices).toBe(false);
-    });
-  });
-
-  describe("initModel", () => {
-    it("sets tooltipName true when isInQueue is set", () => {
-      const model = controller.initModel({ isInQueue: true, race: {} });
-      expect(model.tooltipName).toBe(true);
-    });
-
-    it("sets tooltipName false by default", () => {
-      const model = controller.initModel({ race: {} });
-      expect(model.tooltipName).toBe(false);
-    });
-  });
-
   describe("getEffects", () => {
     it("includes raceSpecificStanding for neutral races with lizard diplomats", () => {
       const race = { name: "sharks", standing: 0, embassyLevel: 3 };
