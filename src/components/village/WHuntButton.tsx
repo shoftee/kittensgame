@@ -20,7 +20,7 @@ const WHuntButton: React.FC = () => {
           forceUpdate();
         }
       }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+      tooltip={() => controller.getTooltipController().build(model)}
       segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );

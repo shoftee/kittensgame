@@ -20,7 +20,7 @@ const WPerkButton: React.FC<WPerkButtonProps> = ({ id, controller }) => {
         controller.buyItem(model, event);
         forceUpdate();
       }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+      tooltip={() => controller.getTooltipController().build(model)}
     />
   );
 };

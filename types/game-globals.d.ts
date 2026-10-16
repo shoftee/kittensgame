@@ -2095,9 +2095,6 @@ interface QueueManager {
   pushBack(index: number): void;
   pushFront(index: number): void;
   getQueueElementControllerAndModel(
-    item: QueueItem & { type: "embassies" },
-  ): QueueElementControllerAndModel<EmbassyTooltipOptions> | null;
-  getQueueElementControllerAndModel(
     item: QueueItem,
   ): QueueElementControllerAndModel | null;
   getQueueElementModel(item: QueueItem): QueueItemModel;

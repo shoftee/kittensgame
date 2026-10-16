@@ -18,7 +18,7 @@ export abstract class BuildingBtnController<
           return self.sell(event, model);
         },
         tooltipPayload: function () {
-          return ButtonModernHelper.getSellTooltip(self.game, model);
+          return self.getTooltipController().getSellTooltip(model);
         },
       };
     }

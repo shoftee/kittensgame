@@ -1,9 +1,15 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
+import { EmbassyButtonTooltipController } from "../../tooltips/EmbassyButtonTooltipController";
 
 export class EmbassyButtonController extends BuildingStackableBtnController<
   EmbassyBtnModel,
   EmbassyMetadata
 > {
+  protected createTooltipController(): ButtonTooltipController {
+    return new EmbassyButtonTooltipController(this);
+  }
+
   getMetaChangedEvent(): undefined {
     return undefined;
   }

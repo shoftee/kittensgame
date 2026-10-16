@@ -1,5 +1,5 @@
 // E2E: the challenge button tooltip (WButton -> WTooltipContent ->
-// ButtonModernHelper.getTooltipHTML). This is the React consumer of the
+// ButtonTooltipController.build). This is the React consumer of the
 // shared helper; the parity specs in buildings/ and workshop/ pin the
 // classic path. The Anarchy desc is the desc.new variant (description +
 // "<br>Gain: {0}") and the effect list comes from the challenge's own

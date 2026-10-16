@@ -25,7 +25,7 @@ const WZebraUpgradeButton: React.FC<WZebraUpgradeButtonProps> = ({
           forceUpdate();
         }
       }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+      tooltip={() => controller.getTooltipController().build(model)}
     />
   );
 };

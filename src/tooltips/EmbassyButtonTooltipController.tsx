@@ -1,11 +1,9 @@
-import type { ButtonController } from "../components/ButtonController";
 import * as React from "react";
 
 import WDescText from "./WDescText";
 import WFlavorText from "./WFlavorText";
 import WTooltipName from "./WTooltipName";
-
-import ButtonModernHelper from "./button-modern-helper";
+import { ButtonTooltipController } from "./ButtonTooltipController";
 
 interface EmbassyChanceLine {
   title: string;
@@ -16,22 +14,19 @@ interface EmbassyChanceLine {
 
 const TOTAL_TRADES_TO_SEE_CHANCES = 50;
 
-class EmbassyButtonHelper {
-  // This is a modified version of ButtonModernHelper.getTooltipHTML.
-  static getTooltipHTML(
-    controller: ButtonController,
-    model: ButtonTooltipModel<EmbassyTooltipOptions>,
-  ): React.ReactElement {
-    if (model.options.recalculateCheapestRace) {
+export class EmbassyButtonTooltipController extends ButtonTooltipController {
+  build(model: ButtonTooltipModel): React.ReactElement {
+    const controller = this.button;
+    const options = model.options as EmbassyTooltipOptions;
+    if (options.recalculateCheapestRace) {
       // Used for "cheapest embassy" queue option
       const diplomacyManager = controller.game.diplomacy;
       const cheapestRaceId = diplomacyManager.getCheapestEmbassy();
       if (cheapestRaceId) {
-        model.options.race = diplomacyManager.get(cheapestRaceId);
-        model.options.prices = model.options.race.embassyPrices;
+        options.race = diplomacyManager.get(cheapestRaceId);
+        options.prices = options.race.embassyPrices;
       }
     }
-    const options = model.options;
     // Some aspects of the metadata may have changed, so fetch the latest version of the model:
     const freshModel: ButtonTooltipModel = controller.fetchModel(options);
     controller.fetchExtendedModel(freshModel);
@@ -59,12 +54,12 @@ class EmbassyButtonHelper {
         />
         {hasDetails ? (
           <React.Fragment>
-            {ButtonModernHelper.renderPrices(prices)}
-            {controller.game.stats.getStatCurrent("totalTrades").val >=
+            {this.renderPrices(prices)}
+            {this.game.stats.getStatCurrent("totalTrades").val >=
             TOTAL_TRADES_TO_SEE_CHANCES ? (
               <React.Fragment>
-                {ButtonModernHelper.renderEffects(effects)}
-                {renderResourceChances(options.race)}
+                {this.renderEffects(effects)}
+                {renderResourceChances(this.game, options.race)}
               </React.Fragment>
             ) : null}
             <WFlavorText flavor={flavor} />
@@ -73,11 +68,15 @@ class EmbassyButtonHelper {
       </div>
     );
   }
+
+  renderMetadataRows(): React.ReactNode {
+    return null;
+  }
 }
 
 // Create a section in the embassy tooltip that displays the chance to get resources.
 // But we only show resources that are actually affected by embassies.  We also only show unlocked resources.
-function renderResourceChances(race: Race): React.ReactNode {
+function renderResourceChances(game: GamePage, race: Race): React.ReactNode {
   // Build a list of each resource whose chance depends on embassies:
   const chancesToDisplay: EmbassyChanceLine[] = [];
   const ambassadorBonus = game.diplomacy.getAmbassadorEffect(
@@ -135,7 +134,7 @@ function renderResourceChances(race: Race): React.ReactNode {
       {chancesToDisplay.map((chanceLine, i) => (
         <div className="effectName" key={i}>
           {game.devMode ? (
-            renderDevChanceLine(chanceLine, ambassadorBonus)
+            renderDevChanceLine(game, chanceLine, ambassadorBonus)
           ) : (
             <React.Fragment>
               {chanceLine.title}: {(100 * chanceLine.chance).toFixed(1)}%
@@ -152,6 +151,7 @@ function renderResourceChances(race: Race): React.ReactNode {
 
 // Dev-mode breakdown of one chance line, showing the calculation in detail.
 function renderDevChanceLine(
+  game: GamePage,
   chanceLine: EmbassyChanceLine,
   ambassadorBonus: number,
 ): React.ReactNode {
@@ -196,6 +196,4 @@ function renderDevChanceLine(
   );
 }
 
-window.EmbassyButtonHelper = EmbassyButtonHelper;
-
-export default EmbassyButtonHelper;
+export default EmbassyButtonTooltipController;

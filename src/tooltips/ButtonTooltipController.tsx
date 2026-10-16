@@ -6,11 +6,15 @@ import WDescText from "./WDescText";
 import WFlavorText from "./WFlavorText";
 import WTooltipName from "./WTooltipName";
 
-class ButtonModernHelper {
-  static getSellTooltip(
-    game: GamePage,
-    model: SellTooltipModel,
-  ): React.ReactElement {
+export class ButtonTooltipController {
+  constructor(readonly button: ButtonController) {}
+
+  get game(): GamePage {
+    return this.button.game;
+  }
+
+  getSellTooltip(model: SellTooltipModel): React.ReactElement {
+    const game = this.game;
     return (
       <div className="tooltip-inner">
         <WDescText
@@ -37,14 +41,11 @@ class ButtonModernHelper {
     );
   }
 
-  static getTooltipHTML(
-    controller: ButtonController,
-    model: ButtonTooltipModel,
-  ): React.ReactElement {
+  build(model: ButtonTooltipModel): React.ReactElement {
     // Some aspects of the metadata may have changed,
     // so fetch the latest version of the model:
-    model = controller.fetchModel(model.options);
-    controller.fetchExtendedModel(model);
+    model = this.button.fetchModel(model.options);
+    this.button.fetchExtendedModel(model);
 
     const metadata = model.metadata;
     const prices = model.priceModels;
@@ -58,17 +59,15 @@ class ButtonModernHelper {
       <div className="tooltip-inner">
         <WTooltipName name={model.tooltipName ? model.name : undefined} />
         <WDescText
-          description={controller.getDescription(model)}
+          description={this.button.getDescription(model)}
           hasDetails={hasDetails}
           hasPrices={Boolean(prices && prices.length)}
         />
-        {renderAutomation(metadata)}
-        {renderPollution(metadata)}
-        {renderAlmostLimited(metadata)}
+        {this.renderMetadataRows(metadata)}
         {hasDetails ? (
           <React.Fragment>
-            {ButtonModernHelper.renderPrices(prices)}
-            {ButtonModernHelper.renderEffects(effects)}
+            {this.renderPrices(prices)}
+            {this.renderEffects(effects)}
             <WFlavorText flavor={flavor} />
           </React.Fragment>
         ) : null}
@@ -76,14 +75,23 @@ class ButtonModernHelper {
     );
   }
 
-  static renderPrices(prices?: PriceLineModel[]): React.ReactNode {
+  renderMetadataRows(metadata?: ButtonTooltipMetadata): React.ReactNode {
+    const game = this.game;
+    return [
+      renderAutomation(game, metadata),
+      renderPollution(game, metadata),
+      renderAlmostLimited(metadata),
+    ];
+  }
+
+  renderPrices(prices?: PriceLineModel[]): React.ReactNode {
     if (!prices || !prices.length) {
       return null;
     }
-    return prices.map((price, i) => renderPriceLine(price, i));
+    return prices.map((price, i) => buildPriceLineRecursive(price, 0, i));
   }
 
-  static renderEffects(
+  renderEffects(
     effectsList?: EffectModel[],
     hideTitle?: boolean,
   ): React.ReactNode {
@@ -110,11 +118,10 @@ class ButtonModernHelper {
   }
 }
 
-function renderPriceLine(price: PriceLineModel, key: React.Key) {
-  return buildPriceLineRecursive(price, 0, key);
-}
-
-function renderAutomation(metadata?: ButtonTooltipMetadata): React.ReactNode {
+function renderAutomation(
+  game: GamePage,
+  metadata?: ButtonTooltipMetadata,
+): React.ReactNode {
   if (!metadata || typeof metadata.isAutomationEnabled !== "boolean") {
     return null;
   }
@@ -133,7 +140,10 @@ function renderAutomation(metadata?: ButtonTooltipMetadata): React.ReactNode {
   );
 }
 
-function renderPollution(metadata?: ButtonTooltipMetadata): React.ReactNode {
+function renderPollution(
+  game: GamePage,
+  metadata?: ButtonTooltipMetadata,
+): React.ReactNode {
   if (
     !metadata ||
     !metadata.effects ||
@@ -192,6 +202,4 @@ function buildPriceLineRecursive(
   );
 }
 
-window.ButtonModernHelper = ButtonModernHelper;
-
-export default ButtonModernHelper;
+export default ButtonTooltipController;

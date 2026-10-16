@@ -31,7 +31,7 @@ const WJobButton: React.FC<{
           forceUpdate();
         }
       }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+      tooltip={() => controller.getTooltipController().build(model)}
       segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );
@@ -56,7 +56,7 @@ const WLoadoutButton: React.FC<{
         controller.buyItem(model);
         forceUpdate();
       }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+      tooltip={() => controller.getTooltipController().build(model)}
       segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );

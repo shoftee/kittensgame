@@ -1,5 +1,6 @@
 import * as React from "react";
 import WButtonLabel from "./WButtonLabel";
+import { ButtonTooltipController } from "../tooltips/ButtonTooltipController";
 
 type PriceSource = ResourcePrice & { baseVal?: number };
 
@@ -9,6 +10,7 @@ export class ButtonController<
 > {
   game: GamePage;
   controllerOpts: ButtonControllerOpts;
+  private tooltipController: ButtonTooltipController | null = null;
 
   constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
     this.game = game;
@@ -16,6 +18,17 @@ export class ButtonController<
       throw new Error("The game instance must be defined for the controller");
     }
     this.controllerOpts = controllerOpts || {};
+  }
+
+  getTooltipController(): ButtonTooltipController {
+    if (!this.tooltipController) {
+      this.tooltipController = this.createTooltipController();
+    }
+    return this.tooltipController;
+  }
+
+  protected createTooltipController(): ButtonTooltipController {
+    return new ButtonTooltipController(this);
   }
 
   fetchModel(options: O): M {

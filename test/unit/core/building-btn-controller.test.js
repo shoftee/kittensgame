@@ -115,7 +115,7 @@ describe("BuildingBtnController", () => {
       expect(sellSpy).toHaveBeenCalledWith({}, result);
     });
 
-    it("wires the sellLink tooltip to ButtonModernHelper.getSellTooltip", () => {
+    it("wires the sellLink tooltip to the tooltip controller's getSellTooltip", () => {
       jest.spyOn(controller, "hasSellLink").mockReturnValue(true);
       game.bld.get.mockReturnValue({
         name: "mine",
@@ -124,14 +124,14 @@ describe("BuildingBtnController", () => {
         unlocked: true,
         togglable: false,
       });
+      const sellSpy = jest
+        .spyOn(controller.getTooltipController(), "getSellTooltip")
+        .mockReturnValue(null);
       const result = controller.fetchModel({ building: "mine" });
 
       result.sellLink.tooltipPayload();
 
-      expect(ButtonModernHelper.getSellTooltip).toHaveBeenCalledWith(
-        game,
-        result,
-      );
+      expect(sellSpy).toHaveBeenCalledWith(result);
     });
 
     it("leaves sellLink unset while the building has no value", () => {

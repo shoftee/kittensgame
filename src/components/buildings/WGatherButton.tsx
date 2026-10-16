@@ -20,7 +20,7 @@ const WGatherButton: React.FC<{ twoRow: boolean }> = ({ twoRow }) => {
           forceUpdate();
         }
       }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+      tooltip={() => controller.getTooltipController().build(model)}
     />
   );
 };

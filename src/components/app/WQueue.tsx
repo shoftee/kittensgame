@@ -100,23 +100,10 @@ const WQueueItem: React.FC<WQueueItemProps> = ({
       {buttons}
       <WTooltipContent target={labelRef} left={200}>
         {() => {
-          if (isEmbassyItem(item)) {
-            const resolved =
-              game.time.queue.getQueueElementControllerAndModel(item);
-            return resolved
-              ? EmbassyButtonHelper.getTooltipHTML(
-                  resolved.controller,
-                  resolved.model,
-                )
-              : "";
-          }
           const resolved =
             game.time.queue.getQueueElementControllerAndModel(item);
           return resolved
-            ? ButtonModernHelper.getTooltipHTML(
-                resolved.controller,
-                resolved.model,
-              )
+            ? resolved.controller.getTooltipController().build(resolved.model)
             : "";
         }}
       </WTooltipContent>
@@ -245,12 +232,6 @@ declare global {
   interface Window {
     WQueue: React.FC;
   }
-}
-
-function isEmbassyItem(
-  item: QueueItem,
-): item is QueueItem & { type: "embassies" } {
-  return item.type === "embassies";
 }
 
 window.WQueue = WQueue;
