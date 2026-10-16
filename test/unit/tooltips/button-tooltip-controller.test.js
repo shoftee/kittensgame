@@ -85,7 +85,7 @@ describe("ButtonTooltipController", () => {
   });
 
   describe("buildPriceLineModel", () => {
-    it("shows an asterisk and hasLimitIssue for infinity-valued prices", () => {
+    it("shows an asterisk for infinity-valued prices", () => {
       game.resPool.get.mockReturnValue({
         name: "minerals",
         title: "Minerals",
@@ -99,11 +99,10 @@ describe("ButtonTooltipController", () => {
         { name: "minerals", val: Infinity },
         false,
       );
-      expect(line.hasLimitIssue).toBe(true);
       expect(line.displayValue).toContain("*");
     });
 
-    it("shows hasLimitIssue when price exceeds the resource cap", () => {
+    it("shows an asterisk when price exceeds the resource cap", () => {
       game.resPool.get.mockReturnValue({
         name: "minerals",
         title: "Minerals",
@@ -113,9 +112,9 @@ describe("ButtonTooltipController", () => {
       });
       const line = tooltip.buildPriceLineModel(
         { name: "minerals", val: 10, baseVal: 10 },
-        true,
+        false,
       );
-      expect(line.hasLimitIssue).toBe(true);
+      expect(line.displayValue).toContain("*");
     });
   });
 

@@ -180,30 +180,25 @@ export class ButtonTooltipController {
     simplePrices?: boolean,
     indent?: number,
   ): PriceLineModel {
+    const line = game.fulfillment.computePriceFulfillment([price]).lines[0];
     const res = game.resPool.get(price.name);
-    const hasRes = res.value >= price.val;
 
-    let hasLimitIssue = !!(
-      res.maxValue &&
-      ((price.val > res.maxValue && !indent) ||
-        (price.baseVal as number) > res.maxValue)
-    );
-    if (price.val == Infinity && !indent) {
-      hasLimitIssue = true;
-    }
+    const hasLimitIssue =
+      (line.infinite && !indent) ||
+      (line.valOverCap && !indent) ||
+      line.baseValOverCap;
     const asterisk = hasLimitIssue ? "*" : "";
 
     let displayValue =
-      hasRes || simplePrices
+      line.enough || simplePrices
         ? game.getDisplayValueExt(price.val)
-        : game.getDisplayValueExt(res.value) +
+        : game.getDisplayValueExt(line.have) +
           " / " +
           game.getDisplayValueExt(price.val) +
           asterisk;
-    const resPerTick = game.getResourcePerTick(res.name, true);
     let eta = 0;
-    if (!hasRes && resPerTick > 0 && !simplePrices) {
-      eta = (price.val - res.value) / (resPerTick * game.getTicksPerSecondUI());
+    if (!line.enough && !simplePrices) {
+      eta = line.eta;
       if (eta >= 1) {
         displayValue += " (" + game.toDisplaySeconds(eta) + ")";
       }
@@ -217,16 +212,14 @@ export class ButtonTooltipController {
       title: res.title || res.name,
       name: price.name,
       val: price.val,
-      hasResources: hasRes,
+      hasResources: line.enough,
       displayValue: displayValue,
       indent: indent,
-      eta: eta,
-      hasLimitIssue: hasLimitIssue,
     };
 
-    if (!hasRes && res.craftable && !simplePrices && res.name != "wood") {
+    if (!line.enough && res.craftable && !simplePrices && res.name != "wood") {
       const craft = game.workshop.getCraft(res.name as CraftName);
-      const diff = price.val - res.value;
+      const diff = line.shortfall;
 
       if (craft.unlocked && isFinite(diff)) {
         const craftRatio = game.getResCraftRatio(res.name);

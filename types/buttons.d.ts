@@ -398,8 +398,6 @@ interface PriceLineModel {
   name: ResourceName;
   val: number;
   indent: number;
-  eta: number;
-  hasLimitIssue: boolean;
   hasResources?: boolean;
   children?: PriceLineModel[];
 }
