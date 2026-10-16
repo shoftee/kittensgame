@@ -287,6 +287,21 @@ describe("FulfillmentManager", () => {
       expect(manager.isStorageLimited("tech:calendar")).toBe(false);
     });
 
+    it("affordableAt checks the stored unit price against live resources", () => {
+      game.resPool.get.mockImplementation((name) => ({
+        name,
+        value: 3000,
+        maxValue: 0,
+      }));
+
+      expect(manager.affordableAt("upg:saw", 100)).toBe(true);
+      expect(manager.affordableAt("upg:saw", 101)).toBe(false);
+    });
+
+    it("affordableAt is false for untracked keys", () => {
+      expect(manager.affordableAt("tech:calendar", 1)).toBe(false);
+    });
+
     it("stores synthetic action recipes", () => {
       expect(manager.get("action:refineTears").lines[0]).toMatchObject({
         name: "tears",

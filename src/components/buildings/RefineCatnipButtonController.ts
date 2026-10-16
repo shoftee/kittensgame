@@ -11,11 +11,9 @@ export class RefineCatnipButtonController extends ButtonController<
   fetchModel(options: RefineCatnipButtonOptions): RefineCatnipBtnModel {
     const model = super.fetchModel(options) as RefineCatnipBtnModel;
     const self = this;
-    const catnipVal = this.game.resPool.get("catnip").value;
-    const catnipCost = model.prices[0].val;
     model.x100Link = {
       title: "x100",
-      visible: catnipVal >= catnipCost * 100,
+      visible: this.game.fulfillment.affordableAt("craft:wood", 100),
       handler: function (_btn) {
         self.handleX100Click(model);
       },
@@ -30,10 +28,9 @@ export class RefineCatnipButtonController extends ButtonController<
   }
 
   handleX100Click(model: RefineCatnipBtnModel): void {
-    const catnipVal = this.game.resPool.get("catnip").value;
     const catnipCost = model.prices[0].val;
 
-    if (catnipVal < 100 * catnipCost) {
+    if (!this.game.fulfillment.affordableAt("craft:wood", 100)) {
       this.game.msg($I("craft.msg.notEnoughCatnip"));
       return;
     }

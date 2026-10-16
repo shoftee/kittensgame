@@ -42,6 +42,16 @@ export class FulfillmentManager {
     return key ? (this.get(key)?.storageLimited ?? false) : false;
   }
 
+  affordableAt(key: FulfillmentKey, amt: number): boolean {
+    const fulfillment = this.get(key);
+    if (!fulfillment) {
+      return false;
+    }
+    return fulfillment.lines.every(
+      (line) => this.game.resPool.get(line.name).value >= line.val * amt,
+    );
+  }
+
   computePriceFulfillment(
     prices: PriceSource[] | null | undefined,
     amt = 1,
