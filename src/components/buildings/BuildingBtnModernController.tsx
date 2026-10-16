@@ -101,35 +101,19 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
       name: model.options.building,
       val: counter,
     });
-    const undo = this.game.registerUndoChange();
-    undo.addEvent(
-      this.game.bld.id,
-      {
-        action: "build",
-        metaId: model.options.building,
-        val: counter,
-      },
-      $I("ui.undo.bld.build", [counter, this.getLabel(model)]),
-    );
     return counter;
   }
 
-  sell(event: Event, model: BuildingBtnModernModel): number {
-    const amtSold = super.sell(event, model);
+  protected undoSystemId(): string {
+    return this.game.bld.id;
+  }
 
-    if (amtSold > 0) {
-      const undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.game.bld.id,
-        {
-          action: "sell",
-          metaId: model.metadata.name,
-          val: amtSold,
-        },
-        $I("ui.undo.bld.sell", [amtSold, this.getLabel(model)]),
-      );
-    }
-    return amtSold;
+  protected undoSellAction(): string {
+    return "sell";
+  }
+
+  protected undoLabel(model: BuildingBtnModernModel): string | undefined {
+    return this.getLabel(model);
   }
 
   decrementValue(model: BuildingBtnModernModel): void {

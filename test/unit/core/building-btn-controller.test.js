@@ -3,6 +3,7 @@ import { stubDojoDeferred } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { BuildingBtnController } from "@/src/components/BuildingBtnController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
+import { captureUndoEvents, undoHasLabel } from "@/test/helpers/undo";
 import { renderLabel } from "@/test/helpers/render-label";
 
 // Build a controller model for a building. Used by both controller suites.
@@ -1303,6 +1304,110 @@ describe("BuildingStackableBtnController", () => {
       });
 
       expect(controller.getLinks(model)).toEqual([]);
+    });
+  });
+
+  describe("undo events", () => {
+    class UndoableBuildingBtnController extends TestBuildingStackableBtnController {
+      undoSystemId() {
+        return game.bld.id;
+      }
+
+      undoBuildAction() {
+        return "buildTest";
+      }
+
+      undoSellAction() {
+        return "sellTest";
+      }
+    }
+
+    function buildWith(counter) {
+      const freshController = new UndoableBuildingBtnController(game);
+      jest.spyOn(freshController, "hasResources").mockReturnValue(counter > 0);
+      const model = modelFor({
+        name: "mine",
+        label: "Mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+      model.enabled = true;
+      model.prices = [];
+      const undoEvents = captureUndoEvents(game);
+
+      freshController.build(model, counter);
+
+      return undoEvents;
+    }
+
+    function sellWith(sold) {
+      const freshController = new UndoableBuildingBtnController(game);
+      jest.spyOn(BuildingBtnController.prototype, "sell").mockReturnValue(sold);
+      const model = modelFor({ name: "mine", label: "Mine" });
+      const undoEvents = captureUndoEvents(game);
+
+      freshController.sell({}, model);
+
+      return undoEvents;
+    }
+
+    it("registers an undo event naming the metadata row and count", () => {
+      const undoEvents = buildWith(3);
+
+      expect(undoEvents).toHaveLength(1);
+      expect(undoEvents[0][0]).toBe(game.bld.id);
+      expect(undoEvents[0][1]).toEqual({
+        action: "buildTest",
+        metaId: "mine",
+        val: 3,
+      });
+    });
+
+    it("labels the undo event with the metadata label and the count", () => {
+      const undoEvents = buildWith(3);
+
+      expect(undoHasLabel(undoEvents, "Mine")).toBe(true);
+    });
+
+    it("skips the undo event when nothing was built", () => {
+      expect(buildWith(0)).toHaveLength(0);
+    });
+
+    it("registers a sell undo event when selling", () => {
+      const undoEvents = sellWith(2);
+
+      expect(undoEvents).toHaveLength(1);
+      expect(undoEvents[0][1]).toEqual({
+        action: "sellTest",
+        metaId: "mine",
+        val: 2,
+      });
+    });
+
+    it("skips the sell undo event when nothing was sold", () => {
+      expect(sellWith(0)).toHaveLength(0);
+    });
+
+    it("registers no undo events without a system id", () => {
+      const freshController = new TestBuildingStackableBtnController(game);
+      jest.spyOn(freshController, "hasResources").mockReturnValue(true);
+      const model = modelFor({
+        name: "mine",
+        label: "Mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+      model.enabled = true;
+      model.prices = [];
+      const undoEvents = captureUndoEvents(game);
+
+      freshController.build(model, 3);
+
+      expect(undoEvents).toHaveLength(0);
     });
   });
 });

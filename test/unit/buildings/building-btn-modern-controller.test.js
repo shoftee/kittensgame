@@ -169,13 +169,11 @@ describe("BuildingBtnModernController", () => {
   });
 
   describe("build", () => {
-    it("records stats, telemetry, and an undo event for built quantity", () => {
+    it("records stats and telemetry for built quantity", () => {
       jest
         .spyOn(BuildingStackableBtnController.prototype, "build")
         .mockReturnValue(3);
       game.telemetry = { logEvent: jest.fn() };
-      const undo = { addEvent: jest.fn() };
-      game.registerUndoChange.mockReturnValue(undo);
       const model = {
         options: { building: "warehouse" },
         metadata: rawMeta(),
@@ -192,14 +190,9 @@ describe("BuildingBtnModernController", () => {
         name: "warehouse",
         val: 3,
       });
-      expect(undo.addEvent).toHaveBeenCalledWith(
-        game.bld.id,
-        { action: "build", metaId: "warehouse", val: 3 },
-        "$ui.undo.bld.build$[3|$buildings.warehouse.label$]",
-      );
     });
 
-    it("skips stats and undo when nothing was built", () => {
+    it("skips stats when nothing was built", () => {
       const baseBuild = jest.spyOn(
         BuildingStackableBtnController.prototype,
         "build",

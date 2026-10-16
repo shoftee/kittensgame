@@ -42,22 +42,12 @@ export class VoidSpaceBtnController extends BuildingStackableBtnController<
     return prices;
   }
 
-  build(model: VoidSpaceBtnModel, opts: number): number {
-    const counter = super.build(model, opts);
-    if (!counter) {
-      return 0; // Skip undo if nothing was built
-    }
-    const undo = this.game.registerUndoChange();
-    undo.addEvent(
-      this.game.time.id,
-      {
-        action: "buildVSU",
-        metaId: model.metadata.name,
-        val: counter,
-      },
-      $I("ui.undo.bld.build", [counter, model.metadata.label]),
-    );
-    return counter;
+  protected undoSystemId(): string {
+    return this.game.time.id;
+  }
+
+  protected undoBuildAction(): string {
+    return "buildVSU";
   }
 }
 

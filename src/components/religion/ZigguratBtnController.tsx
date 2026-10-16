@@ -65,22 +65,12 @@ export class ZigguratBtnController extends BuildingStackableBtnController<
     return prices;
   }
 
-  build(model: ZigguratBtnModel, opts: number): number {
-    const counter = super.build(model, opts);
-    if (!counter) {
-      return 0; // Skip undo if nothing was built
-    }
-    const undo = this.game.registerUndoChange();
-    undo.addEvent(
-      this.game.religion.id,
-      {
-        action: "buildZU",
-        metaId: model.metadata.name,
-        val: counter,
-      },
-      $I("ui.undo.bld.build", [counter, model.metadata.label]),
-    );
-    return counter;
+  protected undoSystemId(): string {
+    return this.game.religion.id;
+  }
+
+  protected undoBuildAction(): string {
+    return "buildZU";
   }
 }
 
