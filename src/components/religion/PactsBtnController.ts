@@ -14,6 +14,10 @@ export class PactsBtnController extends BuildingStackableBtnController<
     return "religion/pactChanged";
   }
 
+  protected getRecipeKey(model: PactBtnModel): FulfillmentKey {
+    return `pact:${model.metadata.name}`;
+  }
+
   getMetadata(model: PactBtnModel): Pact {
     return this.game.religion.getPact(model.options.id);
   }

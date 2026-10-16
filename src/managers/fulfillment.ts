@@ -19,29 +19,13 @@ export interface PriceFulfillment {
   storageLimited: boolean;
 }
 
-interface RecipeNameByType {
-  bld: BuildingName;
-  tech: TechId;
-  policy: PolicyId;
-  upg: WorkshopUpgradeName;
-  zebra: ZebraUpgradeName;
-  craft: CraftName;
-  ru: ReligionUpgradeName;
-  zu: ZigguratUpgradeName;
-  tu: TranscendenceUpgradeName;
-  pact: PactName;
-  program: SpaceUpgradeName;
-  spaceBld: SpaceBuildingName;
-  cfu: ChronoforgeUpgradeName;
-  vsu: VoidSpaceUpgradeName;
-  embassy: DiplomacyRaceId;
+interface StackableRow {
+  name: string;
+  val?: number;
+  priceRatio?: number;
+  priceRules?: boolean;
+  prices?: PriceSource[];
 }
-
-export type FulfillmentRecipeType = keyof RecipeNameByType;
-
-export type FulfillmentKey = {
-  [T in FulfillmentRecipeType]: `${T}:${RecipeNameByType[T]}`;
-}[FulfillmentRecipeType];
 
 export class FulfillmentManager {
   private readonly state = new Map<FulfillmentKey, PriceFulfillment>();
@@ -50,6 +34,10 @@ export class FulfillmentManager {
 
   get(key: FulfillmentKey): PriceFulfillment | undefined {
     return this.state.get(key);
+  }
+
+  isStorageLimited(key: FulfillmentKey | null): boolean {
+    return key ? (this.get(key)?.storageLimited ?? false) : false;
   }
 
   computePriceFulfillment(
@@ -127,24 +115,115 @@ export class FulfillmentManager {
       this.store(`craft:${craft.name}`, game.workshop.getCraftPrice(craft));
     }
 
-    this.storeRows("ru", game.religion.religionUpgrades);
+    for (const upgrade of game.religion.religionUpgrades) {
+      const prices = this.stackablePrices(upgrade);
+      for (const price of prices) {
+        if (price.name == "faith" || price.name == "gold") {
+          price.val *= 1 + game.getEffect("religionUpgradesDiscount");
+        }
+      }
+      this.store(
+        `ru:${upgrade.name}`,
+        game.village.getEffectLeader("wise", prices),
+      );
+    }
+
     this.storeRows("zu", game.religion.zigguratUpgrades);
-    this.storeRows("tu", game.religion.transcendenceUpgrades);
-    this.storeRows("pact", game.religion.pactsManager.pacts);
+
+    for (const upgrade of game.religion.transcendenceUpgrades) {
+      this.store(`tu:${upgrade.name}`, this.stackablePrices(upgrade));
+    }
+
+    for (const pact of game.religion.pactsManager.pacts) {
+      const prices = this.stackablePrices(pact);
+      const upfront = game.getEffect("pactNecrocornUpfrontCost");
+      if (!pact.special && upfront > 0) {
+        prices.push({ name: "necrocorn", val: upfront });
+      }
+      this.store(`pact:${pact.name}`, prices);
+    }
+
     this.storeRows("program", game.space.programs);
 
     for (const planet of game.space.planets) {
       this.storeRows("spaceBld", planet.buildings ?? []);
     }
 
-    this.storeRows("cfu", game.time.chronoforgeUpgrades);
-    this.storeRows("vsu", game.time.voidspaceUpgrades);
+    for (const upgrade of game.time.chronoforgeUpgrades) {
+      this.store(`cfu:${upgrade.name}`, this.stackablePrices(upgrade));
+    }
+
+    for (const upgrade of game.time.voidspaceUpgrades) {
+      const prices = this.stackablePrices(upgrade);
+      if (upgrade.name == "cryochambers") {
+        const burnRatio = game.getLimitedDR(
+          0.01 * game.prestige.getBurnedParagonRatio(),
+          1,
+        );
+        for (const price of prices) {
+          if (price.name == "karma") {
+            price.val -= price.val * burnRatio;
+          }
+        }
+      }
+      this.store(`vsu:${upgrade.name}`, prices);
+    }
 
     for (const race of game.diplomacy.races) {
       if (race.embassyPrices) {
         this.store(`embassy:${race.name}`, EmbassyData.getPrices(race, game));
       }
     }
+
+    this.store("action:upgradeHQ", [
+      {
+        name: "manpower",
+        val: 250 * Math.pow(1.25, game.village.map.hqLevel),
+      },
+    ]);
+    this.store("action:refineTears", [{ name: "tears", val: 10000 }]);
+    this.store("action:sendExplorers", [{ name: "manpower", val: 1000 }]);
+    this.store("action:payDebt", [
+      {
+        name: "necrocorn",
+        val: game.religion.pactsManager.getDebtPaymentPrice(),
+      },
+    ]);
+    this.store("action:fixCryochambers", [
+      ...(game.time.getVSU("usedCryochambers").fixPrices as ResourcePrice[]),
+    ]);
+  }
+
+  private stackablePrices(row: StackableRow): ResourcePrice[] {
+    const ratio = row.priceRatio || 1;
+    const priceModifier =
+      1 -
+      this.game.getLimitedDR(
+        this.game.getEffect(row.name + "CostReduction"),
+        1,
+      );
+    const prices: ResourcePrice[] = [];
+
+    for (const price of row.prices ?? []) {
+      const resPriceModifier =
+        1 -
+        this.game.getLimitedDR(
+          this.game.getEffect(price.name + "CostReduction"),
+          1,
+        );
+      const lineRatio = row.priceRules ? price.priceRatio || ratio : ratio;
+
+      prices.push({
+        name: price.name,
+        val:
+          price.val *
+          Math.pow(lineRatio, row.val ?? 0) *
+          resPriceModifier *
+          priceModifier,
+      });
+    }
+
+    return prices;
   }
 
   private storeRows<T extends FulfillmentRecipeType>(

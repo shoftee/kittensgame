@@ -13,6 +13,10 @@ export class UpgradeButtonController extends NotStackableBtnController<
     });
   }
 
+  protected getRecipeKey(model: UpgradeBtnModel): FulfillmentKey {
+    return `upg:${model.metadata.name}`;
+  }
+
   getType(): "upgrades" {
     return "upgrades";
   }

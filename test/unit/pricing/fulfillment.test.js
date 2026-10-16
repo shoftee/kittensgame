@@ -176,18 +176,27 @@ describe("FulfillmentManager", () => {
       };
       game.religion = {
         religionUpgrades: [
-          { name: "theology", prices: [{ name: "faith", val: 25 }] },
+          { name: "theology", val: 0, prices: [{ name: "faith", val: 25 }] },
         ],
         zigguratUpgrades: [
           { name: "crated", prices: [{ name: "gold", val: 5 }] },
         ],
         transcendenceUpgrades: [
-          { name: "sacredKings", prices: [{ name: "unicorns", val: 5 }] },
+          {
+            name: "sacredKings",
+            val: 0,
+            prices: [{ name: "unicorns", val: 5 }],
+          },
         ],
         pactsManager: {
           pacts: [
-            { name: "pactOfCleansing", prices: [{ name: "relic", val: 100 }] },
+            {
+              name: "pactOfCleansing",
+              val: 0,
+              prices: [{ name: "relic", val: 100 }],
+            },
           ],
+          getDebtPaymentPrice: jest.fn(() => 25),
         },
       };
       game.space = {
@@ -205,11 +214,16 @@ describe("FulfillmentManager", () => {
       };
       game.time = {
         chronoforgeUpgrades: [
-          { name: "nanohands", prices: [{ name: "time", val: 50 }] },
+          { name: "nanohands", val: 0, prices: [{ name: "time", val: 50 }] },
         ],
         voidspaceUpgrades: [
-          { name: "cryochambers", prices: [{ name: "karma", val: 500 }] },
+          {
+            name: "cryochambers",
+            val: 0,
+            prices: [{ name: "karma", val: 500 }],
+          },
         ],
+        getVSU: jest.fn(() => ({ fixPrices: [{ name: "time", val: 100 }] })),
       };
       game.diplomacy = {
         races: [
@@ -241,6 +255,11 @@ describe("FulfillmentManager", () => {
         "cfu:nanohands",
         "vsu:cryochambers",
         "embassy:sharks",
+        "action:upgradeHQ",
+        "action:refineTears",
+        "action:sendExplorers",
+        "action:payDebt",
+        "action:fixCryochambers",
       ];
       for (const key of keys) {
         expect(manager.get(key)).toBeDefined();
@@ -249,6 +268,48 @@ describe("FulfillmentManager", () => {
 
     it("skips recipes without prices", () => {
       expect(manager.get("tech:calendar")).toBeUndefined();
+    });
+
+    it("isStorageLimited reads the persisted flag for tracked recipes", () => {
+      game.resPool.isStorageLimited.mockReturnValue(true);
+
+      manager.update();
+
+      expect(manager.isStorageLimited("upg:saw")).toBe(true);
+    });
+
+    it("isStorageLimited returns false for null and untracked keys", () => {
+      expect(manager.isStorageLimited(null)).toBe(false);
+      expect(manager.isStorageLimited("tech:calendar")).toBe(false);
+    });
+
+    it("stores synthetic action recipes", () => {
+      expect(manager.get("action:refineTears").lines[0]).toMatchObject({
+        name: "tears",
+        val: 10000,
+      });
+      expect(manager.get("action:sendExplorers").lines[0]).toMatchObject({
+        name: "manpower",
+        val: 1000,
+      });
+      expect(manager.get("action:payDebt").lines[0]).toMatchObject({
+        name: "necrocorn",
+        val: 25,
+      });
+      expect(manager.get("action:fixCryochambers").lines[0]).toMatchObject({
+        name: "time",
+        val: 100,
+      });
+    });
+
+    it("scales the upgrade HQ price by hqLevel", () => {
+      game.village.map.hqLevel = 2;
+
+      manager.update();
+
+      expect(manager.get("action:upgradeHQ").lines[0].val).toBeCloseTo(
+        250 * Math.pow(1.25, 2),
+      );
     });
 
     it("reports per-line state from current resources", () => {
@@ -298,6 +359,42 @@ describe("FulfillmentManager", () => {
       expect(game.workshop.getCraftPrice).toHaveBeenCalledWith(
         expect.objectContaining({ name: "panels" }),
       );
+    });
+
+    it("prices religion upgrades through the stackable formula", () => {
+      const row = game.religion.religionUpgrades[0];
+      row.val = 2;
+      row.priceRatio = 1.5;
+      game.getEffect.mockImplementation((name) =>
+        name === "religionUpgradesDiscount" ? -0.1 : 0,
+      );
+
+      manager.update();
+
+      expect(manager.get("ru:theology").lines[0].val).toBeCloseTo(
+        25 * Math.pow(1.5, 2) * 0.9,
+      );
+    });
+
+    it("adds the necrocorn upfront to pact prices", () => {
+      game.getEffect.mockImplementation((name) =>
+        name === "pactNecrocornUpfrontCost" ? 5 : 0,
+      );
+
+      manager.update();
+
+      expect(manager.get("pact:pactOfCleansing").lines[1]).toMatchObject({
+        name: "necrocorn",
+        val: 5,
+      });
+    });
+
+    it("discounts cryochambers karma by the burned paragon ratio", () => {
+      game.prestige.getBurnedParagonRatio.mockReturnValue(50);
+
+      manager.update();
+
+      expect(manager.get("vsu:cryochambers").lines[0].val).toBeCloseTo(250);
     });
 
     it("scales policy prices by policyFakeBought", () => {

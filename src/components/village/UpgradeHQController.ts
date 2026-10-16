@@ -4,6 +4,10 @@ export class UpgradeHQController extends BuildingStackableBtnController<
   BuildingBtnModel,
   UpgradeHQMetadata
 > {
+  protected getRecipeKey(_model: BuildingBtnModel): FulfillmentKey {
+    return "action:upgradeHQ";
+  }
+
   getMetaChangedEvent(): undefined {
     return undefined;
   }

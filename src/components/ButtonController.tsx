@@ -85,6 +85,10 @@ export class ButtonController<
     return this.game.resPool.hasRes(prices);
   }
 
+  protected getRecipeKey(_model: M): FulfillmentKey | null {
+    return null;
+  }
+
   updateEnabled(model: M): void {
     model.enabled = this.hasResources(model, model.prices);
     model.highlightUnavailable = this.game.opts.highlightUnavailable;
@@ -93,9 +97,9 @@ export class ButtonController<
       return;
     }
 
-    const limited = this.game.resPool.isStorageLimited(model.prices);
-
-    model.resourceIsLimited = limited;
+    model.resourceIsLimited = this.game.fulfillment.isStorageLimited(
+      this.getRecipeKey(model),
+    );
   }
 
   updateVisible(model: M): void {

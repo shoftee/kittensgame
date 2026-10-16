@@ -6,6 +6,10 @@ export class SpaceProgramBtnController extends BuildingStackableBtnController<
   SpaceProgramBtnModel,
   SpaceUpgradeMetadata
 > {
+  protected getRecipeKey(model: SpaceProgramBtnModel): FulfillmentKey {
+    return `program:${model.metadata.name}`;
+  }
+
   getMetadata(model: SpaceProgramBtnModel): SpaceUpgradeMetadata {
     return this.game.space.getProgram(model.options.id);
   }

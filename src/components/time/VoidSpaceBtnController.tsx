@@ -4,6 +4,10 @@ export class VoidSpaceBtnController extends BuildingStackableBtnController<
   VoidSpaceBtnModel,
   VoidSpaceUpgradeMetadata
 > {
+  protected getRecipeKey(model: VoidSpaceBtnModel): FulfillmentKey {
+    return `vsu:${model.metadata.name}`;
+  }
+
   getMetadata(model: VoidSpaceBtnModel): VoidSpaceUpgradeMetadata {
     return this.game.time.getVSU(model.options.id);
   }

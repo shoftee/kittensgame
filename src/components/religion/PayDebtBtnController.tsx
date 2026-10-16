@@ -23,6 +23,10 @@ export class PayDebtBtnController extends ButtonController {
     return $I("religion.pact.payDebt.desc");
   }
 
+  protected getRecipeKey(_model: ButtonModel): FulfillmentKey {
+    return "action:payDebt";
+  }
+
   getPrices(_model: ButtonModel): ResourcePrice[] {
     return [
       {

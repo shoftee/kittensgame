@@ -13,6 +13,10 @@ export class ZebraUpgradeButtonController extends NotStackableBtnController<
     });
   }
 
+  protected getRecipeKey(model: ZebraUpgradeBtnModel): FulfillmentKey {
+    return `zebra:${model.metadata.name}`;
+  }
+
   getMetadata(model: ZebraUpgradeBtnModel): ZebraUpgradeMetadata {
     return this.game.workshop.getZebraUpgrade(model.options.id);
   }

@@ -4,6 +4,10 @@ export class RefineCatnipButtonController extends ButtonController<
   RefineCatnipButtonOptions,
   RefineCatnipBtnModel
 > {
+  protected getRecipeKey(_model: RefineCatnipBtnModel): FulfillmentKey {
+    return "craft:wood";
+  }
+
   fetchModel(options: RefineCatnipButtonOptions): RefineCatnipBtnModel {
     const model = super.fetchModel(options) as RefineCatnipBtnModel;
     const self = this;

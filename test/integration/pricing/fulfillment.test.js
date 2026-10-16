@@ -23,6 +23,18 @@ describe("FulfillmentManager", () => {
     expect(game.fulfillment.get("embassy:sharks")).toBeDefined();
   });
 
+  it("stores craft and synthetic action recipes", () => {
+    const game = sim.makeGame();
+
+    sim.runTicks(game, 1);
+
+    expect(game.fulfillment.get("craft:wood")).toBeDefined();
+    expect(game.fulfillment.get("action:upgradeHQ").lines[0]).toMatchObject({
+      name: "manpower",
+      val: 250,
+    });
+  });
+
   it("refreshes state as resources change", () => {
     const game = sim.makeGame();
 

@@ -20,6 +20,10 @@ export class SendExplorersButtonController extends ButtonController {
     return $I("trade.send.explorers.desc");
   }
 
+  protected getRecipeKey(_model: ButtonModel): FulfillmentKey {
+    return "action:sendExplorers";
+  }
+
   getPrices(_model: ButtonModel): ResourcePrice[] {
     return [{ name: "manpower", val: 1000 }];
   }

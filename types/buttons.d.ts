@@ -500,6 +500,36 @@ interface PriceSource extends ResourcePrice {
   baseVal?: number;
 }
 
+interface RecipeNameByType {
+  bld: BuildingName;
+  tech: TechId;
+  policy: PolicyId;
+  upg: WorkshopUpgradeName;
+  zebra: ZebraUpgradeName;
+  craft: CraftName;
+  ru: ReligionUpgradeName;
+  zu: ZigguratUpgradeName;
+  tu: TranscendenceUpgradeName;
+  pact: PactName;
+  program: SpaceUpgradeName;
+  spaceBld: SpaceBuildingName;
+  cfu: ChronoforgeUpgradeName;
+  vsu: VoidSpaceUpgradeName;
+  embassy: DiplomacyRaceId;
+  action:
+    | "upgradeHQ"
+    | "refineTears"
+    | "sendExplorers"
+    | "payDebt"
+    | "fixCryochambers";
+}
+
+type FulfillmentRecipeType = keyof RecipeNameByType;
+
+type FulfillmentKey = {
+  [T in FulfillmentRecipeType]: `${T}:${RecipeNameByType[T]}`;
+}[FulfillmentRecipeType];
+
 declare namespace com.nuclearunicorn.game.ui {
   export interface ButtonController {
     game: GamePage;

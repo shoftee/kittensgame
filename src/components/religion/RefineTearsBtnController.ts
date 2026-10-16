@@ -10,6 +10,10 @@ export class RefineTearsBtnController extends ButtonController<
     return result;
   }
 
+  protected getRecipeKey(_model: ButtonModel): FulfillmentKey {
+    return "action:refineTears";
+  }
+
   getPrices(_model: ButtonModel): ResourcePrice[] {
     return [{ name: "tears", val: 10000 }];
   }

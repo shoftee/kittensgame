@@ -4,6 +4,10 @@ export class ZigguratBtnController extends BuildingStackableBtnController<
   ZigguratBtnModel,
   ZigguratUpgradeMetadata
 > {
+  protected getRecipeKey(model: ZigguratBtnModel): FulfillmentKey {
+    return `zu:${model.metadata.name}`;
+  }
+
   getType(): "zigguratUpgrades" {
     return "zigguratUpgrades";
   }
