@@ -35,6 +35,22 @@ describe("FulfillmentManager", () => {
     });
   });
 
+  it("flags housing one copy past the storage cap under autocracy", () => {
+    const game = sim.makeGame();
+    const realGetEffect = game.getEffect.bind(game);
+    game.getEffect = (name) => (name === "woodMax" ? 800 : realGetEffect(name));
+    game.science.getPolicy("authocracy").researched = true;
+    const hut = game.bld.get("hut");
+    hut.unlockable = true;
+    hut.unlocked = true;
+    hut.val = 5;
+    hut.on = 5;
+
+    sim.runTicks(game, 1);
+
+    expect(game.fulfillment.get("bld:hut").almostLimited).toBe(true);
+  });
+
   it("refreshes state as resources change", () => {
     const game = sim.makeGame();
 

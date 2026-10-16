@@ -173,6 +173,7 @@ describe("FulfillmentManager", () => {
         ],
         crafts: [{ name: "panels", prices: [{ name: "wood", val: 10 }] }],
         getCraftPrice: jest.fn((craft) => craft.prices),
+        get: jest.fn(() => ({ researched: false })),
       };
       game.religion = {
         religionUpgrades: [
@@ -350,6 +351,40 @@ describe("FulfillmentManager", () => {
     it("prices buildings through getPricesWithAccessor", () => {
       expect(game.bld.getPricesWithAccessor).toHaveBeenCalled();
       expect(manager.get("bld:field").lines[0].name).toBe("catnip");
+    });
+
+    function housingCapScenario(building, researched) {
+      game.bld.buildingsData = [{ name: building }];
+      game.science.policies = [{ name: "authocracy", researched, prices: [] }];
+      game.bld.getPricesWithAccessor.mockImplementation(
+        (_accessor, additional) =>
+          additional
+            ? [{ name: "wood", val: 1000 }]
+            : [{ name: "wood", val: 60 }],
+      );
+      game.resPool.isStorageLimited.mockImplementation(
+        (prices) => prices[0].val > 500,
+      );
+
+      manager.update();
+    }
+
+    it("flags housing whose next build would lose the autocracy bonus", () => {
+      housingCapScenario("hut", true);
+
+      expect(manager.get("bld:hut").almostLimited).toBe(true);
+    });
+
+    it("does not flag housing without authocracy researched", () => {
+      housingCapScenario("hut", false);
+
+      expect(manager.get("bld:hut").almostLimited).toBe(false);
+    });
+
+    it("does not flag non-housing buildings", () => {
+      housingCapScenario("field", true);
+
+      expect(manager.get("bld:field").almostLimited).toBe(false);
     });
 
     it("prices techs through science.getPrices", () => {

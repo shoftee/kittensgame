@@ -398,7 +398,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           maxKittens: 2,
         },
         breakIronWill: true, //har har har
-        almostLimited: false,
       },
       {
         name: "logHouse",
@@ -416,7 +415,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           tabs: ["village"],
         },
         breakIronWill: true,
-        almostLimited: false,
       },
       {
         name: "mansion",
@@ -434,7 +432,6 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           tabs: ["village"],
         },
         breakIronWill: true,
-        almostLimited: false,
       },
       //----------------------------------- Science ----------------------------------------
       {

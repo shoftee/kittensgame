@@ -274,7 +274,6 @@ interface Building {
   jammed?: boolean;
   /** Steamworks-family toggle state; null until first unlocked. */
   isAutomationEnabled?: boolean | null;
-  almostLimited?: boolean;
   /** Marks dynamic pricing (calciner, workshop chains); read by getBuildingExt users. */
   priceRules?: boolean;
   getMaxPhantoms?(self: Building, game: GamePage): number;

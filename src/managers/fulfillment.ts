@@ -1,4 +1,5 @@
 import PolicyData from "../data/policy-data";
+import BuildingData from "../data/building-data";
 import { EmbassyData } from "../data/embassy-data";
 
 export interface PriceFulfillmentLine {
@@ -17,6 +18,7 @@ export interface PriceFulfillment {
   lines: PriceFulfillmentLine[];
   affordable: boolean;
   storageLimited: boolean;
+  almostLimited: boolean;
 }
 
 interface StackableRow {
@@ -80,17 +82,32 @@ export class FulfillmentManager {
       lines,
       affordable: lines.every((line) => line.enough),
       storageLimited: this.game.resPool.isStorageLimited(list),
+      almostLimited: false,
     };
   }
 
   update(): void {
     const game = this.game;
 
+    const housing = new Set(
+      BuildingData.getGroups(game).find((group) => group.name == "population")
+        ?.buildings ?? [],
+    );
+    const authocracyResearched = game.science.policies.some(
+      (policy) => policy.name == "authocracy" && policy.researched,
+    );
+
     for (const building of game.bld.buildingsData) {
-      this.store(
-        `bld:${building.name}`,
-        game.bld.getPricesWithAccessor(game.bld.getBuildingExt(building.name)),
-      );
+      const accessor = game.bld.getBuildingExt(building.name);
+      const prices = game.bld.getPricesWithAccessor(accessor);
+      const almostLimited =
+        authocracyResearched &&
+        housing.has(building.name) &&
+        !game.resPool.isStorageLimited(prices) &&
+        game.resPool.isStorageLimited(
+          game.bld.getPricesWithAccessor(accessor, 1),
+        );
+      this.store(`bld:${building.name}`, prices, almostLimited);
     }
 
     for (const tech of game.science.techs) {
@@ -326,9 +343,15 @@ export class FulfillmentManager {
     }
   }
 
-  private store(key: FulfillmentKey, prices: PriceSource[]): void {
+  private store(
+    key: FulfillmentKey,
+    prices: PriceSource[],
+    almostLimited = false,
+  ): void {
     if (prices && prices.length) {
-      this.state.set(key, this.computePriceFulfillment(prices));
+      const fulfillment = this.computePriceFulfillment(prices);
+      fulfillment.almostLimited = almostLimited;
+      this.state.set(key, fulfillment);
     }
   }
 }

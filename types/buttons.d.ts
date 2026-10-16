@@ -136,6 +136,7 @@ interface BuildingBtnModel<
   toggleAutomationLink?: ButtonSegmentModel;
   showSellLink?: boolean;
   hasSellLink?: boolean;
+  almostLimited?: boolean;
   /** The sell link segment, built by fetchModel while showSellLink is set. */
   sellLink?: ButtonSegmentModel;
   /** Toggling [–]/[+]/[–25]/[+25]/[–all]/[+all] links for togglable buildings (js/core.js). */
@@ -406,7 +407,6 @@ interface PriceLineModel {
 interface ButtonTooltipMetadata {
   isAutomationEnabled?: boolean | null;
   effects?: Record<string, number>;
-  almostLimited?: boolean;
 }
 
 /** One rendered effect row in the tooltip's effects section. */
@@ -427,6 +427,7 @@ interface ButtonTooltipModel<
   priceModels?: PriceLineModel[];
   effectModels?: EffectModel[];
   flavor?: string;
+  almostLimited?: boolean;
 }
 
 /** What the sell-link tooltip reads off the model. */

@@ -56,7 +56,6 @@ export class ButtonTooltipController {
   build(model: ButtonTooltipModel): React.ReactElement {
     this.extendModel(model);
 
-    const metadata = model.metadata;
     const prices = model.priceModels;
     const effects = model.effectModels;
     const flavor = model.flavor;
@@ -72,7 +71,7 @@ export class ButtonTooltipController {
           hasDetails={hasDetails}
           hasPrices={Boolean(prices && prices.length)}
         />
-        {this.renderMetadataRows(metadata)}
+        {this.renderMetadataRows(model)}
         {hasDetails ? (
           <React.Fragment>
             {this.renderPrices(prices)}
@@ -84,12 +83,12 @@ export class ButtonTooltipController {
     );
   }
 
-  renderMetadataRows(metadata?: ButtonTooltipMetadata): React.ReactNode {
+  renderMetadataRows(model: ButtonTooltipModel): React.ReactNode {
     return (
       <React.Fragment>
-        {renderAutomation(metadata)}
-        {renderPollution(metadata)}
-        {renderAlmostLimited(metadata)}
+        {renderAutomation(model.metadata)}
+        {renderPollution(model.metadata)}
+        {renderAlmostLimited(model)}
       </React.Fragment>
     );
   }
@@ -324,10 +323,8 @@ function renderPollution(metadata?: ButtonTooltipMetadata): React.ReactNode {
   );
 }
 
-function renderAlmostLimited(
-  metadata?: ButtonTooltipMetadata,
-): React.ReactNode {
-  if (!metadata || !metadata.almostLimited) {
+function renderAlmostLimited(model: ButtonTooltipModel): React.ReactNode {
+  if (!model.almostLimited) {
     return null;
   }
   return (

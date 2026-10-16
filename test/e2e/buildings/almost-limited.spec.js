@@ -1,7 +1,7 @@
-// E2E: the almostLimited "* building *" title marker. The autocracy policy
-// flags population buildings whose next copy's price would exceed the storage
-// cap (science.js autocracy calculateEffects), and the stackable building
-// button renders the flag as a "* name *" title.
+// E2E: the almostLimited "* building *" title marker. FulfillmentManager flags
+// population buildings whose next copy's price would exceed the storage cap
+// once autocracy is researched, and the stackable building button renders the
+// flag as a "* name *" title.
 const { test, expect } = require("../fixtures");
 const { setupBuildingsTest } = require("./helpers");
 const { overrideGameEffects } = require("../helpers");
@@ -33,17 +33,22 @@ test.describe("building almostLimited title marker e2e", () => {
   test("the autocracy policy stars buildings one copy from the storage cap", async ({
     page,
   }) => {
-    // Without autocracy no marker is computed at all:
-    await expect(hutButton(page).locator(".btnTitle")).toHaveText("Hut(5)");
+    // Without autocracy no marker is computed at all (the optional [n%]
+    // suffix is the unrelated kitten-progress display):
+    await expect(hutButton(page).locator(".btnTitle")).toHaveText(
+      /^Hut\(5\)( \[\d+%\])?$/,
+    );
 
-    // Researching autocracy runs the policy's calculateEffects, which flags
-    // the hut and the button title re-renders with the star marker:
+    // Researching autocracy lets the fulfillment manager flag the hut, and
+    // the button title re-renders with the star marker:
     await page.evaluate(() => {
       game.science.getPolicy("authocracy").researched = true;
       game.upgrade({ policies: ["authocracy"] });
       game.render();
     });
 
-    await expect(hutButton(page).locator(".btnTitle")).toHaveText("* Hut(5) *");
+    await expect(hutButton(page).locator(".btnTitle")).toHaveText(
+      /^\* Hut\(5\)( \[\d+%\])? \*$/,
+    );
   });
 });

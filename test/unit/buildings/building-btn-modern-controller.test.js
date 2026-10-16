@@ -160,11 +160,45 @@ describe("BuildingBtnModernController", () => {
     });
 
     it("wraps the name in asterisks when almost limited", () => {
-      const meta = rawMeta({ almostLimited: true });
-
-      const name = renderLabel(controller.getName({ metadata: meta }));
+      const name = renderLabel(
+        controller.getName({ metadata: rawMeta(), almostLimited: true }),
+      );
 
       expect(name).toMatch(/^\* .+ \*$/);
+    });
+  });
+
+  describe("initModel", () => {
+    function stubBuilding() {
+      const meta = rawMeta();
+      game.bld.getBuildingExt = jest.fn(() => ({
+        meta,
+        getMeta: () => meta,
+      }));
+      game.bld.get = jest.fn(() => ({
+        unlockable: true,
+        unlocked: true,
+        on: 3,
+        val: 3,
+      }));
+    }
+
+    it("reads almostLimited from fulfillment state keyed by building", () => {
+      stubBuilding();
+      game.fulfillment.get = jest.fn(() => ({ almostLimited: true }));
+
+      const model = controller.initModel({ building: "warehouse" });
+
+      expect(model.almostLimited).toBe(true);
+      expect(game.fulfillment.get).toHaveBeenCalledWith("bld:warehouse");
+    });
+
+    it("leaves almostLimited false when fulfillment has no state", () => {
+      stubBuilding();
+
+      const model = controller.initModel({ building: "warehouse" });
+
+      expect(model.almostLimited).toBe(false);
     });
   });
 

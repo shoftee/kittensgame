@@ -78,7 +78,7 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
       label
     );
 
-    if (meta.almostLimited) {
+    if (model.almostLimited) {
       return <>* {suffixed} *</>;
     }
     return suffixed;

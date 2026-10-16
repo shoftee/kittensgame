@@ -14,6 +14,14 @@ export abstract class BuildingStackableBtnController<
     return new BuildingStackableTooltipController();
   }
 
+  initModel(options: ButtonOptions): M {
+    const model = super.initModel(options);
+    model.almostLimited =
+      this.game.fulfillment.get(`bld:${model.metadata?.name}` as FulfillmentKey)
+        ?.almostLimited ?? false;
+    return model;
+  }
+
   fetchModel(options: ButtonOptions): M {
     const model = super.fetchModel(options);
     if (!model.togglable) {

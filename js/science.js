@@ -626,13 +626,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
               )
             ) {
               uncappedHousing += 1;
-              building.meta.almostLimited =
-                self.researched &&
-                game.resPool.isStorageLimited(
-                  game.bld.getPrices(building.meta.name, 1),
-                );
-            } else {
-              building.meta.almostLimited = false;
             }
           }
           self.effects["rankLeaderBonusConversion"] = 0.004 * uncappedHousing;
