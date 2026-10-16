@@ -108,7 +108,39 @@ export class FulfillmentManager {
       );
     }
 
-    this.storeRows("upg", game.workshop.upgrades);
+    for (const upgrade of game.workshop.upgrades) {
+      const prices = (upgrade.prices ?? []).map((price) => ({ ...price }));
+      if (game.challenges.isActive("unicornTears")) {
+        const multiplier = game.getEffect("workshopTearsPricesChallenge");
+        if (multiplier > 0) {
+          const weight = game.challenges
+            .getChallenge("unicornTears")
+            .sumPricesWeighted(prices);
+          if (weight < 1e6) {
+            if (weight > 0) {
+              prices.push({
+                name: "unicorns",
+                val: Math.ceil(Math.pow(weight, 2 / 3) * multiplier),
+              });
+            }
+          } else if (weight < 1e8) {
+            prices.push({
+              name: "tears",
+              val: Math.ceil(((weight - 990000) / 1000) * multiplier),
+            });
+          } else {
+            prices.push({
+              name: "tears",
+              val: Math.ceil((Math.log10(weight) - 7) * 100000 * multiplier),
+            });
+          }
+        }
+      }
+      this.store(
+        `upg:${upgrade.name}`,
+        game.village.getEffectLeader("scientist", prices),
+      );
+    }
     this.storeRows("zebra", game.workshop.zebraUpgrades);
 
     for (const craft of game.workshop.crafts) {
@@ -128,7 +160,18 @@ export class FulfillmentManager {
       );
     }
 
-    this.storeRows("zu", game.religion.zigguratUpgrades);
+    for (const upgrade of game.religion.zigguratUpgrades) {
+      const ivoryRatio = Math.max(
+        (upgrade.priceRatio || 1) + game.getEffect("zigguratIvoryPriceRatio"),
+        1,
+      );
+      this.store(
+        `zu:${upgrade.name}`,
+        this.stackablePrices(upgrade, (name, ratio) =>
+          name == "ivory" ? ivoryRatio : ratio,
+        ),
+      );
+    }
 
     for (const upgrade of game.religion.transcendenceUpgrades) {
       this.store(`tu:${upgrade.name}`, this.stackablePrices(upgrade));
@@ -143,10 +186,49 @@ export class FulfillmentManager {
       this.store(`pact:${pact.name}`, prices);
     }
 
-    this.storeRows("program", game.space.programs);
+    for (const program of game.space.programs) {
+      const prices = (program.prices ?? []).map((price) => ({ ...price }));
+      for (const price of prices) {
+        if (price.name == "oil") {
+          price.val *=
+            1 - game.getLimitedDR(game.getEffect("oilReductionRatio"), 0.75);
+        }
+        if (price.name == "manpower") {
+          price.val *=
+            1 -
+            game.getLimitedDR(game.getEffect("catpowerReductionRatio"), 0.75);
+        }
+      }
+      if (
+        game.challenges.isActive("blackSky") &&
+        program.name == "orbitalLaunch"
+      ) {
+        for (const price of prices) {
+          price.val *= price.name == "starchart" ? 0 : 11;
+        }
+      }
+      this.store(`program:${program.name}`, prices);
+    }
 
     for (const planet of game.space.planets) {
-      this.storeRows("spaceBld", planet.buildings ?? []);
+      for (const building of planet.buildings ?? []) {
+        if (!building.prices) {
+          continue;
+        }
+        const prices = this.stackablePrices(building, (name) =>
+          name == "oil" ? 1.05 : building.priceRatio || 1.15,
+        );
+        const reduction = game.getLimitedDR(
+          game.getEffect("oilReductionRatio"),
+          0.75,
+        );
+        for (const price of prices) {
+          if (price.name == "oil") {
+            price.val *= 1 - reduction;
+          }
+        }
+        this.store(`spaceBld:${building.name}`, prices);
+      }
     }
 
     for (const upgrade of game.time.chronoforgeUpgrades) {
@@ -194,7 +276,10 @@ export class FulfillmentManager {
     ]);
   }
 
-  private stackablePrices(row: StackableRow): ResourcePrice[] {
+  private stackablePrices(
+    row: StackableRow,
+    lineRatioFor?: (name: ResourceName, ratio: number) => number,
+  ): ResourcePrice[] {
     const ratio = row.priceRatio || 1;
     const priceModifier =
       1 -
@@ -211,7 +296,11 @@ export class FulfillmentManager {
           this.game.getEffect(price.name + "CostReduction"),
           1,
         );
-      const lineRatio = row.priceRules ? price.priceRatio || ratio : ratio;
+      const lineRatio = lineRatioFor
+        ? lineRatioFor(price.name, ratio)
+        : row.priceRules
+          ? price.priceRatio || ratio
+          : ratio;
 
       prices.push({
         name: price.name,

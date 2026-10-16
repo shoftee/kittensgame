@@ -176,16 +176,16 @@ describe("FulfillmentManager", () => {
       };
       game.religion = {
         religionUpgrades: [
-          { name: "theology", val: 0, prices: [{ name: "faith", val: 25 }] },
+          { name: "solarchant", val: 0, prices: [{ name: "faith", val: 25 }] },
         ],
         zigguratUpgrades: [
-          { name: "crated", prices: [{ name: "gold", val: 5 }] },
+          { name: "unicornTomb", prices: [{ name: "ivory", val: 500 }] },
         ],
         transcendenceUpgrades: [
           {
-            name: "sacredKings",
+            name: "blackObelisk",
             val: 0,
-            prices: [{ name: "unicorns", val: 5 }],
+            prices: [{ name: "relic", val: 5 }],
           },
         ],
         pactsManager: {
@@ -205,9 +205,12 @@ describe("FulfillmentManager", () => {
         ],
         planets: [
           {
-            name: "liar",
+            name: "cath",
             buildings: [
-              { name: "missionControl", prices: [{ name: "oil", val: 100 }] },
+              {
+                name: "spaceElevator",
+                prices: [{ name: "titanium", val: 100 }],
+              },
             ],
           },
         ],
@@ -246,12 +249,12 @@ describe("FulfillmentManager", () => {
         "upg:saw",
         "zebra:zebraCircus",
         "craft:panels",
-        "ru:theology",
-        "zu:crated",
-        "tu:sacredKings",
+        "ru:solarchant",
+        "zu:unicornTomb",
+        "tu:blackObelisk",
         "pact:pactOfCleansing",
         "program:orbitalLaunch",
-        "spaceBld:missionControl",
+        "spaceBld:spaceElevator",
         "cfu:nanohands",
         "vsu:cryochambers",
         "embassy:sharks",
@@ -371,7 +374,7 @@ describe("FulfillmentManager", () => {
 
       manager.update();
 
-      expect(manager.get("ru:theology").lines[0].val).toBeCloseTo(
+      expect(manager.get("ru:solarchant").lines[0].val).toBeCloseTo(
         25 * Math.pow(1.5, 2) * 0.9,
       );
     });
@@ -395,6 +398,97 @@ describe("FulfillmentManager", () => {
       manager.update();
 
       expect(manager.get("vsu:cryochambers").lines[0].val).toBeCloseTo(250);
+    });
+
+    it("raises the ziggurat ivory price by the ivory ratio", () => {
+      const row = game.religion.zigguratUpgrades[0];
+      row.val = 2;
+      row.prices = [
+        { name: "ivory", val: 100 },
+        { name: "catnip", val: 10 },
+      ];
+      game.getEffect.mockImplementation((name) =>
+        name === "zigguratIvoryPriceRatio" ? 0.5 : 0,
+      );
+
+      manager.update();
+
+      const lines = manager.get("zu:unicornTomb").lines;
+      expect(lines[0].val).toBeCloseTo(100 * Math.pow(1.5, 2));
+      expect(lines[1].val).toBeCloseTo(10);
+    });
+
+    it("scales space building prices and discounts oil", () => {
+      const row = game.space.planets[0].buildings[0];
+      row.val = 1;
+      row.prices = [
+        { name: "oil", val: 100 },
+        { name: "ship", val: 10 },
+      ];
+      game.getEffect.mockImplementation((name) =>
+        name === "oilReductionRatio" ? 0.5 : 0,
+      );
+
+      manager.update();
+
+      const lines = manager.get("spaceBld:spaceElevator").lines;
+      expect(lines[0].val).toBeCloseTo(100 * 1.05 * 0.5);
+      expect(lines[1].val).toBeCloseTo(10 * 1.15);
+    });
+
+    it("reduces program oil and manpower prices", () => {
+      game.space.programs[0].prices = [
+        { name: "oil", val: 100 },
+        { name: "manpower", val: 100 },
+      ];
+      game.getEffect.mockImplementation((name) =>
+        name === "oilReductionRatio"
+          ? 0.5
+          : name === "catpowerReductionRatio"
+            ? 0.2
+            : 0,
+      );
+
+      manager.update();
+
+      const lines = manager.get("program:orbitalLaunch").lines;
+      expect(lines[0].val).toBeCloseTo(50);
+      expect(lines[1].val).toBeCloseTo(80);
+    });
+
+    it("inflates orbitalLaunch prices in the black sky challenge", () => {
+      game.challenges.isActive.mockImplementation(
+        (challenge) => challenge === "blackSky",
+      );
+      game.space.programs[0].prices = [
+        { name: "starchart", val: 100 },
+        { name: "oil", val: 100 },
+      ];
+
+      manager.update();
+
+      const lines = manager.get("program:orbitalLaunch").lines;
+      expect(lines[0].val).toBe(0);
+      expect(lines[1].val).toBe(1100);
+    });
+
+    it("adds unicorn tears challenge prices to workshop upgrades", () => {
+      game.challenges.isActive.mockImplementation(
+        (challenge) => challenge === "unicornTears",
+      );
+      game.challenges.getChallenge = jest.fn(() => ({
+        sumPricesWeighted: jest.fn(() => 1e4),
+      }));
+      game.getEffect.mockImplementation((name) =>
+        name === "workshopTearsPricesChallenge" ? 0.5 : 0,
+      );
+
+      manager.update();
+
+      expect(manager.get("upg:saw").lines[1]).toMatchObject({
+        name: "unicorns",
+        val: Math.ceil(Math.pow(1e4, 2 / 3) * 0.5),
+      });
     });
 
     it("scales policy prices by policyFakeBought", () => {

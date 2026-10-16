@@ -48,9 +48,11 @@ describe("getRecipeKey", () => {
     expect(keyFor(ReligionBtnController, meta("goldenSpire"))).toBe(
       "ru:goldenSpire",
     );
-    expect(keyFor(ZigguratBtnController, meta("crated"))).toBe("zu:crated");
-    expect(keyFor(TranscendenceBtnController, meta("sacredKings"))).toBe(
-      "tu:sacredKings",
+    expect(keyFor(ZigguratBtnController, meta("unicornTomb"))).toBe(
+      "zu:unicornTomb",
+    );
+    expect(keyFor(TranscendenceBtnController, meta("blackObelisk"))).toBe(
+      "tu:blackObelisk",
     );
     expect(keyFor(PactsBtnController, meta("pactOfCleansing"))).toBe(
       "pact:pactOfCleansing",
