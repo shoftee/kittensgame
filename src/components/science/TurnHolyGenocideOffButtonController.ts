@@ -18,10 +18,4 @@ export class TurnHolyGenocideOffButtonController extends ButtonController {
       this.game.religion.activeHolyGenocide > 0 ||
       Number(this.game.religion.getTU("holyGenocide").on) > 0;
   }
-
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
 }

@@ -30,10 +30,4 @@ export class PraiseBtnController extends ButtonController {
   clickHandler(_model: ButtonModel, _event: Event): void {
     this.game.religion.praise();
   }
-
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
 }

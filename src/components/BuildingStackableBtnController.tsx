@@ -54,20 +54,8 @@ export abstract class BuildingStackableBtnController<
     return model;
   }
 
-  fetchExtendedModel(model: M): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: M): string | undefined {
-    return super.getDescription(model);
-  }
-
   getLabel(model: M): string | undefined {
     return model.metadata.label;
-  }
-
-  getLinks(model: M): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
   }
 
   getName(model: M): React.ReactNode {

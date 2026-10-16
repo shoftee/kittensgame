@@ -16,10 +16,6 @@ export abstract class TransformBtnController extends ButtonController<
     return result;
   }
 
-  hasResources(model: TransformBtnModel, prices?: ResourcePrice[]): boolean {
-    return super.hasResources(model, prices);
-  }
-
   fetchModel(options: ButtonOptions): TransformBtnModel {
     const model = super.fetchModel(options);
     model.fifthLink = this._newLink(model, 5);

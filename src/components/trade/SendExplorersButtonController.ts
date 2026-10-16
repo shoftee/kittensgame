@@ -45,10 +45,4 @@ export class SendExplorersButtonController extends ButtonController {
     }
     this.game.render();
   }
-
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
 }

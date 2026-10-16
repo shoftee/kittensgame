@@ -16,10 +16,4 @@ export class BurnParagonBtnController extends ButtonController {
   updateVisible(model: ButtonModel): void {
     model.visible = this.game.resPool.get("paragon").value > 0;
   }
-
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
 }

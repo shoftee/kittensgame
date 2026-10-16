@@ -160,8 +160,4 @@ export abstract class NotStackableBtnController<
     model.hasResourceHover = true;
     return model;
   }
-
-  getLinks(model: M): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
 }

@@ -29,10 +29,4 @@ export class GatherCatnipButtonController extends ButtonController {
       reason: "item-is-free",
     };
   }
-
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
 }
