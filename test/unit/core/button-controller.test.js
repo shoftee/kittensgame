@@ -107,6 +107,28 @@ describe("ButtonController", () => {
       controller.updateEnabled(model);
       expect(model.highlightUnavailable).toBe(true);
     });
+
+    it("flags resourceIsLimited when storage caps the price", () => {
+      game.opts.highlightUnavailable = true;
+      game.resPool.isStorageLimited.mockReturnValue(true);
+      const model = { prices: [{ name: "wood", val: 10 }] };
+      jest.spyOn(controller, "hasResources").mockReturnValue(false);
+
+      controller.updateEnabled(model);
+
+      expect(model.resourceIsLimited).toBe(true);
+      expect(game.resPool.isStorageLimited).toHaveBeenCalledWith(model.prices);
+    });
+
+    it("leaves resourceIsLimited unset when highlightUnavailable is off", () => {
+      game.opts.highlightUnavailable = false;
+      const model = { prices: [{ name: "wood", val: 10 }] };
+      jest.spyOn(controller, "hasResources").mockReturnValue(false);
+
+      controller.updateEnabled(model);
+
+      expect(model.resourceIsLimited).toBeUndefined();
+    });
   });
 
   describe("updateVisible", () => {
