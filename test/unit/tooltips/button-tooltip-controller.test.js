@@ -85,6 +85,27 @@ describe("ButtonTooltipController", () => {
   });
 
   describe("buildPriceLineModel", () => {
+    it("converts tick eta to seconds at display time", () => {
+      game.resPool.get.mockReturnValue({
+        name: "wood",
+        title: "Wood",
+        value: 40,
+        maxValue: 1000,
+        craftable: false,
+      });
+      game.getResourcePerTick.mockReturnValue(2);
+      game.getTicksPerSecondUI.mockReturnValue(2);
+      game.toDisplaySeconds.mockImplementation((s) => "[" + s + "]");
+
+      const line = tooltip.buildPriceLineModel(
+        { name: "wood", val: 100 },
+        false,
+      );
+
+      // 60 short at 2/tick = 30 ticks; 2 UI ticks per second -> 15s
+      expect(line.displayValue).toContain("[15]");
+    });
+
     it("shows an asterisk for infinity-valued prices", () => {
       game.resPool.get.mockReturnValue({
         name: "minerals",

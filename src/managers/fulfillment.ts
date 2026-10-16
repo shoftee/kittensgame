@@ -105,14 +105,10 @@ export class FulfillmentManager {
           (engineersConsumed[res.name] || 0) +
           engineersProduced;
         if (deltaPerTick > 0) {
-          eta =
-            (val - res.value) /
-            (deltaPerTick * this.game.getTicksPerSecondUI());
+          eta = (val - res.value) / deltaPerTick;
           if (engineersProduced) {
             const countdown =
-              1 /
-              (this.game.workshop.getEffectEngineer(res.name, false) *
-                this.game.getTicksPerSecondUI());
+              1 / this.game.workshop.getEffectEngineer(res.name, false);
             eta = Math.ceil(eta / countdown) * countdown;
           }
         }

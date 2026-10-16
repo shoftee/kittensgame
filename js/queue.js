@@ -119,14 +119,11 @@ class QueueManager {
     if (never) {
       return [0, false];
     }
-    const etaSec = fulfillment.lines.reduce(
+    const etaTicks = fulfillment.lines.reduce(
       (max, line) => Math.max(max, line.eta),
       0,
     );
-    const etaDays = Math.ceil(
-      (etaSec * this.game.getTicksPerSecondUI()) /
-        this.game.calendar.ticksPerDay,
-    );
+    const etaDays = Math.ceil(etaTicks / this.game.calendar.ticksPerDay);
     return [etaDays, true];
   }
 

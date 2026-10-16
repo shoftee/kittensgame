@@ -90,14 +90,14 @@ describe("FulfillmentManager", () => {
       expect(f.lines[0].baseValOverCap).toBe(false);
     });
 
-    it("computes eta from the per-tick rate when short", () => {
+    it("computes eta in ticks, independent of the UI rate", () => {
       setRes("wood", { value: 40 });
       game.getResourcePerTick.mockReturnValue(2);
       game.getTicksPerSecondUI.mockReturnValue(2);
 
       const f = manager.computePriceFulfillment([{ name: "wood", val: 100 }]);
 
-      expect(f.lines[0].eta).toBe(15);
+      expect(f.lines[0].eta).toBe(30);
     });
 
     it("leaves eta at zero when enough or when the rate is not positive", () => {
@@ -118,7 +118,6 @@ describe("FulfillmentManager", () => {
     it("adds engineer production and consumption to the rate", () => {
       setRes("wood", { value: 40 });
       game.getResourcePerTick.mockReturnValue(2);
-      game.getTicksPerSecondUI.mockReturnValue(2);
       game.workshop.getConsumptionEngineers.mockReturnValue({ wood: -1 });
       game.workshop.getEffectEngineer.mockImplementation((name, afterCraft) =>
         afterCraft ? 4 : 0.5,
@@ -126,8 +125,8 @@ describe("FulfillmentManager", () => {
 
       const f = manager.computePriceFulfillment([{ name: "wood", val: 100 }]);
 
-      // delta = 2 - 1 + 4 = 5; cycle = 1 tick = 0.5s; eta = 60 / (5 * 2) = 6
-      expect(f.lines[0].eta).toBe(6);
+      // delta = 2 - 1 + 4 = 5; cycle = 2 ticks; eta = 60 / 5 = 12
+      expect(f.lines[0].eta).toBe(12);
     });
 
     it("leaves eta at zero when engineers net the rate down", () => {
@@ -143,15 +142,14 @@ describe("FulfillmentManager", () => {
     it("rounds eta up to the next engineer craft cycle", () => {
       setRes("wood", { value: 40 });
       game.getResourcePerTick.mockReturnValue(2);
-      game.getTicksPerSecondUI.mockReturnValue(2);
       game.workshop.getEffectEngineer.mockImplementation((name, afterCraft) =>
         afterCraft ? 3 : 0.1,
       );
 
       const f = manager.computePriceFulfillment([{ name: "wood", val: 100 }]);
 
-      // raw eta = 60 / (5 * 2) = 6s; cycle = 10 ticks = 5s -> ceil to 10
-      expect(f.lines[0].eta).toBe(10);
+      // raw eta = 60 / 5 = 12 ticks; cycle = 10 ticks -> ceil to 20
+      expect(f.lines[0].eta).toBe(20);
     });
 
     it("is affordable only when every line is enough", () => {

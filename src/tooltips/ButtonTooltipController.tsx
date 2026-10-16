@@ -189,16 +189,15 @@ export class ButtonTooltipController {
       line.baseValOverCap;
     const asterisk = hasLimitIssue ? "*" : "";
 
-    let displayValue =
-      line.enough || simplePrices
-        ? game.getDisplayValueExt(price.val)
-        : game.getDisplayValueExt(line.have) +
-          " / " +
-          game.getDisplayValueExt(price.val) +
-          asterisk;
-    let eta = 0;
-    if (!line.enough && !simplePrices) {
-      eta = line.eta;
+    const detailed = !line.enough && !simplePrices;
+    let displayValue = detailed
+      ? game.getDisplayValueExt(line.have) +
+        " / " +
+        game.getDisplayValueExt(price.val) +
+        asterisk
+      : game.getDisplayValueExt(price.val);
+    if (detailed) {
+      const eta = line.eta / game.getTicksPerSecondUI();
       if (eta >= 1) {
         displayValue += " (" + game.toDisplaySeconds(eta) + ")";
       }
@@ -217,7 +216,7 @@ export class ButtonTooltipController {
       indent: indent,
     };
 
-    if (!line.enough && res.craftable && !simplePrices && res.name != "wood") {
+    if (detailed && res.craftable && res.name != "wood") {
       const craft = game.workshop.getCraft(res.name as CraftName);
       const diff = line.shortfall;
 
