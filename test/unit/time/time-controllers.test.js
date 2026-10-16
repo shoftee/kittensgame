@@ -440,14 +440,13 @@ describe("VoidSpaceBtnController", () => {
     expect(controller.getType()).toBe("voidSpace");
   });
 
-  it("caches the void-space upgrade metadata on the model", () => {
+  it("looks the void-space upgrade up by id", () => {
     const meta = vsu("cryochambers");
     game.time.getVSU.mockReturnValue(meta);
     const model = { options: { id: "cryochambers" } };
 
     expect(controller.getMetadata(model)).toBe(meta);
-    expect(controller.getMetadata(model)).toBe(meta);
-    expect(game.time.getVSU).toHaveBeenCalledTimes(1);
+    expect(game.time.getVSU).toHaveBeenCalledWith("cryochambers");
   });
 
   it("shows the built/running split for partially-on cryochambers", () => {

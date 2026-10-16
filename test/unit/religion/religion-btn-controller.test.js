@@ -49,14 +49,13 @@ describe("ReligionBtnController", () => {
   });
 
   describe("getMetadata", () => {
-    it("caches the RU metadata on the model", () => {
+    it("looks the RU up by id", () => {
       const meta = ruModel().metadata;
       game.religion.getRU.mockReturnValue(meta);
       const model = { options: { id: "sanctuary" } };
 
       expect(controller.getMetadata(model)).toBe(meta);
-      expect(controller.getMetadata(model)).toBe(meta);
-      expect(game.religion.getRU).toHaveBeenCalledTimes(1);
+      expect(game.religion.getRU).toHaveBeenCalledWith("sanctuary");
     });
   });
 

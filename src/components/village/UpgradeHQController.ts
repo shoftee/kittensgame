@@ -1,24 +1,21 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
 export class UpgradeHQController extends BuildingStackableBtnController<
-  UpgradeHQBtnModel,
+  BuildingBtnModel,
   UpgradeHQMetadata
 > {
   getMetaChangedEvent(): undefined {
     return undefined;
   }
 
-  getMetadata(model: UpgradeHQBtnModel): UpgradeHQMetadata {
+  getMetadata(_model: BuildingBtnModel): UpgradeHQMetadata {
     const map = this.game.village.map;
-    if (!model.metaCached) {
-      model.metaCached = {
-        name: "upgradeHQ",
-        label: $I("village.btn.upgradeHQ"),
-        val: map.hqLevel,
-        on: map.hqLevel,
-      };
-    }
-    return model.metaCached;
+    return {
+      name: "upgradeHQ",
+      label: $I("village.btn.upgradeHQ"),
+      val: map.hqLevel,
+      on: map.hqLevel,
+    };
   }
 
   getDescription(_model: ButtonModel): string {
@@ -33,12 +30,12 @@ export class UpgradeHQController extends BuildingStackableBtnController<
     return prices;
   }
 
-  buyItem(model: UpgradeHQBtnModel, event?: Event): BuyItemResult {
+  buyItem(model: BuildingBtnModel, event?: Event): BuyItemResult {
     this.game.ui.render();
     return super.buyItem(model, event);
   }
 
-  incrementValue(model: UpgradeHQBtnModel): void {
+  incrementValue(model: BuildingBtnModel): void {
     super.incrementValue(model);
     this.game.village.map.hqLevel++;
   }

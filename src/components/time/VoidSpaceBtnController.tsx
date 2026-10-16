@@ -5,10 +5,7 @@ export class VoidSpaceBtnController extends BuildingStackableBtnController<
   VoidSpaceUpgradeMetadata
 > {
   getMetadata(model: VoidSpaceBtnModel): VoidSpaceUpgradeMetadata {
-    if (!model.metaCached) {
-      model.metaCached = this.game.time.getVSU(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.time.getVSU(model.options.id);
   }
 
   getType(): "voidSpace" {

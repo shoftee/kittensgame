@@ -18,14 +18,13 @@ describe("PrestigeBtnController", () => {
     expect(typeof PrestigeBtnController).toBe("function");
   });
 
-  it("caches the perk metadata on the model", () => {
+  it("looks the perk up by id", () => {
     const perk = { name: "huntingArmor", unlocked: true, researched: false };
     game.prestige.getPerk.mockReturnValue(perk);
     const model = { options: { id: "huntingArmor" } };
 
     expect(controller.getMetadata(model)).toBe(perk);
-    expect(controller.getMetadata(model)).toBe(perk);
-    expect(game.prestige.getPerk).toHaveBeenCalledTimes(1);
+    expect(game.prestige.getPerk).toHaveBeenCalledWith("huntingArmor");
   });
 
   it("buys the perk through the inherited stackable flow once metaphysics is researched", () => {

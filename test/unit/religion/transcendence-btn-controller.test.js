@@ -36,15 +36,5 @@ describe("TranscendenceBtnController", () => {
       expect(controller.getMetadata(model)).toBe(metadata);
       expect(game.religion.getTU).toHaveBeenCalledWith("blackObelisk");
     });
-
-    it("caches the metadata on the model", () => {
-      const model = { options: { id: "blackObelisk" } };
-
-      controller.getMetadata(model);
-      controller.getMetadata(model);
-
-      expect(game.religion.getTU).toHaveBeenCalledTimes(1);
-      expect(model.metaCached).toEqual({ name: "blackObelisk" });
-    });
   });
 });

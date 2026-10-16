@@ -36,14 +36,13 @@ describe("com.nuclearunicorn.game.ui.UpgradeButtonController", () => {
   });
 
   describe("getMetadata", () => {
-    it("caches the upgrade metadata from game.workshop", () => {
+    it("reads the upgrade metadata from game.workshop", () => {
       const upgrade = { name: "carbonSequestration", unlocked: true };
       game.workshop.get.mockReturnValue(upgrade);
       const model = { options: { id: "carbonSequestration" } };
 
       expect(controller.getMetadata(model)).toBe(upgrade);
-      expect(controller.getMetadata(model)).toBe(upgrade);
-      expect(game.workshop.get).toHaveBeenCalledTimes(1);
+      expect(game.workshop.get).toHaveBeenCalledWith("carbonSequestration");
     });
   });
 

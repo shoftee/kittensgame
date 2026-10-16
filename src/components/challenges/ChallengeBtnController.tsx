@@ -17,10 +17,7 @@ export class ChallengeBtnController extends MetadataBtnController<
   }
 
   getMetadata(model: ChallengeBtnModel): Challenge {
-    if (!model.metaCached) {
-      model.metaCached = this.game.challenges.getChallenge(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.challenges.getChallenge(model.options.id);
   }
 
   getDescription(model: ChallengeBtnModel): string {

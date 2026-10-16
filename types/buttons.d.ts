@@ -43,7 +43,6 @@ interface ChallengeBtnOptions extends ButtonOptions {
 
 /** The embassy button's model with its pin toggle link. */
 interface EmbassyBtnModel extends BuildingBtnModel<EmbassyTooltipOptions> {
-  metaCached?: EmbassyMetadata;
   pinLink: ButtonSegmentModel;
   isInQueue: boolean;
 }
@@ -125,7 +124,6 @@ interface MetadataButtonModel<
   Meta = any,
 > extends ButtonModel<O> {
   metadata: Meta;
-  metaCached?: Meta;
 }
 
 /** Model fields the building-button controllers attach in fetchModel. */
@@ -180,7 +178,6 @@ interface SpaceProgramBtnModel<
   O extends SpaceProgramBtnOptions = SpaceProgramBtnOptions,
 > extends BuildingBtnModel<O> {
   metadata: SpaceUpgradeMetadata;
-  metaCached?: SpaceUpgradeMetadata;
 }
 
 interface PlanetBuildingBtnOptions extends ButtonOptions {
@@ -191,7 +188,6 @@ interface PlanetBuildingBtnModel<
   O extends PlanetBuildingBtnOptions = PlanetBuildingBtnOptions,
 > extends BuildingBtnModel<O> {
   metadata: SpaceBuilding;
-  metaCached?: SpaceBuilding;
 }
 
 interface ChronoforgeBtnOptions extends ButtonOptions {
@@ -202,7 +198,6 @@ interface ChronoforgeBtnModel<
   O extends ChronoforgeBtnOptions = ChronoforgeBtnOptions,
 > extends BuildingBtnModel<O> {
   metadata: ChronoforgeUpgradeMetadata;
-  metaCached?: ChronoforgeUpgradeMetadata;
 }
 
 interface VoidSpaceBtnOptions extends ButtonOptions {
@@ -213,7 +208,6 @@ interface VoidSpaceBtnModel<
   O extends VoidSpaceBtnOptions = VoidSpaceBtnOptions,
 > extends BuildingBtnModel<O> {
   metadata: VoidSpaceUpgradeMetadata;
-  metaCached?: VoidSpaceUpgradeMetadata;
 }
 
 interface RefineCatnipButtonOptions extends ButtonOptions {
@@ -241,13 +235,8 @@ interface UpgradeHQMetadata {
   on: number;
 }
 
-interface UpgradeHQBtnModel extends BuildingBtnModel {
-  metaCached?: UpgradeHQMetadata;
-}
-
-/** ZigguratBtnController's model, with its cached ziggurat upgrade row. */
+/** ZigguratBtnController's model, with its ziggurat upgrade row. */
 interface ZigguratBtnModel extends BuildingBtnModel<ZigguratButtonOptions> {
-  metaCached?: ZigguratUpgradeMetadata;
   metadata: ZigguratUpgradeMetadata;
 }
 
@@ -255,9 +244,8 @@ interface ReligionButtonOptions extends ButtonOptions {
   id: ReligionUpgradeName;
 }
 
-/** ReligionBtnController's model, with its cached religion upgrade row. */
+/** ReligionBtnController's model, with its religion upgrade row. */
 interface ReligionBtnModel extends BuildingBtnModel<ReligionButtonOptions> {
-  metaCached?: ReligionUpgradeMetadata;
   metadata: ReligionUpgradeMetadata;
 }
 
@@ -270,7 +258,6 @@ interface UpgradeButtonOptions extends ButtonOptions {
 }
 
 interface UpgradeBtnModel extends ButtonModel<UpgradeButtonOptions> {
-  metaCached?: WorkshopUpgradeMetadata;
   metadata: WorkshopUpgradeMetadata;
 }
 
@@ -279,7 +266,6 @@ interface ZebraUpgradeOptions extends ButtonOptions {
 }
 
 interface ZebraUpgradeBtnModel extends ButtonModel<ZebraUpgradeOptions> {
-  metaCached?: ZebraUpgradeMetadata;
   metadata: ZebraUpgradeMetadata;
 }
 
@@ -303,7 +289,6 @@ interface UpgradeBtnMetadata {
 }
 
 interface TechBtnModel extends ButtonModel<TechButtonOptions> {
-  metaCached?: Tech;
   metadata: Tech;
 }
 
@@ -312,7 +297,6 @@ interface PolicyButtonOptions extends ButtonOptions {
 }
 
 interface PolicyBtnModel extends ButtonModel<PolicyButtonOptions> {
-  metaCached?: Policy;
   metadata: Policy;
 }
 
@@ -363,7 +347,6 @@ interface TranscendenceButtonOptions extends ButtonOptions {
 }
 
 interface TranscendenceBtnModel extends BuildingBtnModel<TranscendenceButtonOptions> {
-  metaCached?: TranscendenceUpgradeMetadata;
   metadata: TranscendenceUpgradeMetadata;
 }
 

@@ -54,14 +54,13 @@ describe("ChronoforgeBtnController", () => {
   });
 
   describe("getMetadata", () => {
-    it("caches the CFU metadata on the model", () => {
+    it("looks the CFU up by id", () => {
       const meta = cfuModel().metadata;
       game.time.getCFU.mockReturnValue(meta);
       const model = { options: { id: "blastFurnace" } };
 
       expect(controller.getMetadata(model)).toBe(meta);
-      expect(controller.getMetadata(model)).toBe(meta);
-      expect(game.time.getCFU).toHaveBeenCalledTimes(1);
+      expect(game.time.getCFU).toHaveBeenCalledWith("blastFurnace");
     });
   });
 

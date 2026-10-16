@@ -5,10 +5,7 @@ export class PrestigeBtnController extends NotStackableBtnController<
   PrestigeBtnModel
 > {
   getMetadata(model: PrestigeBtnModel): UpgradeMetadata {
-    if (!model.metaCached) {
-      model.metaCached = this.game.prestige.getPerk(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.prestige.getPerk(model.options.id);
   }
 
   buyItem(model: PrestigeBtnModel, event?: Event): BuyItemResult {
@@ -35,6 +32,5 @@ export class PrestigeBtnController extends NotStackableBtnController<
 }
 
 interface PrestigeBtnModel extends ButtonModel<PrestigeButtonOptions> {
-  metaCached?: UpgradeMetadata;
   metadata: UpgradeMetadata;
 }

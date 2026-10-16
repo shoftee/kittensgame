@@ -126,13 +126,14 @@ describe("EmbassyButtonController", () => {
       expect(meta.label).toBe("$trade.embassy.queue.item$[Sharks]");
     });
 
-    it("caches the metadata", () => {
-      const model = {
-        options: { race: { title: "Sharks", embassyLevel: 0 } },
-      };
-      const first = controller.getMetadata(model);
-      const second = controller.getMetadata(model);
-      expect(second).toBe(first);
+    it("rebuilds the metadata when the embassy level changes", () => {
+      const race = { title: "Sharks", embassyLevel: 0 };
+      const model = { options: { race } };
+
+      controller.getMetadata(model);
+      race.embassyLevel = 2;
+
+      expect(controller.getMetadata(model).val).toBe(2);
     });
   });
 

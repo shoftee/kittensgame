@@ -54,14 +54,13 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
   });
 
   describe("getMetadata", () => {
-    it("caches the pact metadata on the model", () => {
+    it("looks the pact up by id", () => {
       const meta = pactModel().metadata;
       game.religion.getPact.mockReturnValue(meta);
       const model = { options: { id: "pactOfCleansing" } };
 
       expect(controller.getMetadata(model)).toBe(meta);
-      expect(controller.getMetadata(model)).toBe(meta);
-      expect(game.religion.getPact).toHaveBeenCalledTimes(1);
+      expect(game.religion.getPact).toHaveBeenCalledWith("pactOfCleansing");
     });
   });
 

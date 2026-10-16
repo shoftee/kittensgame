@@ -15,10 +15,7 @@ export class PactsBtnController extends BuildingStackableBtnController<
   }
 
   getMetadata(model: PactBtnModel): Pact {
-    if (!model.metaCached) {
-      model.metaCached = this.game.religion.getPact(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.religion.getPact(model.options.id);
   }
 
   updateEnabled(model: PactBtnModel): void {

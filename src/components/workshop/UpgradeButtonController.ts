@@ -18,10 +18,7 @@ export class UpgradeButtonController extends NotStackableBtnController<
   }
 
   getMetadata(model: UpgradeBtnModel): WorkshopUpgradeMetadata {
-    if (!model.metaCached) {
-      model.metaCached = this.game.workshop.get(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.workshop.get(model.options.id);
   }
 
   getPrices(model: UpgradeBtnModel): ResourcePrice[] {

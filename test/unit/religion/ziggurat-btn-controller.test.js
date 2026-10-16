@@ -27,24 +27,13 @@ describe("ZigguratBtnController", () => {
   });
 
   describe("getMetadata", () => {
-    it("caches the ziggurat row on the model", () => {
+    it("looks the row up by id", () => {
       const row = { name: "unicornTomb", label: "Unicorn Tomb" };
       game.religion.getZU = jest.fn(() => row);
       const model = { options: { id: "unicornTomb" } };
 
       expect(controller.getMetadata(model)).toBe(row);
       expect(game.religion.getZU).toHaveBeenCalledWith("unicornTomb");
-      expect(model.metaCached).toBe(row);
-    });
-
-    it("looks the row up only once per model", () => {
-      game.religion.getZU = jest.fn(() => ({ name: "ivoryTower" }));
-      const model = { options: { id: "ivoryTower" } };
-
-      const first = controller.getMetadata(model);
-
-      expect(controller.getMetadata(model)).toBe(first);
-      expect(game.religion.getZU).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -22,7 +22,7 @@ describe("com.nuclearunicorn.game.ui.ZebraUpgradeButtonController", () => {
     expectRegistered("com.nuclearunicorn.game.ui.ZebraUpgradeButtonController");
   });
 
-  it("caches the zebra upgrade metadata on the model", () => {
+  it("looks the zebra upgrade up by id", () => {
     const upgrade = {
       name: "bloodstoneInstitute",
       unlocked: true,
@@ -32,8 +32,9 @@ describe("com.nuclearunicorn.game.ui.ZebraUpgradeButtonController", () => {
     const model = { options: { id: "bloodstoneInstitute" } };
 
     expect(controller.getMetadata(model)).toBe(upgrade);
-    expect(controller.getMetadata(model)).toBe(upgrade);
-    expect(game.workshop.getZebraUpgrade).toHaveBeenCalledTimes(1);
+    expect(game.workshop.getZebraUpgrade).toHaveBeenCalledWith(
+      "bloodstoneInstitute",
+    );
   });
 
   it("reports its type as zebraUpgrades", () => {

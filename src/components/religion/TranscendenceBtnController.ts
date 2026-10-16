@@ -9,10 +9,7 @@ export class TranscendenceBtnController extends BuildingStackableBtnController<
   }
 
   getMetadata(model: TranscendenceBtnModel): TranscendenceUpgradeMetadata {
-    if (!model.metaCached) {
-      model.metaCached = this.game.religion.getTU(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.religion.getTU(model.options.id);
   }
 }
 

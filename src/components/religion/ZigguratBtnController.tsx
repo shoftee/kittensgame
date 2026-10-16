@@ -13,10 +13,7 @@ export class ZigguratBtnController extends BuildingStackableBtnController<
   }
 
   getMetadata(model: ZigguratBtnModel): ZigguratUpgradeMetadata {
-    if (!model.metaCached) {
-      model.metaCached = this.game.religion.getZU(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.religion.getZU(model.options.id);
   }
 
   getName(model: ZigguratBtnModel): React.ReactNode {

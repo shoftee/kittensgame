@@ -16,19 +16,16 @@ export class EmbassyButtonController extends BuildingStackableBtnController<
   }
 
   getMetadata(model: EmbassyBtnModel): EmbassyMetadata {
-    if (!model.metaCached) {
-      const race = model.options.race;
-      model.metaCached = {
-        name: race.name,
-        label: model.isInQueue
-          ? $I("trade.embassy.queue.item", [race.title])
-          : $I("trade.embassy.label"),
-        description: $I("trade.embassy.desc"),
-        val: race.embassyLevel,
-        on: race.embassyLevel,
-      };
-    }
-    return model.metaCached;
+    const race = model.options.race;
+    return {
+      name: race.name,
+      label: model.isInQueue
+        ? $I("trade.embassy.queue.item", [race.title])
+        : $I("trade.embassy.label"),
+      description: $I("trade.embassy.desc"),
+      val: race.embassyLevel,
+      on: race.embassyLevel,
+    };
   }
 
   getPrices(model: EmbassyBtnModel): ResourcePrice[] {

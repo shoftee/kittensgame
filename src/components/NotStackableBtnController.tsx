@@ -1,18 +1,12 @@
 import * as React from "react";
 
-import { ButtonController } from "./ButtonController";
-import { ButtonTooltipController } from "../tooltips/ButtonTooltipController";
-import { MetadataTooltipController } from "../tooltips/MetadataTooltipController";
+import { MetadataBtnController } from "./MetadataBtnController";
 import WButtonLabel from "./WButtonLabel";
 
 export abstract class NotStackableBtnController<
   O extends ButtonOptions,
-  M extends ButtonModel<O> & { metadata: UpgradeBtnMetadata },
-> extends ButtonController<O, M> {
-  protected createTooltipController(): ButtonTooltipController {
-    return new MetadataTooltipController();
-  }
-
+  M extends MetadataButtonModel<O, UpgradeBtnMetadata>,
+> extends MetadataBtnController<O, UpgradeBtnMetadata, M> {
   getDescription(model: M): string {
     const meta = model.metadata;
     const description =
@@ -22,10 +16,6 @@ export abstract class NotStackableBtnController<
     } else {
       return description;
     }
-  }
-
-  updateVisible(model: M): void {
-    model.visible = model.metadata.unlocked || this.game.devMode;
   }
 
   getLabel(model: M): string | undefined {
@@ -109,14 +99,6 @@ export abstract class NotStackableBtnController<
 
   getUnlocks(model: M): Record<string, MetaSignal[]> | undefined {
     return model.metadata.unlocks;
-  }
-
-  abstract getMetadata(model: M): UpgradeBtnMetadata;
-
-  initModel(options: O): M {
-    const model = super.initModel(options);
-    model.metadata = this.getMetadata(model);
-    return model;
   }
 
   fetchModel(options: O): M {

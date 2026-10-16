@@ -11,13 +11,11 @@ export class ChronoforgeBtnController extends BuildingStackableBtnController<
   ChronoforgeUpgradeMetadata
 > {
   getMetadata(model: ChronoforgeBtnModel): ChronoforgeUpgradeMetadata {
-    if (!model.metaCached) {
-      model.metaCached = this.game.time.getCFU(model.options.id);
-      if (model.metaCached.tooltipNameMobile) {
-        model.tooltipNameMobile = true;
-      }
+    const meta = this.game.time.getCFU(model.options.id);
+    if (meta.tooltipNameMobile) {
+      model.tooltipNameMobile = true;
     }
-    return model.metaCached;
+    return meta;
   }
 
   getType(): "chronoforge" {

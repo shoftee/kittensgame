@@ -13,10 +13,7 @@ export class ReligionBtnController extends BuildingStackableBtnController<
   }
 
   getMetadata(model: ReligionBtnModel): ReligionUpgradeMetadata {
-    if (!model.metaCached) {
-      model.metaCached = this.game.religion.getRU(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.religion.getRU(model.options.id);
   }
 
   hasSellLink(model: ReligionBtnModel): boolean {

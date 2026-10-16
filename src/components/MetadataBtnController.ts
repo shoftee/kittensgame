@@ -4,7 +4,7 @@ import { MetadataTooltipController } from "../tooltips/MetadataTooltipController
 
 export abstract class MetadataBtnController<
   O extends ButtonOptions,
-  Meta extends MetadataSource,
+  Meta extends Partial<MetadataSource>,
   M extends MetadataButtonModel<O, Meta> = MetadataButtonModel<O, Meta>,
 > extends ButtonController<O, M> {
   protected createTooltipController(): ButtonTooltipController {

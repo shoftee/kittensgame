@@ -14,10 +14,7 @@ export class ZebraUpgradeButtonController extends NotStackableBtnController<
   }
 
   getMetadata(model: ZebraUpgradeBtnModel): ZebraUpgradeMetadata {
-    if (!model.metaCached) {
-      model.metaCached = this.game.workshop.getZebraUpgrade(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.workshop.getZebraUpgrade(model.options.id);
   }
 
   getType(): "zebraUpgrades" {

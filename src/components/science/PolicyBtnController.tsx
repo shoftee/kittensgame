@@ -22,10 +22,7 @@ export class PolicyBtnController extends NotStackableBtnController<
   }
 
   getMetadata(model: PolicyBtnModel): Policy {
-    if (!model.metaCached) {
-      model.metaCached = this.game.science.getPolicy(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.science.getPolicy(model.options.id);
   }
 
   getLabel(model: PolicyBtnModel): string {

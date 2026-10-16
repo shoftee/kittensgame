@@ -2,13 +2,11 @@ import { BuildingStackableBtnController } from "../BuildingStackableBtnControlle
 
 export class PlanetBuildingBtnController extends BuildingStackableBtnController<PlanetBuildingBtnModel> {
   getMetadata(model: PlanetBuildingBtnModel): SpaceBuilding {
-    if (!model.metaCached) {
-      model.metaCached = this.game.space.getBuilding(model.options.id);
-      if (model.metaCached.tooltipNameMobile) {
-        model.tooltipNameMobile = true;
-      }
+    const meta = this.game.space.getBuilding(model.options.id);
+    if (meta.tooltipNameMobile) {
+      model.tooltipNameMobile = true;
     }
-    return model.metaCached;
+    return meta;
   }
 
   getType(): "spaceBuilding" {

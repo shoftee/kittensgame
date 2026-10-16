@@ -16,10 +16,7 @@ export class TechButtonController extends NotStackableBtnController<
   }
 
   getMetadata(model: TechBtnModel): Tech {
-    if (!model.metaCached) {
-      model.metaCached = this.game.science.get(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.science.get(model.options.id);
   }
 
   getLabel(model: TechBtnModel): string {

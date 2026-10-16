@@ -51,19 +51,6 @@ describe("ChallengeBtnController", () => {
         "testChallenge",
       );
     });
-
-    it("caches metadata on model.metaCached", () => {
-      const challengeMeta = { name: "testChallenge", label: "Test" };
-      game.challenges.getChallenge.mockReturnValue(challengeMeta);
-
-      const model = { options: { id: "testChallenge" } };
-      controller.getMetadata(model);
-      const meta2 = controller.getMetadata(model);
-
-      expect(meta2).toBe(challengeMeta);
-      expect(model.metaCached).toBe(challengeMeta);
-      expect(game.challenges.getChallenge).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe("getDescription", () => {

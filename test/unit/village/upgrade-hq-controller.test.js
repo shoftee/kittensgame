@@ -41,7 +41,7 @@ describe("UpgradeHQController", () => {
   });
 
   describe("getMetadata", () => {
-    it("synthesizes metadata from the map's HQ level and caches it", () => {
+    it("synthesizes metadata from the map's HQ level", () => {
       const model = hqModel();
 
       const meta = controller.getMetadata(model);
@@ -49,10 +49,15 @@ describe("UpgradeHQController", () => {
       expect(meta.label).toContain("$village.btn.upgradeHQ$");
       expect(meta.val).toBe(1);
       expect(meta.on).toBe(1);
+    });
 
-      // Second call returns the cached object, not a new one.
+    it("rebuilds metadata when the HQ level changes", () => {
+      const model = hqModel();
+
+      controller.getMetadata(model);
       game.village.map.hqLevel = 5;
-      expect(controller.getMetadata(model)).toBe(meta);
+
+      expect(controller.getMetadata(model).val).toBe(5);
     });
   });
 
