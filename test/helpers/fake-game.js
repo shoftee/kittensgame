@@ -33,6 +33,8 @@ export function createFakeGame(overrides = {}) {
       get: jest.fn(),
       getCraft: jest.fn(),
       getCraftPrice: jest.fn(),
+      getConsumptionEngineers: jest.fn(() => ({})),
+      getEffectEngineer: jest.fn(() => 0),
     },
     religion: {
       getHasUnlockedUnicornSacrifice: jest.fn(),

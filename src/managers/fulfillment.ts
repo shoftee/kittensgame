@@ -87,6 +87,7 @@ export class FulfillmentManager {
   ): PriceFulfillment {
     const list = prices ?? [];
     const lines: PriceFulfillmentLine[] = [];
+    const engineersConsumed = this.game.workshop.getConsumptionEngineers();
 
     for (const price of list) {
       const res = this.game.resPool.get(price.name);
@@ -95,10 +96,25 @@ export class FulfillmentManager {
 
       let eta = 0;
       if (!enough) {
-        const resPerTick = this.game.getResourcePerTick(res.name, true);
-        if (resPerTick > 0) {
+        const engineersProduced = this.game.workshop.getEffectEngineer(
+          res.name,
+          true,
+        );
+        const deltaPerTick =
+          this.game.getResourcePerTick(res.name, true) +
+          (engineersConsumed[res.name] || 0) +
+          engineersProduced;
+        if (deltaPerTick > 0) {
           eta =
-            (val - res.value) / (resPerTick * this.game.getTicksPerSecondUI());
+            (val - res.value) /
+            (deltaPerTick * this.game.getTicksPerSecondUI());
+          if (engineersProduced) {
+            const countdown =
+              1 /
+              (this.game.workshop.getEffectEngineer(res.name, false) *
+                this.game.getTicksPerSecondUI());
+            eta = Math.ceil(eta / countdown) * countdown;
+          }
         }
       }
 
