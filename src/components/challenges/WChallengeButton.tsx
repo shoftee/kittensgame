@@ -12,7 +12,6 @@ const WChallengeButton: React.FC<{ challenge: Challenge }> = ({
   const controller = usePerMount(() => new ChallengeBtnController(game));
 
   const model = controller.fetchModel({ id: challenge.name });
-  controller.fetchExtendedModel(model);
 
   return (
     <WButton

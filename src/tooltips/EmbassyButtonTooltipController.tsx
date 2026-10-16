@@ -29,7 +29,7 @@ export class EmbassyButtonTooltipController extends ButtonTooltipController {
     }
     // Some aspects of the metadata may have changed, so fetch the latest version of the model:
     const freshModel: ButtonTooltipModel = controller.fetchModel(options);
-    controller.fetchExtendedModel(freshModel);
+    this.extendModel(freshModel);
 
     const prices = freshModel.priceModels;
     const effects = freshModel.effectModels;

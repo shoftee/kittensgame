@@ -22,11 +22,6 @@ export class CrashBcoinButtonController extends ButtonController {
     model.enabled &&= this.game.calendar.getCryptoPrice() > 550;
   }
 
-  fetchExtendedModel(model: ButtonModel): void {
-    model.prices = this.getPrices();
-    super.fetchExtendedModel(model);
-  }
-
   getPrices(): ResourcePrice[] {
     // 0.25 TC/trade × 0.98 trade probability / (5000 UO/trade) × 0.007 UO/tick × 1.75 microwarp bonus × 5 ticks/s × 800 s/year
     let tcPerStandardYear =

@@ -1,4 +1,7 @@
-import type { ButtonController } from "../components/ButtonController";
+import type {
+  ButtonController,
+  PriceSource,
+} from "../components/ButtonController";
 import clsx from "clsx";
 import * as React from "react";
 
@@ -45,7 +48,7 @@ export class ButtonTooltipController {
     // Some aspects of the metadata may have changed,
     // so fetch the latest version of the model:
     model = this.button.fetchModel(model.options);
-    this.button.fetchExtendedModel(model);
+    this.extendModel(model);
 
     const metadata = model.metadata;
     const prices = model.priceModels;
@@ -115,6 +118,158 @@ export class ButtonTooltipController {
         ))}
       </React.Fragment>
     );
+  }
+
+  extendModel(model: ButtonTooltipModel): void {
+    model.priceModels = this.buildPriceModels(model);
+    model.flavor = this.button.getFlavor(model);
+    this.updateEffectModels(model);
+  }
+
+  buildPriceModels(model: ButtonTooltipModel): PriceLineModel[] {
+    const prices = model.prices;
+    const priceModels = [];
+
+    if (prices) {
+      for (let i = 0; i < prices.length; i++) {
+        const price = prices[i];
+        priceModels.push(this.createPriceLineModel(model, price));
+      }
+    }
+    return priceModels;
+  }
+
+  createPriceLineModel(
+    model: ButtonTooltipModel,
+    price: PriceSource,
+  ): PriceLineModel {
+    return this.buildPriceLineModel(price, model.simplePrices);
+  }
+
+  buildPriceLineModel(
+    price: PriceSource,
+    simplePrices?: boolean,
+    indent?: number,
+  ): PriceLineModel {
+    const game = this.game;
+    const res = game.resPool.get(price.name);
+    const hasRes = res.value >= price.val;
+
+    let hasLimitIssue = !!(
+      res.maxValue &&
+      ((price.val > res.maxValue && !indent) ||
+        (price.baseVal as number) > res.maxValue)
+    );
+    if (price.val == Infinity && !indent) {
+      hasLimitIssue = true;
+    }
+    const asterisk = hasLimitIssue ? "*" : "";
+
+    let displayValue =
+      hasRes || simplePrices
+        ? game.getDisplayValueExt(price.val)
+        : game.getDisplayValueExt(res.value) +
+          " / " +
+          game.getDisplayValueExt(price.val) +
+          asterisk;
+    const resPerTick = game.getResourcePerTick(res.name, true);
+    let eta = 0;
+    if (!hasRes && resPerTick > 0 && !simplePrices) {
+      eta = (price.val - res.value) / (resPerTick * game.getTicksPerSecondUI());
+      if (eta >= 1) {
+        displayValue += " (" + game.toDisplaySeconds(eta) + ")";
+      }
+    }
+
+    if (!indent) {
+      indent = 0;
+    }
+
+    const result: PriceLineModel = {
+      title: res.title || res.name,
+      name: price.name,
+      val: price.val,
+      hasResources: hasRes,
+      displayValue: displayValue,
+      indent: indent,
+      eta: eta,
+      hasLimitIssue: hasLimitIssue,
+    };
+
+    if (!hasRes && res.craftable && !simplePrices && res.name != "wood") {
+      const craft = game.workshop.getCraft(res.name as CraftName);
+      const diff = price.val - res.value;
+
+      if (craft.unlocked && isFinite(diff)) {
+        const craftRatio = game.getResCraftRatio(res.name);
+        result.title = "+ " + result.title;
+        const children: PriceLineModel[] = [];
+        result.children = children;
+
+        const components = game.workshop.getCraftPrice(craft);
+        for (const j in components) {
+          let val = Math.ceil((components[j].val * diff) / (1 + craftRatio));
+          const remainder = val % components[j].val;
+          if (remainder != 0 && isFinite(remainder)) {
+            val += components[j].val - remainder;
+          }
+
+          const comp: PriceSource = {
+            name: components[j].name,
+            val: val,
+            baseVal: components[j].val,
+          };
+
+          const compResult = this.buildPriceLineModel(
+            comp,
+            simplePrices,
+            indent + 1,
+          );
+          children.push(compResult);
+        }
+      }
+    }
+
+    return result;
+  }
+
+  updateEffectModels(model: ButtonTooltipModel): void {
+    const effectsList = this.button.getEffects(model);
+    model.effectModels = [];
+    if (!effectsList || Object.keys(effectsList).length === 0) {
+      return;
+    }
+
+    let displayEffects = effectsList;
+    const isEffectMultiplierEnabled =
+      model.multiplyEffects && this.game.ui.isEffectMultiplierEnabled();
+    if (isEffectMultiplierEnabled) {
+      displayEffects = this.button.getTotalEffects(model) || effectsList;
+    }
+    for (const effectName in effectsList) {
+      const effectMeta = this.game.getEffectMeta(effectName);
+      let effectValue = displayEffects[effectName];
+      if (
+        !isEffectMultiplierEnabled &&
+        effectMeta.calculation !== "nonProportional"
+      ) {
+        effectValue = this.button.projectEffectValue(
+          model,
+          effectName,
+          effectValue,
+        );
+      }
+
+      const displayParams = this.game.getEffectDisplayParams(
+        effectName,
+        effectValue,
+        false,
+      );
+
+      if (displayParams) {
+        model.effectModels.push(displayParams);
+      }
+    }
   }
 }
 

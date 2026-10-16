@@ -442,7 +442,8 @@ interface EffectModel {
 
 /**
  * The controller-built ButtonModel decorated with the fields the tooltip
- * builders render (fetchExtendedModel attaches them to the same object).
+ * builders render (ButtonTooltipController.extendModel attaches them to the
+ * same object).
  */
 interface ButtonTooltipModel<
   O extends ButtonOptions = ButtonOptions,
@@ -525,7 +526,6 @@ declare namespace com.nuclearunicorn.game.ui {
     game: GamePage;
     controllerOpts: ButtonControllerOpts;
     fetchModel(options: ButtonOptions): ButtonModel;
-    fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     /** The link segments this button renders; flat entries inline, nested arrays as dropdown lists. */

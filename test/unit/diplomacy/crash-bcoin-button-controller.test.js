@@ -4,6 +4,7 @@
 // when the current bcoin price exceeds the 550 mark.
 import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { installCryptoEconomy } from "@/test/helpers/crypto-economy";
 import { ButtonController } from "@/src/components/ButtonController";
 import { CrashBcoinButtonController } from "@/src/components/trade/CrashBcoinButtonController";
 
@@ -11,35 +12,6 @@ describe("CrashBcoinButtonController", () => {
   let restoreDojo;
   let game;
   let controller;
-
-  // Installs the full economy surface getPrices reads. The formula inputs are
-  // all fixed here so the tests exercise the real math, not mocked returns.
-  function installEconomy({ moonOutpost = 0, factory = 4 } = {}) {
-    const building = (val) => ({ val });
-    game.space = {
-      getBuilding: jest.fn((name) =>
-        building({ moonOutpost, spaceElevator: 5, orbitalArray: 2 }[name]),
-      ),
-    };
-    game.bld.get = jest.fn((name) => building({ factory }[name]));
-    game.getEffect = jest.fn(
-      (effect) =>
-        ({ tradeRatio: 0, shatterTCGain: 1, rrRatio: 0, heatPerTick: 1 })[
-          effect
-        ] ?? 0,
-    );
-    game.prestige.getBurnedParagonRatio = jest.fn(() => 0);
-    game.diplomacy.get = jest.fn(() => ({ energy: 0 }));
-    Object.assign(game.calendar, {
-      ticksPerDay: 10,
-      daysPerSeason: 400,
-      seasonsPerYear: 4,
-      getCryptoPrice: jest.fn(() => 600),
-    });
-    game.challenges = {
-      getChallenge: jest.fn(() => ({ researched: false })),
-    };
-  }
 
   beforeEach(() => {
     restoreDojo = installDojoStubs("create", "classes");
@@ -69,7 +41,7 @@ describe("CrashBcoinButtonController", () => {
 
   describe("content", () => {
     beforeEach(() => {
-      installEconomy();
+      installCryptoEconomy(game);
     });
 
     it("owns its name and description", () => {
@@ -111,7 +83,7 @@ describe("CrashBcoinButtonController", () => {
 
   describe("getPrices", () => {
     it("charges the minimum price when there is no crystal production", () => {
-      installEconomy({ moonOutpost: 0 });
+      installCryptoEconomy(game, { moonOutpost: 0 });
 
       // The formula floors the per-tick cost at 256 before dividing by 8,
       // so 32 is the cheapest a crash can ever get.
@@ -121,7 +93,7 @@ describe("CrashBcoinButtonController", () => {
     });
 
     it("scales the price up to a power of two as the economy grows", () => {
-      installEconomy({ moonOutpost: 1000 });
+      installCryptoEconomy(game, { moonOutpost: 1000 });
 
       const [{ val }] = controller.getPrices();
 
@@ -131,7 +103,7 @@ describe("CrashBcoinButtonController", () => {
     });
 
     it("charges more once 1000Years halves the shatter cooldown", () => {
-      installEconomy({ moonOutpost: 1000 });
+      installCryptoEconomy(game, { moonOutpost: 1000 });
       const before1000Years = controller.getPrices()[0].val;
 
       game.challenges.getChallenge = jest.fn((name) => ({
@@ -143,30 +115,11 @@ describe("CrashBcoinButtonController", () => {
     });
   });
 
-  describe("fetchExtendedModel", () => {
-    it("attaches the time-crystal price models to the model", () => {
-      installEconomy({ moonOutpost: 0 });
-      game.resPool.get = jest.fn(() => ({
-        value: 1000,
-        maxValue: 0,
-        title: "time crystal",
-        name: "timeCrystal",
-      }));
-      const model = { prices: null };
-
-      controller.fetchExtendedModel(model);
-
-      expect(model.prices).toEqual([{ name: "timeCrystal", val: 32 }]);
-      expect(model.priceModels[0].name).toBe("timeCrystal");
-      expect(model.priceModels[0].hasResources).toBe(true);
-    });
-  });
-
   describe("clickHandler", () => {
     const model = () => ({ prices: [{ name: "timeCrystal", val: 32 }] });
 
     beforeEach(() => {
-      installEconomy();
+      installCryptoEconomy(game);
       game.calendar.correctCryptoPrice = jest.fn();
       game.resPool.get = jest.fn((name) => ({
         value: name === "blackcoin" ? 0 : 1000,
