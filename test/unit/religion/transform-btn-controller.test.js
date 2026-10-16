@@ -22,7 +22,6 @@ describe("TransformBtnController", () => {
     game = createFakeGame({
       religion: {
         id: 2,
-        _getCanAfford: jest.fn(() => 1000),
         _convert: jest.fn(() => true),
       },
       resPool: {
@@ -43,6 +42,7 @@ describe("TransformBtnController", () => {
       getEffect: jest.fn(() => 0),
     });
     game.opts.showNonApplicableButtons = true;
+    game.fulfillment.getAffordableAmount = jest.fn(() => 1000);
     controller = new TestTransformController(game);
   });
 
@@ -55,7 +55,7 @@ describe("TransformBtnController", () => {
       const model = { prices: [{ name: "unicorns", val: 500 }] };
       controller.getCanAfford(model);
 
-      expect(game.religion._getCanAfford).toHaveBeenCalledWith({
+      expect(game.fulfillment.getAffordableAmount).toHaveBeenCalledWith({
         spendResName: "unicorns",
         spendResVal: 500,
         gainResName: "tears",
@@ -70,13 +70,13 @@ describe("TransformBtnController", () => {
       const model = { prices: [{ name: "unicorns", val: 500 }] };
       controller.getCanAfford(model);
 
-      expect(game.religion._getCanAfford).toHaveBeenCalledWith(
+      expect(game.fulfillment.getAffordableAmount).toHaveBeenCalledWith(
         expect.objectContaining({ gainPerBatch: 36 }),
       );
     });
 
     it("returns whatever the engine says is affordable", () => {
-      game.religion._getCanAfford.mockReturnValue(7);
+      game.fulfillment.getAffordableAmount.mockReturnValue(7);
       const model = { prices: [{ name: "unicorns", val: 500 }] };
 
       expect(controller.getCanAfford(model)).toBe(7);
@@ -163,7 +163,7 @@ describe("TransformBtnController", () => {
 
   describe("transform / transformFixed", () => {
     it("divides the affordable count by the divider", () => {
-      game.religion._getCanAfford.mockReturnValue(9);
+      game.fulfillment.getAffordableAmount.mockReturnValue(9);
       const model = { prices: [{ name: "unicorns", val: 100 }] };
 
       controller.transform(model, 2, null, () => {});

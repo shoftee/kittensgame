@@ -1839,23 +1839,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    * @return A nonnegative integer
    */
 
-  _getCanAfford(cost) {
-    const spendRes = this.game.resPool.get(cost.spendResName);
-    const gainRes = this.game.resPool.get(cost.gainResName);
-    let amtWeCanAfford = Math.floor(spendRes.value / cost.spendResVal);
-
-    if (gainRes.maxValue && amtWeCanAfford > 1) {
-      // Perform this check only if we can afford 2 or more
-      const amtToReachCap = Math.ceil(
-        (gainRes.maxValue - gainRes.value) / cost.gainPerBatch,
-      );
-      amtWeCanAfford = Math.min(amtWeCanAfford, amtToReachCap);
-      // But don't go below 1 so we always give the player the option to sacrifice 1
-      amtWeCanAfford = Math.max(1, amtWeCanAfford);
-    }
-    return amtWeCanAfford;
-  }
-
   /**
    * Performs a conversion along with handling all side effects.
    * Returns true if we succeed (& the game-state is affected), false otherwise (& no side effects happen)
@@ -2009,7 +1992,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     };
     const numSacrifices = Math.min(
       Math.ceil(tearsToGenerate / cost.gainPerBatch),
-      this._getCanAfford(cost),
+      this.game.fulfillment.getAffordableAmount(cost),
     );
     const didWeSacrifice = this._convert(cost, numSacrifices, {
       overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",

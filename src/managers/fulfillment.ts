@@ -52,6 +52,23 @@ export class FulfillmentManager {
     );
   }
 
+  getAffordableAmount(cost: ResourceConversionCost): number {
+    const spendRes = this.game.resPool.get(cost.spendResName);
+    const gainRes = this.game.resPool.get(cost.gainResName);
+    let amtWeCanAfford = Math.floor((spendRes?.value ?? 0) / cost.spendResVal);
+
+    if (gainRes?.maxValue && amtWeCanAfford > 1) {
+      // Perform this check only if we can afford 2 or more
+      const amtToReachCap = Math.ceil(
+        (gainRes.maxValue - gainRes.value) / cost.gainPerBatch,
+      );
+      amtWeCanAfford = Math.min(amtWeCanAfford, amtToReachCap);
+      // But don't go below 1 so we always give the player the option to sacrifice 1
+      amtWeCanAfford = Math.max(1, amtWeCanAfford);
+    }
+    return amtWeCanAfford;
+  }
+
   computePriceFulfillment(
     prices: PriceSource[] | null | undefined,
     amt = 1,

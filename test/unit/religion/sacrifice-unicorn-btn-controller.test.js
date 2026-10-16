@@ -13,7 +13,6 @@ describe("SacrificeUnicornBtnController", () => {
         get: jest.fn((name) => ({ on: name === "ziggurat" ? 4 : 0 })),
       },
       religion: {
-        _getCanAfford: jest.fn(() => 4),
         _convert: jest.fn(() => true),
       },
       stats: {
@@ -32,6 +31,7 @@ describe("SacrificeUnicornBtnController", () => {
         resources: [],
       },
     });
+    game.fulfillment.getAffordableAmount = jest.fn(() => 4);
     controller = new SacrificeUnicornBtnController(game);
   });
 

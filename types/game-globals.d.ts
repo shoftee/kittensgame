@@ -1029,7 +1029,6 @@ interface ReligionManager extends TabManager {
   transcend(): void;
   _getTranscendNextPrice(): number;
   /** The conversion engine the ziggurat transform buttons delegate to. */
-  _getCanAfford(conversion: ResourceConversionCost): number;
   _convert(
     conversion: ResourceConversionCost,
     amt: number,

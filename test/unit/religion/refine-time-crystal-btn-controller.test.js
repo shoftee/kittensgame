@@ -12,10 +12,10 @@ describe("RefineTimeCrystalBtnController", () => {
         getZU: jest.fn(() => ({
           getEffectiveValue: jest.fn(() => 2),
         })),
-        _getCanAfford: jest.fn(() => 4),
         _convert: jest.fn(() => true),
       },
     });
+    game.fulfillment.getAffordableAmount = jest.fn(() => 4);
     controller = new RefineTimeCrystalBtnController(game);
   });
 

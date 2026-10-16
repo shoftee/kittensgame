@@ -149,6 +149,43 @@ describe("FulfillmentManager", () => {
     });
   });
 
+  describe("getAffordableAmount", () => {
+    function cost(gainPerBatch) {
+      return {
+        spendResName: "unicorns",
+        spendResVal: 2500,
+        gainResName: "tears",
+        gainPerBatch,
+      };
+    }
+
+    beforeEach(() => {
+      game.resPool.get.mockImplementation((name) =>
+        name === "unicorns"
+          ? { name, value: 10000, maxValue: 0 }
+          : { name, value: 0, maxValue: 100 },
+      );
+    });
+
+    it("returns the spend-limited batch count when storage is roomier", () => {
+      expect(manager.getAffordableAmount(cost(10))).toBe(4);
+    });
+
+    it("caps batches at the gain resource storage", () => {
+      expect(manager.getAffordableAmount(cost(60))).toBe(2);
+    });
+
+    it("never goes below one batch once anything is affordable", () => {
+      game.resPool.get.mockImplementation((name) =>
+        name === "unicorns"
+          ? { name, value: 10000, maxValue: 0 }
+          : { name, value: 99, maxValue: 100 },
+      );
+
+      expect(manager.getAffordableAmount(cost(60))).toBe(1);
+    });
+  });
+
   describe("update", () => {
     beforeEach(() => {
       game.bld = {

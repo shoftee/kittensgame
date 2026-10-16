@@ -8,7 +8,6 @@ describe("SacrificeAlicornsBtnController", () => {
   beforeEach(() => {
     game = createFakeGame({
       religion: {
-        _getCanAfford: jest.fn(() => 4),
         _convert: jest.fn(() => true),
       },
       resPool: {
@@ -29,6 +28,7 @@ describe("SacrificeAlicornsBtnController", () => {
         resources: [],
       },
     });
+    game.fulfillment.getAffordableAmount = jest.fn(() => 4);
     controller = new SacrificeAlicornsBtnController(game);
   });
 
