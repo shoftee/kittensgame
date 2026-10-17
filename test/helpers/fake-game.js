@@ -85,6 +85,7 @@ export function createFakeGame(overrides = {}) {
       attachTooltip: jest.fn(),
       hideTooltip: jest.fn(),
     },
+    time: { heat: 0 },
     getEffect: jest.fn(() => 0),
     getEffectMeta: jest.fn(() => ({ calculation: "linear" })),
     getEffectDisplayParams: jest.fn((name) => (name ? { name } : null)),

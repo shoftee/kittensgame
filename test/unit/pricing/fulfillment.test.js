@@ -170,14 +170,30 @@ describe("FulfillmentManager", () => {
       expect(f.lines[1].enough).toBe(false);
     });
 
-    it("delegates storageLimited to resPool.isStorageLimited", () => {
-      game.resPool.isStorageLimited.mockReturnValue(true);
-      const prices = [{ name: "wood", val: 50 }];
+    it("derives storageLimited from cap and shortfall facts", () => {
+      setRes("wood", { value: 40, maxValue: 80 });
+      expect(
+        manager.computePriceFulfillment([{ name: "wood", val: 100 }])
+          .storageLimited,
+      ).toBe(true);
 
-      const f = manager.computePriceFulfillment(prices);
+      setRes("wood", { value: 40, maxValue: 80 });
+      expect(
+        manager.computePriceFulfillment([{ name: "wood", val: 60 }])
+          .storageLimited,
+      ).toBe(false);
 
-      expect(f.storageLimited).toBe(true);
-      expect(game.resPool.isStorageLimited).toHaveBeenCalledWith(prices);
+      setRes("wood", { value: 120, maxValue: 80 });
+      expect(
+        manager.computePriceFulfillment([{ name: "wood", val: 100 }])
+          .storageLimited,
+      ).toBe(false);
+
+      setRes("wood", { value: 40 });
+      expect(
+        manager.computePriceFulfillment([{ name: "wood", val: Infinity }])
+          .storageLimited,
+      ).toBe(true);
     });
 
     it("handles an empty or missing price list", () => {
@@ -220,6 +236,76 @@ describe("FulfillmentManager", () => {
       );
 
       expect(manager.getAffordableAmount(cost(60))).toBe(1);
+    });
+  });
+
+  describe("supply resolvers", () => {
+    it("defaults chronoheat supply to temporal heat", () => {
+      game.time.heat = 120;
+      game.getEffect.mockImplementation((name) =>
+        name === "heatMax" ? 100 : 0,
+      );
+
+      const f = manager.computePriceFulfillment([
+        { name: "chronoheat", val: 150 },
+      ]);
+
+      expect(f.lines[0].have).toBe(120);
+      expect(f.lines[0].enough).toBe(false);
+      expect(f.lines[0].valOverCap).toBe(true);
+      expect(f.storageLimited).toBe(true);
+      expect(f.lines[0].eta).toBe(0);
+    });
+
+    it("reads value and capacity from the supply resolver", () => {
+      const f = manager.computePriceFulfillment(
+        [{ name: "chronoheat", val: 100 }],
+        1,
+        () => ({ value: 250, maxValue: 500 }),
+      );
+
+      expect(f.lines[0].have).toBe(250);
+      expect(f.lines[0].enough).toBe(true);
+      expect(f.storageLimited).toBe(false);
+    });
+
+    it("flags caps and storage limits from the resolver capacity", () => {
+      const f = manager.computePriceFulfillment(
+        [{ name: "chronoheat", val: 100 }],
+        1,
+        () => ({ value: 0, maxValue: 50 }),
+      );
+
+      expect(f.lines[0].valOverCap).toBe(true);
+      expect(f.storageLimited).toBe(true);
+    });
+
+    it("maxAffordableFor takes the tightest batch count across lines", () => {
+      game.resPool.get.mockImplementation((name) => ({
+        name,
+        value: name === "coal" ? 420 : 260,
+        maxValue: 0,
+      }));
+
+      expect(
+        manager.maxAffordableFor([
+          { name: "coal", val: 100 },
+          { name: "iron", val: 100 },
+        ]),
+      ).toBe(2);
+    });
+
+    it("maxAffordableFor honors the supply resolver", () => {
+      expect(
+        manager.maxAffordableFor([{ name: "chronoheat", val: 100 }], () => ({
+          value: 650,
+          maxValue: Infinity,
+        })),
+      ).toBe(6);
+    });
+
+    it("maxAffordableFor is 0 for an empty price list", () => {
+      expect(manager.maxAffordableFor([])).toBe(0);
     });
   });
 
@@ -360,9 +446,21 @@ describe("FulfillmentManager", () => {
     });
 
     it("isStorageLimited reads the persisted flag for tracked recipes", () => {
-      game.resPool.isStorageLimited.mockReturnValue(true);
+      game.resPool.get.mockImplementation((name) => ({
+        name,
+        value: 10,
+        maxValue: 20,
+      }));
 
       manager.update();
+
+      expect(manager.isStorageLimited("upg:saw")).toBe(true);
+
+      game.resPool.get.mockImplementation((name) => ({
+        name,
+        value: 500,
+        maxValue: 20,
+      }));
 
       expect(manager.isStorageLimited("upg:saw")).toBe(true);
     });

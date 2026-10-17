@@ -2,8 +2,21 @@ import PolicyData from "../data/policy-data";
 import BuildingData from "../data/building-data";
 import { EmbassyData } from "../data/embassy-data";
 
+export type FulfillmentResourceName = ResourceName | "chronoheat";
+
+export interface FulfillmentPrice {
+  name: FulfillmentResourceName;
+  val: number;
+  baseVal?: number;
+}
+
+export type FulfillmentSupply = (name: FulfillmentResourceName) => {
+  value: number;
+  maxValue: number;
+};
+
 export interface PriceFulfillmentLine {
-  name: ResourceName;
+  name: FulfillmentResourceName;
   val: number;
   have: number;
   shortfall: number;
@@ -34,6 +47,17 @@ export class FulfillmentManager {
 
   constructor(private readonly game: GamePage) {}
 
+  private readonly defaultSupply: FulfillmentSupply = (name) => {
+    if (name === "chronoheat") {
+      return {
+        value: this.game.time.heat,
+        maxValue: this.game.getEffect("heatMax"),
+      };
+    }
+    const res = this.game.resPool.get(name);
+    return { value: res.value, maxValue: res.maxValue };
+  };
+
   get(key: FulfillmentKey): PriceFulfillment | undefined {
     return this.state.get(key);
   }
@@ -48,7 +72,7 @@ export class FulfillmentManager {
       return false;
     }
     return fulfillment.lines.every(
-      (line) => this.game.resPool.get(line.name).value >= line.val * amt,
+      (line) => this.defaultSupply(line.name).value >= line.val * amt,
     );
   }
 
@@ -59,7 +83,7 @@ export class FulfillmentManager {
     }
     return Math.min(
       ...fulfillment.lines.map((line) =>
-        Math.floor(this.game.resPool.get(line.name).value / line.val),
+        Math.floor(this.defaultSupply(line.name).value / line.val),
       ),
     );
   }
@@ -82,37 +106,24 @@ export class FulfillmentManager {
   }
 
   computePriceFulfillment(
-    prices: PriceSource[] | null | undefined,
+    prices: FulfillmentPrice[] | null | undefined,
     amt = 1,
+    supply?: FulfillmentSupply,
   ): PriceFulfillment {
     const list = prices ?? [];
     const lines: PriceFulfillmentLine[] = [];
     const engineersConsumed = this.game.workshop.getConsumptionEngineers();
+    const supplyOf = supply ?? this.defaultSupply;
 
     for (const price of list) {
-      const res = this.game.resPool.get(price.name);
+      const res = supplyOf(price.name);
       const val = price.val * amt;
       const enough = res.value >= val;
 
-      let eta = 0;
-      if (!enough) {
-        const engineersProduced = this.game.workshop.getEffectEngineer(
-          res.name,
-          true,
-        );
-        const deltaPerTick =
-          this.game.getResourcePerTick(res.name, true) +
-          (engineersConsumed[res.name] || 0) +
-          engineersProduced;
-        if (deltaPerTick > 0) {
-          eta = (val - res.value) / deltaPerTick;
-          if (engineersProduced) {
-            const countdown =
-              1 / this.game.workshop.getEffectEngineer(res.name, false);
-            eta = Math.ceil(eta / countdown) * countdown;
-          }
-        }
-      }
+      const eta =
+        !enough && price.name !== "chronoheat"
+          ? this.calculateEta(price.name, val, res.value, engineersConsumed)
+          : 0;
 
       lines.push({
         name: price.name,
@@ -123,7 +134,7 @@ export class FulfillmentManager {
         infinite: val === Infinity,
         valOverCap: Boolean(res.maxValue && val > res.maxValue),
         baseValOverCap: Boolean(
-          res.maxValue && (price.baseVal as number) > res.maxValue,
+          res.maxValue && (price.baseVal ?? 0) > res.maxValue,
         ),
         eta,
       });
@@ -132,9 +143,48 @@ export class FulfillmentManager {
     return {
       lines,
       affordable: lines.every((line) => line.enough),
-      storageLimited: this.game.resPool.isStorageLimited(list),
+      storageLimited: lines.some(
+        (line) => line.infinite || (line.valOverCap && !line.enough),
+      ),
       almostLimited: false,
     };
+  }
+
+  private calculateEta(
+    name: ResourceName,
+    val: number,
+    have: number,
+    engineersConsumed: Record<string, number>,
+  ): number {
+    const engineersProduced = this.game.workshop.getEffectEngineer(name, true);
+    const deltaPerTick =
+      this.game.getResourcePerTick(name, true) +
+      (engineersConsumed[name] || 0) +
+      engineersProduced;
+    if (deltaPerTick <= 0) {
+      return 0;
+    }
+
+    const eta = (val - have) / deltaPerTick;
+    if (!engineersProduced) {
+      return eta;
+    }
+
+    const countdown = 1 / this.game.workshop.getEffectEngineer(name, false);
+    return Math.ceil(eta / countdown) * countdown;
+  }
+
+  maxAffordableFor(
+    prices: FulfillmentPrice[],
+    supply?: FulfillmentSupply,
+  ): number {
+    const fulfillment = this.computePriceFulfillment(prices, 1, supply);
+    if (!fulfillment.lines.length) {
+      return 0;
+    }
+    return Math.min(
+      ...fulfillment.lines.map((line) => Math.floor(line.have / line.val)),
+    );
   }
 
   update(): void {
