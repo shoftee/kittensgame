@@ -39,10 +39,20 @@ const panelByTitle = (page, title) =>
     .locator(".tabInner.Workshop .panelContainer")
     .filter({ has: page.locator(".title", { hasText: title }) });
 
+const stuffTable = (page) =>
+  page
+    .locator(".tabInner.Workshop td.craftStuffPanel")
+    .filter({ hasText: "Stuff" });
+
+const stuffValue = (page, name) =>
+  stuffTable(page).locator("tr").filter({ hasText: name }).locator("td").nth(1);
+
 module.exports = {
   setupWorkshopTest,
   pauseGame,
   openWorkshopTab,
   craftButton,
   panelByTitle,
+  stuffTable,
+  stuffValue,
 };

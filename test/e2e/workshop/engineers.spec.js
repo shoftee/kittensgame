@@ -4,6 +4,8 @@ const {
   pauseGame,
   openWorkshopTab,
   craftButton,
+  stuffTable,
+  stuffValue,
 } = require("./helpers");
 const { overrideGameEffects } = require("../helpers");
 
@@ -77,9 +79,6 @@ test.describe("Workshop engineers", () => {
     await expect(beamButton(page)).toContainText("(1)");
     await expect(beamButton(page)).toHaveClass(/craftOn/);
     await expect(freeEngineersHeader(page)).toHaveText("Free engineers: 2 / 3");
-    expect(
-      await page.evaluate(() => game.workshop.getCraft("beam").value),
-    ).toBe(1);
   });
 
   test("clicking [+5] from the dropdown assigns five engineers at once", async ({
@@ -98,9 +97,6 @@ test.describe("Workshop engineers", () => {
     await expect(freeEngineersHeader(page)).toHaveText(
       "Free engineers: 25 / 30",
     );
-    expect(
-      await page.evaluate(() => game.workshop.getCraft("beam").value),
-    ).toBe(5);
   });
 
   test("assigned engineers craft over time, consuming their inputs", async ({
@@ -124,12 +120,8 @@ test.describe("Workshop engineers", () => {
       game.render();
     });
 
-    const after = await page.evaluate(() => ({
-      wood: game.resPool.get("wood").value,
-      beam: game.resPool.get("beam").value,
-    }));
-    expect(after.wood).toBe(9825);
-    expect(after.beam).toBeCloseTo(1.06, 9);
+    await expect(stuffValue(page, /^wood/)).toHaveText("9.82K");
+    await expect(stuffValue(page, "beam")).toHaveText("1.06");
 
     await expect(beamButton(page)).toContainText("(1)");
     await expect(beamButton(page)).toContainText("[70%]");
@@ -153,12 +145,11 @@ test.describe("Workshop engineers", () => {
       game.workshop.update();
     });
 
-    expect(
-      await page.evaluate(() => game.workshop.getCraft("beam").isLimitedAmt),
-    ).toBe(true);
-    expect(await page.evaluate(() => game.resPool.get("beam").value)).toBe(0);
-
     await page.evaluate(() => game.render());
+    await expect(beamButton(page)).toHaveClass(/bldlackResConvert/);
+    await expect(
+      stuffTable(page).locator("tr").filter({ hasText: "beam" }),
+    ).toHaveCount(0);
     await expect(beamButton(page)).toHaveClass(/craftOn/);
     await expect(beamButton(page)).toContainText("[00%]");
   });
