@@ -84,11 +84,11 @@ export class ChallengeBtnController extends MetadataBtnController<
     model.metadata.pending = !model.metadata.pending;
   }
 
-  updateVisible(model: ChallengeBtnModel): void {
+  protected updateVisible(model: ChallengeBtnModel): void {
     model.visible = model.metadata.unlocked;
   }
 
-  updateEnabled(model: ChallengeBtnModel): void {
+  protected updateEnabled(model: ChallengeBtnModel): void {
     model.enabled = true;
   }
 }

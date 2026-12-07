@@ -116,7 +116,7 @@ export class FixCryochamberBtnController extends ButtonController<
     return amountToFix;
   }
 
-  updateVisible(model: BuildingBtnModel): void {
+  protected updateVisible(model: BuildingBtnModel): void {
     model.visible = (this.game.workshop.get("chronoforge").researched &&
       this.game.time.getVSU("usedCryochambers").val != 0) as boolean;
   }

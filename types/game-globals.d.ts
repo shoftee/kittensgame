@@ -1934,7 +1934,6 @@ interface ResourceManager extends TabManager {
   get(name: ResourceName): GameResource;
   get(name: string): GameResource | undefined;
   /** True when the stock covers `amount` batches of every price. */
-  hasRes(prices: ResourcePrice[], amount?: number): boolean;
   isNormalCraftableResource(resource: GameResource | PseudoResource): boolean;
   setResourceIsHidden(
     resName: ResourceName | PseudoResourceName,

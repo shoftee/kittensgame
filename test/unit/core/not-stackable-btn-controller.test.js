@@ -1,7 +1,7 @@
 // Unit tests for NotStackableBtnController — the base for one-shot
 // research buttons (techs, policies, workshop upgrades, perks). Written
 // test-first to pin behavior before the ES2015 class conversion.
-import { createFakeGame } from "@/test/helpers/fake-game";
+import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { ButtonController } from "@/src/components/ButtonController";
 import { NotStackableBtnController } from "@/src/components/NotStackableBtnController";
 import { renderLabel } from "@/test/helpers/render-label";
@@ -106,7 +106,6 @@ describe("NotStackableBtnController", () => {
 
   describe("updateEnabled", () => {
     it("leaves an affordable, unresearched upgrade enabled", () => {
-      game.resPool.hasRes.mockReturnValue(true);
       const model = modelFor({ researched: false });
       model.enabled = true;
 
@@ -116,7 +115,6 @@ describe("NotStackableBtnController", () => {
     });
 
     it("disables a researched upgrade", () => {
-      game.resPool.hasRes.mockReturnValue(true);
       const model = modelFor({ researched: true });
       model.enabled = true;
 
@@ -126,8 +124,11 @@ describe("NotStackableBtnController", () => {
     });
 
     it("disables an upgrade the player can't afford", () => {
-      game.resPool.hasRes.mockReturnValue(false);
-      const model = modelFor({ researched: false });
+      setStock(game, 0);
+      const model = modelFor({
+        researched: false,
+        prices: [{ name: "science", val: 10 }],
+      });
       model.enabled = true;
 
       controller.updateEnabled(model);
@@ -166,7 +167,7 @@ describe("NotStackableBtnController", () => {
     });
 
     it("refuses when the player can't afford it", () => {
-      game.resPool.hasRes.mockReturnValue(false);
+      setStock(game, 0);
       const model = modelFor({ prices: [{ name: "science", val: 10 }] });
 
       expect(controller.buyItem(model, {})).toEqual({
@@ -178,7 +179,7 @@ describe("NotStackableBtnController", () => {
 
     it("buys in dev mode even when unaffordable (but still pays)", () => {
       game.devMode = true;
-      game.resPool.hasRes.mockReturnValue(false);
+      setStock(game, 0);
       const handler = jest.fn();
       const model = modelFor({ handler });
       const expectedPrices = [{ name: "science", val: 10 }];
@@ -193,7 +194,6 @@ describe("NotStackableBtnController", () => {
     });
 
     it("pays, marks researched, and re-renders on success", () => {
-      game.resPool.hasRes.mockReturnValue(true);
       const model = modelFor({ prices: [{ name: "science", val: 10 }] });
       const expectedPrices = controller.getPrices(model); // the button's fetched price list
       model.prices = expectedPrices;
@@ -208,7 +208,6 @@ describe("NotStackableBtnController", () => {
 
     it("charges the price in dev mode too", () => {
       game.devMode = true;
-      game.resPool.hasRes.mockReturnValue(true);
       const model = modelFor({ prices: [{ name: "science", val: 10 }] });
       const expectedPrices = controller.getPrices(model);
       model.prices = expectedPrices;

@@ -1133,29 +1133,6 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
   }
 
   /**
-   * Returns true if user has enough resources to construct AMT building with given price
-   */
-  hasRes(prices, amt) {
-    if (!amt) {
-      amt = 1;
-    }
-
-    let hasRes = true;
-    if (prices.length) {
-      for (let i = 0; i < prices.length; i++) {
-        const price = prices[i];
-
-        const res = this.get(price.name);
-        if (res.value < price.val * amt) {
-          hasRes = false;
-          break;
-        }
-      }
-    }
-    return hasRes;
-  }
-
-  /**
    * Returns true if any price is limited by maxValue
    */
   isStorageLimited(prices) {

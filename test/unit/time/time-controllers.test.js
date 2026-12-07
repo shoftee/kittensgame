@@ -2,7 +2,7 @@
 // UseHeat, VoidSpace, and FixCryochamber.
 import { classes } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
-import { createFakeGame } from "@/test/helpers/fake-game";
+import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
 import { renderLabel } from "@/test/helpers/render-label";
 import { AccelerateTimeBtnController } from "@/src/components/time/AccelerateTimeBtnController";
@@ -26,7 +26,6 @@ describe("AccelerateTimeBtnController", () => {
           maxValue: 3000,
           unlocked: true,
         })),
-        hasRes: jest.fn(() => true),
         isStorageLimited: jest.fn(() => false),
         addResEvent: jest.fn(),
         payPrices: jest.fn(),
@@ -142,6 +141,16 @@ describe("UseHeatBtnController", () => {
   it("accepts the purchase when the furnace holds enough heat", () => {
     const model = { enabled: true };
     expect(controller.hasResources(model)).toBe(true);
+  });
+
+  it("checks the furnace heat price through fulfillment", () => {
+    const isAffordable = jest.spyOn(game.fulfillment, "isAffordable");
+
+    controller.hasResources({ enabled: true });
+
+    expect(isAffordable).toHaveBeenCalledWith([
+      { name: "furnaceHeat", val: 100 },
+    ]);
   });
 
   it("rejects the purchase when the furnace heat is below the price", () => {
@@ -354,6 +363,22 @@ describe("ShatterTCBtnController", () => {
       boosted.nextCycleLink,
       boosted.customLink,
     ]);
+  });
+
+  it("disables the button when the crystals don't cover one shatter", () => {
+    game.resPool.get = jest.fn((name) => ({ name, value: 0, unlocked: true }));
+
+    const model = controller.fetchModel({});
+
+    expect(model.enabled).toBe(false);
+  });
+
+  it("enables the button when the crystals cover one shatter", () => {
+    game.resPool.get = jest.fn((name) => ({ name, value: 1, unlocked: true }));
+
+    const model = controller.fetchModel({});
+
+    expect(model.enabled).toBe(true);
   });
 
   it("hides a cycle link the player cannot afford", () => {
@@ -598,7 +623,7 @@ describe("FixCryochamberBtnController", () => {
   });
 
   it("refuses to fix when the player cannot pay the fix price", () => {
-    game.resPool.hasRes.mockReturnValue(false);
+    setStock(game, 0);
     const result = controller.buyItem(
       { visible: true, prices: usedCry.fixPrices },
       null,

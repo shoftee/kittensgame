@@ -59,10 +59,9 @@ export class ShatterTCBtnController extends ButtonController<
     let isVisible = true;
 
     if (!this.game.opts.showNonApplicableButtons) {
-      const prices = this.getPricesMultiple(model, shatteredQuantity);
-      isVisible =
-        prices.timeCrystal <= this.game.resPool.get("timeCrystal").value &&
-        prices.void <= this.game.resPool.get("void").value;
+      isVisible = this.canAffordShatters(
+        this.getPricesMultiple(model, shatteredQuantity),
+      );
     }
     return {
       visible: isVisible,
@@ -257,6 +256,13 @@ export class ShatterTCBtnController extends ButtonController<
     return pricesTotal;
   }
 
+  private canAffordShatters(price: ShatterPrices): boolean {
+    return this.game.fulfillment.isAffordable([
+      { name: "timeCrystal", val: price.timeCrystal },
+      { name: "void", val: price.void },
+    ]);
+  }
+
   buyItem(model: ShatterTCBtnModel, _event?: Event): BuyItemResult {
     if (!this.hasResources(model)) {
       return {
@@ -288,21 +294,14 @@ export class ShatterTCBtnController extends ButtonController<
       return;
     }
     const price = this.getPricesMultiple(model, amt);
-    if (price.void) {
-      if (
-        price.timeCrystal <= this.game.resPool.get("timeCrystal").value &&
-        price.void <= this.game.resPool.get("void").value
-      ) {
-        this.game.resPool.addResEvent("timeCrystal", -price.timeCrystal);
-        this.game.resPool.addResEvent("void", -price.void);
-        this.doShatter(model, amt);
-      }
-    } else if (
-      price.timeCrystal <= this.game.resPool.get("timeCrystal").value
-    ) {
-      this.game.resPool.addResEvent("timeCrystal", -price.timeCrystal);
-      this.doShatter(model, amt);
+    if (!this.canAffordShatters(price)) {
+      return;
     }
+    this.game.resPool.addResEvent("timeCrystal", -price.timeCrystal);
+    if (price.void) {
+      this.game.resPool.addResEvent("void", -price.void);
+    }
+    this.doShatter(model, amt);
   }
 
   doShatter(model: ShatterTCBtnModel, amt: number): void {
@@ -356,7 +355,7 @@ export class ShatterTCBtnController extends ButtonController<
   }
 
   // Shatter TC button will be visible as long as you've seen a time crystal in this run:
-  updateVisible(model: ShatterTCBtnModel): void {
+  protected updateVisible(model: ShatterTCBtnModel): void {
     model.visible = this.game.resPool.get("timeCrystal").unlocked;
   }
 }

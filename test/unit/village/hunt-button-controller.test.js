@@ -3,10 +3,23 @@
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { HuntButtonController } from "@/src/components/village/HuntButtonController";
 
-function huntGame({ maxHuntAmt = 100, showNonApplicable = false } = {}) {
+function setCatpower(game, value) {
+  game.resPool.get = jest.fn((name) => ({
+    name,
+    value: name === "manpower" ? value : 0,
+    maxValue: 0,
+    unlocked: true,
+  }));
+}
+
+function setSquads(game, squads) {
+  setCatpower(game, squads * 100);
+}
+
+function huntGame({ squads = 100, showNonApplicable = false } = {}) {
   const game = createFakeGame();
+  setSquads(game, squads);
   game.village = {
-    getMaxHuntAmt: jest.fn(() => maxHuntAmt),
     huntFifth: jest.fn(),
     huntHalf: jest.fn(),
     huntAll: jest.fn(),
@@ -86,7 +99,7 @@ describe("HuntButtonController", () => {
     });
 
     it("hides the all link when only one squad can be sent in total", () => {
-      game.village.getMaxHuntAmt = jest.fn(() => 1);
+      setSquads(game, 1);
       const model = controller.fetchModel({});
 
       // Fractional links can never send more than the total: 0 squads.
@@ -96,7 +109,7 @@ describe("HuntButtonController", () => {
     });
 
     it("hides the fractional links when nothing can be hunted", () => {
-      game.village.getMaxHuntAmt = jest.fn(() => 0);
+      setSquads(game, 0);
       const model = controller.fetchModel({});
 
       expect(model.fifthLink.visible).toBe(false);
@@ -106,7 +119,7 @@ describe("HuntButtonController", () => {
 
     it("shows unaffordable links when showNonApplicableButtons is on", () => {
       game.opts.showNonApplicableButtons = true;
-      game.village.getMaxHuntAmt = jest.fn(() => 0);
+      setSquads(game, 0);
       const model = controller.fetchModel({});
 
       expect(model.fifthLink.visible).toBe(true);
@@ -184,7 +197,7 @@ describe("HuntButtonController", () => {
     });
 
     it("refuses to hunt when the village cannot send a single squad", () => {
-      game.village.getMaxHuntAmt = jest.fn(() => 0);
+      setSquads(game, 0);
 
       const result = controller.buyItem(model, {});
 
@@ -193,8 +206,22 @@ describe("HuntButtonController", () => {
       expect(game.village.gainHuntRes).not.toHaveBeenCalled();
     });
 
+    it("caps squads by the catpower on hand after the hunt discount", () => {
+      setCatpower(game, 250);
+      game.getEffect = jest.fn((name) =>
+        name === "huntCatpowerDiscount" ? 25 : 0,
+      );
+
+      controller.buyItem(model, { shiftKey: true });
+
+      expect(game.resPool.payPrices).toHaveBeenCalledWith([
+        { name: "manpower", val: 225 },
+      ]);
+      expect(game.village.gainHuntRes).toHaveBeenCalledWith(3);
+    });
+
     it("sends a single squad when the cap falls below batchSize on ctrl-click", () => {
-      game.village.getMaxHuntAmt = jest.fn(() => 5);
+      setSquads(game, 5);
 
       controller.buyItem(model, { ctrlKey: true });
 

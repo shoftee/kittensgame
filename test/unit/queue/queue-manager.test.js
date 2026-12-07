@@ -31,7 +31,6 @@ function queueHarness() {
         value: 1000000,
         maxValue: 1000000,
       })),
-      hasRes: jest.fn(() => true),
       isStorageLimited: jest.fn(() => false),
       payPrices: jest.fn(),
       addResEvent: jest.fn(),

@@ -17,7 +17,6 @@ export function createFakeGame(overrides = {}) {
         name: name,
         title: name,
       })),
-      hasRes: jest.fn(() => true),
       isStorageLimited: jest.fn(() => false),
       addResEvent: jest.fn(),
       payPrices: jest.fn(),
@@ -108,4 +107,14 @@ export function createFakeGame(overrides = {}) {
   };
   game.fulfillment = new FulfillmentManager(game);
   return game;
+}
+
+export function setStock(game, value) {
+  game.resPool.get.mockImplementation((name) => ({
+    value,
+    maxValue: 1000,
+    unlocked: true,
+    name: name,
+    title: name,
+  }));
 }

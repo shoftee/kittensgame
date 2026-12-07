@@ -21,7 +21,6 @@ describe("SacrificeAlicornsBtnController", () => {
                 maxValue: 0,
               },
         ),
-        hasRes: jest.fn(() => true),
         isStorageLimited: jest.fn(() => false),
         addResEvent: jest.fn(),
         payPrices: jest.fn(),

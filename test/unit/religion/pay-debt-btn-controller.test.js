@@ -1,4 +1,4 @@
-import { createFakeGame } from "@/test/helpers/fake-game";
+import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { PayDebtBtnController } from "@/src/components/religion/PayDebtBtnController";
 import { renderLabel } from "@/test/helpers/render-label";
 
@@ -55,7 +55,6 @@ describe("PayDebtBtnController", () => {
 
   describe("updateEnabled", () => {
     it("is enabled while a debt is owed and affordable", () => {
-      game.resPool.hasRes.mockReturnValue(true);
       const model = { options: {} };
 
       controller.updateEnabled(model);
@@ -64,7 +63,6 @@ describe("PayDebtBtnController", () => {
     });
 
     it("is disabled when no debt is payable", () => {
-      game.resPool.hasRes.mockReturnValue(true);
       pactsManager.canPayDebt.mockReturnValue(false);
       const model = { options: {} };
 
@@ -74,7 +72,7 @@ describe("PayDebtBtnController", () => {
     });
 
     it("is disabled when the necrocorns do not cover the debt", () => {
-      game.resPool.hasRes.mockReturnValue(false);
+      setStock(game, 0);
       const model = { options: {} };
 
       controller.updateEnabled(model);
@@ -114,7 +112,6 @@ describe("PayDebtBtnController", () => {
 
   describe("buyItem", () => {
     it("settles the debt", () => {
-      game.resPool.hasRes.mockReturnValue(true);
       const model = controller.fetchModel({});
 
       const result = controller.buyItem(model, {});
@@ -124,7 +121,7 @@ describe("PayDebtBtnController", () => {
     });
 
     it("refuses when the necrocorn store cannot cover the debt", () => {
-      game.resPool.hasRes.mockReturnValue(false);
+      setStock(game, 0);
       const model = controller.fetchModel({});
 
       expect(controller.buyItem(model, {})).toEqual({
@@ -135,7 +132,6 @@ describe("PayDebtBtnController", () => {
     });
 
     it("refuses in a read-only game", () => {
-      game.resPool.hasRes.mockReturnValue(true);
       game.isReadOnly.mockReturnValue(true);
       const model = controller.fetchModel({});
 

@@ -32,7 +32,7 @@ export class ZebraUpgradeButtonController extends NotStackableBtnController<
     );
   }
 
-  updateVisible(model: ZebraUpgradeBtnModel): void {
+  protected updateVisible(model: ZebraUpgradeBtnModel): void {
     const upgrade = model.metadata;
     model.visible = upgrade.unlocked;
 

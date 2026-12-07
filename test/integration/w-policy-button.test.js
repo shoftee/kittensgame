@@ -10,7 +10,7 @@ const {
 const {
   PolicyBtnController,
 } = require("@/src/components/science/PolicyBtnController.tsx");
-const { createFakeGame } = require("@/test/helpers/fake-game");
+const { createFakeGame, setStock } = require("@/test/helpers/fake-game");
 const { stubDojoDeferred } = require("@/test/helpers/dojo");
 
 function policyMetadata(overrides = {}) {
@@ -35,6 +35,7 @@ function makeGame(metadata) {
       policyToggleBlocked: false,
     },
   });
+  setStock(game, 1e6);
   game.opts.noConfirm = false;
   game.ui = {
     attachTooltip: jest.fn(),

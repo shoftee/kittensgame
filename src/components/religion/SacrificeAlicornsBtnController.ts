@@ -37,7 +37,7 @@ export class SacrificeAlicornsBtnController extends TransformBtnController {
     return $I("religion.sacrificeAlicornsBtn.desc");
   }
 
-  updateVisible(model: TransformBtnModel): void {
+  protected updateVisible(model: TransformBtnModel): void {
     model.visible =
       this.hasResources(model) ||
       (this.game.resPool.get("alicorn").value > 0 &&

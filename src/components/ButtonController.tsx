@@ -77,20 +77,18 @@ export class ButtonController<
     return [];
   }
 
-  hasResources(model: M, prices?: ResourcePrice[]): boolean {
-    if (!prices) {
-      prices = this.getPrices(model);
-    }
-
-    return this.game.resPool.hasRes(prices);
+  hasResources(model: M): boolean {
+    return this.game.fulfillment.isAffordable(
+      model.prices ?? this.getPrices(model),
+    );
   }
 
   protected getRecipeKey(_model: M): FulfillmentKey | null {
     return null;
   }
 
-  updateEnabled(model: M): void {
-    model.enabled = this.hasResources(model, model.prices);
+  protected updateEnabled(model: M): void {
+    model.enabled = this.hasResources(model);
     model.highlightUnavailable = this.game.opts.highlightUnavailable;
 
     if (!this.game.opts.highlightUnavailable) {
@@ -102,7 +100,7 @@ export class ButtonController<
     );
   }
 
-  updateVisible(model: M): void {
+  protected updateVisible(model: M): void {
     if (this.controllerOpts && this.controllerOpts.updateVisible) {
       this.controllerOpts.updateVisible.apply(this, [model]);
     }

@@ -2801,7 +2801,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
       prices[i].val *= amt;
     }
 
-    if (bypassResourceCheck || this.game.resPool.hasRes(prices)) {
+    if (bypassResourceCheck || this.game.fulfillment.isAffordable(prices)) {
       this.game.resPool.payPrices(prices);
       const actualAmtGained = this.game.resPool.addResEvent(res, craftAmt);
       if (craft.upgrades) {
@@ -3118,7 +3118,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
         if (!craft.isLimited && this.craft(craft.name, units, true)) {
           craft.progress = currentProgress - units;
         }
-      } else if (this.game.resPool.hasRes(prices, currentProgress)) {
+      } else if (this.game.fulfillment.isAffordable(prices, currentProgress)) {
         craft.isLimitedAmt = false;
         craft.progress = currentProgress;
       } else {

@@ -24,7 +24,7 @@ export class ResetFaithBtnController extends ButtonController {
     this.game.religion.resetFaith(1.01, true);
   }
 
-  updateVisible(model: ButtonModel): void {
+  protected updateVisible(model: ButtonModel): void {
     model.visible = Boolean(this.game.religion.getRU("apocripha").on);
   }
 }

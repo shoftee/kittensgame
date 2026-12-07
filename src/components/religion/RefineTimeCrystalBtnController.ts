@@ -32,7 +32,7 @@ export class RefineTimeCrystalBtnController extends TransformBtnController {
     return $I("religion.refineTCsBtn.desc");
   }
 
-  updateVisible(model: TransformBtnModel): void {
+  protected updateVisible(model: TransformBtnModel): void {
     model.visible = this.hasResources(model);
   }
 }

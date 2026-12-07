@@ -16,7 +16,7 @@ export class CrashBcoinButtonController extends ButtonController {
     return $I("trade.bcoin.crash.desc");
   }
 
-  updateEnabled(model: ButtonModel): void {
+  protected updateEnabled(model: ButtonModel): void {
     super.updateEnabled(model);
     model.enabled &&= this.game.calendar.getCryptoPrice() > 550;
   }

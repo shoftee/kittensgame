@@ -2,7 +2,7 @@
 // controller behind pact buttons in the religion tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
 import { expectRegistered } from "@/test/helpers/dojo";
-import { createFakeGame } from "@/test/helpers/fake-game";
+import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { PactsBtnController } from "@/src/components/religion/PactsBtnController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 import { captureUndoEvents } from "@/test/helpers/undo";
@@ -163,7 +163,6 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
       game.getEffect.mockImplementation((name) =>
         name === "pactsAvailable" ? 3 : 0,
       );
-      game.resPool.hasRes.mockReturnValue(true);
       const model = pactModel();
       jest.spyOn(controller, "_buyItem_step2").mockReturnValue({});
 
@@ -175,7 +174,7 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
 
     it("refuses when the player can't afford it", () => {
       game.getEffect.mockReturnValue(5);
-      game.resPool.hasRes.mockReturnValue(false);
+      setStock(game, 0);
       const model = pactModel();
 
       expect(controller.buyItem(model, {})).toEqual({
@@ -188,7 +187,6 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
       game.getEffect.mockImplementation((name) =>
         name === "pactsAvailable" ? 0 : 0,
       );
-      game.resPool.hasRes.mockReturnValue(true);
       const model = pactModel({ effects: { pactsAvailable: -1 } });
 
       expect(controller.buyItem(model, {})).toEqual({

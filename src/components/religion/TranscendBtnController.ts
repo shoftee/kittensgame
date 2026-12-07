@@ -25,13 +25,13 @@ export class TranscendBtnController extends ButtonController {
     }
   }
 
-  updateEnabled(model: ButtonModel): void {
+  protected updateEnabled(model: ButtonModel): void {
     model.enabled = this.game.religion._getTranscendNextPrice() < Infinity;
     model.highlightUnavailable = this.game.opts.highlightUnavailable as boolean;
     model.resourceIsLimited = model.highlightUnavailable && !model.enabled;
   }
 
-  updateVisible(model: ButtonModel): void {
+  protected updateVisible(model: ButtonModel): void {
     model.visible = Boolean(this.game.religion.getRU("transcendence").on);
   }
 }

@@ -159,7 +159,7 @@ export abstract class BuildingStackableBtnController<
     return prices;
   }
 
-  updateEnabled(model: M): void {
+  protected updateEnabled(model: M): void {
     super.updateEnabled(model);
     const meta = model.metadata;
     // Beginning with exceptions

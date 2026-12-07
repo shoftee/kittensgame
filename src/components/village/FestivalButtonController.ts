@@ -56,7 +56,7 @@ export class FestivalButtonController extends VillageButtonController {
     };
   }
 
-  updateVisible(model: FestivalBtnModel): void {
+  protected updateVisible(model: FestivalBtnModel): void {
     model.visible = this.game.science.get("drama").researched;
   }
 

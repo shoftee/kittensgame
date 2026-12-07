@@ -54,7 +54,7 @@ export class SpaceProgramBtnController extends BuildingStackableBtnController<
     return prices;
   }
 
-  updateVisible(model: SpaceProgramBtnModel): void {
+  protected updateVisible(model: SpaceProgramBtnModel): void {
     const meta = model.metadata;
     if (meta.on && meta.noStackable && this.game.space.hideResearched) {
       model.visible = false;
@@ -63,7 +63,7 @@ export class SpaceProgramBtnController extends BuildingStackableBtnController<
     model.visible = meta.unlocked;
   }
 
-  updateEnabled(model: SpaceProgramBtnModel): void {
+  protected updateEnabled(model: SpaceProgramBtnModel): void {
     const meta = model.metadata;
     if (meta.val != 0 && meta.on == 0) {
       // This checks for if the mission is "in progress"

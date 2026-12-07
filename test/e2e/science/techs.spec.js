@@ -84,10 +84,23 @@ test.describe("Science tech list", () => {
     ).toBe(true);
   });
 
+  test("hide researched techs toggle is hidden before Civil Service", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      game.science.get("calendar").researched = true;
+    });
+    await openScienceTab(page);
+
+    await expect(page.locator("#toggleResearched")).toBeHidden();
+    await expect(page.getByText("Hide researched techs")).toBeHidden();
+  });
+
   test("hide researched techs toggle filters researched techs", async ({
     page,
   }) => {
     await page.evaluate(() => {
+      game.science.get("civil").researched = true;
       game.science.get("calendar").researched = true;
       game.science.get("agriculture").unlocked = true;
     });

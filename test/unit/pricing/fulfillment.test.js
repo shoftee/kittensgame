@@ -257,6 +257,47 @@ describe("FulfillmentManager", () => {
       expect(f.lines[0].eta).toBe(0);
     });
 
+    it("defaults furnaceHeat supply to the blast furnace's stored heat", () => {
+      game.time.getCFU = jest.fn(() => ({ heat: 250 }));
+
+      const f = manager.computePriceFulfillment([
+        { name: "furnaceHeat", val: 300 },
+      ]);
+
+      expect(f.lines[0].have).toBe(250);
+      expect(f.lines[0].enough).toBe(false);
+      expect(f.lines[0].valOverCap).toBe(false);
+      expect(f.lines[0].eta).toBe(0);
+    });
+
+    it("isAffordable covers every line at the requested amount", () => {
+      game.resPool.get.mockImplementation((name) => ({
+        name,
+        value: name === "timeCrystal" ? 30 : 5,
+        maxValue: 0,
+      }));
+      const prices = [
+        { name: "timeCrystal", val: 10 },
+        { name: "void", val: 2 },
+      ];
+
+      expect(manager.isAffordable(prices)).toBe(true);
+      expect(manager.isAffordable(prices, 2)).toBe(true);
+      expect(manager.isAffordable(prices, 3)).toBe(false);
+    });
+
+    it("isAffordable honors the supply resolver", () => {
+      const prices = [{ name: "furnaceHeat", val: 100 }];
+      const supply = () => ({ value: 150, maxValue: 0 });
+
+      expect(manager.isAffordable(prices, 1, supply)).toBe(true);
+      expect(manager.isAffordable(prices, 2, supply)).toBe(false);
+    });
+
+    it("isAffordable accepts an empty price list", () => {
+      expect(manager.isAffordable([])).toBe(true);
+    });
+
     it("reads value and capacity from the supply resolver", () => {
       const f = manager.computePriceFulfillment(
         [{ name: "chronoheat", val: 100 }],

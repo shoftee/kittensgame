@@ -22,7 +22,7 @@ export class PactsBtnController extends BuildingStackableBtnController<
     return this.game.religion.getPact(model.options.id);
   }
 
-  updateEnabled(model: PactBtnModel): void {
+  protected updateEnabled(model: PactBtnModel): void {
     super.updateEnabled(model);
     if (
       this.game.getEffect("pactsAvailable") <= 0 &&

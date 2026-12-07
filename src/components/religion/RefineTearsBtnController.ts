@@ -26,7 +26,7 @@ export class RefineTearsBtnController extends ButtonController<
     return $I("religion.refineTearsBtn.desc");
   }
 
-  updateVisible(model: RefineTearsBtnModel): void {
+  protected updateVisible(model: RefineTearsBtnModel): void {
     model.visible = Boolean(this.game.religion.getZU("blackPyramid").unlocked);
   }
 

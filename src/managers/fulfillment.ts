@@ -2,7 +2,8 @@ import PolicyData from "../data/policy-data";
 import BuildingData from "../data/building-data";
 import { EmbassyData } from "../data/embassy-data";
 
-export type FulfillmentResourceName = ResourceName | "chronoheat";
+export type FulfillmentResourceName =
+  ResourceName | "chronoheat" | "furnaceHeat";
 
 export interface FulfillmentPrice {
   name: FulfillmentResourceName;
@@ -52,6 +53,12 @@ export class FulfillmentManager {
       return {
         value: this.game.time.heat,
         maxValue: this.game.getEffect("heatMax"),
+      };
+    }
+    if (name === "furnaceHeat") {
+      return {
+        value: this.game.time.getCFU("blastFurnace").heat as number,
+        maxValue: 0,
       };
     }
     const res = this.game.resPool.get(name);
@@ -121,7 +128,7 @@ export class FulfillmentManager {
       const enough = res.value >= val;
 
       const eta =
-        !enough && price.name !== "chronoheat"
+        !enough && price.name !== "chronoheat" && price.name !== "furnaceHeat"
           ? this.calculateEta(price.name, val, res.value, engineersConsumed)
           : 0;
 
@@ -174,16 +181,29 @@ export class FulfillmentManager {
     return Math.ceil(eta / countdown) * countdown;
   }
 
+  isAffordable(
+    prices: FulfillmentPrice[],
+    amt = 1,
+    supply?: FulfillmentSupply,
+  ): boolean {
+    const supplyOf = supply ?? this.defaultSupply;
+    return prices.every(
+      (price) => supplyOf(price.name).value >= price.val * amt,
+    );
+  }
+
   maxAffordableFor(
     prices: FulfillmentPrice[],
     supply?: FulfillmentSupply,
   ): number {
-    const fulfillment = this.computePriceFulfillment(prices, 1, supply);
-    if (!fulfillment.lines.length) {
+    if (!prices.length) {
       return 0;
     }
+    const supplyOf = supply ?? this.defaultSupply;
     return Math.min(
-      ...fulfillment.lines.map((line) => Math.floor(line.have / line.val)),
+      ...prices.map((price) =>
+        Math.floor(supplyOf(price.name).value / price.val),
+      ),
     );
   }
 

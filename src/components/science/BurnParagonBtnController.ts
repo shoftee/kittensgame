@@ -13,7 +13,7 @@ export class BurnParagonBtnController extends ButtonController {
     this.game.discardParagon();
   }
 
-  updateVisible(model: ButtonModel): void {
+  protected updateVisible(model: ButtonModel): void {
     model.visible = this.game.resPool.get("paragon").value > 0;
   }
 }

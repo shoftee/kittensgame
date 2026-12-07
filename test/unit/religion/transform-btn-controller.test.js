@@ -1,4 +1,4 @@
-import { createFakeGame } from "@/test/helpers/fake-game";
+import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { TransformBtnController } from "@/src/components/religion/TransformBtnController";
 
 describe("TransformBtnController", () => {
@@ -31,7 +31,6 @@ describe("TransformBtnController", () => {
           value: 5000,
           maxValue: 0,
         })),
-        hasRes: jest.fn(() => true),
         isStorageLimited: jest.fn(() => false),
         addResEvent: jest.fn(),
         payPrices: jest.fn(),
@@ -108,7 +107,7 @@ describe("TransformBtnController", () => {
     });
 
     it("refuses to transform when unaffordable", () => {
-      game.resPool.hasRes.mockReturnValue(false);
+      setStock(game, 0);
 
       const result = controller.buyItem(modelFor(), {});
 
