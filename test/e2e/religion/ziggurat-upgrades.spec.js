@@ -10,6 +10,7 @@ const {
   openReligionTab,
   zigguratPanel,
   panelButton,
+  resourceAmount,
 } = require("./helpers");
 const { overrideGameEffects, tick } = require("../helpers");
 
@@ -97,20 +98,17 @@ test.describe("Ziggurat upgrades", () => {
   }) => {
     await page.evaluate(() => {
       game.resPool.get("ivory").value = 500;
+      game.resPool.get("ivory").unlocked = true;
       game.resPool.get("tears").value = 5;
+      game.resPool.get("tears").unlocked = true;
       game.render();
     });
 
     const tomb = panelButton(page, zigguratPanel, UNICORN_TOMB);
     await tomb.click();
 
-    expect(await page.evaluate(() => game.resPool.get("ivory").value)).toBe(0);
-    expect(await page.evaluate(() => game.resPool.get("tears").value)).toBe(0);
-    const tombMeta = await page.evaluate(() =>
-      game.religion.getZU("unicornTomb"),
-    );
-    expect(tombMeta.val).toBe(1);
-    expect(tombMeta.on).toBe(1);
+    await expect(resourceAmount(page, "ivory")).toHaveText("0");
+    await expect(resourceAmount(page, "tears")).toHaveText("0");
     await expect(tomb).toHaveText("Unicorn Tomb(1)");
 
     await expect(panelButton(page, zigguratPanel, IVORY_TOWER)).toBeVisible();

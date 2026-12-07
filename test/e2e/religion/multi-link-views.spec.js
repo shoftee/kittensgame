@@ -3,7 +3,8 @@
 // button's x5/x25/x100 links. Both were converted to ES classes; these specs
 // exercise their real click flows in the rendered tab.
 const { test, expect } = require("../fixtures");
-const { loadGame, overrideGameEffects } = require("../helpers");
+const { loadGame, overrideGameEffects, resAmount } = require("../helpers");
+const { sorrowIcon } = require("./helpers");
 
 const SACRIFICE_BTN = "Sacrifice Unicorns";
 const REFINE_BTN = "Refine Tears";
@@ -67,31 +68,13 @@ test.describe("Religion multi-link views e2e", () => {
   }) => {
     await setupReligion(page);
 
-    const unicornsBefore = await page.evaluate(
-      () => game.resPool.get("unicorns").value,
-    );
-    const sacrificedBefore = await page.evaluate(
-      () => game.stats.getStat("unicornsSacrificed").val,
-    );
-
     await sacrificeButton(page)
       .locator("a")
       .filter({ hasText: /^all$/ })
       .click();
 
-    await expect
-      .poll(() =>
-        page.evaluate(() => game.stats.getStat("unicornsSacrificed").val),
-      )
-      .toBeGreaterThan(sacrificedBefore);
-
-    const unicornsAfter = await page.evaluate(
-      () => game.resPool.get("unicorns").value,
-    );
-    expect(unicornsAfter).toBeLessThan(unicornsBefore);
-    expect(
-      await page.evaluate(() => game.resPool.get("tears").value),
-    ).toBeGreaterThan(0);
+    await expect(resAmount(page, "unicorns")).toHaveText("0");
+    await expect(resAmount(page, "tears")).toHaveText("40");
   });
 
   test("refine tears button renders sized links and converts tears to sorrow", async ({
@@ -115,20 +98,12 @@ test.describe("Religion multi-link views e2e", () => {
         .filter({ hasText: /^x100$/ }),
     ).toBeVisible();
 
-    const tearsBefore = await page.evaluate(
-      () => game.resPool.get("tears").value,
-    );
-
     await refineButton(page)
       .locator("a")
       .filter({ hasText: /^x100$/ })
       .click();
 
-    await expect
-      .poll(() => page.evaluate(() => game.resPool.get("tears").value))
-      .toBeLessThan(tearsBefore);
-    expect(
-      await page.evaluate(() => game.resPool.get("sorrow").value),
-    ).toBeGreaterThan(0);
+    await expect(resAmount(page, "tears")).toHaveText("1M");
+    await expect(sorrowIcon(page)).toHaveText("BLS: 100%");
   });
 });

@@ -9,15 +9,11 @@ const {
   openReligionTab,
   orderOfTheSunPanel,
   panelButton,
+  resourceAmount,
+  worshipSpan,
 } = require("./helpers");
 
 const PRAISE_BTN = "Praise the sun!";
-
-function worshipSpan(page) {
-  return orderOfTheSunPanel(page)
-    .locator("span")
-    .filter({ hasText: /^Worship:/ });
-}
 
 test.describe("Praise the sun button", () => {
   test.beforeEach(async ({ page }) => {
@@ -42,15 +38,14 @@ test.describe("Praise the sun button", () => {
   }) => {
     await page.evaluate(() => {
       game.resPool.get("faith").value = 1000;
+      game.resPool.get("faith").unlocked = true;
       game.render();
     });
 
     await panelButton(page, orderOfTheSunPanel, PRAISE_BTN).click();
 
-    expect(await page.evaluate(() => game.religion.faith)).toBe(1000);
-    expect(await page.evaluate(() => game.resPool.get("faith").value)).toBe(
-      0.0001,
-    );
+    await expect(worshipSpan(page)).toHaveText("Worship: 1000");
+    await expect(resourceAmount(page, "faith")).toHaveText("0.00(...)");
   });
 
   test("shows the worship pool with the solar revolution bonus once earned", async ({

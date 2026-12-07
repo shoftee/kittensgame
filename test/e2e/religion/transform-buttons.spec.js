@@ -9,6 +9,7 @@ const {
   openReligionTab,
   zigguratPanel,
   panelButton,
+  resourceAmount,
 } = require("./helpers");
 
 const SACRIFICE_ALICORNS = "Sacrifice Alicorns";
@@ -42,6 +43,7 @@ test.describe("Ziggurat transform buttons", () => {
   test("sacrificing alicorns yields a time crystal", async ({ page }) => {
     await page.evaluate(() => {
       game.resPool.get("alicorn").value = 100;
+      game.resPool.get("alicorn").unlocked = true;
       game.resPool.get("timeCrystal").unlocked = true;
       game.render();
     });
@@ -50,12 +52,8 @@ test.describe("Ziggurat transform buttons", () => {
     await expect(sacrificeBtn).toBeVisible();
     await sacrificeBtn.click();
 
-    expect(await page.evaluate(() => game.resPool.get("alicorn").value)).toBe(
-      75,
-    );
-    expect(
-      await page.evaluate(() => game.resPool.get("timeCrystal").value),
-    ).toBe(1);
+    await expect(resourceAmount(page, "alicorn")).toHaveText("75");
+    await expect(resourceAmount(page, "timeCrystal")).toHaveText("1");
   });
 
   test("hides TC refining without time crystals", async ({ page }) => {
@@ -65,6 +63,8 @@ test.describe("Ziggurat transform buttons", () => {
   test("refining time crystals yields relics", async ({ page }) => {
     await page.evaluate(() => {
       game.resPool.get("timeCrystal").value = 100;
+      game.resPool.get("timeCrystal").unlocked = true;
+      game.resPool.get("relic").unlocked = true;
       game.render();
     });
 
@@ -72,9 +72,7 @@ test.describe("Ziggurat transform buttons", () => {
     await expect(refineBtn).toBeVisible();
     await refineBtn.click();
 
-    expect(
-      await page.evaluate(() => game.resPool.get("timeCrystal").value),
-    ).toBe(75);
-    expect(await page.evaluate(() => game.resPool.get("relic").value)).toBe(1);
+    await expect(resourceAmount(page, "timeCrystal")).toHaveText("75");
+    await expect(resourceAmount(page, "relic")).toHaveText("1");
   });
 });
