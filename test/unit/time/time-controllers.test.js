@@ -144,6 +144,16 @@ describe("UseHeatBtnController", () => {
     expect(controller.hasResources(model)).toBe(true);
   });
 
+  it("checks the furnace heat price through fulfillment", () => {
+    const isAffordable = jest.spyOn(game.fulfillment, "isAffordable");
+
+    controller.hasResources({ enabled: true });
+
+    expect(isAffordable).toHaveBeenCalledWith([
+      { name: "furnaceHeat", val: 100 },
+    ]);
+  });
+
   it("rejects the purchase when the furnace heat is below the price", () => {
     game.time = timeStub(50);
     const model = { enabled: true };
@@ -354,6 +364,22 @@ describe("ShatterTCBtnController", () => {
       boosted.nextCycleLink,
       boosted.customLink,
     ]);
+  });
+
+  it("disables the button when the crystals don't cover one shatter", () => {
+    game.resPool.get = jest.fn((name) => ({ name, value: 0, unlocked: true }));
+
+    const model = controller.fetchModel({});
+
+    expect(model.enabled).toBe(false);
+  });
+
+  it("enables the button when the crystals cover one shatter", () => {
+    game.resPool.get = jest.fn((name) => ({ name, value: 1, unlocked: true }));
+
+    const model = controller.fetchModel({});
+
+    expect(model.enabled).toBe(true);
   });
 
   it("hides a cycle link the player cannot afford", () => {

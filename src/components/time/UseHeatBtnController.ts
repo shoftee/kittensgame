@@ -53,9 +53,7 @@ export class UseHeatBtnController extends ButtonController<
 
     let isVisible = true; //Always true if showNonApplicableButtons is true
     if (!this.game.opts.showNonApplicableButtons) {
-      const prices = this.getPricesMultiple(model, quantity);
-      const furnace = this.game.time.getCFU("blastFurnace");
-      isVisible = prices.heat <= (furnace.heat as number);
+      isVisible = this.canAffordHeat(this.getPricesMultiple(model, quantity));
     }
     return {
       visible: isVisible,
@@ -73,19 +71,20 @@ export class UseHeatBtnController extends ButtonController<
     return { heat: 100 * amt };
   }
 
+  private canAffordHeat(prices: UseHeatPrices): boolean {
+    return this.game.fulfillment.isAffordable([
+      { name: "furnaceHeat", val: prices.heat },
+    ]);
+  }
+
   hasResources(
     model: UseHeatBtnModel,
     prices?: ResourcePrice[] | UseHeatPrices,
   ): boolean {
-    const furnace = this.game.time.getCFU("blastFurnace");
-    if (!prices) {
-      prices = this.getPricesMultiple(model, 1);
-    }
-    const heat = (prices as UseHeatPrices).heat;
-    if (heat) {
-      return (furnace.heat as number) >= heat;
-    }
-    return (furnace.heat as number) >= 100;
+    const heat = (prices as UseHeatPrices | undefined)?.heat;
+    return this.canAffordHeat(
+      heat ? { heat } : this.getPricesMultiple(model, 1),
+    );
   }
 
   buyItem(
@@ -96,7 +95,7 @@ export class UseHeatBtnController extends ButtonController<
     const amt = 1;
     const price = this.getPricesMultiple(model, amt);
     const furnace = this.game.time.getCFU("blastFurnace");
-    if ((furnace.heat as number) < price.heat) {
+    if (!this.canAffordHeat(price)) {
       return {
         itemBought: false,
         reason: "cannot-afford",
@@ -122,7 +121,7 @@ export class UseHeatBtnController extends ButtonController<
     }
     const price = this.getPricesMultiple(model, amt);
     const furnace = this.game.time.getCFU("blastFurnace");
-    if ((furnace.heat as number) >= price.heat) {
+    if (this.canAffordHeat(price)) {
       furnace.heat = (furnace.heat as number) - price.heat;
       this.doShatter(model, amt);
     }

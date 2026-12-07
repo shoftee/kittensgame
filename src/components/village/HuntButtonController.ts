@@ -35,14 +35,16 @@ export class HuntButtonController extends VillageButtonController {
     return [model.allLink, model.halfLink, model.fifthLink];
   }
 
+  private getMaxSquads(model: ButtonModel): number {
+    return this.game.fulfillment.maxAffordableFor(this.getPrices(model));
+  }
+
   private _newLink(
-    _model: HuntBtnModel,
+    model: HuntBtnModel,
     divider: number,
     handlerFunc: () => void,
   ): ButtonSegmentModel {
-    const squadsToSend = Math.floor(
-      this.game.village.getMaxHuntAmt() / divider,
-    );
+    const squadsToSend = Math.floor(this.getMaxSquads(model) / divider);
     return {
       visible: this.game.opts.showNonApplicableButtons || squadsToSend > 1,
       title:
@@ -77,7 +79,7 @@ export class HuntButtonController extends VillageButtonController {
         ? batchSize
         : 1;
     // Cap squadCount based on the resources the player ACTUALLY has right now.
-    squadCount = Math.min(this.game.village.getMaxHuntAmt(), squadCount);
+    squadCount = Math.min(this.getMaxSquads(model), squadCount);
 
     if (squadCount < 1) {
       return {
