@@ -74,6 +74,7 @@ describe("classes.game.Preview", () => {
 
     it("detachStorage points LCstorage at a fresh Storage-like shim", () => {
       const original = window.LCstorage;
+      const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
 
       classes.game.Preview.detachStorage();
 
@@ -81,6 +82,11 @@ describe("classes.game.Preview", () => {
       expect(window.LCstorage).not.toBe(original);
       expect(window.LCstorage.getItem("nothing")).toBeNull();
       expect(window.LCstorage).not.toHaveProperty("nothing");
+
+      expect(logSpy).toHaveBeenCalledWith(
+        "preview: localStorage detached, the local save is safe",
+      );
+      logSpy.mockRestore();
 
       window.LCstorage = original;
     });
@@ -124,18 +130,30 @@ describe("classes.game.Preview", () => {
       const game = newGame();
       const preview = new classes.game.Preview(game);
       const setSpy = jest.spyOn(preview, "_setLoadingMessage");
+      const consoleError = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
 
       preview.boot("token1234");
       game.server.downloadPreview.mock.results[0].value._done(null);
 
       expect(game.load).not.toHaveBeenCalled();
       expect(setSpy).toHaveBeenCalled();
+      expect(consoleError).toHaveBeenCalledWith(
+        "preview: unable to load save",
+        "token1234",
+        "$preview.error.empty$",
+      );
+      consoleError.mockRestore();
     });
 
     it("fails with the not-found message on a 404", () => {
       const game = newGame();
       const preview = new classes.game.Preview(game);
       const failSpy = jest.spyOn(preview, "_fail");
+      const consoleError = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
 
       preview.boot("token1234");
       game.server.downloadPreview.mock.results[0].value._fail({
@@ -144,12 +162,21 @@ describe("classes.game.Preview", () => {
 
       expect(game.load).not.toHaveBeenCalled();
       expect(failSpy).toHaveBeenCalled();
+      expect(consoleError).toHaveBeenCalledWith(
+        "preview: unable to load save",
+        "token1234",
+        "$preview.error.notFound$",
+      );
+      consoleError.mockRestore();
     });
 
     it("fails with the network message on other errors", () => {
       const game = newGame();
       const preview = new classes.game.Preview(game);
       const failSpy = jest.spyOn(preview, "_fail");
+      const consoleError = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
 
       preview.boot("token1234");
       game.server.downloadPreview.mock.results[0].value._fail({
@@ -158,6 +185,12 @@ describe("classes.game.Preview", () => {
 
       expect(game.load).not.toHaveBeenCalled();
       expect(failSpy).toHaveBeenCalled();
+      expect(consoleError).toHaveBeenCalledWith(
+        "preview: unable to load save",
+        "token1234",
+        "$preview.error.network$",
+      );
+      consoleError.mockRestore();
     });
 
     it("aborts quietly when load() rejects the blob", () => {

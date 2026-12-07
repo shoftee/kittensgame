@@ -48,6 +48,18 @@ test("buying the first field turns passive production on", () => {
   expect(sim.res(game, "catnip")).toBeGreaterThan(start);
 });
 
+test("the manpower stack builds without a biome before any exploration", () => {
+  expect(game.village.map.currentBiome).toBeNull();
+
+  const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+  const stack = game.getResourcePerTickStack("manpower", false);
+
+  expect(errorSpy).not.toHaveBeenCalled();
+  expect(stack.some((row) => row.name === $I("res.stack.exploration"))).toBe(
+    false,
+  );
+});
+
 test("refining catnip spends catnip and grants wood", () => {
   sim.gather(game, 600);
   const catnipBefore = sim.res(game, "catnip");

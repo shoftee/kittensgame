@@ -1,5 +1,7 @@
+import clsx from "clsx";
 import * as React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+
+import WTooltipContent from "./WTooltipContent";
 
 interface WCraftShortcutProps {
   resource: GameResource;
@@ -51,6 +53,7 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
   craftPercent,
 }) => {
   const linkBlockRef = React.useRef<HTMLDivElement>(null);
+  const shortcutRef = React.useRef<HTMLDivElement>(null);
 
   const allCount = game.workshop.getCraftAllCount(res.name);
   const craftRatio = game.getResCraftRatio(res.name);
@@ -84,32 +87,6 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
     game.craftAll(res.name);
   };
 
-  // Hover tooltip showing the craft prices (shared #tooltip via
-  // UIUtils.attachTooltip). The content is a React component serialized for
-  // the shared tooltip's HTML provider.
-  React.useEffect(() => {
-    if (craftPercent === 1) {
-      return; // no craftAll tooltip
-    }
-    const node = linkBlockRef.current;
-    if (node && node.firstChild) {
-      const html = renderToStaticMarkup(
-        <CraftTooltipContent
-          recipe={recipe}
-          craftFixed={craftFixed}
-          craftPercent={craftPercent}
-        />,
-      );
-      UIUtils.attachTooltip(
-        game,
-        node.firstChild as HTMLElement,
-        0,
-        60,
-        () => html,
-      );
-    }
-  }, [recipe, craftPercent, craftFixed, res]);
-
   React.useEffect(() => {
     return () => {
       const node = linkBlockRef.current;
@@ -120,13 +97,13 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
   }, []);
 
   let elem: React.ReactNode;
-  const cssClasses = "res-cell craft-link ";
+  const cssClasses = ["res-cell", "craft-link"];
   if (craftPercent === 1) {
-    const cls = cssClasses + "all";
+    const allClasses = [...cssClasses, "all"];
     if (hasMinAmt()) {
       elem = (
         <div
-          className={cls}
+          className={clsx(allClasses)}
           onClick={doCraftAll}
           title={`+${getDisplayValue(allCount * (1 + craftRatio))}`}
         >
@@ -134,10 +111,10 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
         </div>
       );
     } else {
-      elem = <div className={cls} />;
+      elem = <div className={clsx(allClasses)} />;
     }
   } else {
-    const cls = cssClasses + "craft-" + craftPercent * 100 + "pc";
+    const percentClasses = [...cssClasses, `craft-${craftPercent * 100}pc`];
     if (game.resPool.hasRes(craftPrices, craftRowAmt)) {
       const label = game.opts.usePercentageConsumptionValues ? (
         `${craftPercent * 100}%`
@@ -149,7 +126,8 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
       );
       elem = (
         <div
-          className={cls}
+          ref={shortcutRef}
+          className={clsx(percentClasses)}
           onClick={doCraft}
           title={
             game.opts.usePercentageConsumptionValues
@@ -161,13 +139,22 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
         </div>
       );
     } else {
-      elem = <div className={cls} />;
+      elem = <div ref={shortcutRef} className={clsx(percentClasses)} />;
     }
   }
 
   return (
     <div ref={linkBlockRef} style={{ display: "contents" }}>
       {elem}
+      {craftPercent !== 1 && (
+        <WTooltipContent target={shortcutRef} left={60}>
+          <CraftTooltipContent
+            recipe={recipe}
+            craftFixed={craftFixed}
+            craftPercent={craftPercent}
+          />
+        </WTooltipContent>
+      )}
     </div>
   );
 

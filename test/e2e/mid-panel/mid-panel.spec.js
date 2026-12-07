@@ -1,4 +1,4 @@
-// E2E: the mid-column panel (WMidPanel) and its WTooltip — the question-mark
+// E2E: the mid-column panel (WMidPanel) and its WHoverHelp — the question-mark
 // icon explaining the building buy/sell modifiers.
 const { test, expect } = require("@playwright/test");
 const {

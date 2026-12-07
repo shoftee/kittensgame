@@ -69,32 +69,20 @@ describe("com.nuclearunicorn.game.ui.ButtonModern", () => {
       expect(button.renderLinks).toBeDefined();
     });
 
-    it("attaches the tooltip through UIUtils", () => {
+    it("attaches the tooltip through the UI", () => {
       const { button } = buttonModernHarness();
-      const attachTooltip = jest.spyOn(UIUtils, "attachTooltip");
+      const attachTooltip = button.game.ui.attachTooltip;
       attachTooltip.mockClear();
 
       button.attachTooltip(() => "html");
 
       expect(attachTooltip).toHaveBeenCalledTimes(1);
       expect(attachTooltip).toHaveBeenCalledWith(
-        button.game,
         button.domNode,
         0,
         300,
         expect.any(Function),
       );
-    });
-  });
-
-  describe("updateTooltip", () => {
-    it("renders the provider into the tooltip node", () => {
-      const { button } = buttonModernHarness();
-      const tooltip = document.createElement("div");
-
-      button.updateTooltip(null, tooltip, () => "fresh html");
-
-      expect(tooltip.innerHTML).toBe("fresh html");
     });
   });
 

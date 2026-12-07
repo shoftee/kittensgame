@@ -63,6 +63,7 @@ function censusHarness({
     challenges: { isActive: jest.fn(() => false) },
     religion: { getPact: jest.fn(() => ({ val: 0 })) },
     resPool: { get: jest.fn(() => ({ value: 0, title: "x", maxValue: 0 })) },
+    ui: { attachTooltip: jest.fn(), hideTooltip: jest.fn() },
     villageTab: {
       skillToText: jest.fn((exp) => String(exp)),
     },
@@ -470,15 +471,15 @@ describe("classes.ui.village.Census", () => {
 
     it("the exp tooltip provider reports readiness from the leader's exp", () => {
       const leader = kitten({ rank: 1, exp: 50 });
-      const { census } = censusHarness({
+      const { census, game } = censusHarness({
         leader,
         villageOverrides: { getRankExp: jest.fn(() => 200) },
       });
 
       census.renderGovernment(document.createElement("div"));
 
-      const providerCall = global.UIUtils.attachTooltip.mock.calls.at(-1);
-      const provider = providerCall[4];
+      const providerCall = game.ui.attachTooltip.mock.calls.at(-1);
+      const provider = providerCall[3];
       const html = provider();
 
       expect(html).toContain("$village.census.exp.desc$");
@@ -489,14 +490,14 @@ describe("classes.ui.village.Census", () => {
 
     it("the exp tooltip provider flips to ready past the rank threshold", () => {
       const leader = kitten({ rank: 1, exp: 250 });
-      const { census } = censusHarness({
+      const { census, game } = censusHarness({
         leader,
         villageOverrides: { getRankExp: jest.fn(() => 200) },
       });
 
       census.renderGovernment(document.createElement("div"));
 
-      const provider = global.UIUtils.attachTooltip.mock.calls.at(-1)[4];
+      const provider = game.ui.attachTooltip.mock.calls.at(-1)[3];
 
       expect(provider()).toContain("$village.census.exp.ready$");
     });

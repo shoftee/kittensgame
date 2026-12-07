@@ -1211,8 +1211,6 @@ class Button extends com.nuclearunicorn.core.Control {
 
       this.tooltip = tooltip;
       this.tooltipPricesNodes = tooltipPricesNodes;
-
-      console.log("this after render", this);
     }
   }
 
@@ -1279,7 +1277,7 @@ class Button extends com.nuclearunicorn.core.Control {
     dojo.place(link, this.getButtonContent());
 
     if (tooltipHtmlProvider) {
-      UIUtils.attachTooltip(this.game, link, 0, 300, tooltipHtmlProvider);
+      this.game.ui.attachTooltip(link, 0, 300, tooltipHtmlProvider);
     }
 
     return {
@@ -1670,8 +1668,6 @@ registerClass(
   ButtonModernController,
 );
 
-// ButtonModernHelper moved to src/button-modern-helper.ts (ES module).
-
 /*
  * Restyled button with slightly more sophisticated tooltip mechanism
  */
@@ -1715,11 +1711,7 @@ class ButtonModern extends com.nuclearunicorn.game.ui.Button {
   attachTooltip(htmlProvider) {
     const container = this.domNode;
 
-    UIUtils.attachTooltip(this.game, container, 0, 300, htmlProvider);
-  }
-
-  updateTooltip(container, tooltip, htmlProvider) {
-    tooltip.innerHTML = dojo.hitch(this, htmlProvider)();
+    this.game.ui.attachTooltip(container, 0, 300, htmlProvider);
   }
 
   renderLinks() {

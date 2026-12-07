@@ -129,9 +129,8 @@
       }
 
       const bootModules = [
-        { src: "src/ui-utils.ts", es: true },
-        { src: "src/button-modern-helper.ts", es: true },
-        { src: "src/embassy-button-helper.ts", es: true },
+        { src: "src/button-modern-helper.tsx", es: true },
+        { src: "src/embassy-button-helper.tsx", es: true },
 
         "core",
         "js/resources",
@@ -146,6 +145,8 @@
         "js/settings",
 
         { src: "src/react.ts", es: true },
+
+        { src: "src/tooltip-position.ts", es: true },
 
         //required for defining IReactAware, will be relied upon by js/space
         "js/ui",

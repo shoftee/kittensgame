@@ -49,17 +49,81 @@ interface GamePop {
   fakeVariety?: number;
 }
 
+/**
+ * The common fields of one js/buildings.js buildingsData row, verified
+ * against the table and its writers; the js/buildings.js:374 schema comment
+ * documents these plus the per-row one-off hooks (see below).
+ */
 interface Building {
+  name: string;
+  label?: string;
+  description?: string;
+  flavor?: string;
+  /** Player-visible toggle state (huts, minary...). */
   on: number;
+  /** Mirrors `on` for buildings without a fixed price ratio. */
   val: number;
+  prices: ResourcePrice[];
+  priceRatio?: number;
   effects: Record<string, number>;
+  unlocked: boolean;
+  /** Tab unlock chain flag; distinct from `unlocked` (game.js:6563 TODO). */
+  unlockable?: boolean;
+  defaultUnlockable?: boolean;
+  /** Fraction of prices kept in stock before auto-revealing the button. */
+  unlockRatio?: number;
+  /** Staged buildings: field→pasture/solarfarm, library→academy, ... */
+  stages?: BuildingStage[];
+  stage?: number;
   jammed?: boolean;
+  /** Steamworks-family toggle state; null until first unlocked. */
+  isAutomationEnabled?: boolean | null;
+  almostLimited?: boolean;
+  /** Marks dynamic pricing (calciner, workshop chains); read by getBuildingExt users. */
+  priceRules?: boolean;
+  zebraRequired?: number;
+  fewZebrasPrices?: ResourcePrice[];
+  /** Per-tick hook for self-modifying buildings (magnetos, factories). */
+  action?(self: Building, game: GamePage): void;
+  /** Upgrades/prices recompute for tears/zebras/etc. */
+  calculateEffects?(self: Building, game: GamePage): void;
+  /** Tech names gating the building's availability (js/space.js:1208). */
+  requiredTech?: string[];
+  /** Feed GamePage.unlock at each construction (game.js:6525). */
+  unlocks?: Record<string, string[]>;
+  /** Feed GamePage.upgrade at each construction (core.js:2369). */
+  upgrades?: Record<string, string[]>;
+  /** Automatic: player may set `on` anywhere between 0 and val. */
+  togglable?: boolean;
+  /** Automatic: player may toggle `on` between exactly 0 and val. */
+  togglableOnOff?: boolean;
+  /** UI flag for conversion action buildings (js/buildings.js:3194). */
+  lackResConvert?: boolean;
+  /** First construction ends the Iron Will run (js/religion.js:3163). */
+  breakIronWill?: boolean;
+  /** Research-button behavior instead of stackable (core.js:2224). */
+  noStackable?: boolean;
+  /** scheme/threshold pair feeding ui.unlockScheme (game.js:6614). */
+  unlockScheme?: { name: string; threshold: number };
+}
+
+/** One entry of a staged building's stages table (js/buildings.js:378). */
+interface BuildingStage {
+  label?: string;
+  description?: string;
+  prices?: ResourcePrice[];
+  priceRatio?: number;
+  effects?: Record<string, number>;
+  stageUnlocked?: boolean;
+  /** Replaces the building's calculateEffects for this stage. */
   calculateEffects?(self: Building, game: GamePage): void;
 }
 
 /** The meta-cache wrapper getBuildingExt returns (classes.BuildingMeta). */
 interface BuildingExt {
   meta: Building;
+  /** BuildingMeta wrapper lookup (js/buildings.js classes.Metadata#getMeta). */
+  getMeta(): Building;
 }
 
 interface Planet {
@@ -560,7 +624,25 @@ interface PrestigeManager extends TabManager {
   getParagonProductionRatio(): number;
 }
 
+/**
+ * What a tooltip provider hands to the shared #tooltip. DesktopUI renders
+ * either form without inspecting the content; legacy producers keep
+ * returning HTML strings, React producers may return an element.
+ */
+type TooltipPayload = string | React.ReactNode;
+
 interface UIManager {
+  /** Per-tick refresh hook for the shared #tooltip, set by attachTooltip. */
+  tooltipUpdateFunc: (() => void) | null;
+  /** The node the shared #tooltip is currently attached to. */
+  tooltipOwnerDomNode: HTMLElement | null;
+  attachTooltip(
+    container: HTMLElement,
+    topPosition: number,
+    leftPosition: number,
+    contentProvider: () => TooltipPayload,
+  ): void;
+  hideTooltip(): void;
   render(): void;
   isEffectMultiplierEnabled(): boolean;
   checkForUpdates(): void;
@@ -632,6 +714,66 @@ interface BuildingManager extends TabManager {
   getBuildingExt(name: string): BuildingExt | undefined;
   update(): void;
   cacheCathPollutionPerTick(): void;
+  /** Grouped view of buildingsData, runtime-modified (js/buildings.js:2748). */
+  getBuildingGroups(includeNonGroupFilters: boolean): BuildingGroup[];
+  /** Flattens groups to unique building names, sorted by buildingsOrder. */
+  unrollBuildingGroups(groups: BuildingGroup[]): string[];
+  /** Degrades catnip into wood (js/buildings.js:3454). */
+  refineCatnip(): void;
+}
+
+/** One entry of the getBuildingGroups result (js/buildings.js:2748). */
+interface BuildingGroup {
+  name: string;
+  title: string;
+  buildings: string[];
+}
+
+/**
+ * The core.js Tab view chain: com.nuclearunicorn.game.ui.tab extends
+ * [ContentRowRenderer, mixin.IChildrenAware]. The `this` type for any
+ * dojo.declare'd tab view (js/<x>.js classes ending in ...Modern / tab);
+ * checked files annotate callbacks with `@this {XxxTab}` where the checker
+ * cannot infer it (jsconfig runs without noImplicitThis).
+ */
+interface TabView {
+  game: GamePage;
+  /** ContentRowRenderer: one row by default, two when twoRows is set. */
+  twoRows: boolean;
+  leftRow: HTMLElement | null;
+  rightRow: HTMLElement | null;
+  content: HTMLElement | null;
+  initRenderer(content: HTMLElement): void;
+  getElementContainer(id: number): HTMLElement;
+  /** IChildrenAware */
+  children: { render(container: HTMLElement): void; update(): void }[];
+  addChild(child: object): void;
+  /** Tab base */
+  buttons: { update(): void }[];
+  tabId: string | null;
+  tabName: string | null;
+  domNode: HTMLElement | null;
+  visible: boolean;
+  render(tabContainer: HTMLElement): void;
+  update(): void;
+  updateTab(): void;
+  addButton(button: object): void;
+}
+
+interface BuildingsTab extends TabView {
+  bldGroups: {
+    group: BuildingGroup;
+    visible: boolean;
+    tab: HTMLElement;
+    separator: HTMLElement;
+  }[];
+  activeGroup: string | null;
+  aggregateGroups: string[];
+  groupContainer: HTMLElement;
+  stageLinks: object[];
+  renderActiveGroup(groupContainer: HTMLElement): void;
+  isAggregateGroup(): boolean;
+  addCoreBtns(container: HTMLElement): void;
 }
 
 interface SpaceManager extends TabManager {
@@ -679,15 +821,20 @@ interface QueueItemModel {
 }
 
 /** The controller+model pair a queue item resolves to. */
-interface QueueElementControllerAndModel {
-  controller: unknown;
-  model: QueueItemModel;
+interface QueueElementControllerAndModel<
+  O extends ButtonOptions = ButtonOptions,
+> {
+  controller: com.nuclearunicorn.game.ui.ButtonController;
+  model: ButtonTooltipModel<O>;
 }
 
 interface QueueManager {
   remove(index: number, amount: number): boolean;
   pushBack(index: number): void;
   pushFront(index: number): void;
+  getQueueElementControllerAndModel(
+    item: QueueItem & { type: "embassies" },
+  ): QueueElementControllerAndModel<EmbassyTooltipOptions>;
   getQueueElementControllerAndModel(
     item: QueueItem,
   ): QueueElementControllerAndModel;
@@ -815,10 +962,6 @@ interface GamePage {
   isLocalhost: boolean;
   /** Per-frame render timing. */
   fps: FpsDetails;
-  /** Per-tick refresh hook for the shared #tooltip, set by UIUtils.attachTooltip. */
-  tooltipUpdateFunc: (() => void) | null;
-  /** The node the shared #tooltip is currently attached to. */
-  tooltipOwnerDomNode: HTMLElement | null;
   /** Names of the prices of the currently selected building. */
   getRequiredResources(selectedBuilding: Building | null): string[];
   selectedBuilding: Building | null;

@@ -81,13 +81,13 @@ test("pollution icon highlights on message change and clears on view", async ({
   await expect(icon).toHaveClass(/energy warning/, { timeout: 15000 });
 
   // Transition 2: viewing the tooltip clears the highlight. The hover runs
-  // the shared tooltip's htmlProvider, which hits the clear-freshMessage
+  // the shared tooltip's htmlProvider, which hits the clear-highlight
   // path; the next ui/update render applies it to the icon class.
   await icon.hover();
   await expect(icon).not.toHaveClass(/energy warning/, { timeout: 15000 });
 
   // Move the pointer off the icon first: while it hovers, the shared
-  // tooltip provider re-runs every tick and would clear the fresh flag
+  // tooltip provider re-runs every tick and would clear the highlight flag
   // the moment the next message change lands.
   await page.mouse.move(0, 0);
 

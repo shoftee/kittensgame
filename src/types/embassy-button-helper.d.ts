@@ -1,27 +1,24 @@
 // eslint-disable-next-line no-var
 declare var EmbassyButtonHelper: {
   getTooltipHTML(
-    controller: EmbassyTooltipController,
-    model: EmbassyButtonTooltipModel,
+    controller: com.nuclearunicorn.game.ui.ButtonController,
+    model: ButtonTooltipModel<EmbassyTooltipOptions>,
+  ): React.ReactElement;
+  renderResourceChances(game: GamePage, race: Race): React.ReactNode;
+  getDevChanceLineHtml(
+    game: GamePage,
+    chanceLine: {
+      title: string;
+      chance: number;
+      originalChance?: number;
+      multi?: number;
+    },
+    ambassadorBonus: number,
   ): string;
-  renderResourceChances(tooltip: HTMLElement, game: GamePage, race: Race): void;
 };
 
 /** The options slice the embassy tooltip builder reads and rewrites. */
 interface EmbassyTooltipOptions extends ButtonOptions {
   recalculateCheapestRace?: boolean;
   race: Race;
-}
-
-/** The controller surface the embassy tooltip builder consumes. */
-interface EmbassyTooltipController {
-  fetchModel(options: ButtonOptions): EmbassyButtonTooltipModel;
-  fetchExtendedModel(model: EmbassyButtonTooltipModel): void;
-  game: GamePage;
-}
-
-/** The model slice the embassy tooltip builder renders. */
-interface EmbassyButtonTooltipModel extends ButtonTooltipModel {
-  description?: string;
-  options: EmbassyTooltipOptions;
 }

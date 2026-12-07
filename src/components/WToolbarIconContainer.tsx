@@ -1,32 +1,31 @@
-import * as React from "react";
 import clsx from "clsx";
+import * as React from "react";
+
+import WTooltipContent from "./WTooltipContent";
 
 interface WToolbarIconContainerProps {
-  game: GamePage;
-  getTooltip?: () => string;
+  getTooltip?: () => TooltipPayload;
   className?: string;
   children?: React.ReactNode;
 }
 
 // The wrapper for a single toolbar status icon. Attaches the hover tooltip
-// (shared #tooltip via UIUtils.attachTooltip) once the icon is mounted.
+// (shared #tooltip) once the icon is mounted.
 const WToolbarIconContainer: React.FC<WToolbarIconContainerProps> = ({
-  game,
   getTooltip,
   className,
   children,
 }) => {
   const containerRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
-    if (getTooltip && containerRef.current) {
-      UIUtils.attachTooltip(game, containerRef.current, 0, 100, getTooltip);
-    }
-  }, [game, getTooltip]);
-
   return (
     <div ref={containerRef} className={clsx("toolbarIcon", className)}>
       {children}
+      {getTooltip && (
+        <WTooltipContent target={containerRef} left={100}>
+          {getTooltip}
+        </WTooltipContent>
+      )}
     </div>
   );
 };

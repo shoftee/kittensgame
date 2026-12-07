@@ -165,6 +165,39 @@ test.describe("Challenge effects panels", () => {
     ).toBeHidden();
   });
 
+  test("keeps the effect panels open after switching away and back", async ({
+    page,
+  }) => {
+    const showBtn = page
+      .locator(".tabInner.Challenges .btn")
+      .filter({ hasText: "Show Challenge effects" });
+    await setChallenges(page, { winterIsComing: { on: 1 } });
+    await expect(showBtn).toBeVisible();
+    await showBtn.click();
+    await tabUpdate(page);
+
+    const winterPanel = page
+      .locator(".tabInner.Challenges .panelContainer")
+      .filter({ hasText: "Effects of Winter Has Come Challenge" });
+    await expect(winterPanel).toBeVisible();
+
+    await page.locator("a.tab.Bonfire").click();
+    await expect(page.locator(".tabInner.Bonfire")).toBeVisible();
+
+    await page.locator("a.tab.Challenges").click();
+    await expect(page.locator(".tabInner.Challenges")).toBeVisible();
+    await expect(
+      page
+        .locator(".tabInner.Challenges .btn")
+        .filter({ hasText: "Hide Challenge effects" }),
+    ).toBeVisible();
+    await expect(
+      page
+        .locator(".tabInner.Challenges .panelContainer")
+        .filter({ hasText: "Effects of Winter Has Come Challenge" }),
+    ).toBeVisible();
+  });
+
   test("completed challenge shows its stacked benefit rows", async ({
     page,
   }) => {

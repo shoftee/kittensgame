@@ -35,6 +35,7 @@ function planetHarness({ planetOverrides = {} } = {}) {
     },
     isReadOnly: jest.fn(() => false),
     challenges: { isActive: jest.fn(() => false) },
+    ui: { attachTooltip: jest.fn(), hideTooltip: jest.fn() },
     opts: {
       hideSell: false,
       batchSize: 1,
@@ -196,6 +197,7 @@ describe("classes.ui.space.FurthestRingPanel", () => {
     const game = {
       getEffect: jest.fn(() => 0),
       toDisplayDays: jest.fn(),
+      ui: { attachTooltip: jest.fn(), hideTooltip: jest.fn() },
       space: {
         registerPanel: jest.fn(),
       },
@@ -214,6 +216,7 @@ describe("classes.ui.space.FurthestRingPanel", () => {
     const game = {
       getEffect: jest.fn(() => 0),
       toDisplayDays: jest.fn(),
+      ui: { attachTooltip: jest.fn(), hideTooltip: jest.fn() },
       space: {
         registerPanel: jest.fn(),
       },

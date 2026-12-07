@@ -4466,7 +4466,7 @@ class GamePage {
     });
 
     // BIOME EXPLORATION
-    if (res.name == "manpower") {
+    if (res.name == "manpower" && this.village.map.currentBiome) {
       const biome = this.village.getBiome(this.village.map.currentBiome);
       if (biome) {
         const exploreCost = this.village.map.getExplorationCost();
@@ -4935,7 +4935,7 @@ class GamePage {
    * @param {any} resRef - the resource this node stands for
    */
   attachResourceTooltip(container, resRef) {
-    UIUtils.attachTooltip(this, container, 0, 100, function () {
+    this.ui.attachTooltip(container, 0, 100, () => {
       if (
         this.getResourcePerTick(resRef.name, false) != 0 ||
         this.getResourcePerTickConvertion(resRef.name) != 0 ||

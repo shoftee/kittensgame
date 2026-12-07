@@ -67,15 +67,25 @@ const WResourceRow: React.FC<WResourceRowProps> = (props) => {
   const { resource: res, isEditMode, isHighlighted, isTemporalParadox } = props;
 
   const perTickNodeRef = React.useRef<HTMLDivElement>(null);
+  const attachedNodeRef = React.useRef<HTMLElement | null>(null);
 
-  // Attach the per-tick tooltip on mount (mirrors classic componentDidMount);
-  // the ref node is stable across re-renders, so one attach suffices.
+  // The row is also rendered while its resource is invisible (null output),
+  // so the tooltip must (re-)attach whenever the per-tick cell actually
+  // appears, not just once per mount.
+  const isRendered = getIsResInMainTable(
+    res,
+    props.showHiddenResources,
+    props.isEditMode,
+  );
+
   React.useEffect(() => {
     const node = perTickNodeRef.current;
-    if (node) {
-      game.attachResourceTooltip(node, res);
+    if (!isRendered || !node || attachedNodeRef.current === node) {
+      return;
     }
-  }, [res]);
+    attachedNodeRef.current = node;
+    game.attachResourceTooltip(node, res);
+  }, [res, isRendered]);
 
   const isTimeParadox = isTemporalParadox;
 
@@ -194,7 +204,7 @@ const WResourceRow: React.FC<WResourceRowProps> = (props) => {
   };
 
   // Only render this resource if it's unlocked, visible, etc.
-  if (!getIsResInMainTable(res, props.showHiddenResources, props.isEditMode)) {
+  if (!isRendered) {
     return null;
   }
 

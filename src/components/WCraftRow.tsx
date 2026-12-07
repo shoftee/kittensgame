@@ -28,16 +28,6 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
   isEditMode,
   isHighlighted: isHighlighted,
 }) => {
-  const perTickNodeRef = React.useRef<HTMLDivElement>(null);
-
-  // Attach the per-tick resource tooltip on mount (mirrors componentDidMount).
-  React.useEffect(() => {
-    const node = perTickNodeRef.current;
-    if (node) {
-      game.attachResourceTooltip(node, res);
-    }
-  }, [res]);
-
   const getIsVisible = (r: GameResource) => {
     // Wood is special: it appears twice (resource + craft table) separately.
     return r.name === "wood" ? !r.isHiddenFromCrafting : !r.isHidden;
@@ -52,7 +42,24 @@ const WCraftRow: React.FC<WCraftRowProps> = ({
     return true;
   };
 
-  if (!getIsResInCraftTable(res, isEditMode)) {
+  const perTickNodeRef = React.useRef<HTMLDivElement>(null);
+  const attachedNodeRef = React.useRef<HTMLElement | null>(null);
+
+  // The row is also rendered while its craft is locked (null output), so the
+  // tooltip must (re-)attach whenever the value cell actually appears, not
+  // just once per mount.
+  const isRendered = getIsResInCraftTable(res, isEditMode);
+
+  React.useEffect(() => {
+    const node = perTickNodeRef.current;
+    if (!isRendered || !node || attachedNodeRef.current === node) {
+      return;
+    }
+    attachedNodeRef.current = node;
+    game.attachResourceTooltip(node, res);
+  }, [res, isRendered]);
+
+  if (!isRendered) {
     return null;
   }
 

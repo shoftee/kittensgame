@@ -277,9 +277,9 @@ describe("classes.village.ui.WMapOverview", () => {
     game.village.map.currentBiome = "forest";
     sut.render(document.createElement("div"));
 
-    const builder = UIUtils.attachTooltip.mock.calls.find(
-      (call) => call[1] === sut.explorerLeftDiv,
-    )[4];
+    const builder = game.ui.attachTooltip.mock.calls.find(
+      (call) => call[0] === sut.explorerLeftDiv,
+    )[3];
     expect(builder()).toBe("Hit chance: 42%<br>Dodge chance: 58%");
   });
 
@@ -296,9 +296,9 @@ describe("classes.village.ui.WMapOverview", () => {
     }));
     sut.render(document.createElement("div"));
 
-    const builder = UIUtils.attachTooltip.mock.calls.find(
-      (call) => call[1] === sut.explorerLeftDiv,
-    )[4];
+    const builder = game.ui.attachTooltip.mock.calls.find(
+      (call) => call[0] === sut.explorerLeftDiv,
+    )[3];
     expect(builder()).toBe("You are currently not in combat");
   });
 

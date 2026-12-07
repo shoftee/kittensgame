@@ -3692,7 +3692,7 @@ dojo.declare(
 
       this.tdTop = tdTop;
 
-      UIUtils.attachTooltip(this.game, this.tdTop, 5, 0, function () {
+      this.game.ui.attachTooltip(this.tdTop, 5, 0, function () {
         return $I("workshop.craftPanel.header.tooltip");
       });
 

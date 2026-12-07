@@ -434,7 +434,7 @@ dojo.declare(
           container,
         );
         var tooltipHTML = setting.tooltip;
-        UIUtils.attachTooltip(this.game, hint, 0, 20, function () {
+        this.game.ui.attachTooltip(hint, 0, 20, function () {
           return "<div class='option-tooltip'>" + tooltipHTML + "</div>";
         });
       }

@@ -1,6 +1,6 @@
 import * as React from "react";
 
-interface WTooltipProps {
+interface WHoverHelpProps {
   /** The icon/trigger element rendered above the tooltip content. */
   body?: React.ReactNode;
   tabIndex?: number;
@@ -12,11 +12,11 @@ interface WTooltipProps {
  * bubble on mouse-over/out. Enter toggles the bubble while the block itself
  * has keyboard focus (the classic onKeyDown behavior, preserved as-is).
  */
-const WTooltip = function WTooltip({
+const WHoverHelp = function WHoverHelp({
   body,
   tabIndex = 0,
   children,
-}: WTooltipProps) {
+}: WHoverHelpProps) {
   const [showTooltip, setShowTooltip] = React.useState(false);
 
   return (
@@ -39,10 +39,10 @@ const WTooltip = function WTooltip({
 
 declare global {
   interface Window {
-    WTooltip: typeof WTooltip;
+    WHoverHelp: typeof WHoverHelp;
   }
 }
 
-window.WTooltip = WTooltip;
+window.WHoverHelp = WHoverHelp;
 
-export default WTooltip;
+export default WHoverHelp;

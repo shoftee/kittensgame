@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Metadata wrapper, move to the core?
  **/
@@ -962,8 +963,10 @@ dojo.declare(
         ],
         calculateEffects: function (self, game) {
           var stageMeta = self.stages[self.stage];
+          /** @type {Record<string, number>} */
+          var effects;
           if (self.stage == 0) {
-            var effects = {
+            effects = {
               catnipMax: 0,
               woodMax: 150,
               mineralsMax: 200,
@@ -980,7 +983,7 @@ dojo.declare(
             stageMeta.effects = game.resPool.addBarnWarehouseRatio(effects);
           } else if (self.stage == 1) {
             stageMeta.priceRules = true;
-            var effects = {
+            effects = {
               moonBaseStorageBonus: 0.0085,
               planetCrackerStorageBonus: 0.0085,
               cryostationStorageBonus: 0.0085,
@@ -2243,13 +2246,15 @@ dojo.declare(
           faithMax: 0,
         },
         calculateEffects: function (self, game) {
+          /** @type {Record<string, number>} */
+          var effects;
           if (!game.challenges.isActive("atheism")) {
             self.description = $I("buildings.temple.desc");
             self.flavor = $I("buildings.temple.flavor");
             if (self.val > 0) {
               game.time.queue.unlockQueueSource("religion");
             }
-            var effects = {
+            effects = {
               culturePerTickBase: 0.1,
               faithPerTickBase: 0,
               happiness: 0,
@@ -2298,7 +2303,7 @@ dojo.declare(
           } else {
             self.description = $I("buildings.temple.desc.atheism");
             self.flavor = $I("buildings.temple.flavor.atheism");
-            var effects = {
+            effects = {
               culturePerTickBase: 0.1,
             };
           }
@@ -4168,6 +4173,8 @@ dojo.declare(
   "com.nuclearunicorn.game.ui.tab.BuildingsModern",
   com.nuclearunicorn.game.ui.tab,
   {
+    game: null,
+
     bldGroups: null,
 
     activeGroup: null,
@@ -4179,6 +4186,7 @@ dojo.declare(
       this.bldGroups = [];
     },
 
+    /** @this {BuildingsTab} */
     render: function (content) {
       this.bldGroups = [];
 

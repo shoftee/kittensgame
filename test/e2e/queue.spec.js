@@ -1,6 +1,6 @@
 // E2E: the queue panel (WQueue) lets the player add and manage queue items.
 const { test, expect } = require("@playwright/test");
-const { loadGame } = require("./helpers");
+const { loadGame, unlockCatnip } = require("./helpers");
 
 // Open the right-hand Queue tab so the queue panel is visible and clickable.
 async function openQueue(page) {
@@ -142,4 +142,46 @@ test("a queued item from the tech source shows its label", async ({ page }) => {
   await expect(
     page.locator("#queueViewport .queue-container .queue-label"),
   ).toHaveCount(1);
+});
+
+test("hovering a queued field's label shows its tooltip", async ({ page }) => {
+  test.setTimeout(60000);
+  await loadGame(page);
+  await openQueue(page);
+  await unlockCatnip(page);
+  await unlockField(page);
+
+  await page.locator("#queueViewport .queue-container button").first().click();
+  await page.waitForFunction(
+    () => game.time.queue.queueItems.some((i) => i != null),
+    null,
+    { timeout: 15000 },
+  );
+
+  const label = page
+    .locator("#queueViewport .queue-container .queue-label")
+    .filter({ hasText: "Field" })
+    .first();
+  await expect(label).toBeVisible();
+  await label.hover();
+  await expect(page.locator("#tooltip")).toBeVisible();
+
+  // The resolved building button's tooltip: description, the catnip price,
+  // the effect line and the flavor. Catnip is unlocked here (as it always
+  // is by the time fields can be queued), but the fresh game has no
+  // kittens and no stored catnip, so the price renders unaffordable as
+  // "0 / 10".
+  const inner = page.locator("#tooltip .tooltip-inner");
+  expect(await inner.locator(".desc").innerHTML()).toBe(
+    "Plant some catnip to grow in the village. Fields have +50% production in Spring and -75% production in Winter",
+  );
+  await expect(inner.locator(".price-block")).toHaveCount(1);
+  await expect(inner.locator(".price-block span").nth(0)).toHaveText("catnip");
+  await expect(inner.locator(".price-block span").nth(1)).toHaveText("0 / 10");
+  await expect(inner.locator(".effectName")).toHaveText(
+    "Catnip production: 0.63/sec",
+  );
+  await expect(inner.locator(".flavor")).toHaveText(
+    "'Nip as far as the eye can see.",
+  );
 });
