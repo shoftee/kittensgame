@@ -6,7 +6,6 @@ export class RefineTearsBtnController extends ButtonController<
 > {
   defaults(): RefineTearsBtnModel {
     const result = super.defaults();
-
     result.hasResourceHover = true;
     return result;
   }

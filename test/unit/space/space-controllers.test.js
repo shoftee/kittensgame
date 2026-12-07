@@ -44,14 +44,13 @@ describe("SpaceProgramBtnController", () => {
     expect(controller.getType()).toBe("spaceMission");
   });
 
-  it("caches the program metadata on the model", () => {
+  it("looks the program up by id", () => {
     const program = { name: "moonProgram", unlocked: true, val: 0, on: 0 };
     game.space.getProgram.mockReturnValue(program);
     const model = { options: { id: "moonProgram" } };
 
     expect(controller.getMetadata(model)).toBe(program);
-    expect(controller.getMetadata(model)).toBe(program);
-    expect(game.space.getProgram).toHaveBeenCalledTimes(1);
+    expect(game.space.getProgram).toHaveBeenCalledWith("moonProgram");
   });
 
   it("returns the metadata prices untouched when no reductions apply", () => {

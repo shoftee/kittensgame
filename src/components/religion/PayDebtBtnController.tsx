@@ -1,15 +1,17 @@
 import * as React from "react";
 
 import { ButtonController } from "../ButtonController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
 import WButtonLabel from "../WButtonLabel";
 
 export class PayDebtBtnController extends ButtonController {
+  protected createTooltipController(): ButtonTooltipController {
+    return new ButtonTooltipController({ showName: true, simplePrices: false });
+  }
+
   defaults(): ButtonModel {
     const result = super.defaults();
-
-    result.tooltipName = true;
     result.hasResourceHover = true;
-    result.simplePrices = false;
     return result;
   }
 

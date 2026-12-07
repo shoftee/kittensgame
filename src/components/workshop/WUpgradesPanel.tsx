@@ -24,7 +24,7 @@ const WUpgradeButton: React.FC<WUpgradeButtonProps> = ({ id, controller }) => {
           forceUpdate();
         }
       }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+      tooltip={() => controller.getTooltipController().build(model)}
     />
   );
 };

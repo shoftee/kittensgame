@@ -28,7 +28,7 @@ const WPolicyButton: React.FC<WPolicyButtonProps> = ({ id, controller }) => {
           });
         }
       }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+      tooltip={() => controller.getTooltipController().build(model)}
     />
   );
 };

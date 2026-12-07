@@ -57,23 +57,14 @@ describe("classes.ui.PolicyBtnController", () => {
     expectRegistered("classes.ui.PolicyBtnController");
   });
 
-  describe("defaults", () => {
-    it("shows the tooltip name and full prices", () => {
-      const defaults = controller.defaults();
-      expect(defaults.tooltipName).toBe(true);
-      expect(defaults.simplePrices).toBe(false);
-    });
-  });
-
   describe("getMetadata", () => {
-    it("caches the policy metadata from game.science", () => {
+    it("reads the policy metadata from game.science", () => {
       const policy = policyModel().metadata;
       game.science.getPolicy.mockReturnValue(policy);
       const model = { options: { id: "liberty" } };
 
       expect(controller.getMetadata(model)).toBe(policy);
-      expect(controller.getMetadata(model)).toBe(policy);
-      expect(game.science.getPolicy).toHaveBeenCalledTimes(1);
+      expect(game.science.getPolicy).toHaveBeenCalledWith("liberty");
     });
   });
 

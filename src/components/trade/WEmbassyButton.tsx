@@ -15,7 +15,7 @@ const WEmbassyButton: React.FC<{ race: Race }> = ({ race }) => {
     <WButton
       model={model}
       onAction={(event) => controller.buyItem(model, event)}
-      tooltip={() => EmbassyButtonHelper.getTooltipHTML(controller, model)}
+      tooltip={() => controller.getTooltipController().build(model)}
       segments={withFeedbackAll(controller.getLinks(model), forceUpdate)}
     />
   );

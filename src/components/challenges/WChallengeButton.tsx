@@ -12,7 +12,6 @@ const WChallengeButton: React.FC<{ challenge: Challenge }> = ({
   const controller = usePerMount(() => new ChallengeBtnController(game));
 
   const model = controller.fetchModel({ id: challenge.name });
-  controller.fetchExtendedModel(model);
 
   return (
     <WButton
@@ -21,7 +20,7 @@ const WChallengeButton: React.FC<{ challenge: Challenge }> = ({
         controller.buyItem(model, event);
         forceUpdate();
       }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+      tooltip={() => controller.getTooltipController().build(model)}
     />
   );
 };

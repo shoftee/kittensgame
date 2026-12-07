@@ -137,12 +137,6 @@ export class FixCryochamberBtnController extends ButtonController<
     }
     return model.prices;
   }
-
-  getLinks(
-    model: BuildingBtnModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
 }
 
 registerClass(

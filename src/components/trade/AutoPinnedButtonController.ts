@@ -1,13 +1,17 @@
 import { ButtonController } from "../ButtonController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
 
 export class AutoPinnedButtonController extends ButtonController<
   ButtonOptions,
   AutoPinnedBtnModel
 > {
+  protected createTooltipController(): ButtonTooltipController {
+    return new ButtonTooltipController({ simplePrices: false });
+  }
+
   defaults(): AutoPinnedBtnModel {
     const result = super.defaults();
     result.hasResourceHover = false;
-    result.simplePrices = false;
     return result;
   }
 

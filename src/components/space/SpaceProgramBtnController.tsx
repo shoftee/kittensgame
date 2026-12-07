@@ -7,10 +7,7 @@ export class SpaceProgramBtnController extends BuildingStackableBtnController<
   SpaceUpgradeMetadata
 > {
   getMetadata(model: SpaceProgramBtnModel): SpaceUpgradeMetadata {
-    if (!model.metaCached) {
-      model.metaCached = this.game.space.getProgram(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.space.getProgram(model.options.id);
   }
 
   getType(): "spaceMission" {

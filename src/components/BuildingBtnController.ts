@@ -18,7 +18,7 @@ export abstract class BuildingBtnController<
           return self.sell(event, model);
         },
         tooltipPayload: function () {
-          return ButtonModernHelper.getSellTooltip(self.game, model);
+          return self.getTooltipController().getSellTooltip(model);
         },
       };
     }
@@ -79,30 +79,6 @@ export abstract class BuildingBtnController<
       segments.push(model.toggleAutomationLink);
     }
     return segments;
-  }
-
-  projectEffectValue(
-    model: M,
-    effectName: string,
-    currentValue: number,
-  ): number {
-    const underlying = model.metadata;
-    if (!underlying.updateEffects) {
-      return currentValue;
-    }
-
-    underlying.on++;
-    underlying.updateEffects(underlying, this.game);
-    this.game.calendar.cycleEffectsBasics(underlying.effects, underlying.name);
-    const nextEffectValue = underlying.effects[effectName];
-    underlying.on--;
-    underlying.updateEffects(underlying, this.game);
-    this.game.calendar.cycleEffectsBasics(underlying.effects, underlying.name);
-
-    if (!nextEffectValue) {
-      return currentValue;
-    }
-    return nextEffectValue * (underlying.on + 1) - currentValue * underlying.on;
   }
 
   refund(model: M): void {

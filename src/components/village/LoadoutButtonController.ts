@@ -1,13 +1,12 @@
 import { ButtonController } from "../ButtonController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
 
 export class LoadoutButtonController extends ButtonController<
   LoadoutButtonOptions,
   LoadoutBtnModel
 > {
-  defaults(): LoadoutBtnModel {
-    const result = super.defaults();
-    result.tooltipName = true;
-    return result;
+  protected createTooltipController(): ButtonTooltipController {
+    return new ButtonTooltipController({ showName: true });
   }
 
   clickHandler(model: LoadoutBtnModel): void {

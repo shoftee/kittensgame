@@ -41,14 +41,6 @@ describe("com.nuclearunicorn.game.ui.TechButtonController", () => {
     expectRegistered("com.nuclearunicorn.game.ui.TechButtonController");
   });
 
-  describe("defaults", () => {
-    it("shows the tooltip name and full prices", () => {
-      const defaults = controller.defaults();
-      expect(defaults.tooltipName).toBe(true);
-      expect(defaults.simplePrices).toBe(false);
-    });
-  });
-
   describe("getType", () => {
     it("reports its type as tech", () => {
       expect(controller.getType()).toBe("tech");
@@ -56,14 +48,13 @@ describe("com.nuclearunicorn.game.ui.TechButtonController", () => {
   });
 
   describe("getMetadata", () => {
-    it("caches the tech metadata from game.science", () => {
+    it("reads the tech metadata from game.science", () => {
       const tech = techModel().metadata;
       game.science.get.mockReturnValue(tech);
       const model = { options: { id: "archery" } };
 
       expect(controller.getMetadata(model)).toBe(tech);
-      expect(controller.getMetadata(model)).toBe(tech);
-      expect(game.science.get).toHaveBeenCalledTimes(1);
+      expect(game.science.get).toHaveBeenCalledWith("archery");
     });
   });
 

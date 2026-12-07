@@ -118,137 +118,14 @@ describe("ButtonController", () => {
   });
 
   describe("defaults", () => {
-    it("sets simplePrices to true", () => {
-      expect(controller.defaults().simplePrices).toBe(true);
-    });
-
     it("sets hasResourceHover to false", () => {
       expect(controller.defaults().hasResourceHover).toBe(false);
-    });
-
-    it("sets tooltipName to false", () => {
-      expect(controller.defaults().tooltipName).toBe(false);
-    });
-  });
-
-  describe("effect accessors", () => {
-    it("getFlavor returns undefined", () => {
-      expect(controller.getFlavor({})).toBeUndefined();
-    });
-
-    it("getEffects returns undefined", () => {
-      expect(controller.getEffects({})).toBeUndefined();
-    });
-
-    it("getTotalEffects returns undefined", () => {
-      expect(controller.getTotalEffects({})).toBeUndefined();
-    });
-
-    it("projectEffectValue returns the value unchanged", () => {
-      expect(controller.projectEffectValue({}, "foo", 7)).toBe(7);
     });
   });
 
   describe("getLinks", () => {
     it("returns no links by default", () => {
       expect(controller.getLinks({})).toEqual([]);
-    });
-  });
-
-  describe("createPriceLineModel", () => {
-    it("delegates to _createPriceLineModel with model.simplePrices", () => {
-      const model = { simplePrices: true };
-      const price = { name: "wood", val: 10 };
-      game.resPool.get.mockReturnValue({
-        name: "wood",
-        title: "Wood",
-        value: 100,
-        maxValue: 1000,
-        craftable: false,
-      });
-      const line = controller.createPriceLineModel(model, price);
-      expect(line.name).toBe("wood");
-      expect(line.val).toBe(10);
-      expect(line.hasResources).toBe(true);
-    });
-
-    it("marks a resource as not affordable when value is below cost", () => {
-      const model = { simplePrices: false };
-      game.resPool.get.mockReturnValue({
-        name: "wood",
-        title: "Wood",
-        value: 5,
-        maxValue: 1000,
-        craftable: false,
-      });
-      const line = controller.createPriceLineModel(model, {
-        name: "wood",
-        val: 10,
-      });
-      expect(line.hasResources).toBe(false);
-    });
-  });
-
-  describe("_createPriceLineModel", () => {
-    it("shows an asterisk and hasLimitIssue for infinity-valued prices", () => {
-      game.resPool.get.mockReturnValue({
-        name: "minerals",
-        title: "Minerals",
-        value: 100,
-        maxValue: 1000,
-        craftable: false,
-      });
-      // simplePrices false with a shortfall puts us in the "value / price" branch
-      // where the limit-issue asterisk is appended.
-      const line = controller._createPriceLineModel(
-        { name: "minerals", val: Infinity },
-        false,
-      );
-      expect(line.hasLimitIssue).toBe(true);
-      expect(line.displayValue).toContain("*");
-    });
-
-    it("shows hasLimitIssue when price exceeds the resource cap", () => {
-      game.resPool.get.mockReturnValue({
-        name: "minerals",
-        title: "Minerals",
-        value: 5,
-        maxValue: 8,
-        craftable: false,
-      });
-      const line = controller._createPriceLineModel(
-        { name: "minerals", val: 10, baseVal: 10 },
-        true,
-      );
-      expect(line.hasLimitIssue).toBe(true);
-    });
-  });
-
-  describe("updateEffectModels", () => {
-    it("leaves effectModels empty when getEffects has no entries", () => {
-      jest.spyOn(controller, "getEffects").mockReturnValue({});
-      const model = {
-        multiplyEffects: false,
-        metadata: { on: 0 },
-        effectModels: null,
-      };
-      controller.updateEffectModels(model);
-      expect(model.effectModels).toEqual([]);
-    });
-
-    it("builds effectModels from getEffects entries", () => {
-      jest.spyOn(controller, "getEffects").mockReturnValue({
-        productionRatio: 0.05,
-      });
-      game.getEffectMeta.mockReturnValue({ calculation: "linear" });
-      game.getEffectDisplayParams.mockReturnValue({ name: "productionRatio" });
-      const model = {
-        multiplyEffects: false,
-        metadata: { on: 0 },
-        effectModels: null,
-      };
-      controller.updateEffectModels(model);
-      expect(model.effectModels).toEqual([{ name: "productionRatio" }]);
     });
   });
 });

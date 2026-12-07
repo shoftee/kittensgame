@@ -1,12 +1,12 @@
 import * as React from "react";
 
-import { ButtonController } from "./ButtonController";
+import { MetadataBtnController } from "./MetadataBtnController";
 import WButtonLabel from "./WButtonLabel";
 
 export abstract class NotStackableBtnController<
   O extends ButtonOptions,
-  M extends ButtonModel<O> & { metadata: UpgradeBtnMetadata },
-> extends ButtonController<O, M> {
+  M extends MetadataButtonModel<O, UpgradeBtnMetadata>,
+> extends MetadataBtnController<O, UpgradeBtnMetadata, M> {
   getDescription(model: M): string {
     const meta = model.metadata;
     const description =
@@ -16,52 +16,6 @@ export abstract class NotStackableBtnController<
     } else {
       return description;
     }
-  }
-
-  getFlavor(model: M): string {
-    const flavor = model.metadata.flavor;
-    return typeof flavor != "undefined" ? flavor : "";
-  }
-
-  getEffects(model: M): Record<string, number> | undefined {
-    return model.metadata.effects;
-  }
-
-  getTotalEffects(model: M): Record<string, number> | undefined {
-    return model.metadata.totalEffectsCached;
-  }
-
-  projectEffectValue(
-    model: M,
-    effectName: string,
-    currentValue: number,
-  ): number {
-    const underlying = model.metadata;
-    if (!underlying.updateEffects) {
-      return currentValue;
-    }
-
-    const effects = underlying.effects as Record<string, number>;
-    const metaName = underlying.name as string;
-    underlying.on = (underlying.on ?? 0) + 1;
-    underlying.updateEffects(underlying, this.game);
-    this.game.calendar.cycleEffectsBasics(effects, metaName);
-    const nextEffectValue = effects[effectName];
-    underlying.on = (underlying.on ?? 0) - 1;
-    underlying.updateEffects(underlying, this.game);
-    this.game.calendar.cycleEffectsBasics(effects, metaName);
-
-    if (!nextEffectValue) {
-      return currentValue;
-    }
-    return (
-      nextEffectValue * ((underlying.on ?? 0) + 1) -
-      currentValue * (underlying.on ?? 0)
-    );
-  }
-
-  updateVisible(model: M): void {
-    model.visible = model.metadata.unlocked || this.game.devMode;
   }
 
   getLabel(model: M): string | undefined {
@@ -147,21 +101,9 @@ export abstract class NotStackableBtnController<
     return model.metadata.unlocks;
   }
 
-  abstract getMetadata(model: M): UpgradeBtnMetadata;
-
-  initModel(options: O): M {
-    const model = super.initModel(options);
-    model.metadata = this.getMetadata(model);
-    return model;
-  }
-
   fetchModel(options: O): M {
     const model = super.fetchModel(options);
     model.hasResourceHover = true;
     return model;
-  }
-
-  getLinks(model: M): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
   }
 }

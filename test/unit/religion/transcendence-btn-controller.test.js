@@ -27,12 +27,6 @@ describe("TranscendenceBtnController", () => {
     expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
-  describe("defaults", () => {
-    it("hides the tooltip name", () => {
-      expect(controller.defaults().tooltipName).toBe(false);
-    });
-  });
-
   describe("getMetadata", () => {
     it("looks the upgrade up by id", () => {
       const metadata = { name: "blackObelisk" };
@@ -41,16 +35,6 @@ describe("TranscendenceBtnController", () => {
 
       expect(controller.getMetadata(model)).toBe(metadata);
       expect(game.religion.getTU).toHaveBeenCalledWith("blackObelisk");
-    });
-
-    it("caches the metadata on the model", () => {
-      const model = { options: { id: "blackObelisk" } };
-
-      controller.getMetadata(model);
-      controller.getMetadata(model);
-
-      expect(game.religion.getTU).toHaveBeenCalledTimes(1);
-      expect(model.metaCached).toEqual({ name: "blackObelisk" });
     });
   });
 });

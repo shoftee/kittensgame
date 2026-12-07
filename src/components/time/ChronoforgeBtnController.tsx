@@ -11,13 +11,11 @@ export class ChronoforgeBtnController extends BuildingStackableBtnController<
   ChronoforgeUpgradeMetadata
 > {
   getMetadata(model: ChronoforgeBtnModel): ChronoforgeUpgradeMetadata {
-    if (!model.metaCached) {
-      model.metaCached = this.game.time.getCFU(model.options.id);
-      if (model.metaCached.tooltipNameMobile) {
-        model.tooltipNameMobile = true;
-      }
+    const meta = this.game.time.getCFU(model.options.id);
+    if (meta.tooltipNameMobile) {
+      model.tooltipNameMobile = true;
     }
-    return model.metaCached;
+    return meta;
   }
 
   getType(): "chronoforge" {
@@ -72,24 +70,12 @@ export class ChronoforgeBtnController extends BuildingStackableBtnController<
     this.game.upgrade({ chronoforge: [building.name] });
   }
 
-  build(model: ChronoforgeBtnModel, opts: number): number {
-    const counter = super.build(model, opts);
-    if (!counter) {
-      // Skip undo if nothing was built
-      return 0;
-    }
+  protected undoSystemId(): string {
+    return this.game.time.id;
+  }
 
-    const undo = this.game.registerUndoChange();
-    undo.addEvent(
-      this.game.time.id,
-      {
-        action: "buildCFU",
-        metaId: model.metadata.name,
-        val: counter,
-      },
-      $I("ui.undo.bld.build", [counter, model.metadata.label]),
-    );
-    return counter;
+  protected undoBuildAction(): string {
+    return "buildCFU";
   }
 }
 

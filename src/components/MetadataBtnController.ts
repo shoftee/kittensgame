@@ -1,10 +1,16 @@
 import { ButtonController } from "./ButtonController";
+import { ButtonTooltipController } from "../tooltips/ButtonTooltipController";
+import { MetadataTooltipController } from "../tooltips/MetadataTooltipController";
 
 export abstract class MetadataBtnController<
   O extends ButtonOptions,
-  Meta extends MetadataSource,
+  Meta extends Partial<MetadataSource>,
   M extends MetadataButtonModel<O, Meta> = MetadataButtonModel<O, Meta>,
 > extends ButtonController<O, M> {
+  protected createTooltipController(): ButtonTooltipController {
+    return new MetadataTooltipController();
+  }
+
   initModel(options: O): M {
     const model = super.initModel(options);
     const metadata = this.getMetadata(model);
@@ -16,20 +22,8 @@ export abstract class MetadataBtnController<
 
   abstract getMetadata(model: M): Meta | null;
 
-  getEffects(model: M): Record<string, number> | undefined {
-    return model.metadata.effects;
-  }
-
-  getTotalEffects(model: M): Record<string, number> | undefined {
-    return model.metadata.totalEffectsCached;
-  }
-
   getDescription(model: M): string | undefined {
     return model.metadata.description;
-  }
-
-  getFlavor(model: M): string | undefined {
-    return model.metadata.flavor;
   }
 
   updateVisible(model: M): void {

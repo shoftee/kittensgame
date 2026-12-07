@@ -1,9 +1,7 @@
 import { renderLabel } from "@/test/helpers/render-label";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
-import { captureUndoEvents, undoHasLabel } from "@/test/helpers/undo";
 import { ZigguratBtnController } from "@/src/components/religion/ZigguratBtnController";
-import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
 describe("ZigguratBtnController", () => {
   let game;
@@ -22,33 +20,18 @@ describe("ZigguratBtnController", () => {
     expectRegistered("com.nuclearunicorn.game.ui.ZigguratBtnController");
   });
 
-  it("hides the tooltip name", () => {
-    expect(controller.defaults().tooltipName).toBe(false);
-  });
-
   it("keys the build queue factory under zigguratUpgrades", () => {
     expect(controller.getType()).toBe("zigguratUpgrades");
   });
 
   describe("getMetadata", () => {
-    it("caches the ziggurat row on the model", () => {
+    it("looks the row up by id", () => {
       const row = { name: "unicornTomb", label: "Unicorn Tomb" };
       game.religion.getZU = jest.fn(() => row);
       const model = { options: { id: "unicornTomb" } };
 
       expect(controller.getMetadata(model)).toBe(row);
       expect(game.religion.getZU).toHaveBeenCalledWith("unicornTomb");
-      expect(model.metaCached).toBe(row);
-    });
-
-    it("looks the row up only once per model", () => {
-      game.religion.getZU = jest.fn(() => ({ name: "ivoryTower" }));
-      const model = { options: { id: "ivoryTower" } };
-
-      const first = controller.getMetadata(model);
-
-      expect(controller.getMetadata(model)).toBe(first);
-      expect(game.religion.getZU).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -157,41 +140,14 @@ describe("ZigguratBtnController", () => {
     });
   });
 
-  describe("build", () => {
-    function buildWithCounter(counter) {
-      jest
-        .spyOn(BuildingStackableBtnController.prototype, "build")
-        .mockReturnValue(counter);
-      const undoEvents = captureUndoEvents(game);
-      const model = {
-        metadata: { name: "unicornTomb", label: "Unicorn Tomb" },
-      };
-
-      controller.build(model, counter);
-
-      return undoEvents;
-    }
-
-    it("registers a buildZU undo event naming the row", () => {
-      const undoEvents = buildWithCounter(3);
-
-      expect(undoEvents).toHaveLength(1);
-      expect(undoEvents[0][0]).toBe(game.religion.id);
-      expect(undoEvents[0][1]).toEqual({
-        action: "buildZU",
-        metaId: "unicornTomb",
-        val: 3,
-      });
+  describe("undo hooks", () => {
+    it("registers buildZU undo events under the religion manager", () => {
+      expect(controller.undoSystemId()).toBe(game.religion.id);
+      expect(controller.undoBuildAction()).toBe("buildZU");
     });
 
-    it("labels the undo event with the row label and the count", () => {
-      const undoEvents = buildWithCounter(3);
-
-      expect(undoHasLabel(undoEvents, "Unicorn Tomb")).toBe(true);
-    });
-
-    it("skips the undo event when nothing was built", () => {
-      expect(buildWithCounter(0)).toHaveLength(0);
+    it("registers no sell undo events", () => {
+      expect(controller.undoSellAction()).toBeNull();
     });
   });
 });

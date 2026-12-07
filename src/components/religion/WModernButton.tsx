@@ -24,7 +24,7 @@ const WModernButton: React.FC<{
         controller.buyItem(model, event);
         forceUpdate();
       }}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+      tooltip={() => controller.getTooltipController().build(model)}
     />
   );
 };

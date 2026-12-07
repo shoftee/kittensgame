@@ -28,15 +28,8 @@ describe("PayDebtBtnController", () => {
   });
 
   describe("defaults", () => {
-    it("shows the tooltip name and the resource hover", () => {
-      const result = controller.defaults();
-
-      expect(result.tooltipName).toBe(true);
-      expect(result.hasResourceHover).toBe(true);
-    });
-
-    it("prices the debt as a have/need pair rather than a plain total", () => {
-      expect(controller.defaults().simplePrices).toBe(false);
+    it("enables the resource hover", () => {
+      expect(controller.defaults().hasResourceHover).toBe(true);
     });
   });
 

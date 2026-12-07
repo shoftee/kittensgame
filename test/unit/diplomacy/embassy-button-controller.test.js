@@ -14,10 +14,12 @@ describe("EmbassyButtonController", () => {
     restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
+    global.game = game;
     controller = new EmbassyButtonController(game);
   });
 
   afterEach(() => {
+    delete global.game;
     restoreDojo();
   });
 
@@ -29,24 +31,6 @@ describe("EmbassyButtonController", () => {
     expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
-  describe("defaults", () => {
-    it("sets simplePrices to false", () => {
-      expect(controller.defaults().simplePrices).toBe(false);
-    });
-  });
-
-  describe("initModel", () => {
-    it("sets tooltipName true when isInQueue is set", () => {
-      const model = controller.initModel({ isInQueue: true, race: {} });
-      expect(model.tooltipName).toBe(true);
-    });
-
-    it("sets tooltipName false by default", () => {
-      const model = controller.initModel({ race: {} });
-      expect(model.tooltipName).toBe(false);
-    });
-  });
-
   describe("getEffects", () => {
     it("includes raceSpecificStanding for neutral races with lizard diplomats", () => {
       const race = { name: "sharks", standing: 0, embassyLevel: 3 };
@@ -54,14 +38,18 @@ describe("EmbassyButtonController", () => {
         researched: name === "lizardRelationsDiplomats",
       }));
       game.getEffect.mockReturnValue(100);
-      const effects = controller.getEffects({ options: { race } });
+      const effects = controller
+        .getTooltipController()
+        .getEffects({ options: { race } });
       expect(effects.raceSpecificStanding).toBe(3 * 100);
     });
 
     it("is empty for a race with standing and no researched policies", () => {
       const race = { name: "sharks", standing: 0.5, embassyLevel: 2 };
       game.science.getPolicy.mockReturnValue({ researched: false });
-      const effects = controller.getEffects({ options: { race } });
+      const effects = controller
+        .getTooltipController()
+        .getEffects({ options: { race } });
       expect(effects).toEqual({});
     });
 
@@ -74,7 +62,9 @@ describe("EmbassyButtonController", () => {
         researched: name === "nagaRelationsArchitects",
         effects: { productionRatio: 0.1 },
       }));
-      const effects = controller.getEffects({ options: { race } });
+      const effects = controller
+        .getTooltipController()
+        .getEffects({ options: { race } });
       expect(effects.productionRatio).toBe(0.1);
     });
 
@@ -84,7 +74,9 @@ describe("EmbassyButtonController", () => {
         researched: name === "spiderRelationsGeologists",
         effects: { geologistBonus: 0.2 },
       }));
-      const effects = controller.getEffects({ options: { race } });
+      const effects = controller
+        .getTooltipController()
+        .getEffects({ options: { race } });
       expect(effects.geologistBonus).toBe(0.2);
     });
 
@@ -97,7 +89,9 @@ describe("EmbassyButtonController", () => {
         effects: { productionRatio: 0.1 },
       }));
       game.getEffect.mockReturnValue(100);
-      const effects = controller.getEffects({ options: { race } });
+      const effects = controller
+        .getTooltipController()
+        .getEffects({ options: { race } });
       expect(effects.raceSpecificStanding).toBe(300);
       expect(effects.productionRatio).toBe(0.1);
     });
@@ -105,7 +99,9 @@ describe("EmbassyButtonController", () => {
 
   describe("getTotalEffects", () => {
     it("returns undefined so normal getEffects is used", () => {
-      expect(controller.getTotalEffects({})).toBeUndefined();
+      expect(
+        controller.getTooltipController().getTotalEffects({}),
+      ).toBeUndefined();
     });
   });
 
@@ -130,13 +126,14 @@ describe("EmbassyButtonController", () => {
       expect(meta.label).toBe("$trade.embassy.queue.item$[Sharks]");
     });
 
-    it("caches the metadata", () => {
-      const model = {
-        options: { race: { title: "Sharks", embassyLevel: 0 } },
-      };
-      const first = controller.getMetadata(model);
-      const second = controller.getMetadata(model);
-      expect(second).toBe(first);
+    it("rebuilds the metadata when the embassy level changes", () => {
+      const race = { title: "Sharks", embassyLevel: 0 };
+      const model = { options: { race } };
+
+      controller.getMetadata(model);
+      race.embassyLevel = 2;
+
+      expect(controller.getMetadata(model).val).toBe(2);
     });
   });
 

@@ -2,13 +2,11 @@ import { BuildingStackableBtnController } from "../BuildingStackableBtnControlle
 
 export class PlanetBuildingBtnController extends BuildingStackableBtnController<PlanetBuildingBtnModel> {
   getMetadata(model: PlanetBuildingBtnModel): SpaceBuilding {
-    if (!model.metaCached) {
-      model.metaCached = this.game.space.getBuilding(model.options.id);
-      if (model.metaCached.tooltipNameMobile) {
-        model.tooltipNameMobile = true;
-      }
+    const meta = this.game.space.getBuilding(model.options.id);
+    if (meta.tooltipNameMobile) {
+      model.tooltipNameMobile = true;
     }
-    return model.metaCached;
+    return meta;
   }
 
   getType(): "spaceBuilding" {
@@ -65,40 +63,12 @@ export class PlanetBuildingBtnController extends BuildingStackableBtnController<
     return prices;
   }
 
-  build(model: PlanetBuildingBtnModel, opts: number): number {
-    const counter = super.build(model, opts);
-    if (!counter) {
-      return 0; // Skip undo if nothing was built
-    }
-    const undo = this.game.registerUndoChange();
-    undo.addEvent(
-      this.game.space.id,
-      {
-        action: "build",
-        metaId: model.metadata.name,
-        val: counter,
-      },
-      $I("ui.undo.bld.build", [counter, model.metadata.label]),
-    );
-    return counter;
+  protected undoSystemId(): string {
+    return this.game.space.id;
   }
 
-  sell(event: Event, model: PlanetBuildingBtnModel): number {
-    const amtSold = super.sell(event, model);
-
-    if (amtSold > 0) {
-      const undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.game.space.id,
-        {
-          action: "sell",
-          metaId: model.metadata.name,
-          val: amtSold,
-        },
-        $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
-      );
-    }
-    return amtSold;
+  protected undoSellAction(): string {
+    return "sell";
   }
 }
 

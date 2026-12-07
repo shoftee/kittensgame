@@ -34,10 +34,4 @@ export class TranscendBtnController extends ButtonController {
   updateVisible(model: ButtonModel): void {
     model.visible = Boolean(this.game.religion.getRU("transcendence").on);
   }
-
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
 }

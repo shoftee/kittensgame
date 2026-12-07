@@ -1,5 +1,5 @@
 // E2E: the classic modern-button tooltip structure built by
-// ButtonModernHelper.getTooltipHTML — description, price blocks with
+// ButtonTooltipController.build — description, price blocks with
 // unrolled raw-resource components, the effect list and the flavor line.
 // These pin the exact DOM the React port of the helper must reproduce.
 //

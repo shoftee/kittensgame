@@ -186,15 +186,6 @@ try {
   jest.spyOn(global.console, "log").mockImplementation(() => jest.fn());
   jest.spyOn(global.console, "trace").mockImplementation(() => jest.fn());
   jest.spyOn(global.console, "warn").mockImplementation(() => jest.fn());
-  global.ButtonModernHelper = {
-    getSellTooltip: jest.fn(),
-    getTooltipHTML: jest.fn(),
-    renderPrices: jest.fn(),
-    renderEffects: jest.fn(),
-  };
-  global.EmbassyButtonHelper = {
-    getTooltipHTML: jest.fn(),
-  };
 } catch (e) {
   console.log("oh no big error");
   console.error(e);

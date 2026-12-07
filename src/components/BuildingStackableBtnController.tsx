@@ -3,15 +3,15 @@ import * as React from "react";
 import { BuildingBtnController } from "./BuildingBtnController";
 import WButtonLabel from "./WButtonLabel";
 
+import { ButtonTooltipController } from "../tooltips/ButtonTooltipController";
+import { BuildingStackableTooltipController } from "../tooltips/BuildingStackableTooltipController";
+
 export abstract class BuildingStackableBtnController<
   M extends BuildingBtnModel = BuildingBtnModel,
   Meta extends MetadataSource = MetadataSource,
 > extends BuildingBtnController<M, Meta> {
-  defaults(): M {
-    const result = super.defaults();
-    result.simplePrices = false;
-    result.multiplyEffects = true;
-    return result;
+  protected createTooltipController(): ButtonTooltipController {
+    return new BuildingStackableTooltipController();
   }
 
   fetchModel(options: ButtonOptions): M {
@@ -54,20 +54,8 @@ export abstract class BuildingStackableBtnController<
     return model;
   }
 
-  fetchExtendedModel(model: M): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: M): string | undefined {
-    return super.getDescription(model);
-  }
-
   getLabel(model: M): string | undefined {
     return model.metadata.label;
-  }
-
-  getLinks(model: M): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
   }
 
   getName(model: M): React.ReactNode {
@@ -395,7 +383,57 @@ export abstract class BuildingStackableBtnController<
     }
     this.publishMetaChanged(meta);
 
+    const systemId = this.undoSystemId();
+    if (systemId !== null) {
+      const undo = this.game.registerUndoChange();
+      undo.addEvent(
+        systemId,
+        {
+          action: this.undoBuildAction(),
+          metaId: meta.name,
+          val: counter,
+        },
+        $I("ui.undo.bld.build", [counter, this.undoLabel(model)]),
+      );
+    }
+
     return counter;
+  }
+
+  sell(event: Event, model: M): number {
+    const amtSold = super.sell(event, model);
+    const systemId = this.undoSystemId();
+    const action = this.undoSellAction();
+
+    if (amtSold > 0 && systemId !== null && action !== null) {
+      const undo = this.game.registerUndoChange();
+      undo.addEvent(
+        systemId,
+        {
+          action,
+          metaId: model.metadata.name,
+          val: amtSold,
+        },
+        $I("ui.undo.bld.sell", [amtSold, this.undoLabel(model)]),
+      );
+    }
+    return amtSold;
+  }
+
+  protected undoSystemId(): string | null {
+    return null;
+  }
+
+  protected undoBuildAction(): string {
+    return "build";
+  }
+
+  protected undoSellAction(): string | null {
+    return null;
+  }
+
+  protected undoLabel(model: M): string | undefined {
+    return model.metadata.label;
   }
 
   incrementValue(model: M): void {

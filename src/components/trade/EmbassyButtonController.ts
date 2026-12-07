@@ -1,86 +1,35 @@
+import EmbassyData from "../../data/embassy-data";
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
+import { EmbassyButtonTooltipController } from "../../tooltips/EmbassyButtonTooltipController";
 
 export class EmbassyButtonController extends BuildingStackableBtnController<
   EmbassyBtnModel,
   EmbassyMetadata
 > {
+  protected createTooltipController(): ButtonTooltipController {
+    return new EmbassyButtonTooltipController();
+  }
+
   getMetaChangedEvent(): undefined {
     return undefined;
   }
 
-  //Since all embassies have the same name by default, that'd make the "cheapest embassy"
-  // queued item really confusing to use.  So, we use use custom behavior to change the
-  // displayed name of the embassy, but only for the tooltip of an item in the queue.
-  initModel(options: EmbassyTooltipOptions): EmbassyBtnModel {
-    const model = super.initModel(options);
-    model.tooltipName = Boolean(options.isInQueue);
-    return model;
-  }
-
-  getEffects(model: EmbassyBtnModel): Record<string, number> {
-    const scienceManager = this.game.science;
-    const race = model.options.race;
-    const lizardDiplomats = scienceManager.getPolicy(
-      "lizardRelationsDiplomats",
-    );
-    const nagaArchitects = scienceManager.getPolicy("nagaRelationsArchitects");
-    const spiderGeologists = scienceManager.getPolicy(
-      "spiderRelationsGeologists",
-    );
-
-    //Build a table to hold total effects of all embassies from this race:
-    const retVal: Record<string, number> = {};
-    if (race.standing == 0 && lizardDiplomats?.researched) {
-      $.extend(true, retVal, {
-        raceSpecificStanding:
-          race.embassyLevel * this.game.getEffect("neutralRaceEmbassyStanding"),
-      });
-    }
-    if (race.name == "nagas" && nagaArchitects?.researched) {
-      $.extend(true, retVal, nagaArchitects.effects);
-    }
-    if (race.name == "spiders" && spiderGeologists?.researched) {
-      $.extend(true, retVal, spiderGeologists.effects);
-    }
-    return retVal;
-  }
-
-  //Force this to return a falsy value so the game uses normal getEffects() instead
-  getTotalEffects(_model: EmbassyBtnModel): undefined {
-    return undefined;
-  }
-
   getMetadata(model: EmbassyBtnModel): EmbassyMetadata {
-    if (!model.metaCached) {
-      const race = model.options.race;
-      model.metaCached = {
-        name: race.name,
-        label: model.isInQueue
-          ? $I("trade.embassy.queue.item", [race.title])
-          : $I("trade.embassy.label"),
-        description: $I("trade.embassy.desc"),
-        val: race.embassyLevel,
-        on: race.embassyLevel,
-      };
-    }
-    return model.metaCached;
+    const race = model.options.race;
+    return {
+      name: race.name,
+      label: model.isInQueue
+        ? $I("trade.embassy.queue.item", [race.title])
+        : $I("trade.embassy.label"),
+      description: $I("trade.embassy.desc"),
+      val: race.embassyLevel,
+      on: race.embassyLevel,
+    };
   }
 
   getPrices(model: EmbassyBtnModel): ResourcePrice[] {
-    const prices = dojo.clone(
-      model.options.race.embassyPrices as ResourcePrice[],
-    );
-    const priceCoeficient = 1 - this.game.getEffect("embassyCostReduction");
-    for (let i = 0; i < prices.length; i++) {
-      prices[i].val *=
-        priceCoeficient *
-        Math.pow(
-          1.15,
-          model.options.race.embassyLevel +
-            this.game.getEffect("embassyFakeBought"),
-        );
-    }
-    return prices;
+    return EmbassyData.getPrices(model.options.race, this.game);
   }
 
   fetchModel(options: EmbassyTooltipOptions): EmbassyBtnModel {

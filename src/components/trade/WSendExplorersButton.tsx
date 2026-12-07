@@ -14,7 +14,7 @@ const WSendExplorersButton: React.FC = () => {
       model={model}
       className="explore"
       onAction={(event) => controller.buyItem(model, event)}
-      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+      tooltip={() => controller.getTooltipController().build(model)}
     />
   );
 };

@@ -4,7 +4,6 @@ export class CrashBcoinButtonController extends ButtonController {
   defaults(): ButtonModel {
     const result = super.defaults();
     result.hasResourceHover = true;
-    result.simplePrices = true;
     result.tooltipNameMobile = true;
     return result;
   }
@@ -20,11 +19,6 @@ export class CrashBcoinButtonController extends ButtonController {
   updateEnabled(model: ButtonModel): void {
     super.updateEnabled(model);
     model.enabled &&= this.game.calendar.getCryptoPrice() > 550;
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    model.prices = this.getPrices();
-    super.fetchExtendedModel(model);
   }
 
   getPrices(): ResourcePrice[] {

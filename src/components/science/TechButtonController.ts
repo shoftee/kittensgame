@@ -1,15 +1,14 @@
 import TechData from "../../data/tech-data";
 import { NotStackableBtnController } from "../NotStackableBtnController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
+import { TechTooltipController } from "../../tooltips/TechTooltipController";
 
 export class TechButtonController extends NotStackableBtnController<
   TechButtonOptions,
   TechBtnModel
 > {
-  defaults(): TechBtnModel {
-    const result = super.defaults();
-    result.tooltipName = true;
-    result.simplePrices = false;
-    return result;
+  protected createTooltipController(): ButtonTooltipController {
+    return new TechTooltipController({ showName: true, simplePrices: false });
   }
 
   getType(): "tech" {
@@ -17,10 +16,7 @@ export class TechButtonController extends NotStackableBtnController<
   }
 
   getMetadata(model: TechBtnModel): Tech {
-    if (!model.metaCached) {
-      model.metaCached = this.game.science.get(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.science.get(model.options.id);
   }
 
   getLabel(model: TechBtnModel): string {
@@ -34,10 +30,6 @@ export class TechButtonController extends NotStackableBtnController<
       return description + "<br>" + $I("res.effect") + ": " + effectDesc;
     }
     return description;
-  }
-
-  getFlavor(model: TechBtnModel): string {
-    return TechData.getFlavor(model.metadata.name) ?? "";
   }
 
   getPrices(model: TechBtnModel): ResourcePrice[] {

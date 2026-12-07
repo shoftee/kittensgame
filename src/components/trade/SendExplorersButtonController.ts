@@ -1,10 +1,14 @@
 import { ButtonController } from "../ButtonController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
 
 export class SendExplorersButtonController extends ButtonController {
+  protected createTooltipController(): ButtonTooltipController {
+    return new ButtonTooltipController({ simplePrices: false });
+  }
+
   defaults(): ButtonModel {
     const result = super.defaults();
     result.hasResourceHover = true;
-    result.simplePrices = false;
     return result;
   }
 
@@ -44,11 +48,5 @@ export class SendExplorersButtonController extends ButtonController {
       this.game.resPool.addResEvent("manpower", 950);
     }
     this.game.render();
-  }
-
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
   }
 }

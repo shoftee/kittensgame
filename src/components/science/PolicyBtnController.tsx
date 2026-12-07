@@ -2,6 +2,8 @@ import * as React from "react";
 
 import PolicyData from "../../data/policy-data";
 import { NotStackableBtnController } from "../NotStackableBtnController";
+import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
+import { MetadataTooltipController } from "../../tooltips/MetadataTooltipController";
 import WButtonLabel from "../WButtonLabel";
 
 type PolicyBuyEvent = Event & { boughtByQueue?: boolean };
@@ -12,18 +14,15 @@ export class PolicyBtnController extends NotStackableBtnController<
   PolicyButtonOptions,
   PolicyBtnModel
 > {
-  defaults(): PolicyBtnModel {
-    const result = super.defaults();
-    result.tooltipName = true;
-    result.simplePrices = false;
-    return result;
+  protected createTooltipController(): ButtonTooltipController {
+    return new MetadataTooltipController({
+      showName: true,
+      simplePrices: false,
+    });
   }
 
   getMetadata(model: PolicyBtnModel): Policy {
-    if (!model.metaCached) {
-      model.metaCached = this.game.science.getPolicy(model.options.id);
-    }
-    return model.metaCached;
+    return this.game.science.getPolicy(model.options.id);
   }
 
   getLabel(model: PolicyBtnModel): string {

@@ -65,7 +65,9 @@ describe("MetadataBtnController", () => {
       const controller = controllerWith({ name: "mine" });
 
       expect(
-        controller.getEffects(modelWith({ name: "mine", effects: { a: 1 } })),
+        controller
+          .getTooltipController()
+          .getEffects(modelWith({ name: "mine", effects: { a: 1 } })),
       ).toEqual({
         a: 1,
       });
@@ -75,7 +77,9 @@ describe("MetadataBtnController", () => {
       const controller = controllerWith({ name: "mine" });
 
       expect(
-        controller.getEffects(modelWith({ name: "mine" })),
+        controller
+          .getTooltipController()
+          .getEffects(modelWith({ name: "mine" })),
       ).toBeUndefined();
     });
   });
@@ -85,9 +89,11 @@ describe("MetadataBtnController", () => {
       const controller = controllerWith({ name: "mine" });
 
       expect(
-        controller.getTotalEffects(
-          modelWith({ name: "mine", totalEffectsCached: { a: 2 } }),
-        ),
+        controller
+          .getTooltipController()
+          .getTotalEffects(
+            modelWith({ name: "mine", totalEffectsCached: { a: 2 } }),
+          ),
       ).toEqual({ a: 2 });
     });
 
@@ -95,7 +101,9 @@ describe("MetadataBtnController", () => {
       const controller = controllerWith({ name: "mine" });
 
       expect(
-        controller.getTotalEffects(modelWith({ name: "mine" })),
+        controller
+          .getTooltipController()
+          .getTotalEffects(modelWith({ name: "mine" })),
       ).toBeUndefined();
     });
   });
@@ -125,14 +133,20 @@ describe("MetadataBtnController", () => {
       const controller = controllerWith({ name: "mine" });
 
       expect(
-        controller.getFlavor(modelWith({ name: "mine", flavor: "Smells" })),
+        controller
+          .getTooltipController()
+          .getFlavor(modelWith({ name: "mine", flavor: "Smells" })),
       ).toBe("Smells");
     });
 
     it("returns undefined when there is no flavor", () => {
       const controller = controllerWith({ name: "mine" });
 
-      expect(controller.getFlavor(modelWith({ name: "mine" }))).toBeUndefined();
+      expect(
+        controller
+          .getTooltipController()
+          .getFlavor(modelWith({ name: "mine" })),
+      ).toBeUndefined();
     });
   });
 

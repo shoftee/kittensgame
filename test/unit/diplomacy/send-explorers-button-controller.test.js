@@ -32,10 +32,6 @@ describe("SendExplorersButtonController", () => {
     it("sets hasResourceHover to true", () => {
       expect(controller.defaults().hasResourceHover).toBe(true);
     });
-
-    it("sets simplePrices to false", () => {
-      expect(controller.defaults().simplePrices).toBe(false);
-    });
   });
 
   describe("content", () => {
