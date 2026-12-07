@@ -1038,39 +1038,39 @@ class ChallengeBtnController
 
 registerClass("classes.ui.ChallengeBtnController", ChallengeBtnController);
 
-dojo.declare("classes.ui.ChallengePanel", com.nuclearunicorn.game.ui.Panel, {
-  game: null,
+class ChallengePanel extends com.nuclearunicorn.game.ui.Panel {
+  game = null;
 
-  constructor: function () {
+  constructor(...args) {
+    super(...args);
     this.resetMessage = null;
-  },
+  }
 
-  render: function (container) {
-    var content = this.inherited("render", arguments);
+  render(container) {
+    const content = super.render(container);
     this.updateResetMessage();
 
-    var self = this;
-    var controller = new classes.ui.ChallengeBtnController(self.game);
-    this.game.challenges.challenges.forEach(function (challenge, i) {
-      var button = new com.nuclearunicorn.game.ui.BuildingBtn(
+    const controller = new classes.ui.ChallengeBtnController(this.game);
+    this.game.challenges.challenges.forEach((challenge) => {
+      const button = new com.nuclearunicorn.game.ui.BuildingBtn(
         { id: challenge.name, controller: controller },
-        self.game,
+        this.game,
       );
       button.render(content);
-      self.addChild(button);
+      this.addChild(button);
     });
-  },
+  }
 
-  update: function () {
-    this.inherited(arguments);
+  update() {
+    super.update();
     this.updateResetMessage();
-  },
+  }
 
-  updateResetMessage: function () {
-    var numPending = this.game.challenges.getCountPending();
+  updateResetMessage() {
+    const numPending = this.game.challenges.getCountPending();
 
     if (!this.resetMessage) {
-      //Create the reset message if it doesn't exist.
+      // Create the reset message if it doesn't exist.
       this.resetMessage = dojo.create(
         "span",
         { style: "display: inline-block; margin-bottom: 16px" },
@@ -1078,39 +1078,40 @@ dojo.declare("classes.ui.ChallengePanel", com.nuclearunicorn.game.ui.Panel, {
       );
     }
 
-    //Set the text inside the reset message.
-    var msgText = $I("challendge.panel.pending", [numPending]);
+    // Set the text inside the reset message.
+    let msgText = $I("challendge.panel.pending", [numPending]);
     if (this.game.bld.get("chronosphere").val > 0) {
       msgText += $I("challendge.btn.chronosphere.desc");
     }
 
-    //Don't update every frame, just update if something has changed since last update:
+    // Don't update every frame, just update if something has changed since last update:
     if (this.resetMessage.innerHTML != msgText) {
       this.resetMessage.innerHTML = msgText;
     }
 
-    //Hide the reset message if zero Challenges are pending:
+    // Hide the reset message if zero Challenges are pending:
     dojo.style(
       this.resetMessage,
       "display",
       numPending > 0 ? "inline-block" : "none",
     );
-  },
-});
+  }
+}
 
-dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
-  statics: {
-    //i.e. shared between all instances of this class
-    maxKittensToDisplayIndividually: 30, //If there are more than this many kittens, don't show any more.
-  },
+registerClass("classes.ui.ChallengePanel", ChallengePanel);
 
-  constructor: function () {
+class ReservesPanel extends com.nuclearunicorn.game.ui.Panel {
+  // If there are more than this many kittens, don't show any more.
+  static maxKittensToDisplayIndividually = 30;
+
+  constructor(...args) {
+    super(...args);
     this.reclaimReservesBtn = null;
     this.reclaimInstructionsText = null;
-  },
+  }
 
-  render: function (container) {
-    var content = this.inherited("render", arguments);
+  render(container) {
+    const content = super.render(container);
 
     this.reclaimInstructionsText = dojo.create(
       "span",
@@ -1150,7 +1151,7 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
       },
       content,
     );
-    //Set visible if & only if we are in at least 1 challenge & have reserves to claim.
+    // Set visible if & only if we are in at least 1 challenge & have reserves to claim.
     dojo.style(
       this.reclaimInstructionsText,
       "display",
@@ -1160,13 +1161,13 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
         : "none",
     );
 
-    var table = dojo.create("table", {}, content);
-    var resPanel = dojo.create(
+    const table = dojo.create("table", {}, content);
+    const resPanel = dojo.create(
       "td",
       { className: "craftStuffPanel", style: "width: 40%" },
       table,
     );
-    var kittensPanel = dojo.create(
+    const kittensPanel = dojo.create(
       "td",
       { className: "craftStuffPanel", style: "width: 60%" },
       table,
@@ -1174,12 +1175,12 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
 
     this.renderReservedResources(resPanel);
     this.renderReservedKittens(kittensPanel);
-  },
+  }
 
-  //If there are no resources, displays a message saying as such.
-  renderReservedResources: function (panelContainer) {
-    var resRes = this.game.challenges.reserves.reserveResources;
-    var numReservedTypes = Object.keys(resRes).length; //How many different types of resources are in reserves.
+  // If there are no resources, displays a message saying as such.
+  renderReservedResources(panelContainer) {
+    const resRes = this.game.challenges.reserves.reserveResources;
+    const numReservedTypes = Object.keys(resRes).length; //How many different types of resources are in reserves.
     if (numReservedTypes < 1) {
       dojo.create(
         "span",
@@ -1189,54 +1190,59 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
       return;
     }
 
-    //Create a list of all resources stored in reserves:
-    var label = dojo.create(
+    // Create a list of all resources stored in reserves:
+    const label = dojo.create(
       "span",
       { innerHTML: $I("challendge.reserves.resources.label") },
       panelContainer,
     );
 
     if (!this.game.prestige.getPerk("ascoh").researched) {
-      //Give the player a vague sense of how many resources are in reserves based on how many *types* of resources there are:
-      var keyToUse = "challendge.reserves.resources.lessThan10";
+      // Give the player a vague sense of how many resources are in
+      // reserves based on how many *types* of resources there are:
+      let keyToUse = "challendge.reserves.resources.lessThan10";
       if (numReservedTypes >= 30) {
-        var keyToUse = "challendge.reserves.resources.30orMore";
+        keyToUse = "challendge.reserves.resources.30orMore";
       } else if (numReservedTypes >= 20) {
-        var keyToUse = "challendge.reserves.resources.20orMore";
+        keyToUse = "challendge.reserves.resources.20orMore";
       } else if (numReservedTypes >= 10) {
-        var keyToUse = "challendge.reserves.resources.10orMore";
+        keyToUse = "challendge.reserves.resources.10orMore";
       }
       label.innerHTML += " " + $I(keyToUse);
       return;
     }
 
-    //Create a list of all resources stored in reserves:
-    var resTable = dojo.create("table", {}, panelContainer);
-    var numCraftables = 0;
-    var numNonCraftables = 0;
-    //Iterate through resources in the order that they're stored in the resource manager:
-    for (var i in this.game.resPool.resources) {
-      var resObj = this.game.resPool.resources[i]; //Object with all data about that resource
-      var resAmt = resRes[resObj.name] || 0; //Amount of that resource in reserves.
+    // Create a list of all resources stored in reserves:
+    const resTable = dojo.create("table", {}, panelContainer);
+    let numCraftables = 0;
+    let numNonCraftables = 0;
+    // Iterate through resources in the order that they're stored in the resource manager:
+    for (const i in this.game.resPool.resources) {
+      const resObj = this.game.resPool.resources[i]; // Object with all data about that resource
+      const resAmt = resRes[resObj.name] || 0; // Amount of that resource in reserves.
       if (!resAmt) {
-        continue; //Skip resources whose value (stored in reserves) is zero
+        continue; // Skip resources whose value (stored in reserves) is zero
       }
-      //The first time through, skip all craftable resources.
+      // The first time through, skip all craftable resources.
       if (resObj.craftable && resObj.name != "wood") {
         continue;
       }
       this.createSingleResourceRow(resObj, resAmt, resRes, resTable);
       numNonCraftables += 1;
     }
-    var breakRow = dojo.create("tr", {}, resTable);
+
+    const breakRow = dojo.create("tr", {}, resTable);
     dojo.create("td", { innerHTML: "<hr />" }, breakRow);
-    for (var i in this.game.resPool.resources) {
-      var resObj = this.game.resPool.resources[i]; //Object with all data about that resource
-      var resAmt = resRes[resObj.name] || 0; //Amount of that resource in reserves.
+    for (const i in this.game.resPool.resources) {
+      // Object with all data about that resource
+      const resObj = this.game.resPool.resources[i];
+      // Amount of that resource in reserves.
+      const resAmt = resRes[resObj.name] || 0;
       if (!resAmt) {
-        continue; //Skip resources whose value (stored in reserves) is zero
+        // Skip resources whose value (stored in reserves) is zero
+        continue;
       }
-      //The second time through, skip all non-craftable resources.
+      // The second time through, skip all non-craftable resources.
       if (!resObj.craftable || resObj.name == "wood") {
         continue;
       }
@@ -1245,13 +1251,14 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
     }
 
     if (numCraftables == 0 || numNonCraftables == 0) {
-      //Show a horizontal line in the table ONLY IF there are craftables & non-craftables to separate from each other.
+      // Show a horizontal line in the table ONLY IF
+      // there are craftables & non-craftables to separate from each other.
       dojo.destroy(breakRow);
     }
-  },
+  }
 
-  //Helper function for internal use.
-  createSingleResourceRow: function (
+  // Helper function for internal use.
+  createSingleResourceRow(
     resourceObj,
     resourceAmount,
     reservedResources,
@@ -1262,9 +1269,9 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
         "Invalid resourceAmount passed to createSingleResourceRow!",
       );
     }
-    //Shamelessly copied from left.jsx.js:
-    //This is the code that makes all resoruces be displayed in their color.
-    var resNameCss = {};
+    // Shamelessly copied from left.jsx.js:
+    // This is the code that makes all resoruces be displayed in their color.
+    let resNameCss = {};
     if (resourceObj.type == "uncommon") {
       resNameCss = {
         color: "Coral",
@@ -1282,12 +1289,12 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
       };
     }
     if (resourceObj.style) {
-      for (var styleKey in resourceObj.style) {
+      for (const styleKey in resourceObj.style) {
         resNameCss[styleKey] = resourceObj.style[styleKey];
       }
     }
 
-    var tr = dojo.create("tr", {}, tableContainer);
+    const tr = dojo.create("tr", {}, tableContainer);
     dojo.create(
       "td",
       {
@@ -1301,13 +1308,15 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
       { innerHTML: this.game.getDisplayValueExt(resourceAmount) },
       tr,
     );
-  },
+  }
 
-  //If there are no kittens or cryochambers, displays nothing.
-  renderReservedKittens: function (panelContainer) {
-    var numResCryos = this.game.challenges.reserves.reserveCryochambers; //Number of cryochambers
-    var resKit = this.game.challenges.reserves.reserveKittens; //Array of kittens
-    var numDisplayedSoFar = 0;
+  // If there are no kittens or cryochambers, displays nothing.
+  renderReservedKittens(panelContainer) {
+    // Number of cryochambers
+    const numResCryos = this.game.challenges.reserves.reserveCryochambers;
+    // Array of kittens
+    const resKit = this.game.challenges.reserves.reserveKittens;
+    let numDisplayedSoFar = 0;
 
     if (numResCryos) {
       dojo.create(
@@ -1322,19 +1331,22 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
     }
 
     if (resKit.length && this.game.prestige.getPerk("ascoh").researched) {
-      //Create a list of all the cryochambers we have stored in reserved & all kittens in them:
-      var kittensTable = dojo.create("table", {}, panelContainer);
-      for (var i = 0; i < resKit.length; i += 1) {
-        var kitten = resKit[i];
+      // Create a list of all the cryochambers
+      // we have stored in reserved & all kittens in them:
+      const kittensTable = dojo.create("table", {}, panelContainer);
+      for (let i = 0; i < resKit.length; i += 1) {
+        const kitten = resKit[i];
 
-        var tr = dojo.create("tr", {}, kittensTable);
-        if (numDisplayedSoFar >= this.statics.maxKittensToDisplayIndividually) {
+        const tr = dojo.create("tr", {}, kittensTable);
+        if (
+          numDisplayedSoFar >= ReservesPanel.maxKittensToDisplayIndividually
+        ) {
           dojo.create("td", { innerHTML: "..." }, tr);
           dojo.create("td", { innerHTML: "..." }, tr);
           dojo.create("td", { innerHTML: "..." }, tr);
           break;
         }
-        //Otherwise, we still can display more kittens:
+        // Otherwise, we still can display more kittens:
         dojo.create(
           "td",
           {
@@ -1346,15 +1358,18 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
           },
           tr,
         );
-        var traitLabel = kitten.trait.title;
-        var rank = kitten.rank;
-        //Note that if we are fractured, the name will be randomized, & we'll obscure other info as well.
+        let traitLabel = kitten.trait.title;
+        let rank = kitten.rank;
+        // Note that if we are fractured, the name will be randomized,
+        // and we'll obscure other info as well.
         if (
           this.game.religion.getPact("fractured").val &&
           this.game.getFeatureFlag("MAUSOLEUM_PACTS")
         ) {
-          traitLabel = "???"; //Unknown trait
-          rank = this.game.rand(4) * 2; //Random rank in range [0,7] with a bias towards even numbers.
+          // Unknown trait
+          traitLabel = "???";
+          // Random rank in range [0,7] with a bias towards even numbers.
+          rank = this.game.rand(4) * 2;
           if (this.game.rand(100) < 25) {
             rank += 1;
           }
@@ -1381,14 +1396,15 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
         numDisplayedSoFar += 1;
       }
     }
-  },
+  }
 
-  update: function () {
-    var hasReserves = this.game.challenges.reserves.reservesExist();
-    this.inherited(arguments);
+  update() {
+    const hasReserves = this.game.challenges.reserves.reservesExist();
+    super.update();
 
-    //If the player doesn't have Chronophysics, they probably don't have Chronospheres & therefore won't use reserves.
-    //But if they have reserves, show this panel anyways.
+    // If the player doesn't have Chronophysics, they probably don't
+    // have Chronospheres and therefore won't use reserves.
+    // But if they have reserves, show this panel anyways.
     this.setVisible(
       Boolean(hasReserves || this.game.science.get("chronophysics").researched),
     );
@@ -1396,8 +1412,10 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
     if (this.reclaimReservesBtn) {
       this.reclaimReservesBtn.update();
     }
+
     if (this.reclaimInstructionsText) {
-      //Set visible if & only if we are in at least 1 challenge & have reserves to claim.
+      // Set visible if & only if we are in
+      // at least 1 challenge and have reserves to claim.
       dojo.style(
         this.reclaimInstructionsText,
         "display",
@@ -1407,98 +1425,103 @@ dojo.declare("classes.ui.ReservesPanel", com.nuclearunicorn.game.ui.Panel, {
           : "none",
       );
     }
-  },
-});
+  }
+}
 
-dojo.declare(
-  "classes.ui.ChallengeEffectsPanel",
-  com.nuclearunicorn.game.ui.Panel,
-  {
-    //The name of the Challenge that this panel lists the effects of:
-    challengeName: "",
+registerClass("classes.ui.ReservesPanel", ReservesPanel);
 
-    constructor: function () {
-      this.listElement = null;
-    },
+class ChallengeEffectsPanel extends com.nuclearunicorn.game.ui.Panel {
+  // The name of the Challenge that this panel lists the effects of:
+  challengeName = "";
 
-    //Links this panel up with the correct Challenge internally & sets the title to be "effects of [challengeName]":
-    setChallengeName: function (challengeName) {
-      this.challengeName = challengeName;
-      this.name = $I("challendge.effects.panel.label", [
-        this.game.challenges.getChallenge(challengeName).label,
-      ]);
-    },
+  constructor(...args) {
+    super(...args);
+    this.listElement = null;
+  }
 
-    render: function (container) {
-      var content = this.inherited("render", arguments);
-      this.listElement = dojo.create(
-        "ul",
-        { style: "margin-top: 0px; margin-bottom: 0px;" },
-        content,
+  // Links this panel up with the correct Challenge internally &
+  // sets the title to be "effects of [challengeName]":
+  setChallengeName(challengeName) {
+    this.challengeName = challengeName;
+    this.name = $I("challendge.effects.panel.label", [
+      this.game.challenges.getChallenge(challengeName).label,
+    ]);
+  }
+
+  render(container) {
+    const content = super.render(container);
+    this.listElement = dojo.create(
+      "ul",
+      { style: "margin-top: 0px; margin-bottom: 0px;" },
+      content,
+    );
+    this.generateEffectsList();
+  }
+
+  /**
+   * Populates the list of the Challenge's effects and/or updates it with the most recent information.
+   * This function goes out of its way to only modify UI elements exactly as needed--no more, no less.
+   * The list of Challenge effects will be empty if the Challenge in question isn't unlocked yet.
+   */
+  generateEffectsList() {
+    const challengeData = this.game.challenges.getChallenge(this.challengeName);
+    if (!challengeData.unlocked) {
+      // Challenge isn't unlocked yet, so don't display any effects for it.
+      if (this.listElement.hasChildNodes()) {
+        dojo.empty(this.listElement);
+      }
+      return;
+    }
+
+    // Else, the Challenge is unlocked.
+    const childNodes = this.listElement.childNodes;
+    let i = 0;
+    for (const effectName in challengeData.effects) {
+      const displayParams = this.game.getEffectDisplayParams(
+        effectName,
+        challengeData.totalEffectsCached[effectName],
+        false /*showIfZero*/,
       );
-      this.generateEffectsList();
-    },
-
-    /**
-     * Populates the list of the Challenge's effects and/or updates it with the most recent information.
-     * This function goes out of its way to only modify UI elements exactly as needed--no more, no less.
-     * The list of Challenge effects will be empty if the Challenge in question isn't unlocked yet.
-     */
-    generateEffectsList: function () {
-      var challengeData = this.game.challenges.getChallenge(this.challengeName);
-      if (!challengeData.unlocked) {
-        //Challenge isn't unlocked yet, so don't display any effects for it.
-        if (this.listElement.hasChildNodes()) {
-          dojo.empty(this.listElement);
-        }
-        return;
+      // displayParams could be null if this is the sort of effect that's supposed to be hidden.
+      if (!displayParams) {
+        continue;
       }
-      //Else, the Challenge is unlocked.
-      var childNodes = this.listElement.childNodes;
-      var i = 0;
-      for (var effectName in challengeData.effects) {
-        var displayParams = this.game.getEffectDisplayParams(
-          effectName,
-          challengeData.totalEffectsCached[effectName],
-          false /*showIfZero*/,
-        );
-        //displayParams could be null if this is the sort of effect that's supposed to be hidden.
-        if (!displayParams) {
-          continue;
-        }
-        //Else, non-null therefore display this effect:
-        var textToDisplay =
-          displayParams.displayEffectName +
-          ": " +
-          displayParams.displayEffectValue;
-        if (childNodes.length <= i) {
-          //Create a DOM node only if we need to.
-          dojo.create("li", { innerHTML: textToDisplay }, this.listElement);
-        } else if (dojo.attr(childNodes[i], "innerHTML") != textToDisplay) {
-          //Modify an existing DOM node only if we need to.
-          dojo.attr(childNodes[i], "innerHTML", textToDisplay);
-        }
-        i += 1;
-      }
-      while (i < childNodes.length) {
-        //Destroy any unnecessary DOM nodes.
-        dojo.destroy(childNodes[childNodes.length - 1]);
-      }
-    },
 
-    update: function () {
-      this.inherited(arguments);
-      this.generateEffectsList();
+      // Else, non-null therefore display this effect:
+      const textToDisplay =
+        displayParams.displayEffectName +
+        ": " +
+        displayParams.displayEffectValue;
+      if (childNodes.length <= i) {
+        // Create a DOM node only if we need to.
+        dojo.create("li", { innerHTML: textToDisplay }, this.listElement);
+      } else if (dojo.attr(childNodes[i], "innerHTML") != textToDisplay) {
+        // Modify an existing DOM node only if we need to.
+        dojo.attr(childNodes[i], "innerHTML", textToDisplay);
+      }
+      i += 1;
+    }
+    while (i < childNodes.length) {
+      // Destroy any unnecessary DOM nodes.
+      dojo.destroy(childNodes[childNodes.length - 1]);
+    }
+  }
 
-      //Update visible/invisible status:
-      //Show effects panel only if the game is set to show them && there is at least 1 effect to show.
-      this.setVisible(
-        Boolean(this.game.detailedChallengeInfo) &&
-          this.listElement.hasChildNodes(),
-      );
-    },
-  },
-);
+  update() {
+    super.update();
+    this.generateEffectsList();
+
+    // Update visible/invisible status:
+    // Show effects panel only if the game is set to show
+    // them && there is at least 1 effect to show.
+    this.setVisible(
+      Boolean(this.game.detailedChallengeInfo) &&
+        this.listElement.hasChildNodes(),
+    );
+  }
+}
+
+registerClass("classes.ui.ChallengeEffectsPanel", ChallengeEffectsPanel);
 
 class ChallengesTab extends com.nuclearunicorn.game.ui.tab {
   render(container) {

@@ -1413,111 +1413,124 @@ class AccelerateTimeBtn extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("classes.ui.time.AccelerateTimeBtn", AccelerateTimeBtn);
 
-dojo.declare(
-  "classes.ui.TimeControlWgt",
-  [mixin.IChildrenAware, mixin.IGameAware],
-  {
-    constructor: function (game) {
-      this.addChild(
-        new classes.ui.time.AccelerateTimeBtn(
-          {
-            name: $I("time.AccelerateTimeBtn.label"),
-            description: $I("time.AccelerateTimeBtn.desc"),
-            prices: [],
-            controller: new classes.ui.time.AccelerateTimeBtnController(game),
-          },
-          game,
-        ),
-      );
-    },
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WTimeControl extends mixin.IChildrenAware {
+  /** @type {GamePage} */
+  game = null;
 
-    render: function (container) {
-      var div = dojo.create("div", null, container);
-      var timeSpan = dojo.create("span", null, div);
+  /** @param {GamePage} game */
+  constructor(game) {
+    super();
+    this.game = game;
+    this.addChild(
+      new classes.ui.time.AccelerateTimeBtn(
+        {
+          name: $I("time.AccelerateTimeBtn.label"),
+          description: $I("time.AccelerateTimeBtn.desc"),
+          prices: [],
+          controller: new classes.ui.time.AccelerateTimeBtnController(game),
+        },
+        game,
+      ),
+    );
+  }
 
-      this.timeSpan = timeSpan;
+  /** @param {GamePage} game */
+  setGame(game) {
+    this.game = game;
+  }
 
-      UIUtils.attachTooltip(
-        this.game,
-        this.timeSpan,
-        0,
-        200,
-        dojo.hitch(this, function () {
-          var tooltip = $I("time.flux.desc");
+  render(container) {
+    const div = dojo.create("div", null, container);
+    const timeSpan = dojo.create("span", null, div);
 
-          if (this.game.workshop.get("chronoforge").researched) {
-            tooltip += "<br>" + $I("time.chronoheat");
-          }
+    this.timeSpan = timeSpan;
 
-          return tooltip;
-        }),
-      );
+    UIUtils.attachTooltip(
+      this.game,
+      this.timeSpan,
+      0,
+      200,
+      dojo.hitch(this, function () {
+        let tooltip = $I("time.flux.desc");
 
-      var btnsContainer = dojo.create(
-        "div",
-        { style: { paddingTop: "20px" } },
-        div,
-      );
-      this.inherited(arguments, [btnsContainer]);
-    },
+        if (this.game.workshop.get("chronoforge").researched) {
+          tooltip += "<br>" + $I("time.chronoheat");
+        }
 
-    update: function () {
-      var temporalFlux = this.game.resPool.get("temporalFlux");
-      this.timeSpan.innerHTML =
-        $I("time.flux") +
-        ": " +
-        this.game.getDisplayValueExt(temporalFlux.value) +
-        " / " +
-        temporalFlux.maxValue;
+        return tooltip;
+      }),
+    );
 
-      var remainingTemporalFluxInSeconds =
-        temporalFlux.value / this.game.ticksPerSecond;
+    const btnsContainer = dojo.create(
+      "div",
+      { style: { paddingTop: "20px" } },
+      div,
+    );
+    super.render(btnsContainer);
+  }
+
+  update() {
+    const temporalFlux = this.game.resPool.get("temporalFlux");
+    this.timeSpan.innerHTML =
+      $I("time.flux") +
+      ": " +
+      this.game.getDisplayValueExt(temporalFlux.value) +
+      " / " +
+      temporalFlux.maxValue;
+
+    const remainingTemporalFluxInSeconds =
+      temporalFlux.value / this.game.ticksPerSecond;
+    this.timeSpan.innerHTML +=
+      " (" +
+      (remainingTemporalFluxInSeconds < 1
+        ? "0" + $I("unit.s")
+        : this.game.toDisplaySeconds(remainingTemporalFluxInSeconds)) +
+      " / " +
+      this.game.toDisplaySeconds(
+        temporalFlux.maxValue / this.game.ticksPerSecond,
+      ) +
+      ")";
+
+    if (this.game.workshop.get("chronoforge").researched) {
+      this.timeSpan.innerHTML += "<br>" + $I("time.heat") + ": ";
+      const heatMax = this.game.getEffect("heatMax");
+      if (this.game.time.heat > heatMax) {
+        // When innerHTML is appended with a HTML element,
+        // it must be completely (START + content + END) in
+        // one strike, otherwise the element is automatically
+        // closed before its content is appended
+        this.timeSpan.innerHTML +=
+          "<span style='color:red;'>" +
+          this.game.getDisplayValueExt(this.game.time.heat) +
+          "</span>";
+      } else {
+        this.timeSpan.innerHTML += this.game.getDisplayValueExt(
+          this.game.time.heat,
+        );
+      }
+      this.timeSpan.innerHTML += " / " + this.game.getDisplayValueExt(heatMax);
+
+      const heatPerSecond =
+        this.game.getEffect("heatPerTick") * this.game.ticksPerSecond;
+      const remainingHeatDissipationInSeconds =
+        this.game.time.heat / heatPerSecond;
       this.timeSpan.innerHTML +=
         " (" +
-        (remainingTemporalFluxInSeconds < 1
+        (remainingHeatDissipationInSeconds < 1
           ? "0" + $I("unit.s")
-          : this.game.toDisplaySeconds(remainingTemporalFluxInSeconds)) +
+          : this.game.toDisplaySeconds(remainingHeatDissipationInSeconds)) +
         " / " +
-        this.game.toDisplaySeconds(
-          temporalFlux.maxValue / this.game.ticksPerSecond,
-        ) +
+        this.game.toDisplaySeconds(heatMax / heatPerSecond) +
         ")";
+    }
 
-      if (this.game.workshop.get("chronoforge").researched) {
-        this.timeSpan.innerHTML += "<br>" + $I("time.heat") + ": ";
-        var heatMax = this.game.getEffect("heatMax");
-        if (this.game.time.heat > heatMax) {
-          // When innerHTML is appended with a HTML element, it must be completely (START + content + END) in one strike, otherwise the element is automatically closed before its content is appended
-          this.timeSpan.innerHTML +=
-            "<span style='color:red;'>" +
-            this.game.getDisplayValueExt(this.game.time.heat) +
-            "</span>";
-        } else {
-          this.timeSpan.innerHTML += this.game.getDisplayValueExt(
-            this.game.time.heat,
-          );
-        }
-        this.timeSpan.innerHTML +=
-          " / " + this.game.getDisplayValueExt(heatMax);
+    super.update();
+  }
+}
 
-        var heatPerSecond =
-          this.game.getEffect("heatPerTick") * this.game.ticksPerSecond;
-        var remainingHeatDissipationInSeconds =
-          this.game.time.heat / heatPerSecond;
-        this.timeSpan.innerHTML +=
-          " (" +
-          (remainingHeatDissipationInSeconds < 1
-            ? "0" + $I("unit.s")
-            : this.game.toDisplaySeconds(remainingHeatDissipationInSeconds)) +
-          " / " +
-          this.game.toDisplaySeconds(heatMax / heatPerSecond) +
-          ")";
-      }
-
-      this.inherited(arguments);
-    },
-  },
-);
+registerClass("classes.ui.WTimeControl", WTimeControl);
 
 class ShatterTCBtnController
   extends com.nuclearunicorn.game.ui.ButtonModernController
@@ -2187,61 +2200,70 @@ registerClass(
   ChronoforgeBtnController,
 );
 
-dojo.declare(
-  "classes.ui.ChronoforgeWgt",
-  [mixin.IChildrenAware, mixin.IGameAware],
-  {
-    constructor: function (game) {
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WChronoforge extends mixin.IChildrenAware {
+  /** @type {GamePage} */
+  game = null;
+
+  /** @param {GamePage} game */
+  constructor(game) {
+    super();
+    this.game = game;
+
+    this.addChild(
+      new classes.ui.time.ShatterTCBtn(
+        {
+          name: $I("time.shatter.tc"),
+          description: $I("time.shatter.tc.desc"),
+          prices: [{ name: "timeCrystal", val: 1 }],
+          controller: new classes.ui.time.ShatterTCBtnController(game),
+        },
+        game,
+      ),
+    );
+    this.addChild(
+      new classes.ui.time.UseHeatBtn(
+        {
+          name: $I("time.use.heat"),
+          description: $I("time.use.heat.desc"),
+          controller: new classes.ui.time.UseHeatBtnController(game),
+        },
+        game,
+      ),
+    );
+
+    const controller = new classes.ui.time.ChronoforgeBtnController(game);
+    for (const i in game.time.chronoforgeUpgrades) {
+      const meta = game.time.chronoforgeUpgrades[i];
+
       this.addChild(
-        new classes.ui.time.ShatterTCBtn(
-          {
-            name: $I("time.shatter.tc"),
-            description: $I("time.shatter.tc.desc"),
-            prices: [{ name: "timeCrystal", val: 1 }],
-            controller: new classes.ui.time.ShatterTCBtnController(game),
-          },
+        new com.nuclearunicorn.game.ui.BuildingStackableBtn(
+          { id: meta.name, controller: controller },
           game,
         ),
       );
-      this.addChild(
-        new classes.ui.time.UseHeatBtn(
-          {
-            name: $I("time.use.heat"),
-            description: $I("time.use.heat.desc"),
-            controller: new classes.ui.time.UseHeatBtnController(game),
-          },
-          game,
-        ),
-      );
-      var controller = new classes.ui.time.ChronoforgeBtnController(game);
-      for (var i in game.time.chronoforgeUpgrades) {
-        var meta = game.time.chronoforgeUpgrades[i];
+    }
+  }
 
-        this.addChild(
-          new com.nuclearunicorn.game.ui.BuildingStackableBtn(
-            { id: meta.name, controller: controller },
-            game,
-          ),
-        );
-      }
-    },
+  /** @param {GamePage} game */
+  setGame(game) {
+    this.game = game;
+  }
 
-    render: function (container) {
-      var div = dojo.create("div", null, container);
+  render(container) {
+    const div = dojo.create("div", null, container);
 
-      var btnsContainer = dojo.create(
-        "div",
-        { style: { paddingTop: "20px" } },
-        div,
-      );
-      this.inherited(arguments, [btnsContainer]);
-    },
+    const btnsContainer = dojo.create(
+      "div",
+      { style: { paddingTop: "20px" } },
+      div,
+    );
+    super.render(btnsContainer);
+  }
+}
 
-    update: function () {
-      this.inherited(arguments);
-    },
-  },
-);
+registerClass("classes.ui.WChronoforge", WChronoforge);
 
 class VoidSpaceBtnController
   extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
@@ -2438,69 +2460,86 @@ registerClass(
   FixCryochamberBtnController,
 );
 
-dojo.declare(
-  "classes.ui.VoidSpaceWgt",
-  [mixin.IChildrenAware, mixin.IGameAware],
-  {
-    constructor: function (game) {
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WVoidSpace extends mixin.IChildrenAware {
+  /** @type {GamePage} */
+  game = null;
+
+  /** @param {GamePage} game */
+  constructor(game) {
+    super();
+    this.game = game;
+    this.addChild(
+      new com.nuclearunicorn.game.ui.ButtonModern(
+        {
+          name: $I("time.fixCryochambers.label"),
+          description: $I("time.fixCryochambers.desc"),
+          // The prices field will be set when getPrices is called.
+          // prices: [
+          //  {name: "temporalFlux", val: 3000},
+          //  {name: "timeCrystal", val: 100},
+          //  {name: "void", val: 500}
+          // ],
+          controller: new classes.ui.time.FixCryochamberBtnController(game),
+        },
+        game,
+      ),
+    );
+
+    const controller = new classes.ui.time.VoidSpaceBtnController(game);
+    for (const i in game.time.voidspaceUpgrades) {
+      const meta = game.time.voidspaceUpgrades[i];
       this.addChild(
-        new com.nuclearunicorn.game.ui.ButtonModern(
+        new com.nuclearunicorn.game.ui.BuildingStackableBtn(
           {
-            name: $I("time.fixCryochambers.label"),
-            description: $I("time.fixCryochambers.desc"),
-            //The prices field will be set when getPrices is called.
-            /*prices: [
-				{name: "temporalFlux", val: 3000},
-				{name: "timeCrystal", val: 100},
-				{name: "void", val: 500}
-            ],*/
-            controller: new classes.ui.time.FixCryochamberBtnController(game),
+            id: meta.name,
+            controller: controller,
           },
           game,
         ),
       );
+    }
+  }
 
-      var controller = new classes.ui.time.VoidSpaceBtnController(game);
-      for (var i in game.time.voidspaceUpgrades) {
-        var meta = game.time.voidspaceUpgrades[i];
-        this.addChild(
-          new com.nuclearunicorn.game.ui.BuildingStackableBtn(
-            {
-              id: meta.name,
-              controller: controller,
-            },
-            game,
-          ),
-        );
-      }
-    },
+  /** @param {GamePage} game */
+  setGame(game) {
+    this.game = game;
+  }
 
-    render: function (container) {
-      var div = dojo.create("div", null, container);
+  render(container) {
+    const div = dojo.create("div", null, container);
 
-      var btnsContainer = dojo.create(
-        "div",
-        { style: { paddingTop: "20px" } },
-        div,
-      );
-      this.inherited(arguments, [btnsContainer]);
-    },
+    const btnsContainer = dojo.create(
+      "div",
+      { style: { paddingTop: "20px" } },
+      div,
+    );
+    super.render(btnsContainer);
+  }
+}
 
-    update: function () {
-      this.inherited(arguments);
-    },
-  },
-);
+registerClass("classes.ui.WVoidSpace", WVoidSpace);
 
-dojo.declare("classes.ui.ResetWgt", [mixin.IChildrenAware, mixin.IGameAware], {
-  constructor: function (game) {
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WReset extends mixin.IChildrenAware {
+  /** @type {GamePage} */
+  game = null;
+
+  resetDiv = null;
+
+  /** @param {GamePage} game  */
+  constructor(game) {
+    super();
+    this.game = game;
     this.addChild(
       new com.nuclearunicorn.game.ui.ButtonModern(
         {
           name: $I("menu.reset"),
           description: $I("time.reset.desc"),
           prices: [],
-          handler: function (btn) {
+          handler: function (_btn) {
             game.reset();
           },
           controller: new com.nuclearunicorn.game.ui.ButtonModernController(
@@ -2510,41 +2549,46 @@ dojo.declare("classes.ui.ResetWgt", [mixin.IChildrenAware, mixin.IGameAware], {
         game,
       ),
     );
-  },
+  }
 
-  render: function (container) {
-    var div = dojo.create("div", null, container);
+  /** @param {GamePage} game  */
+  setGame(game) {
+    this.game = game;
+  }
 
-    var btnsContainer = dojo.create(
+  render(container) {
+    const div = dojo.create("div", null, container);
+
+    const btnsContainer = dojo.create(
       "div",
       { style: { paddingTop: "20px" } },
       div,
     );
-    this.inherited(arguments, [btnsContainer]);
+    super.render(btnsContainer);
 
-    var resetDiv = dojo.create("div", { style: { paddingTop: "20px" } }, div);
+    const resetDiv = dojo.create("div", { style: { paddingTop: "20px" } }, div);
     this.resetDiv = resetDiv;
-  },
+  }
 
-  update: function () {
-    this.inherited(arguments);
+  update() {
+    super.update();
 
-    var msg = $I("time.reset.instructional");
+    let msg = $I("time.reset.instructional");
 
-    var _prestige = this.game.getResetPrestige();
-    var paragonPoints = _prestige.paragonPoints;
-    var karmaKittens = _prestige.karmaKittens;
+    const prestige = this.game.getResetPrestige();
+    const paragonPoints = prestige.paragonPoints;
+    const karmaKittens = prestige.karmaKittens;
 
-    var stripe = 5;
-    var karmaPointsPresent = this.game.getUnlimitedDR(
+    const stripe = 5;
+    const karmaPointsPresent = this.game.getUnlimitedDR(
       this.game.karmaKittens,
       stripe,
     );
-    var karmaPointsAfter = this.game.getUnlimitedDR(karmaKittens, stripe);
-    var karmaPoints =
+    const karmaPointsAfter = this.game.getUnlimitedDR(karmaKittens, stripe);
+    const karmaPoints =
       Math.floor((karmaPointsAfter - karmaPointsPresent) * 100) / 100;
 
-    var bonus = this.game.prestige.getResetBonusBreakdown(
+    const bonus = this.game.prestige.getResetBonusBreakdown(
       paragonPoints,
       karmaPoints,
     );
@@ -2580,17 +2624,19 @@ dojo.declare("classes.ui.ResetWgt", [mixin.IChildrenAware, mixin.IGameAware], {
     }
 
     this.resetDiv.innerHTML = msg;
-  },
-});
+  }
+}
+
+registerClass("classes.ui.WReset", WReset);
 
 dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
   container: null,
 
-  constructor: function (tabName) {
-    var timePanel = new com.nuclearunicorn.game.ui.Panel($I("tab.name.time"));
+  constructor: function (_tabName) {
+    const timePanel = new com.nuclearunicorn.game.ui.Panel($I("tab.name.time"));
     this.addChild(timePanel);
 
-    var timeWgt = new classes.ui.TimeControlWgt(this.game);
+    const timeWgt = new classes.ui.WTimeControl(this.game);
     timeWgt.setGame(this.game);
     timePanel.addChild(timeWgt);
 
@@ -2600,7 +2646,7 @@ dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
     this.resetPanel.setVisible(true);
     this.addChild(this.resetPanel);
 
-    var resetWgt = new classes.ui.ResetWgt(this.game);
+    const resetWgt = new classes.ui.WReset(this.game);
     resetWgt.setGame(this.game);
     this.resetPanel.addChild(resetWgt);
 
@@ -2612,14 +2658,14 @@ dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
     this.cfPanel.setVisible(false);
     this.addChild(this.cfPanel);
 
-    var cforgeWgt = new classes.ui.ChronoforgeWgt(this.game);
-    cforgeWgt.setGame(this.game);
-    this.cfPanel.addChild(cforgeWgt);
+    const chronoforgeWgt = new classes.ui.WChronoforge(this.game);
+    chronoforgeWgt.setGame(this.game);
+    this.cfPanel.addChild(chronoforgeWgt);
 
     //add CF buttons
 
-    //Shater TC
-    //Crystal Hammer (better shattering effect)
+    // Shatter TC
+    // Crystal Hammer (better shattering effect)
 
     //--------------------------
 
@@ -2629,9 +2675,9 @@ dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
     this.vsPanel.setVisible(false);
     this.addChild(this.vsPanel);
 
-    var vsWgt = new classes.ui.VoidSpaceWgt(this.game);
-    vsWgt.setGame(this.game);
-    this.vsPanel.addChild(vsWgt);
+    const voidSpaceWgt = new classes.ui.WVoidSpace(this.game);
+    voidSpaceWgt.setGame(this.game);
+    this.vsPanel.addChild(voidSpaceWgt);
   },
 
   render: function (content) {
@@ -2654,91 +2700,17 @@ dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
   },
 });
 
-dojo.declare("classes.queue.manager", null, {
-  game: null,
-  alphabeticalSort: true,
+class QueueManager {
+  /** @type {GamePage} */
+  game = null;
+  alphabeticalSort = true;
   /** @type {{ name: name, type: type, label: label, value: amtToQueue }[]} */
-  queueItems: [],
+  queueItems = [];
+  cap = 0;
+  baseCap = 3;
 
-  toggleAlphabeticalSort: function () {
-    this.alphabeticalSort = !this.alphabeticalSort;
-  },
-  /**
-   * Returns eta and
-   * if the eta was actually calculated.
-   * For now ignores per day and per year production.
-   * Corruption is also ignored.
-   */
-  getFirstItemEtaDay: function () {
-    if (this.queueItems.length == 0) {
-      return [0, false];
-    }
-    var eta = 0;
-    var element = this.queueItems[0];
-    if (!element) {
-      //This is probably a null queue item.  Treat it as if it were a valid building that can be built for free.
-      //Later on when we update the queue, this null item should be removed & we'll go on to the next.
-      return [0, true];
-    }
-    var modelElement = this.getQueueElementModel(element);
-    var prices = modelElement.prices;
-    var engineersConsumed = this.game.workshop.getConsumptionEngineers();
-    for (var ind in prices) {
-      var price = prices[ind];
-      var res = this.game.resPool.get(price.name);
-      if (res.value >= price.val) {
-        //We already have enough of this resource.
-        continue;
-      }
-      if (res.maxValue < price.val) {
-        //We don't have enough storage space to ever be able to afford the price.
-        return [eta, false];
-      }
-      var resPerTick = this.game.getResourcePerTick(res.name, true);
-      var engineersProduced = this.game.workshop.getEffectEngineer(
-        res.name,
-        true,
-      );
-      var deltaPerTick =
-        resPerTick + (engineersConsumed[res.name] || 0) + engineersProduced;
-      if (deltaPerTick <= 0) {
-        //We are losing this resource over time (or not producing any), so we'll never be able to afford the price.
-        return [eta, false];
-      }
-      eta = Math.max(
-        eta,
-        (price.val - res.value) / deltaPerTick / this.game.calendar.ticksPerDay,
-      );
-      if (engineersProduced) {
-        var countdown =
-          1 /
-          this.game.workshop.getEffectEngineer(res.name, false) /
-          this.game.calendar.ticksPerDay;
-        eta = Math.ceil(eta / countdown) * countdown;
-      }
-    }
-    eta = Math.ceil(eta);
-    return [eta, true];
-  },
-  updateQueueSourcesArr: function () {
-    for (var i in this.queueSources) {
-      if (!this.queueSources[i]) {
-        continue;
-      }
-      var add_to_arr = true;
-      for (var el in this.queueSourcesArr) {
-        if (this.queueSourcesArr[el].name == i) {
-          add_to_arr = false;
-          break;
-        }
-      }
-      if (add_to_arr) {
-        this.queueSourcesArr.push({ name: i, label: this.queueLabels[i] });
-      }
-    }
-    self.queueSourcesArr;
-  },
-  queueLabels: {
+  /** @Type {Record<string, string>} */
+  queueLabels = {
     buildings: $I("buildings.tabName"),
     tech: $I("techs.panel.label"),
     upgrades: $I("workshop.upgradePanel.label"),
@@ -2752,9 +2724,11 @@ dojo.declare("classes.queue.manager", null, {
     transcendenceUpgrades: $I("religion.panel.cryptotheology.label"),
     chronoforge: $I("workshop.chronoforge.label"),
     voidSpace: $I("science.voidSpace.label"),
-  },
-  queueSourcesArr: [{ name: "buildings", label: $I("buildings.tabName") }],
-  queueSourcesDefault: {
+  };
+
+  queueSourcesArr = [{ name: "buildings", label: $I("buildings.tabName") }];
+
+  queueSourcesDefault = {
     buildings: true,
     tech: false,
     upgrades: false,
@@ -2768,32 +2742,23 @@ dojo.declare("classes.queue.manager", null, {
     transcendenceUpgrades: false,
     chronoforge: false,
     voidSpace: false,
-  },
-  queueSources: {},
-  queueNonStackable: [
+  };
+
+  queueSources = {};
+
+  queueNonStackable = [
     "tech",
     "upgrades",
     "policies",
     "zebraUpgrades",
     "spaceMission",
-  ],
-  unlockQueueSource: function (source) {
-    if (this.queueSources[source] === false) {
-      this.queueSources[source] = true;
-      this.queueSourcesArr.push({
-        name: source,
-        label: this.queueLabels[source],
-      });
-    }
-  },
-  cap: 0,
-  baseCap: 3,
+  ];
 
-  constructor: function (game) {
+  constructor(game) {
     this.game = game;
-  },
+  }
 
-  resetState: function () {
+  resetState() {
     this.cap = this.baseCap;
     this.alphabeticalSort = true;
     this.queueItems = [];
@@ -2801,14 +2766,105 @@ dojo.declare("classes.queue.manager", null, {
     this.queueSourcesArr = [
       { name: "buildings", label: $I("buildings.tabName") },
     ];
-  },
+  }
+
+  toggleAlphabeticalSort() {
+    this.alphabeticalSort = !this.alphabeticalSort;
+  }
+
+  /**
+   * Returns eta and
+   * if the eta was actually calculated.
+   * For now ignores per day and per year production.
+   * Corruption is also ignored.
+   */
+  getFirstItemEtaDay() {
+    if (this.queueItems.length == 0) {
+      return [0, false];
+    }
+    let eta = 0;
+    const element = this.queueItems[0];
+    if (!element) {
+      // This is probably a null queue item.  Treat it as if it were a valid building that can be built for free.
+      // Later on when we update the queue, this null item should be removed & we'll go on to the next.
+      return [0, true];
+    }
+    const modelElement = this.getQueueElementModel(element);
+    const prices = modelElement.prices;
+    const engineersConsumed = this.game.workshop.getConsumptionEngineers();
+    for (const ind in prices) {
+      const price = prices[ind];
+      const res = this.game.resPool.get(price.name);
+      if (res.value >= price.val) {
+        // We already have enough of this resource.
+        continue;
+      }
+      if (res.maxValue < price.val) {
+        // We don't have enough storage space to ever be able to afford the price.
+        return [eta, false];
+      }
+      const resPerTick = this.game.getResourcePerTick(res.name, true);
+      const engineersProduced = this.game.workshop.getEffectEngineer(
+        res.name,
+        true,
+      );
+      const deltaPerTick =
+        resPerTick + (engineersConsumed[res.name] || 0) + engineersProduced;
+      if (deltaPerTick <= 0) {
+        // We are losing this resource over time (or not producing any), so we'll never be able to afford the price.
+        return [eta, false];
+      }
+      eta = Math.max(
+        eta,
+        (price.val - res.value) / deltaPerTick / this.game.calendar.ticksPerDay,
+      );
+      if (engineersProduced) {
+        const countdown =
+          1 /
+          this.game.workshop.getEffectEngineer(res.name, false) /
+          this.game.calendar.ticksPerDay;
+        eta = Math.ceil(eta / countdown) * countdown;
+      }
+    }
+    eta = Math.ceil(eta);
+    return [eta, true];
+  }
+
+  updateQueueSourcesArr() {
+    for (const i in this.queueSources) {
+      if (!this.queueSources[i]) {
+        continue;
+      }
+      let add_to_arr = true;
+      for (const el in this.queueSourcesArr) {
+        if (this.queueSourcesArr[el].name == i) {
+          add_to_arr = false;
+          break;
+        }
+      }
+      if (add_to_arr) {
+        this.queueSourcesArr.push({ name: i, label: this.queueLabels[i] });
+      }
+    }
+    //self.queueSourcesArr;
+  }
+
+  unlockQueueSource(source) {
+    if (this.queueSources[source] === false) {
+      this.queueSources[source] = true;
+      this.queueSourcesArr.push({
+        name: source,
+        label: this.queueLabels[source],
+      });
+    }
+  }
 
   /**
    * Get maximum amount of individual (not grouped) items in the queue (see #queueLength)
    */
-  calculateCap: function () {
-    var aiCore = this.game.bld.getBuildingExt("aiCore");
-    var capBeforeMultipliers =
+  calculateCap() {
+    const aiCore = this.game.bld.getBuildingExt("aiCore");
+    const capBeforeMultipliers =
       aiCore.meta.on +
       this.game.space.getBuilding("entangler").effects["hashRateLevel"] +
       this.baseCap +
@@ -2816,7 +2872,7 @@ dojo.declare("classes.queue.manager", null, {
     return Math.floor(
       capBeforeMultipliers * (1 + this.game.getEffect("queueCapRatio")),
     );
-  },
+  }
 
   /**
    * Get a length of all items in the queue (not a lenght of internal queue array)
@@ -2827,8 +2883,8 @@ dojo.declare("classes.queue.manager", null, {
    *
    * Should return a total length of 3
    * */
-  queueLength: function () {
-    var length = 0;
+  queueLength() {
+    let length = 0;
     this.queueItems.forEach(function (item) {
       if (item) {
         length += item.value || 1;
@@ -2836,9 +2892,9 @@ dojo.declare("classes.queue.manager", null, {
       //Else, the item is null or invalid, so don't count it.
     });
     return length;
-  },
+  }
 
-  addToQueue: function (name, type, label, event /*optional parameter*/) {
+  addToQueue(name, type, label, event /*optional parameter*/) {
     if (!name || !type) {
       console.error(
         "queueMgr#addToQueue: unable to add item:",
@@ -2858,8 +2914,8 @@ dojo.declare("classes.queue.manager", null, {
     if (!event) {
       event = {};
     }
-    var batchSize = this.game.opts.batchSize || 10;
-    var amtToQueue = event.shiftKey
+    const batchSize = this.game.opts.batchSize || 10;
+    let amtToQueue = event.shiftKey
       ? Infinity
       : event.ctrlKey || event.metaKey
         ? batchSize
@@ -2877,12 +2933,12 @@ dojo.declare("classes.queue.manager", null, {
     }
 
     //TODO: too complex logic, can we streamline it somehow?
-    var lastItem = this.queueItems[this.queueItems.length - 1];
+    const lastItem = this.queueItems[this.queueItems.length - 1];
     if (this.queueItems.length > 0 && lastItem && lastItem.name == name) {
       if (this.queueNonStackable.includes(type)) {
         return;
       }
-      var valOfItem = (lastItem.value || 1) + amtToQueue;
+      const valOfItem = (lastItem.value || 1) + amtToQueue;
       lastItem.value = valOfItem;
       return;
     }
@@ -2897,7 +2953,7 @@ dojo.declare("classes.queue.manager", null, {
       label: label,
       value: amtToQueue, //always store size of the queue group, even if it is a single item
     });
-  },
+  }
 
   /**
    * Removes an item based on the queue group number (index) and amount
@@ -2906,12 +2962,12 @@ dojo.declare("classes.queue.manager", null, {
    *
    * @returns ture if element was removed and false otherwise
    */
-  remove: function (index, amt) {
+  remove(index, amt) {
     if (index < 0 || index >= this.queueItems.length) {
       console.warn("queue#remove - invalid index", index);
       return false;
     }
-    var item = this.queueItems[index];
+    const item = this.queueItems[index];
     item.value -= amt;
 
     if (!item.value) {
@@ -2919,7 +2975,7 @@ dojo.declare("classes.queue.manager", null, {
     }
 
     return true;
-  },
+  }
 
   /**
    * Pushes item back in the queue based on the queue group number (index)
@@ -2927,18 +2983,18 @@ dojo.declare("classes.queue.manager", null, {
    *
    * @returns true if element was moved successfully and false otherwise
    */
-  pushBack: function (index) {
+  pushBack(index) {
     if (index < 0 || index >= this.queueItems.length - 1) {
       console.warn("queue#remove - invalid index", index);
       return false;
     }
 
-    var item = this.queueItems[index];
+    const item = this.queueItems[index];
     this.queueItems[index] = this.queueItems[index + 1];
     this.queueItems[index + 1] = item;
 
     return true;
-  },
+  }
 
   /**
    * Pushes item to the front in the queue based on the queue group number (index)
@@ -2946,18 +3002,18 @@ dojo.declare("classes.queue.manager", null, {
    *
    * @returns true if element was moved successfully and false otherwise
    */
-  pushFront: function (index) {
+  pushFront(index) {
     if (index < 1 || index >= this.queueItems.length) {
       console.warn("queue#remove - invalid index", index);
       return false;
     }
 
-    var item = this.queueItems[index];
+    const item = this.queueItems[index];
     this.queueItems[index] = this.queueItems[index - 1];
     this.queueItems[index - 1] = item;
 
     return true;
-  },
+  }
 
   /**
    * Return a list of sub-options for a building queue
@@ -2970,13 +3026,13 @@ dojo.declare("classes.queue.manager", null, {
    * @param {*} type: queue type (buildings, upgrades, etc.). See game.time.queue.queueSources
    * @returns {{name:string, label:string}[]}
    */
-  getQueueOptions: function (type) {
+  getQueueOptions(type) {
     if (this.alphabeticalSort) {
       return this.getQueueOptionsAlphabetical(type);
     } else {
       return this.getQueueOptionsUnsorted(type);
     }
-  },
+  }
   /**
    * Return sorted list of sub-options for a building queue
    * in a form of [{
@@ -2988,11 +3044,11 @@ dojo.declare("classes.queue.manager", null, {
    * @param {*} type: queue type (buildings, upgrades, etc.). See game.time.queue.queueSources
    * @returns {{name:string, label:string}[]}
    */
-  getQueueOptionsAlphabetical: function (type) {
+  getQueueOptionsAlphabetical(type) {
     return this.getQueueOptionsUnsorted(type).sort(function (a, b) {
       return a.label.localeCompare(b.label);
     });
-  },
+  }
 
   /**
    * Return unsorted list of sub-options for a building queue
@@ -3004,21 +3060,21 @@ dojo.declare("classes.queue.manager", null, {
    * @param {*} type: queue type (buildings, upgrades, etc.). See game.time.queue.queueSources
    * @returns {{name:string, label:string}[]}
    */
-  getQueueOptionsUnsorted: function (type) {
+  getQueueOptionsUnsorted(type) {
     /** @type {{name:string, label:string}[]} */
-    var options = [];
+    const options = [];
     switch (type) {
-      case "buildings":
-        var bld = this.game.bld;
-        for (var i in bld.buildingsData) {
-          var building = bld.buildingsData[i];
+      case "buildings": {
+        const bld = this.game.bld;
+        for (const i in bld.buildingsData) {
+          const building = bld.buildingsData[i];
 
           if (!building.unlocked) {
             continue;
           }
 
-          var name = building.name;
-          var label = building.label;
+          const name = building.name;
+          let label = building.label;
           if (building.stages) {
             if (building.stages) {
               label = building.stages[building.stage].label;
@@ -3030,11 +3086,12 @@ dojo.declare("classes.queue.manager", null, {
           });
         }
         return options;
+      }
 
-      case "spaceBuilding":
-        var spaceBuildMap = this.game.space.spaceBuildingsMap;
-        for (var i in spaceBuildMap) {
-          var building = this.game.space.getBuilding(spaceBuildMap[i]);
+      case "spaceBuilding": {
+        const spaceBuildMap = this.game.space.spaceBuildingsMap;
+        for (const i in spaceBuildMap) {
+          const building = this.game.space.getBuilding(spaceBuildMap[i]);
           if (building.unlocked) {
             options.push({
               name: building.name,
@@ -3043,11 +3100,12 @@ dojo.declare("classes.queue.manager", null, {
           }
         }
         return options;
+      }
 
-      case "zigguratUpgrades":
-        var zigguratUpgrades = this.game.religion.zigguratUpgrades;
-        for (var i in zigguratUpgrades) {
-          var building = this.game.religion.zigguratUpgrades[i];
+      case "zigguratUpgrades": {
+        const zigguratUpgrades = this.game.religion.zigguratUpgrades;
+        for (const i in zigguratUpgrades) {
+          const building = this.game.religion.zigguratUpgrades[i];
           if (building.unlocked) {
             options.push({
               name: building.name,
@@ -3056,11 +3114,12 @@ dojo.declare("classes.queue.manager", null, {
           }
         }
         return options;
+      }
 
-      case "transcendenceUpgrades":
-        var transcendenceUpgrades = this.game.religion.transcendenceUpgrades;
-        for (var i in transcendenceUpgrades) {
-          var building = this.game.religion.transcendenceUpgrades[i];
+      case "transcendenceUpgrades": {
+        const transcendenceUpgrades = this.game.religion.transcendenceUpgrades;
+        for (const i in transcendenceUpgrades) {
+          const building = this.game.religion.transcendenceUpgrades[i];
           if (building.unlocked) {
             options.push({
               name: building.name,
@@ -3069,11 +3128,12 @@ dojo.declare("classes.queue.manager", null, {
           }
         }
         return options;
+      }
 
-      case "chronoforge":
-        var chronoforgeUpgrades = this.game.time.chronoforgeUpgrades;
-        for (var i in chronoforgeUpgrades) {
-          var building = chronoforgeUpgrades[i];
+      case "chronoforge": {
+        const chronoforgeUpgrades = this.game.time.chronoforgeUpgrades;
+        for (const i in chronoforgeUpgrades) {
+          const building = chronoforgeUpgrades[i];
           if (
             building.unlocked &&
             !(building.limitBuild && building.val >= building.limitBuild)
@@ -3085,13 +3145,15 @@ dojo.declare("classes.queue.manager", null, {
           }
         }
         return options;
+      }
 
-      case "voidSpace":
-        var voidSpaceUpgrades = this.game.time.voidspaceUpgrades;
-        for (var i in voidSpaceUpgrades) {
-          var building = voidSpaceUpgrades[i];
+      case "voidSpace": {
+        const voidSpaceUpgrades = this.game.time.voidspaceUpgrades;
+        for (const i in voidSpaceUpgrades) {
+          const building = voidSpaceUpgrades[i];
           if (building.name == "usedCryochambers") {
-            //ONLY allow queueing of Fix Cryochamber if we have unlocked that feature normally.
+            // ONLY allow queueing of Fix Cryochamber
+            // if we have unlocked that feature normally.
             if (
               this.game.workshop.get("chronoforge").researched &&
               building.val != 0
@@ -3111,11 +3173,12 @@ dojo.declare("classes.queue.manager", null, {
           }
         }
         return options;
+      }
 
-      case "tech":
-        var technologies = this.game.science.techs;
-        for (var i in technologies) {
-          var technology = technologies[i];
+      case "tech": {
+        const technologies = this.game.science.techs;
+        for (const i in technologies) {
+          const technology = technologies[i];
           if (technology.unlocked && !technology.researched) {
             options.push({
               name: technology.name,
@@ -3124,11 +3187,12 @@ dojo.declare("classes.queue.manager", null, {
           }
         }
         return options;
+      }
 
-      case "upgrades":
-        var upgrades = this.game.workshop.upgrades;
-        for (var i in upgrades) {
-          var upgrade = upgrades[i];
+      case "upgrades": {
+        const upgrades = this.game.workshop.upgrades;
+        for (const i in upgrades) {
+          const upgrade = upgrades[i];
           if (upgrade.unlocked && !upgrade.researched) {
             options.push({
               name: upgrade.name,
@@ -3137,11 +3201,12 @@ dojo.declare("classes.queue.manager", null, {
           }
         }
         return options;
+      }
 
-      case "zebraUpgrades":
-        var zebraUpgrades = this.game.workshop.zebraUpgrades;
-        for (var i in zebraUpgrades) {
-          var upgrade = zebraUpgrades[i];
+      case "zebraUpgrades": {
+        const zebraUpgrades = this.game.workshop.zebraUpgrades;
+        for (const i in zebraUpgrades) {
+          const upgrade = zebraUpgrades[i];
           if (upgrade.unlocked && !upgrade.researched) {
             options.push({
               name: upgrade.name,
@@ -3150,11 +3215,12 @@ dojo.declare("classes.queue.manager", null, {
           }
         }
         return options;
+      }
 
-      case "spaceMission":
-        var spaceMissions = this.game.space.programs;
-        for (var i in spaceMissions) {
-          var program = spaceMissions[i];
+      case "spaceMission": {
+        const spaceMissions = this.game.space.programs;
+        for (const i in spaceMissions) {
+          const program = spaceMissions[i];
           if (program.unlocked && !program.val) {
             options.push({
               name: program.name,
@@ -3163,11 +3229,12 @@ dojo.declare("classes.queue.manager", null, {
           }
         }
         return options;
+      }
 
-      case "policies":
-        var policies = this.game.science.policies;
-        for (var i in policies) {
-          var policy = policies[i];
+      case "policies": {
+        const policies = this.game.science.policies;
+        for (const i in policies) {
+          const policy = policies[i];
           if (policy.unlocked && !policy.researched && !policy.blocked) {
             options.push({
               name: policy.name,
@@ -3176,21 +3243,23 @@ dojo.declare("classes.queue.manager", null, {
           }
         }
         return options;
+      }
 
-      case "religion":
-        var religionUpgrades = this.game.religion.religionUpgrades;
+      case "religion": {
+        const religionUpgrades = this.game.religion.religionUpgrades;
         if (this.game.challenges.getChallenge("atheism").active) {
-          return options; //just in case
+          return options; // just in case
         }
-        for (var i in religionUpgrades) {
-          var upgrade = religionUpgrades[i];
+        for (const i in religionUpgrades) {
+          const upgrade = religionUpgrades[i];
           if (upgrade.noStackable && upgrade.val) {
-            //Already bought item
+            // Already bought item
             continue;
           }
           if (!upgrade.val && this.game.religion.faith < upgrade.faith) {
-            //Item is not visible (see religion.js, ReligionBtnController#updateVisible)
-            //After purchasing the item at least once previously, it will remain visible even if worship decreases again
+            // Item is not visible (see religion.js, ReligionBtnController#updateVisible)
+            // After purchasing the item at least once previously, it will remain visible
+            // even if worship decreases again
             continue;
           }
           options.push({
@@ -3199,10 +3268,11 @@ dojo.declare("classes.queue.manager", null, {
           });
         }
         return options;
+      }
 
-      case "embassies":
+      case "embassies": {
         if (this.game.prestige.getPerk("treaties").researched) {
-          //"Cheapest embassy" quality-of-life feature is unlocked by a Metaphysics upgrade
+          // "Cheapest embassy" quality-of-life feature is unlocked by a Metaphysics upgrade
           options.push({
             name: "cheapest",
             label: $I("trade.embassy.queue.cheapest"),
@@ -3220,56 +3290,65 @@ dojo.declare("classes.queue.manager", null, {
           }
         });
         return options;
+      }
 
       default:
         return options;
     }
-  },
-  dropLastItem: function () {
-    var item = this.queueItems[0];
+  }
+
+  dropLastItem() {
+    const item = this.queueItems[0];
     if (item.value && item.value > 1) {
       item.value -= 1;
     } else {
       this.queueItems.shift();
       publish("ui/update", this.game);
     }
-  },
-  listDrop: function (event) {
+  }
+
+  listDrop(_event) {
     //this.queueItems.pop();
     this.dropLastItem();
     this.showList();
-  },
-  getQueueElementModel: function (el) {
-    var controllerAndModel = this.getQueueElementControllerAndModel(el);
+  }
+
+  getQueueElementModel(el) {
+    const controllerAndModel = this.getQueueElementControllerAndModel(el);
     if (controllerAndModel) {
       return controllerAndModel.model;
     }
-  },
-  getQueueElementControllerAndModel: function (el) {
-    var itemMetaRaw = this.game.getUnlockByName(el.name, el.type);
+  }
+
+  getQueueElementControllerAndModel(el) {
+    let itemMetaRaw = this.game.getUnlockByName(el.name, el.type);
     if (!itemMetaRaw) {
       console.error("invalid queue item:", el);
       return;
     }
 
-    var props = {
+    let props = {
       id: itemMetaRaw.name,
       isInQueue: true,
     };
+    let model;
     switch (el.type) {
-      case "policies":
+      case "policies": {
         props.controller = new classes.ui.PolicyBtnController(this.game);
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
-      case "tech":
+      }
+
+      case "tech": {
         props.controller = new com.nuclearunicorn.game.ui.TechButtonController(
           this.game,
         );
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
+      }
 
-      case "buildings":
-        var bld = new classes.BuildingMeta(itemMetaRaw).getMeta();
+      case "buildings": {
+        const bld = new classes.BuildingMeta(itemMetaRaw).getMeta();
         props = {
           key: bld.name,
           name: bld.label,
@@ -3286,36 +3365,40 @@ dojo.declare("classes.queue.manager", null, {
             this.game,
           );
         }
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
+      }
 
-      case "spaceMission":
+      case "spaceMission": {
         props.controller =
           new com.nuclearunicorn.game.ui.SpaceProgramBtnController(this.game);
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
+      }
 
-      case "spaceBuilding":
+      case "spaceBuilding": {
         props.controller = new classes.ui.space.PlanetBuildingBtnController(
           this.game,
         );
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
+      }
 
-      case "chronoforge":
+      case "chronoforge": {
         props.controller = new classes.ui.time.ChronoforgeBtnController(
           this.game,
         );
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
+      }
 
-      case "voidSpace":
+      case "voidSpace": {
         props.controller = new classes.ui.time.VoidSpaceBtnController(
           this.game,
         );
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         if (el.name == "usedCryochambers") {
-          //a bunch of model black magic
+          // a bunch of model black magic
           props.controller = new classes.ui.time.FixCryochamberBtnController(
             this.game,
           );
@@ -3325,48 +3408,55 @@ dojo.declare("classes.queue.manager", null, {
           props.controller.updateEnabled(model);
         }
         break;
+      }
 
-      case "zigguratUpgrades":
+      case "zigguratUpgrades": {
         props.controller = new com.nuclearunicorn.game.ui.ZigguratBtnController(
           this.game,
         );
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
+      }
 
-      case "religion":
+      case "religion": {
         props.controller = new com.nuclearunicorn.game.ui.ReligionBtnController(
           this.game,
         );
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
+      }
 
-      case "transcendenceUpgrades":
+      case "transcendenceUpgrades": {
         props.controller = new classes.ui.TranscendenceBtnController(this.game);
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
+      }
 
-      case "pacts":
+      case "pacts": {
         props.controller = new com.nuclearunicorn.game.ui.PactsBtnController(
           this.game,
         );
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
+      }
 
-      case "upgrades":
+      case "upgrades": {
         props.controller =
           new com.nuclearunicorn.game.ui.UpgradeButtonController(this.game);
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
+      }
 
-      case "zebraUpgrades":
+      case "zebraUpgrades": {
         props.controller =
           new com.nuclearunicorn.game.ui.ZebraUpgradeButtonController(
             this.game,
           );
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
+      }
 
-      case "embassies":
+      case "embassies": {
         props = {
           race: itemMetaRaw,
           prices: itemMetaRaw.embassyPrices,
@@ -3376,17 +3466,20 @@ dojo.declare("classes.queue.manager", null, {
         props.controller = new classes.diplomacy.ui.EmbassyButtonController(
           this.game,
         );
-        var model = props.controller.fetchModel(props);
+        model = props.controller.fetchModel(props);
         break;
+      }
     }
+
     return { controller: props.controller, model: model };
-  },
-  update: function () {
+  }
+
+  update() {
     this.cap = this.calculateCap();
     if (!this.queueItems.length) {
       return;
     }
-    var el = this.queueItems[0];
+    const el = this.queueItems[0];
     if (!el) {
       console.warn("null queue item, skipping");
       this.queueItems.shift();
@@ -3394,7 +3487,7 @@ dojo.declare("classes.queue.manager", null, {
       return;
     }
 
-    var controllerAndModel = this.getQueueElementControllerAndModel(el);
+    const controllerAndModel = this.getQueueElementControllerAndModel(el);
     if (
       !controllerAndModel ||
       !controllerAndModel.controller ||
@@ -3406,12 +3499,12 @@ dojo.declare("classes.queue.manager", null, {
       return;
     }
 
-    var result = controllerAndModel.controller.buyItem(
+    const result = controllerAndModel.controller.buyItem(
       controllerAndModel.model,
       { boughtByQueue: true },
     );
-    var wasItemBought = result.itemBought;
-    var resultOfBuyingItem = { reason: result.reason };
+    const wasItemBought = result.itemBought;
+    const resultOfBuyingItem = { reason: result.reason };
 
     if (
       typeof wasItemBought !== "boolean" ||
@@ -3424,11 +3517,12 @@ dojo.declare("classes.queue.manager", null, {
       return;
     }
 
-    var reason = resultOfBuyingItem.reason; //String explaining *why* we failed to buy the item
+    // String explaining *why* we failed to buy the item
+    const reason = resultOfBuyingItem.reason;
 
-    //Depending on the result, do something different:
+    // Depending on the result, do something different:
     if (wasItemBought) {
-      //Item successfully purchased!  Remove it from the queue because we did it :D
+      // Item successfully purchased!  Remove it from the queue because we did it :D
       this.dropLastItem();
       publish("ui/update", this.game);
       //console.log("Successfully built " + el.name + " using the queue because " + reason);
@@ -3441,14 +3535,14 @@ dojo.declare("classes.queue.manager", null, {
         //console.log("Tried to build " + el.name + " using the queue, but failed because " + reason);
       }
     }
-  },
+  }
 
-  //Determines whether or not we should silently remove an item from the queue
-  //based on the reason WHY we can't buy it.
-  //@param reason     String containing a code passed to the callback function
-  //@return           Boolean.  If true, the item should be removed from the queue.
-  //                  If false, the queue should wait until we are able to purchase the item.
-  _isReasonToSkipItem: function (reason) {
+  /**
+   * Determines whether or not we should silently remove an item from the queue
+   * based on the reason WHY we can't buy it.
+   * @param reason {string} containing a code passed to the callback function
+   * @return {boolean} If true, the item should be removed from the queue. If false, the queue should wait until we are able to purchase the item. */
+  _isReasonToSkipItem(reason) {
     if (
       reason == "paid-for" ||
       reason == "item-is-free" ||
@@ -3468,30 +3562,36 @@ dojo.declare("classes.queue.manager", null, {
     }
     //Else, most likely we just can't afford the item yet.
     return false;
-  },
+  }
 
-  //This function is to be called whenever a building is deltagraded.
-  //This function iterates through all queue items with the same internal ID as the
-  //deltagraded building & updates their labels to match the new version.
-  //@param itemName   String.  The ID of whichever building was deltagraded.
-  onDeltagrade: function (itemName) {
-    var buildingsManager = this.game.bld;
+  /**
+   * This function is to be called whenever a building is deltagraded.
+   * This function iterates through all queue items with the same internal ID as the
+   * deltagraded building & updates their labels to match the new version.
+   *
+   * @param itemName {string} The ID of whichever building was deltagraded.
+   */
+  onDeltagrade(itemName) {
+    const buildingsManager = this.game.bld;
     this.queueItems.forEach(function (item) {
       if (!item || item.name !== itemName) {
         return;
       }
-      //Else, we have here a valid queue item matching the name of what was deltagraded.
+
+      // Else, we have here a valid queue item matching the name of what was deltagraded.
       if (item.type === "buildings") {
-        var building = buildingsManager.getBuildingExt(itemName).meta;
-        var newLabel = building.label;
+        const building = buildingsManager.getBuildingExt(itemName).meta;
+        let newLabel = building.label;
         if (building.stages) {
           newLabel = building.stages[building.stage].label;
         }
         item.label = newLabel;
       }
     });
-  },
-});
+  }
+}
+
+registerClass("classes.queue.manager", QueueManager);
 
 class QueueTab extends com.nuclearunicorn.game.ui.tab {
   update() {

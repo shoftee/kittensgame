@@ -52,6 +52,13 @@ export function stubDojoCreate() {
           Object.entries(value).forEach(([prop, propValue]) => {
             el.style[prop] = propValue;
           });
+        } else if (
+          (key === "checked" || key === "disabled" || key === "selected") &&
+          typeof value === "boolean"
+        ) {
+          // Boolean element state must land on the property: setAttribute
+          //("checked", false) still renders the box checked.
+          el[key] = value;
         } else {
           el.setAttribute(key, value);
         }

@@ -1,41 +1,11 @@
-dojo.declare(
-  "classes.managers.VoidManager",
-  com.nuclearunicorn.core.TabManager,
-  {
-    game: null,
+class VoidManager extends com.nuclearunicorn.core.TabManager {
+  constructor(game) {
+    super();
 
-    faction: null,
-
-    constructor: function (game) {
-      this.game = game;
-      this.registerMeta("stackable", this.voidUpgrades, null);
-    },
-
-    save: function (saveData) {
-      saveData.void = {
-        vu: this.filterMetadata(this.voidUpgrades, [
-          "name",
-          "val",
-          "on",
-          "unlocked",
-        ]),
-        faction: this.faction,
-      };
-    },
-
-    load: function (saveData) {
-      if (!saveData.void) {
-        return;
-      }
-
-      this.faction = saveData.void.faction || null;
-    },
-
-    update: function () {},
-
-    resetState: function () {},
-
-    voidUpgrades: [
+    /** @type {GamePage} */
+    this.game = game;
+    this.faction = null;
+    this.voidUpgrades = [
       {
         name: "spaceCathedral",
         label: $I("void.spaceCathedral.label"),
@@ -43,13 +13,40 @@ dojo.declare(
         prices: [{ name: "relic", val: 1 }],
         researched: false,
       },
-    ],
+    ];
+    this.registerMeta("stackable", this.voidUpgrades, null);
+  }
 
-    getVU: function (name) {
-      return this.getMeta(name, this.voidUpgrades);
-    },
-  },
-);
+  save(saveData) {
+    saveData.void = {
+      vu: this.filterMetadata(this.voidUpgrades, [
+        "name",
+        "val",
+        "on",
+        "unlocked",
+      ]),
+      faction: this.faction,
+    };
+  }
+
+  load(saveData) {
+    if (!saveData.void) {
+      return;
+    }
+
+    this.faction = saveData.void.faction || null;
+  }
+
+  update() {}
+
+  resetState() {}
+
+  getVU(name) {
+    return this.getMeta(name, this.voidUpgrades);
+  }
+}
+
+registerClass("classes.managers.VoidManager", VoidManager);
 
 /*dojo.declare("classes.ui.space.VoidBuildingController", com.nuclearunicorn.game.ui.PlanetBuildingBtnController, {
 	updateVisible: function(model){
@@ -62,26 +59,38 @@ dojo.declare(
 	}
 });*/
 
-dojo.declare(
-  "classes.ui.RorshachWgt",
-  [mixin.IChildrenAware, mixin.IGameAware],
-  {
-    constructor: function (game) {},
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WRorshach extends mixin.IChildrenAware {
+  /** @type {GamePage} */
+  game = null;
 
-    render: function (container) {
-      var div = dojo.create("div", null, container);
-      var factionDashboard = dojo.create("span", {}, div);
+  factionDashboard = null;
 
-      this.factionDashboard = factionDashboard;
-    },
+  constructor() {
+    super();
+  }
 
-    update: function () {
-      /*var msg = "Faction: " + (this.game.void.faction || "N/A") + "<br>";
-        msg += "GUID: " + this.game.telemetry.guid + "<br>";*/
+  /** @param {GamePage} game */
+  setGame(game) {
+    this.game = game;
+  }
 
-      var msg = "";
+  render(container) {
+    const div = dojo.create("div", null, container);
+    const factionDashboard = dojo.create("span", {}, div);
 
-      this.factionDashboard.innerHTML = msg;
-    },
-  },
-);
+    this.factionDashboard = factionDashboard;
+  }
+
+  update() {
+    /*var msg = "Faction: " + (this.game.void.faction || "N/A") + "<br>";
+      msg += "GUID: " + this.game.telemetry.guid + "<br>";*/
+
+    const msg = "";
+
+    this.factionDashboard.innerHTML = msg;
+  }
+}
+
+registerClass("classes.ui.WRorshach", WRorshach);

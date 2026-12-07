@@ -5,6 +5,7 @@ const {
   observeErrors,
   loadGame,
   expectNoRealErrors,
+  overrideGameEffects,
 } = require("../helpers");
 
 const tradeBtn = (page) => page.locator(".trade-race .right .trade").first();
@@ -39,6 +40,19 @@ async function waitForTradeRaceElement(page, selector) {
 }
 
 async function unlockRace(page, raceName, options = {}) {
+  // Stabilize the requested caps through the effect system before setting
+  // them (see overrideGameEffects).
+  if (options.maxValues) {
+    await page.evaluate(
+      overrideGameEffects,
+      Object.fromEntries(
+        Object.entries(options.maxValues).map(([resName, value]) => [
+          resName + "Max",
+          value,
+        ]),
+      ),
+    );
+  }
   await page.evaluate(
     ({ raceName, options }) => {
       const race = game.diplomacy.get(raceName);
@@ -67,20 +81,6 @@ async function unlockRace(page, raceName, options = {}) {
         for (const [resName, value] of Object.entries(options.maxValues)) {
           game.resPool.get(resName).maxValue = value;
         }
-        // The resource cap is recomputed every tick via
-        // game.getEffect("<res>Max") in resPool.updateMaxValue, which would
-        // clobber the manual set above on the next tick. Keep the cap stable by
-        // also making getEffect(<res>Max) return the requested value, so every
-        // tick recomputes to the same cap. Other effects are left untouched.
-        const realGetEffect = game.getEffect.bind(game);
-        game.getEffect = (name) => {
-          for (const resName in options.maxValues) {
-            if (name === resName + "Max") {
-              return options.maxValues[resName];
-            }
-          }
-          return realGetEffect(name);
-        };
       }
       game.diplomacyTab.visible = true;
       game.render();

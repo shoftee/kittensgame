@@ -8,7 +8,7 @@ const {
   setStores,
   defaultAndCtrlBatchCases,
 } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
+const { expectNoRealErrors, overrideGameEffects } = require("../helpers");
 
 test.describe("Refine Tears button", () => {
   let consoleErrors;
@@ -40,18 +40,14 @@ test.describe("Refine Tears button", () => {
   test("refines tears into sorrow when a quantity link is clicked", async ({
     page,
   }) => {
-    // Lift the BLS cap by mocking getEffect("blsLimit") so sorrow can hold 100.
-    // The tick recomputes maxValue = 17 + blsLimit every tick, so a high
-    // blsLimit keeps the cap above the 100 we refine to (and weep none of it
-    // away). Refining x100 pays 10000 tears × 100 = 1,000,000 tears.
+    // Lift the BLS cap via the effect system so sorrow can hold 100: the
+    // tick recomputes maxValue = 17 + blsLimit every tick, and the wrapped
+    // getEffect keeps the recomputed cap high (and weep none of it away).
+    // Refining x100 pays 10000 tears × 100 = 1,000,000 tears.
+    await page.evaluate(overrideGameEffects, { blsLimit: 1000 });
     await page.evaluate(() => {
-      const realGetEffect = game.getEffect.bind(game);
-      game.getEffect = (name) =>
-        name === "blsLimit" ? 1000 : realGetEffect(name);
-
       game.resPool.get("tears").value = 2000000;
       game.resPool.get("sorrow").value = 0;
-      game.resPool.get("sorrow").maxValue = 1000;
       game.render();
       game.ui.render();
     });

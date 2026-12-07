@@ -1049,12 +1049,17 @@ class BadgesPanel extends com.nuclearunicorn.game.ui.Panel {
             ? kitten.fakeVariety
             : kitten.variety;
           const colorStr =
-            colorToUse && kitten.colors[colorToUse + 1]
-              ? kitten.colors[colorToUse + 1].color
+            colorToUse &&
+            com.nuclearunicorn.game.village.Kitten.colors[colorToUse + 1]
+              ? com.nuclearunicorn.game.village.Kitten.colors[colorToUse + 1]
+                  .color
               : "none";
           const varietyStr =
-            varietyToUse && kitten.varieties[varietyToUse + 1]
-              ? kitten.varieties[varietyToUse + 1].style
+            varietyToUse &&
+            com.nuclearunicorn.game.village.Kitten.varieties[varietyToUse + 1]
+              ? com.nuclearunicorn.game.village.Kitten.varieties[
+                  varietyToUse + 1
+                ].style
               : "none";
 
           // Only format if we have a colored kitten.

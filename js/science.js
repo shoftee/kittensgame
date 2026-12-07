@@ -2785,14 +2785,13 @@ class PolicyBtnController
 
 registerClass("classes.ui.PolicyBtnController", PolicyBtnController);
 
-dojo.declare("classes.ui.PolicyPanel", com.nuclearunicorn.game.ui.Panel, {
-  toggleResearchedSpan: null,
-  toggleBlockedSpan: null,
+class PolicyPanel extends com.nuclearunicorn.game.ui.Panel {
+  toggleResearchedSpan = null;
+  toggleBlockedSpan = null;
 
-  render: function (container) {
-    var content = this.inherited("render", arguments),
-      self = this;
-    var msgBox = dojo.create(
+  render(container) {
+    const content = super.render(container);
+    const msgBox = dojo.create(
       "span",
       {
         style: { display: "inline-block", marginBottom: "10px", width: "50%" },
@@ -2801,11 +2800,11 @@ dojo.declare("classes.ui.PolicyPanel", com.nuclearunicorn.game.ui.Panel, {
     );
     msgBox.innerHTML = $I("msg.policy.exclusivity");
 
-    var div = dojo.create("div", { style: { float: "right" } }, content);
+    const div = dojo.create("div", { style: { float: "right" } }, content);
 
     this.toggleResearchedSpan = dojo.create("span", null, div);
 
-    var groupCheckbox = dojo.create(
+    const groupCheckbox = dojo.create(
       "input",
       {
         id: "policyToggleResearched",
@@ -2822,7 +2821,8 @@ dojo.declare("classes.ui.PolicyPanel", com.nuclearunicorn.game.ui.Panel, {
       this.game.science.policyToggleResearched =
         !this.game.science.policyToggleResearched;
 
-      this.update(); //Update policy panel UI
+      // Update policy panel UI
+      this.update();
     });
 
     dojo.create(
@@ -2836,7 +2836,7 @@ dojo.declare("classes.ui.PolicyPanel", com.nuclearunicorn.game.ui.Panel, {
 
     this.toggleBlockedSpan = dojo.create("span", null, div);
 
-    var groupCheckbox1 = dojo.create(
+    const groupCheckbox1 = dojo.create(
       "input",
       {
         id: "policyToggleBlocked",
@@ -2853,7 +2853,8 @@ dojo.declare("classes.ui.PolicyPanel", com.nuclearunicorn.game.ui.Panel, {
       this.game.science.policyToggleBlocked =
         !this.game.science.policyToggleBlocked;
 
-      this.update(); //Update policy panel UI
+      // Update policy panel UI
+      this.update();
     });
 
     dojo.create(
@@ -2865,28 +2866,29 @@ dojo.declare("classes.ui.PolicyPanel", com.nuclearunicorn.game.ui.Panel, {
       this.toggleBlockedSpan,
     );
 
-    var controller = new classes.ui.PolicyBtnController(this.game);
-    this.game.science.policies.forEach(function (policy, i) {
-      var button = new com.nuclearunicorn.game.ui.BuildingResearchBtn(
+    const controller = new classes.ui.PolicyBtnController(this.game);
+    this.game.science.policies.forEach((policy) => {
+      const button = new com.nuclearunicorn.game.ui.BuildingResearchBtn(
         {
           id: policy.name,
           controller: controller,
         },
-        self.game,
+        this.game,
       );
       button.render(content);
-      self.addChild(button);
+      this.addChild(button);
     });
 
     dojo.create("div", { style: { clear: "both" } }, content);
-  },
+  }
 
-  update: function () {
-    this.inherited(arguments);
+  update() {
+    super.update();
 
-    var allPolicies = this.game.science.policies;
+    const allPolicies = this.game.science.policies;
 
-    //Set this entire panel to only be visible if at least 1 policy is unlocked:
+    // Set this entire panel to only be visible
+    // if at least 1 policy is unlocked:
     dojo.style(
       this.panelDiv,
       "display",
@@ -2897,7 +2899,8 @@ dojo.declare("classes.ui.PolicyPanel", com.nuclearunicorn.game.ui.Panel, {
         : "none",
     );
 
-    //Set the "toggle researched policies" checkbox to only be visible if at least 1 policy would be affected by it:
+    // Set the "toggle researched policies" checkbox to only be visible
+    // if at least 1 policy would be affected by it:
     dojo.style(
       this.toggleResearchedSpan,
       "display",
@@ -2908,7 +2911,8 @@ dojo.declare("classes.ui.PolicyPanel", com.nuclearunicorn.game.ui.Panel, {
         : "none",
     );
 
-    //Set the "toggle blocked policies" checkbox to only be visible if at least 1 policy would be affected by it:
+    // Set the "toggle blocked policies" checkbox to only be visible
+    // if at least 1 policy would be affected by it:
     dojo.style(
       this.toggleBlockedSpan,
       "display",
@@ -2918,8 +2922,10 @@ dojo.declare("classes.ui.PolicyPanel", com.nuclearunicorn.game.ui.Panel, {
         ? "block"
         : "none",
     );
-  },
-});
+  }
+}
+
+registerClass("classes.ui.PolicyPanel", PolicyPanel);
 
 class TechButtonController
   extends com.nuclearunicorn.game.ui.BuildingNotStackableBtnController

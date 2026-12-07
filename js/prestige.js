@@ -719,16 +719,17 @@ registerClass(
   turnHGOffButtonController,
 );
 
-dojo.declare("classes.ui.PrestigePanel", com.nuclearunicorn.game.ui.Panel, {
-  game: null,
+class PrestigePanel extends com.nuclearunicorn.game.ui.Panel {
+  game = null;
 
-  constructor: function () {},
+  constructor(...args) {
+    super(...args);
+  }
 
-  render: function (container) {
-    var content = this.inherited("render", arguments);
+  render(container) {
+    const content = super.render(container);
 
-    self = this;
-    var msgBox = dojo.create(
+    const _msgBox = dojo.create(
       "span",
       {
         style: { display: "inline-block", marginBottom: "10px", width: "50%" },
@@ -736,11 +737,11 @@ dojo.declare("classes.ui.PrestigePanel", com.nuclearunicorn.game.ui.Panel, {
       content,
     );
 
-    var div = dojo.create("div", { style: { float: "right" } }, content);
+    const div = dojo.create("div", { style: { float: "right" } }, content);
 
     this.toggleResearchedSpan = dojo.create("span", null, div);
 
-    var groupCheckbox = dojo.create(
+    const groupCheckbox = dojo.create(
       "input",
       {
         id: "prestigeHideResearched",
@@ -756,7 +757,8 @@ dojo.declare("classes.ui.PrestigePanel", com.nuclearunicorn.game.ui.Panel, {
     dojo.connect(groupCheckbox, "onclick", this, function () {
       this.game.prestige.hideResearched = !this.game.prestige.hideResearched;
 
-      this.update(); //Update metaphysics panel UI
+      // Update metaphysics panel UI
+      this.update();
     });
 
     dojo.create(
@@ -768,44 +770,45 @@ dojo.declare("classes.ui.PrestigePanel", com.nuclearunicorn.game.ui.Panel, {
       this.toggleResearchedSpan,
     );
 
-    var self = this;
     //---------------------------------------------------------------
-    var controller = new classes.ui.PrestigeBtnController(this.game);
-    this.game.prestige.perks.forEach(function (perk, i) {
-      var button = new com.nuclearunicorn.game.ui.BuildingResearchBtn(
+    const controller = new classes.ui.PrestigeBtnController(this.game);
+    this.game.prestige.perks.forEach((perk) => {
+      const button = new com.nuclearunicorn.game.ui.BuildingResearchBtn(
         { id: perk.name, controller: controller },
-        self.game,
+        this.game,
       );
       button.render(content);
-      self.addChild(button);
+      this.addChild(button);
     });
     //--------------------------------------------------------------------
-    var buttonBP = new com.nuclearunicorn.game.ui.ButtonModern(
+    const buttonBP = new com.nuclearunicorn.game.ui.ButtonModern(
       {
         name: $I("prestige.btn.burnParagon.label"),
         description: $I("prestige.btn.burnParagon.desc"),
         handler: dojo.hitch(this, function () {
           this.game.discardParagon();
         }),
-        controller: new classes.ui.BurnParagonBtnController(self.game),
+        controller: new classes.ui.BurnParagonBtnController(this.game),
       },
-      self.game,
+      this.game,
     );
     buttonBP.render(content);
-    self.addChild(buttonBP);
-    var buttonOffHG = new com.nuclearunicorn.game.ui.ButtonModern(
+    this.addChild(buttonBP);
+    const buttonOffHG = new com.nuclearunicorn.game.ui.ButtonModern(
       {
         name: $I("prestige.btn.turnHGOff.label"),
         description: $I("prestige.btn.turnHGOff.desc"),
         handler: dojo.hitch(this, function () {
           this.game.religion.turnHGOff();
         }),
-        controller: new classes.ui.turnHGOffButtonController(self.game),
+        controller: new classes.ui.turnHGOffButtonController(this.game),
       },
-      self.game,
+      this.game,
     );
     buttonOffHG.render(content);
-    self.addChild(buttonOffHG);
+    this.addChild(buttonOffHG);
     //---------------------------------------------------------------------
-  },
-});
+  }
+}
+
+registerClass("classes.ui.PrestigePanel", PrestigePanel);

@@ -45,13 +45,24 @@ try {
       }
     },
     clone: function (mixin) {
+      // Real dojo.clone deep-copies plain data; a shallow Object.assign made
+      // nested objects shared between the source and the "copy".
       if (mixin instanceof Array) {
-        //Recursively deep-copying arrays?  What could go wrong?
+        // Recursively deep-copying arrays? What could go wrong?
         return mixin.map(function (elem) {
           return global.dojo.clone(elem);
         });
       }
-      return Object.assign({}, mixin);
+      if (mixin === null || typeof mixin !== "object") {
+        return mixin;
+      }
+      const out = {};
+      for (const key in mixin) {
+        if (Object.prototype.hasOwnProperty.call(mixin, key)) {
+          out[key] = global.dojo.clone(mixin[key]);
+        }
+      }
+      return out;
     },
     hitch: function (ctx, method) {
       // Real dojo.hitch appends the trailing arguments to every invocation;

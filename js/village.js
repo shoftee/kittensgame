@@ -1622,12 +1622,17 @@ dojo.declare(
       ) {
         return (
           "<span class='name color-" +
-          (kitten.color && kitten.colors[kitten.color + 1]
-            ? kitten.colors[kitten.color + 1].color
+          (kitten.color &&
+          com.nuclearunicorn.game.village.Kitten.colors[kitten.color + 1]
+            ? com.nuclearunicorn.game.village.Kitten.colors[kitten.color + 1]
+                .color
             : "none") +
           " variety-" +
-          (kitten.variety && kitten.varieties[kitten.variety + 1]
-            ? kitten.varieties[kitten.variety + 1].style
+          (kitten.variety &&
+          com.nuclearunicorn.game.village.Kitten.varieties[kitten.variety + 1]
+            ? com.nuclearunicorn.game.village.Kitten.varieties[
+                kitten.variety + 1
+              ].style
             : "none") +
           "'>" +
           kitten.name +
@@ -1654,12 +1659,20 @@ dojo.declare(
         }
         return (
           "<span class='name color-" +
-          (kitten.fakeColor && kitten.colors[kitten.fakeColor + 1]
-            ? kitten.colors[kitten.fakeColor + 1].color
+          (kitten.fakeColor &&
+          com.nuclearunicorn.game.village.Kitten.colors[kitten.fakeColor + 1]
+            ? com.nuclearunicorn.game.village.Kitten.colors[
+                kitten.fakeColor + 1
+              ].color
             : "none") +
           " variety-" +
-          (kitten.fakeVariety && kitten.varieties[kitten.fakeVariety + 1]
-            ? kitten.varieties[kitten.fakeVariety + 1].style
+          (kitten.fakeVariety &&
+          com.nuclearunicorn.game.village.Kitten.varieties[
+            kitten.fakeVariety + 1
+          ]
+            ? com.nuclearunicorn.game.village.Kitten.varieties[
+                kitten.fakeVariety + 1
+              ].style
             : "none") +
           "'>" +
           /*"shade"*/ kitten.fakeName +
@@ -1673,15 +1686,13 @@ dojo.declare(
 /**
  * Kitten container
  */
-dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
-  statics: {
-    SAVE_PACKET_OFFSET: 100,
-    SEED_MAX: 999999,
-  },
+class Kitten {
+  static SAVE_PACKET_OFFSET = 100;
+  static SEED_MAX = 999999;
 
   // 100 names MAX!
   // Add new names at the end of the list
-  names: [
+  static names = [
     "Angel",
     "Charlie",
     "Mittens",
@@ -1717,10 +1728,10 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     "Tammy",
     "Amy",
     "Henry",
-  ],
+  ];
   // 100 surnames MAX!
   // Add new surnames at the end of the list
-  surnames: [
+  static surnames = [
     "Smoke",
     "Dust",
     "Chalk",
@@ -1753,9 +1764,9 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     "Yarn",
     "Snail",
     "Rabbit",
-  ],
+  ];
 
-  traits: [
+  static traits = [
     {
       name: "scientist",
       title: $I("village.trait.scientist"),
@@ -1788,9 +1799,9 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
       name: "none",
       title: $I("village.trait.none"),
     },
-  ],
+  ];
 
-  colors: [
+  static colors = [
     {
       color: "#b17b3e",
     },
@@ -1812,9 +1823,9 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     {
       color: "#cfa660",
     },
-  ],
+  ];
 
-  varieties: [
+  static varieties = [
     {
       style: "dual",
     },
@@ -1830,33 +1841,36 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     {
       style: "spots",
     },
-  ],
+  ];
 
-  name: "Undefined",
-  surname: "Undefined",
+  name = "Undefined";
+  surname = "Undefined";
 
-  job: null,
-  trait: null,
+  job = null;
+  trait = null;
 
-  age: 0,
+  age = 0;
 
-  skills: null,
-  exp: 0,
-  rank: 0,
-  combatExp: 0,
+  skills = null;
+  exp = 0;
+  rank = 0;
+  combatExp = 0;
 
-  rarity: 0, //a growth/skill potential, 0 if none
-  color: 0, //kitten color, the higher the rarer, 0 if none
-  variety: 0, //rare kitten pattern variety
+  // a growth/skill potential, 0 if none
+  rarity = 0;
+  // kitten color, the higher the rarer, 0 if none
+  color = 0;
+  // rare kitten pattern variety
+  variety = 0;
 
-  isLeader: false,
-  //obsolete
-  isSenator: false,
+  isLeader = false;
+  // obsolete
+  isSenator = false;
 
-  favorite: false,
-  seed: null,
+  favorite = false;
+  seed = null;
 
-  constructor: function (seed) {
+  constructor(seed) {
     if (seed !== undefined && seed !== null) {
       this.seed = this._normalizeSeed(seed);
       this._generateAttributes(this._createSeededRand(this.seed));
@@ -1866,63 +1880,64 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
 
     this.exp = 0;
     this.skills = {};
-  },
+  }
 
-  _generateAttributes: function (rand) {
+  _generateAttributes(rand) {
     this.color = 0;
     this.variety = 0;
     this.rarity = 0;
 
-    this.name = this.names[rand(this.names.length)];
-    this.surname = this.surnames[rand(this.surnames.length)];
-    this.trait = this.traits[rand(this.traits.length)];
+    this.name = Kitten.names[rand(Kitten.names.length)];
+    this.surname = Kitten.surnames[rand(Kitten.surnames.length)];
+    this.trait = Kitten.traits[rand(Kitten.traits.length)];
 
-    //kittens tend to be on the younger side with some basic minimal age
-
+    // kittens tend to be on the younger side with some basic minimal age
     this.age = 5 + rand(10);
     if (rand(100) < 30) {
       this.age += rand(30);
     }
 
-    //10% of chance to generate one of 6 primary colors (rare colors TBD)
+    // 10% of chance to generate one of 6 primary colors (rare colors TBD)
     if (rand(100) <= 10) {
       this.color = rand(6) + 1;
 
-      //10% of chance of colored cat to be one of 5 rare varieties (dual, tabby, torbie, calico, spots)
+      // 10% of chance of colored cat to be one of 5 rare varieties
+      // (dual, tabby, torbie, calico, spots)
       if (rand(100) <= 10) {
         this.variety = rand(4) + 1;
       }
     }
-    //5% of kitten to be rarity 1 or 2, and extra 10% on top of it to be extra rare
+
+    // 5% of kitten to be rarity 1 or 2, and extra 10% on top of it to be extra rare
     if (rand(100) <= 5) {
       this.rarity = rand(2) + 1;
       if (rand(100) <= 10) {
         this.rarity += 1;
       }
     }
-  },
+  }
 
-  rand: function (ratio) {
+  rand(ratio) {
     return Math.floor(Math.random() * ratio);
-  },
+  }
 
-  _createSeededRand: function (seed) {
-    var state = (seed + 1) % 2147483647;
+  _createSeededRand(seed) {
+    let state = (seed + 1) % 2147483647;
     return function (ratio) {
       state = (state * 16807) % 2147483647;
       return Math.floor(((state - 1) / 2147483646) * ratio);
     };
-  },
+  }
 
-  _normalizeSeed: function (seed) {
+  _normalizeSeed(seed) {
     seed = Math.floor(Number(seed));
     if (!isFinite(seed)) {
       seed = 0;
     }
-    return Math.max(0, Math.min(this.statics.SEED_MAX, seed));
-  },
+    return Math.max(0, Math.min(Kitten.SEED_MAX, seed));
+  }
 
-  load: function (data, jobNames) {
+  load(data, jobNames) {
     if (data.seed !== undefined) {
       this.loadSeeded(data, jobNames);
     } else if (data.ssn != undefined) {
@@ -1930,26 +1945,26 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     } else {
       this.loadUncompressed(data);
     }
-  },
+  }
 
-  loadSeeded: function (data, jobNames) {
+  loadSeeded(data, jobNames) {
     this.seed = this._normalizeSeed(data.seed);
     this._generateAttributes(this._createSeededRand(this.seed));
 
     this.skills = {};
-    var dataSkills = data.skills || 0;
-    var compressedSkills =
+    const dataSkills = data.skills || 0;
+    const compressedSkills =
       jobNames &&
       (typeof dataSkills == "number" || dataSkills instanceof Array);
     if (compressedSkills) {
-      var sameSkill = typeof dataSkills == "number";
-      for (var i = jobNames.length - 1; i >= 0; --i) {
-        var skill = sameSkill ? dataSkills : dataSkills[i] || 0;
+      const sameSkill = typeof dataSkills == "number";
+      for (let i = jobNames.length - 1; i >= 0; --i) {
+        const skill = sameSkill ? dataSkills : dataSkills[i] || 0;
         this.skills[jobNames[i]] = Math.min(skill, 20001);
       }
     } else {
       this.skills = data.skills || {};
-      for (var job in this.skills) {
+      for (const job in this.skills) {
         if (this.skills[job] > 20001) {
           this.skills[job] = 20001;
         }
@@ -1966,16 +1981,17 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     this.isAdopted = data.isAdopted || false;
     this.favorite = data.favorite || false;
     this.combatExp = data.combatExp || 0;
-  },
+  }
 
-  loadUncompressed: function (data) {
+  loadUncompressed(data) {
     this.seed = null;
     this.name = data.name;
     this.surname = data.surname;
     this.age = data.age;
     this.skills = data.skills;
     this.exp = data.exp || 0;
-    this.trait = this.traits[this._getTraitIndex(data.trait.name)]; //load trait, getting current trait.title
+    // load trait, getting current trait.title
+    this.trait = Kitten.traits[this._getTraitIndex(data.trait.name)];
     this.job = data.job;
     this.engineerSpeciality = data.engineerSpeciality || null;
     this.rank = data.rank || 0;
@@ -1988,46 +2004,46 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     this.rarity = data.rarity || 0;
     this.favorite = data.favorite || false;
 
-    for (var job in this.skills) {
+    for (const job in this.skills) {
       if (this.skills[job] > 20001) {
         this.skills[job] = 20001;
       }
     }
-  },
+  }
 
   /**
    * Courtesy of lodash
    * TODO: move me to the game/core?
    */
-  precisionRound: function (number, precision) {
+  precisionRound(number, precision) {
     number = Number(number);
     if (precision) {
       // Shift with exponential notation to avoid floating-point issues.
-      var pair = (number.toString() + "e").split("e");
-      var value = Math.round(pair[0] + "e" + (Number(pair[1]) + precision));
+      let pair = (number.toString() + "e").split("e");
+      const value = Math.round(pair[0] + "e" + (Number(pair[1]) + precision));
       pair = (value.toString() + "e").split("e");
       return Number(pair[0] + "e" + (Number(pair[1]) - precision));
     }
 
     return Math.round(number);
-  },
+  }
 
-  loadCompressed: function (data, jobNames) {
+  loadCompressed(data, jobNames) {
     this.seed = null;
-    var ssn = this._splitSSN(data.ssn, 7);
-    this.name = data.name || this.names[ssn[0]];
-    this.surname = data.surname || this.surnames[ssn[1]];
+    const ssn = this._splitSSN(data.ssn, 7);
+    this.name = data.name || Kitten.names[ssn[0]];
+    this.surname = data.surname || Kitten.surnames[ssn[1]];
     this.age = ssn[2];
-    this.trait = this.traits[ssn[3]];
+    this.trait = Kitten.traits[ssn[3]];
     this.color = ssn[4];
     this.variety = ssn[5];
     this.rarity = ssn[6];
 
     this.skills = {};
-    var dataSkills = data.skills || 0;
-    var sameSkill = typeof dataSkills == "number";
-    for (var i = jobNames.length - 1; i >= 0; --i) {
-      var skill = sameSkill ? dataSkills : dataSkills[i] || 0;
+    const dataSkills = data.skills || 0;
+    const sameSkill = typeof dataSkills == "number";
+    for (let i = jobNames.length - 1; i >= 0; --i) {
+      let skill = sameSkill ? dataSkills : dataSkills[i] || 0;
       if (skill > 20001) {
         skill = 20001;
       }
@@ -2043,38 +2059,36 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     this.isSenator = false;
     this.isAdopted = data.isAdopted || false;
     this.favorite = data.favorite || false;
-  },
+  }
 
   /**
    * As the max possible integer in JS is 2^53 ~= 90.07*100^7, with a packet offset of 100 only 7 numbers in 0..99 can be compressed, and the 8th number is limited to 0..89
    */
-  _splitSSN: function (mergedResult, numberOfValues) {
-    var values = [];
-    for (var i = 0; i < numberOfValues; ++i) {
-      var value = mergedResult % this.statics.SAVE_PACKET_OFFSET;
+  _splitSSN(mergedResult, numberOfValues) {
+    const values = [];
+    for (let i = 0; i < numberOfValues; ++i) {
+      const value = mergedResult % Kitten.SAVE_PACKET_OFFSET;
       mergedResult -= value;
-      mergedResult /= this.statics.SAVE_PACKET_OFFSET;
+      mergedResult /= Kitten.SAVE_PACKET_OFFSET;
       values.push(value);
     }
     return values;
-  },
+  }
 
-  save: function (compress, jobNames) {
+  save(compress, jobNames) {
     return compress ? this.saveCompressed(jobNames) : this.saveUncompressed();
-  },
+  }
 
-  saveUncompressed: function () {
-    //only save positive job skills to reduce save code size
-    var saveSkills = {};
-    for (var job in this.skills) {
+  saveUncompressed() {
+    // only save positive job skills to reduce save code size
+    const saveSkills = {};
+    for (const job in this.skills) {
       if (this.skills[job] > 0) {
-        /*
-					Round skill exp to the x.y precision to avoid long numbers in saves
-				*/
+        // Round skill exp to the x.y precision to avoid long numbers in saves
         saveSkills[job] = this.precisionRound(this.skills[job], 1);
       }
     }
-    var save = {
+    const save = {
       skills: saveSkills,
       exp: this.exp || undefined,
       job: this.job || undefined,
@@ -2097,14 +2111,14 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
       save.trait = { name: this.trait.name };
     }
     return save;
-  },
+  }
 
-  saveCompressed: function (jobNames) {
-    var skills = [];
-    var minSkill = Number.MAX_VALUE;
-    var maxSkill = -minSkill;
-    for (var i = 0; i < jobNames.length; ++i) {
-      var skill = this.skills[jobNames[i]] || 0;
+  saveCompressed(jobNames) {
+    let skills = [];
+    let minSkill = Number.MAX_VALUE;
+    let maxSkill = -minSkill;
+    for (let i = 0; i < jobNames.length; ++i) {
+      const skill = this.skills[jobNames[i]] || 0;
       skills[i] = this.precisionRound(skill, 1);
       minSkill = Math.min(skill, minSkill);
       maxSkill = Math.max(skill, maxSkill);
@@ -2114,7 +2128,7 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     }
 
     // don't serialize falsy values
-    var compressedSave = {
+    const compressedSave = {
       skills: skills || undefined,
       exp: this.precisionRound(this.exp, 1) || undefined,
       job: this.job ? jobNames.indexOf(this.job) : undefined,
@@ -2133,8 +2147,8 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
     // the game will fail to load saves that only have the seed. Thus we
     // keep writing the redundant info until all supported versions of the
     // game can load from seed.
-    var nameIndex = this.names.indexOf(this.name);
-    var surnameIndex = this.surnames.indexOf(this.surname);
+    const nameIndex = Kitten.names.indexOf(this.name);
+    const surnameIndex = Kitten.surnames.indexOf(this.surname);
     compressedSave.ssn = this._mergeSSN([
       nameIndex > -1 ? nameIndex : 0,
       surnameIndex > -1 ? surnameIndex : 0,
@@ -2151,55 +2165,57 @@ dojo.declare("com.nuclearunicorn.game.village.Kitten", null, {
       compressedSave.surname = this.surname;
     }
     return compressedSave;
-  },
+  }
 
   /**
    * As the max possible integer in JS is 2^53 ~= 90.07*100^7, with a packet offset of 100 only 7 numbers in 0..99 can be compressed, and the 8th number is limited to 0..89
    */
-  _mergeSSN: function (values) {
-    var result = 0;
-    for (var i = values.length - 1; i >= 0; --i) {
-      result *= this.statics.SAVE_PACKET_OFFSET;
+  _mergeSSN(values) {
+    let result = 0;
+    for (let i = values.length - 1; i >= 0; --i) {
+      result *= Kitten.SAVE_PACKET_OFFSET;
       result += values[i];
     }
     return result;
-  },
+  }
 
-  _getTraitIndex: function (name) {
-    for (var i = this.traits.length - 1; i >= 0; i--) {
-      if (this.traits[i].name === name) {
+  _getTraitIndex(name) {
+    for (let i = Kitten.traits.length - 1; i >= 0; i--) {
+      if (Kitten.traits[i].name === name) {
         return i;
       }
     }
-  },
-});
+  }
+}
+
+registerClass("com.nuclearunicorn.game.village.Kitten", Kitten);
 
 //=========================================
 //				MAP WIDGETS
 //=========================================
-dojo.declare("classes.village.Map", null, {
-  game: null,
-  villageLevel: 0,
+class VillageMap {
+  game = null;
+  villageLevel = 0;
 
   /*% explored, affects your priceRatio */
   //TO BE IMPLEMENTED
-  exploredLevel: 0,
+  exploredLevel = 0;
 
   // point on map currently being explored
-  currentBiome: null,
-  lastBiome: null,
+  currentBiome = null;
+  lastBiome = null;
 
   //current map id
-  activeMapId: "cath",
+  activeMapId = "cath";
 
   //level of expedition squad
-  explorersLevel: 0,
+  explorersLevel = 0;
 
   //level of your supply depo
-  hqLevel: 0,
+  hqLevel = 0;
 
   //current explorer squad
-  squad: {
+  squad = {
     level: 1,
     hp: 50,
     prevHp: 50,
@@ -2208,39 +2224,40 @@ dojo.declare("classes.village.Map", null, {
     agi: 1,
     str: 1,
     spd: 1,
-  },
+  };
 
-  leaderStatIds: {
+  leaderStatIds = {
     atk: 0,
     def: 1,
     agi: 2,
     str: 3,
     spd: 4,
     hp: 5,
-  },
+  };
 
-  leaderStatConfigs: {
+  leaderStatConfigs = {
     atk: { base: 0, growth: 2.5, bias: 0.8 },
     def: { base: 0, growth: 1.25, bias: 0.8 },
     agi: { base: 0, growth: 1.25, bias: 0.8 },
     str: { base: 0, growth: 1.25, bias: 0.8 },
     spd: { base: 0, growth: 1.25, bias: 0.8 },
     hp: { base: 20, growth: 15, bias: 1.0 },
-  },
+  };
 
-  //Combat frame. Every tick frame is increased by X. There are 100 frames in a round, and every combatan can attack once per X fames adjusted for agi.
-  frame: 0,
+  // Combat frame. Every tick frame is increased by X.
+  // There are 100 frames in a round, and every combatant
+  // can attack once per X fames adjusted for agi.
+  frame = 0;
 
-  //energy/stamina/supplies of your exploration squad
-  energy: 70,
+  // energy/stamina/supplies of your exploration squad
+  energy = 70;
 
-  //TODO: in a long run you can probably have multiple maps and multiple expeditions
+  // TODO: in a long run you can probably have multiple maps and multiple expeditions
 
-  //biome fauna:
-  //none/neutral/agressive
-  //hp/
-
-  defaultFaunaNames: ["giant moth", "mantis", "slime mold"],
+  // biome fauna:
+  // none/neutral/agressive
+  // hp/
+  defaultFaunaNames = ["giant moth", "mantis", "slime mold"];
 
   /**
    * biome progression map
@@ -2267,8 +2284,8 @@ dojo.declare("classes.village.Map", null, {
    * level: current exploration level
    **/
 
-  //todo: aggregate biomes inline?
-  maps: [
+  // todo: aggregate biomes inline?
+  maps = [
     {
       name: "cath",
       title: "Cath",
@@ -2294,10 +2311,11 @@ dojo.declare("classes.village.Map", null, {
       biomes: ["cath", "redmoon"],
       unlocked: false,
     },
-  ],
+  ];
 
-  //TODO: should we use TabManager wrapper or perhaps separate metadata handling logic to MetaTable?
-  biomes: [
+  // TODO: should we use TabManager wrapper or perhaps
+  // separate metadata handling logic to MetaTable?
+  biomes = [
     {
       name: "village",
       title: "Village",
@@ -2373,7 +2391,7 @@ dojo.declare("classes.village.Map", null, {
       unlocks: {
         biomes: ["mountain"],
       },
-      evaluateLocks: function (game) {
+      evaluateLocks(game) {
         return (
           game.village.getBiomeLevel("plains") >= 5 ||
           game.village.getBiomeLevel("forest") >= 5
@@ -2426,7 +2444,7 @@ dojo.declare("classes.village.Map", null, {
       mobLevel: 30,
       faunaNames: ["bone spider"],
       unlocked: false,
-      evaluateLocks: function (game) {
+      evaluateLocks(game) {
         return (
           game.village.getBiomeLevel("forest") >= 25 &&
           game.village.getBiomeLevel("rainForest") >= 5
@@ -2460,7 +2478,7 @@ dojo.declare("classes.village.Map", null, {
         15: "Everything is so pale and white we don’t know what exactly is it made of. There are some red marking and drawings everywhere",
         20: "Why is this place called a citadel? You can see some system there. This place is a structure on its own, a ziggurat made of ziggurats.",
       },
-      evaluateLocks: function (game) {
+      evaluateLocks(game) {
         return game.village.getBiomeLevel("hills") >= 10;
       },
       unlocks: {
@@ -2482,7 +2500,7 @@ dojo.declare("classes.village.Map", null, {
       lore: {
         5: "TBD",
       },
-      evaluateLocks: function (game) {
+      evaluateLocks(game) {
         return game.village.getBiomeLevel("mountain") >= 25;
       },
     },
@@ -2497,7 +2515,7 @@ dojo.declare("classes.village.Map", null, {
       lore: {
         5: "An endless white desert with occasional red rock formations",
       },
-      evaluateLocks: function (game) {
+      evaluateLocks(game) {
         return game.village.getBiomeLevel("plains") >= 15;
       },
       effects: {
@@ -2533,7 +2551,7 @@ dojo.declare("classes.village.Map", null, {
       },
       unlocked: false,
     },
-    //space
+    // space
     {
       name: "cath",
       title: "Cath",
@@ -2553,22 +2571,22 @@ dojo.declare("classes.village.Map", null, {
       },
       unlocked: false,
     },
-  ],
+  ];
 
-  constructor: function (game) {
+  constructor(game) {
     this.game = game;
     this.resetMap();
-  },
+  }
 
-  init: function () {},
+  init() {}
 
-  resetMap: function () {
+  resetMap() {
     this.init();
-  },
+  }
 
-  //TODO: account for a signifficant penalty for late game biomes
-  //var toLevel = 100 * (1 + 1.1 * Math.pow((distance - 1), 2.8)) * Math.pow(data.level + 1, 1.18 + 0.1 * distance);
-  toLevel: function (biome) {
+  toLevel(biome) {
+    // TODO: account for a signifficant penalty for late game biomes
+    // const toLevel = 100 * (1 + 1.1 * Math.pow((distance - 1), 2.8)) * Math.pow(data.level + 1, 1.18 + 0.1 * distance);
     return (
       100 *
       (1 +
@@ -2576,33 +2594,33 @@ dojo.declare("classes.village.Map", null, {
           Math.pow((biome.on || 0) + 1, 1.18 + 0.1 * biome.terrainPenalty)) *
       biome.terrainPenalty
     );
-  },
+  }
 
-  getMap: function (name) {
-    for (var i in this.maps) {
-      var map = this.maps[i];
+  getMap(name) {
+    for (const i in this.maps) {
+      const map = this.maps[i];
       if (map.name == name) {
         return map;
       }
     }
     console.error("Could not find map data for '" + name + "'");
-  },
+  }
 
-  getBiomes: function () {
-    var mapId = this.activeMapId;
+  getBiomes() {
+    let mapId = this.activeMapId;
     if (!mapId) {
       mapId = "cath";
     }
-    var map = this.getMap(mapId);
+    const map = this.getMap(mapId);
     if (!map) {
       console.error("invalid map id: " + mapId);
       return [];
     }
-    //var biomeIds = map.biomes;
+    // const biomeIds = map.biomes;
     if (!map.biomeCached) {
-      var biomeCached = [];
-      for (var i in this.biomes) {
-        var biome = this.biomes[i];
+      const biomeCached = [];
+      for (const i in this.biomes) {
+        const biome = this.biomes[i];
         if (map.biomes.indexOf(biome.name) != -1) {
           biomeCached.push(biome);
         }
@@ -2610,20 +2628,20 @@ dojo.declare("classes.village.Map", null, {
       map.biomeCached = biomeCached;
     }
     return map.biomeCached;
-  },
+  }
 
-  setMap: function (mapId) {
+  setMap(mapId) {
     this.activeMapId = mapId;
-  },
+  }
 
   /**
    * Unlock every biome whose conditions are already satisfied.
    * Unlike the unlocks[] signal this does not depend on a level up event,
    * so biomes catch up on load or when unlock rules change.
    */
-  updateLocks: function () {
-    for (var i in this.biomes) {
-      var biome = this.biomes[i];
+  updateLocks() {
+    for (const i in this.biomes) {
+      const biome = this.biomes[i];
       if (
         !biome.unlocked &&
         biome.evaluateLocks &&
@@ -2632,42 +2650,43 @@ dojo.declare("classes.village.Map", null, {
         biome.unlocked = true;
       }
     }
-  },
+  }
 
-  update: function () {
+  update() {
     this.updateLocks();
 
-    for (var i in this.biomes) {
-      var biome = this.biomes[i];
+    for (const i in this.biomes) {
+      const biome = this.biomes[i];
       if (biome.name == "village") {
         this.game.globalEffectsCached["exploreRatio"] =
           0.1 * ((biome.on || 0) - 1);
       }
 
-      //todo: take it from the biome
-      var faunaNames = biome.faunaNames || this.defaultFaunaNames;
-      var faunaName = faunaNames[this.game.rand(faunaNames.length)];
+      // TODO: take it from the biome
+      const faunaNames = biome.faunaNames || this.defaultFaunaNames;
+      const faunaName = faunaNames[this.game.rand(faunaNames.length)];
 
-      //5% of chance to spawn enemy per tick
+      // 5% of chance to spawn enemy per tick
       if (!biome.fauna || !biome.fauna.length) {
-        var spawnChance = 1000 * (biome.faunaPenalty || 1.0);
+        const spawnChance = 1000 * (biome.faunaPenalty || 1.0);
         if (this.game.rand(10000) <= spawnChance) {
           biome.fauna = [this.createFauna(biome, faunaName)];
         }
       }
     }
-    for (var mi in this.maps) {
-      var _map = this.maps[mi];
-      if (_map.name == "space") {
-        _map.unlocked = this.game.space.getProgram("orbitalLaunch").on;
+    for (const mi in this.maps) {
+      const map = this.maps[mi];
+      if (map.name == "space") {
+        map.unlocked = this.game.space.getProgram("orbitalLaunch").on;
       }
     }
-    //always regenerate HP slowly
+
+    // always regenerate HP slowly
     if (this.squad.hp < this.getMaxHP()) {
       this.squad.hp += 0.1;
     }
 
-    //only regenerate stamina outside of the combat
+    // only regenerate stamina outside of the combat
     if (this.currentBiome) {
       this.explore(this.currentBiome);
     } else {
@@ -2675,33 +2694,34 @@ dojo.declare("classes.village.Map", null, {
         this.energy += 0.5;
       }
 
-      //cap eneergy and hp
+      // cap eneergy and hp
       if (this.energy > this.getMaxEnergy()) {
         this.energy = this.getMaxEnergy();
       }
-      this.squad.hp += 0.1; //TODO: scale the hp regeneration proportionally to the max HP
+      // TODO: scale the hp regeneration proportionally to the max HP
+      this.squad.hp += 0.1;
     }
 
     if (this.squad.hp > this.getMaxHP()) {
       this.squad.hp = this.getMaxHP();
     }
-  },
+  }
 
   /**
    * Roll a single fauna mob for a biome at its current exploration level (biome.on).
    * HP and mob level carry a +/-15% spawn jitter; pass deterministic=true to get the
    * un-jittered baseline (used by the balance simulator to read average stats).
    */
-  createFauna: function (biome, faunaName, deterministic) {
-    //use power law instead of exp law to avoid broken levels on biomes 20+
-    var powerLawMultiplier = biome.biomePenalty || 1.0;
-    var levelJitter = deterministic ? 1 : 1 + (Math.random() * 2 - 1) * 0.15;
-    var hpJitter = deterministic ? 1 : 1 + (Math.random() * 2 - 1) * 0.15;
+  createFauna(biome, faunaName, deterministic) {
+    // use power law instead of exp law to avoid broken levels on biomes 20+
+    const powerLawMultiplier = biome.biomePenalty || 1.0;
+    const levelJitter = deterministic ? 1 : 1 + (Math.random() * 2 - 1) * 0.15;
+    const hpJitter = deterministic ? 1 : 1 + (Math.random() * 2 - 1) * 0.15;
 
-    var offset = Math.round(
+    const offset = Math.round(
       biome.mobLevel * Math.pow(biome.on, 0.6 * powerLawMultiplier),
     );
-    var mobLevel = Math.round(
+    let mobLevel = Math.round(
       biome.mobLevel / 3 +
         (1.8 * Math.pow(biome.on, 1.5 * powerLawMultiplier) + offset) *
           levelJitter,
@@ -2710,7 +2730,7 @@ dojo.declare("classes.village.Map", null, {
       mobLevel = 1;
     }
 
-    var hp = Math.round(15 * Math.pow(mobLevel, 1.25) * hpJitter);
+    const hp = Math.round(15 * Math.pow(mobLevel, 1.25) * hpJitter);
     return {
       title: faunaName,
       level: mobLevel,
@@ -2724,16 +2744,16 @@ dojo.declare("classes.village.Map", null, {
       agi: Math.round(1.5 * Math.pow(mobLevel, 1.05)),
       spd: Math.round(1.5 * Math.pow(mobLevel, 1.05)),
     };
-  },
+  }
 
-  getMaxEnergy: function () {
+  getMaxEnergy() {
     return 70;
-  },
+  }
 
-  getMaxHP: function () {
-    var leader = this.game.village.leader;
+  getMaxHP() {
+    const leader = this.game.village.leader;
     if (leader && leader.seed !== undefined && leader.seed !== null) {
-      var lvl = this.game.village.getCombatLevel(leader.combatExp);
+      const lvl = this.game.village.getCombatLevel(leader.combatExp);
       return this.getStatAtLevel(
         leader.seed,
         lvl,
@@ -2742,39 +2762,39 @@ dojo.declare("classes.village.Map", null, {
       );
     }
     return 20;
-  },
+  }
 
-  getExplorationCost: function () {
+  getExplorationCost() {
     return 0.15 * Math.pow(this.hqLevel, 1.7);
-  },
+  }
 
-  getCPPerTick: function (biome) {
-    var exploreCost = this.getExplorationCost();
+  getCPPerTick(biome) {
+    const exploreCost = this.getExplorationCost();
 
-    var explorationMultiplier = 1;
-    var playerLvl = 1;
+    let explorationMultiplier = 1;
+    let playerLvl = 1;
 
-    var leader = this.game.village.leader;
+    const leader = this.game.village.leader;
     if (leader && biome.fauna && biome.fauna.length) {
       playerLvl = this.game.village.getCombatLevel(leader.combatExp);
     }
 
-    var maxFaunaLevel =
+    let maxFaunaLevel =
       biome.fauna && biome.fauna.length ? biome.fauna[0].level : 0;
-    for (var fi = 1; fi < biome.fauna.length; fi++) {
+    for (let fi = 1; biome.fauna && fi < biome.fauna.length; fi++) {
       if (biome.fauna[fi].level > maxFaunaLevel) {
         maxFaunaLevel = biome.fauna[fi].level;
       }
     }
-    var levelDiff = Math.max(0, maxFaunaLevel - playerLvl);
-    var drFactor = this.game.getUnlimitedDR(levelDiff, 8);
+    const levelDiff = Math.max(0, maxFaunaLevel - playerLvl);
+    const drFactor = this.game.getUnlimitedDR(levelDiff, 8);
     explorationMultiplier = Math.max(0, 1 - 0.25 - 0.75 * drFactor);
 
     return exploreCost * explorationMultiplier;
-  },
+  }
 
-  explore: function (biomeId) {
-    var biome = this.game.village.getBiome(biomeId);
+  explore(biomeId) {
+    const biome = this.game.village.getBiome(biomeId);
     if (!biome.val && biome.val !== 0) {
       biome.val = 0;
     }
@@ -2785,12 +2805,13 @@ dojo.declare("classes.village.Map", null, {
       biome.cp = 0;
     }
 
-    var exploreCost = this.getExplorationCost();
-    var catpower = this.game.resPool.get("manpower");
+    const exploreCost = this.getExplorationCost();
+    const catpower = this.game.resPool.get("manpower");
 
-    this.energy -= 0.1; // 10 ticks per day
+    // 10 ticks per day
+    this.energy -= 0.1;
     if (biome.fauna && biome.fauna.length) {
-      //todo: combat round timeout
+      // TODO: combat round timeout
       this.combat();
 
       if (this.squad.hp <= 0) {
@@ -2801,7 +2822,8 @@ dojo.declare("classes.village.Map", null, {
           "explore",
         );
       }
-      //return;	//do not explore further if obstacle encountered
+      //// do not explore further if obstacle encountered
+      //return;
     }
 
     if (this.energy <= 0) {
@@ -2810,14 +2832,14 @@ dojo.declare("classes.village.Map", null, {
       //this.game.msg("Your explorers have returned from expedition", "important", "explore");
     }
 
-    //get biome level price based on the terrain difficulty and current explored level
-    //var toLevel = 100;
-    var toLevel = this.toLevel(biome);
+    // get biome level price based on the terrain difficulty and current explored level
+    //const toLevel = 100;
+    const toLevel = this.toLevel(biome);
 
     if (catpower.value >= exploreCost) {
       catpower.value -= exploreCost;
 
-      var cpPerTick = this.getCPPerTick(biome);
+      const cpPerTick = this.getCPPerTick(biome);
       biome.cp += cpPerTick;
       //biome.cp = Math.min(biome.cp, toLevel);
 
@@ -2830,44 +2852,44 @@ dojo.declare("classes.village.Map", null, {
         }
       }
     }
-  },
+  }
 
-  combat: function () {
-    var biome = this.game.village.getBiome(this.currentBiome);
+  combat() {
+    const biome = this.game.village.getBiome(this.currentBiome);
 
     this.frame++;
     if (this.frame > 100) {
       this.frame = 0;
     }
 
-    //TODO: handle individual attacker speed
+    // TODO: handle individual attacker speed
     if (this.frame % 8 != 0) {
       return;
     }
 
-    for (var i in biome.fauna) {
-      var fauna = biome.fauna[i];
+    for (const i in biome.fauna) {
+      const fauna = biome.fauna[i];
 
-      /*var combatSpeed = 0.1;
-			if (fauna.hp > 0){
-				this.hp = this.hp - fauna.atk * combatSpeed;
-				fauna.hp -= 2  * combatSpeed;
-			}*/
+      // const combatSpeed = 0.1;
+      // if (fauna.hp > 0){
+      // 	this.hp = this.hp - fauna.atk * combatSpeed;
+      // 	fauna.hp -= 2  * combatSpeed;
+      // }
       this.attack(this.squad, fauna);
       this.attack(fauna, this.squad);
     }
-    var killedFauna = biome.fauna.filter(function (fauna) {
+    const killedFauna = biome.fauna.filter(function (fauna) {
       return fauna.hp <= 0;
     });
     biome.fauna = biome.fauna.filter(function (fauna) {
       return fauna.hp > 0;
     });
-    var leader = this.game.village.leader;
+    const leader = this.game.village.leader;
     if (leader && killedFauna.length) {
-      for (var i in killedFauna) {
-        var fauna = killedFauna[i];
-        var playerLvl = this.game.village.getCombatLevel(leader.combatExp);
-        var newExp = this.getKillExp(
+      for (const i in killedFauna) {
+        const fauna = killedFauna[i];
+        const playerLvl = this.game.village.getCombatLevel(leader.combatExp);
+        const newExp = this.getKillExp(
           playerLvl,
           this.squad.efficiency || 1.0,
           fauna.exp,
@@ -2879,7 +2901,7 @@ dojo.declare("classes.village.Map", null, {
           "combat",
         );
         leader.combatExp += newExp;
-        var newPlayerLvl = this.game.village.getCombatLevel(leader.combatExp);
+        const newPlayerLvl = this.game.village.getCombatLevel(leader.combatExp);
         if (newPlayerLvl > playerLvl) {
           this.game.msg(
             $I("village.explore.levelup", [newPlayerLvl]),
@@ -2889,13 +2911,13 @@ dojo.declare("classes.village.Map", null, {
         }
       }
     }
-  },
+  }
 
-  getHitRate: function (src, tgt) {
-    //formulas are courtesy of proto23
+  getHitRate(src, tgt) {
+    // Formulas are courtesy of proto23
     //return ((you.agl+agl_bonus/2)*you.efficiency())/((spd+global.current_m.agl+global.current_m.eva))*130+5;
-    var efficiency = src.efficiency ? src.efficiency : 1.0;
-    var hitRate =
+    const efficiency = src.efficiency ? src.efficiency : 1.0;
+    let hitRate =
       ((src.agi * efficiency) / /*tgt.spd */ +tgt.agi) /*+ tgt.evasion*/ * 130 +
       5;
 
@@ -2903,7 +2925,7 @@ dojo.declare("classes.village.Map", null, {
       hitRate = 100;
     }
     return hitRate;
-  },
+  }
 
   /**
    * Returns an EXP value that {src} will get for killing {tgt}
@@ -2911,42 +2933,41 @@ dojo.declare("classes.village.Map", null, {
    * @param {*} tgt
    * @returns
    */
-  getExp: function (src, tgt) {
-    /**
-		 * let df = 1; let ld = this.lvl-you.lvl; 
-		 * if(ld<0) df=Math.sqrt(Math.abs(ld))+Math.abs(ld)*.1*Math.abs(ld);
-    		giveExp(this.exp+(this.exp*this.lvl/10<<0)/df);
-		 */
+  getExp(src, tgt) {
+    // let df = 1; let ld = this.lvl-you.lvl;
+    // if (ld<0) df=Math.sqrt(Math.abs(ld))+Math.abs(ld)*.1*Math.abs(ld);
+    // giveExp(this.exp+(this.exp*this.lvl/10<<0)/df);
 
-    var levelDiff = tgt.level - src.level;
-    var df = 1;
+    const levelDiff = tgt.level - src.level;
+    let df = 1;
     if (levelDiff < 0) {
       df =
         Math.sqrt(Math.abs(levelDiff)) +
         Math.abs(levelDiff) * 0.1 * Math.abs(levelDiff);
     }
-    var exp = (((src.exp * tgt.lvl) / 10) << 0) / df;
+    const exp = (((src.exp * tgt.lvl) / 10) << 0) / df;
     return exp;
-  },
+  }
+
   /*
 		Simplified version of above method with additional penalty for efficiency and base exp multiplier
 		Courtesy of proto23
 	*/
-  getKillExp: function (playerLvl, efficiency, mobExp, mobLvl) {
-    //formulas are courtesy of proto23
+  getKillExp(playerLvl, efficiency, mobExp, mobLvl) {
+    // Formulas are courtesy of proto23
     return Math.max(
       1,
       Math.round(mobExp * (1 + mobLvl / 10) * (0.4 + efficiency * 0.6)) -
         (playerLvl - 1),
     );
-  },
+  }
 
   /**
    * A version of seeded rand that takes string as a seed (mainly used for multiple parameters)
    */
-  xmur3: function (str) {
-    var h = 1779033703 ^ str.length;
-    for (var i = 0; i < str.length; i++) {
+  xmur3(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
       h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
       h = (h << 13) | (h >>> 19);
     }
@@ -2955,52 +2976,52 @@ dojo.declare("classes.village.Map", null, {
       h = Math.imul(h ^ (h >>> 13), 3266489909);
       return (h ^= h >>> 16) >>> 0;
     };
-  },
+  }
 
-  getSeededStatRoll: function (seed, level, statIndex) {
+  getSeededStatRoll(seed, level, statIndex) {
     // xmur3 hash over a composite string key
-    var h = this.xmur3(seed + ":" + level + ":" + statIndex);
+    const h = this.xmur3(seed + ":" + level + ":" + statIndex);
     return (h() >>> 0) / 0xffffffff;
-  },
+  }
 
-  //TODO: just pick one seeded RNG method
-  rand: function (v) {
+  // TODO: just pick one seeded RNG method
+  rand(v) {
     v = Math.imul(v ^ (v >>> 16), 0x85ebca6b);
     v = Math.imul(v ^ (v >>> 13), 0xc2b2ae35);
     return ((v ^ (v >>> 16)) >>> 0) / 4294967296;
-  },
+  }
 
-  getStatAtLevel: function (seed, lvl, statID, cfg) {
-    //bake the randomness based on the stat id to make them grow differently
-    var statSeed = (seed ^ (statID * 0xdeadbeef)) >>> 0;
+  getStatAtLevel(seed, lvl, statID, cfg) {
+    // bake the randomness based on the stat id to make them grow differently
+    const statSeed = (seed ^ (statID * 0xdeadbeef)) >>> 0;
 
-    //bake macro level luck based on the stat seed
-    var macroLuck = 0.9 + this.rand(statSeed) * 0.2;
+    // bake macro level luck based on the stat seed
+    const macroLuck = 0.9 + this.rand(statSeed) * 0.2;
 
     // stat = base + (level * growthPerLevel * classModifier * macroLuck)
-    var curve = cfg.base + lvl * cfg.growth * cfg.bias * macroLuck;
+    const curve = cfg.base + lvl * cfg.growth * cfg.bias * macroLuck;
 
     // add a pseudo-random jitter based on the level
-    var jitterSeed = (statSeed ^ (lvl * 0x85ebca6b)) >>> 0;
-    var jitter = (this.rand(jitterSeed) - 0.5) * (cfg.growth * 0.5);
+    const jitterSeed = (statSeed ^ (lvl * 0x85ebca6b)) >>> 0;
+    const jitter = (this.rand(jitterSeed) - 0.5) * (cfg.growth * 0.5);
 
     return Math.floor(curve + jitter);
-  },
+  }
 
-  getLeaderCombatStats: function (leader) {
+  getLeaderCombatStats(leader) {
     if (!leader) {
       return null;
     }
-    var seed = leader.seed;
+    let seed = leader.seed;
 
     if (!seed) {
       seed = this.xmur3(leader.name + ":" + leader.surname);
     }
-    var lvl = this.game.village.getCombatLevel(leader.combatExp);
-    var stats = {};
-    for (var stat in this.leaderStatIds) {
-      var statID = this.leaderStatIds[stat];
-      var cfg = dojo.clone(this.leaderStatConfigs[stat]);
+    const lvl = this.game.village.getCombatLevel(leader.combatExp);
+    const stats = {};
+    for (const stat in this.leaderStatIds) {
+      const statID = this.leaderStatIds[stat];
+      const cfg = dojo.clone(this.leaderStatConfigs[stat]);
       if (!leader.trait) {
         cfg.bias += 0.05;
       }
@@ -3011,33 +3032,33 @@ dojo.declare("classes.village.Map", null, {
       }
     }
     return stats;
-  },
+  }
 
-  updateSquadStats: function () {
-    var leader = this.game.village.leader;
-    var stats = leader ? this.getLeaderCombatStats(leader) : null;
+  updateSquadStats() {
+    const leader = this.game.village.leader;
+    const stats = leader ? this.getLeaderCombatStats(leader) : null;
     if (stats) {
       this.squad.atk = stats.atk + this.game.getEffect("explorerAtk");
       this.squad.def = stats.def + this.game.getEffect("explorerDef");
       this.squad.agi = stats.agi;
       this.squad.str = stats.str;
       this.squad.spd = stats.spd;
-      var maxHp = stats.hp;
+      const maxHp = stats.hp;
       if (this.squad.hp > maxHp) {
         this.squad.hp = maxHp;
       }
     }
-  },
+  }
 
   /**
    * Combat stats for a given seed/level. Traitless kittens get a small bias bonus.
    * Pulled out of getLeaderCombatStats so it can be evaluated without a full leader.
    */
-  getCombatStatsAt: function (seed, lvl, hasTrait) {
-    var stats = {};
-    for (var stat in this.leaderStatIds) {
-      var statID = this.leaderStatIds[stat];
-      var cfg = dojo.clone(this.leaderStatConfigs[stat]);
+  getCombatStatsAt(seed, lvl, hasTrait) {
+    const stats = {};
+    for (const stat in this.leaderStatIds) {
+      const statID = this.leaderStatIds[stat];
+      const cfg = dojo.clone(this.leaderStatConfigs[stat]);
       if (!hasTrait) {
         cfg.bias += 0.05;
       }
@@ -3048,18 +3069,18 @@ dojo.declare("classes.village.Map", null, {
       }
     }
     return stats;
-  },
+  }
 
-  attack: function (src, tgt) {
-    //hit change
-    var hitChance = this.getHitRate(src, tgt);
+  attack(src, tgt) {
+    // hit change
+    const hitChance = this.getHitRate(src, tgt);
 
-    var efficiency = src.efficiency ? src.efficiency : 1;
-    var damage = Math.floor(
+    const efficiency = src.efficiency ? src.efficiency : 1;
+    let damage = Math.floor(
       src.str * efficiency +
         src.atk -
         (tgt.str + tgt.def) * (0.9 + Math.random() * 0.2),
-    ); //+-10% damage variation
+    ); // +-10% damage variation
 
     if (damage < 1) {
       damage = 1;
@@ -3073,24 +3094,24 @@ dojo.declare("classes.village.Map", null, {
         tgt.hp = 0;
       }
     }
-  },
+  }
 
-  grantBiomeRewards: function (biome) {
+  grantBiomeRewards(biome) {
     if (!biome.rewards) {
       return;
     }
-    var rewards = this.getBiomeRewards(biome);
-    for (var res in rewards) {
-      var amt = this.game.resPool.addResEvent(res, rewards[res]);
+    const rewards = this.getBiomeRewards(biome);
+    for (const res in rewards) {
+      const amt = this.game.resPool.addResEvent(res, rewards[res]);
       if (amt > 0) {
-        var resPool = this.game.resPool.get(res);
-        var name = resPool.title || res;
-        var msg =
+        const resPool = this.game.resPool.get(res);
+        const name = resPool.title || res;
+        let msg =
           "Your explorers have brought " +
           this.game.getDisplayValueExt(amt) +
           " " +
           name;
-        var type = null;
+        let type = null;
         if (res == "titanium" || res == "blueprint" || res == "relic") {
           msg += "!";
           type = "notice";
@@ -3098,9 +3119,9 @@ dojo.declare("classes.village.Map", null, {
         this.game.msg(msg, type, "explore");
       }
     }
-  },
+  }
 
-  onLevelUp: function (biome) {
+  onLevelUp(biome) {
     biome.cp = 0;
     if ((biome.on || 0) === (biome.val || 0)) {
       biome.on = (biome.on || 0) + 1;
@@ -3112,73 +3133,75 @@ dojo.declare("classes.village.Map", null, {
     }
 
     this.grantBiomeRewards(biome);
-  },
+  }
 
-  getBiomeRewards: function (biome) {
-    var rewards = biome.rewards;
-    var resources = {};
-    for (var i in rewards) {
-      var reward = rewards[i];
-      var resourcePassedNormalTradeAmount =
+  getBiomeRewards(biome) {
+    const rewards = biome.rewards;
+    const resources = {};
+    for (const i in rewards) {
+      const reward = rewards[i];
+      const resourcePassedNormalTradeAmount =
         this.game.math.binominalRandomInteger(1, reward.chance);
-      var fuzzedNormalAmount = this.game.diplomacy._fuzzGainedAmount(
+      const fuzzedNormalAmount = this.game.diplomacy._fuzzGainedAmount(
         resourcePassedNormalTradeAmount,
         reward.width,
       );
 
-      var multiplier = Math.pow(biome.val || 0, reward.multiplier | 1.2);
+      const multiplier = Math.pow(biome.val || 0, reward.multiplier | 1.2);
       resources[reward.name] = fuzzedNormalAmount * reward.value * multiplier;
     }
     return resources;
-  },
+  }
 
-  getExplorationPrice: function (x, y) {
-    var data = this.getTile(x, y),
+  getExplorationPrice(x, y) {
+    const data = this.getTile(x, y),
       explorePower = 1 * (1 + this.getExploreRatio()),
       price = explorePower * Math.pow(1.01, data.level);
 
     return price;
-  },
+  }
 
-  getExploreRatio: function () {
+  getExploreRatio() {
     return (this.villageLevel - 1) * 0.1;
-  },
+  }
 
-  getPriceReduction: function () {
+  getPriceReduction() {
     return Math.sqrt(this.exploredLevel - 1) * 0.00002;
-  },
+  }
 
-  updateEffectCached: function () {
+  updateEffectCached() {
     this.game.globalEffectsCached["mapPriceReduction"] =
       -this.getPriceReduction();
 
-    //update cached effects based on the explored biomes
-    for (var i in this.biomes) {
-      var biome = this.biomes[i];
+    // update cached effects based on the explored biomes
+    for (const i in this.biomes) {
+      const biome = this.biomes[i];
       if (!biome.unlocked) {
         continue;
       }
-      for (var effect in biome.effects) {
-        var effectVal = biome.effects[effect];
+      for (const effect in biome.effects) {
+        const effectVal = biome.effects[effect];
         this.game.globalEffectsCached[effect] += effectVal * (biome.on || 0);
       }
     }
-  },
+  }
 
-  save: function () {
+  save() {
     return {
       hqLevel: this.hqLevel,
       energy: this.energy,
       explorersLevel: this.explorersLevel,
     };
-  },
+  }
 
-  load: function (data) {
+  load(data) {
     this.hqLevel = data.hqLevel || 0;
     this.energy = data.energy || 100;
     this.explorersLevel = data.explorersLevel || 0;
-  },
-});
+  }
+}
+
+registerClass("classes.village.Map", VillageMap);
 
 class UpgradeHQController
   extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
@@ -3529,406 +3552,413 @@ class BiomeBtn extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("classes.ui.village.BiomeBtn", BiomeBtn);
 
-dojo.declare(
-  "classes.village.ui.MapOverviewWgt",
-  [mixin.IChildrenAware, mixin.IGameAware],
-  {
-    constructor: function (game) {
-      this.setGame(game);
+// IGameAware absorbed: JS classes cannot extend two bases, and the game
+// reference arrives via setGame from the tab wiring.
+class WMapOverview extends mixin.IChildrenAware {
+  /** @type {GamePage} */
+  game = null;
 
-      var biomes = game.village.map.getBiomes();
-      for (var i in biomes) {
-        var biome = biomes[i];
+  /** @param {GamePage} game  */
+  constructor(game) {
+    super();
+    this.game = game;
 
-        this.addChild(
-          new classes.ui.village.BiomeBtn(
-            {
-              id: biome.name,
-              name: biome.title,
-              description: biome.desc,
-              prices: [],
-              controller: new classes.ui.village.BiomeBtnController(game),
-            },
-            game,
-          ),
-        );
-      }
+    const biomes = game.village.map.getBiomes();
+    for (const i in biomes) {
+      const biome = biomes[i];
 
-      this.upgradeHQBtn = new com.nuclearunicorn.game.ui.ButtonModern(
-        {
-          name: $I("village.btn.upgradeHQ"),
-          description: $I("village.btn.upgradeHQ.desc"),
-          handler: dojo.hitch(this, function () {
-            //this.game.village.map.hqLevel++;
-          }),
-          prices: [{ name: "manpower", val: 250 }],
-          controller: new classes.village.ui.map.UpgradeHQController(this.game),
-        },
-        this.game,
-      );
-    },
-
-    render: function (container) {
-      var self = this;
-      var map = this.game.village.map;
-      var div = dojo.create("div", null, container);
-
-      var btnsContainer = dojo.create(
-        "div",
-        { style: { paddingTop: "20px" } },
-        div,
-      );
-      //this.upgradeExplorersBtn.render(btnsContainer);
-      this.upgradeHQBtn.render(btnsContainer);
-      //----------------------
-
-      var maps = map.maps;
-      var unlockedMapCount = 0;
-      for (var i = 0; i < maps.length; i++) {
-        if (maps[i].unlocked) {
-          unlockedMapCount++;
-        }
-      }
-
-      if (unlockedMapCount > 0) {
-        var _div = dojo.create(
-          "div",
-          { innerHTML: "Maps", style: { paddingBottom: "10px" } },
-          div,
-        );
-        this.mapsDiv = dojo.create("div", null, _div);
-
-        var currentMap = map.getMap(map.activeMapId);
-        dojo.create(
-          "div",
+      this.addChild(
+        new classes.ui.village.BiomeBtn(
           {
-            innerHTML:
-              "Current map: " +
-              currentMap.name +
-              "<br>" +
-              currentMap.description,
+            id: biome.name,
+            name: biome.title,
+            description: biome.desc,
+            prices: [],
+            controller: new classes.ui.village.BiomeBtnController(game),
           },
-          this.mapsDiv,
-        );
+          game,
+        ),
+      );
+    }
 
-        //Map selector (map is an aggregation of biomes)
-        var mapSelect = dojo.create(
-          "select",
-          { style: { float: "right" } },
-          this.mapsDiv,
-        );
+    this.upgradeHQBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+      {
+        name: $I("village.btn.upgradeHQ"),
+        description: $I("village.btn.upgradeHQ.desc"),
+        handler: dojo.hitch(this, function () {
+          //this.game.village.map.hqLevel++;
+        }),
+        prices: [{ name: "manpower", val: 250 }],
+        controller: new classes.village.ui.map.UpgradeHQController(this.game),
+      },
+      this.game,
+    );
+  }
 
-        for (var i = 0; i < maps.length; i++) {
-          var _map = maps[i];
-          if (!_map.unlocked) {
-            continue;
-          }
-          dojo.create(
-            "option",
-            {
-              value: _map.name,
-              innerHTML: _map.title,
-              selected: _map.name == map.activeMapId,
-            },
-            mapSelect,
-          );
-        }
-        dojo.connect(
-          mapSelect,
-          "onchange",
-          this.game.village.map,
-          function (event) {
-            var mapId = event.target.value;
-            self.game.village.map.setMap(mapId);
-            self.game.render(); //TODO: figure out proper update logic
-          },
-        );
+  /** @param {GamePage} game  */
+  setGame(game) {
+    this.game = game;
+  }
+
+  render(container) {
+    const self = this;
+    const map = this.game.village.map;
+    const containerDiv = dojo.create("div", null, container);
+
+    const btnsContainer = dojo.create(
+      "div",
+      { style: { paddingTop: "20px" } },
+      containerDiv,
+    );
+    //this.upgradeExplorersBtn.render(btnsContainer);
+    this.upgradeHQBtn.render(btnsContainer);
+    //----------------------
+
+    const maps = map.maps;
+    let unlockedMapCount = 0;
+    for (let i = 0; i < maps.length; i++) {
+      if (maps[i].unlocked) {
+        unlockedMapCount++;
       }
+    }
 
+    if (unlockedMapCount > 0) {
+      const mapsDiv = dojo.create(
+        "div",
+        { innerHTML: "Maps", style: { paddingBottom: "10px" } },
+        containerDiv,
+      );
+      this.mapsDiv = dojo.create("div", null, mapsDiv);
+
+      const currentMap = map.getMap(map.activeMapId);
       dojo.create(
         "div",
-        { innerHTML: "Biomes", style: { paddingBottom: "10px" } },
-        div,
-      );
-
-      this.teamDiv = dojo.create(
-        "div",
         {
-          innerHTML: "Explorers: Supplies []",
-        },
-        div,
-      );
-
-      this.explorerDiv = dojo.create(
-        "div",
-        { style: { display: "flex", width: "100%" } },
-        div,
-      );
-      var explorerMaxHp = map.getMaxHP().toFixed(0);
-      var explorerHpRatio = map.squad.hp / map.getMaxHP();
-      this.explorerLeftDiv = dojo.create(
-        "div",
-        {
-          style: { width: "50%" },
           innerHTML:
-            "Explorers:<br>HP: " +
-            this.game.getDisplayValueExt(map.squad.hp) +
-            "/" +
-            this.game.getDisplayValueExt(explorerMaxHp) +
-            "<div style='width:100%;height:4px;background:#333;margin-top:2px;'>" +
-            "<div style='width:" +
-            (explorerHpRatio * 100).toFixed(0) +
-            "%;height:100%;background:#4a4;'></div></div>" +
-            "<br>Stamina: " +
-            map.energy.toFixed(0) +
-            "/" +
-            map.getMaxEnergy().toFixed(0) +
-            " [eff:100%]" +
-            "<br>ATK: " +
-            map.squad.atk.toFixed(0) +
-            " | DEF: " +
-            map.squad.def.toFixed(0) +
-            " | AGI: " +
-            map.squad.agi.toFixed(0) +
-            " | STR: " +
-            map.squad.str.toFixed(0),
-          // + " | SPD: " + map.squad.spd.toFixed(0)
+            "Current map: " + currentMap.name + "<br>" + currentMap.description,
         },
-        this.explorerDiv,
+        this.mapsDiv,
       );
 
-      UIUtils.attachTooltip(
-        this.game,
-        this.explorerLeftDiv,
-        0,
-        150,
-        dojo.hitch(this, function () {
-          var biome = map.currentBiome
-            ? self.game.village.getBiome(map.currentBiome)
-            : null;
-          var tooltipContent = "You are currently not in combat";
-          if (biome && biome.fauna && biome.fauna.length) {
-            var fauna = biome.fauna[0];
-            var hitRate = map.getHitRate(map.squad, fauna);
-            var dodgeRate = 100 - map.getHitRate(fauna, map.squad);
-            var tooltipContent =
-              "Hit chance: " +
-              hitRate.toFixed(0) +
-              "%<br>" +
-              "Dodge chance: " +
-              dodgeRate.toFixed(0) +
-              "%";
-          }
-          return tooltipContent;
-        }),
+      //Map selector (map is an aggregation of biomes)
+      const mapSelect = dojo.create(
+        "select",
+        { style: { float: "right" } },
+        this.mapsDiv,
       );
 
-      this.explorerRightDiv = dojo.create(
-        "div",
-        {
-          style: { width: "50%" },
-        },
-        this.explorerDiv,
-      );
-
-      this.leaderDiv = dojo.create("div", null, div);
-
-      //'now exloring'
-      this.explorationDiv = dojo.create("div", null, div);
-      this.cancelExplorationLink = dojo.create(
-        "a",
-        {
-          href: "#",
-          innerHTML: "[Cancel]",
-        },
-        div,
-      );
-      dojo.connect(
-        this.cancelExplorationLink,
-        "onclick",
-        this,
-        this.cancelExploration,
-      );
-
-      var btnsContainer = dojo.create(
-        "div",
-        { style: { paddingTop: "20px" } },
-        div,
-      );
-
-      this.inherited(arguments, [btnsContainer]);
-    },
-
-    cancelExploration: function () {
-      var map = this.game.village.map;
-      map.currentBiome = null;
-    },
-
-    update: function () {
-      var map = this.game.village.map;
-      map.updateSquadStats();
-      var biome = map.currentBiome
-        ? this.game.village.getBiome(map.currentBiome)
-        : null;
-
-      if (biome) {
-        var toLevel = map.toLevel(biome);
-
-        var cpRemaining = toLevel - biome.cp;
-        var etaText = "";
-
-        var cpPerTick = this.game.village.map.getCPPerTick(biome);
-        var etaSeconds =
-          cpRemaining / (cpPerTick * this.game.getTicksPerSecondUI());
-        etaText = ", ETA: " + this.game.toDisplaySeconds(etaSeconds);
-
-        this.explorationDiv.innerHTML =
-          "Currently exploring: [" +
-          biome.title +
-          "], " +
-          ((biome.cp / toLevel) * 100).toFixed(0) +
-          "%" +
-          etaText;
-      } else {
-        this.explorationDiv.innerHTML = "";
-      }
-      dojo.style(this.cancelExplorationLink, "display", biome ? "" : "none");
-
-      var hpInfo = "<span class='hp'>" + map.squad.hp.toFixed(0) + "</span>";
-      if (map.squad.prevHp > map.squad.hp) {
-        hpInfo =
-          "<span class='hp flash-red'>" + map.squad.hp.toFixed(0) + "</span>";
-        map.squad.prevHp = map.squad.hp;
-      }
-
-      var efficiency = map.energy / map.getMaxEnergy();
-      map.squad.efficiency = efficiency;
-
-      dojo.style(this.teamDiv, "display", "none");
-      var leader = this.game.village.leader;
-      if (leader) {
-        var combatLvl = this.game.village.getCombatLevel(leader.combatExp);
-        var progress = this.game.village.getCombatExpProgress(leader.combatExp);
-        this.leaderDiv.innerHTML =
-          "<span>" +
-          $I("village.census.lbl.leader") +
-          ":</span> " +
-          this.game.village.getStyledName(leader, true) +
-          ", <span>Lvl</span> " +
-          combatLvl +
-          ", Exp: " +
-          this.game.getDisplayValueExt(progress.current) +
-          "/" +
-          this.game.getDisplayValueExt(progress.total) +
-          "";
-      } else {
-        this.leaderDiv.innerHTML =
-          "<span>" +
-          $I("village.census.lbl.leader") +
-          ":</span> " +
-          $I("village.census.lbl.noLeader");
-      }
-      this.explorerLeftDiv.innerHTML =
-        "Explorers:<br>HP: " +
-        hpInfo +
-        "/" +
-        map.getMaxHP().toFixed(0) +
-        "<div style='width:100%;height:4px;background:#333;margin-top:2px;'>" +
-        "<div style='width:" +
-        (Math.max(0, Math.min(1, map.squad.hp / map.getMaxHP())) * 100).toFixed(
-          0,
-        ) +
-        "%;height:100%;background:#4a4;'></div></div>" +
-        "<br>ATK: " +
-        map.squad.atk.toFixed(0) +
-        " | DEF: " +
-        map.squad.def.toFixed(0) +
-        " | AGI: " +
-        map.squad.agi.toFixed(0) +
-        " | STR: " +
-        map.squad.str.toFixed(0) +
-        //" | SPD: " + map.squad.spd.toFixed(0) +
-        "<br>Stamina: " +
-        map.energy.toFixed(0) +
-        "/" +
-        map.getMaxEnergy().toFixed(0) +
-        " [eff:" +
-        (efficiency * 100).toFixed() +
-        "%]";
-      this.explorerRightDiv.innerHTML = "";
-      if (biome && biome.fauna && biome.fauna.length) {
-        var fauna = biome.fauna[0];
-        var hpInfo =
-          "<span class='hp'>" +
-          this.game.getDisplayValueExt(fauna.hp) +
-          "</span>";
-        if (fauna.hp != fauna.prevHp) {
-          hpInfo =
-            "<span class='hp flash-red'>" +
-            this.game.getDisplayValueExt(fauna.hp) +
-            "</span>";
-          fauna.prevHp = fauna.hp;
+      for (let i = 0; i < maps.length; i++) {
+        const map = maps[i];
+        if (!map.unlocked) {
+          continue;
         }
-        var faunaMaxHp = fauna.maxHp || fauna.hp;
-        var faunaHpRatio = Math.max(0, Math.min(1, fauna.hp / faunaMaxHp));
-        this.explorerRightDiv.innerHTML =
-          fauna.title +
-          " lvl." +
-          fauna.level +
-          "<br>HP: " +
-          hpInfo +
+        dojo.create(
+          "option",
+          {
+            value: map.name,
+            innerHTML: map.title,
+            selected: map.name == map.activeMapId,
+          },
+          mapSelect,
+        );
+      }
+      dojo.connect(
+        mapSelect,
+        "onchange",
+        this.game.village.map,
+        function (event) {
+          const mapId = event.target.value;
+          self.game.village.map.setMap(mapId);
+          self.game.render(); //TODO: figure out proper update logic
+        },
+      );
+    }
+
+    dojo.create(
+      "div",
+      { innerHTML: "Biomes", style: { paddingBottom: "10px" } },
+      containerDiv,
+    );
+
+    this.teamDiv = dojo.create(
+      "div",
+      {
+        innerHTML: "Explorers: Supplies []",
+      },
+      containerDiv,
+    );
+
+    this.explorerDiv = dojo.create(
+      "div",
+      { style: { display: "flex", width: "100%" } },
+      containerDiv,
+    );
+    const explorerMaxHp = map.getMaxHP().toFixed(0);
+    const explorerHpRatio = map.squad.hp / map.getMaxHP();
+    this.explorerLeftDiv = dojo.create(
+      "div",
+      {
+        style: { width: "50%" },
+        innerHTML:
+          "Explorers:<br>HP: " +
+          this.game.getDisplayValueExt(map.squad.hp) +
           "/" +
-          this.game.getDisplayValueExt(faunaMaxHp) +
+          this.game.getDisplayValueExt(explorerMaxHp) +
           "<div style='width:100%;height:4px;background:#333;margin-top:2px;'>" +
           "<div style='width:" +
-          (faunaHpRatio * 100).toFixed(0) +
-          "%;height:100%;background:#a44;'></div></div>" +
+          (explorerHpRatio * 100).toFixed(0) +
+          "%;height:100%;background:#4a4;'></div></div>" +
+          "<br>Stamina: " +
+          map.energy.toFixed(0) +
+          "/" +
+          map.getMaxEnergy().toFixed(0) +
+          " [eff:100%]" +
           "<br>ATK: " +
-          fauna.atk.toFixed(0) +
+          map.squad.atk.toFixed(0) +
           " | DEF: " +
-          fauna.def.toFixed(0) +
+          map.squad.def.toFixed(0) +
           " | AGI: " +
-          fauna.agi.toFixed(0) +
+          map.squad.agi.toFixed(0) +
           " | STR: " +
-          fauna.str.toFixed(0) +
-          " | SPD: " +
-          fauna.spd.toFixed(0);
+          map.squad.str.toFixed(0),
+        // + " | SPD: " + map.squad.spd.toFixed(0)
+      },
+      this.explorerDiv,
+    );
+
+    UIUtils.attachTooltip(
+      this.game,
+      this.explorerLeftDiv,
+      0,
+      150,
+      dojo.hitch(this, function () {
+        const biome = map.currentBiome
+          ? self.game.village.getBiome(map.currentBiome)
+          : null;
+        let tooltipContent = "You are currently not in combat";
+        if (biome && biome.fauna && biome.fauna.length) {
+          const fauna = biome.fauna[0];
+          const hitRate = map.getHitRate(map.squad, fauna);
+          const dodgeRate = 100 - map.getHitRate(fauna, map.squad);
+          tooltipContent =
+            "Hit chance: " +
+            hitRate.toFixed(0) +
+            "%<br>" +
+            "Dodge chance: " +
+            dodgeRate.toFixed(0) +
+            "%";
+        }
+        return tooltipContent;
+      }),
+    );
+
+    this.explorerRightDiv = dojo.create(
+      "div",
+      {
+        style: { width: "50%" },
+      },
+      this.explorerDiv,
+    );
+
+    this.leaderDiv = dojo.create("div", null, containerDiv);
+
+    //'now exloring'
+    this.explorationDiv = dojo.create("div", null, containerDiv);
+    this.cancelExplorationLink = dojo.create(
+      "a",
+      {
+        href: "#",
+        innerHTML: "[Cancel]",
+      },
+      containerDiv,
+    );
+    dojo.connect(
+      this.cancelExplorationLink,
+      "onclick",
+      this,
+      this.cancelExploration,
+    );
+
+    const childBtnsContainer = dojo.create(
+      "div",
+      { style: { paddingTop: "20px" } },
+      containerDiv,
+    );
+
+    super.render(childBtnsContainer);
+  }
+
+  cancelExploration() {
+    const map = this.game.village.map;
+    map.currentBiome = null;
+  }
+
+  update() {
+    const map = this.game.village.map;
+    map.updateSquadStats();
+    const biome = map.currentBiome
+      ? this.game.village.getBiome(map.currentBiome)
+      : null;
+
+    if (biome) {
+      const toLevel = map.toLevel(biome);
+
+      const cpRemaining = toLevel - biome.cp;
+      let etaText = "";
+
+      const cpPerTick = this.game.village.map.getCPPerTick(biome);
+      const etaSeconds =
+        cpRemaining / (cpPerTick * this.game.getTicksPerSecondUI());
+      etaText = ", ETA: " + this.game.toDisplaySeconds(etaSeconds);
+
+      this.explorationDiv.innerHTML =
+        "Currently exploring: [" +
+        biome.title +
+        "], " +
+        ((biome.cp / toLevel) * 100).toFixed(0) +
+        "%" +
+        etaText;
+    } else {
+      this.explorationDiv.innerHTML = "";
+    }
+    dojo.style(this.cancelExplorationLink, "display", biome ? "" : "none");
+
+    let hpInfo = "<span class='hp'>" + map.squad.hp.toFixed(0) + "</span>";
+    if (map.squad.prevHp > map.squad.hp) {
+      hpInfo =
+        "<span class='hp flash-red'>" + map.squad.hp.toFixed(0) + "</span>";
+      map.squad.prevHp = map.squad.hp;
+    }
+
+    const efficiency = map.energy / map.getMaxEnergy();
+    map.squad.efficiency = efficiency;
+
+    dojo.style(this.teamDiv, "display", "none");
+    const leader = this.game.village.leader;
+    if (leader) {
+      const combatLvl = this.game.village.getCombatLevel(leader.combatExp);
+      const progress = this.game.village.getCombatExpProgress(leader.combatExp);
+      this.leaderDiv.innerHTML =
+        "<span>" +
+        $I("village.census.lbl.leader") +
+        ":</span> " +
+        this.game.village.getStyledName(leader, true) +
+        ", <span>Lvl</span> " +
+        combatLvl +
+        ", Exp: " +
+        this.game.getDisplayValueExt(progress.current) +
+        "/" +
+        this.game.getDisplayValueExt(progress.total) +
+        "";
+    } else {
+      this.leaderDiv.innerHTML =
+        "<span>" +
+        $I("village.census.lbl.leader") +
+        ":</span> " +
+        $I("village.census.lbl.noLeader");
+    }
+    this.explorerLeftDiv.innerHTML =
+      "Explorers:<br>HP: " +
+      hpInfo +
+      "/" +
+      map.getMaxHP().toFixed(0) +
+      "<div style='width:100%;height:4px;background:#333;margin-top:2px;'>" +
+      "<div style='width:" +
+      (Math.max(0, Math.min(1, map.squad.hp / map.getMaxHP())) * 100).toFixed(
+        0,
+      ) +
+      "%;height:100%;background:#4a4;'></div></div>" +
+      "<br>ATK: " +
+      map.squad.atk.toFixed(0) +
+      " | DEF: " +
+      map.squad.def.toFixed(0) +
+      " | AGI: " +
+      map.squad.agi.toFixed(0) +
+      " | STR: " +
+      map.squad.str.toFixed(0) +
+      //" | SPD: " + map.squad.spd.toFixed(0) +
+      "<br>Stamina: " +
+      map.energy.toFixed(0) +
+      "/" +
+      map.getMaxEnergy().toFixed(0) +
+      " [eff:" +
+      (efficiency * 100).toFixed() +
+      "%]";
+    this.explorerRightDiv.innerHTML = "";
+    if (biome && biome.fauna && biome.fauna.length) {
+      const fauna = biome.fauna[0];
+      let hpInfo =
+        "<span class='hp'>" +
+        this.game.getDisplayValueExt(fauna.hp) +
+        "</span>";
+      if (fauna.hp != fauna.prevHp) {
+        hpInfo =
+          "<span class='hp flash-red'>" +
+          this.game.getDisplayValueExt(fauna.hp) +
+          "</span>";
+        fauna.prevHp = fauna.hp;
       }
+      const faunaMaxHp = fauna.maxHp || fauna.hp;
+      const faunaHpRatio = Math.max(0, Math.min(1, fauna.hp / faunaMaxHp));
+      this.explorerRightDiv.innerHTML =
+        fauna.title +
+        " lvl." +
+        fauna.level +
+        "<br>HP: " +
+        hpInfo +
+        "/" +
+        this.game.getDisplayValueExt(faunaMaxHp) +
+        "<div style='width:100%;height:4px;background:#333;margin-top:2px;'>" +
+        "<div style='width:" +
+        (faunaHpRatio * 100).toFixed(0) +
+        "%;height:100%;background:#a44;'></div></div>" +
+        "<br>ATK: " +
+        fauna.atk.toFixed(0) +
+        " | DEF: " +
+        fauna.def.toFixed(0) +
+        " | AGI: " +
+        fauna.agi.toFixed(0) +
+        " | STR: " +
+        fauna.str.toFixed(0) +
+        " | SPD: " +
+        fauna.spd.toFixed(0);
+    }
 
-      //this.upgradeExplorersBtn.update();
-      this.upgradeHQBtn.update();
+    //this.upgradeExplorersBtn.update();
+    this.upgradeHQBtn.update();
 
-      this.inherited(arguments);
-    },
-  },
-);
+    super.update();
+  }
+}
+
+registerClass("classes.village.ui.WMapOverview", WMapOverview);
 
 //=================	MAP END =====================
 
 /**
  * Detailed kitten simulation
  */
-dojo.declare("classes.village.KittenSim", null, {
-  kittens: null,
+class KittenSim {
+  kittens = null;
 
-  game: null,
+  game = null;
 
   /**
    * If 1 or more, will increment kitten pool
    */
-  nextKittenProgress: 0,
+  nextKittenProgress = 0;
 
-  maxKittens: 0,
+  maxKittens = 0;
 
-  hadKittenHunters: false,
+  hadKittenHunters = false;
 
-  constructor: function (game) {
+  constructor(game) {
     this.kittens = [];
     this.game = game;
-  },
+  }
 
-  update: function (kittensPerTick, times) {
-    var game = this.game;
+  update(kittensPerTick, times) {
+    const game = this.game;
     if (!times) {
       times = 1;
     }
@@ -3936,10 +3966,10 @@ dojo.declare("classes.village.KittenSim", null, {
     if (this.kittens.length < this.maxKittens) {
       this.nextKittenProgress += times * kittensPerTick;
       if (this.nextKittenProgress >= 1) {
-        var kittensToAdd = Math.floor(this.nextKittenProgress);
+        const kittensToAdd = Math.floor(this.nextKittenProgress);
         this.nextKittenProgress -= kittensToAdd;
 
-        for (var iCat = 0; iCat < kittensToAdd; iCat++) {
+        for (let iCat = 0; iCat < kittensToAdd; iCat++) {
           if (this.kittens.length < this.maxKittens) {
             this.addKitten();
             if (this.maxKittens <= 10 && times == 1) {
@@ -3954,7 +3984,7 @@ dojo.declare("classes.village.KittenSim", null, {
       }
     }
 
-    var frequency = 1;
+    let frequency = 1;
     if (this.kittens.length > 100) {
       frequency = 5; //update every 5 ticks
     } else if (this.kittens.length > 500) {
@@ -3967,41 +3997,50 @@ dojo.declare("classes.village.KittenSim", null, {
     if (game.ticks % frequency != 0 && times == 1) {
       return;
     }
-    //if times isn't 1, we are using fastforward, so frequency should be IGNORED
+
+    // if times isn't 1, we are using fastforward, so frequency should be IGNORED
     //----- WARNING END -----
     if (times == 1) {
-      times = frequency; //fastforward should ignore frequency. Non fastforward should take frequency into the account for skill!
+      // fastforward should ignore frequency.
+      // Non-fastforward should take frequency into the account for skill!
+      times = frequency;
     }
-    var hgSkillModifier =
+
+    const hgSkillModifier =
       this.kittens.length <= this.maxKittens
         ? 1 /
           (1 +
             this.game.getLimitedDR(this.game.getEffect("maxKittensRatio"), 1))
-        : 1; //overcrowding makes it not work
-    var baseSkillXP = game.workshop.get("internet").researched
+        : 1; // overcrowding makes it not work
+    const baseSkillXP = game.workshop.get("internet").researched
       ? Math.max((this.getKittens() * hgSkillModifier) / 10000, 0.01)
       : 0.01;
-    var skillXP = (baseSkillXP + game.getEffect("skillXP")) * times;
-    var neuralNetworks = game.workshop.get("neuralNetworks").researched;
-    var skillsCap = 20001;
+    const skillXP = (baseSkillXP + game.getEffect("skillXP")) * times;
+    const neuralNetworks = game.workshop.get("neuralNetworks").researched;
+    const skillsCap = 20001;
 
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
-      var kitten = this.kittens[i];
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
+      const kitten = this.kittens[i];
 
-      //special hack that migrates kittens to the global exp
+      // special hack that migrates kittens to the global exp
       if (!kitten.exp) {
         kitten.exp = 0;
-        for (var skill in kitten.skills) {
+        for (const skill in kitten.skills) {
           kitten.exp += kitten.skills[skill];
         }
       }
-      //hack
+
+      // hack
       if (kitten.rank === undefined) {
         kitten.rank = 0;
       }
-      //hack
+
+      // hack
       if (!kitten.trait) {
-        kitten.trait = kitten.traits[kitten.rand(kitten.traits.length)];
+        kitten.trait =
+          com.nuclearunicorn.game.village.Kitten.traits[
+            kitten.rand(com.nuclearunicorn.game.village.Kitten.traits.length)
+          ];
       }
 
       if (
@@ -4009,11 +4048,11 @@ dojo.declare("classes.village.KittenSim", null, {
         game.calendar.day >= 0 &&
         !game.challenges.isActive("anarchy")
       ) {
-        //Initialisation of job's skill
+        // Initialisation of job's skill
         if (!kitten.skills[kitten.job]) {
           kitten.skills[kitten.job] = 0;
         }
-        //Learning job's skill
+        // Learning job's skill
         if (kitten.job != "engineer" || kitten.engineerSpeciality != null) {
           // Engineers who don't craft don't learn
           if (kitten.skills[kitten.job] < skillsCap) {
@@ -4024,20 +4063,20 @@ dojo.declare("classes.village.KittenSim", null, {
           }
           kitten.exp += skillXP;
         }
-        //Other job's skills
+        // Other job's skills
         if (neuralNetworks) {
           // Neural Networks Learning
-          for (var j = game.village.jobs.length - 1; j >= 0; j--) {
+          for (let j = game.village.jobs.length - 1; j >= 0; j--) {
             if (game.village.jobs[j].unlocked) {
-              var job = game.village.jobs[j].name;
-              var jobValue = game.village.jobs[j].value;
+              const job = game.village.jobs[j].name;
+              const jobValue = game.village.jobs[j].value;
 
               if (jobValue > 0 && kitten.skills[job] !== skillsCap) {
                 if (!kitten.skills[job]) {
                   kitten.skills[job] = 0;
                 }
 
-                var skillExp = times * 0.001 * jobValue;
+                const skillExp = times * 0.001 * jobValue;
                 kitten.skills[job] = Math.min(
                   kitten.skills[job] + skillExp,
                   skillsCap,
@@ -4046,10 +4085,10 @@ dojo.declare("classes.village.KittenSim", null, {
             }
           }
         } else {
-          //Forget other skills
-          for (var skill in kitten.skills) {
+          // Forget other skills
+          for (const skill in kitten.skills) {
             if (skill != kitten.job && kitten.skills[skill] > 0) {
-              var skillExp = Math.min(times * 0.001, kitten.skills[skill]);
+              const skillExp = Math.min(times * 0.001, kitten.skills[skill]);
               kitten.skills[skill] -= skillExp;
               kitten.exp -= skillExp;
             }
@@ -4057,10 +4096,10 @@ dojo.declare("classes.village.KittenSim", null, {
         }
       }
     }
-  },
+  }
 
-  addKitten: function () {
-    var kitten = new com.nuclearunicorn.game.village.Kitten(
+  addKitten() {
+    const kitten = new com.nuclearunicorn.game.village.Kitten(
       this.generateKittenSeed(),
     );
     this.kittens.push(kitten);
@@ -4075,30 +4114,30 @@ dojo.declare("classes.village.KittenSim", null, {
     }
 
     this.game.stats.getStat("totalKittens").val++;
-  },
+  }
 
-  killKittens: function (amount) {
+  killKittens(amount) {
     if (amount > this.kittens.length) {
       amount = this.kittens.length;
     }
 
     this.game.stats.getStat("kittensDead").val += amount;
 
-    var killed = this.kittens.splice(this.kittens.length - amount, amount);
-    var village = this.game.village;
+    const killed = this.kittens.splice(this.kittens.length - amount, amount);
+    const village = this.game.village;
 
-    for (var i = killed.length - 1; i >= 0; i--) {
-      var kitten = killed[i];
+    for (let i = killed.length - 1; i >= 0; i--) {
+      const kitten = killed[i];
 
-      //fire dead kitten to keep craft worker counts in synch
+      // fire dead kitten to keep craft worker counts in synch
       village.unassignJob(kitten);
 
-      //remove dead kittens from government
+      // remove dead kittens from government
       if (kitten === village.leader) {
         village.removeLeader();
       }
       /*if (kitten.isSenator){
-				var k = village.senators.indexOf(kitten);
+				const k = village.senators.indexOf(kitten);
 				if (k > -1){
 					village.senators.splice(k,1);
 				}
@@ -4111,16 +4150,16 @@ dojo.declare("classes.village.KittenSim", null, {
     this.game.village.updateTraits();
     this.game.updateResources();
     return killed.length;
-  },
+  }
 
-  sortKittensByExp: function () {
+  sortKittensByExp() {
     this.kittens.sort(function (a, b) {
-      var rankDiff = a.rank - b.rank;
+      const rankDiff = a.rank - b.rank;
       return rankDiff != 0 ? rankDiff : a.exp - b.exp;
     });
-  },
+  }
 
-  sortKittensByFavorite: function () {
+  sortKittensByFavorite() {
     this.sortKittensByExp();
     this.kittens.sort(function (a, b) {
       if (a.favorite == b.favorite) {
@@ -4129,13 +4168,13 @@ dojo.declare("classes.village.KittenSim", null, {
         return a.favorite ? 1 : -1;
       }
     });
-  },
+  }
 
-  sortKittensByColor: function () {
+  sortKittensByColor() {
     this.sortKittensByExp();
     this.kittens.sort(function (a, b) {
       if (a.color && b.color) {
-        //Order it so that colored kittens are at the top
+        // Order it so that colored kittens are at the top
         return b.color - a.color;
       }
       if (a.color || b.color) {
@@ -4143,9 +4182,9 @@ dojo.declare("classes.village.KittenSim", null, {
       }
       return 0;
     });
-  },
+  }
 
-  sortKittensByVariety: function () {
+  sortKittensByVariety() {
     this.sortKittensByExp();
     this.kittens.sort(function (a, b) {
       if (a.variety && b.variety) {
@@ -4156,36 +4195,34 @@ dojo.declare("classes.village.KittenSim", null, {
       }
       return 0;
     });
-  },
+  }
 
-  getKittens: function () {
+  getKittens() {
     return this.kittens.length;
-  },
+  }
 
-  rand: function (ratio) {
+  rand(ratio) {
     return Math.floor(Math.random() * ratio);
-  },
+  }
 
-  generateKittenSeed: function () {
-    return this.rand(
-      com.nuclearunicorn.game.village.Kitten.prototype.statics.SEED_MAX + 1,
-    );
-  },
+  generateKittenSeed() {
+    return this.rand(com.nuclearunicorn.game.village.Kitten.SEED_MAX + 1);
+  }
 
-  getSkillsSorted: function (skillsDict) {
-    var skills = [];
-    for (var skill in skillsDict) {
+  getSkillsSorted(skillsDict) {
+    const skills = [];
+    for (const skill in skillsDict) {
       skills.push({ name: skill, val: skillsDict[skill] });
     }
     skills.sort(function (a, b) {
       return b.val - a.val;
     });
     return skills;
-  },
+  }
 
-  getSkillsSortedWithJob: function (skillsDict, job) {
-    var skills = [];
-    for (var skill in skillsDict) {
+  getSkillsSortedWithJob(skillsDict, job) {
+    const skills = [];
+    for (const skill in skillsDict) {
       if (skill != job) {
         skills.push({ name: skill, val: skillsDict[skill] });
       }
@@ -4195,80 +4232,80 @@ dojo.declare("classes.village.KittenSim", null, {
     });
     skills.unshift({ name: job, val: skillsDict[job] });
     return skills;
-  },
+  }
 
   /**
    * Assign a job to a free kitten :
    * • With leader and register tech buy : a free kitten with Highest skill level in this job or any free if none
    * • Else : the first free kitten
    */
-  assignJob: function (job, amt, optimize) {
+  assignJob(job, amt, optimize) {
     if (optimize === undefined) {
       optimize = true;
     }
-    var freeKittens = [];
-    var optimizeJobs =
+    const freeKittens = [];
+    const optimizeJobs =
       this.game.workshop.get("register").researched &&
       this.game.village.leader &&
       optimize;
 
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
-      var kitten = this.kittens[i];
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
+      const kitten = this.kittens[i];
       if (!kitten.job) {
         if (!optimizeJobs) {
           freeKittens.push({ id: i });
           continue;
         }
-        var val = kitten.skills[job] || 0;
+        const val = kitten.skills[job] || 0;
         freeKittens.push({ id: i, val: val, leader: kitten.isLeader });
       }
     }
 
     if (optimizeJobs) {
-      //sort leader before other kittens with the same skill level so it gets assigned before them
+      // sort leader before other kittens with the same skill level so it gets assigned before them
       freeKittens.sort(function (a, b) {
         return b.val - a.val || b.leader - a.leader;
       });
     }
 
     amt = amt || 1;
-    for (var i = amt - 1; i >= 0; i--) {
+    for (let i = amt - 1; i >= 0; i--) {
       if (freeKittens.length) {
-        var _freeKitten = freeKittens.shift();
-        this.kittens[_freeKitten.id].job = job;
+        const freeKitten = freeKittens.shift();
+        this.kittens[freeKitten.id].job = job;
       } else {
         console.error("failed to assign job", job);
       }
     }
 
     this.game.village.updateResourceProduction(); //out of synch, refresh instantly
-  },
+  }
 
   /**
    * Same, but removes the least proficient worker or the first one
    * If removing engineers, prioritizes engineers who are currently crafting nothing.
    */
-  removeJob: function (job, amt) {
-    var jobKittens = [];
-    var optimizeJobs =
+  removeJob(job, amt) {
+    const jobKittens = [];
+    const optimizeJobs =
       this.game.workshop.get("register").researched && this.game.village.leader;
 
     //Populate an array listing all kittens that have the job we care about.
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
-      var kitten = this.kittens[i];
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
+      const kitten = this.kittens[i];
       if (kitten.job == job) {
         if (!optimizeJobs) {
           jobKittens.push({ id: i });
           continue;
         }
-        var val = kitten.skills[job] ? kitten.skills[job] : 0;
+        const val = kitten.skills[job] ? kitten.skills[job] : 0;
         jobKittens.push({ id: i, val: val, leader: kitten.isLeader });
       }
     }
 
     if (optimizeJobs) {
-      //sort leader after other kittens with the same skill level so it gets unassigned after them
-      //probably a bad idea to sort 50K kittens
+      // sort leader after other kittens with the same skill level so it gets unassigned after them
+      // probably a bad idea to sort 50K kittens
       jobKittens.sort(function (a, b) {
         return a.val - b.val || a.leader - b.leader;
       });
@@ -4277,25 +4314,26 @@ dojo.declare("classes.village.KittenSim", null, {
     amt = amt || 1;
 
     if (job == "engineer") {
-      //Prioritize removing kittens that are crafting nothing.
-      for (var i = 0; i < jobKittens.length; i += 1) {
+      // Prioritize removing kittens that are crafting nothing.
+      for (let i = 0; i < jobKittens.length; i += 1) {
         if (amt < 1) {
-          break; //We don't need to remove any more kittens.
+          // We don't need to remove any more kittens.
+          break;
         }
-        var kitten = this.kittens[jobKittens[i].id];
+        const kitten = this.kittens[jobKittens[i].id];
         if (!kitten.engineerSpeciality) {
           jobKittens.splice(i, 1); //Delete element from middle of array
           this.game.village.unassignJob(kitten);
-          amt -= 1; //Decrement counter of kittens to unassign.
-          i -= 1; //Shift index so we don't accidentally skip any array elements.
+          amt -= 1; // Decrement counter of kittens to unassign.
+          i -= 1; // Shift index so we don't accidentally skip any array elements.
         }
       }
     }
 
-    for (var i = amt - 1; i >= 0; i--) {
+    for (let i = amt - 1; i >= 0; i--) {
       if (jobKittens.length) {
-        var _workingKitten = jobKittens.shift(),
-          kitten = this.kittens[_workingKitten.id];
+        const workingKitten = jobKittens.shift(),
+          kitten = this.kittens[workingKitten.id];
 
         this.game.village.unassignJob(kitten);
       } else {
@@ -4303,24 +4341,25 @@ dojo.declare("classes.village.KittenSim", null, {
       }
     }
 
-    this.game.village.updateResourceProduction(); //out of synch, refresh instantly
+    // out of synch, refresh instantly
+    this.game.village.updateResourceProduction();
     if (job == "engineer") {
       this.game.workshopTab.updateTab();
     }
-  },
+  }
 
-  assignCraftJob: function (craft) {
-    var optimizeJobs =
+  assignCraftJob(craft) {
+    const optimizeJobs =
       this.game.workshop.get("register").researched && this.game.village.leader
         ? true
         : false;
 
-    var freeKittens = [];
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
-      var kitten = this.kittens[i];
+    const freeKittens = [];
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
+      const kitten = this.kittens[i];
       if (kitten.job == "engineer" && !kitten.engineerSpeciality) {
         if (optimizeJobs) {
-          var val = kitten.skills["engineer"] ? kitten.skills["engineer"] : 0;
+          const val = kitten.skills["engineer"] ? kitten.skills["engineer"] : 0;
           freeKittens.push({ id: i, val: val, rank: kitten.rank });
         } else {
           freeKittens.push({ id: i });
@@ -4344,33 +4383,33 @@ dojo.declare("classes.village.KittenSim", null, {
       }
       return true;
     } else {
-      //TODO: check free kittens and compare them with game.village.getFreeEngineers()
+      // TODO: check free kittens and compare them with game.village.getFreeEngineers()
       //------------- hack start (todo: remove me someday -----
       /*if (this.game.village.getFreeEngineers() > 0){
-				var job = this.game.village.getJob("engineer"),
+				const job = this.game.village.getJob("engineer"),
 					amt = job.value;
-				for (var i = 0; i< amt; i++) {
+				for (let i = 0; i< amt; i++) {
 					this.game.village.sim.removeJob("engineer");
 				}
 			}*/
       //------------ 	hack end -------------
       return false;
     }
-  },
+  }
 
-  unassignCraftJob: function (craft) {
-    var optimization =
+  unassignCraftJob(craft) {
+    const optimization =
       this.game.workshop.get("register").researched &&
       this.game.village.leader != undefined
         ? true
         : false;
 
-    var jobKittens = [];
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
-      var kitten = this.kittens[i];
+    const jobKittens = [];
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
+      const kitten = this.kittens[i];
       if (kitten.job == "engineer" && kitten.engineerSpeciality == craft.name) {
         if (optimization) {
-          var val = kitten.skills["engineer"] ? kitten.skills["engineer"] : 0;
+          const val = kitten.skills["engineer"] ? kitten.skills["engineer"] : 0;
           jobKittens.push({ id: i, val: val, rank: kitten.rank });
         } else {
           jobKittens.push({ id: i });
@@ -4393,23 +4432,23 @@ dojo.declare("classes.village.KittenSim", null, {
     } else {
       return false;
     }
-  },
+  }
 
-  unassignCraftJobIfEngineer: function (job, kitten) {
+  unassignCraftJobIfEngineer(job, kitten) {
     if (job == "engineer" && kitten.engineerSpeciality) {
-      var craft = this.game.workshop.getCraft(kitten.engineerSpeciality);
+      const craft = this.game.workshop.getCraft(kitten.engineerSpeciality);
       if (craft && craft.value > 0) {
         craft.value--;
       }
     }
     kitten.engineerSpeciality = null; //ah sanity checks
-  },
+  }
 
-  clearCraftJobs: function () {
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
+  clearCraftJobs() {
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
       this.kittens[i].engineerSpeciality = null;
     }
-  },
+  }
 
   /**
    * Attempts to promote a given kitten either once or to a given rank.
@@ -4426,16 +4465,18 @@ dojo.declare("classes.village.KittenSim", null, {
    *      Returns -1 if the kitten was eligible for promotion, but we couldn't because we didn't have enough gold.
    *      Returns -2 if the kitten was not eligible for promotion at all (i.e. not enough exp).
    */
-  promote: function (kitten, rank) {
+  promote(kitten, rank) {
     if (!kitten) {
-      //Quietly do nothing if kitten is null
+      // Quietly do nothing if kitten is null
       return 0;
     }
+
     if (this.game.challenges.isActive("anarchy")) {
       return 0;
     }
-    var kittenRank = kitten.rank,
-      rankDiff;
+
+    const kittenRank = kitten.rank;
+    let rankDiff;
     if (typeof rank == "undefined") {
       rank = kitten.rank + 1;
       rankDiff = 1;
@@ -4451,12 +4492,12 @@ dojo.declare("classes.village.KittenSim", null, {
     }
 
     if (rankDiff <= 0) {
-      //Already reached the rank we want!
+      // Already reached the rank we want!
       return 0;
     }
 
-    var expToPromote = this.expToPromote(kittenRank, rank, kitten.exp);
-    var goldToPromote = this.goldToPromote(
+    const expToPromote = this.expToPromote(kittenRank, rank, kitten.exp);
+    const goldToPromote = this.goldToPromote(
       kittenRank,
       rank,
       this.game.resPool.get("gold").value,
@@ -4473,25 +4514,28 @@ dojo.declare("classes.village.KittenSim", null, {
     } else if (expToPromote[0] && !goldToPromote[0]) {
       return -1;
     }
-    //Else, the kitten wasn't eligible for promotion even by 1 rank.
+    // Else, the kitten wasn't eligible for promotion even by 1 rank.
     return -2;
-  },
+  }
 
-  expToPromote: function (rankBase, rankFinal, expNeeded) {
-    var expToPromote = 0;
-    for (var i = 0; i < rankFinal - rankBase; i++) {
+  /** @returns {[boolean, number]} */
+  expToPromote(rankBase, rankFinal, expNeeded) {
+    let expToPromote = 0;
+    for (let i = 0; i < rankFinal - rankBase; i++) {
       expToPromote += this.game.village.getRankExp(rankBase + i);
     }
+
     if (expToPromote > expNeeded) {
       return [false, 0];
     } else {
       return [true, expToPromote];
     }
-  },
+  }
 
-  goldToPromote: function (rankBase, rankFinal, goldNeeded) {
-    var goldToPromote = 0;
-    for (var i = 0; i < rankFinal - rankBase; i++) {
+  /** @returns {[boolean, number]} */
+  goldToPromote(rankBase, rankFinal, goldNeeded) {
+    let goldToPromote = 0;
+    for (let i = 0; i < rankFinal - rankBase; i++) {
       goldToPromote += 25 * (rankBase + i + 1);
     }
     if (goldToPromote > goldNeeded) {
@@ -4499,14 +4543,14 @@ dojo.declare("classes.village.KittenSim", null, {
     } else {
       return [true, goldToPromote];
     }
-  },
+  }
 
   /**
    * Checks whether we have met all the conditions to be able to promote a given kitten.
    * @param kitten A kitten object.
-   * @return A Boolean.
+   * @return {boolean}
    */
-  canPromote: function (kitten) {
+  canPromote(kitten) {
     if (
       typeof kitten !== "object" ||
       typeof kitten.exp !== "number" ||
@@ -4519,26 +4563,28 @@ dojo.declare("classes.village.KittenSim", null, {
     if (this.game.challenges.isActive("anarchy")) {
       return false;
     }
-    var expToPromote = this.game.village.getRankExp(kitten.rank);
-    var goldToPromote = 25 * (kitten.rank + 1);
+    const expToPromote = this.game.village.getRankExp(kitten.rank);
+    const goldToPromote = 25 * (kitten.rank + 1);
 
     return (
       kitten.exp >= expToPromote &&
       this.game.resPool.get("gold").value >= goldToPromote
     );
-  },
+  }
 
-  clearJobs: function (hard) {
-    for (var i = this.kittens.length - 1; i >= 0; i--) {
-      var kitten = this.kittens[i];
+  clearJobs(hard) {
+    for (let i = this.kittens.length - 1; i >= 0; i--) {
+      const kitten = this.kittens[i];
       if (hard || kitten.job != "engineer") {
         // only fire engineers if hard flag is passed
         kitten.job = null;
         kitten.engineerSpeciality = null;
       }
     }
-  },
-});
+  }
+}
+
+registerClass("classes.village.KittenSim", KittenSim);
 
 class LoadoutController {
   constructor(game) {
@@ -5693,83 +5739,79 @@ class JobButton extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("com.nuclearunicorn.game.ui.JobButton", JobButton);
 
-dojo.declare("classes.ui.village.Census", null, {
-  game: null,
-  records: null,
-  container: null,
+class Census {
+  // Configuration options shared across every Census instance so they
+  // persist between tab switchings.
+  static filterJob = null;
+  static filterTrait = null;
+  static sortKittens = null;
+  static startKitten = 0;
 
-  statics: {
-    /*make configuration options static so they persist between tab switching*/
-    filterJob: null,
-    filterTrait: null,
-    sortKittens: null,
-    startKitten: 0,
-  },
-  numKittensFiltered: 0, //Total count of kittens that meet the filter
-  sortOptions: [
-    {
-      name: "exp",
-      title: $I("village.census.sort.exp"),
-    },
-    {
-      name: "favorite",
-      title: $I("village.census.sort.favorite"),
-    },
-    {
-      name: "color",
-      title: $I("village.census.sort.color"),
-    },
-    {
-      name: "variety",
-      title: $I("village.census.sort.variety"),
-    },
-  ],
-
-  governmentDiv: null,
-  leaderDiv: null,
-  expDiv: null,
-  jobBonusDiv: null,
-  promoteLeaderHref: null,
-  unassignLeaderJobHref: null,
-
-  constructor: function (game) {
+  constructor(game) {
     this.game = game;
     this.records = [];
-  },
+    // Total count of kittens that meet the filter
+    this.numKittensFiltered = 0;
+    this.sortOptions = [
+      {
+        name: "exp",
+        title: $I("village.census.sort.exp"),
+      },
+      {
+        name: "favorite",
+        title: $I("village.census.sort.favorite"),
+      },
+      {
+        name: "color",
+        title: $I("village.census.sort.color"),
+      },
+      {
+        name: "variety",
+        title: $I("village.census.sort.variety"),
+      },
+    ];
+    this.governmentDiv = null;
+    this.leaderDiv = null;
+    this.expDiv = null;
+    this.jobBonusDiv = null;
+    this.promoteLeaderHref = null;
+    this.unassignLeaderJobHref = null;
+  }
 
   /**
    * Checks whether a given kitten should be listed in the Census panel if a certain job filter is set.
    * @return True if the kitten should be listed under the selected filter, false otherwise
    */
-  _applyJobFilter: function (kitten, filter) {
+  _applyJobFilter(kitten, filter) {
     if (!filter) {
-      //Filter is set to "all jobs"
+      // Filter is set to "all jobs"
       return true;
     }
     if (filter === "unemployed") {
-      return !kitten.job; //Falsy value means "no job"
+      // Falsy value means "no job"
+      return !kitten.job;
     }
     return kitten.job === filter;
-  },
+  }
 
   /**
    * Checks whether a given kitten should be listed in the Census panel if a certain trait filter is set.
    * @return True if the kitten should be listed under the selected filter, false otherwise
    */
-  _applyTraitFilter: function (kitten, filter) {
+  _applyTraitFilter(kitten, filter) {
     if (!filter) {
-      //Filter is set to "all traits"
+      // Filter is set to "all traits"
       return true;
     }
     return kitten.trait.name === filter;
-  },
+  }
 
-  render: function (container) {
+  render(container) {
     this.records = [];
     this.container = container;
 
     dojo.empty(container);
-    var sim = this.game.village.sim;
+    const sim = this.game.village.sim;
 
     //--------------------------------------------------------------------------------------
     this.governmentDiv = null;
@@ -5777,7 +5819,7 @@ dojo.declare("classes.ui.village.Census", null, {
       this.renderGovernment(container);
     }
     //--------------------------------------------
-    var navbar = dojo.create(
+    const navbar = dojo.create(
       "div",
       {
         className: "censusFilters",
@@ -5790,7 +5832,7 @@ dojo.declare("classes.ui.village.Census", null, {
 
     //--------------- trait filter -----------------
 
-    var traitSelect = dojo.create(
+    const traitSelect = dojo.create(
       "select",
       { style: { float: "right" } },
       navbar,
@@ -5800,28 +5842,31 @@ dojo.declare("classes.ui.village.Census", null, {
       { value: "", innerHTML: $I("village.trait.filter.all") },
       traitSelect,
     );
-    // eslint-disable-next-line no-constant-binary-expression
-    var hasOurTraitBeenSeen = false || !this.statics.filterTrait; //Set to true if the filter is "all traits"
 
-    for (var i = 0; i < this.game.village.traits.length; i++) {
-      var trait = this.game.village.traits[i];
+    // Set to true if the filter is "all traits"
+    // eslint-disable-next-line no-constant-binary-expression
+    let hasOurTraitBeenSeen = false || !Census.filterTrait;
+
+    for (let i = 0; i < this.game.village.traits.length; i++) {
+      const trait = this.game.village.traits[i];
       dojo.create(
         "option",
         {
           value: trait.name,
           innerHTML: trait.title,
-          selected: trait.name === this.statics.filterTrait,
+          selected: trait.name === Census.filterTrait,
         },
         traitSelect,
       );
-      if (trait.name === this.statics.filterTrait) {
+      if (trait.name === Census.filterTrait) {
         hasOurTraitBeenSeen = true;
       }
     }
 
     if (!hasOurTraitBeenSeen) {
-      //The trait we are currently set to look for has been removed from the drop-down menu.
-      this.statics.filterTrait = ""; //Set us to "all traits"
+      // The trait we are currently set to look for has been removed from the drop-down menu.
+      // Set us to "all traits"
+      Census.filterTrait = "";
     }
 
     if (sim.kittens.length == 0) {
@@ -5829,14 +5874,14 @@ dojo.declare("classes.ui.village.Census", null, {
     }
 
     dojo.connect(traitSelect, "onchange", this, function (event) {
-      this.statics.filterTrait = event.target.value;
-      this.statics.startKitten = 0;
+      Census.filterTrait = event.target.value;
+      Census.startKitten = 0;
       this.render(this.container);
     });
 
     //--------------- job filter -----------------
 
-    var jobSelect = dojo.create(
+    const jobSelect = dojo.create(
       "select",
       { style: { float: "right" } },
       navbar,
@@ -5847,15 +5892,15 @@ dojo.declare("classes.ui.village.Census", null, {
       { value: "", innerHTML: $I("village.census.filter.all") },
       jobSelect,
     );
-    for (var i = 0; i < this.game.village.jobs.length; i++) {
-      var job = this.game.village.jobs[i];
+    for (let i = 0; i < this.game.village.jobs.length; i++) {
+      const job = this.game.village.jobs[i];
       if (job.unlocked) {
         dojo.create(
           "option",
           {
             value: job.name,
             innerHTML: job.title,
-            selected: job.name === this.statics.filterJob,
+            selected: job.name === Census.filterJob,
           },
           jobSelect,
         );
@@ -5866,7 +5911,7 @@ dojo.declare("classes.ui.village.Census", null, {
       {
         value: "unemployed",
         innerHTML: $I("village.census.filter.unemployed"),
-        selected: this.statics.filterJob == "unemployed",
+        selected: Census.filterJob == "unemployed",
       },
       jobSelect,
     );
@@ -5876,28 +5921,28 @@ dojo.declare("classes.ui.village.Census", null, {
     }
 
     dojo.connect(jobSelect, "onchange", this, function (event) {
-      var job = event.target.value;
-      this.statics.startKitten = 0;
-      this.statics.filterJob = job;
+      const job = event.target.value;
+      Census.startKitten = 0;
+      Census.filterJob = job;
       this.render(this.container);
     });
 
     //--------------- sorting -----------------
 
-    var selectSorting = dojo.create(
+    const selectSorting = dojo.create(
       "select",
       { style: { float: "right" } },
       navbar,
     );
 
-    for (var i = 0; i < this.sortOptions.length; i++) {
-      var option = this.sortOptions[i];
+    for (let i = 0; i < this.sortOptions.length; i++) {
+      const option = this.sortOptions[i];
       dojo.create(
         "option",
         {
           value: option.name,
           innerHTML: option.title,
-          selected: option.name == this.statics.sortKittens,
+          selected: option.name == Census.sortKittens,
         },
         selectSorting,
       );
@@ -5908,17 +5953,18 @@ dojo.declare("classes.ui.village.Census", null, {
     }
 
     dojo.connect(selectSorting, "onchange", this, function (event) {
-      var sorting = event.target.value;
-      this.statics.sortKittens = sorting;
-      this.statics.startKitten = 0;
+      const sorting = event.target.value;
+      Census.sortKittens = sorting;
+      Census.startKitten = 0;
       this.render(this.container);
     });
 
-    if (!this.statics.sortKittens) {
-      sim.sortKittensByExp(); //When switching to this tab, the default sorting is used.
+    if (!Census.sortKittens) {
+      // When switching to this tab, the default sorting is used.
+      sim.sortKittensByExp();
     }
 
-    switch (this.statics.sortKittens) {
+    switch (Census.sortKittens) {
       case "exp":
         sim.sortKittensByExp();
         break;
@@ -5934,16 +5980,16 @@ dojo.declare("classes.ui.village.Census", null, {
 
     //--------------- filtering -----------------
     // Filters work differently from sorting as they skip kittens, because of this a workaround is used
-    if (this.statics.filterJob || this.statics.filterTrait) {
-      //Count kittens that match the filters:
+    if (Census.filterJob || Census.filterTrait) {
+      // Count kittens that match the filters:
       this.numKittensFiltered = 0;
-      for (var i in sim.kittens) {
-        var kitten = sim.kittens[i];
+      for (const i in sim.kittens) {
+        const kitten = sim.kittens[i];
         if (
-          this._applyJobFilter(kitten, this.statics.filterJob) &&
-          this._applyTraitFilter(kitten, this.statics.filterTrait)
+          this._applyJobFilter(kitten, Census.filterJob) &&
+          this._applyTraitFilter(kitten, Census.filterTrait)
         ) {
-          //If the kitten passes through both filters, we will display it.
+          // If the kitten passes through both filters, we will display it.
           this.numKittensFiltered++;
         }
       }
@@ -5951,39 +5997,41 @@ dojo.declare("classes.ui.village.Census", null, {
       this.numKittensFiltered = sim.kittens.length;
     }
 
-    //A "valid page" can't be empty unless there literally are zero kittens
-    var maxStart = Math.ceil(this.numKittensFiltered / 10 - 1) * 10; //Value for startKitten on the last valid page
-    this.statics.startKitten = Math.min(this.statics.startKitten, maxStart); //Don't go beyond the last valid page
-    if (this.statics.startKitten < 0) {
-      //Sanity check
-      this.statics.startKitten = 0;
+    // A "valid page" can't be empty unless there literally are zero kittens
+    // Value for startKitten on the last valid page
+    const maxStart = Math.ceil(this.numKittensFiltered / 10 - 1) * 10;
+    // Don't go beyond the last valid page
+    Census.startKitten = Math.min(Census.startKitten, maxStart);
+    if (Census.startKitten < 0) {
+      // Sanity check
+      Census.startKitten = 0;
     }
 
     //--------------- render up to 10 entries -----------------
 
-    //Set kittensLimit to a negative number to ignore the first N kittens that match the filters.
-    var kittensLimit = -this.statics.startKitten;
+    // Set kittensLimit to a negative number to ignore the first N kittens that match the filters.
+    let kittensLimit = -Census.startKitten;
 
-    var isAnarchyActive = this.game.challenges.isActive("anarchy");
-    var isReadOnly = this.game.isReadOnly();
+    const isAnarchyActive = this.game.challenges.isActive("anarchy");
+    const isReadOnly = this.game.isReadOnly();
 
-    for (var i = sim.kittens.length - 1; i >= 0 && kittensLimit < 10; i--) {
-      var kitten = sim.kittens[i];
+    for (let i = sim.kittens.length - 1; i >= 0 && kittensLimit < 10; i--) {
+      const kitten = sim.kittens[i];
       if (
-        !this._applyJobFilter(kitten, this.statics.filterJob) ||
-        !this._applyTraitFilter(kitten, this.statics.filterTrait)
+        !this._applyJobFilter(kitten, Census.filterJob) ||
+        !this._applyTraitFilter(kitten, Census.filterTrait)
       ) {
         continue;
       }
 
       kittensLimit++;
       if (kittensLimit <= 0) {
-        //We haven't hit the "start" threshold yet.
+        // We haven't hit the "start" threshold yet.
         continue;
       }
-      //Otherwise, this is one of the 10 kittens we will render.
+      // Otherwise, this is one of the 10 kittens we will render.
 
-      var div = dojo.create(
+      const div = dojo.create(
         "div",
         {
           className: "census-block",
@@ -5992,7 +6040,7 @@ dojo.declare("classes.ui.village.Census", null, {
         container,
       );
       if (kitten.isLeader) {
-        //Used for fancy CSS markup
+        // Used for fancy CSS markup
         dojo.addClass(div, "simLeader");
       }
       if (kitten.favorite) {
@@ -6000,7 +6048,7 @@ dojo.declare("classes.ui.village.Census", null, {
       }
       //--------- content -----------
 
-      var content = dojo.create(
+      const content = dojo.create(
         "div",
         {
           style: {
@@ -6011,10 +6059,10 @@ dojo.declare("classes.ui.village.Census", null, {
       );
 
       //--------- links -----------
-      //There are 3 links in the first row: promote, favorite, leader
-      //There is one link in the second row: unassign
+      // There are 3 links in the first row: promote, favorite, leader
+      // There is one link in the second row: unassign
 
-      var linksDiv = dojo.create(
+      const linksDiv = dojo.create(
         "div",
         {
           className: "links-container",
@@ -6022,11 +6070,11 @@ dojo.declare("classes.ui.village.Census", null, {
         div,
       );
       if (isReadOnly) {
-        //favorite/leader glyphs stay on as indicators, but nothing here is clickable
+        // favorite/leader glyphs stay on as indicators, but nothing here is clickable
         dojo.style(linksDiv, "pointerEvents", "none");
       }
 
-      var promoteHref = dojo.create(
+      const promoteHref = dojo.create(
         "span",
         {
           innerHTML: "^",
@@ -6042,7 +6090,7 @@ dojo.declare("classes.ui.village.Census", null, {
         linksDiv,
       );
 
-      var favoriteHref = dojo.create(
+      const favoriteHref = dojo.create(
         "span",
         {
           innerHTML: "",
@@ -6052,7 +6100,7 @@ dojo.declare("classes.ui.village.Census", null, {
         linksDiv,
       );
 
-      var leaderHref = dojo.create(
+      const leaderHref = dojo.create(
         "span",
         {
           innerHTML: "",
@@ -6065,7 +6113,7 @@ dojo.declare("classes.ui.village.Census", null, {
         linksDiv,
       );
 
-      var unassignHref = dojo.create(
+      const unassignHref = dojo.create(
         "a",
         {
           href: "#",
@@ -6100,7 +6148,7 @@ dojo.declare("classes.ui.village.Census", null, {
           this,
           dojo.partial(
             function (game, i) {
-              var kitten = game.village.sim.kittens[i];
+              const kitten = game.village.sim.kittens[i];
               kitten.favorite = !kitten.favorite;
               game.villageTab.requestCensusRefresh();
             },
@@ -6176,21 +6224,21 @@ dojo.declare("classes.ui.village.Census", null, {
     }
 
     this.update(); //force UI to update div instead of just rendering empty block
-  },
+  }
 
-  //Returns an object with 3 fields; each is a string which may contain HTML
-  //TODO: behavior if in anarchy challenge?
-  getGovernmentInfo: function () {
-    var retVal = {
+  // Returns an object with 3 fields; each is a string which may contain HTML
+  // TODO: behavior if in anarchy challenge?
+  getGovernmentInfo() {
+    const retVal = {
       leaderInfo: $I("village.census.lbl.noLeader"),
       expInfo: "",
       jobBonusInfo: "",
     };
 
-    var leader = this.game.village.leader;
+    const leader = this.game.village.leader;
     if (leader) {
-      //Name, trait, & current rank
-      var title =
+      // Name, trait, & current rank
+      const title =
         leader.trait.name == "none"
           ? $I("village.census.trait.none")
           : leader.trait.title +
@@ -6201,28 +6249,27 @@ dojo.declare("classes.ui.village.Census", null, {
             " " +
             leader.rank +
             "]";
-      var nextRank = Math.floor(this.game.village.getRankExp(leader.rank));
+      const nextRank = Math.floor(this.game.village.getRankExp(leader.rank));
       retVal.leaderInfo =
         this.game.village.getStyledName(leader, true /*is leader panel*/) +
         ", " +
         title;
-      //This is an ugly hack for mobile.
+      // This is an ugly hack for mobile.
       // Web uses expInfo, but mobile only uses leaderInfo.
-      //So put experience-related information inside leaderInfo for the benefit of mobile.
+      // So put experience-related information inside leaderInfo for the benefit of mobile.
       if (this.game.isMobile()) {
         retVal.leaderInfo +=
           "<br /> exp: " + this.game.getDisplayValueExt(leader.exp);
       }
 
-      //exp & percentage to next rank
-      var nextRank = Math.floor(this.game.village.getRankExp(leader.rank));
+      // exp & percentage to next rank
       retVal.expInfo = "exp: " + this.game.getDisplayValueExt(leader.exp);
       if (nextRank > leader.exp) {
         retVal.expInfo +=
           " (" + Math.floor((100 * leader.exp) / nextRank) + "%)";
       }
 
-      //Job bonus
+      // Job bonus
       if (leader.rank > 0) {
         retVal.jobBonusInfo =
           $I("village.job.bonus") +
@@ -6235,46 +6282,46 @@ dojo.declare("classes.ui.village.Census", null, {
       }
     }
 
-    //Prepend with a label
+    // Prepend with a label
     retVal.leaderInfo =
       "<span>" +
       $I("village.census.lbl.leader") +
       ":</span> " +
       retVal.leaderInfo;
     return retVal;
-  },
+  }
 
-  getSkillInfo: function (kitten) {
+  getSkillInfo(kitten) {
     //--------------- skills ----------------
-    var skillsArr = kitten.job
+    const skillsArr = kitten.job
       ? this.game.village.sim.getSkillsSortedWithJob(kitten.skills, kitten.job)
       : this.game.village.sim.getSkillsSorted(kitten.skills);
 
-    var info = "";
-    var craftInfo = "";
+    let info = "";
+    let craftInfo = "";
 
-    for (var j = 0; j < Math.min(skillsArr.length, 3); j++) {
-      var exp = skillsArr[j].val,
-        style = "",
-        bonus = "";
+    for (let j = 0; j < Math.min(skillsArr.length, 3); j++) {
+      const exp = skillsArr[j].val;
+      let style = "";
+      let bonus = "";
 
       if (exp <= 0 || typeof exp == "undefined") {
         break;
       }
 
-      var skillExp = this.game.village.getSkillExpRange(exp);
-      var prevExp = skillExp[0];
-      var nextExp = skillExp[1];
+      const skillExp = this.game.village.getSkillExpRange(exp);
+      const prevExp = skillExp[0];
+      const nextExp = skillExp[1];
 
-      var expDiff = exp - prevExp;
-      var expRequried = nextExp - prevExp;
+      const expDiff = exp - prevExp;
+      const expRequried = nextExp - prevExp;
 
-      var expPercent = (expDiff / expRequried) * 100;
+      const expPercent = (expDiff / expRequried) * 100;
 
       if (skillsArr[j].name == kitten.job) {
         style = "style='font-weight: bold'";
 
-        var mod = this.game.village.getValueModifierPerSkill(
+        const mod = this.game.village.getValueModifierPerSkill(
           kitten.skills[kitten.job],
           this.game.getEffect("masterSkillMultiplier"),
           this.game.getEffect("skillMultiplier"),
@@ -6284,7 +6331,7 @@ dojo.declare("classes.ui.village.Census", null, {
             ? this.game.village.getLeaderBonus(kitten.rank) * (mod + 1) - 1
             : mod;
 
-        //TODO: move me to getFromLeaderBonus
+        // TODO: move me to getFromLeaderBonus
         bonus =
           bonus > 0 && !kitten.isLeader && this.game.village.leader
             ? (this.game.village.getLeaderBonus(
@@ -6329,10 +6376,10 @@ dojo.declare("classes.ui.village.Census", null, {
     }
 
     return info;
-  },
+  }
 
-  renderGovernment: function (container) {
-    var governmentDiv = this.governmentDiv;
+  renderGovernment(container) {
+    let governmentDiv = this.governmentDiv;
     if (!this.governmentDiv) {
       governmentDiv = dojo.create(
         "div",
@@ -6349,14 +6396,14 @@ dojo.declare("classes.ui.village.Census", null, {
       dojo.empty(governmentDiv);
     }
 
-    var govInfo = this.getGovernmentInfo();
+    const govInfo = this.getGovernmentInfo();
     this.leaderDiv = dojo.create(
       "div",
       { className: "currentLeader", innerHTML: govInfo.leaderInfo },
       governmentDiv,
     );
 
-    var leader = this.game.village.leader;
+    const leader = this.game.village.leader;
     if (!leader) {
       this.expDiv = null;
       this.jobBonusDiv = null;
@@ -6383,10 +6430,12 @@ dojo.declare("classes.ui.village.Census", null, {
       0,
       150,
       dojo.hitch(this, function () {
-        var tooltipContent = $I("village.census.exp.desc");
-        var leader = this.game.village.leader;
+        let tooltipContent = $I("village.census.exp.desc");
+        const leader = this.game.village.leader;
         if (leader) {
-          var nextRank = Math.floor(this.game.village.getRankExp(leader.rank));
+          const nextRank = Math.floor(
+            this.game.village.getRankExp(leader.rank),
+          );
           tooltipContent +=
             "<br>" +
             (nextRank > leader.exp
@@ -6403,9 +6452,9 @@ dojo.declare("classes.ui.village.Census", null, {
       this.unassignLeaderJobHref = null;
       return;
     }
-    //Links are invisible if there is a leader but the condition is not met.
-    var expToPromote = this.game.village.getRankExp(leader.rank);
-    var goldToPromote = 25 * (leader.rank + 1);
+    // Links are invisible if there is a leader but the condition is not met.
+    const expToPromote = this.game.village.getRankExp(leader.rank);
+    const goldToPromote = 25 * (leader.rank + 1);
     this.promoteLeaderHref = dojo.create(
       "a",
       {
@@ -6455,7 +6504,7 @@ dojo.declare("classes.ui.village.Census", null, {
       dojo.partial(
         function (census, leader, event) {
           event.preventDefault();
-          var game = census.game;
+          const game = census.game;
 
           if (leader.job) {
             game.village.unassignJob(leader);
@@ -6467,16 +6516,16 @@ dojo.declare("classes.ui.village.Census", null, {
         leader,
       ),
     );
-  },
+  }
 
-  updateGovernment: function () {
-    var leader = this.game.village.leader;
+  updateGovernment() {
+    const leader = this.game.village.leader;
     if (leader) {
-      //Show/hide links if depending on whether they're relevant
+      // Show/hide links if depending on whether they're relevant
       if (this.promoteLeaderHref) {
-        var expToPromote = this.game.village.getRankExp(leader.rank);
-        var goldToPromote = 25 * (leader.rank + 1);
-        var innerText = $I("village.census.leader.propmote", [
+        const expToPromote = this.game.village.getRankExp(leader.rank);
+        const goldToPromote = 25 * (leader.rank + 1);
+        const innerText = $I("village.census.leader.propmote", [
           this.game.getDisplayValueExt(expToPromote.toFixed()),
           goldToPromote,
         ]);
@@ -6495,7 +6544,7 @@ dojo.declare("classes.ui.village.Census", null, {
           : "none";
       }
     } else {
-      //Delete all UI elements that aren't useful if there is no leader
+      // Delete all UI elements that aren't useful if there is no leader
       dojo.destroy(this.expDiv);
       this.expDiv = null;
       dojo.destroy(this.jobBonusDiv);
@@ -6506,7 +6555,7 @@ dojo.declare("classes.ui.village.Census", null, {
       this.unassignLeaderJobHref = null;
     }
 
-    var govInfo = this.getGovernmentInfo();
+    const govInfo = this.getGovernmentInfo();
     this.leaderDiv.innerHTML = govInfo.leaderInfo;
     if (this.expDiv && this.expDiv.innerHTML != govInfo.expInfo) {
       this.expDiv.innerHTML = govInfo.expInfo;
@@ -6517,13 +6566,13 @@ dojo.declare("classes.ui.village.Census", null, {
     ) {
       this.jobBonusDiv.innerHTML = govInfo.jobBonusInfo;
     }
-  },
+  }
 
-  renderPageSwitching: function (container) {
-    var pageNumber = Math.floor(this.statics.startKitten / 10) + 1;
-    var numPages = Math.ceil(this.numKittensFiltered / 10);
+  renderPageSwitching(container) {
+    const pageNumber = Math.floor(Census.startKitten / 10) + 1;
+    const numPages = Math.ceil(this.numKittensFiltered / 10);
 
-    var pageSwitchDiv = dojo.create(
+    const pageSwitchDiv = dojo.create(
       "div",
       {
         innerHTML: $I("village.census.page", [pageNumber, numPages]),
@@ -6537,7 +6586,7 @@ dojo.declare("classes.ui.village.Census", null, {
       container,
     );
     //--------------- Last page -----------------
-    var lastHref = dojo.create(
+    const lastHref = dojo.create(
       "a",
       {
         href: "#",
@@ -6556,16 +6605,16 @@ dojo.declare("classes.ui.village.Census", null, {
       "onclick",
       this,
       dojo.partial(function () {
-        this.statics.startKitten = this.numKittensFiltered / 10;
-        if (Math.floor(this.statics.startKitten) == this.statics.startKitten) {
-          this.statics.startKitten -= 1;
+        Census.startKitten = this.numKittensFiltered / 10;
+        if (Math.floor(Census.startKitten) == Census.startKitten) {
+          Census.startKitten -= 1;
         }
-        this.statics.startKitten = Math.floor(this.statics.startKitten) * 10;
+        Census.startKitten = Math.floor(Census.startKitten) * 10;
         this.render(this.container);
       }),
     );
     //--------------- Next page -----------------
-    var nextHref = dojo.create(
+    const nextHref = dojo.create(
       "a",
       {
         href: "#",
@@ -6584,14 +6633,14 @@ dojo.declare("classes.ui.village.Census", null, {
       "onclick",
       this,
       dojo.partial(function () {
-        if (this.numKittensFiltered - 10 > this.statics.startKitten) {
-          this.statics.startKitten += 10;
+        if (this.numKittensFiltered - 10 > Census.startKitten) {
+          Census.startKitten += 10;
         }
         this.render(this.container);
       }),
     );
     //--------------- First Page -----------------
-    var firstHref = dojo.create(
+    const firstHref = dojo.create(
       "a",
       {
         href: "#",
@@ -6610,12 +6659,12 @@ dojo.declare("classes.ui.village.Census", null, {
       "onclick",
       this,
       dojo.partial(function () {
-        this.statics.startKitten = 0;
+        Census.startKitten = 0;
         this.render(this.container);
       }),
     );
     //--------------- Previous page -----------------
-    var previousHref = dojo.create(
+    const previousHref = dojo.create(
       "a",
       {
         href: "#",
@@ -6634,28 +6683,28 @@ dojo.declare("classes.ui.village.Census", null, {
       "onclick",
       this,
       dojo.partial(function () {
-        this.statics.startKitten -= 10;
-        if (this.statics.startKitten < 0) {
-          this.statics.startKitten = 0;
+        Census.startKitten -= 10;
+        if (Census.startKitten < 0) {
+          Census.startKitten = 0;
         }
         this.render(this.container);
       }),
     );
-  },
+  }
 
-  update: function () {
-    //update leader info
+  update() {
+    // update leader info
     if (this.governmentDiv) {
       this.updateGovernment();
     }
 
-    //Update all existing records (the things currently displayed onscreen)
-    var isReadOnly = this.game.isReadOnly();
-    for (var i = 0; i < this.records.length; i++) {
-      var record = this.records[i];
-      var kitten = record.kitten;
+    // Update all existing records (the things currently displayed onscreen)
+    const isReadOnly = this.game.isReadOnly();
+    for (let i = 0; i < this.records.length; i++) {
+      const record = this.records[i];
+      const kitten = record.kitten;
 
-      //Kitten's name, age, trait, & rank
+      // Kitten's name, age, trait, & rank
       record.content.innerHTML =
         "<div class='info'>" +
         this.game.village.getStyledName(kitten) +
@@ -6675,10 +6724,10 @@ dojo.declare("classes.ui.village.Census", null, {
           ? ""
           : " (" + $I("village.census.rank") + " " + kitten.rank + ")") +
         "</div>";
-      //Kitten's skills
+      // Kitten's skills
       record.content.innerHTML += this.getSkillInfo(kitten);
 
-      //Update links
+      // Update links
       dojo.style(
         record.promoteHref,
         "visibility",
@@ -6686,8 +6735,10 @@ dojo.declare("classes.ui.village.Census", null, {
           ? "visible"
           : "hidden",
       );
-      record.favoriteHref.innerHTML = kitten.favorite ? "&#9733;" : "&#9734;"; //star-shaped link to reduce visual noise
-      record.leaderHref.innerHTML = kitten.isLeader ? "&#9873;" : "&#9872;"; //flag-shaped link to reduce visual noise
+      // star-shaped link to reduce visual noise
+      record.favoriteHref.innerHTML = kitten.favorite ? "&#9733;" : "&#9734;";
+      // flag-shaped link to reduce visual noise
+      record.leaderHref.innerHTML = kitten.isLeader ? "&#9873;" : "&#9872;";
       dojo.style(
         record.leaderHref,
         "visibility",
@@ -6699,35 +6750,36 @@ dojo.declare("classes.ui.village.Census", null, {
         !isReadOnly && kitten.job ? "visible" : "hidden",
       );
     }
-  },
-});
+  }
+}
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.CensusPanel",
-  com.nuclearunicorn.game.ui.Panel,
-  {
-    census: null,
-    needsRefresh: false, //If true, we will re-render the census panel
+registerClass("classes.ui.village.Census", Census);
 
-    constructor: function (name, village, game) {
-      this.census = new classes.ui.village.Census(game);
-    },
+class CensusPanel extends com.nuclearunicorn.game.ui.Panel {
+  constructor(name, village, game) {
+    super(name, village);
 
-    render: function (container) {
-      this.inherited(arguments);
+    this.census = new classes.ui.village.Census(game);
+    // If true, we will re-render the census panel
+    this.needsRefresh = false;
+  }
+
+  render(container) {
+    super.render(container);
+    this.census.render(this.contentDiv);
+    this.needsRefresh = false;
+  }
+
+  update() {
+    if (this.needsRefresh) {
       this.census.render(this.contentDiv);
       this.needsRefresh = false;
-    },
+    }
+    this.census.update();
+  }
+}
 
-    update: function () {
-      if (this.needsRefresh) {
-        this.census.render(this.contentDiv);
-        this.needsRefresh = false;
-      }
-      this.census.update();
-    },
-  },
-);
+registerClass("com.nuclearunicorn.game.ui.CensusPanel", CensusPanel);
 
 class VillageButtonController
   extends com.nuclearunicorn.game.ui.ButtonModernController
@@ -7201,7 +7253,7 @@ dojo.declare(
       this.mapPanel.setVisible(isMapVisible);
 
       var mapPanelContainer = this.mapPanel.render(tabContainer);
-      this.mapWgt = new classes.village.ui.MapOverviewWgt(this.game);
+      this.mapWgt = new classes.village.ui.WMapOverview(this.game);
       this.mapWgt.render(mapPanelContainer);
 
       //----------------- happiness and things ----------------------

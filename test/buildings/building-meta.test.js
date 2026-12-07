@@ -1,5 +1,6 @@
 // Unit tests for classes.BuildingMeta.
 import { classes } from "../helpers/namespaces";
+import { expectRegistered } from "../helpers/dojo";
 
 describe("classes.BuildingMeta", () => {
   // Modeled after the real pasture -> solar farm definition (js/buildings.js)
@@ -29,21 +30,23 @@ describe("classes.BuildingMeta", () => {
     effects: {},
   });
 
-  test("inherits from classes.Metadata", () => {
-    expect(new classes.BuildingMeta({}).isInstanceOf(classes.Metadata)).toBe(
-      true,
-    );
+  it("is registered under its dotted path", () => {
+    expectRegistered("classes.BuildingMeta");
+  });
+
+  it("inherits from classes.Metadata", () => {
+    expect(new classes.BuildingMeta({})).toBeInstanceOf(classes.Metadata);
   });
 
   describe("without stages", () => {
-    test("getMeta returns the raw metadata object", () => {
+    it("getMeta returns the raw metadata object", () => {
       const meta = { name: "library" };
       const wrapper = new classes.BuildingMeta(meta);
 
       expect(wrapper.getMeta()).toBe(meta);
     });
 
-    test("get reads attributes from the metadata", () => {
+    it("get reads attributes from the metadata", () => {
       const wrapper = new classes.BuildingMeta({ name: "hut", val: 2 });
 
       expect(wrapper.get("name")).toBe("hut");
@@ -52,7 +55,7 @@ describe("classes.BuildingMeta", () => {
   });
 
   describe("with stages", () => {
-    test("getMeta merges base props with the current stage props", () => {
+    it("getMeta merges base props with the current stage props", () => {
       const wrapper = new classes.BuildingMeta(stagedBuilding());
 
       const merged = wrapper.getMeta();
@@ -68,7 +71,18 @@ describe("classes.BuildingMeta", () => {
       expect(merged.effects).toEqual({ catnipDemandRatio: -0.005 });
     });
 
-    test("getMeta clamps an out-of-range stage to the last stage", () => {
+    it("getMeta clamps an out-of-range stage to the last stage", () => {
+      const building = stagedBuilding();
+      building.stage = 99;
+      const wrapper = new classes.BuildingMeta(building);
+
+      const merged = wrapper.getMeta();
+
+      expect(merged.label).toBe("Solar farm");
+      expect(building.stage).toBe(1);
+    });
+
+    it("get clamps an out-of-range stage to the last stage", () => {
       const building = stagedBuilding();
       building.stage = 99;
       const wrapper = new classes.BuildingMeta(building);
@@ -77,7 +91,26 @@ describe("classes.BuildingMeta", () => {
       expect(building.stage).toBe(1);
     });
 
-    test("stage attributes take precedence over base ones", () => {
+    it("get serves the cached merged copy once getMeta has run", () => {
+      const building = stagedBuilding();
+      const wrapper = new classes.BuildingMeta(building);
+
+      const cached = wrapper.getMeta();
+      building.effects.catnipDemandRatio = -1; // base mutations stay unseen
+
+      expect(wrapper.get("effects")).toBe(cached.effects);
+      expect(wrapper.get("effects").catnipDemandRatio).toBe(-0.005);
+    });
+
+    it("get falls back to base attributes the current stage does not define", () => {
+      const wrapper = new classes.BuildingMeta(stagedBuilding());
+
+      // unlockRatio lives on the base metadata, not in stage 0
+      expect(wrapper.get("unlockRatio")).toBe(0.3);
+      expect(wrapper.get("label")).toBe("Pasture");
+    });
+
+    it("stage attributes take precedence over base ones", () => {
       const wrapper = new classes.BuildingMeta(stagedBuilding());
       wrapper.set("stage", 1);
 
@@ -85,7 +118,7 @@ describe("classes.BuildingMeta", () => {
       expect(wrapper.get("prices")).toEqual([{ name: "titanium", val: 250 }]);
     });
 
-    test("the merged copy is cached per stage", () => {
+    it("the merged copy is cached per stage", () => {
       const building = stagedBuilding();
       const wrapper = new classes.BuildingMeta(building);
 
@@ -101,7 +134,7 @@ describe("classes.BuildingMeta", () => {
   });
 
   describe("set", () => {
-    test("writes through to the current stage attribute", () => {
+    it("writes through to the current stage attribute", () => {
       const building = stagedBuilding();
       const wrapper = new classes.BuildingMeta(building);
 
@@ -110,7 +143,7 @@ describe("classes.BuildingMeta", () => {
       expect(building.stages[0].priceRatio).toBe(1.2);
     });
 
-    test("writes to the base metadata when the attribute is not in the stage", () => {
+    it("writes to the base metadata when the attribute is not in the stage", () => {
       const building = stagedBuilding();
       const wrapper = new classes.BuildingMeta(building);
 
@@ -118,6 +151,28 @@ describe("classes.BuildingMeta", () => {
 
       expect(building.stage).toBe(1);
       expect(wrapper.get("label")).toBe("Solar farm");
+    });
+
+    it("keeps the cached copy in sync for attributes the stage does not define", () => {
+      const building = stagedBuilding();
+      const wrapper = new classes.BuildingMeta(building);
+
+      wrapper.getMeta(); // populate the cache
+      wrapper.set("unlockRatio", 0.5);
+
+      expect(building.unlockRatio).toBe(0.5);
+      expect(wrapper.getMeta().unlockRatio).toBe(0.5);
+    });
+
+    it("invalidates the cached copy when the stage changes", () => {
+      const wrapper = new classes.BuildingMeta(stagedBuilding());
+
+      const first = wrapper.getMeta(); // populate the cache
+      wrapper.set("stage", 1);
+      const second = wrapper.getMeta();
+
+      expect(second).not.toBe(first);
+      expect(second.label).toBe("Solar farm");
     });
   });
 });

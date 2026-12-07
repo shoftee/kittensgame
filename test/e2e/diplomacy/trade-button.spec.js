@@ -152,7 +152,9 @@ test.describe("Diplomacy trade button e2e", () => {
       const wood = await page.evaluate((linkIndex) => {
         const links = document.querySelectorAll(".trade-race .right .trade a");
         const wood = game.resPool.get("wood");
-        wood.maxValue = 100000;
+        // The cap is already effect-stabilized by openTradeForLizards's
+        // maxValues wiring (getEffect("woodMax") returns 100000), so the
+        // value set here survives the tick:
         wood.value = 0;
         game.resPool.get("gold").value = 10000;
         game.resPool.get("manpower").value = 10000;

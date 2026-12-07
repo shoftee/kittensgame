@@ -11,12 +11,16 @@ function mapStub(hqLevel = 1) {
   };
 }
 
+// Matches the real upgradeHQ button definition (js/village.js), which passes
+// its prices through options; the stackable controller reads them from there.
 function hqModel() {
   return {
-    options: { id: "upgradeHQ" },
+    options: {
+      id: "upgradeHQ",
+      prices: [{ name: "manpower", val: 250 }],
+    },
     metadata: null, // built lazily by the controller
     enabled: true,
-    prices: [{ name: "wood", val: 100 }],
   };
 }
 

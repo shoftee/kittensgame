@@ -8,6 +8,7 @@ const {
   observeErrors,
   interceptCoinGecko,
   expectNoRealErrors,
+  overrideGameEffects,
 } = require("../helpers");
 
 const SACRIFICE_BTN = "Sacrifice Unicorns";
@@ -109,13 +110,15 @@ test.describe("Religion multi-link views e2e", () => {
     page,
   }) => {
     await setupReligion(page);
+    // The x100 link needs sorrow headroom (sorrow.value <= maxValue - 100);
+    // the cap is recomputed every tick from blsLimit, so raise it via the
+    // effect system:
+    await page.evaluate(overrideGameEffects, { blsLimit: 1000 });
     await page.evaluate(() => {
       // Refine tears is gated on the blackPyramid ziggurat upgrade:
       game.religion.getZU("blackPyramid").unlocked = true;
-      // The link visibility math reads sorrow.maxValue (raised by ziggurat
-      // upgrades in real play); stock both sides of the check:
-      game.resPool.get("sorrow").maxValue = 1000;
-      // Enough tears for the x100 link (100 x 10k) to render:
+      // Enough tears for the x100 link (100 x 10k) to render and survive
+      // the tick's re-check:
       game.resPool.get("tears").value = 2000000;
       game.render();
       game.ui.render();
