@@ -2,11 +2,6 @@
 import { classes, com } from "../helpers/namespaces";
 import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
-// Mock UIUtils which is used by SettingsTab for tooltips
-global.UIUtils = {
-  attachTooltip: jest.fn(),
-};
-
 // Mock global $ for jQuery selector
 global.$ = (selector) => {
   if (selector === "#booleanOptionsNormal") {
@@ -248,7 +243,7 @@ describe("classes.managers.SettingsManager", () => {
 
     expect(setting).toBeUndefined();
     expect(consoleError).toHaveBeenCalledWith(
-      "Could not find metadata for ",
+      "Could not find metadata for",
       "nonexistent",
       "in",
       expect.any(Array),

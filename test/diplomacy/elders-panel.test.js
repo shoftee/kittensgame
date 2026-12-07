@@ -5,11 +5,6 @@ import { classes, com } from "../helpers/namespaces";
 import { createFakeGame } from "../helpers/fake-game";
 import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
-// ButtonModern's afterRender attaches its tooltip through the UIUtils global,
-// which is module-closed in the game bundle and unreachable under the jest
-// dojo mock; stub the surface the test can observe.
-global.UIUtils = { attachTooltip: jest.fn(), hideTooltip: jest.fn() };
-
 const ELDERS_RACE = { name: "leviathans", title: "Elders", standing: 0 };
 
 function eldersHarness({

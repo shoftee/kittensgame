@@ -1,0 +1,896 @@
+// Game model types: the classic game's mutable surfaces the typed src/
+// components read and call into. Ambient automatically (no imports here).
+
+interface GameResource {
+  visible: boolean;
+  unlocked: boolean;
+  maxValue: number;
+  calculatePerDay: number;
+  calculateOnYear: number;
+  /** One row of the resources.js resource table. */
+  type: "common" | "uncommon" | "rare" | "exotic";
+  color: string;
+  style: React.CSSProperties;
+  value: number;
+  isHidden: boolean;
+  title: string;
+  name: string;
+  craftable?: boolean;
+  isHiddenFromCrafting: boolean;
+  /**
+   * Craft-leader tag; getCraftRatio feeds it to getEffectLeader, which
+   * matches it against the leader's trait name.
+   */
+  tag?: "baseMetal" | "chemist" | "metallurgist";
+  /** Set for resources that recompute every tick and skip the save file. */
+  transient?: boolean;
+  perTickCached?: number;
+  /** Survives a hard reset (false for run-scoped resources). */
+  persists?: boolean;
+  calculatePerTick?(
+    game: GamePage,
+    res: GameResource,
+    withConversion: boolean,
+  ): number;
+  isRefundable(game: GamePage): boolean;
+}
+
+interface GamePop {
+  /** Job name; null while the kitten is jobless (village.js unassigns). */
+  job: string | null;
+  /** Promotion tier; 0 is unranked (village.js initializes rank = 0). */
+  rank?: number;
+  /** Craft this engineer specialises in (workshop.js). */
+  engineerSpeciality?: string;
+  favorite?: boolean;
+  color?: number;
+  variety?: number;
+  fakeColor?: number;
+  fakeVariety?: number;
+}
+
+interface Building {
+  on: number;
+  val: number;
+  effects: Record<string, number>;
+  jammed?: boolean;
+  calculateEffects?(self: Building, game: GamePage): void;
+}
+
+/** The meta-cache wrapper getBuildingExt returns (classes.BuildingMeta). */
+interface BuildingExt {
+  meta: Building;
+}
+
+interface Planet {
+  name: string;
+  label: string;
+  routeDays: number;
+  /** True once the planet has been sent a mission. */
+  reached: boolean;
+  unlocked: boolean;
+  buildings?: Building[];
+}
+
+interface Season {
+  name: "spring" | "summer" | "autumn" | "winter";
+  modifiers: Record<string, number>;
+}
+
+/** Result of getBiome: a named map region. */
+interface Biome {
+  title: string;
+}
+
+/** The expedition squad readout (js/village.js Map.squad). */
+interface Squad {
+  hp: number;
+  efficiency?: number;
+  atk?: number;
+  def?: number;
+  agi?: number;
+  str?: number;
+  spd?: number;
+}
+
+/** Biome names, one per js/village.js Map.biomes row. */
+type BiomeName =
+  | "village"
+  | "plains"
+  | "hills"
+  | "forest"
+  | "boneForest"
+  | "rainForest"
+  | "mountain"
+  | "volcano"
+  | "desert"
+  | "bloodDesert"
+  | "swamp"
+  | "cath"
+  | "redmoon";
+
+/** The expedition map state (js/village.js Map). */
+interface VillageMap {
+  /** Last explored biome; null before the first expedition. */
+  lastBiome: BiomeName | null;
+  /** Biome under exploration; null unless an expedition is underway. */
+  currentBiome: BiomeName | null;
+  squad: Squad;
+  getMaxHP(): number;
+}
+
+/** One sell offer on a race (diplomacy.js race tables). */
+interface SellOptions {
+  name: string;
+  value: number;
+  /** Base trade chance before ambassadors/embassies; season-shifted. */
+  chance: number;
+  width?: number;
+  minLevel?: number;
+  seasons?: Record<string, number>;
+}
+
+interface Race {
+  pinned: boolean;
+  title: string;
+  buys: GameResource[];
+  sells: SellOptions[];
+  embassyPrices?: ResourcePrice[];
+  energy?: number;
+}
+
+interface TradePin {
+  race: Race;
+  title?: string;
+  buy: string;
+  sell: string;
+  // not used??
+  //highlight?: boolean;
+  handler: () => void;
+}
+
+interface Loadout {
+  title: string;
+  pinned: boolean;
+  lastSelected: boolean | undefined;
+  setLoadout(setLeader: boolean): void;
+}
+
+interface CraftRecipe {
+  name: string;
+  unlocked: boolean;
+}
+
+interface ResourcePrice {
+  name: string;
+  val: number;
+}
+
+/** Per-job production modifiers, e.g. { wood: 0.018 } for woodcutters. */
+type JobModifiers = Record<string, number>;
+
+/**
+ * The core.js TabManager base class; every js/<x>.js manager inherits it
+ * (dojo.declare chain rooted at com.nuclearunicorn.core.TabManager), except
+ * the standalone DiplomacyManager. game/updateEffectCached/filterMetadata
+ * are inherited surface; the save-blob accessors are not on the base class -
+ * every manager implements its own, all with the same SaveData shape.
+ */
+interface TabManager {
+  game: GamePage;
+  updateEffectCached(): void;
+  save(saveData: SaveData): void;
+  load(saveData: SaveData): void;
+  /** Copies only the listed keys out of metadata rows before saving. */
+  filterMetadata(
+    metadata: object[],
+    keys: string[],
+    replacer?: MetadataReplacer,
+  ): FilteredMetadata[];
+}
+
+interface Job {
+  name: string;
+  modifiers: JobModifiers;
+}
+
+/** science.get(id): tech metadata; researched gates unlocks. */
+interface Tech {
+  name: string;
+  researched: boolean;
+  unlocked?: boolean;
+  prices?: ResourcePrice[];
+  /** Policies re-describe themselves from the live game state. */
+  calculateEffects?(self: Tech, game: GamePage): void;
+}
+
+interface ScienceManager extends TabManager {
+  techs: Tech[];
+  policies: Tech[];
+  /** Panel filter flags (panel checkbox state). */
+  hideResearched?: boolean;
+  policyToggleResearched?: boolean;
+  policyToggleBlocked?: boolean;
+  /** Metadata lookup. Call sites only pass defined ids; unknown ids are a bug. */
+  get(researchId: string): Tech;
+  /** Metadata lookup over policies; undefined when the id is unknown. */
+  getPolicy(policyId: string): Tech | undefined;
+}
+
+interface ChallengesManager extends TabManager {
+  isActive(challengeId: string): boolean;
+  challenges: Challenge[];
+  panelData: Record<string, PanelState>;
+  reserves: ReservesManager;
+  getChallenge(challengeId: string): Challenge;
+  anyChallengeActive(): boolean;
+  getCountPending(): number;
+  applyPending(isIronWillPending?: boolean): void;
+  update(): void;
+  onRunReset(): void;
+}
+
+interface Challenge {
+  name: string;
+  label: string;
+  description: string;
+  unlocked: boolean;
+  pending: boolean;
+  active: boolean;
+  researched: boolean;
+  on: number;
+  /** Effect values for the current active/inactive state, written by calculateEffects. */
+  effects: Record<string, number>;
+  /** Per-effect values as of the last updateEffectCached pass; empty before the challenge is entered. */
+  totalEffectsCached?: Record<string, number>;
+}
+
+interface PanelState {
+  collapsed: boolean;
+}
+
+interface ReserveKitten extends GamePop {
+  name: string;
+  trait: Trait;
+}
+
+interface ReservesManager {
+  /**
+   * Amount per reserved resource; number-typed because the only writer is
+   * calculateReserveResources, but loaded unvalidated from the save file.
+   */
+  reserveResources: Record<string, number>;
+  reserveKittens: ReserveKitten[];
+  reserveCryochambers: number;
+  reservesExist(): boolean;
+  addReserves(): void;
+}
+
+interface EffectDisplayParams {
+  displayEffectName: string;
+  displayEffectValue: string;
+}
+
+interface Pact {
+  val: number;
+}
+
+/** The pact-table holder on ReligionManager (js/religion.js PactsManager). */
+interface PactsManager {
+  pacts: Pact[];
+  getNecrocornDeficitConsumptionModifier(): number;
+}
+
+/**
+ * filterMetadata's third parameter (core.js): a per-field serializer hook.
+ * Returning undefined drops the field from the saved copy.
+ */
+type MetadataReplacer = (key: string, value: unknown) => unknown;
+
+interface ReligionManager extends TabManager {
+  faith: number;
+  faithRatio: number;
+  getHasUnlockedUnicornSacrifice(): boolean;
+  sacrificeUnicornsToTarget(amount: number): number;
+  getAvailableUnicornSacrifices(): number;
+  getPact(pactId: string): Pact;
+  praise(event?: Event): void;
+  sacrificeAllUnicorns(event?: Event): void;
+  update(): void;
+  /** Zodiac/Transcendence/Unicorn/RU upgrade lookups over the religion tables. */
+  getTU(id: string): UpgradeMetadata | undefined;
+  getRU(id: string): UpgradeMetadata | undefined;
+  getApocryphaResetBonus(bonusRatio?: number): number;
+  getApocryphaBonus(): number;
+  getSolarRevolutionRatio(): number;
+  getHGScalingBonus(): number;
+  /** PactsManager back-reference (js/religion.js owns the pact tables). */
+  pactsManager: PactsManager;
+  corruption: number;
+  transcendenceTier: number;
+  transcendenceUpgrades: UpgradeMetadata[];
+  zigguratUpgrades: UpgradeMetadata[];
+  religionUpgrades: UpgradeMetadata[];
+  getZU(id: string): UpgradeMetadata | undefined;
+  getCorruptionPerTick(pretendExistNecrocorn?: boolean): number;
+  corruptionCached: CorruptionCache | null;
+}
+
+/** One row of the js/village.js Kitten.traits table. */
+interface Trait {
+  name:
+    | "scientist"
+    | "manager"
+    | "engineer"
+    | "merchant"
+    | "wise"
+    | "metallurgist"
+    | "chemist"
+    | "none";
+  title: string;
+}
+
+/**
+ * Generic upgrade metadata row as stored in the religion/time/space tables
+ * (zigguratUpgrades, religionUpgrades, transcendenceUpgrades, voidspace,
+ * chronoforge). Every table carries name/val/on; the rest is per-family.
+ * getMeta-lookups return undefined when the id is unknown.
+ */
+interface UpgradeMetadata {
+  name: string;
+  val?: number;
+  on?: number;
+  researched?: boolean;
+  unlocked?: boolean;
+  heat?: number;
+  isAutomationEnabled?: boolean | null;
+  tier?: number;
+  /** Perk/challenge chains: type-keyed name lists fed to GamePage.unlock. */
+  unlocks?: Record<string, string[]>;
+  /** RUs reprice themselves from the live game state. */
+  calculateEffects?(self: UpgradeMetadata, game: GamePage): void;
+  [key: string]: unknown;
+}
+
+/**
+ * filterMetadata's output shape: the requested keys copied off a metadata
+ * row, so val/on/isAutomationEnabled are the common ones.
+ */
+interface FilteredMetadata {
+  val?: number;
+  on?: number;
+  isAutomationEnabled?: boolean | null;
+  [key: string]: unknown;
+}
+
+/**
+ * Corruption modifier list for the necrocorn breakdown; an ARRAY that also
+ * carries summary fields (finalCorruptionPerTick etc.); null when uncached.
+ */
+type CorruptionCache = CorruptionModifier[] & {
+  finalCorruptionPerTick?: number;
+};
+
+/** One additive/multiplicative corruption effect row. */
+type CorruptionModifier = {
+  behavior: string;
+  label?: string;
+  value?: number;
+} & Record<string, unknown>;
+
+interface Stat {
+  name: string;
+  title: string;
+  val: number;
+  unlocked: boolean;
+}
+
+interface StatGroup {
+  title: string;
+  group: Stat[];
+}
+
+interface StatsManager extends TabManager {
+  stats: Stat[];
+  statsCurrent: Stat[];
+  statGroups: StatGroup[];
+  getStatCurrent(name: string): Stat;
+  getStat(name: string): Stat | undefined;
+  update(): void;
+}
+
+interface Achievement {
+  name: string;
+  title: string;
+  description: string;
+  unlocked: boolean;
+  unethical?: boolean;
+  hidden?: boolean;
+  starCondition?: () => boolean;
+  starUnlocked?: boolean;
+  starDescription?: string;
+}
+
+interface Badge {
+  name: string;
+  title: string;
+  description: string;
+  unlocked: boolean;
+  fullyHidden?: boolean;
+}
+
+interface AchievementsManager extends TabManager {
+  achievements: Achievement[];
+  badges: Badge[];
+  hasUnlocked(): boolean;
+  get(name: string): Achievement | undefined;
+  unlockBadge(name: string): void;
+  update(): void;
+}
+
+interface GameOptions {
+  highlightUnavailable?: boolean;
+  usePercentageConsumptionValues?: boolean;
+  usePerSecondValues?: boolean;
+  usePercentageResourceValues?: boolean;
+  /** Hides the pollution toolbar icon (setting: "This one is a lie"). */
+  disablePollution?: boolean;
+  batchSize?: number;
+  noConfirm?: boolean;
+  disableTelemetry?: boolean;
+  notation?: string;
+  [key: string]: unknown;
+}
+
+interface WorkshopManager extends TabManager {
+  crafts: CraftRecipe[];
+  upgrades: UpgradeMetadata[];
+  /** Engineers assigned to this craft. */
+  getEffectEngineer(resName: string, afterCraft?: boolean): number;
+  getCraftPrice(recipe: CraftRecipe): ResourcePrice[];
+  getCraftAllCount(craftName: string): number;
+  getCraft(craftName: string): CraftRecipe;
+  /** Workshop upgrade metadata lookup. */
+  get(id: string): UpgradeMetadata;
+  getZebraUpgrade(name: string): UpgradeMetadata | undefined;
+  getConsumptionEngineers(craft?: CraftRecipe): Record<string, number>;
+  hideResearched?: boolean;
+  craft(
+    resName: string,
+    amount: number,
+    suppressUndo?: boolean,
+    forceAll?: boolean,
+    bypassResourceCheck?: boolean,
+  ): void;
+  craftAll(craftName: string): void;
+  update(): void;
+}
+
+interface DiplomacyManager {
+  races: Race[];
+  tradeAll(race: Race): void;
+  hasUnlockedRaces(): boolean;
+  update(): void;
+  getAmbassadorEffect(effectName: string): number;
+  get(name: string): Race | undefined;
+  getCheapestEmbassy(): string;
+  getMarkerCap(): number;
+  onLeavingIW(): void;
+  getResourceTradeChance(sellOptions: SellOptions, race: Race): number;
+  getSpiceTradeChance(race: Race): number;
+}
+
+interface VillageManager extends TabManager {
+  getKittens(): number;
+  updateResourceProduction(): void;
+  resetState(): void;
+  updateHappines(): void;
+  update(): void;
+  getResProduction(): Record<string, number>;
+  getResConsumption(): Record<string, number>;
+  /** KittenSim instance (js/village.js); owns the kitten array. */
+  sim: KittenSim;
+  maxKittens: number;
+  calculateKittensPerTick(): number;
+  getFreeKittens(): number;
+  /** Leader bonus for `trait` (a Trait name); computed from the live leader, ignoring defaultObject. */
+  getEffectLeader(trait: string, defaultObject?: number): number;
+  huntAll(event?: Event): void;
+  getHappinessFromKarma(): number;
+  getUnhappiness(): number;
+  getEnvironmentEffect(): number;
+  getOverpopulation(): number;
+  happiness: number;
+  map: VillageMap;
+  /** Metadata lookup; undefined when the id is unknown (getMeta falls through). */
+  getBiome(biomeId: string): Biome | undefined;
+  /** Null when the village has no leader (village.js keeps leader: null). */
+  leader: GamePop | null;
+  getStyledName(kitten: GamePop, isLeaderPanel: boolean): string;
+  /** Metadata lookup; undefined when the job name is unknown. */
+  getJob(jobName: string): Job | undefined;
+  loadoutController: LoadoutController;
+  jobs: Job[];
+}
+
+/** The village loadout list holder (js/village.js LoadoutController). */
+interface LoadoutController {
+  loadouts: Loadout[];
+  toggleDefaultLoadouts(): void;
+}
+
+/**
+ * The kitten simulation on VillageManager (js/village.js KittenSim). The
+ * index signature is deliberate: kitten logic reads many ad-hoc fields.
+ */
+interface KittenSim {
+  kittens: GamePop[];
+  maxKittens: number;
+  nextKittenProgress: number;
+  sortKittensByExp(): void;
+  sortKittensByFavorite(): void;
+  [key: string]: unknown;
+}
+
+interface CalendarManager {
+  festivalDays: number;
+  daysPerSeason: number;
+  ticksPerDay: number;
+  getCurSeason(): Season;
+  getCurSeasonTitle(): string;
+  getCurSeasonTitleShorten(): string;
+  getWeatherMod(res: GameResource): number;
+  cycleEffectsBasics(effects: object, buildingName: string): void;
+  cycleEffectsFestival(effects: object): void;
+  resetState(): void;
+  update(): void;
+  tick(): void;
+  /** Plain class, not a TabManager subclass: owns its own blob accessors. */
+  save(saveData: SaveData): void;
+  load(saveData: SaveData): void;
+  cryptoPrice: number;
+  seasonsPerYear: number;
+  day: number;
+  year: number;
+}
+
+interface PrestigeManager extends TabManager {
+  perks: UpgradeMetadata[];
+  getPerk(perkId: string): UpgradeMetadata;
+  getParagonProductionRatio(): number;
+}
+
+interface UIManager {
+  render(): void;
+  isEffectMultiplierEnabled(): boolean;
+  checkForUpdates(): void;
+  defaultSchemes: string[];
+  resetConsole(): void;
+  updateOptions(): void;
+  renderFilters(): void;
+  /** UI state persists straight to localStorage; the save blob is not involved. */
+  save(): void;
+  load(): void;
+  saveExport(encodedData: string, rawData?: SaveData): void;
+  update(): void;
+  displayAutosave(): void;
+  formatStackRow(label: string, value: string): string;
+  unlockScheme(name: string): void;
+  onLoad(): void;
+  confirm(
+    title: string,
+    message: string,
+    callbackOk: () => void,
+    callbackCancel?: () => void,
+  ): void;
+  zoomUp(): void;
+  zoomDown(): void;
+}
+
+interface ResourceManager extends TabManager {
+  energyProd: number;
+  energyCons: number;
+  energyWinterProd: number;
+  getEnergyDelta(): number;
+  showHiddenResources: boolean;
+  resources: GameResource[];
+  getPseudoResources(): GameResource[];
+  get(name: string): GameResource;
+  /** True when the stock covers `amount` batches of every price. */
+  hasRes(prices: ResourcePrice[], amount?: number): boolean;
+  isNormalCraftableResource(resource: GameResource): boolean;
+  setResourceIsHidden(resName: string, hide: boolean): void;
+  isStorageLimited(prices: ResourcePrice[]): boolean;
+  payPrices(prices: ResourcePrice[]): void;
+  addResEvent(resName: string, amount: number): void;
+  addResMaxRatios(res: GameResource, effectValue: number): number;
+  /** Scales *Max effects by barn/warehouse ratios; returns a new record. */
+  addBarnWarehouseRatio(
+    effects: Record<string, number>,
+  ): Record<string, number>;
+  /** Stores the VillageManager back-reference (js/resources.js only keeps it). */
+  setVillage(villageManager: VillageManager): void;
+  resetState(): void;
+  update(): void;
+  updateMaxValueAll(): void;
+  resConsHackForResTable(): void;
+  getEnergyProductionRatio(): number;
+  getEnergyConsumptionRatio(): number;
+  createResource(name: string): GameResource;
+}
+
+interface BuildingManager extends TabManager {
+  buildingsData: Building[];
+  cathPollution: number;
+  pollutionEffects: Record<string, number>;
+  effectsBase: Record<string, number>;
+  getPollutionLevelBase(): number;
+  getEquilibriumPollution(): number;
+  getPollutionLevel(basePolution?: number): number;
+  cathPollutionPerTick: number;
+  get(name: string): Building;
+  getBuildingExt(name: string): BuildingExt | undefined;
+  update(): void;
+  cacheCathPollutionPerTick(): void;
+}
+
+interface SpaceManager extends TabManager {
+  hideResearched?: boolean;
+  programs: UpgradeMetadata[];
+  /** Flat name list across all planets, rebuilt on update (js/space.js:1082). */
+  spaceBuildingsMap: string[];
+  planets: Planet[];
+  getBuilding(name: string): Building;
+  getPlanet(name: string): Planet;
+  getProgram(name: string): UpgradeMetadata | undefined;
+  update(): void;
+}
+
+/** A named option row in a queue dropdown (also the queue-source shape). */
+interface QueueOptions {
+  name: string;
+  label: string;
+}
+
+/** One queue entry: a (type, name) pair stacked to `value` units. */
+interface QueueItem {
+  name: string;
+  /** Queue source id; one of the queueLabels keys (js/time.js). */
+  type:
+    | "buildings"
+    | "tech"
+    | "upgrades"
+    | "policies"
+    | "embassies"
+    | "religion"
+    | "zebraUpgrades"
+    | "spaceMission"
+    | "spaceBuilding"
+    | "zigguratUpgrades"
+    | "transcendenceUpgrades"
+    | "chronoforge"
+    | "voidSpace";
+  label: string;
+  value: number;
+}
+
+interface QueueItemModel {
+  prices: ResourcePrice[];
+}
+
+/** The controller+model pair a queue item resolves to. */
+interface QueueElementControllerAndModel {
+  controller: unknown;
+  model: QueueItemModel;
+}
+
+interface QueueManager {
+  remove(index: number, amount: number): boolean;
+  pushBack(index: number): void;
+  pushFront(index: number): void;
+  getQueueElementControllerAndModel(
+    item: QueueItem,
+  ): QueueElementControllerAndModel;
+  getQueueElementModel(item: QueueItem): QueueItemModel;
+  getQueueOptions(typeIdState: string): QueueOptions[];
+  queueLength(): number;
+  cap: number;
+  queueSourcesArr: QueueOptions[];
+  toggleAlphabeticalSort(): void;
+  queueItems: QueueItem[];
+  addToQueue(
+    name: string,
+    typeIdState: string,
+    label: string,
+    e: React.MouseEvent<Element, MouseEvent>,
+  ): void;
+  alphabeticalSort: boolean | undefined;
+}
+
+interface TimeManager extends TabManager {
+  queue: QueueManager;
+  isAccelerated: boolean;
+  heat: number;
+  /** Which shatter path to simulate (0 = direct, 1 = group cycles). */
+  testShatter: number;
+  updateQueue(): void;
+  update(): void;
+  gainTemporalFlux(timestamp: number): void;
+  /** Void-space upgrade lookup; undefined when the id is unknown. */
+  getVSU(id: string): UpgradeMetadata | undefined;
+  /** Chronoforge upgrade lookup; undefined when the id is unknown. */
+  getCFU(id: string): UpgradeMetadata | undefined;
+  chronoforgeUpgrades: UpgradeMetadata[];
+  voidspaceUpgrades: UpgradeMetadata[];
+}
+
+interface VillageTab {
+  getVillageTitle(): string;
+  visible: boolean;
+  evaluateLocks(): boolean;
+  updateTab(): void;
+}
+
+/** One line of a resource breakdown tooltip (game.js). */
+interface ResStackEntry {
+  name: string;
+  type: string;
+  value: number;
+  /** Keeps a zero/empty line visible in the breakdown. */
+  forceDisplay?: boolean;
+}
+
+/**
+ * A resource breakdown, as consumed by game.js's processResourcePerTickStack.
+ * Entries nest: an element that is itself an array is rendered as an
+ * indented sub-stack.
+ */
+type ResStack = (ResStackEntry | ResStack)[];
+
+/**
+ * Display metadata for one effect. Every field is optional - a bare
+ * `{title: ...}` is a valid meta, and getEffectMeta falls back to exactly that.
+ * `type` is the full set emitted by effectMeta() and the statics table;
+ * `calculation` marks effects that bypass proportional (LDR) scaling.
+ */
+interface EffectMeta {
+  title?: string;
+  resName?: string;
+  type?:
+    | "ratio"
+    | "fixed"
+    | "perTick"
+    | "perDay"
+    | "perYear"
+    | "hidden"
+    | "energy"
+    | "integerRatio";
+  calculation?: "nonProportional";
+}
+
+/**
+ * A parsed save blob. Every manager owns a top level key and is free to put
+ * whatever it likes under it; the values are the save file's own JSON, so
+ * they index as any. `saveVersion` is the only field game.js itself reads.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SaveData = { saveVersion?: number } & Record<string, any>;
+
+/** One undoable game action, as recorded by UndoChange#addEvent. */
+interface UndoEvent {
+  managerId: string;
+  data: unknown;
+  description: string;
+}
+
+/**
+ * A recurring callback registered with Timer#addEvent. `phase` counts down
+ * once per tick; the handler fires and the phase resets when it reaches zero.
+ */
+interface TimerEvent {
+  handler: () => void;
+  frequency: number;
+  phase: number;
+}
+
+/** Per-frame render timing counters, also declared by game.js's load path. */
+interface FpsDetails {
+  ms: number;
+  avg: number;
+  avg0: number;
+  avg1: number;
+  avg2: number;
+  avg3: number;
+  avg4: number;
+}
+
+interface GamePage {
+  devMode: boolean;
+  /** Append a message to the game log. */
+  msg(message: string, type?: string, tag?: string, noBullet?: boolean): void;
+  server: Server;
+  telemetry: Telemetry;
+  lastBackup: number;
+  villageTab: VillageTab;
+  isLocalhost: boolean;
+  /** Per-frame render timing. */
+  fps: FpsDetails;
+  /** Per-tick refresh hook for the shared #tooltip, set by UIUtils.attachTooltip. */
+  tooltipUpdateFunc: (() => void) | null;
+  /** The node the shared #tooltip is currently attached to. */
+  tooltipOwnerDomNode: HTMLElement | null;
+  /** Names of the prices of the currently selected building. */
+  getRequiredResources(selectedBuilding: Building | null): string[];
+  selectedBuilding: Building | null;
+  /** Cached global effect value, 0 when absent. */
+  getEffect(effectName: string): number;
+  getEffectDisplayParams(
+    effectName: string,
+    effectValue: number | undefined,
+    showIfZero: boolean,
+  ): EffectDisplayParams | null;
+  /** True while a read-only save preview is on screen. */
+  isReadOnly(): boolean;
+  getFeatureFlag(flagId: string): boolean;
+  science: ScienceManager;
+  challenges: ChallengesManager;
+  prestige: PrestigeManager;
+  /** True while the iron-will challenge is running (no kittens, no housing). */
+  ironWill: boolean;
+  /** Whether the per-challenge effects panels are shown. */
+  detailedChallengeInfo?: boolean;
+  /** Seeded PRNG (0..maxExclusive). */
+  rand(maxExclusive: number): number;
+  upgrade(list: Record<string, string[]>): void;
+  /** Unlocks buildings/techs/etc by type-keyed name lists; mutates metadata. */
+  unlock(list: Record<string, string[]>): void;
+  religion: ReligionManager;
+  winterCatnipPerTick: number;
+  /** Send all kittens without a job hunting; consumes catpower. */
+  huntAll(event: Event): void;
+  sacrificeAllUnicorns(event: Event): void;
+  /** Move praised faith into the worship pool. */
+  praise(event: Event): void;
+  getResCraftRatio(name: string): number;
+  /** Craft `value` batches of the resource, paying prices. */
+  craft(resName: string, value: number): void;
+  /** Craft as many batches as the stock affords. */
+  craftAll(resName: string): void;
+  opts: GameOptions;
+
+  workshop: WorkshopManager;
+  diplomacy: DiplomacyManager;
+  village: VillageManager;
+  calendar: CalendarManager;
+  ui: UIManager;
+  resPool: ResourceManager;
+  bld: BuildingManager;
+  space: SpaceManager;
+  time: TimeManager;
+  stats: StatsManager;
+  achievements: AchievementsManager;
+
+  /** Attach the shared per-tick resource tooltip to a rendered row cell. */
+  attachResourceTooltip(container: HTMLElement, resRef: GameResource): void;
+  getResourcePerTick(resName: string, withConversion: boolean): number;
+  getTicksPerSecondUI(): number;
+  getResourcePerTickConvertion(resName: string): number;
+  getDisplayValueExt(
+    value: number,
+    prefix?: boolean,
+    usePerTickHack?: boolean,
+    precision?: number,
+    postfix?: boolean,
+  ): string;
+  getResourcePerDay(resName: string): number;
+  getResourceOnYearProduction(resName: string): number;
+  toDisplayPercentage(
+    percentage: number,
+    precision?: number,
+    precisionFixed?: boolean,
+  ): string;
+}
+
+/** The booted game (implicit global from index.html's initGame). */
+declare const game: GamePage;
+declare const gamePage: GamePage;

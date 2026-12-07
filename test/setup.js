@@ -139,11 +139,25 @@ try {
   require("../src/math.ts");
   require("../game");
   require("../js/ui");
-  require("../js/toolbar");
 
   jest.spyOn(global.console, "log").mockImplementation(() => jest.fn());
   jest.spyOn(global.console, "trace").mockImplementation(() => jest.fn());
   jest.spyOn(global.console, "warn").mockImplementation(() => jest.fn());
+  global.UIUtils = {
+    attachTooltip: jest.fn(),
+    hideTooltip: jest.fn(),
+  };
+  global.ButtonModernHelper = {
+    getSellTooltip: jest.fn(),
+    getTooltipHTML: jest.fn(),
+    renderPrices: jest.fn(),
+    _renderPriceLine: jest.fn(),
+    renderEffects: jest.fn(),
+  };
+  global.EmbassyButtonHelper = {
+    getTooltipHTML: jest.fn(),
+    renderResourceChances: jest.fn(),
+  };
 } catch (e) {
   console.log("oh no big error");
   console.error(e);

@@ -1,3 +1,7 @@
+/* global
+    WStatsTab
+*/
+
 dojo.declare(
   "classes.managers.StatsManager",
   com.nuclearunicorn.core.TabManager,
@@ -214,6 +218,22 @@ dojo.declare(
       }
     },
 
+    update: function () {
+      var groups = [this.stats, this.statsCurrent];
+      for (var g = 0; g < groups.length; g++) {
+        var group = groups[g];
+        for (var i in group) {
+          var stat = group[i];
+          if (stat.calculate) {
+            stat.val = stat.calculate(this.game);
+          }
+          if (stat.val != 0) {
+            stat.unlocked = true;
+          }
+        }
+      }
+    },
+
     unlockAll: function () {
       for (var i in this.statsCurrent) {
         this.statsCurrent[i].unlocked = true;
@@ -226,81 +246,8 @@ dojo.declare(
 );
 
 class StatsTab extends com.nuclearunicorn.game.ui.tab {
-  constructor() {
-    // dojo chained the subclass ctor into the base with the SAME arguments,
-    // so the base ctor still received (opts, game) and set tabName/tabId.
-    // Forward everything to preserve that behavior.
-    super(...arguments);
-    this.container = null;
-  }
-
-  render(content) {
-    this.container = content;
-
-    this.update();
-  }
-
-  update() {
-    dojo.empty(this.container);
-
-    for (const idx in this.game.stats.statGroups) {
-      const statGroup = this.game.stats.statGroups[idx];
-
-      dojo.create(
-        "h1",
-        {
-          innerHTML: statGroup.title,
-        },
-        this.container,
-      );
-
-      const stats = statGroup.group;
-      const table = dojo.create(
-        "table",
-        { class: "statTable" },
-        this.container,
-      );
-
-      for (const i in stats) {
-        const stat = stats[i];
-
-        if (stat.calculate) {
-          stat.val = stat.calculate(this.game);
-        }
-
-        if (stat.val != 0) {
-          stat.unlocked = true;
-        }
-
-        if (stat.name == "totalResets") {
-          stat.val++;
-        }
-
-        const tr = dojo.create("tr", null, table);
-        dojo.create(
-          "td",
-          {
-            innerHTML: stat.unlocked ? stat.title : "???",
-          },
-          tr,
-        );
-        dojo.create(
-          "td",
-          {
-            innerHTML: stat.unlocked
-              ? typeof stat.val == "number"
-                ? this.game.getDisplayValueExt(stat.val)
-                : stat.val
-              : "",
-          },
-          tr,
-        );
-
-        if (stat.name == "totalResets") {
-          stat.val--;
-        }
-      }
-    }
+  render(container) {
+    createRoot(container).render($r(WStatsTab, { game: this.game }));
   }
 }
 

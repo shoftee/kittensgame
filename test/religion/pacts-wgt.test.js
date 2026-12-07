@@ -6,8 +6,6 @@ import { classes, com } from "../helpers/namespaces";
 import { createFakeGame } from "../helpers/fake-game";
 import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
-global.UIUtils = { attachTooltip: jest.fn(), hideTooltip: jest.fn() };
-
 const newPacts = () => [
   {
     name: "pactOfCleansing",

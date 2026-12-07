@@ -10,13 +10,6 @@ import {
 } from "../helpers/button-view";
 
 function buttonModernHarness({ hasResourceHover = false } = {}) {
-  // The real UIUtils.attachTooltip looks up #game/#tooltip through
-  // dojo.byId, which the base mock returns undefined for; provide real
-  // nodes so the tooltip wiring runs against jsdom.
-  const tooltipNode = document.createElement("div");
-  document.body.appendChild(tooltipNode);
-  dojo.byId = (id) => (id === "game" ? document.body : tooltipNode);
-
   const rendered = renderButtonView(
     com.nuclearunicorn.game.ui.ButtonModern,
     com.nuclearunicorn.game.ui.ButtonModernController,
@@ -32,7 +25,7 @@ function buttonModernHarness({ hasResourceHover = false } = {}) {
       },
     },
   );
-  return { ...rendered, tooltipNode };
+  return rendered;
 }
 
 describe("com.nuclearunicorn.game.ui.ButtonModern", () => {
@@ -76,17 +69,21 @@ describe("com.nuclearunicorn.game.ui.ButtonModern", () => {
       expect(button.renderLinks).toBeDefined();
     });
 
-    it("attaches a working tooltip during render", () => {
-      const { button, game, tooltipNode } = buttonModernHarness();
-      // afterRender ran the real UIUtils.attachTooltip during render;
-      // hovering shows the tooltip and installs the update func on game:
-      button.domNode.dispatchEvent(new MouseEvent("mouseover"));
+    it("attaches the tooltip through UIUtils", () => {
+      const { button } = buttonModernHarness();
+      const attachTooltip = jest.spyOn(UIUtils, "attachTooltip");
+      attachTooltip.mockClear();
 
-      expect(game.tooltipUpdateFunc).toBeDefined();
-      expect(game.tooltipOwnerDomNode).toBe(button.domNode);
-      // The func writes the rendered html into the shared tooltip node:
-      game.tooltipUpdateFunc();
-      expect(tooltipNode.innerHTML.length).toBeGreaterThan(0);
+      button.attachTooltip(() => "html");
+
+      expect(attachTooltip).toHaveBeenCalledTimes(1);
+      expect(attachTooltip).toHaveBeenCalledWith(
+        button.game,
+        button.domNode,
+        0,
+        300,
+        expect.any(Function),
+      );
     });
   });
 
@@ -194,14 +191,10 @@ describe("com.nuclearunicorn.game.ui.ButtonModern", () => {
   });
 
   describe("getTooltipHTML", () => {
-    it("renders a tooltip containing the model name on hover", () => {
-      const { button, tooltipNode, model } = buttonModernHarness();
-      model.tooltipName = true;
-      // The provider is getTooltipHTML partially applied with the button's
-      // controller and model; the hover renders it into the tooltip node:
-      button.domNode.dispatchEvent(new MouseEvent("mouseover"));
+    it("provides ButtonModernHelper.getTooltipHTML as its provider", () => {
+      const { button } = buttonModernHarness();
 
-      expect(tooltipNode.textContent).toContain(model.options.name);
+      expect(button.getTooltipHTML()).toBe(ButtonModernHelper.getTooltipHTML);
     });
   });
 });

@@ -1,7 +1,3 @@
-/* global
-	WChiral
-*/
-
 /**
  * Behold the bringer of light!
  */

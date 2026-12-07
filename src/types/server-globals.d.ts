@@ -53,6 +53,10 @@ interface Server {
   /** Download the save and overwrite the local game with it. */
   loadSave(guid: string): void;
   syncSaveData(): JqXhrLike<CloudSave[]>;
+  /** POST /kgnet/chiral/game/command/; no-op in read-only mode. */
+  sendCommand(command: string): void;
+  /** Last chiral client response, rendered by the terminal UI. */
+  chiral?: string;
 }
 
 interface Telemetry {

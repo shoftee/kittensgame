@@ -12,36 +12,6 @@
  */
 
 /**
- * One line of a resource breakdown tooltip.
- * @typedef {{name: any, type: string, value: any, forceDisplay?: boolean}} ResStackEntry
- */
-/**
- * A resource breakdown, as consumed by `processResourcePerTickStack`. Entries
- * nest: an element that is itself an array is rendered as an indented sub-stack.
- * @typedef {(ResStackEntry | ResStack)[]} ResStack
- */
-/**
- * Display metadata for one effect. Every field is optional - a bare `{title: ...}`
- * is a valid meta, and `getEffectMeta` falls back to exactly that.
- * @typedef {{title?: string, resName?: string, type?: string, calculation?: string}} EffectMeta
- */
-/**
- * A parsed save blob. Every manager owns a top level key and is free to put
- * whatever it likes under it, so this stays an open record; `saveVersion` is the
- * only field game.js itself reads.
- * @typedef {{saveVersion?: number} & Record<string, any>} SaveData
- */
-/**
- * One undoable game action, as recorded by `UndoChange#addEvent`.
- * @typedef {{managerId: string, data: any, description: string}} UndoEvent
- */
-/**
- * A recurring callback registered with `Timer#addEvent`. `phase` counts down once
- * per tick; the handler fires and the phase resets when it reaches zero.
- * @typedef {{handler: () => void, frequency: number, phase: number}} TimerEvent
- */
-
-/**
  * dojo.declare hands back a constructor *value*, not a TypeScript class, so the
  * bare name cannot be used in a type position. These aliases give each captured
  * class an instance type under the same name - the type and the var live in
@@ -2458,8 +2428,8 @@ class GamePage {
     this.id = containerId;
 
     // fps breakdows of a render cycle
-    /** @type {Record<string, number>} */
-    this.fps = {};
+    /** @type {FpsDetails} */
+    this.fps = { ms: 0, avg: 0, avg0: 0, avg1: 0, avg2: 0, avg3: 0, avg4: 0 };
     /** @type {any[]} */
     this.tabs = [];
     /** @type {any[]} */
@@ -4777,6 +4747,7 @@ class GamePage {
     this.religion.update();
     this.space.update();
     this.challenges.update();
+    this.stats.update();
 
     /*for (i in this.managers){
 		 if (this.managers[i].update){

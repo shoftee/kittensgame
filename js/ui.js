@@ -1,10 +1,3 @@
-/* global
-    WLeftPanel
-    WMidPanel
-    WToolbar,
-    WQueue
-*/
-
 /**
  * dojo bridge for react components, use this sparringly
  * (TODO: consider using HOC for boilerplate like)

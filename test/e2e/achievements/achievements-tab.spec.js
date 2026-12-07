@@ -2,7 +2,7 @@
 // These exercise the REAL DOM rendering paths: AchievementsPanel, BadgesPanel, and AchTab.
 // Pure game-state logic tests belong in test/achievements.test.js (unit tests).
 const { test, expect } = require("@playwright/test");
-const { loadGame, interceptCoinGecko, observeErrors } = require("./helpers");
+const { loadGame, interceptCoinGecko, observeErrors } = require("../helpers");
 
 // Unlock an achievement to make the Achievements tab visible.
 async function unlockAchievement(page) {
@@ -96,10 +96,10 @@ test.describe("Achievements e2e", () => {
   test("Achievements header shows correct counts", async ({ page }) => {
     await setupAchievementsTab(page);
 
-    // Check achievements header exists and shows count (first panelContainer)
-    const header = page.locator(
-      ".tabInner.Achievements .panelContainer:first-child .achievement-header",
-    );
+    // Check achievements header exists and shows count (first header block)
+    const header = page
+      .locator(".tabInner.Achievements .achievement-header")
+      .filter({ hasText: "Achievements:" });
     await expect(header).toBeVisible();
 
     // Header should show "1 out of 26" (1 unlocked, 26 total ethical achievements)
@@ -107,7 +107,7 @@ test.describe("Achievements e2e", () => {
   });
 
   test.afterEach(() => {
-    const { expectNoRealErrors } = require("./helpers");
+    const { expectNoRealErrors } = require("../helpers");
     expectNoRealErrors(consoleErrors);
   });
 });

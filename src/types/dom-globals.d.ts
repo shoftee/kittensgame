@@ -8,24 +8,6 @@ declare global {
   const subscribe: (topic: string, fn: (game: unknown) => void) => unknown;
   const unsubscribe: (handle: unknown) => void;
 
-  const UIUtils: {
-    attachTooltip: (
-      game: Game,
-      container: HTMLElement,
-      top?: number,
-      left?: number,
-      htmlProvider?: () => string,
-    ) => void;
-  };
-
-  const ButtonModernHelper: {
-    getTooltipHTML: (controller: unknown, model: unknown) => string;
-  };
-
-  const EmbassyButtonHelper: {
-    getTooltipHTML: (controller: unknown, model: unknown) => string;
-  };
-
   /** React.createElement, re-exposed by src/react.ts for classic call sites. */
   const $r: typeof React.createElement;
 }

@@ -7,12 +7,6 @@ import { classes, com } from "../helpers/namespaces";
 import { createFakeGame } from "../helpers/fake-game";
 import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
-global.UIUtils = {
-  // Invoke the tooltip builder immediately so its branches are covered here.
-  attachTooltip: jest.fn((_game, _el, _x, _y, builder) => builder()),
-  hideTooltip: jest.fn(),
-};
-
 const newBiomes = () => [
   {
     name: "village",
@@ -283,13 +277,9 @@ describe("classes.village.ui.WMapOverview", () => {
     game.village.map.currentBiome = "forest";
     sut.render(document.createElement("div"));
 
-    // attachTooltip is stubbed to invoke the builder immediately; this
-    // widget attaches exactly one tooltip, the explorer one (use the last
-    // call since the mock accumulates across tests):
-    const builder =
-      UIUtils.attachTooltip.mock.calls[
-        UIUtils.attachTooltip.mock.calls.length - 1
-      ][4];
+    const builder = UIUtils.attachTooltip.mock.calls.find(
+      (call) => call[1] === sut.explorerLeftDiv,
+    )[4];
     expect(builder()).toBe("Hit chance: 42%<br>Dodge chance: 58%");
   });
 
@@ -306,10 +296,9 @@ describe("classes.village.ui.WMapOverview", () => {
     }));
     sut.render(document.createElement("div"));
 
-    const builder =
-      UIUtils.attachTooltip.mock.calls[
-        UIUtils.attachTooltip.mock.calls.length - 1
-      ][4];
+    const builder = UIUtils.attachTooltip.mock.calls.find(
+      (call) => call[1] === sut.explorerLeftDiv,
+    )[4];
     expect(builder()).toBe("You are currently not in combat");
   });
 

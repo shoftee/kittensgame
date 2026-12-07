@@ -49,10 +49,6 @@ beforeEach(() => {
   game = sim.makeGame();
   game.opts.usePercentageConsumptionValues = false;
 
-  // The tooltip wiring (UIUtils/dojo) is browser-only and covered by e2e;
-  // stub it so the mount-time effect is a no-op here.
-  global.UIUtils = { attachTooltip: jest.fn(), hideTooltip: jest.fn() };
-
   // catnip funds the wood craft; resPool prices flow through the real
   // getCraftPrice (scaled by upgrades, of which a fresh game has none).
   game.resPool.get("catnip").value = 100000;

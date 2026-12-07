@@ -1,4 +1,4 @@
-// Unit tests for classes.managers.StatsManager and classes.tab.StatsTab.
+// Unit tests for classes.managers.StatsManager.
 import { classes } from "../helpers/namespaces";
 import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
@@ -134,8 +134,13 @@ describe("classes.managers.StatsManager", () => {
   test("getStat returns undefined for unknown stat", () => {
     const game = newGame();
     const manager = new classes.managers.StatsManager(game);
+    const consoleError = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
 
     expect(manager.getStat("nonexistent")).toBeUndefined();
+    expect(consoleError).toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 
   test("getStatCurrent calls calculate function if present", () => {
@@ -174,147 +179,5 @@ describe("classes.managers.StatsManager", () => {
 
     expect(manager.stats[0].unlocked).toBe(true);
     expect(manager.statsCurrent[0].unlocked).toBe(true);
-  });
-});
-
-describe("classes.tab.StatsTab", () => {
-  let restoreDojo;
-
-  beforeEach(() => {
-    restoreDojo = installDojoStubs("create", "empty");
-  });
-
-  afterEach(() => {
-    restoreDojo();
-  });
-
-  const newGame = () => ({
-    id: "fake-game",
-    stats: {
-      statGroups: [
-        {
-          group: [
-            {
-              name: "totalKittens",
-              title: "Total Kittens",
-              val: 10,
-              unlocked: true,
-            },
-            {
-              name: "kittensDead",
-              title: "Kittens Dead",
-              val: 0,
-              unlocked: true,
-            },
-          ],
-          title: "All Stats",
-        },
-        {
-          group: [
-            {
-              name: "totalTrades",
-              title: "Total Trades",
-              val: 5,
-              unlocked: true,
-              calculate: null,
-            },
-          ],
-          title: "Current Stats",
-        },
-      ],
-    },
-    getDisplayValueExt: (val) => String(val),
-    calendar: { year: 100 },
-  });
-
-  test("is registered under its dotted path", () => {
-    expectRegistered("classes.tab.StatsTab");
-  });
-
-  test("constructor does not store tabName (current implementation)", () => {
-    const tab = new classes.tab.StatsTab("statsTab");
-    // The constructor is empty: constructor: function (tabName) {}
-    expect(tab.tabName).toBeUndefined();
-  });
-
-  test("render stores container and calls update", () => {
-    const game = newGame();
-    const tab = new classes.tab.StatsTab("statsTab");
-    tab.game = game;
-    const container = document.createElement("div");
-
-    tab.render(container);
-
-    expect(tab.container).toBe(container);
-    expect(container.children.length).toBeGreaterThan(0);
-  });
-
-  test("update renders stat groups with tables", () => {
-    const game = newGame();
-    const tab = new classes.tab.StatsTab("statsTab");
-    tab.game = game;
-    const container = document.createElement("div");
-    tab.container = container;
-
-    tab.update();
-
-    // Should have h1 for each group + table for each group
-    expect(container.children.length).toBe(4); // h1, table, h1, table
-    expect(container.children[0].tagName).toBe("H1");
-    expect(container.children[1].tagName).toBe("TABLE");
-    expect(container.children[2].tagName).toBe("H1");
-    expect(container.children[3].tagName).toBe("TABLE");
-  });
-
-  test("update shows unlocked stats regardless of value", () => {
-    const game = newGame();
-    const tab = new classes.tab.StatsTab("statsTab");
-    tab.game = game;
-    const container = document.createElement("div");
-    tab.container = container;
-
-    // kittensDead has val: 0 but unlocked: true, so it WILL create a row
-    tab.update();
-
-    const table = container.children[1]; // first table
-    const rows = table.querySelectorAll("tr");
-    // Both totalKittens (val=10) and kittensDead (val=0, unlocked=true) create rows
-    expect(rows.length).toBe(2);
-  });
-
-  test("update handles calculate function in stats", () => {
-    const game = newGame();
-    let calculateCalled = false;
-    game.stats.statGroups[1].group[0].calculate = (_g) => {
-      calculateCalled = true;
-      return 42;
-    };
-
-    const tab = new classes.tab.StatsTab("statsTab");
-    tab.game = game;
-    const container = document.createElement("div");
-    tab.container = container;
-
-    tab.update();
-
-    expect(calculateCalled).toBe(true);
-  });
-
-  test("update increments and decrements totalResets for display", () => {
-    const game = newGame();
-    game.stats.statGroups[0].group = [
-      { name: "totalResets", title: "Total Resets", val: 5, unlocked: true },
-    ];
-
-    const tab = new classes.tab.StatsTab("statsTab");
-    tab.game = game;
-    const container = document.createElement("div");
-    tab.container = container;
-
-    tab.update();
-
-    const table = container.children[1];
-    const td = table.querySelector("td:last-child");
-    expect(td.innerHTML).toBe("6"); // incremented for display
   });
 });

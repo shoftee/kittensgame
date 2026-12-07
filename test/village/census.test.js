@@ -6,11 +6,6 @@
 import { classes } from "../helpers/namespaces";
 import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
-// core.js's UIUtils global is not reachable under the jest dojo mock; the
-// census government view attaches the exp tooltip through it, so stub the
-// surface the test can observe (the provider registration).
-global.UIUtils = { attachTooltip: jest.fn(), hideTooltip: jest.fn() };
-
 function kitten(overrides = {}) {
   return {
     name: "mittens",
@@ -482,7 +477,6 @@ describe("classes.ui.village.Census", () => {
 
       census.renderGovernment(document.createElement("div"));
 
-      // The hitched provider is the last call to UIUtils.attachTooltip:
       const providerCall = global.UIUtils.attachTooltip.mock.calls.at(-1);
       const provider = providerCall[4];
       const html = provider();

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import WToolbarIconContainer from "./WToolbarIconContainer";
 
 interface WToolbarIconsProps {
-  game: Game;
+  game: GamePage;
 }
 
 // The shared #tooltip consumes raw HTML strings (core.js UIUtils), so each

@@ -7,13 +7,6 @@ import { classes } from "../helpers/namespaces";
 import { createFakeGame } from "../helpers/fake-game";
 import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
-global.UIUtils = {
-  // The real attachTooltip defers the tooltip builder until hover; invoke it
-  // immediately so the tooltip-content branches are covered here.
-  attachTooltip: jest.fn((_game, _el, _x, _y, builder) => builder()),
-  hideTooltip: jest.fn(),
-};
-
 const newWidgetHarness = (overrides = {}) => {
   const game = createFakeGame({
     resPool: {

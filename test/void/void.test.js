@@ -93,8 +93,13 @@ describe("classes.managers.VoidManager", () => {
   test("getVU returns undefined for unknown upgrade", () => {
     const game = newGame();
     const manager = new classes.managers.VoidManager(game);
+    const consoleError = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
 
     expect(manager.getVU("nonexistent")).toBeUndefined();
+    expect(consoleError).toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 });
 

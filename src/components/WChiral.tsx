@@ -114,7 +114,7 @@ const WTerminal: React.FC<WTerminalProps> = ({ onSubmit }) => {
   );
 };
 
-const WChiral: React.FC<{ game: typeof game }> = ({ game: g }) => {
+const WChiral: React.FC<{ game: GamePage }> = ({ game }) => {
   const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
 
   React.useEffect(() => {
@@ -125,15 +125,15 @@ const WChiral: React.FC<{ game: typeof game }> = ({ game: g }) => {
   }, []);
 
   const sendCommand = (command: string) => {
-    g.server.sendCommand(command);
+    game.server.sendCommand(command);
   };
 
-  const fr = g.space.getPlanet("furthestRing");
+  const fr = game.space.getPlanet("furthestRing");
   if (!fr.reached) {
     return null;
   }
 
-  if (g.server.userProfile) {
+  if (game.server.userProfile) {
     return (
       <div>
         <div className="row">
@@ -141,7 +141,9 @@ const WChiral: React.FC<{ game: typeof game }> = ({ game: g }) => {
         </div>
         <div className="row">666 nodes online</div>
         <div className="row">
-          <pre style={{ whiteSpace: "pre-wrap" }}>{g.server.chiral || ">"}</pre>
+          <pre style={{ whiteSpace: "pre-wrap" }}>
+            {game.server.chiral || ">"}
+          </pre>
         </div>
         <div className="row">
           <WTerminal onSubmit={sendCommand} />

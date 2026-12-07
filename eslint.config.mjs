@@ -54,6 +54,7 @@ export default tseslint.config(
         dojo: "readonly",
         React: "readonly",
         ReactDOM: "readonly",
+        createRoot: "readonly",
         $: "readonly",
         jQuery: "readonly",
 
@@ -64,7 +65,19 @@ export default tseslint.config(
         $r: "readonly",
         i18nLang: "writable",
         UIUtils: "writable",
-        ButtonModernHelper: "writable",
+        ButtonModernHelper: "readonly",
+        EmbassyButtonHelper: "readonly",
+
+        // Ported React components exposed on window by src/components/*
+        WLeftPanel: "readonly",
+        WMidPanel: "readonly",
+        WToolbar: "readonly",
+        WQueue: "readonly",
+        WChiral: "readonly",
+        WStatsTab: "readonly",
+        WAchievementsTab: "readonly",
+        WChallengesTab: "readonly",
+        WButton: "readonly",
 
         config: "readonly",
         newrelic: "readonly",

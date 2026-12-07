@@ -44,6 +44,7 @@ interface JqXhrLike<T = any> {
 /** jQuery 3.6 (lib/jQuery.js), typed at the call sites the port uses. */
 interface JQueryGlobal {
   (el: Window | HTMLElement | string): JQueryNode;
+  (selector: string): JQueryNode;
   Deferred(): any;
   ajax<T = any>(settings: JQueryAjaxSettings): JqXhrLike<T>;
   extend(bool, any, any);
@@ -57,7 +58,14 @@ interface JQueryNode {
   attr(key: string, value: any): void;
   is(selector: string): boolean;
   html(html: string): void;
-  animate(...args): any;
+  animate<HTMLElement_1 extends HTMLElement = HTMLElement>(
+    node: HTMLElement_1,
+  ): JQueryNode;
+  animate(
+    props: Record<string, number | string>,
+    duration?: number,
+    complete?: () => void,
+  ): JQueryNode;
   toggle(boolean);
   offset();
   scrollTop();
