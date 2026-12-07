@@ -7,6 +7,8 @@ interface WPanelProps {
   /** Owning tab manager; registers this shell's collapse state on it. */
   manager: TabManager;
   title: string;
+  /** panelData key; defaults to the title. */
+  registerKey?: string;
   /** Renders the `hidden` attribute; the node stays mounted. */
   visible?: boolean;
   children?: React.ReactNode;
@@ -15,10 +17,11 @@ interface WPanelProps {
 const WPanel: React.FC<WPanelProps> = ({
   manager,
   title,
+  registerKey,
   visible = true,
   children,
 }) => {
-  const panel = useRegisteredPanel(manager, title);
+  const panel = useRegisteredPanel(manager, registerKey ?? title);
   const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
 
   const toggle = () => {

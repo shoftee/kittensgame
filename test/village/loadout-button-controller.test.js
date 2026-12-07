@@ -1,6 +1,8 @@
 // Unit tests for com.nuclearunicorn.game.ui.LoadoutButtonController — the
-// controller behind each loadout button (apply, save, rename, delete, pin).
-// Written test-first to pin behavior before the ES2015 class conversion.
+// controller behind each loadout button (apply action, tooltip description,
+// and the save/rename/delete loadout mutations). The save/rename/delete/pin
+// link models are built by the React view (WLoadoutButton) and covered by
+// e2e; these tests pin the controller-owned behavior.
 import { com } from "../helpers/namespaces";
 import { expectRegistered } from "../helpers/dojo";
 import { createFakeGame } from "../helpers/fake-game";
@@ -62,9 +64,9 @@ describe("com.nuclearunicorn.game.ui.LoadoutButtonController", () => {
     expectRegistered("com.nuclearunicorn.game.ui.LoadoutButtonController");
   });
 
-  it("inherits from ButtonModernController", () => {
+  it("inherits from ButtonController", () => {
     expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonModernController,
+      com.nuclearunicorn.game.ui.ButtonController,
     );
   });
 
@@ -163,114 +165,6 @@ describe("com.nuclearunicorn.game.ui.LoadoutButtonController", () => {
       expect(description).toContain("wood");
       expect(description).toContain("75"); // 3/4
       expect(description).toContain("25"); // 1/4
-    });
-  });
-
-  describe("fetchModel", () => {
-    let loadout;
-    let loadouts;
-
-    beforeEach(() => {
-      loadout = makeLoadout();
-      loadout.saveLoadout = jest.fn();
-      loadout.renameLoadout = jest.fn();
-      loadouts = [loadout];
-      game.village.loadoutController = { loadouts };
-    });
-
-    it("builds save, rename, and delete edit links", () => {
-      const model = controller.fetchModel({ loadout });
-
-      expect(model.editLinks.map((l) => l.id)).toEqual([
-        "save",
-        "rename",
-        "delete",
-      ]);
-    });
-
-    it("save link re-captures the loadout", () => {
-      const model = controller.fetchModel({ loadout });
-
-      model.editLinks.find((l) => l.id === "save").handler();
-
-      expect(loadout.saveLoadout).toHaveBeenCalledWith(true);
-    });
-
-    it("rename link delegates to the loadout", () => {
-      const model = controller.fetchModel({ loadout });
-
-      model.editLinks.find((l) => l.id === "rename").handler();
-
-      expect(loadout.renameLoadout).toHaveBeenCalledTimes(1);
-    });
-
-    it("confirm-accepted delete removes the loadout", () => {
-      game.opts.noConfirm = false;
-      const model = controller.fetchModel({ loadout });
-      const deleteSpy = jest
-        .spyOn(controller, "deleteLoadout")
-        .mockImplementation(() => {});
-
-      const deleteLink = model.editLinks.find((l) => l.id === "delete");
-      deleteLink.handler.call({ game });
-      const onConfirm = game.ui.confirm.mock.calls[0][2];
-      onConfirm();
-
-      expect(deleteSpy).toHaveBeenCalledWith(loadout);
-    });
-
-    it("shows the pin marker for an unpinned loadout and toggles on click", () => {
-      const loadout = makeLoadout({ pinned: false });
-      const model = controller.fetchModel({ loadout });
-
-      expect(model.pinLink.title).toBe("[ ]");
-
-      model.pinLink.handler.call({ game });
-
-      expect(loadout.pinned).toBe(true);
-      expect(game.render).toHaveBeenCalled();
-    });
-
-    it("shows the pin marker for a pinned loadout", () => {
-      const model = controller.fetchModel({
-        loadout: makeLoadout({ pinned: true }),
-      });
-
-      expect(model.pinLink.title).toBe("[v]");
-    });
-
-    it("deletes immediately when noConfirm is on", () => {
-      game.opts.noConfirm = true;
-      const loadout = makeLoadout();
-      const model = controller.fetchModel({ loadout });
-      const deleteSpy = jest
-        .spyOn(controller, "deleteLoadout")
-        .mockImplementation(() => {});
-
-      const deleteLink = model.editLinks.find((l) => l.id === "delete");
-      deleteLink.handler.call({ game });
-
-      expect(game.ui.confirm).not.toHaveBeenCalled();
-      expect(deleteSpy).toHaveBeenCalledWith(loadout);
-    });
-
-    it("asks for confirmation before deleting when noConfirm is off", () => {
-      game.opts.noConfirm = false;
-      const loadout = makeLoadout();
-      const model = controller.fetchModel({ loadout });
-      const deleteSpy = jest
-        .spyOn(controller, "deleteLoadout")
-        .mockImplementation(() => {});
-
-      const deleteLink = model.editLinks.find((l) => l.id === "delete");
-      deleteLink.handler.call({ game });
-
-      expect(game.ui.confirm).toHaveBeenCalledWith(
-        "",
-        expect.stringContaining("my loadout"),
-        expect.any(Function),
-      );
-      expect(deleteSpy).not.toHaveBeenCalled(); // only after user confirms
     });
   });
 

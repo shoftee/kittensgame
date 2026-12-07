@@ -1,6 +1,5 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupBuildingsTest } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const smelterButton = (page) =>
   page
@@ -14,10 +13,8 @@ const smelterRootLink = (page, label) =>
     .first();
 
 test.describe("Building toggle links e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupBuildingsTest(page);
+    await setupBuildingsTest(page);
   });
 
   test("a running togglable building exposes one and batch controls", async ({
@@ -108,9 +105,5 @@ test.describe("Building toggle links e2e", () => {
     }));
     expect(result).toEqual({ on: 0, val: 1 });
     await expect(steamworksButton.locator(".btnTitle .amt")).toHaveText("(1)");
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

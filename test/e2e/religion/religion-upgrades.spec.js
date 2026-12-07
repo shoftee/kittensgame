@@ -3,27 +3,20 @@
 // (religion.faith) has been accumulated for their unlock threshold; buying
 // one pays its resource price and, while transcendence is off, marks the
 // upgrade complete (non-stackable).
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupReligionTest,
   openReligionTab,
   orderOfTheSunPanel,
   panelButton,
 } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const SOLAR_CHANT = "Solar Chant";
 
 test.describe("Religion upgrades", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupReligionTest(page);
+    await setupReligionTest(page);
     await openReligionTab(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("stays hidden until the worship threshold is reached", async ({

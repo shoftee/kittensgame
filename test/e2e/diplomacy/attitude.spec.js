@@ -1,10 +1,5 @@
-const { test, expect } = require("@playwright/test");
-const {
-  setupDiplomacyTest,
-  openTradeTab,
-  unlockRace,
-  expectNoRealErrors,
-} = require("./helpers");
+const { test, expect } = require("../fixtures");
+const { setupDiplomacyTest, openTradeTab, unlockRace } = require("./helpers");
 const { overrideGameEffects } = require("../helpers");
 
 const attitude = (page, raceTitle) =>
@@ -14,10 +9,8 @@ const attitude = (page, raceTitle) =>
     .locator(".title .attitude");
 
 test.describe("Diplomacy attitude markers e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupDiplomacyTest(page);
+    await setupDiplomacyTest(page);
   });
 
   test("marks a standing-negative race hostile", async ({ page }) => {
@@ -54,9 +47,5 @@ test.describe("Diplomacy attitude markers e2e", () => {
       game.render();
     });
     await expect(attitude(page, "Sharks")).toHaveText("now friendly");
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

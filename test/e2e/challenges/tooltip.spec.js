@@ -4,13 +4,8 @@
 // classic path. The Anarchy desc is the desc.new variant (description +
 // "<br>Gain: {0}") and the effect list comes from the challenge's own
 // calculateEffects.
-const { test, expect } = require("@playwright/test");
-const {
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-  loadGame,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 async function openChallengesTab(page) {
   await page.evaluate(() => {
@@ -23,16 +18,8 @@ async function openChallengesTab(page) {
 }
 
 test.describe("challenge button tooltip", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("anarchy: description with gain line and the skill effect", async ({

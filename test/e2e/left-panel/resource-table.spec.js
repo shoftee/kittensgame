@@ -1,7 +1,7 @@
 // E2E: the left-column resource table (WResourceTable) — one test per feature.
 // The table only renders rows for unlocked, visible resources, so each test
 // unlocks a resource via the game API first.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { loadGame, unlockCatnip } = require("../helpers");
 
 const resToggle = (page) =>
@@ -52,17 +52,55 @@ test("edit toggle reveals the resource settings", async ({ page }) => {
   await expect(page.locator("a.link", { hasText: "font-" })).toHaveCount(1);
 });
 
-test("hidden-resources checkbox toggles the game flag", async ({ page }) => {
+test("hidden-resources checkbox reveals hidden resource rows", async ({
+  page,
+}) => {
   await loadGame(page);
+  await unlockCatnip(page);
+  await page.evaluate(() => {
+    game.resPool.get("catnip").visible = false;
+    game.render();
+  });
+
+  const catnipRow = page
+    .locator(".res-table [role='row']", { hasText: "catnip" })
+    .first();
+  await expect(catnipRow).toHaveCount(0);
 
   await gearToggle(page).click();
   const checkbox = page.locator(".res-toggle-hidden input[type='checkbox']");
-  await expect(checkbox).toBeVisible();
-
-  const before = await page.evaluate(() => game.resPool.showHiddenResources);
   await checkbox.click();
-  const after = await page.evaluate(() => game.resPool.showHiddenResources);
-  expect(after).toBe(!before);
+  await page.evaluate(() => game.render());
+
+  await expect(catnipRow).toBeVisible();
+  await expect(catnipRow).toHaveClass(/resHidden/);
+
+  await checkbox.click();
+  await page.evaluate(() => game.render());
+  await expect(catnipRow).toHaveCount(0);
+});
+
+test("hidden-resources checkbox reveals unlocked pseudo resources", async ({
+  page,
+}) => {
+  await loadGame(page);
+  await page.evaluate(() => {
+    game.religion.faith = 10;
+    game.updateCaches();
+    game.update();
+    game.render();
+  });
+
+  const worshipRow = page
+    .locator(".res-table [role='row']", { hasText: "worship" })
+    .first();
+  await expect(worshipRow).toHaveCount(0);
+
+  await gearToggle(page).click();
+  await page.locator(".res-toggle-hidden input[type='checkbox']").click();
+  await page.evaluate(() => game.render());
+
+  await expect(worshipRow).toBeVisible();
 });
 
 test("font size zoom buttons change the ui font size", async ({ page }) => {

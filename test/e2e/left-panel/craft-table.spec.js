@@ -2,7 +2,7 @@
 // WCraftTable returns null until a workshop exists, and its rows only render
 // once a craftable resource and its recipe are unlocked. Tests set up that
 // state via the game API first.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { loadGame, setupCraft } = require("../helpers");
 
 // The craft table's collapse toggle is the second .res-toolbar.left; the

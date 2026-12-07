@@ -2241,7 +2241,7 @@ class GamePage {
     //tab handles, installed by the `tabRegistry` loop in the constructor
     this.bldTab = null;
     this.villageTab = null;
-    this.libraryTab = null;
+    this.scienceTab = null;
     this.workshopTab = null;
     this.diplomacyTab = null;
     this.religionTab = null;
@@ -2492,7 +2492,7 @@ class GamePage {
 
     const tabRegistry = [
       {
-        class: com.nuclearunicorn.game.ui.tab.BuildingsModern,
+        class: com.nuclearunicorn.game.ui.tab.Buildings,
         name: "buildings.tabName",
         id: "Bonfire",
         prop: "bldTab",
@@ -2504,10 +2504,10 @@ class GamePage {
         prop: "villageTab",
       },
       {
-        class: com.nuclearunicorn.game.ui.tab.Library,
+        class: com.nuclearunicorn.game.ui.tab.Science,
         name: "tab.name.science",
         id: "Science",
-        prop: "libraryTab",
+        prop: "scienceTab",
       },
       {
         class: com.nuclearunicorn.game.ui.tab.Workshop,
@@ -3264,7 +3264,7 @@ class GamePage {
     //------------------------------------
 
     this.villageTab.visible = this.villageTab.evaluateLocks();
-    this.libraryTab.visible =
+    this.scienceTab.visible =
       this.bld.get("library").on > 0 ||
       this.science.get("calendar").researched ||
       this.science.get("chronophysics").researched;

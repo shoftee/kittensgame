@@ -1,11 +1,8 @@
 // Shared helpers for the workshop e2e tests.
-const { interceptCoinGecko, observeErrors, loadGame } = require("../helpers");
+const { loadGame } = require("../helpers");
 
 async function setupWorkshopTest(page) {
-  await interceptCoinGecko(page);
-  const consoleErrors = observeErrors(page);
   await loadGame(page);
-  return consoleErrors;
 }
 
 async function pauseGame(page) {

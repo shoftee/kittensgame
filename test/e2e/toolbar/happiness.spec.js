@@ -1,5 +1,5 @@
 // E2E: the toolbar happiness icon and its breakdown tooltip.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { loadGame } = require("../helpers");
 
 const icon = (page) =>

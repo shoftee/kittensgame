@@ -1,13 +1,8 @@
 // E2E: the Void Space panel — visibility gates, the Fix Cryochamber button
 // (including shift/ctrl click modifiers and the global buyType flow), and
 // the void-space upgrade stackable buttons.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 const {
   panel,
   openTimeTab,
@@ -32,16 +27,8 @@ const FIX_LABEL = "Fix Cryochamber";
 const fixButton = (page) =>
   page.locator(".tabInner.Time .btn").filter({ hasText: FIX_LABEL });
 
-let consoleErrors;
-
 test.beforeEach(async ({ page }) => {
-  await interceptCoinGecko(page);
-  consoleErrors = observeErrors(page);
   await loadGame(page);
-});
-
-test.afterEach(() => {
-  expectNoRealErrors(consoleErrors);
 });
 
 test("the voidSpace tech reveals the Void Space panel", async ({ page }) => {
@@ -102,6 +89,30 @@ for (const { id, label, renderOnly } of VSU_LABELS) {
       .toBe(1);
   });
 }
+
+test("chronocontrol renders +/- links that adjust the active count", async ({
+  page,
+}) => {
+  await seedUpgrades(page);
+  await page.evaluate(() => {
+    const meta = game.time.getVSU("chronocontrol");
+    meta.unlocked = true;
+    meta.val = 1;
+    meta.on = 1;
+  });
+  await openTimeTab(page);
+
+  const chronocontrol = panel(page, "Void Space")
+    .locator(".btn.modern")
+    .filter({ hasText: "Chronocontrol" });
+  await expect(chronocontrol.locator(".btnTitle .amt")).toHaveText("(1)");
+
+  await chronocontrol.locator("a.off1Link").click();
+  await expect(chronocontrol.locator(".btnTitle .amt")).toHaveText("(0/1)");
+
+  await chronocontrol.locator("a.add1Link").click();
+  await expect(chronocontrol.locator(".btnTitle .amt")).toHaveText("(1)");
+});
 
 test("renders the Fix Cryochamber button inside the padded container", async ({
   page,

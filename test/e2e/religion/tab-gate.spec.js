@@ -1,19 +1,12 @@
 // E2E: the Religion tab gate. ReligionManager#update flips
 // game.religionTab.visible once stored faith exists (or a ziggurat stands in
 // an atheism game), so the tab appears only after faith is produced.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupReligionTest } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 test.describe("Religion tab gate", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupReligionTest(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
+    await setupReligionTest(page);
   });
 
   test("tab is hidden on a fresh game (no faith yet)", async ({ page }) => {

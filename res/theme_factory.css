@@ -1791,7 +1791,7 @@ body.scheme_factory {
 /* default width: 60px; */
 /* default max-width: 85px; */
 /* } */
-.scheme_factory .res-row.hidden .res-cell.resource-name {
+.scheme_factory .res-row.resHidden .res-cell.resource-name {
   text-decoration: none !important; /* default text-decoration: underline; */
   /* default text-decoration-style: dotted; */
 }

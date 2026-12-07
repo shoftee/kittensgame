@@ -1358,7 +1358,7 @@ dojo.declare(
 );
 
 class AccelerateTimeBtnController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   fetchModel(options) {
     const model = super.fetchModel(options);
@@ -1400,7 +1400,7 @@ registerClass(
 );
 
 class ShatterTCBtnController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   defaults() {
     const result = super.defaults();
@@ -1737,9 +1737,7 @@ class ShatterTCBtnController
 
 registerClass("classes.ui.time.ShatterTCBtnController", ShatterTCBtnController);
 
-class UseHeatBtnController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
-{
+class UseHeatBtnController extends com.nuclearunicorn.game.ui.ButtonController {
   fetchModel(options) {
     const model = super.fetchModel(options);
     model.useAllLink = this._newLink(model, "all");
@@ -1995,7 +1993,7 @@ class VoidSpaceBtnController
 registerClass("classes.ui.time.VoidSpaceBtnController", VoidSpaceBtnController);
 
 class FixCryochamberBtnController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   defaults() {
     const result = super.defaults(...arguments);

@@ -3,14 +3,13 @@
 // into worship (religion.faith); the worship span shows the pool and the
 // Solar Revolution production bonus, and the button label shows the
 // apocrypha conversion progress once epiphany has been earned.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupReligionTest,
   openReligionTab,
   orderOfTheSunPanel,
   panelButton,
 } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const PRAISE_BTN = "Praise the sun!";
 
@@ -21,15 +20,9 @@ function worshipSpan(page) {
 }
 
 test.describe("Praise the sun button", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupReligionTest(page);
+    await setupReligionTest(page);
     await openReligionTab(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("renders the praise button with an empty worship counter", async ({

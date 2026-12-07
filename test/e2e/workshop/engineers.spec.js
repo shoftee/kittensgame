@@ -1,11 +1,11 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupWorkshopTest,
   pauseGame,
   openWorkshopTab,
   craftButton,
 } = require("./helpers");
-const { expectNoRealErrors, overrideGameEffects } = require("../helpers");
+const { overrideGameEffects } = require("../helpers");
 
 const beamButton = (page) => craftButton(page, "Wooden Beam");
 
@@ -38,15 +38,9 @@ async function hoverBeamButton(page) {
 }
 
 test.describe("Workshop engineers", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupWorkshopTest(page);
+    await setupWorkshopTest(page);
     await pauseGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("hovering an engineer link reveals bulk options for the available engineers", async ({

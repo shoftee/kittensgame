@@ -1,11 +1,6 @@
 // E2E: the blackcoin trade buttons in the leviathans panel.
-const { test, expect } = require("@playwright/test");
-const {
-  setupDiplomacyTest,
-  openTradeTab,
-  unlockRace,
-  expectNoRealErrors,
-} = require("./helpers");
+const { test, expect } = require("../fixtures");
+const { setupDiplomacyTest, openTradeTab, unlockRace } = require("./helpers");
 const { expectConfirmDialog } = require("../helpers");
 
 const cryptoTrade = (page) => page.locator(".crypto-trade");
@@ -24,10 +19,8 @@ function stockTimeCrystals(page) {
 }
 
 test.describe("Diplomacy bcoin buttons e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupDiplomacyTest(page);
+    await setupDiplomacyTest(page);
   });
 
   async function openTradeForLeviathans(page, options = {}) {
@@ -190,9 +183,5 @@ test.describe("Diplomacy bcoin buttons e2e", () => {
     expect(
       await page.evaluate(() => game.resPool.get("timeCrystal").value),
     ).toBe(0);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

@@ -1560,7 +1560,7 @@ body.scheme_spooky.with_background_image {
 /* default width: 60px; */
 /* default max-width: 85px; */
 /* } */
-.scheme_spooky .res-row.hidden .res-cell.resource-name {
+.scheme_spooky .res-row.resHidden .res-cell.resource-name {
   text-decoration: none !important; /* default text-decoration: underline; */
   /* default text-decoration-style: dotted; */
 }

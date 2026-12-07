@@ -2,14 +2,8 @@
 // sacrifice button's fifth/half/all links; RefineBtn renders the refine-tears
 // button's x5/x25/x100 links. Both were converted to ES classes; these specs
 // exercise their real click flows in the rendered tab.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-  overrideGameEffects,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, overrideGameEffects } = require("../helpers");
 
 const SACRIFICE_BTN = "Sacrifice Unicorns";
 const REFINE_BTN = "Refine Tears";
@@ -45,11 +39,7 @@ const refineButton = (page) =>
     .first();
 
 test.describe("Religion multi-link views e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -140,9 +130,5 @@ test.describe("Religion multi-link views e2e", () => {
     expect(
       await page.evaluate(() => game.resPool.get("sorrow").value),
     ).toBeGreaterThan(0);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

@@ -1,25 +1,12 @@
 // E2E: the resource-row hover tooltip (game.attachResourceTooltip on the
 // per-tick cell). The catnip row only becomes visible after the first gather,
 // so this also pins the attach for rows rendered invisible at boot.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 test.describe("resource row production tooltip", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("shows the production tooltip when hovering the field's production cell", async ({

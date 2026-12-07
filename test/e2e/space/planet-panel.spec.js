@@ -1,13 +1,8 @@
 // E2E: the planet panels on the Space tab. Under the numerology perk each
 // planet title is prefixed with its cycle's glyph; planets without a matching
 // cycle (centaurusSystem, furthestRing) render the bare label.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 const { openSpaceTab } = require("./helpers");
 
 // planet id -> exact rendered title (cycle glyph + space + i18n label).
@@ -40,16 +35,8 @@ async function unlockAndReach(page, planetName) {
 }
 
 test.describe("Planet panel glyphs", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   for (const [planet, label, expectedTitle] of CYCLE_PLANET_TITLES) {

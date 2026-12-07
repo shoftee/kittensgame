@@ -2772,7 +2772,7 @@ dojo.declare(
           buildings: [],
         });
 
-        if (game.ironWill && game.libraryTab.visible) {
+        if (game.ironWill && game.scienceTab.visible) {
           groupsArr.push({
             name: "iw",
             title: $I("ui.filter.ironWill"),
@@ -3733,7 +3733,7 @@ dojo.declare(
 );
 
 class GatherCatnipButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   buyItem(_model, _event) {
     const self = this;
@@ -3763,7 +3763,7 @@ registerClass(
 );
 
 class RefineCatnipButtonController
-  extends com.nuclearunicorn.game.ui.ButtonModernController
+  extends com.nuclearunicorn.game.ui.ButtonController
 {
   fetchModel(options) {
     const model = super.fetchModel(options);
@@ -3819,30 +3819,6 @@ registerClass(
   "classes.game.ui.RefineCatnipButtonController",
   RefineCatnipButtonController,
 );
-
-class RefineCatnipButton extends com.nuclearunicorn.game.ui.ButtonModern {
-  constructor() {
-    super(...arguments);
-    this.x100Href = null;
-  }
-
-  update() {
-    super.update();
-    // -------------- x100 ----------------
-
-    if (!this.x100Href) {
-      this.x100Href = this.addLink(this.model.x100Link);
-    } else {
-      dojo.style(
-        this.x100Href.link,
-        "display",
-        !this.model.x100Link.visible ? "none" : "",
-      );
-    }
-  }
-}
-
-registerClass("classes.game.ui.RefineCatnipButton", RefineCatnipButton);
 
 class BuildingBtnModernController
   extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
@@ -4151,263 +4127,13 @@ registerClass(
   StagingBldBtnController,
 );
 
-class StagingBldBtn extends com.nuclearunicorn.game.ui.BuildingStackableBtn {
-  constructor(opts, game) {
-    super(opts, game);
-    this.stageLinks = [];
-  }
-
-  renderLinks() {
-    super.renderLinks();
-
-    for (let i = 0; i < this.model.stageLinks.length; i++) {
-      const linkModel = this.model.stageLinks[i];
-      this.stageLinks.push(this.addLink(linkModel));
+class BuildingsTab extends com.nuclearunicorn.game.ui.tab {
+  render(container) {
+    if (!this.reactRoot) {
+      this.reactRoot = createRoot(container);
     }
+    renderSync(this.reactRoot, $r(WBuildingsTab));
   }
 }
 
-registerClass("classes.ui.btn.StagingBldBtn", StagingBldBtn);
-
-class BuildingsModern extends com.nuclearunicorn.game.ui.tab {
-  bldGroups = null;
-
-  activeGroup = null;
-
-  groupContainer = null;
-
-  //Filters pulling their buildings from every group instead of just their own, see getBuildingGroups
-  aggregateGroups = ["all", "available", "allEnabled", "togglable", "iw"];
-
-  constructor(opts, game) {
-    super(opts, game);
-    this.bldGroups = [];
-  }
-
-  render(content) {
-    this.bldGroups = [];
-
-    const topContainer = dojo.create(
-      "div",
-      {
-        className: "bldTopContainer",
-      },
-      content,
-    );
-
-    const groups = this.game.bld.getBuildingGroups(
-      true /*includeNonGroupFilters*/,
-    );
-
-    if (!this.activeGroup) {
-      this.activeGroup = groups[0].name;
-    }
-    for (let i = 0; i < groups.length; i++) {
-      const isActiveGroup = groups[i].name == this.activeGroup;
-
-      let hasVisibleBldngs = false;
-      for (let j = 0; j < groups[i].buildings.length; j++) {
-        const bld = this.game.bld.get(groups[i].buildings[j]);
-        if (bld.unlocked) {
-          hasVisibleBldngs = true;
-          break;
-        }
-      }
-      if (!groups[i].buildings.length) {
-        //empty groups are visible by default
-        hasVisibleBldngs = true;
-      }
-
-      let separator = null;
-      if (i != 0) {
-        separator = dojo.create(
-          "span",
-          {
-            innerHTML: " &#183; ",
-            style: {
-              display: hasVisibleBldngs ? "" : "none",
-            },
-          },
-          topContainer,
-        );
-      }
-
-      const tab = dojo.create(
-        "a",
-        {
-          innerHTML: groups[i].title,
-          href: "#",
-          style: {
-            display: hasVisibleBldngs ? "" : "none",
-            whiteSpace: "nowrap",
-          },
-          className: isActiveGroup ? "activeTab" : "",
-        },
-        topContainer,
-      );
-
-      this.bldGroups.push({
-        group: groups[i],
-        visible: hasVisibleBldngs,
-        tab: tab,
-        separator: separator,
-      });
-
-      dojo.connect(
-        tab,
-        "onclick",
-        this,
-        dojo.partial(function (groupName) {
-          this.activeGroup = groupName;
-          this.game.render();
-        }, groups[i].name),
-      );
-    }
-
-    const groupContainer = dojo.create(
-      "div",
-      { className: "bldGroupContainer" },
-      topContainer,
-    );
-    this.groupContainer = groupContainer;
-
-    this.renderActiveGroup(groupContainer);
-
-    this.update();
-  }
-
-  isAggregateGroup() {
-    return this.aggregateGroups.indexOf(this.activeGroup) != -1;
-  }
-
-  renderActiveGroup(groupContainer) {
-    dojo.empty(groupContainer);
-    this.children = [];
-
-    this.twoRows = this.activeGroup == "all" || this.activeGroup == "iw";
-    this.initRenderer(groupContainer);
-
-    const isAggregate = this.isAggregateGroup();
-    if (isAggregate) {
-      this.addCoreBtns(groupContainer);
-    }
-
-    const groups = [];
-    for (let i = 0; i < this.bldGroups.length; i++) {
-      const group = this.bldGroups[i].group;
-      if (!isAggregate && group.name != this.activeGroup) {
-        continue;
-      }
-      if (this.activeGroup == "iw" && group.name == "population") {
-        continue; //no kittens to house under Iron Will
-      }
-      groups.push(group);
-    }
-
-    //Unroll the groups to their leaf buildings
-    const buildings = this.game.bld.unrollBuildingGroups(groups);
-
-    for (let i = 0; i < buildings.length; i++) {
-      const bld = this.game.bld.getBuildingExt(buildings[i]).getMeta();
-
-      let btn = null;
-      if (typeof bld.stages == "object") {
-        btn = new classes.ui.btn.StagingBldBtn(
-          {
-            name: bld.label,
-            description: bld.description,
-            building: bld.name,
-            type: "buildings",
-            twoRow: this.twoRows,
-            controller: new classes.ui.btn.StagingBldBtnController(this.game),
-          },
-          this.game,
-        );
-      } else {
-        btn = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
-          {
-            name: bld.label,
-            description: bld.description,
-            building: bld.name,
-            type: "buildings",
-            twoRow: this.twoRows,
-            controller: new classes.ui.btn.BuildingBtnModernController(
-              this.game,
-            ),
-          },
-          this.game,
-        );
-      }
-      const mdl = btn.controller.fetchModel(btn.opts);
-
-      if (this.activeGroup == "available") {
-        if (mdl.resourceIsLimited) {
-          continue;
-        }
-      }
-      if (this.activeGroup == "allEnabled") {
-        if (!mdl.enabled) {
-          continue;
-        }
-      }
-      if (this.activeGroup == "togglable") {
-        if (!mdl.togglable) {
-          continue;
-        }
-      }
-
-      btn.update();
-      if (!mdl.visible) {
-        continue; //skip invisible buttons to not make gaps in the two rows renderer
-      }
-
-      this.addChild(btn);
-    }
-
-    for (let i = 0; i < this.children.length; i++) {
-      const buttonContainer = this.twoRows
-        ? this.getElementContainer(i)
-        : groupContainer;
-      this.children[i].render(buttonContainer);
-    }
-  }
-
-  addCoreBtns(_container) {
-    const gatherBtn = new com.nuclearunicorn.game.ui.ButtonModern(
-      {
-        name: $I("buildings.gatherCatnip.label"),
-        controller: new classes.game.ui.GatherCatnipButtonController(this.game),
-        description: $I("buildings.gatherCatnip.desc"),
-        twoRow: this.twoRows,
-      },
-      this.game,
-    );
-    this.addChild(gatherBtn);
-
-    const isEnriched =
-      gatherBtn.game.workshop.get("advancedRefinement").researched;
-    const btn = new classes.game.ui.RefineCatnipButton(
-      {
-        name: $I("buildings.refineCatnip.label"),
-        controller: new classes.game.ui.RefineCatnipButtonController(this.game),
-        handler: () => {
-          this.game.bld.refineCatnip();
-        },
-        description: $I("buildings.refineCatnip.desc"),
-        prices: [{ name: "catnip", val: isEnriched ? 50 : 100 }],
-        twoRow: this.twoRows,
-      },
-      this.game,
-    );
-    this.addChild(btn);
-  }
-
-  update() {
-    super.update();
-  }
-}
-
-registerClass(
-  "com.nuclearunicorn.game.ui.tab.BuildingsModern",
-  BuildingsModern,
-);
+registerClass("com.nuclearunicorn.game.ui.tab.Buildings", BuildingsTab);

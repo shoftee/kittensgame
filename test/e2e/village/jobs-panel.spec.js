@@ -1,12 +1,9 @@
 // E2E: the Village tab's Jobs panel — the free-kitten header, the Clear
 // button (with and without the confirmation dialog), and the Iron Will gate
 // that hides the whole panel while the settlement has no kittens.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
   expectConfirmDialog,
   unlockVillageTab,
 } = require("../helpers");
@@ -19,11 +16,7 @@ const clearButton = (page) =>
   page.locator(".tabInner.Village .btn.modern").filter({ hasText: "Clear" });
 
 test.describe("Jobs panel e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -91,9 +84,5 @@ test.describe("Jobs panel e2e", () => {
     await expect(page.locator(".tabInner.Village")).toBeVisible();
 
     await expect(jobsPanel(page)).toBeHidden();
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

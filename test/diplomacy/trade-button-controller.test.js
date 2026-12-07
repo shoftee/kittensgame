@@ -23,9 +23,9 @@ describe("com.nuclearunicorn.game.ui.TradeButtonController", () => {
     expectRegistered("com.nuclearunicorn.game.ui.TradeButtonController");
   });
 
-  it("inherits from ButtonModernController", () => {
+  it("inherits from ButtonController", () => {
     expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonModernController,
+      com.nuclearunicorn.game.ui.ButtonController,
     );
   });
 

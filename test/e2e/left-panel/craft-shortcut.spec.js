@@ -2,7 +2,7 @@
 // Pure rendering and the craft-amount math are unit-tested in
 // test/w-craft-shortcut.test.js; what needs a real browser here is the
 // shared #tooltip hover wiring and the end-to-end craft transaction.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { loadGame, setupCraft } = require("../helpers");
 
 // Grant catnip so the craft shortcuts are affordable (wood costs 100 catnip).

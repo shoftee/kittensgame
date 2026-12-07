@@ -1,6 +1,6 @@
-// Unit tests for com.nuclearunicorn.game.ui.CraftButtonController and CraftButton.
+// Unit tests for com.nuclearunicorn.game.ui.CraftButtonController.
 import { com } from "../helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "../helpers/dojo";
+import { expectRegistered } from "../helpers/dojo";
 import { createFakeGame } from "../helpers/fake-game";
 
 describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
@@ -78,9 +78,9 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     expectRegistered("com.nuclearunicorn.game.ui.CraftButtonController");
   });
 
-  it("inherits from ButtonModernController", () => {
+  it("inherits from ButtonController", () => {
     expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonModernController,
+      com.nuclearunicorn.game.ui.ButtonController,
     );
   });
 
@@ -151,7 +151,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     it("defers to the inherited name without mechanization", () => {
       game.science.get.mockReturnValue({ researched: false });
       const inheritedSpy = jest.spyOn(
-        com.nuclearunicorn.game.ui.ButtonModernController.prototype,
+        com.nuclearunicorn.game.ui.ButtonController.prototype,
         "getName",
       );
       inheritedSpy.mockReturnValue("plain-name");
@@ -401,30 +401,5 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
       link.handler();
       expect(spy).toHaveBeenCalledWith(model, 25);
     });
-  });
-});
-
-describe("com.nuclearunicorn.game.ui.CraftButton", () => {
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.CraftButton");
-  });
-
-  it("stores the craft name from options", () => {
-    const restore = installDojoStubs("create");
-    try {
-      const game = createFakeGame({});
-      const button = new com.nuclearunicorn.game.ui.CraftButton(
-        {
-          craft: "catnip",
-          controller: new com.nuclearunicorn.game.ui.CraftButtonController(
-            game,
-          ),
-        },
-        game,
-      );
-      expect(button.craftName).toBe("catnip");
-    } finally {
-      restore();
-    }
   });
 });

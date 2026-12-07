@@ -1,11 +1,8 @@
 const { expect } = require("@playwright/test");
-const { interceptCoinGecko, observeErrors, loadGame } = require("../helpers");
+const { loadGame } = require("../helpers");
 
 async function setupScienceTest(page) {
-  await interceptCoinGecko(page);
-  const consoleErrors = observeErrors(page);
   await loadGame(page);
-  return consoleErrors;
 }
 
 async function openScienceTab(page) {

@@ -1,7 +1,7 @@
 // E2E: the left column's Trade collapsible panel (WCollapsiblePanel) toggles.
 // WCollapsiblePanel shows a .svg-icon.down collapse toggle while expanded;
 // clicking it collapses the panel body and the toggle flips to ">(title)".
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { loadGame } = require("../helpers");
 
 test("left column collapsible panel toggles collapse", async ({ page }) => {

@@ -2,14 +2,8 @@
 // Manage Jobs (optimizeJobs) and Promote kittens. Both are gated on having a
 // leader and the register upgrade (canHaveLeaderOrPromote), and both hide
 // under the anarchy challenge.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-  tick,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, tick } = require("../helpers");
 const { addKittens, openVillageTab } = require("./helpers");
 
 const manageButton = (page) =>
@@ -36,11 +30,7 @@ async function setupLeaderActions(page, { register = true } = {}) {
 }
 
 test.describe("Leader actions e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -114,9 +104,5 @@ test.describe("Leader actions e2e", () => {
     expect(await page.evaluate(() => game.village.getJob("farmer").value)).toBe(
       1,
     );
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

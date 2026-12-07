@@ -27,9 +27,9 @@ describe("classes.trade.ui.SendExplorersButtonController", () => {
     expectRegistered("classes.trade.ui.SendExplorersButtonController");
   });
 
-  it("inherits from ButtonModernController", () => {
+  it("inherits from ButtonController", () => {
     expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonModernController,
+      com.nuclearunicorn.game.ui.ButtonController,
     );
   });
 

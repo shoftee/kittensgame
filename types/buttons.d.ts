@@ -1,9 +1,9 @@
 // Button / ButtonController type hierarchy.
 //
 // The classic tree builds this hierarchy with ES classes and registerClass:
-// ButtonController -> ButtonModernController -> (building/tech/religion/...)
-// subclass controllers, with the parallel Button -> ButtonModern -> subclass
-// views. Namespaces here are TYPE-ONLY (interfaces only) so they merge with
+// ButtonController -> (building/tech/religion/...)
+// subclass controllers, consumed by the React button views. Namespaces here
+// are TYPE-ONLY (interfaces only) so they merge with
 // the loose `declare var com: any` in legacy-globals.d.ts without turning
 // every unchecked com.* member access into an error.
 
@@ -18,6 +18,14 @@ interface ButtonOptions {
   type?: string;
   twoRow?: boolean;
   isInQueue?: boolean;
+  /** CraftButtonController: the craft recipe name (js/workshop.js). */
+  craft?: string;
+  /** JobButtonController: the job name (js/village.js). */
+  job?: string;
+  /** LoadoutButtonController: the loadout (js/village.js). */
+  loadout?: Loadout;
+  /** BuildingBtnModernController: the building name (js/buildings.js). */
+  building?: string;
 }
 
 /** The options slice the embassy tooltip builder reads and rewrites. */
@@ -50,32 +58,100 @@ interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
 
 /** AccelerateTimeBtnController's on/off toggle link. */
 interface AccelerateTimeBtnModel extends ButtonModel<ButtonOptions> {
-  toggle: ButtonLinkModel;
+  toggle: ButtonSegmentModel;
 }
 
 /** ShatterTCBtnController's cycle-jump links, rebuilt on every fetchModel. */
 interface ShatterTCBtnModel extends ButtonModel<ButtonOptions> {
-  tenErasLink: ButtonLinkModel;
-  previousCycleLink: ButtonLinkModel;
-  nextCycleLink: ButtonLinkModel;
+  tenErasLink: ButtonSegmentModel;
+  previousCycleLink: ButtonSegmentModel;
+  nextCycleLink: ButtonSegmentModel;
   /** Present only while the shatterYearBoost effect is non-zero. */
-  customLink?: ButtonLinkModel;
+  customLink?: ButtonSegmentModel;
 }
 
 /** UseHeatBtnController's use-all link (plus the optional custom shatter link). */
 interface UseHeatBtnModel extends ButtonModel<ButtonOptions> {
-  useAllLink: ButtonLinkModel;
-  customLink?: ButtonLinkModel;
+  useAllLink: ButtonSegmentModel;
+  customLink?: ButtonSegmentModel;
 }
 
 /** Model fields the building-button controllers attach in fetchModel. */
 interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
   metadata: any;
   togglable?: boolean;
-  togglableOnOffLink?: ButtonLinkModel;
-  toggleAutomationLink?: ButtonLinkModel;
+  togglableOnOffLink?: ButtonSegmentModel;
+  toggleAutomationLink?: ButtonSegmentModel;
   showSellLink?: boolean;
   hasSellLink?: boolean;
+  /** Staged-building stage switch links (js/buildings.js). */
+  stageLinks?: ButtonSegmentModel[];
+}
+
+/** RefineCatnipButtonController's bulk-refine link (js/buildings.js). */
+interface RefineCatnipBtnModel extends ButtonModel<ButtonOptions> {
+  x100Link: ButtonSegmentModel;
+}
+
+/** The craft-button model's engineer-assignment link lists (js/workshop.js). */
+interface CraftBtnModel extends ButtonModel<ButtonOptions> {
+  /** The CraftRecipe this button crafts. */
+  craft: CraftRecipe;
+  /** [-]/[+]/[-25]/[+25]/... engineer assignment links; empty without mechanization. */
+  assignCraftLinks: ButtonSegmentModel[];
+  unassignCraftLinks: ButtonSegmentModel[];
+}
+
+/** The sacrifice/refine transform buttons' links, rebuilt on every fetchModel. */
+interface TransformBtnModel extends ButtonModel<ButtonOptions> {
+  fifthLink: ButtonSegmentModel;
+  halfLink: ButtonSegmentModel;
+  allLink: ButtonSegmentModel;
+}
+
+/** The quantity link data RefineTearsBtnController emits; the view owns the handler. */
+interface RefineTearsSegmentModel {
+  title: string;
+  visible: boolean;
+  count: number;
+}
+
+/** The village job button's live job plus assign/unassign link lists. */
+interface JobBtnModel extends ButtonModel<ButtonOptions & { job: string }> {
+  job: Job;
+  unassignLinks: ButtonSegmentModel[];
+  assignLinks: ButtonSegmentModel[];
+}
+
+/** The loadout button's edit-links list and pin link. */
+interface LoadoutBtnModel extends ButtonModel<
+  ButtonOptions & { loadout: Loadout }
+> {}
+
+/** The hunt button's squad-count links, rebuilt on every fetchModel. */
+interface HuntBtnModel extends ButtonModel<ButtonOptions> {
+  fifthLink: ButtonSegmentModel;
+  halfLink: ButtonSegmentModel;
+  allLink: ButtonSegmentModel;
+}
+
+/** The festival button's multi-hold links, rebuilt on every fetchModel. */
+interface FestivalBtnModel extends ButtonModel<ButtonOptions> {
+  x10Link: ButtonSegmentModel;
+  x100Link: ButtonSegmentModel;
+}
+
+/** The biome button's live biome plus its togglable flag. */
+interface BiomeBtnModel extends ButtonModel<ButtonOptions> {
+  biome: Biome;
+  metadata: Biome;
+  togglable: boolean;
+}
+
+interface RefineTearsBtnModel extends ButtonModel<ButtonOptions> {
+  fiveLink: RefineTearsSegmentModel;
+  twentyFiveLink: RefineTearsSegmentModel;
+  hundredLink: RefineTearsSegmentModel;
 }
 
 /** One rendered price line; children are unrolled sub-components. */
@@ -114,15 +190,19 @@ interface ButtonTooltipModel<
 }
 
 /** A small in-button link (toggle, use-all, shatter amount) built by fetchModel. */
-interface ButtonLinkModel {
+interface ButtonSegmentModel {
   /** Misleading name, actually the button text. */
   title: string;
+  /** List links only: drives the `<id>Link` CSS class on the root anchor. */
+  id?: string;
   cssClass?: string;
   /** Misleading name, actually assigned to the 'title' attribute of the link */
   tooltip?: string;
-  handler: (event: Event) => void;
+  handler: (event: MouseEvent, callback?: (result: boolean) => void) => void;
   /** Undefined renders; false hides the link. */
   visible?: boolean;
+  /** React tooltip payload; rendered through WTooltipContent when set. */
+  tooltipPayload?: () => TooltipPayload;
 }
 
 /** Why a buy succeeded or failed; see ButtonController.buyItem in core.js. */
@@ -166,4 +246,120 @@ declare namespace com.nuclearunicorn.game.ui {
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
   }
+
+  /** Missions on the Space tab's Ground Control panel (js/space.js). */
+  export interface SpaceProgramBtnController {
+    game: GamePage;
+    controllerOpts: ButtonControllerOpts;
+    fetchModel(options: ButtonOptions): BuildingBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+  }
+
+  export interface PraiseBtnController extends ButtonController {}
+
+  export interface ResetFaithBtnController extends ButtonController {}
+
+  export interface TranscendBtnController extends ButtonController {}
+
+  /** The controller surface the religion tab's stackable buttons rely on. */
+  export interface BuildingStackableBtnController extends ButtonController {
+    fetchModel(options: ButtonOptions): BuildingBtnModel;
+    sell(event: Event, model: ButtonModel): number;
+    hasSellLink(model: ButtonModel): boolean;
+    off(model: ButtonModel, amt?: number): void;
+    on(model: ButtonModel, amt?: number): void;
+    offAll(model: ButtonModel): void;
+    onAll(model: ButtonModel): void;
+  }
+
+  /** One-shot research buttons (core.js BuildingNotStackableBtnController). */
+  export interface BuildingNotStackableBtnController extends ButtonController {
+    fetchModel(options: ButtonOptions): BuildingBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    onPurchase(model: ButtonModel): void;
+  }
+
+  /** Workshop upgrade research buttons (js/workshop.js). */
+  export interface UpgradeButtonController extends BuildingNotStackableBtnController {}
+
+  /** Science tech research buttons (js/science.js). */
+  export interface TechButtonController extends BuildingNotStackableBtnController {}
+
+  /** Zebra-outpost upgrade research buttons (js/workshop.js). */
+  export interface ZebraUpgradeButtonController extends BuildingNotStackableBtnController {}
+
+  /** Craft buttons with engineer assignment (js/workshop.js). */
+  export interface CraftButtonController extends ButtonController {
+    fetchModel(options: ButtonOptions): CraftBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    assignCraftJob(model: CraftBtnModel, value: number): void;
+    unassignCraftJob(model: ButtonModel, value: number): void;
+  }
+
+  /** Village job buttons (js/village.js). */
+  export interface JobButtonController extends ButtonController {
+    fetchModel(options: ButtonOptions & { job: string }): JobBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    assignJobs(model: JobBtnModel, amt: number): void;
+    assignAllJobs(model: JobBtnModel): void;
+    unassignJobs(model: JobBtnModel, amt: number): void;
+    unassignAllJobs(model: JobBtnModel): void;
+  }
+
+  /** Village loadout buttons (js/village.js). */
+  export interface LoadoutButtonController extends ButtonController {
+    fetchModel(options: ButtonOptions & { loadout: Loadout }): LoadoutBtnModel;
+    fetchExtendedModel(model: ButtonModel): void;
+    getDescription(model: ButtonModel): string;
+    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    saveLoadout(loadout: Loadout): void;
+    renameLoadout(loadout: Loadout): void;
+    deleteLoadout(loadout: Loadout): void;
+  }
+
+  export interface ReligionBtnController extends BuildingStackableBtnController {}
+
+  export interface ZigguratBtnController extends BuildingStackableBtnController {}
+
+  export interface PactsBtnController extends BuildingStackableBtnController {}
+}
+
+/** The controller surface behind the unicorn sacrifice / TC refine buttons. */
+interface TransformBtnControllerLike
+  extends com.nuclearunicorn.game.ui.ButtonController {
+  fetchModel(options: ButtonOptions): TransformBtnModel;
+  hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
+  getCanAfford(model: ButtonModel): number;
+  transform(
+    model: ButtonModel,
+    divider: number,
+    event?: Event,
+    callback?: (result: boolean) => void,
+  ): void;
+  transformFixed(
+    model: ButtonModel,
+    amt: number,
+    event?: Event,
+    callback?: (result: boolean) => void,
+  ): void;
+}
+
+/** The controller surface behind the refine-tears button. */
+interface RefineTearsBtnControllerLike
+  extends com.nuclearunicorn.game.ui.ButtonController {
+  fetchModel(options: ButtonOptions): RefineTearsBtnModel;
+  buyItem(
+    model: ButtonModel,
+    event?: Event | null,
+    count?: number,
+  ): BuyItemResult;
+  hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
 }

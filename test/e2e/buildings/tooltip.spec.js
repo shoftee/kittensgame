@@ -9,9 +9,8 @@
 // game.updateCaches() + game.updateResources() first — the recompute chain a
 // tick performs, without ticking — and then re-invokes the tooltip refresh
 // hook the paused game's ui.update() also drives.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupBuildingsTest } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const tooltipInner = (page) => page.locator("#tooltip .tooltip-inner");
 
@@ -55,14 +54,8 @@ async function expectPriceBlock(
 }
 
 test.describe("building button tooltip", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupBuildingsTest(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
+    await setupBuildingsTest(page);
   });
 
   async function openHutTooltip(page) {

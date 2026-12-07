@@ -1,16 +1,9 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupScienceTest, openScienceTab, techBtn } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 test.describe("Science tech list", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupScienceTest(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
+    await setupScienceTest(page);
   });
 
   test("fresh tab shows only the unlocked tech", async ({ page }) => {

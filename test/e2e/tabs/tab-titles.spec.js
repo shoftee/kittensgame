@@ -1,15 +1,8 @@
 // E2E: the tab links render each tab's dynamic title as the exact legacy
 // markup — the Village and Workshop links append a free-count badge span,
 // the Trade link the leviathans warning span.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-  unlockTab,
-  unlockVillageTab,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, unlockTab, unlockVillageTab } = require("../helpers");
 
 const link = (page, tabId) => page.locator(`a.tab.${tabId}`);
 
@@ -28,17 +21,9 @@ async function addKittens(page, amount) {
 }
 
 test.describe("Dynamic tab titles e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
     await unlockVillageTab(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("village link shows the free-kittens badge span", async ({ page }) => {

@@ -1,7 +1,7 @@
 // E2E: the craft row (WCraftRow) — clicking a craft shortcut crafts the
 // resource, consuming its recipe price components. Steel (coal + iron) is the
 // multi-ingredient craft used here.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { loadGame, round3 } = require("../helpers");
 
 // Build a workshop, unlock steel + its recipe, and grant coal/iron so the

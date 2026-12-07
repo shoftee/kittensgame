@@ -229,6 +229,11 @@ select > option {
   color: var(--text-color);
 }
 
+.btn.twoRow {
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .btn:hover {
   cursor: pointer;
 }
@@ -469,6 +474,13 @@ td.resLimitWarn,
   width: 100%;
   border-bottom: "1px solid gray";
   padding-bottom: "4px";
+}
+
+.resEffectsTxt {
+  clear: both;
+  border-bottom: 1px solid gray;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
 }
 
 .msg {
@@ -1149,8 +1161,11 @@ a:hover {
 }
 
 .flavor {
+  clear: both;
   float: right;
-  display: inline-block;
+  padding-top: 12px;
+  font-size: 12px;
+  font-style: italic;
 }
 
 .effectName {
@@ -1172,6 +1187,18 @@ a:hover {
   padding-top: 4px;
   font-size: 15px;
   color: gray;
+}
+
+.tooltip-inner .desc.has-details {
+  padding-bottom: 8px;
+}
+
+.tooltip-inner .desc.no-details {
+  padding-bottom: 4px;
+}
+
+.tooltip-inner .desc.has-prices {
+  border-bottom: 1px solid gray;
 }
 
 .tooltip-inner .desc.small {
@@ -1352,7 +1379,7 @@ a.link.collapse:hover {
   max-width: 85px;
 }
 
-.res-row.hidden .res-cell.resource-name {
+.res-row.resHidden .res-cell.resource-name {
   text-decoration: underline;
   text-decoration-style: dotted;
 }
@@ -1494,6 +1521,156 @@ a.link.collapse:hover {
 
 .census-block .links-container a {
   grid-column: span 3; /* <a> element should occupy all 3 columns */
+}
+
+.village-table {
+  width: 100%;
+}
+
+.village-happiness {
+  width: 50%;
+  text-align: center;
+  cursor: pointer;
+}
+
+.loadout {
+  float: right;
+  width: 50%;
+}
+
+.loadout-create,
+.loadout-delete-all {
+  float: right;
+}
+
+.hidden {
+  display: none;
+}
+
+.invisible {
+  visibility: hidden;
+}
+
+.census-block .links-container.read-only {
+  pointer-events: none;
+}
+
+.census-promote {
+  display: block;
+}
+
+.census-unassign {
+  display: inline-block;
+}
+
+.censusFilters {
+  height: 24px;
+}
+
+.censusFilters select {
+  float: right;
+}
+
+.currentGovernment {
+  padding-bottom: 10px;
+}
+
+.current-leader-exp {
+  margin-bottom: 1lh;
+}
+
+.census-block .census-content {
+  display: inline-block;
+}
+
+.census-block .skill.job-skill {
+  font-weight: bold;
+}
+
+.census-page-nav,
+.census-empty {
+  display: inline-block;
+  width: 100%;
+  text-align: center;
+}
+
+.census-page-nav {
+  margin: 0 auto;
+}
+
+.census-empty {
+  margin: 5px auto;
+}
+
+.census-page-nav .lastHref,
+.census-page-nav .nextHref {
+  float: right;
+}
+
+.census-page-nav .firstHref,
+.census-page-nav .previousHref {
+  float: left;
+}
+
+.map-buttons {
+  padding-top: 20px;
+}
+
+.map-section {
+  padding-bottom: 10px;
+}
+
+.map-section select {
+  float: right;
+}
+
+.explorer-team {
+  display: none;
+}
+
+.explorer-hud {
+  display: flex;
+  width: 100%;
+}
+
+.explorer-hud .explorer-stats,
+.explorer-hud .fauna-stats {
+  width: 50%;
+}
+
+.explorer-bar {
+  width: 100%;
+  height: 4px;
+  margin-top: 2px;
+  background: #333;
+}
+
+.explorer-bar-fill {
+  height: 100%;
+}
+
+.explorer-bar-fill.squad {
+  background: #4a4;
+}
+
+.explorer-bar-fill.fauna {
+  background: #a44;
+}
+
+.biome-tooltip .biome-lore {
+  border-top: 1px solid gray;
+}
+
+.biome-tooltip .fauna-row {
+  overflow: hidden;
+}
+
+.biome-tooltip .fauna-name {
+  float: left;
+}
+
+.biome-tooltip .fauna-hp {
+  float: right;
 }
 
 .name.color-brown {

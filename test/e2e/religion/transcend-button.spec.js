@@ -2,14 +2,14 @@
 // + religion.transcend). The button is gated on the Transcendence religion
 // upgrade, shows the current tier in its label, and consumes epiphany
 // (faithRatio) one tier at a time — always behind a confirmation dialog.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupReligionTest,
   openReligionTab,
   orderOfTheSunPanel,
   panelButton,
 } = require("./helpers");
-const { expectNoRealErrors, expectConfirmDialog } = require("../helpers");
+const { expectConfirmDialog } = require("../helpers");
 
 // "Transcendence" (the RU button) also renders here, so match the
 // transcend button's label as a whole word.
@@ -34,15 +34,9 @@ function unlockTranscendence(page) {
 }
 
 test.describe("Transcend button", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupReligionTest(page);
+    await setupReligionTest(page);
     await openReligionTab(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("hidden until the transcendence upgrade is bought", async ({ page }) => {

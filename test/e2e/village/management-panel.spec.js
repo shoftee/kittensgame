@@ -1,24 +1,14 @@
 // E2E: the Village tab's Management panel — its 5-kitten visibility gate and
 // the happiness readout, including the festival duration line while a
 // festival runs.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-  tick,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, tick } = require("../helpers");
 const { addKittens, openVillageTab, villagePanel } = require("./helpers");
 
 const managementPanel = (page) => villagePanel(page, "Management");
 
 test.describe("Management panel e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -51,9 +41,5 @@ test.describe("Management panel e2e", () => {
     await openVillageTab(page);
 
     await expect(managementPanel(page)).toContainText("Festival duration 1y");
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

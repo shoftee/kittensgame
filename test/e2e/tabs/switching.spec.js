@@ -2,15 +2,8 @@
 // has one content div that stays mounted, switches to clean tabs show the
 // frozen content without rebuilding, only a structural ui.render() dirties
 // hidden tabs, and React tab state plus bus subscriptions survive switches.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-  unlockTab,
-  unlockVillageTab,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, unlockTab, unlockVillageTab } = require("../helpers");
 
 const link = (page, tabId) => page.locator(`a.tab.${tabId}`);
 const container = (page, tabId) => page.locator(`.tabInner.${tabId}`);
@@ -75,16 +68,8 @@ async function contentUnchanged(page, tabId) {
 const unlockAchievements = (page) => unlockTab(page, ["achievements"]);
 
 test.describe("Tab switching e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("boot lands on Bonfire with the fallback cleared", async ({ page }) => {
@@ -137,16 +122,22 @@ test.describe("Tab switching e2e", () => {
     await unlockVillageTab(page);
     await switchTo(page, "Village");
     await captureContent(page, "Village");
+    await switchTo(page, "Bonfire");
     await captureContent(page, "Bonfire");
+    await instrument(page);
 
     await page.evaluate(() => game.ui.render());
-    expect(await contentUnchanged(page, "Village")).toBe(false);
-    await captureContent(page, "Village");
+    // The active tab re-renders through its cached React root: the render
+    // runs, and the tree reconciles in place keeping node identity.
+    const activeRenders = await page.evaluate(() => window.__renders);
+    expect(activeRenders.Bonfire).toBe(1);
+    expect(await contentUnchanged(page, "Bonfire")).toBe(true);
 
-    await switchTo(page, "Bonfire");
-    expect(await contentUnchanged(page, "Bonfire")).toBe(false);
-
+    // The hidden tab was dirtied; its switch re-renders through the cached
+    // root, which also reconciles in place and keeps node identity.
     await switchTo(page, "Village");
+    const renders = await page.evaluate(() => window.__renders);
+    expect(renders.Village).toBe(1);
     expect(await contentUnchanged(page, "Village")).toBe(true);
   });
 

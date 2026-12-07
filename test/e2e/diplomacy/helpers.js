@@ -1,20 +1,11 @@
 // Shared helpers for diplomacy e2e tests.
 const { expect } = require("@playwright/test");
-const {
-  interceptCoinGecko,
-  observeErrors,
-  loadGame,
-  expectNoRealErrors,
-  overrideGameEffects,
-} = require("../helpers");
+const { loadGame, overrideGameEffects } = require("../helpers");
 
 const tradeBtn = (page) => page.locator(".trade-race .right .trade").first();
 
 async function setupDiplomacyTest(page) {
-  await interceptCoinGecko(page);
-  const consoleErrors = observeErrors(page);
   await loadGame(page);
-  return consoleErrors;
 }
 
 async function openTradeTab(page) {
@@ -97,6 +88,5 @@ module.exports = {
   waitForTradeRaceElement,
   unlockRaces,
   unlockRace,
-  expectNoRealErrors,
   tradeBtn,
 };

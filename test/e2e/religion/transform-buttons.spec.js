@@ -3,14 +3,13 @@
 // crystal and applies the alicorn-scaled ziggurat upgrades; Refine TCs
 // converts 25 time crystals into a relic. Both stay hidden while their input
 // resource is absent.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupReligionTest,
   openReligionTab,
   zigguratPanel,
   panelButton,
 } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const SACRIFICE_ALICORNS = "Sacrifice Alicorns";
 const REFINE_TCS = "Refine TCs";
@@ -26,16 +25,10 @@ async function buildZiggurat(page) {
 }
 
 test.describe("Ziggurat transform buttons", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupReligionTest(page);
+    await setupReligionTest(page);
     await buildZiggurat(page);
     await openReligionTab(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("hides the alicorn sacrifice while there are no alicorns", async ({

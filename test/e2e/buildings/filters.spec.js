@@ -1,6 +1,6 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupBuildingsTest } = require("./helpers");
-const { expectNoRealErrors, overrideGameEffects, tick } = require("../helpers");
+const { overrideGameEffects, tick } = require("../helpers");
 
 const groupTabs = (page) =>
   page.locator(".tabInner.Bonfire .bldTopContainer > a");
@@ -10,10 +10,8 @@ const hutButton = (page) => buttons(page).filter({ hasText: /^Hut/ });
 const smelterButton = (page) => buttons(page).filter({ hasText: /^Smelter/ });
 
 test.describe("Bonfire building filter views e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupBuildingsTest(page);
+    await setupBuildingsTest(page);
     // Fresh storage effects are all zero, so nothing is ever storage-limited
     // on a fresh game; pin the wood cap instead of assuming one:
     await page.evaluate(overrideGameEffects, { woodMax: 150 });
@@ -117,7 +115,7 @@ test.describe("Bonfire building filter views e2e", () => {
     // tab is visible:
     await page.evaluate(() => {
       game.ironWill = true;
-      game.libraryTab.visible = true;
+      game.scienceTab.visible = true;
       game.render();
     });
     await groupTabs(page).filter({ hasText: "IW" }).click();
@@ -127,9 +125,5 @@ test.describe("Bonfire building filter views e2e", () => {
     );
     await expect(hutButton(page)).toBeHidden();
     await expect(smelterButton(page)).toBeVisible();
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

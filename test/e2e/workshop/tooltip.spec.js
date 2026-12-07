@@ -1,7 +1,6 @@
 // E2E: the workshop craft-button tooltip's unrolled raw-resource price lists.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupWorkshopTest, openWorkshopTab } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 const tooltipInner = (page) => page.locator("#tooltip .tooltip-inner");
 
@@ -31,15 +30,9 @@ async function hoverCraftButton(page, label) {
 }
 
 test.describe("craft button tooltip", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupWorkshopTest(page);
+    await setupWorkshopTest(page);
     await openWorkshopTab(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("concrete: unrolls slab and steel into their raw components", async ({

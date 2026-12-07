@@ -2,26 +2,13 @@
 // missions" checkbox. Pins the tab's own render/update logic: the program
 // buttons it builds from game.space.programs, their visibility following
 // unlock state, and the checkbox's toggle-and-re-render path.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 const { openSpaceTab, gcPanel, gcButtonTitles } = require("./helpers");
 
 test.describe("Space tab ground control e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("renders the Ground Control panel titled exactly and Orbital Launch as its only visible mission", async ({

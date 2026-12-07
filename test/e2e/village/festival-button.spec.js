@@ -1,13 +1,8 @@
 // E2E: the Hold Festival button in the Village tab's Management panel
 // (classes.village.ui.FestivalButton). Gated on the drama tech; clicking
 // starts a one-year festival and spends its resources.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 const { addKittens, openVillageTab } = require("./helpers");
 
 const FESTIVAL_BTN = "Hold Festival";
@@ -29,11 +24,7 @@ async function setupFestival(page, resources) {
 }
 
 test.describe("Festival button e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -68,9 +59,5 @@ test.describe("Festival button e2e", () => {
     expect(await page.evaluate(() => game.resPool.get("parchment").value)).toBe(
       1000,
     );
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

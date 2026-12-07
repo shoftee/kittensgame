@@ -1,5 +1,5 @@
 // E2E: the toolbar's KGNet login indicator and popup.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { loadGame } = require("../helpers");
 
 const loginLink = (page) =>
@@ -174,6 +174,10 @@ test("the login popup lists the profile and cloud saves when logged in", async (
 });
 
 test("logging out clears the user profile", async ({ page }) => {
+  await page.route("http://localhost:7780/user/logout/", (route) =>
+    route.fulfill({ contentType: "application/json", body: "{}" }),
+  );
+
   await loadGame(page);
   await setLoggedIn(page);
 

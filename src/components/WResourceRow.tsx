@@ -94,6 +94,11 @@ const WResourceRow: React.FC<WResourceRowProps> = (props) => {
     game.attachResourceTooltip(node, res);
   }, [res, isRendered]);
 
+  // Only render this resource if it's unlocked, visible, etc.
+  if (!isRendered) {
+    return null;
+  }
+
   const isTimeParadox = isTemporalParadox;
 
   let perTick = isTimeParadox ? 0 : game.getResourcePerTick(res.name, true);
@@ -207,11 +212,6 @@ const WResourceRow: React.FC<WResourceRowProps> = (props) => {
     }
   };
 
-  // Only render this resource if it's unlocked, visible, etc.
-  if (!isRendered) {
-    return null;
-  }
-
   const label = res.title || res.name;
 
   return (
@@ -222,7 +222,7 @@ const WResourceRow: React.FC<WResourceRowProps> = (props) => {
         `resource_${res.name}`,
         hasLeaderBonus && "resLeaderBonus",
         isHighlighted && "highlited", // TODO(shoftee): for the love of god fix this typo
-        !res.visible && "hidden",
+        !res.visible && "resHidden",
       )}
     >
       {isEditMode ? (

@@ -1,15 +1,11 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupScienceTest,
   openScienceTab,
   policiesPanel,
   panelBtn,
 } = require("./helpers");
-const {
-  expectNoRealErrors,
-  expectConfirmDialog,
-  expectLogMessage,
-} = require("../helpers");
+const { expectConfirmDialog, expectLogMessage } = require("../helpers");
 
 const POLICY_CONFIRM_MSG =
   "Are you sure? You cannot tiptoe away from the grasp of your history.\nPolicy effects are permanent, and you cannot switch policies until you reset.";
@@ -23,14 +19,8 @@ async function unlockLibertyAndTradition(page) {
 }
 
 test.describe("Science policies panel", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupScienceTest(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
+    await setupScienceTest(page);
   });
 
   test("policies panel is hidden while no policy is unlocked", async ({

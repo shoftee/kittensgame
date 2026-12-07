@@ -1,13 +1,8 @@
 // E2E: the Rorshach panel on the Space tab. The panel hosts the faction
 // dashboard widget (classes.ui.WRorshach) and is revealed by the tab's update
 // once the rorschachMission program is running ("Astronomicon 1").
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 const { openSpaceTab } = require("./helpers");
 
 const RORSCHACH_PANEL = "Rorschach";
@@ -20,16 +15,8 @@ const rorshachPanel = (page) =>
     .filter({ has: page.locator(".title", { hasText: RORSCHACH_PANEL }) });
 
 test.describe("Rorshach panel e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("hidden while the rorschach mission is inactive", async ({ page }) => {

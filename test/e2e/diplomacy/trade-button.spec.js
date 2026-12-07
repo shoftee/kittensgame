@@ -1,12 +1,11 @@
 // E2E: the diplomacy trade button.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { expectApprox } = require("../helpers");
 const {
   setupDiplomacyTest,
   openTradeTab,
   waitForTradeRaceElement,
   unlockRace,
-  expectNoRealErrors,
   tradeBtn,
 } = require("./helpers");
 
@@ -21,10 +20,8 @@ const LIZARD_RESOURCES_MAX = {
 };
 
 test.describe("Diplomacy trade button e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupDiplomacyTest(page);
+    await setupDiplomacyTest(page);
   });
 
   async function openTradeForLizards(page, options) {
@@ -325,9 +322,5 @@ test.describe("Diplomacy trade button e2e", () => {
       });
       await expect(links.nth(1)).toBeHidden();
     });
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

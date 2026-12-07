@@ -1,12 +1,7 @@
 // E2E: the mid-column panel (WMidPanel) and its WHoverHelp — the question-mark
 // icon explaining the building buy/sell modifiers.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 const tooltipIcon = (page) =>
   page.locator("#midColumnViewport .svg-icon.question-mark");
@@ -14,11 +9,7 @@ const tooltipContent = (page) =>
   page.locator("#midColumnViewport .tooltip-block .tooltip-content");
 
 test.describe("mid panel tooltip", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
   });
 
@@ -65,9 +56,5 @@ test.describe("mid panel tooltip", () => {
 
     await page.keyboard.press("Enter");
     await expect(tooltipContent(page)).toHaveCount(0);
-  });
-
-  test.afterEach(async () => {
-    expectNoRealErrors(consoleErrors);
   });
 });

@@ -1,18 +1,9 @@
 // E2E boot smoke test: loads the game through SystemJS + dojo and asserts
 // the real UI mounts (left/mid/toolbar React roots + key DOM ids).
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  waitForGame,
-  observeErrors,
-  expectNoRealErrors,
-} = require("./helpers");
+const { test, expect } = require("./fixtures");
+const { loadGame, waitForGame } = require("./helpers");
 
 test("game boots and UI mounts", async ({ page }) => {
-  await interceptCoinGecko(page);
-  const consoleErrors = observeErrors(page);
-
   await loadGame(page);
 
   await expect(page.locator("#leftColumnViewport")).not.toBeEmpty();
@@ -47,6 +38,4 @@ test("game boots and UI mounts", async ({ page }) => {
   }
 
   await waitForGame(page);
-
-  expectNoRealErrors(consoleErrors);
 });

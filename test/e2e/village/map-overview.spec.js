@@ -1,14 +1,8 @@
 // E2E: the map overview panel on the Village tab (classes.village.ui.WMapOverview).
 // Gated on the VILLAGE_MAP feature flag and the archery tech; renders the
 // upgrade-HQ button, the map selector, the biome buttons, and the explorer HUD.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-  unlockVillageTab,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame, unlockVillageTab } = require("../helpers");
 
 const MAP_PANEL = "Map";
 const UPGRADE_HQ = "Upgrade HQ";
@@ -30,16 +24,8 @@ async function openVillageTabWithMap(page) {
 }
 
 test.describe("Map overview panel e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("hidden on a fresh game (no archery)", async ({ page }) => {

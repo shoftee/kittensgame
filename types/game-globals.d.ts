@@ -51,15 +51,18 @@ interface GamePopTrait {
 
 interface GamePop {
   name: string;
+  surname?: string;
+  age?: number;
   trait: GamePopTrait;
   exp: number;
   rand(length: number): number;
   isLeader: boolean;
   /** Job name; null while the kitten is jobless (village.js unassigns). */
   job: string | null;
-  skills: number[];
+  /** Skill exp dict keyed by job name ({woodcutter: 100}). */
+  skills: Record<string, number>;
   /** Promotion tier; 0 is unranked (village.js initializes rank = 0). */
-  rank?: number;
+  rank: number;
   /** Craft this engineer specialises in (workshop.js). */
   engineerSpeciality?: string;
   favorite?: boolean;
@@ -178,9 +181,20 @@ interface Fauna {
 
 /** Result of getBiome: a named map region. */
 interface Biome {
-  cp: number;
-  fauna: Fauna[];
+  name: BiomeName;
   title: string;
+  desc: string;
+  /** Exploration progress points; set once the biome is first explored. */
+  cp?: number;
+  /** Total biome levels built, 0 while none bought. */
+  val?: number;
+  /** Levels currently active. */
+  on?: number;
+  unlocked: boolean;
+  /** Lore lines keyed by the level that reveals them. */
+  lore?: Record<number, string>;
+  /** Active fauna spawns; empty until the map tick populates them. */
+  fauna?: Fauna[];
 }
 
 /** The expedition squad readout (js/village.js Map.squad). */
@@ -189,10 +203,10 @@ interface Squad {
   hp: number;
   prevHp?: number;
   efficiency?: number;
-  atk?: number;
-  def?: number;
-  agi?: number;
-  str?: number;
+  atk: number;
+  def: number;
+  agi: number;
+  str: number;
   spd?: number;
 }
 
@@ -219,7 +233,31 @@ interface VillageMap {
   /** Biome under exploration; null unless an expedition is underway. */
   currentBiome: BiomeName | null;
   squad: Squad;
+  /** Map aggregations (js/village.js Map.maps); biome id lists. */
+  maps: {
+    name: string;
+    title: string;
+    description: string;
+    biomes: string[];
+    unlocked?: boolean;
+    /** getBiomes row cache for this aggregation (any[]: evolving inference). */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    biomeCached?: any[];
+  }[];
+  activeMapId: string;
+  /** Supply depot level; scales the Upgrade HQ price. */
+  hqLevel: number;
+  /** Current expedition stamina. */
+  energy: number;
+  getMap(name: string): VillageMap["maps"][number] | undefined;
+  setMap(mapId: string): void;
+  getBiomes(): Biome[];
+  toLevel(biome: Biome): number;
+  getCPPerTick(biome: Biome): number;
+  getHitRate(src: Squad | Fauna, tgt: Fauna | Squad): number;
+  updateSquadStats(): void;
   getMaxHP(): number;
+  getMaxEnergy(): number;
 }
 
 /** One sell offer on a race (diplomacy.js race tables). */
@@ -268,12 +306,36 @@ interface Loadout {
   title: string;
   pinned: boolean;
   lastSelected: boolean | undefined;
+  /** True for the toggleable preset loadouts. */
+  isDefault?: boolean;
+  /** Leader trait snapshot; null while the loadout stores none. */
+  leaderTrait?: GamePopTrait;
+  /** Leader's job name, saved with the loadout. */
+  leaderJob?: string | null;
+  /** Job snapshot rows ({name, value}) captured by saveLoadout. */
+  jobs: { name: string; value: number }[];
+  /** Engineer craft snapshot rows ({craft, value}); tier is set at assign time. */
+  engineerJobs: { craft: string; value: number; tier?: number }[];
   setLoadout(setLeader: boolean): void;
+  saveLoadout(setDefault?: boolean): void;
+  renameLoadout(): void;
+  getLoadoutJobsSum(): number;
+  getLoadoutEngineerJobsSum(): number;
 }
 
 interface CraftRecipe {
   name: string;
+  label?: string;
+  description?: string;
   unlocked: boolean;
+  /** Engineers assigned to this craft. */
+  value?: number;
+  /** Auto-craft progress, 0..1 (workshop.fastforward). */
+  progress?: number;
+  progressHandicap?: number;
+  /** Cached storage-limit flags maintained by craftByEngineers. */
+  isLimited?: boolean;
+  isLimitedAmt?: boolean;
 }
 
 interface ResourcePrice {
@@ -312,7 +374,19 @@ interface TabManager {
 
 interface Job {
   name: string;
+  title: string;
+  description?: string;
   modifiers: JobModifiers;
+  /** Kittens currently assigned. */
+  value: number;
+  unlocked: boolean;
+  defaultUnlocked?: boolean;
+  flavor?: string;
+  /** Conversion-jobs flag feeding the bldlackResConvert button class. */
+  lackResConvert?: boolean;
+  /** Recomputes modifiers for unlock-driven jobs (scholar, priest...). */
+  calculateEffects?(self: Job, game: GamePage): void;
+  evaluateLocks?(game: GamePage): boolean;
 }
 
 /** science.get(id): tech metadata; researched gates unlocks. */
@@ -444,6 +518,7 @@ interface Pact {
   label: string;
   description: string;
   unlocked: boolean;
+  researched?: boolean;
   prices: ResourcePrice[];
   effects: PactEffects;
   calculateEffects(): void;
@@ -463,6 +538,9 @@ interface Pact {
 interface PactsManager {
   pacts: Pact[];
   getNecrocornDeficitConsumptionModifier(): number;
+  getPactsTextSum(): string;
+  getPactsTextDeficit(): string;
+  getPactsTextKarmaPunishment(): string;
 }
 
 /**
@@ -474,6 +552,8 @@ type MetadataReplacer = (key: string, value: unknown) => unknown;
 interface ReligionManager extends TabManager {
   faith: number;
   faithRatio: number;
+  activeHolyGenocide: number;
+  turnHGOff(): void;
   getHasUnlockedUnicornSacrifice(): boolean;
   sacrificeUnicornsToTarget(amount: number): number;
   getAvailableUnicornSacrifices(): number;
@@ -481,6 +561,11 @@ interface ReligionManager extends TabManager {
   praise(event?: Event): void;
   sacrificeAllUnicorns(event?: Event): void;
   update(): void;
+  resetFaith(bonusRatio: number, withConfirmation?: boolean): void;
+  transcend(): void;
+  _getTranscendNextPrice(): number;
+  /** Ziggurat panel's long-lived sacrifice controller (js/religion.js ctor). */
+  unicornSacController: TransformBtnControllerLike;
   /** Zodiac/Transcendence/Unicorn/RU upgrade lookups over the religion tables. */
   getTU(id: string): UpgradeMetadata | undefined;
   getRU(id: string): UpgradeMetadata | undefined;
@@ -532,10 +617,15 @@ interface UpgradeMetadata {
   heat?: number;
   isAutomationEnabled?: boolean | null;
   tier?: number;
+  /** Stackable-table buttons fetch these from the metadata, not options. */
+  prices?: ResourcePrice[];
+  description?: string;
   /** Perk/challenge chains: type-keyed name lists fed to GamePage.unlock. */
   unlocks?: Record<string, string[]>;
-  /** RUs reprice themselves from the live game state. */
+  /** RU reprice and TU unlock rules recomputed from the live game state. */
   calculateEffects?(self: UpgradeMetadata, game: GamePage): void;
+  /** Tier gates (mausoleum, darkParacosm) rechecked on transcend/load. */
+  evaluateLocks?(game: GamePage): boolean;
   [key: string]: unknown;
 }
 
@@ -731,9 +821,13 @@ interface DiplomacyManager {
 
 interface VillageManager extends TabManager {
   jobNames: string[];
+  /** Population trait table feeding the census trait filter. */
+  traits: Trait[];
   getCombatExpProgress(combatExp: number): { current: number; total: number };
-  getCombatLevel(combatExp: number): unknown;
+  getCombatLevel(combatExp: number): number;
   getKittens(): number;
+  /** Kittens that can work (housing minus overpopulation). */
+  getDiligentKittens(): number;
   updateResourceProduction(): void;
   resetState(): void;
   updateHappines(): void;
@@ -746,9 +840,43 @@ interface VillageManager extends TabManager {
   calculateKittensPerTick(): number;
   getFreeKittens(): number;
   getFreeEngineers(): number;
+  getWorkerKittens(jobName: string): number;
+  /** Max kittens employable in the job (factory caps, etc). */
+  getJobLimit(jobName: string): number;
+  /** False while `amt` kittens exceed the free pool. */
+  hasFreeKittens(amt?: number): boolean;
+  assignJob(
+    job: Job | { name: string },
+    amt?: number,
+    optimize?: boolean,
+  ): void;
+  unassignJob(kitten: GamePop): void;
+  clearJobs(hard: boolean): void;
+  /** Leader-driven job redistribution (Manage Jobs button). */
+  optimizeJobs(): void;
+  promoteKittens(): void;
+  promoteKittensRepeatedly(): void;
+  /** Leader trait/rank gates for the Manage/promote buttons. */
+  canHaveLeaderOrPromote(): boolean;
+  getRankExp(rank: number): number;
+  getLeaderBonus(rank: number): number;
+  /** [floor, ceiling] exp bracket around a skill's current exp. */
+  getSkillExpRange(exp: number): [number, number];
+  getValueModifierPerSkill(
+    exp: number,
+    masterSkillMultiplier: number,
+    skillMultiplier: number,
+  ): number;
   /** Leader bonus for `trait` (a Trait name); computed from the live leader, ignoring defaultObject. */
   getEffectLeader(trait: string, defaultObject?: number): number;
   huntAll(event?: Event): void;
+  huntFifth(): void;
+  huntHalf(): void;
+  getMaxHuntAmt(): number;
+  gainHuntRes(squads: number): void;
+  sendHunters(): void;
+  holdFestival(amt: number): void;
+  makeLeader(kitten: GamePop | null): void;
   getHappinessFromKarma(): number;
   getUnhappiness(): number;
   getEnvironmentEffect(): number;
@@ -759,7 +887,7 @@ interface VillageManager extends TabManager {
   getBiome(biomeId: string): Biome | undefined;
   /** Null when the village has no leader (village.js keeps leader: null). */
   leader: GamePop | null;
-  getStyledName(kitten: GamePop, isLeaderPanel: boolean): string;
+  getStyledName(kitten: GamePop, isLeaderPanel?: boolean): string;
   /** Metadata lookup; undefined when the job name is unknown. */
   getJob(jobName: string): Job | undefined;
   loadoutController: LoadoutController;
@@ -769,6 +897,8 @@ interface VillageManager extends TabManager {
 /** The village loadout list holder (js/village.js LoadoutController). */
 interface LoadoutController {
   loadouts: Loadout[];
+  /** Preset rows toggled into loadouts; partial Loadout data blobs. */
+  defaultLoadouts: Partial<Loadout>[];
   toggleDefaultLoadouts(): void;
 }
 
@@ -782,6 +912,21 @@ interface KittenSim {
   nextKittenProgress: number;
   sortKittensByExp(): void;
   sortKittensByFavorite(): void;
+  sortKittensByColor(): void;
+  sortKittensByVariety(): void;
+  /** Promotes the kitten one rank (or to `rank`), spending gold. */
+  promote(kitten: GamePop, rank?: number): void;
+  /** True when the kitten has the exp and the village has the gold. */
+  canPromote(kitten: GamePop): boolean;
+  /** Skills as [{name, val}] sorted by exp, descending. */
+  getSkillsSorted(
+    skills: Record<string, number>,
+  ): { name: string; val: number }[];
+  getSkillsSortedWithJob(
+    skills: Record<string, number>,
+    job: string,
+  ): { name: string; val: number }[];
+  removeJob(jobName: string, amt: number): void;
   [key: string]: unknown;
 }
 
@@ -836,6 +981,8 @@ interface ResetBonusBreakdown {
 interface PrestigeManager extends TabManager {
   perks: UpgradeMetadata[];
   getPerk(perkId: string): UpgradeMetadata;
+  /** Metaphysics panel filter flag (panel checkbox state). */
+  hideResearched?: boolean;
   getParagonProductionRatio(): number;
   getResetBonusBreakdown(
     paragonPoints: number,
@@ -886,6 +1033,12 @@ interface UIManager {
   formatStackRow(label: string, value: string): string;
   unlockScheme(name: string): void;
   onLoad(): void;
+  /** window.prompt-based text input; callbackOk receives the entered value. */
+  prompt(
+    title: string,
+    defaultValue: string,
+    callbackOk: (value: string) => void,
+  ): void;
   confirm(
     title: string,
     message: string,
@@ -956,6 +1109,7 @@ interface BuildingManager extends TabManager {
   unrollBuildingGroups(groups: BuildingGroup[]): string[];
   /** Degrades catnip into wood (js/buildings.js:3454). */
   refineCatnip(): void;
+  getDetailedPollutionInfo(): string;
 }
 
 /** One entry of the getBuildingGroups result (js/buildings.js:2748). */
@@ -1098,6 +1252,8 @@ interface VillageTab {
   evaluateLocks(): boolean;
   updateTab(): void;
   requestCensusRefresh(): void;
+  /** Skill tier label for a skill exp value (dabbling/novice/master...). */
+  skillToText(exp: number): string;
 }
 
 /** One line of a resource breakdown tooltip (game.js). */
@@ -1187,6 +1343,8 @@ interface GamePage {
   lastBackup: number;
   villageTab: VillageTab;
   isLocalhost: boolean;
+  /** Touch/mobile layout flag (game.js user-agent check). */
+  isMobile(): boolean;
   /** Per-frame render timing. */
   fps: FpsDetails;
   /** Names of the prices of the currently selected building. */
@@ -1220,6 +1378,9 @@ interface GamePage {
   ironWill: boolean;
   /** Whether the per-challenge effects panels are shown. */
   detailedChallengeInfo?: boolean;
+  /** Whether the science tab's pollution readout is shown. */
+  detailedPollutionInfo?: boolean;
+  discardParagon(): void;
   /** Seeded PRNG (0..maxExclusive). */
   rand(maxExclusive: number): number;
   upgrade(list: Record<string, string[]>): void;
@@ -1233,6 +1394,7 @@ interface GamePage {
   /** Move praised faith into the worship pool. */
   praise(event: Event): void;
   getResCraftRatio(name: string): number;
+  getCraftRatio(tag?: string): number;
   /** Craft `value` batches of the resource, paying prices. */
   craft(resName: string, value: number): void;
   /** Craft as many batches as the stock affords. */
@@ -1274,6 +1436,12 @@ interface GamePage {
   ): string;
   toDisplaySeconds(seconds: number): string;
   toDisplayDays(daysRaw: number): string;
+  /** True during the December gift season (game.js holiday check). */
+  isEldermass(): boolean;
+  /** Consumes the elderBox resource for wrapping paper. */
+  redeemGift(): void;
+  /** Full UI repaint (ui.render + resource/log updates). */
+  render(): void;
 }
 
 /** The booted game (implicit global from index.html's initGame). */

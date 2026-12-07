@@ -1,21 +1,14 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupScienceTest,
   openScienceTab,
   metaphysicsPanel,
   panelBtn,
 } = require("./helpers");
-const { expectNoRealErrors } = require("../helpers");
 
 test.describe("Science metaphysics panel", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupScienceTest(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
+    await setupScienceTest(page);
   });
 
   test("metaphysics panel is not rendered on a fresh tab", async ({ page }) => {

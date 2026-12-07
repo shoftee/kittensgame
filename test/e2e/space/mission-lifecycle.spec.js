@@ -1,10 +1,5 @@
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 const { openSpaceTab, gcMissionButton } = require("./helpers");
 
 const MOON_PRICES = {
@@ -27,16 +22,8 @@ const RORSCHACH_PRICES = {
 };
 
 test.describe("Space mission lifecycle e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("buying a mission pays its price, enters the in-progress state, and unlocks the next missions", async ({

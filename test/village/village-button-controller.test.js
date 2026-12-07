@@ -21,9 +21,9 @@ describe("classes.village.ui.VillageButtonController", () => {
     expectRegistered("classes.village.ui.VillageButtonController");
   });
 
-  it("inherits from ButtonModernController", () => {
+  it("inherits from ButtonController", () => {
     expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonModernController,
+      com.nuclearunicorn.game.ui.ButtonController,
     );
   });
 

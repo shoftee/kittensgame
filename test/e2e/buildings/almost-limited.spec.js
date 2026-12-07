@@ -2,18 +2,16 @@
 // flags population buildings whose next copy's price would exceed the storage
 // cap (science.js autocracy calculateEffects), and the stackable building
 // button renders the flag as a "* name *" title.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const { setupBuildingsTest } = require("./helpers");
-const { expectNoRealErrors, overrideGameEffects } = require("../helpers");
+const { overrideGameEffects } = require("../helpers");
 
 const hutButton = (page) =>
   page.locator(".bldGroupContainer .btn").filter({ hasText: "Hut" }).first();
 
 test.describe("building almostLimited title marker e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupBuildingsTest(page);
+    await setupBuildingsTest(page);
     // At hut val 5 the current price is 5 * 2.5^5 wood and the next copy
     // costs 5 * 2.5^6: a cap of 800 fits between them, so the current price
     // is affordable-in-principle while the next copy is storage-locked:
@@ -47,9 +45,5 @@ test.describe("building almostLimited title marker e2e", () => {
     });
 
     await expect(hutButton(page).locator(".btnTitle")).toHaveText("* Hut(5) *");
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

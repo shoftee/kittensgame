@@ -2,14 +2,14 @@
 // religion.resetFaith). The button is gated on the Apocrypha religion
 // upgrade; adoring converts all worship into epiphany (religion.faithRatio),
 // and (by default) asks for confirmation.
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("../fixtures");
 const {
   setupReligionTest,
   openReligionTab,
   orderOfTheSunPanel,
   panelButton,
 } = require("./helpers");
-const { expectNoRealErrors, expectConfirmDialog } = require("../helpers");
+const { expectConfirmDialog } = require("../helpers");
 
 const ADORE_BTN = "Adore the galaxy";
 const ADORE_CONFIRM_MSG =
@@ -20,15 +20,9 @@ const ADORE_CONFIRM_MSG =
   "SOLAR REVOLUTION PRODUCTION BONUS.";
 
 test.describe("Adore the galaxy button", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupReligionTest(page);
+    await setupReligionTest(page);
     await openReligionTab(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("hidden until the apocrypha upgrade is bought", async ({ page }) => {

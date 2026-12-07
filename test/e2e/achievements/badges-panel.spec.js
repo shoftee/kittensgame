@@ -3,13 +3,8 @@
 // reveal as they unlock, and the fantasticFurColor badge styles from the
 // leader's fur color. Row logic itself is pinned by the WBadgesPanel unit
 // tests; game-state rules live in the achievements manager.
-const { expect, test } = require("@playwright/test");
-const {
-  loadGame,
-  interceptCoinGecko,
-  observeErrors,
-  expectNoRealErrors,
-} = require("../helpers");
+const { expect, test } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 async function openBadgesPanel(page) {
   await page.evaluate(() => {
@@ -28,16 +23,8 @@ async function openBadgesPanel(page) {
 }
 
 test.describe("Badges panel e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 
   test("renders the badges container with locked badges as ???", async ({

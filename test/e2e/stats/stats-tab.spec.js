@@ -1,7 +1,7 @@
 // E2E coverage for the Stats tab's browser-only surface: the tab appears
 // once math is researched, and both group headers render with their real
 // i18n titles.
-const { expect, test } = require("@playwright/test");
+const { expect, test } = require("../fixtures");
 const { loadGame } = require("../helpers");
 
 async function openStatsTab(page) {

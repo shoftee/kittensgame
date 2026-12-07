@@ -1,11 +1,6 @@
 // E2E: the diplomacy tab's buys/sells trade lines.
-const { test, expect } = require("@playwright/test");
-const {
-  setupDiplomacyTest,
-  openTradeTab,
-  unlockRace,
-  expectNoRealErrors,
-} = require("./helpers");
+const { test, expect } = require("../fixtures");
+const { setupDiplomacyTest, openTradeTab, unlockRace } = require("./helpers");
 
 const leftColumn = (page, raceTitle) =>
   page
@@ -17,10 +12,8 @@ const tradeLines = (page, raceTitle) =>
   leftColumn(page, raceTitle).locator("> div");
 
 test.describe("Diplomacy trade lines e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    consoleErrors = await setupDiplomacyTest(page);
+    await setupDiplomacyTest(page);
   });
 
   async function openTradeInSpring(page, raceName, options = {}) {
@@ -85,9 +78,5 @@ test.describe("Diplomacy trade lines e2e", () => {
     await expect(tradeLines(page, "Zebras").nth(2)).toHaveText(
       "titanium 2 - 2",
     );
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });

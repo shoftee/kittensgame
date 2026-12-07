@@ -1,25 +1,14 @@
-// E2E: the building-group tab strip on the Bonfire tab (BuildingsModern
-// render). Each group header is a link with a dojo.partial onclick that sets
-// activeGroup and re-renders — the callback previously lost its `this` (the
-// fixed buildings.js bug), so these specs exercise the click path that
-// depends on the capture.
-const { test, expect } = require("@playwright/test");
-const {
-  loadGame,
-  observeErrors,
-  interceptCoinGecko,
-  expectNoRealErrors,
-} = require("../helpers");
+// E2E: the building-group tab strip on the Bonfire tab (WBuildingsTab).
+// Each group header is a link whose click switches the active group and
+// re-renders the listing.
+const { test, expect } = require("../fixtures");
+const { loadGame } = require("../helpers");
 
 const groupTabs = (page) =>
   page.locator(".tabInner.Bonfire .bldTopContainer > a");
 
 test.describe("Bonfire building group tabs e2e", () => {
-  let consoleErrors;
-
   test.beforeEach(async ({ page }) => {
-    await interceptCoinGecko(page);
-    consoleErrors = observeErrors(page);
     await loadGame(page);
     await page.evaluate(() => {
       game.resPool.get("kittens").unlocked = true;
@@ -99,9 +88,5 @@ test.describe("Bonfire building group tabs e2e", () => {
         .locator(".tabInner.Bonfire .bldGroupContainer .btn")
         .filter({ hasText: /^Library/ }),
     ).toBeVisible();
-  });
-
-  test.afterEach(() => {
-    expectNoRealErrors(consoleErrors);
   });
 });
