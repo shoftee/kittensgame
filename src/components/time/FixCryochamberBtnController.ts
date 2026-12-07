@@ -129,6 +129,10 @@ export class FixCryochamberBtnController extends ButtonController<
     return $I("time.fixCryochambers.desc");
   }
 
+  protected getRecipeKey(_model: BuildingBtnModel): FulfillmentKey {
+    return "action:fixCryochambers";
+  }
+
   getPrices(model: BuildingBtnModel): ResourcePrice[] {
     if (!model.prices) {
       //Initialize model.prices if it hasn't been initialized already.

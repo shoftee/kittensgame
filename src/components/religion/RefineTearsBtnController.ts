@@ -10,6 +10,10 @@ export class RefineTearsBtnController extends ButtonController<
     return result;
   }
 
+  protected getRecipeKey(_model: ButtonModel): FulfillmentKey {
+    return "action:refineTears";
+  }
+
   getPrices(_model: ButtonModel): ResourcePrice[] {
     return [{ name: "tears", val: 10000 }];
   }
@@ -45,18 +49,12 @@ export class RefineTearsBtnController extends ButtonController<
         this.game.opts.showNonApplicableButtons ||
         (this.game.resPool.get("sorrow").value <=
           this.game.resPool.get("sorrow").maxValue - count &&
-          this.getCanAfford(model, count) >= count),
+          this.game.fulfillment.affordableAt("action:refineTears", count)),
       title: "x" + count,
       handler: function (event) {
         self.buyItem(model, event, count);
       },
     };
-  }
-
-  getCanAfford(model: RefineTearsBtnModel, _count: number): number {
-    return Math.floor(
-      this.game.resPool.get(model.prices[0].name).value / model.prices[0].val,
-    );
   }
 
   buyItem(

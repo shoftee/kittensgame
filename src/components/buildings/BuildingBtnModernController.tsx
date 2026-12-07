@@ -13,6 +13,10 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
     return new BuildingModernTooltipController();
   }
 
+  protected getRecipeKey(model: BuildingBtnModernModel): FulfillmentKey {
+    return `bld:${model.metadata.name}`;
+  }
+
   getMetadata(
     model: BuildingBtnModel<BuildingBtnModernOptions>,
   ): Building | null {
@@ -74,7 +78,7 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
       label
     );
 
-    if (meta.almostLimited) {
+    if (model.almostLimited) {
       return <>* {suffixed} *</>;
     }
     return suffixed;

@@ -28,6 +28,10 @@ export class CraftButtonController extends ButtonController<
     return this.game.workshop.getCraft(model.options.recipe);
   }
 
+  protected getRecipeKey(model: CraftBtnModel): FulfillmentKey {
+    return `craft:${model.craft.name}`;
+  }
+
   getPrices(model: CraftBtnModel): ResourcePrice[] {
     return this.game.workshop.getCraftPrice(model.craft);
   }

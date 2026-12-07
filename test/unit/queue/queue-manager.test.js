@@ -4,6 +4,7 @@
 import { classes, com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { expectRegistered } from "@/test/helpers/dojo";
+import { FulfillmentManager } from "@/src/managers/fulfillment";
 
 // ---- fake game covering the manager's surface -------------------------------
 
@@ -31,6 +32,7 @@ function queueHarness() {
         maxValue: 1000000,
       })),
       hasRes: jest.fn(() => true),
+      isStorageLimited: jest.fn(() => false),
       payPrices: jest.fn(),
       addResEvent: jest.fn(),
     },
@@ -42,6 +44,7 @@ function queueHarness() {
       prices: [],
     })),
   });
+  game.fulfillment = new FulfillmentManager(game);
   const sut = new classes.queue.manager(game);
   // The game boots with resetState(); without it cap is 0 and adds no-op.
   sut.resetState();

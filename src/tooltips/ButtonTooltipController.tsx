@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import * as React from "react";
 
+import WPriceLine from "../components/WPriceLine";
 import WDescText from "./WDescText";
 import WFlavorText from "./WFlavorText";
 import WTooltipName from "./WTooltipName";
@@ -56,7 +57,6 @@ export class ButtonTooltipController {
   build(model: ButtonTooltipModel): React.ReactElement {
     this.extendModel(model);
 
-    const metadata = model.metadata;
     const prices = model.priceModels;
     const effects = model.effectModels;
     const flavor = model.flavor;
@@ -72,7 +72,7 @@ export class ButtonTooltipController {
           hasDetails={hasDetails}
           hasPrices={Boolean(prices && prices.length)}
         />
-        {this.renderMetadataRows(metadata)}
+        {this.renderMetadataRows(model)}
         {hasDetails ? (
           <React.Fragment>
             {this.renderPrices(prices)}
@@ -84,12 +84,12 @@ export class ButtonTooltipController {
     );
   }
 
-  renderMetadataRows(metadata?: ButtonTooltipMetadata): React.ReactNode {
+  renderMetadataRows(model: ButtonTooltipModel): React.ReactNode {
     return (
       <React.Fragment>
-        {renderAutomation(metadata)}
-        {renderPollution(metadata)}
-        {renderAlmostLimited(metadata)}
+        {renderAutomation(model.metadata)}
+        {renderPollution(model.metadata)}
+        {renderAlmostLimited(model)}
       </React.Fragment>
     );
   }
@@ -98,7 +98,7 @@ export class ButtonTooltipController {
     if (!prices || !prices.length) {
       return null;
     }
-    return prices.map((price, i) => buildPriceLineRecursive(price, 0, i));
+    return prices.map((price, i) => <WPriceLine key={i} price={price} />);
   }
 
   renderEffects(
@@ -180,30 +180,24 @@ export class ButtonTooltipController {
     simplePrices?: boolean,
     indent?: number,
   ): PriceLineModel {
+    const line = game.fulfillment.computePriceFulfillment([price]).lines[0];
     const res = game.resPool.get(price.name);
-    const hasRes = res.value >= price.val;
 
-    let hasLimitIssue = !!(
-      res.maxValue &&
-      ((price.val > res.maxValue && !indent) ||
-        (price.baseVal as number) > res.maxValue)
-    );
-    if (price.val == Infinity && !indent) {
-      hasLimitIssue = true;
-    }
+    const hasLimitIssue =
+      (line.infinite && !indent) ||
+      (line.valOverCap && !indent) ||
+      line.baseValOverCap;
     const asterisk = hasLimitIssue ? "*" : "";
 
-    let displayValue =
-      hasRes || simplePrices
-        ? game.getDisplayValueExt(price.val)
-        : game.getDisplayValueExt(res.value) +
-          " / " +
-          game.getDisplayValueExt(price.val) +
-          asterisk;
-    const resPerTick = game.getResourcePerTick(res.name, true);
-    let eta = 0;
-    if (!hasRes && resPerTick > 0 && !simplePrices) {
-      eta = (price.val - res.value) / (resPerTick * game.getTicksPerSecondUI());
+    const detailed = !line.enough && !simplePrices;
+    let displayValue = detailed
+      ? game.getDisplayValueExt(line.have) +
+        " / " +
+        game.getDisplayValueExt(price.val) +
+        asterisk
+      : game.getDisplayValueExt(price.val);
+    if (detailed) {
+      const eta = line.eta / game.getTicksPerSecondUI();
       if (eta >= 1) {
         displayValue += " (" + game.toDisplaySeconds(eta) + ")";
       }
@@ -217,16 +211,14 @@ export class ButtonTooltipController {
       title: res.title || res.name,
       name: price.name,
       val: price.val,
-      hasResources: hasRes,
+      hasResources: line.enough,
       displayValue: displayValue,
       indent: indent,
-      eta: eta,
-      hasLimitIssue: hasLimitIssue,
     };
 
-    if (!hasRes && res.craftable && !simplePrices && res.name != "wood") {
+    if (detailed && res.craftable && res.name != "wood") {
       const craft = game.workshop.getCraft(res.name as CraftName);
-      const diff = price.val - res.value;
+      const diff = line.shortfall;
 
       if (craft.unlocked && isFinite(diff)) {
         const craftRatio = game.getResCraftRatio(res.name);
@@ -331,47 +323,14 @@ function renderPollution(metadata?: ButtonTooltipMetadata): React.ReactNode {
   );
 }
 
-function renderAlmostLimited(
-  metadata?: ButtonTooltipMetadata,
-): React.ReactNode {
-  if (!metadata || !metadata.almostLimited) {
+function renderAlmostLimited(model: ButtonTooltipModel): React.ReactNode {
+  if (!model.almostLimited) {
     return null;
   }
   return (
     <div className="desc small almostlimited">
       {$I("btn.almostlimited.tooltip")}
     </div>
-  );
-}
-
-function buildPriceLineRecursive(
-  price: PriceLineModel,
-  indent: number,
-  key: React.Key,
-) {
-  return (
-    <React.Fragment key={key}>
-      <div className="price-block" style={{ overflow: "hidden" }}>
-        <span
-          className={clsx(indent && "rawRes")}
-          style={{ float: "left", paddingRight: "10px" }}
-        >
-          {"\xa0".repeat(3 * indent)}
-          {price.title}
-        </span>
-        <span
-          className={clsx(!price.hasResources && "noRes")}
-          style={{ float: "right" }}
-        >
-          {price.displayValue}
-        </span>
-      </div>
-      {price.children
-        ? price.children.map((child, i) =>
-            buildPriceLineRecursive(child, indent + 1, key + "-" + i),
-          )
-        : null}
-    </React.Fragment>
   );
 }
 

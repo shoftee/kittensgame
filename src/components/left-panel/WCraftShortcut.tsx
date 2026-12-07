@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import * as React from "react";
 
+import WPriceLine from "../WPriceLine";
 import WTooltipContent from "../WTooltipContent";
 
 interface WCraftShortcutProps {
@@ -32,14 +33,16 @@ const CraftTooltipContent: React.FC<{
     <div className="button_tooltip">
       {prices.map((price: ResourcePrice) => {
         const res = game.resPool.get(price.name);
-        return (
-          <div style={{ clear: "both" }} key={price.name}>
-            <span style={{ float: "left" }}>{res.title || res.name}</span>
-            <span style={{ float: "right", paddingLeft: "6px" }}>
-              {game.getDisplayValueExt(price.val * craftRowAmt)}
-            </span>
-          </div>
-        );
+        const val = price.val * craftRowAmt;
+        const line: PriceLineModel = {
+          title: res.title || res.name,
+          displayValue: game.getDisplayValueExt(val),
+          name: price.name,
+          val,
+          indent: 0,
+          hasResources: res.value >= val,
+        };
+        return <WPriceLine key={price.name} price={line} />;
       })}
     </div>
   );
@@ -55,7 +58,6 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
 
   const allCount = game.workshop.getCraftAllCount(recipe.name);
   const craftRatio = game.getResCraftRatio(recipe.name);
-  const craftPrices = game.workshop.getCraftPrice(recipe);
 
   let craftRowAmt = craftFixed ?? 0;
   if (craftFixed !== undefined && craftFixed < allCount * craftPercent) {
@@ -63,14 +65,7 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
   }
 
   const hasMinAmt = () => {
-    let minAmt = Number.MAX_VALUE;
-    for (let j = 0; j < craftPrices.length; j++) {
-      const totalRes = game.resPool.get(craftPrices[j].name).value;
-      const allAmt = Math.floor(totalRes / craftPrices[j].val);
-      if (allAmt < minAmt) {
-        minAmt = allAmt;
-      }
-    }
+    const minAmt = game.fulfillment.maxAffordable(`craft:${recipe.name}`);
     return minAmt > 0 && minAmt < Number.MAX_VALUE;
   };
 
@@ -113,7 +108,7 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
     }
   } else {
     const percentClasses = [...cssClasses, `craft-${craftPercent * 100}pc`];
-    if (game.resPool.hasRes(craftPrices, craftRowAmt)) {
+    if (game.fulfillment.affordableAt(`craft:${recipe.name}`, craftRowAmt)) {
       const label = game.opts.usePercentageConsumptionValues ? (
         `${craftPercent * 100}%`
       ) : (

@@ -11,6 +11,10 @@ export class TechButtonController extends NotStackableBtnController<
     return new TechTooltipController({ showName: true, simplePrices: false });
   }
 
+  protected getRecipeKey(model: TechBtnModel): FulfillmentKey {
+    return `tech:${model.metadata.name}`;
+  }
+
   getType(): "tech" {
     return "tech";
   }

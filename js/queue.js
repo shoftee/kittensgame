@@ -103,7 +103,6 @@ class QueueManager {
     if (this.queueItems.length == 0) {
       return [0, false];
     }
-    let eta = 0;
     const element = this.queueItems[0];
     if (!element) {
       // This is probably a null queue item.  Treat it as if it were a valid building that can be built for free.
@@ -111,44 +110,21 @@ class QueueManager {
       return [0, true];
     }
     const modelElement = this.getQueueElementModel(element);
-    const prices = modelElement.prices;
-    const engineersConsumed = this.game.workshop.getConsumptionEngineers();
-    for (const ind in prices) {
-      const price = prices[ind];
-      const res = this.game.resPool.get(price.name);
-      if (res.value >= price.val) {
-        // We already have enough of this resource.
-        continue;
-      }
-      if (res.maxValue < price.val) {
-        // We don't have enough storage space to ever be able to afford the price.
-        return [eta, false];
-      }
-      const resPerTick = this.game.getResourcePerTick(res.name, true);
-      const engineersProduced = this.game.workshop.getEffectEngineer(
-        res.name,
-        true,
-      );
-      const deltaPerTick =
-        resPerTick + (engineersConsumed[res.name] || 0) + engineersProduced;
-      if (deltaPerTick <= 0) {
-        // We are losing this resource over time (or not producing any), so we'll never be able to afford the price.
-        return [eta, false];
-      }
-      eta = Math.max(
-        eta,
-        (price.val - res.value) / deltaPerTick / this.game.calendar.ticksPerDay,
-      );
-      if (engineersProduced) {
-        const countdown =
-          1 /
-          this.game.workshop.getEffectEngineer(res.name, false) /
-          this.game.calendar.ticksPerDay;
-        eta = Math.ceil(eta / countdown) * countdown;
-      }
+    const fulfillment = this.game.fulfillment.computePriceFulfillment(
+      modelElement.prices,
+    );
+    const never = fulfillment.lines.some(
+      (line) => line.shortfall > 0 && (line.valOverCap || line.eta === 0),
+    );
+    if (never) {
+      return [0, false];
     }
-    eta = Math.ceil(eta);
-    return [eta, true];
+    const etaTicks = fulfillment.lines.reduce(
+      (max, line) => Math.max(max, line.eta),
+      0,
+    );
+    const etaDays = Math.ceil(etaTicks / this.game.calendar.ticksPerDay);
+    return [etaDays, true];
   }
 
   updateQueueSourcesArr() {

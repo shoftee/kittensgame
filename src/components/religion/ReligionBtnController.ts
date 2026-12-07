@@ -4,6 +4,10 @@ export class ReligionBtnController extends BuildingStackableBtnController<
   ReligionBtnModel,
   ReligionUpgradeMetadata
 > {
+  protected getRecipeKey(model: ReligionBtnModel): FulfillmentKey {
+    return `ru:${model.metadata.name}`;
+  }
+
   getType(): "religion" {
     return "religion";
   }

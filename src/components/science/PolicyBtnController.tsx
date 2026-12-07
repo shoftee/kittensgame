@@ -21,6 +21,10 @@ export class PolicyBtnController extends NotStackableBtnController<
     });
   }
 
+  protected getRecipeKey(model: PolicyBtnModel): FulfillmentKey {
+    return `policy:${model.metadata.name}`;
+  }
+
   getMetadata(model: PolicyBtnModel): Policy {
     return this.game.science.getPolicy(model.options.id);
   }

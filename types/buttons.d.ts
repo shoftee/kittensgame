@@ -136,6 +136,7 @@ interface BuildingBtnModel<
   toggleAutomationLink?: ButtonSegmentModel;
   showSellLink?: boolean;
   hasSellLink?: boolean;
+  almostLimited?: boolean;
   /** The sell link segment, built by fetchModel while showSellLink is set. */
   sellLink?: ButtonSegmentModel;
   /** Toggling [–]/[+]/[–25]/[+25]/[–all]/[+all] links for togglable buildings (js/core.js). */
@@ -398,8 +399,6 @@ interface PriceLineModel {
   name: ResourceName;
   val: number;
   indent: number;
-  eta: number;
-  hasLimitIssue: boolean;
   hasResources?: boolean;
   children?: PriceLineModel[];
 }
@@ -408,7 +407,6 @@ interface PriceLineModel {
 interface ButtonTooltipMetadata {
   isAutomationEnabled?: boolean | null;
   effects?: Record<string, number>;
-  almostLimited?: boolean;
 }
 
 /** One rendered effect row in the tooltip's effects section. */
@@ -429,6 +427,7 @@ interface ButtonTooltipModel<
   priceModels?: PriceLineModel[];
   effectModels?: EffectModel[];
   flavor?: string;
+  almostLimited?: boolean;
 }
 
 /** What the sell-link tooltip reads off the model. */
@@ -501,6 +500,38 @@ interface ResourcePrice {
 interface PriceSource extends ResourcePrice {
   baseVal?: number;
 }
+
+interface RecipeNameByType {
+  bld: BuildingName;
+  tech: TechId;
+  policy: PolicyId;
+  upg: WorkshopUpgradeName;
+  zebra: ZebraUpgradeName;
+  craft: CraftName;
+  ru: ReligionUpgradeName;
+  zu: ZigguratUpgradeName;
+  tu: TranscendenceUpgradeName;
+  pact: PactName;
+  program: SpaceUpgradeName;
+  spaceBld: SpaceBuildingName;
+  cfu: ChronoforgeUpgradeName;
+  vsu: VoidSpaceUpgradeName;
+  embassy: DiplomacyRaceId;
+  action:
+    | "upgradeHQ"
+    | "refineTears"
+    | "sendExplorers"
+    | "payDebt"
+    | "fixCryochambers";
+}
+
+type FulfillmentRecipeType = keyof RecipeNameByType;
+
+type FulfillmentKey = {
+  [T in FulfillmentRecipeType]: `${T}:${RecipeNameByType[T]}`;
+}[FulfillmentRecipeType];
+
+type CraftFulfillmentKey = Extract<FulfillmentKey, `craft:${string}`>;
 
 declare namespace com.nuclearunicorn.game.ui {
   export interface ButtonController {

@@ -15,6 +15,10 @@ export class EmbassyButtonController extends BuildingStackableBtnController<
     return undefined;
   }
 
+  protected getRecipeKey(model: EmbassyBtnModel): FulfillmentKey {
+    return `embassy:${model.options.race.name}`;
+  }
+
   getMetadata(model: EmbassyBtnModel): EmbassyMetadata {
     const race = model.options.race;
     return {

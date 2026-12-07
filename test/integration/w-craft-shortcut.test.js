@@ -79,6 +79,7 @@ beforeEach(() => {
   // getCraftPrice (scaled by upgrades, of which a fresh game has none).
   game.resPool.get("catnip").value = 100000;
   game.workshop.getCraft("wood").unlocked = true;
+  game.fulfillment.update();
 });
 
 afterEach(() => {

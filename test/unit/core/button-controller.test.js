@@ -107,6 +107,39 @@ describe("ButtonController", () => {
       controller.updateEnabled(model);
       expect(model.highlightUnavailable).toBe(true);
     });
+
+    it("leaves resourceIsLimited false for buttons without a recipe", () => {
+      game.opts.highlightUnavailable = true;
+      const model = { prices: [{ name: "wood", val: 10 }] };
+      jest.spyOn(controller, "hasResources").mockReturnValue(false);
+
+      controller.updateEnabled(model);
+
+      expect(model.resourceIsLimited).toBe(false);
+    });
+
+    it("reads storageLimited from persisted state for a tracked recipe", () => {
+      game.opts.highlightUnavailable = true;
+      jest.spyOn(controller, "getRecipeKey").mockReturnValue("upg:saw");
+      game.fulfillment.get = jest.fn(() => ({ storageLimited: true }));
+      const model = { prices: [{ name: "wood", val: 10 }] };
+      jest.spyOn(controller, "hasResources").mockReturnValue(false);
+
+      controller.updateEnabled(model);
+
+      expect(model.resourceIsLimited).toBe(true);
+      expect(game.fulfillment.get).toHaveBeenCalledWith("upg:saw");
+    });
+
+    it("leaves resourceIsLimited unset when highlightUnavailable is off", () => {
+      game.opts.highlightUnavailable = false;
+      const model = { prices: [{ name: "wood", val: 10 }] };
+      jest.spyOn(controller, "hasResources").mockReturnValue(false);
+
+      controller.updateEnabled(model);
+
+      expect(model.resourceIsLimited).toBeUndefined();
+    });
   });
 
   describe("updateVisible", () => {

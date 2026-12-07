@@ -91,7 +91,7 @@ describe("OrderOfTheSunBtnController", () => {
   describe("updateEnabled", () => {
     function limitedModel(overrides) {
       game.opts.highlightUnavailable = true;
-      game.resPool.isStorageLimited.mockReturnValue(true);
+      game.fulfillment.get = jest.fn(() => ({ storageLimited: true }));
       const model = ruModel(overrides);
       model.prices = [{ name: "gold", val: 375 }];
       return model;
@@ -102,7 +102,7 @@ describe("OrderOfTheSunBtnController", () => {
 
       controller.updateEnabled(model);
 
-      expect(game.resPool.isStorageLimited).toHaveBeenCalled();
+      expect(game.fulfillment.get).toHaveBeenCalledWith("ru:goldenSpire");
       expect(model.resourceIsLimited).toBe(false);
       expect(model.enabled).toBe(false);
     });

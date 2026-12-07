@@ -63,6 +63,9 @@ describe("RefineTearsBtnController", () => {
       },
     });
     stubStores();
+    game.fulfillment.get = jest.fn(() => ({
+      lines: [{ name: "tears", val: 10000 }],
+    }));
     controller = new RefineTearsBtnController(game);
   });
 
@@ -170,14 +173,6 @@ describe("RefineTearsBtnController", () => {
       stubStores(sorrowStore(10, 100), tearsStore(10000)); // can afford only 1
       const link = controller._newLink(modelFor(), 25);
       expect(link.visible).toBe(false);
-    });
-  });
-
-  describe("getCanAfford", () => {
-    it("returns how many of the price the current store covers", () => {
-      // 50000 tears / 10000 = 5
-      stubStores(sorrowStore(0, 100), tearsStore(50000));
-      expect(controller.getCanAfford(modelFor(), 5)).toBe(5);
     });
   });
 

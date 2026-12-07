@@ -98,7 +98,7 @@ export abstract class TransformBtnController extends ButtonController<
    * @return A nonnegative integer
    */
   getCanAfford(model: TransformBtnModel): number {
-    return this.game.religion._getCanAfford(this._cost(model));
+    return this.game.fulfillment.getAffordableAmount(this._cost(model));
   }
 
   /**

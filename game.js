@@ -2456,6 +2456,7 @@ class GamePage {
     this.preview = new classes.game.Preview(this);
     /** @type {any} com.nuclearunicorn.game.Math, see js/math.js */
     this.math = new com.nuclearunicorn.game.Math();
+    this.fulfillment = new com.nuclearunicorn.game.FulfillmentManager(this);
 
     this.resPool = new classes.managers.ResourceManager(this);
     this.calendar = new com.nuclearunicorn.game.Calendar(this);
@@ -4747,6 +4748,7 @@ class GamePage {
     this.space.update();
     this.challenges.update();
     this.stats.update();
+    this.fulfillment.update();
 
     /*for (i in this.managers){
 		 if (this.managers[i].update){

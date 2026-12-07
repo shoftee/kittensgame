@@ -21,6 +21,9 @@ describe("RefineCatnipButtonController", () => {
   beforeEach(() => {
     game = createFakeGame();
     game.getResCraftRatio = jest.fn(() => 0);
+    game.fulfillment.get = jest.fn(() => ({
+      lines: [{ name: "catnip", val: 100 }],
+    }));
     controller = new RefineCatnipButtonController(game);
   });
 

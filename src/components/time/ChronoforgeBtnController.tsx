@@ -10,6 +10,10 @@ export class ChronoforgeBtnController extends BuildingStackableBtnController<
   ChronoforgeBtnModel,
   ChronoforgeUpgradeMetadata
 > {
+  protected getRecipeKey(model: ChronoforgeBtnModel): FulfillmentKey {
+    return `cfu:${model.metadata.name}`;
+  }
+
   getMetadata(model: ChronoforgeBtnModel): ChronoforgeUpgradeMetadata {
     const meta = this.game.time.getCFU(model.options.id);
     if (meta.tooltipNameMobile) {

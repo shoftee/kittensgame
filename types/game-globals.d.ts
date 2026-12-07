@@ -274,7 +274,6 @@ interface Building {
   jammed?: boolean;
   /** Steamworks-family toggle state; null until first unlocked. */
   isAutomationEnabled?: boolean | null;
-  almostLimited?: boolean;
   /** Marks dynamic pricing (calciner, workshop chains); read by getBuildingExt users. */
   priceRules?: boolean;
   getMaxPhantoms?(self: Building, game: GamePage): number;
@@ -1030,7 +1029,6 @@ interface ReligionManager extends TabManager {
   transcend(): void;
   _getTranscendNextPrice(): number;
   /** The conversion engine the ziggurat transform buttons delegate to. */
-  _getCanAfford(conversion: ResourceConversionCost): number;
   _convert(
     conversion: ResourceConversionCost,
     amt: number,

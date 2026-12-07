@@ -19,6 +19,7 @@ describe("RefineCatnipButtonController", () => {
     //TODO: this seems to be mandatory to set up some internal props like build.meta.val/on and stuff
     //We need to make it a part of our default initialization
     game.resetState();
+    game.fulfillment.update();
   });
 
   afterEach(() => {

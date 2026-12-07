@@ -3,8 +3,10 @@
 // which shallow-replace any top-level field (sub-objects like resPool/village
 // are replaced wholesale, not deep-merged).
 
+import { FulfillmentManager } from "@/src/managers/fulfillment";
+
 export function createFakeGame(overrides = {}) {
-  return {
+  const game = {
     msg: jest.fn(),
     toDisplayPercentage: jest.fn(() => "50"),
     resPool: {
@@ -31,6 +33,8 @@ export function createFakeGame(overrides = {}) {
       get: jest.fn(),
       getCraft: jest.fn(),
       getCraftPrice: jest.fn(),
+      getConsumptionEngineers: jest.fn(() => ({})),
+      getEffectEngineer: jest.fn(() => 0),
     },
     religion: {
       getHasUnlockedUnicornSacrifice: jest.fn(),
@@ -39,6 +43,8 @@ export function createFakeGame(overrides = {}) {
     bld: { get: jest.fn(), refineCatnip: jest.fn() },
     village: {
       getKittens: jest.fn(),
+      getEffectLeader: jest.fn((trait, defaultObject) => defaultObject),
+      map: { hqLevel: 0 },
       huntFifth: jest.fn(),
       huntHalf: jest.fn(),
       huntAll: jest.fn(),
@@ -59,7 +65,10 @@ export function createFakeGame(overrides = {}) {
       getSpiceTradeChance: jest.fn(() => 0.5),
       getAmbassadorEffect: jest.fn(() => 0),
     },
-    prestige: { getPerk: jest.fn(() => ({ researched: false })) },
+    prestige: {
+      getPerk: jest.fn(() => ({ researched: false })),
+      getBurnedParagonRatio: jest.fn(() => 0),
+    },
     challenges: { isActive: jest.fn(() => false) },
     stats: { getStatCurrent: jest.fn(() => ({ val: 0 })) },
     server: {
@@ -76,6 +85,7 @@ export function createFakeGame(overrides = {}) {
       attachTooltip: jest.fn(),
       hideTooltip: jest.fn(),
     },
+    time: { heat: 0 },
     getEffect: jest.fn(() => 0),
     getEffectMeta: jest.fn(() => ({ calculation: "linear" })),
     getEffectDisplayParams: jest.fn((name) => (name ? { name } : null)),
@@ -96,4 +106,6 @@ export function createFakeGame(overrides = {}) {
     isReadOnly: jest.fn(() => false),
     ...overrides,
   };
+  game.fulfillment = new FulfillmentManager(game);
+  return game;
 }

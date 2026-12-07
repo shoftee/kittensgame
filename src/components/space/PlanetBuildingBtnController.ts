@@ -1,6 +1,10 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
 export class PlanetBuildingBtnController extends BuildingStackableBtnController<PlanetBuildingBtnModel> {
+  protected getRecipeKey(model: PlanetBuildingBtnModel): FulfillmentKey {
+    return `spaceBld:${model.metadata.name}`;
+  }
+
   getMetadata(model: PlanetBuildingBtnModel): SpaceBuilding {
     const meta = this.game.space.getBuilding(model.options.id);
     if (meta.tooltipNameMobile) {

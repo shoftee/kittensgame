@@ -104,6 +104,13 @@ describe("CraftButtonController", () => {
     });
   });
 
+  describe("getRecipeKey", () => {
+    it("keys the craft button by its craft row name", () => {
+      const craft = craftFor({ name: "beam" });
+      expect(controller.getRecipeKey(modelFor(craft))).toBe("craft:beam");
+    });
+  });
+
   describe("updateVisible", () => {
     it("is visible when the craft is unlocked", () => {
       const model = modelFor(craftFor({ unlocked: true }));
