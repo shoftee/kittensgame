@@ -2933,13 +2933,14 @@ dojo.declare(
   },
 );
 
-dojo.declare(
-  "classes.ui.CryptotheologyPanel",
-  com.nuclearunicorn.game.ui.Panel,
-  {
-    visible: false,
-  },
-);
+class CryptotheologyPanel extends com.nuclearunicorn.game.ui.Panel {
+  constructor() {
+    super(...arguments);
+    this.visible = false;
+  }
+}
+
+registerClass("classes.ui.CryptotheologyPanel", CryptotheologyPanel);
 
 dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
   updateInterval: 10, //Once every 2 sec
@@ -3011,9 +3012,14 @@ dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
     }
   },
 });
-dojo.declare("classes.ui.PactsPanel", com.nuclearunicorn.game.ui.Panel, {
-  visible: false,
-});
+class PactsPanel extends com.nuclearunicorn.game.ui.Panel {
+  constructor() {
+    super(...arguments);
+    this.visible = false;
+  }
+}
+
+registerClass("classes.ui.PactsPanel", PactsPanel);
 
 /**
  * A button controller for pacts upgrade

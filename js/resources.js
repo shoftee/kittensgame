@@ -311,8 +311,8 @@ dojo.declare(
         title: $I("resources.timeCrystal.title"),
         type: "common",
         visible: true,
-        color: "#14CD61" /*,
-		aiCanDestroy: true*/,
+        color: "#14CD61",
+        // aiCanDestroy: true,
       },
       {
         name: "sorrow",
@@ -330,13 +330,13 @@ dojo.declare(
         visible: true,
         color: "#5A0EDE",
         calculatePerDay: true,
-        /*style: {
-			         animation : "neon-purple 1.5s ease-in-out infinite alternate",
-			"-webkit-animation": "neon-purple 1.5s ease-in-out infinite alternate",
-			   "-moz-animation": "neon-purple 1.5s ease-in-out infinite alternate",
-			     "-o-animation": "neon-purple 1.5s ease-in-out infinite alternate"
-		}*/ /*,
-		aiCanDestroy: true*/
+        // aiCanDestroy: true,
+        // style: {
+        //          animation : "neon-purple 1.5s ease-in-out infinite alternate",
+        // "-webkit-animation": "neon-purple 1.5s ease-in-out infinite alternate",
+        //    "-moz-animation": "neon-purple 1.5s ease-in-out infinite alternate",
+        //      "-o-animation": "neon-purple 1.5s ease-in-out infinite alternate"
+        // },
       },
       {
         name: "void",
@@ -345,12 +345,12 @@ dojo.declare(
         craftable: false,
         visible: true,
         color: "#5A0EDE",
-        /*style: {
-			         animation : "neon-purple 1.5s ease-in-out infinite alternate",
-			"-webkit-animation": "neon-purple 1.5s ease-in-out infinite alternate",
-			   "-moz-animation": "neon-purple 1.5s ease-in-out infinite alternate",
-			     "-o-animation": "neon-purple 1.5s ease-in-out infinite alternate"
-		}*/
+        // style: {
+        //          animation : "neon-purple 1.5s ease-in-out infinite alternate",
+        // "-webkit-animation": "neon-purple 1.5s ease-in-out infinite alternate",
+        //    "-moz-animation": "neon-purple 1.5s ease-in-out infinite alternate",
+        //      "-o-animation": "neon-purple 1.5s ease-in-out infinite alternate"
+        // },
       },
       {
         name: "elderBox",
@@ -360,12 +360,12 @@ dojo.declare(
         craftable: false,
         visible: true,
         color: "#FA0EDE",
-        /*style: {
-			         animation : "neon-pink 1.5s ease-in-out infinite alternate",
-			"-webkit-animation": "neon-pink 1.5s ease-in-out infinite alternate",
-			   "-moz-animation": "neon-pink 1.5s ease-in-out infinite alternate",
-			     "-o-animation": "neon-pink 1.5s ease-in-out infinite alternate"
-		},*/
+        // style: {
+        //          animation : "neon-pink 1.5s ease-in-out infinite alternate",
+        // "-webkit-animation": "neon-pink 1.5s ease-in-out infinite alternate",
+        //    "-moz-animation": "neon-pink 1.5s ease-in-out infinite alternate",
+        //      "-o-animation": "neon-pink 1.5s ease-in-out infinite alternate"
+        // },
         persists: true,
       },
       {
@@ -375,12 +375,12 @@ dojo.declare(
         craftable: false,
         visible: true,
         color: "#FA0EDE",
-        /*style: {
-			         animation : "neon-pink 1.5s ease-in-out infinite alternate",
-			"-webkit-animation": "neon-pink 1.5s ease-in-out infinite alternate",
-			   "-moz-animation": "neon-pink 1.5s ease-in-out infinite alternate",
-			     "-o-animation": "neon-pink 1.5s ease-in-out infinite alternate"
-		},*/
+        // style: {
+        //          animation : "neon-pink 1.5s ease-in-out infinite alternate",
+        // "-webkit-animation": "neon-pink 1.5s ease-in-out infinite alternate",
+        //    "-moz-animation": "neon-pink 1.5s ease-in-out infinite alternate",
+        //      "-o-animation": "neon-pink 1.5s ease-in-out infinite alternate"
+        // },
         persists: true,
       },
       {
@@ -390,12 +390,12 @@ dojo.declare(
         craftable: false,
         visible: true,
         color: "gold",
-        /*style: {
-			         animation : "neon-gold 1.5s ease-in-out infinite alternate",
-			"-webkit-animation": "neon-gold 1.5s ease-in-out infinite alternate",
-			   "-moz-animation": "neon-gold 1.5s ease-in-out infinite alternate",
-			     "-o-animation": "neon-gold 1.5s ease-in-out infinite alternate"
-		}*/
+        // style: {
+        //          animation : "neon-gold 1.5s ease-in-out infinite alternate",
+        // "-webkit-animation": "neon-gold 1.5s ease-in-out infinite alternate",
+        //    "-moz-animation": "neon-gold 1.5s ease-in-out infinite alternate",
+        //      "-o-animation": "neon-gold 1.5s ease-in-out infinite alternate"
+        // },
       },
       {
         name: "bloodstone",
@@ -404,12 +404,12 @@ dojo.declare(
         craftable: true,
         visible: true,
         color: "red",
-        /*style: {
-			         animation : "neon-red 1.5s ease-in-out infinite alternate",
-			"-webkit-animation": "neon-red 1.5s ease-in-out infinite alternate",
-			   "-moz-animation": "neon-red 1.5s ease-in-out infinite alternate",
-			     "-o-animation": "neon-red 1.5s ease-in-out infinite alternate"
-		}*/
+        // style: {
+        //          animation : "neon-red 1.5s ease-in-out infinite alternate",
+        // "-webkit-animation": "neon-red 1.5s ease-in-out infinite alternate",
+        //    "-moz-animation": "neon-red 1.5s ease-in-out infinite alternate",
+        //      "-o-animation": "neon-red 1.5s ease-in-out infinite alternate"
+        // },
       },
       {
         name: "tMythril",
@@ -420,12 +420,12 @@ dojo.declare(
         craftable: true,
         visible: true,
         color: "#00e6b8",
-        /*style: {
-			         animation : "neon-red 1.5s ease-in-out infinite alternate",
-			"-webkit-animation": "neon-red 1.5s ease-in-out infinite alternate",
-			   "-moz-animation": "neon-red 1.5s ease-in-out infinite alternate",
-			     "-o-animation": "neon-red 1.5s ease-in-out infinite alternate"
-		}*/
+        // style: {
+        //          animation : "neon-red 1.5s ease-in-out infinite alternate",
+        // "-webkit-animation": "neon-red 1.5s ease-in-out infinite alternate",
+        //    "-moz-animation": "neon-red 1.5s ease-in-out infinite alternate",
+        //      "-o-animation": "neon-red 1.5s ease-in-out infinite alternate"
+        // },
       },
       //=========================================
       // 				    CRAFT

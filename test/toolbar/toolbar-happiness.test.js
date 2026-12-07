@@ -94,6 +94,29 @@ describe("classes.ui.toolbar.ToolbarHappiness", () => {
       expect(tooltip).toContain("$village.happiness.rare.resources$");
     });
 
+    test("does not stack elderBox happiness with wrapping paper", () => {
+      // elderBox adds luxury happiness, but only when wrappingPaper is 0;
+      // Present Boxes and Wrapping Paper do not stack.
+      game.resPool.resources.push({
+        type: "rare",
+        name: "elderBox",
+        value: 1,
+      });
+      game.resPool.get.mockImplementation((name) => {
+        if (name === "wrappingPaper") {
+          return { value: 1 };
+        }
+        return { value: 0 };
+      });
+      const icon = new classes.ui.toolbar.ToolbarHappiness(game);
+
+      const tooltip = icon.getTooltip();
+
+      // One luxury's worth of happiness total: elderBox's contribution is
+      // cancelled out, leaving only ivory's.
+      expect(tooltip).toContain("$village.happiness.rare.resources$: +10%");
+    });
+
     test("includes karma happiness when karma > 0", () => {
       game.resPool.get.mockImplementation((name) => {
         if (name === "karma") {

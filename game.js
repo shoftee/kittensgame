@@ -642,7 +642,7 @@ class Server {
     };
   }
 
-  //TOOD: separate getting chiral client status and sending command to a separate component
+  // TODO: separate getting chiral client status and sending command to a separate component
   /** @param {string} command */
   sendCommand(command) {
     const self = this;
@@ -2375,9 +2375,7 @@ class GamePage {
     /** @type {any} see js/ui.js */
     this.ui = null;
 
-    /*
-		Whether the game is in developer mode or no
-	 */
+    /* Whether the game is in developer mode or no */
     this.isLocalhost = false;
     this.devMode = false;
     this.mobileSaveOnPause = true;
@@ -3292,6 +3290,7 @@ class GamePage {
 
       this.updateOptionsUI();
     }
+
     // Calculate effects (needs to be done after all managers and save data are loaded)
     this.calculateAllEffects();
     this.resPool.updateMaxValueAll();
@@ -3349,7 +3348,7 @@ class GamePage {
     this.ui.confirm("", $I("save.import.confirmation.msg"), function () {
       const data = $("#importData").val().replace(/\s/g, "");
       if (data) {
-        game.saveImportText(data, function (error) {
+        game.saveImportText(data, function (_error) {
           $("#importDiv").hide();
           $("#optionsDiv").hide();
         });
@@ -3386,11 +3385,6 @@ class GamePage {
     $link.get(0).dispatchEvent(new MouseEvent("click"));
   }
 
-  /**
-   * Deferred to the next tick so a load never lands mid-update.
-   * @param {string} lzdata - compressed save blob
-   * @param {(error?: any) => void} callback
-   */
   saveImportText(lzdata, callback) {
     this.timer.scheduleEvent(
       dojo.hitch(this, this._loadSaveJson, lzdata, callback),

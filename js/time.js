@@ -3476,14 +3476,14 @@ dojo.declare("classes.queue.manager", null, {
   },
 });
 
-dojo.declare("classes.tab.QueueTab", com.nuclearunicorn.game.ui.tab, {
-  update: function () {
+class QueueTab extends com.nuclearunicorn.game.ui.tab {
+  update() {
     this.updateTab();
-  },
+  }
 
-  updateTab: function () {
+  updateTab() {
     this.tabName = $I("tab.name.queue");
-    var queueManager = this.game.time.queue;
+    const queueManager = this.game.time.queue;
 
     this.tabName += "(" + queueManager.queueLength() + ")";
 
@@ -3491,5 +3491,7 @@ dojo.declare("classes.tab.QueueTab", com.nuclearunicorn.game.ui.tab, {
       this.domNode.innerHTML = this.tabName;
     }
     publish("ui/refreshTabNames", [this.game]);
-  },
-});
+  }
+}
+
+registerClass("classes.tab.QueueTab", QueueTab);

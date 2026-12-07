@@ -6,11 +6,8 @@
 
 //keeping it here in case some 3rd party scripts rely on this
 //----------------------------------------
-dojo.declare("classes.ui.Toolbar", null, {
-  icons: null,
-  game: null,
-
-  constructor: function (game) {
+class Toolbar {
+  constructor(game) {
     this.game = game;
 
     this.icons = [];
@@ -18,18 +15,18 @@ dojo.declare("classes.ui.Toolbar", null, {
     this.addIcon(new classes.ui.toolbar.ToolbarMOTD(game));
     this.addIcon(new classes.ui.toolbar.ToolbarHappiness(game));
     this.addIcon(new classes.ui.toolbar.ToolbarEnergy(game));
-  },
+  }
 
-  addIcon: function (icon) {
+  addIcon(icon) {
     this.icons.push(icon);
-  },
+  }
 
-  render: function (container) {
+  render(container) {
     dojo.empty(container);
 
-    for (var i in this.icons) {
-      var iconContainer = this.icons[i].render(container);
-      var icon = this.icons[i];
+    for (const i in this.icons) {
+      const iconContainer = this.icons[i].render(container);
+      const icon = this.icons[i];
       if (icon.getOpts().hasTooltip) {
         this.attachToolbarTooltip(iconContainer, this.icons[i]);
         dojo.connect(iconContainer, "onclick", this.icons[i], "onClick");
@@ -47,36 +44,38 @@ dojo.declare("classes.ui.Toolbar", null, {
       }
     }
     this.update(true /*forceUpdate*/);
-  },
+  }
 
-  update: function (forceUpdate) {
-    for (var i in this.icons) {
-      var icon = this.icons[i];
+  update(forceUpdate) {
+    for (const i in this.icons) {
+      const icon = this.icons[i];
       if (icon.getOpts().needUpdate || forceUpdate) {
         this.icons[i].update();
       }
     }
 
-    var sorrowRes = this.game.resPool.get("sorrow"),
+    const sorrowRes = this.game.resPool.get("sorrow"),
       sorrow = sorrowRes.value;
     $("#sorrowTooltip").html(
       sorrow
         ? $I("resources.sorrow.short") + ": " + sorrow.toFixed() + "%"
         : "",
     );
-    var isMax = sorrowRes.value == sorrowRes.maxValue;
+    const isMax = sorrowRes.value == sorrowRes.maxValue;
     $("#sorrowTooltip").addClass(isMax ? "max" : "");
-  },
+  }
 
   //TODO: move all this stuff to some util class?
-  attachToolbarTooltip: function (container, icon) {
+  attachToolbarTooltip(container, icon) {
     UIUtils.attachTooltip(this.game, container, 0, 100, icon.getTooltip);
-  },
+  }
 
-  updateTooltip: function (container, tooltip, htmlProvider) {
+  updateTooltip(container, tooltip, htmlProvider) {
     tooltip.innerHTML = dojo.hitch(this, htmlProvider)();
-  },
-});
+  }
+}
+
+registerClass("classes.ui.Toolbar", Toolbar);
 
 dojo.declare("classes.ui.ToolbarIcon", null, {
   game: null,
@@ -114,8 +113,8 @@ dojo.declare("classes.ui.ToolbarIcon", null, {
   },
 });
 
-dojo.declare("classes.ui.toolbar.ToolbarHappiness", classes.ui.ToolbarIcon, {
-  update: function () {
+class ToolbarHappiness extends classes.ui.ToolbarIcon {
+  update() {
     if (this.game.village.getKittens() <= 5) {
       dojo.style(this.container, "display", "none");
     } else {
@@ -124,12 +123,12 @@ dojo.declare("classes.ui.toolbar.ToolbarHappiness", classes.ui.ToolbarIcon, {
 
     this.container.innerHTML =
       "(:3)&nbsp;" + Math.floor(this.game.village.happiness * 100) + "%";
-  },
+  }
 
-  getTooltip: function () {
-    var base = this.game.getEffect("happiness");
+  getTooltip() {
+    const base = this.game.getEffect("happiness");
     //var population = this.game.village.getKittens() *  2;
-    var tooltip =
+    let tooltip =
       $I("village.happiness.base") +
       ": 100%<br>" +
       $I("village.happiness.buildings") +
@@ -138,12 +137,12 @@ dojo.declare("classes.ui.toolbar.ToolbarHappiness", classes.ui.ToolbarIcon, {
       "%<br>";
 
     //----------------------
-    var resHappiness = 0;
-    var resources = this.game.resPool.resources;
-    var happinessPerLuxury = 10;
+    let resHappiness = 0;
+    const resources = this.game.resPool.resources;
+    let happinessPerLuxury = 10;
     //philosophy epicurianism effect
     happinessPerLuxury += this.game.getEffect("luxuryHappinessBonus");
-    for (var i = resources.length - 1; i >= 0; i--) {
+    for (let i = resources.length - 1; i >= 0; i--) {
       if (resources[i].type != "common" && resources[i].value > 0) {
         resHappiness += happinessPerLuxury;
         if (
@@ -160,7 +159,7 @@ dojo.declare("classes.ui.toolbar.ToolbarHappiness", classes.ui.ToolbarIcon, {
       this.game.getDisplayValueExt(resHappiness, false, false, 0) +
       "%<br>";
     //---------------------
-    var karma = this.game.resPool.get("karma");
+    const karma = this.game.resPool.get("karma");
     if (karma.value > 0) {
       tooltip +=
         $I("village.happiness.karma") +
@@ -170,7 +169,7 @@ dojo.declare("classes.ui.toolbar.ToolbarHappiness", classes.ui.ToolbarIcon, {
     }
 
     if (this.game.calendar.festivalDays > 0) {
-      var festivalHappinessEffect = (
+      const festivalHappinessEffect = (
         30 *
         (1 + this.game.getEffect("festivalRatio"))
       ).toFixed();
@@ -181,13 +180,13 @@ dojo.declare("classes.ui.toolbar.ToolbarHappiness", classes.ui.ToolbarIcon, {
         "%<br>";
     }
 
-    var unhappiness =
+    const unhappiness =
         this.game.village.getUnhappiness() /
         (1 + this.game.getEffect("unhappinessRatio")),
       unhappinessReduction =
         unhappiness * this.game.getEffect("unhappinessRatio", true);
-    var environmentEffect = this.game.village.getEnvironmentEffect();
-    var challengeEffect = this.game.getEffect("challengeHappiness");
+    const environmentEffect = this.game.village.getEnvironmentEffect();
+    const challengeEffect = this.game.getEffect("challengeHappiness");
     tooltip +=
       $I("village.happiness.penalty") +
       ": -" +
@@ -223,7 +222,7 @@ dojo.declare("classes.ui.toolbar.ToolbarHappiness", classes.ui.ToolbarIcon, {
         this.game.getDisplayValueExt(challengeEffect, false, false, 0) +
         "%<br>";
     }
-    var overpopulation =
+    const overpopulation =
       this.game.village.getKittens() - this.game.village.maxKittens;
     if (overpopulation > 0) {
       tooltip +=
@@ -234,18 +233,20 @@ dojo.declare("classes.ui.toolbar.ToolbarHappiness", classes.ui.ToolbarIcon, {
     }
 
     return tooltip;
-  },
-});
+  }
+}
 
-dojo.declare("classes.ui.toolbar.ToolbarEnergy", classes.ui.ToolbarIcon, {
-  update: function () {
+registerClass("classes.ui.toolbar.ToolbarHappiness", ToolbarHappiness);
+
+class ToolbarEnergy extends classes.ui.ToolbarIcon {
+  update() {
     if (!this.game.science.get("electricity").researched) {
       dojo.style(this.container, "display", "none");
     } else {
       dojo.style(this.container, "display", "");
     }
 
-    var resPool = this.game.resPool;
+    const resPool = this.game.resPool;
     this.container.innerHTML =
       "&#9889;&nbsp;" +
       this.game.getDisplayValueExt(resPool.energyProd - resPool.energyCons) +
@@ -261,13 +262,13 @@ dojo.declare("classes.ui.toolbar.ToolbarEnergy", classes.ui.ToolbarIcon, {
       $(this.container).removeClass("warning");
       $(this.container).removeClass("warningWinter");
     }
-  },
-  getTooltip: function () {
-    var resPool = this.game.resPool;
-    var energy = resPool.energyProd - resPool.energyCons;
+  }
+  getTooltip() {
+    const resPool = this.game.resPool;
+    const energy = resPool.energyProd - resPool.energyCons;
 
-    var delta = this.game.resPool.getEnergyDelta();
-    var penalty =
+    const delta = this.game.resPool.getEnergyDelta();
+    const penalty =
       energy >= 0
         ? ""
         : "<br><br>" +
@@ -290,12 +291,14 @@ dojo.declare("classes.ui.toolbar.ToolbarEnergy", classes.ui.ToolbarIcon, {
       "</span>" +
       penalty
     );
-  },
-});
+  }
+}
 
-dojo.declare("classes.ui.toolbar.ToolbarMOTD", classes.ui.ToolbarIcon, {
-  update: function () {
-    var server = this.game.server;
+registerClass("classes.ui.toolbar.ToolbarEnergy", ToolbarEnergy);
+
+class ToolbarMOTD extends classes.ui.ToolbarIcon {
+  update() {
+    const server = this.game.server;
     if (server.showMotd && server.motdTitle) {
       this.container.innerHTML = "&nbsp;" + server.motdTitle + "&nbsp;";
     }
@@ -305,13 +308,15 @@ dojo.declare("classes.ui.toolbar.ToolbarMOTD", classes.ui.ToolbarIcon, {
     } else {
       dojo.removeClass(this.container, "freshMessage");
     }
-  },
+  }
 
-  getTooltip: function () {
-    var server = this.game.server;
+  getTooltip() {
+    const server = this.game.server;
     if (server.showMotd && server.motdContent) {
       server.motdFreshMessage = false;
       return "Message of the day:<br />" + server.motdContent;
     }
-  },
-});
+  }
+}
+
+registerClass("classes.ui.toolbar.ToolbarMOTD", ToolbarMOTD);

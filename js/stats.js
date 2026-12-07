@@ -225,22 +225,26 @@ dojo.declare(
   },
 );
 
-dojo.declare("classes.tab.StatsTab", com.nuclearunicorn.game.ui.tab, {
-  container: null,
+class StatsTab extends com.nuclearunicorn.game.ui.tab {
+  constructor() {
+    // dojo chained the subclass ctor into the base with the SAME arguments,
+    // so the base ctor still received (opts, game) and set tabName/tabId.
+    // Forward everything to preserve that behavior.
+    super(...arguments);
+    this.container = null;
+  }
 
-  constructor: function (tabName) {},
-
-  render: function (content) {
+  render(content) {
     this.container = content;
 
     this.update();
-  },
+  }
 
-  update: function () {
+  update() {
     dojo.empty(this.container);
 
-    for (var idx in this.game.stats.statGroups) {
-      var statGroup = this.game.stats.statGroups[idx];
+    for (const idx in this.game.stats.statGroups) {
+      const statGroup = this.game.stats.statGroups[idx];
 
       dojo.create(
         "h1",
@@ -250,11 +254,15 @@ dojo.declare("classes.tab.StatsTab", com.nuclearunicorn.game.ui.tab, {
         this.container,
       );
 
-      var stats = statGroup.group;
-      var table = dojo.create("table", { class: "statTable" }, this.container);
+      const stats = statGroup.group;
+      const table = dojo.create(
+        "table",
+        { class: "statTable" },
+        this.container,
+      );
 
-      for (var i in stats) {
-        var stat = stats[i];
+      for (const i in stats) {
+        const stat = stats[i];
 
         if (stat.calculate) {
           stat.val = stat.calculate(this.game);
@@ -268,7 +276,7 @@ dojo.declare("classes.tab.StatsTab", com.nuclearunicorn.game.ui.tab, {
           stat.val++;
         }
 
-        var tr = dojo.create("tr", null, table);
+        const tr = dojo.create("tr", null, table);
         dojo.create(
           "td",
           {
@@ -293,5 +301,7 @@ dojo.declare("classes.tab.StatsTab", com.nuclearunicorn.game.ui.tab, {
         }
       }
     }
-  },
-});
+  }
+}
+
+registerClass("classes.tab.StatsTab", StatsTab);
