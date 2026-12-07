@@ -5,6 +5,9 @@ export default defineConfig({
     // e2e relies on exactly this port; a stray server on 5173 must fail the
     // run loudly instead of silently falling back to a new port.
     strictPort: true,
+    // boot-loading.spec.js boots the page as kittensgame.local (mapped back
+    // to the loopback) to exercise the non-localhost boot path.
+    allowedHosts: ["kittensgame.local"],
   },
   esbuild: {
     // Transform JSX in src/**/*.{ts,tsx}. Automatic runtime (react-jsx) means
