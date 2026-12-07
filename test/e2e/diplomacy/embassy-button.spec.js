@@ -13,6 +13,8 @@ const {
 const embassyBtn = (page) =>
   page.locator(".trade-race .right .modern:not(.trade)").first();
 const pinLink = (page) => embassyBtn(page).locator("a").first();
+const lizardsPin = (page) =>
+  page.locator("#leftColumnViewport .pin-link", { hasText: "Trade Lizards" });
 
 test.describe("Diplomacy embassy button e2e", () => {
   test.beforeEach(async ({ page }) => {
@@ -54,22 +56,17 @@ test.describe("Diplomacy embassy button e2e", () => {
     await openEmbassyForLizards(page, { pinned: false });
     await pinLink(page).click();
     await expect(pinLink(page)).toHaveText("[v]");
-    expect(
-      await page.evaluate(() => game.diplomacy.get("lizards").pinned),
-    ).toBe(true);
+    await expect(lizardsPin(page)).toHaveCount(1);
 
     await pinLink(page).click();
     await expect(pinLink(page)).toHaveText("[ ]");
-    expect(
-      await page.evaluate(() => game.diplomacy.get("lizards").pinned),
-    ).toBe(false);
+    await expect(lizardsPin(page)).toHaveCount(0);
   });
 
   test("does not pin a race with zero embassies", async ({ page }) => {
     await openEmbassyForLizards(page, { pinned: false, embassyLevel: 0 });
     await pinLink(page).click();
-    expect(
-      await page.evaluate(() => game.diplomacy.get("lizards").pinned),
-    ).toBe(false);
+    await expect(pinLink(page)).toHaveText("[ ]");
+    await expect(lizardsPin(page)).toHaveCount(0);
   });
 });

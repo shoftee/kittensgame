@@ -5,6 +5,7 @@ const {
   waitForTradeRaceElement,
   unlockRace,
 } = require("./helpers");
+const { resAmount } = require("../helpers");
 
 const embassyBtn = (page) =>
   page.locator(".trade-race .right .modern:not(.trade)").first();
@@ -39,13 +40,8 @@ test.describe("Diplomacy embassy building e2e", () => {
 
     await btn.click();
 
-    expect(
-      await page.evaluate(() => game.diplomacy.get("lizards").embassyLevel),
-    ).toBe(1);
-    expect(await page.evaluate(() => game.resPool.get("culture").value)).toBe(
-      4900,
-    );
     await expect(btn.locator(".btnTitle .amt")).toHaveText("(1)");
+    await expect(resAmount(page, "culture")).toHaveText("4900");
   });
 
   test("each embassy costs 1.15x the previous one", async ({ page }) => {
@@ -53,12 +49,8 @@ test.describe("Diplomacy embassy building e2e", () => {
 
     await btn.click();
 
-    expect(
-      await page.evaluate(() => game.diplomacy.get("lizards").embassyLevel),
-    ).toBe(3);
-    expect(
-      await page.evaluate(() => game.resPool.get("culture").value),
-    ).toBeCloseTo(5000 - 100 * Math.pow(1.15, 2), 8);
+    await expect(btn.locator(".btnTitle .amt")).toHaveText("(3)");
+    await expect(resAmount(page, "culture")).toHaveText("4867.75");
   });
 
   test("the embassy button is disabled when culture cannot cover the price", async ({
@@ -84,9 +76,7 @@ test.describe("Diplomacy embassy building e2e", () => {
   }) => {
     const btn = await openEmbassyForLizards(page);
     await btn.click();
-    expect(
-      await page.evaluate(() => game.diplomacy.get("lizards").embassyLevel),
-    ).toBe(1);
+    await expect(btn.locator(".btnTitle .amt")).toHaveText("(1)");
 
     await page.locator("#undoBtn").hover();
     await expect(page.locator("#tooltip")).toHaveText(
@@ -95,12 +85,8 @@ test.describe("Diplomacy embassy building e2e", () => {
 
     await page.locator("#undoBtn").click();
 
-    expect(
-      await page.evaluate(() => game.diplomacy.get("lizards").embassyLevel),
-    ).toBe(0);
-    expect(await page.evaluate(() => game.resPool.get("culture").value)).toBe(
-      5000,
-    );
+    await expect(btn.locator(".btnTitle .amt")).toHaveCount(0);
+    await expect(resAmount(page, "culture")).toHaveText("5000");
     await expect(page.locator("#undoBtn")).toBeHidden();
   });
 });

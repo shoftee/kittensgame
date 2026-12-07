@@ -1,13 +1,15 @@
 // E2E: the blackcoin trade buttons in the leviathans panel.
 const { test, expect } = require("../fixtures");
 const { setupDiplomacyTest, openTradeTab, unlockRace } = require("./helpers");
-const { expectConfirmDialog } = require("../helpers");
+const { expectConfirmDialog, resAmount } = require("../helpers");
 
 const cryptoTrade = (page) => page.locator(".crypto-trade");
 const elderPanel = (page) =>
   page
     .locator(".panelContainer")
     .filter({ has: page.locator(".title", { hasText: "Leviathans" }) });
+const bcoinPrice = (page) =>
+  elderPanel(page).locator("span").filter({ hasText: /R$/ });
 const crashBtn = (page) =>
   page.locator("div[aria-description='Force blackcoin market crash']");
 
@@ -66,17 +68,17 @@ test.describe("Diplomacy bcoin buttons e2e", () => {
     await openTradeForLeviathans(page);
     await unlockBcoinResearch(page);
     await page.evaluate(() => {
-      game.calendar.getCryptoPrice = () => 0.5;
+      game.opts.hodl = false;
+      game.calendar.cryptoPrice = 0.5;
       game.resPool.get("relic").value = 1000;
+      game.resPool.get("relic").unlocked = true;
       game.render();
     });
 
     await cryptoTrade(page).locator(".btn.modern").nth(0).click();
 
-    expect(await page.evaluate(() => game.resPool.get("blackcoin").value)).toBe(
-      2000,
-    );
-    expect(await page.evaluate(() => game.resPool.get("relic").value)).toBe(0);
+    await expect(resAmount(page, "blackcoin")).toHaveText("2000");
+    await expect(resAmount(page, "relic")).toHaveText("0");
     await expect(page.locator("#gameLog")).toContainText(
       "You've bought 2000 blackcoins",
     );
@@ -88,17 +90,17 @@ test.describe("Diplomacy bcoin buttons e2e", () => {
     await openTradeForLeviathans(page);
     await unlockBcoinResearch(page);
     await page.evaluate(() => {
-      game.calendar.getCryptoPrice = () => 0.5;
+      game.opts.hodl = false;
+      game.calendar.cryptoPrice = 0.5;
       game.resPool.get("blackcoin").value = 4;
+      game.resPool.get("blackcoin").unlocked = true;
       game.render();
     });
 
     await cryptoTrade(page).locator(".btn.modern").nth(1).click();
 
-    expect(await page.evaluate(() => game.resPool.get("relic").value)).toBe(2);
-    expect(await page.evaluate(() => game.resPool.get("blackcoin").value)).toBe(
-      0,
-    );
+    await expect(resAmount(page, "relic")).toHaveText("2");
+    await expect(resAmount(page, "blackcoin")).toHaveText("0");
     await expect(page.locator("#gameLog")).toContainText("You've got 2 relics");
   });
 
@@ -122,7 +124,8 @@ test.describe("Diplomacy bcoin buttons e2e", () => {
     await unlockCrashResearch(page);
     await stockTimeCrystals(page);
     await page.evaluate(() => {
-      game.calendar.getCryptoPrice = () => 550;
+      game.isPaused = true;
+      game.calendar.cryptoPrice = 550;
       game.render();
     });
 
@@ -136,7 +139,8 @@ test.describe("Diplomacy bcoin buttons e2e", () => {
     await unlockCrashResearch(page);
     await stockTimeCrystals(page);
     await page.evaluate(() => {
-      game.calendar.getCryptoPrice = () => 551;
+      game.isPaused = true;
+      game.calendar.cryptoPrice = 551;
       game.render();
     });
 
@@ -148,20 +152,17 @@ test.describe("Diplomacy bcoin buttons e2e", () => {
     await unlockCrashResearch(page);
     await page.evaluate(() => {
       game.opts.noConfirm = true;
-      game.calendar.getCryptoPrice = () => 1000;
+      game.isPaused = true;
       game.calendar.cryptoPrice = 1000;
       game.resPool.get("timeCrystal").value = 32;
+      game.resPool.get("timeCrystal").unlocked = true;
       game.render();
     });
 
     await crashBtn(page).click();
 
-    const price = await page.evaluate(() => game.calendar.cryptoPrice);
-    expect(price).toBeGreaterThanOrEqual(700);
-    expect(price).toBeLessThan(1000);
-    expect(
-      await page.evaluate(() => game.resPool.get("timeCrystal").value),
-    ).toBe(0);
+    await expect(bcoinPrice(page)).toHaveText(/^7\d\d(\.\d+)?R$/);
+    await expect(resAmount(page, "timeCrystal")).toHaveText("0");
   });
 
   test("asks for confirmation with blackcoins held and dismisses it", async ({
@@ -170,10 +171,11 @@ test.describe("Diplomacy bcoin buttons e2e", () => {
     await openTradeForLeviathans(page);
     await unlockCrashResearch(page);
     await page.evaluate(() => {
-      game.calendar.getCryptoPrice = () => 1000;
+      game.isPaused = true;
       game.calendar.cryptoPrice = 1000;
       game.resPool.get("blackcoin").value = 3;
       game.resPool.get("timeCrystal").value = 32;
+      game.resPool.get("timeCrystal").unlocked = true;
       game.render();
     });
     expectConfirmDialog(
@@ -187,9 +189,7 @@ test.describe("Diplomacy bcoin buttons e2e", () => {
 
     await crashBtn(page).click();
 
-    expect(await page.evaluate(() => game.calendar.cryptoPrice)).toBe(1000);
-    expect(
-      await page.evaluate(() => game.resPool.get("timeCrystal").value),
-    ).toBe(0);
+    await expect(resAmount(page, "timeCrystal")).toHaveText("0");
+    await expect(bcoinPrice(page)).toHaveText("1000R");
   });
 });
