@@ -65,8 +65,6 @@ test.describe("Space planet travel e2e", () => {
     );
     await expect(moonMission).toHaveClass(/disabled/);
 
-    await page.waitForFunction(() => game.space.getPlanet("moon").reached);
-
     await expect(moonTitle(page)).toHaveText("Redmoon");
     await expect(moonMission.locator(".btnTitle")).toHaveText(
       "Moon Mission (complete)",

@@ -1,5 +1,5 @@
 const { test, expect } = require("../fixtures");
-const { loadGame } = require("../helpers");
+const { loadGame, resAmount } = require("../helpers");
 const { openSpaceTab, gcMissionButton } = require("./helpers");
 
 const MOON_PRICES = {
@@ -32,6 +32,7 @@ test.describe("Space mission lifecycle e2e", () => {
     await page.evaluate((prices) => {
       for (const [name, val] of Object.entries(prices)) {
         game.resPool.get(name).value = val;
+        game.resPool.get(name).unlocked = true;
       }
       game.space.getProgram("moonMission").unlocked = true;
       game.opts.paused = true;
@@ -51,23 +52,11 @@ test.describe("Space mission lifecycle e2e", () => {
     );
     await expect(moonMission).toHaveClass(/disabled/);
 
-    const state = await page.evaluate(
-      (prices) => ({
-        paid: Object.entries(prices).map(
-          ([name, price]) => price - game.resPool.get(name).value,
-        ),
-        moonUnlocked: game.space.getPlanet("moon").unlocked,
-        duneUnlocked: game.space.getProgram("duneMission").unlocked,
-        piscineUnlocked: game.space.getProgram("piscineMission").unlocked,
-      }),
-      MOON_PRICES,
-    );
-    expect(state).toEqual({
-      paid: [5000, 45000, 125000, 500],
-      moonUnlocked: true,
-      duneUnlocked: true,
-      piscineUnlocked: true,
-    });
+    for (const name of Object.keys(MOON_PRICES)) {
+      await expect(resAmount(page, name)).toHaveText("0");
+    }
+    await expect(gcMissionButton(page, "Dune Mission")).toBeVisible();
+    await expect(gcMissionButton(page, "Piscine Mission")).toBeVisible();
 
     await expect(
       page
@@ -80,6 +69,7 @@ test.describe("Space mission lifecycle e2e", () => {
     await page.evaluate((prices) => {
       for (const [name, val] of Object.entries(prices)) {
         game.resPool.get(name).value = val;
+        game.resPool.get(name).unlocked = true;
       }
       const mission = game.space.getProgram("moonMission");
       mission.unlocked = true;
@@ -99,19 +89,13 @@ test.describe("Space mission lifecycle e2e", () => {
 
     await moonMission.click();
 
-    const state = await page.evaluate(
-      (prices) => ({
-        val: game.space.getProgram("moonMission").val,
-        stock: Object.entries(prices).map(
-          ([name]) => game.resPool.get(name).value,
-        ),
-      }),
-      MOON_PRICES,
+    await expect(moonMission.locator(".btnTitle")).toHaveText(
+      "Moon Mission (in progress)",
     );
-    expect(state).toEqual({
-      val: 1,
-      stock: [5000, 45000, 125000, 500],
-    });
+    await expect(resAmount(page, "titanium")).toHaveText("5000");
+    await expect(resAmount(page, "oil")).toHaveText("45K");
+    await expect(resAmount(page, "science")).toHaveText("125K");
+    await expect(resAmount(page, "starchart")).toHaveText("500");
   });
 
   test("buying Orbital Launch reveals Cath and completes the mission upon arrival", async ({
@@ -120,6 +104,7 @@ test.describe("Space mission lifecycle e2e", () => {
     await page.evaluate((prices) => {
       for (const [name, val] of Object.entries(prices)) {
         game.resPool.get(name).value = val;
+        game.resPool.get(name).unlocked = true;
       }
       game.opts.paused = true;
       game.isPaused = true;
@@ -152,12 +137,6 @@ test.describe("Space mission lifecycle e2e", () => {
       "Orbital Launch (complete)",
     );
 
-    const arrival = await page.evaluate(() => ({
-      reached: game.space.getPlanet("cath").reached,
-      missionOn: game.space.getProgram("orbitalLaunch").on,
-    }));
-    expect(arrival).toEqual({ reached: true, missionOn: 1 });
-
     await expect(
       page
         .locator("#gameLog .msg.type_important")
@@ -171,6 +150,7 @@ test.describe("Space mission lifecycle e2e", () => {
     await page.evaluate((prices) => {
       for (const [name, val] of Object.entries(prices)) {
         game.resPool.get(name).value = val;
+        game.resPool.get(name).unlocked = true;
       }
       game.space.getProgram("rorschachMission").unlocked = true;
       game.opts.paused = true;
