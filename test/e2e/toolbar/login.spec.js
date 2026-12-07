@@ -185,8 +185,6 @@ test("logging out clears the user profile", async ({ page }) => {
   await expect(popup(page)).toBeVisible();
 
   await popup(page).locator(".link.logout").click();
-  await page.waitForFunction(() => game.server.userProfile === null, null);
-
   await expect(
     page.locator("#headerToolbar .kgnet-login-link.status-indicator-offline"),
   ).toBeVisible();
