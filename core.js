@@ -878,8 +878,8 @@ class ButtonController {
    * @param event	(OPTIONAL) Object.  If given, contains information such as whether the shift key was pressed.  This is
    * 				used by buildings to determine if we're buying 1, buying 10, buying all, etc.  If null, uses default behavior.
    * @param callback	Function.  This is how we communicate the results of trying to buy the item.  The callback function is called
-   * 				with two parameters.  The first is itemBought, a Boolean encoding whether one or more items were bought.
-   * 				The second is an object containing the following field:
+   * 				with a single BuyItemResult object:
+   * 					itemBought	Boolean.  Whether one or more items were bought.
    * 					reason		String.  Used as an enumeration encoding *why* the result happened the way it did.
    * 								If itemBought is true, can be one of the following values:
    * 									"paid-for"		We met the requirements & bought the item legitimately.
@@ -1633,6 +1633,12 @@ class BuildingStackableBtnController extends BuildingBtnController {
     } else if (!meta.on || (meta.on && !meta.noStackable)) {
       // do nothing
     } else if (meta.on && meta.noStackable) {
+      // TODO: with resourceIsLimited also set, the themes colour a
+      // .disabled.limited title red (theme_*.css), so a completed upgrade
+      // reads as "you cannot buy this right now" long before transcendence has
+      // been researched -- giving away that repeatability is still to come.
+      // The capped price is only the notional next level, so it should not be
+      // flagged as limited until transcendence is researched.
       model.enabled = false;
     }
   }
@@ -1649,7 +1655,6 @@ class BuildingStackableBtnController extends BuildingBtnController {
    * buyItem will return {reason: "require-confirmation"} and a deferred object that will be resolved when user confirms the choice
    * def objects can chain
    */
-
   buyItem(model, event, buyType) {
     if (this.game.isReadOnly()) {
       return {

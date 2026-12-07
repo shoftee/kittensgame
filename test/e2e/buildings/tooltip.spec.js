@@ -11,8 +11,7 @@
 // hook the paused game's ui.update() also drives.
 const { test, expect } = require("../fixtures");
 const { setupBuildingsTest } = require("./helpers");
-
-const tooltipInner = (page) => page.locator("#tooltip .tooltip-inner");
+const { tooltipInner, tooltipPriceLines } = require("../helpers");
 
 // Recompute the production caches exactly as one game tick would, without
 // advancing the clock. Assigning jobs mutates the production map, but the
@@ -26,31 +25,6 @@ function refreshRates(page) {
       game.ui.tooltipUpdateFunc();
     }
   });
-}
-
-const hutWoodValue = (page) =>
-  page
-    .locator("#tooltip .price-block")
-    .filter({ has: page.locator("span", { hasText: "wood" }) })
-    .locator("span")
-    .nth(1);
-
-// A price block is a name span followed by a value span; the value carries
-// noRes when the stash cannot pay, and raw component lines are marked rawRes
-// with an nbsp indent inside the name.
-async function expectPriceBlock(
-  block,
-  nameHtml,
-  nameClass,
-  valueText,
-  valueClass,
-) {
-  const nameSpan = block.locator("span").nth(0);
-  expect(await nameSpan.innerHTML()).toBe(nameHtml);
-  await expect(nameSpan).toHaveClass(nameClass);
-  const valueSpan = block.locator("span").nth(1);
-  await expect(valueSpan).toHaveText(valueText);
-  await expect(valueSpan).toHaveClass(valueClass);
 }
 
 test.describe("building button tooltip", () => {
@@ -98,9 +72,9 @@ test.describe("building button tooltip", () => {
       "Build a hut (each has a space for 2 kittens). Kittens need catnip to eat, or they will die.<br>Every kitten consumes about 4 catnip/s",
     );
 
-    const blocks = inner.locator(".price-block");
-    await expect(blocks).toHaveCount(1);
-    await expectPriceBlock(blocks.nth(0), "wood", "", "2 / 5", "noRes");
+    await expect
+      .poll(() => tooltipPriceLines(page))
+      .toEqual([{ name: "wood", value: "2 / 5", valueClass: "noRes" }]);
 
     await expect(inner.locator(".tooltip-divider")).toHaveCount(1);
     await expect(inner.locator(".tooltip-divider")).toHaveText("Effects:");
@@ -137,43 +111,41 @@ test.describe("building button tooltip", () => {
       "A spacy mansion (each has a space for 1 kitten)",
     );
 
-    const blocks = inner.locator(".price-block");
-    await expect(blocks).toHaveCount(6);
+    await expect
+      .poll(() => tooltipPriceLines(page))
+      .toEqual([
+        // Affordable titanium: plain price, no stash ratio, no unroll (not
+        // craftable).
+        { name: "titanium", value: "25" },
 
-    // Affordable titanium: plain price, no stash ratio, no unroll (not
-    // craftable).
-    await expectPriceBlock(blocks.nth(0), "titanium", "", "25", "");
+        // Unaffordable slab unrolls into its raw mineral component: the "+ "
+        // prefix on the craft row, the 3-nbsp indent and rawRes on the raw line.
+        { name: "+ slab", value: "0 / 185", valueClass: "noRes" },
+        {
+          name: "&nbsp;&nbsp;&nbsp;minerals",
+          value: "0 / 46.25K",
+          nameClass: "rawRes",
+          valueClass: "noRes",
+        },
 
-    // Unaffordable slab unrolls into its raw mineral component: the "+ "
-    // prefix on the craft row, the 3-nbsp indent and rawRes on the raw line.
-    await expectPriceBlock(blocks.nth(1), "+ slab", "", "0 / 185", "noRes");
-    await expectPriceBlock(
-      blocks.nth(2),
-      "&nbsp;&nbsp;&nbsp;minerals",
-      "rawRes",
-      "0 / 46.25K",
-      "noRes",
-    );
-
-    // Steel is craftable and unlocked too, so it unrolls into coal/iron.
-    // On a fresh game both raw components' per-craft amounts (100 each) exceed
-    // their settled storage caps (coal 60, iron 50), so the limit asterisk
-    // pins on the required total.
-    await expectPriceBlock(blocks.nth(3), "+ steel", "", "0 / 75", "noRes");
-    await expectPriceBlock(
-      blocks.nth(4),
-      "&nbsp;&nbsp;&nbsp;coal",
-      "rawRes",
-      "0 / 7500*",
-      "noRes",
-    );
-    await expectPriceBlock(
-      blocks.nth(5),
-      "&nbsp;&nbsp;&nbsp;iron",
-      "rawRes",
-      "0 / 7500*",
-      "noRes",
-    );
+        // Steel is craftable and unlocked too, so it unrolls into coal/iron.
+        // On a fresh game both raw components' per-craft amounts (100 each)
+        // exceed their settled storage caps (coal 60, iron 50), so the limit
+        // asterisk pins on the required total.
+        { name: "+ steel", value: "0 / 75", valueClass: "noRes" },
+        {
+          name: "&nbsp;&nbsp;&nbsp;coal",
+          value: "0 / 7500*",
+          nameClass: "rawRes",
+          valueClass: "noRes",
+        },
+        {
+          name: "&nbsp;&nbsp;&nbsp;iron",
+          value: "0 / 7500*",
+          nameClass: "rawRes",
+          valueClass: "noRes",
+        },
+      ]);
 
     await expect(inner.locator(".effectName")).toHaveText("Kittens: 1");
     await expect(inner.locator(".flavor")).toHaveText(
@@ -189,8 +161,9 @@ test.describe("building button tooltip", () => {
     await openHutTooltip(page);
 
     // 2 of 5 wood, no production: deficit line without an ETA.
-    await expect(hutWoodValue(page)).toHaveText(/2 \/ 5/);
-    await expect(hutWoodValue(page)).not.toContainText("(");
+    await expect
+      .poll(() => tooltipPriceLines(page))
+      .toEqual([{ name: "wood", value: "2 / 5", valueClass: "noRes" }]);
 
     // Gather the shortfall (the paused game leaves the value in place) and
     // drive the same recompute the 5-tick tooltip refresh performs.
@@ -198,8 +171,9 @@ test.describe("building button tooltip", () => {
       game.resPool.get("wood").value = 5;
     });
     await refreshRates(page);
-    await expect(hutWoodValue(page)).toHaveText("5");
-    await expect(hutWoodValue(page)).not.toHaveClass(/noRes/);
+    await expect
+      .poll(() => tooltipPriceLines(page))
+      .toEqual([{ name: "wood", value: "5" }]);
   });
 
   test("a price line's ETA freezes with the paused game and recomputes on production changes", async ({
@@ -218,7 +192,9 @@ test.describe("building button tooltip", () => {
     await openHutTooltip(page);
 
     // deficit 3 / (0.036 wood per tick * 5 ticks per second) = 16.67s.
-    await expect(hutWoodValue(page)).toHaveText("2 / 5 (16s)");
+    await expect
+      .poll(() => tooltipPriceLines(page))
+      .toEqual([{ name: "wood", value: "2 / 5 (16s)", valueClass: "noRes" }]);
 
     // A third woodcutter raises production to 0.054/tick:
     // deficit 3 / (0.054 * 5) = 11.11s.
@@ -227,6 +203,8 @@ test.describe("building button tooltip", () => {
       game.village.assignJob({ name: "woodcutter" }, 1);
     });
     await refreshRates(page);
-    await expect(hutWoodValue(page)).toHaveText("2 / 5 (11s)");
+    await expect
+      .poll(() => tooltipPriceLines(page))
+      .toEqual([{ name: "wood", value: "2 / 5 (11s)", valueClass: "noRes" }]);
   });
 });

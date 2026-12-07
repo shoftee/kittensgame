@@ -2,10 +2,11 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton from "../WButton";
+import type { PrestigeBtnController } from "./PrestigeBtnController";
 
 interface WPerkButtonProps {
   id: string;
-  controller: classes.ui.PrestigeBtnController;
+  controller: PrestigeBtnController;
 }
 
 const WPerkButton: React.FC<WPerkButtonProps> = ({ id, controller }) => {

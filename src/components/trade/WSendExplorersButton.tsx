@@ -2,11 +2,10 @@ import * as React from "react";
 
 import { usePerMount } from "../hooks";
 import WButton from "../WButton";
+import { SendExplorersButtonController } from "./SendExplorersButtonController";
 
 const WSendExplorersButton: React.FC = () => {
-  const controller = usePerMount(
-    () => new classes.trade.ui.SendExplorersButtonController(game),
-  );
+  const controller = usePerMount(() => new SendExplorersButtonController(game));
 
   const model = controller.fetchModel({});
 

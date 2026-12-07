@@ -3,23 +3,18 @@ import clsx from "clsx";
 
 import WCraftRow from "./WCraftRow";
 
-interface WCraftTableProps {
-  resources: GameResource[];
-  highlightedResources: string[];
-}
-
 declare global {
   interface Window {
-    WCraftTable: React.FC<WCraftTableProps>;
+    WCraftTable: React.FC;
   }
 }
 
-const WCraftTable: React.FC<WCraftTableProps> = ({
-  resources,
-  highlightedResources,
-}) => {
+const WCraftTable: React.FC = () => {
   const [isEditMode, setIsEditMode] = React.useState(false);
   const [isCollapsed, setIsCollapsed] = React.useState(false);
+
+  const resources = game.resPool.resources;
+  const highlightedResources = game.getRequiredResources(game.selectedBuilding);
 
   const resRows: React.ReactNode[] = [];
   for (const res of resources) {

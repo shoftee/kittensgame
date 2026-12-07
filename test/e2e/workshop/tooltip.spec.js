@@ -1,23 +1,7 @@
 // E2E: the workshop craft-button tooltip's unrolled raw-resource price lists.
 const { test, expect } = require("../fixtures");
 const { setupWorkshopTest, openWorkshopTab } = require("./helpers");
-
-const tooltipInner = (page) => page.locator("#tooltip .tooltip-inner");
-
-async function expectPriceBlock(
-  block,
-  nameHtml,
-  nameClass,
-  valueText,
-  valueClass,
-) {
-  const nameSpan = block.locator("span").nth(0);
-  expect(await nameSpan.innerHTML()).toBe(nameHtml);
-  await expect(nameSpan).toHaveClass(nameClass);
-  const valueSpan = block.locator("span").nth(1);
-  await expect(valueSpan).toHaveText(valueText);
-  await expect(valueSpan).toHaveClass(valueClass);
-}
+const { tooltipInner, tooltipPriceLines } = require("../helpers");
 
 async function hoverCraftButton(page, label) {
   const button = page
@@ -52,36 +36,34 @@ test.describe("craft button tooltip", () => {
       "A block of reinforced concrete.",
     );
 
-    const blocks = inner.locator(".price-block");
-    await expect(blocks).toHaveCount(5);
+    await expect
+      .poll(() => tooltipPriceLines(page))
+      .toEqual([
+        // The workshop's craft ratio (1.06) feeds the component rounding.
+        { name: "+ slab", value: "0 / 2500", valueClass: "noRes" },
+        {
+          name: "&nbsp;&nbsp;&nbsp;minerals",
+          value: "0 / 589.75K",
+          nameClass: "rawRes",
+          valueClass: "noRes",
+        },
+        { name: "+ steel", value: "0 / 25", valueClass: "noRes" },
 
-    // The workshop's craft ratio (1.06) feeds the component rounding.
-    await expectPriceBlock(blocks.nth(0), "+ slab", "", "0 / 2500", "noRes");
-    await expectPriceBlock(
-      blocks.nth(1),
-      "&nbsp;&nbsp;&nbsp;minerals",
-      "rawRes",
-      "0 / 589.75K",
-      "noRes",
-    );
-    await expectPriceBlock(blocks.nth(2), "+ steel", "", "0 / 25", "noRes");
-
-    // Coal and iron have storage below the component base (100), so both raw
-    // lines carry the limit asterisk.
-    await expectPriceBlock(
-      blocks.nth(3),
-      "&nbsp;&nbsp;&nbsp;coal",
-      "rawRes",
-      "0 / 2400*",
-      "noRes",
-    );
-    await expectPriceBlock(
-      blocks.nth(4),
-      "&nbsp;&nbsp;&nbsp;iron",
-      "rawRes",
-      "0 / 2400*",
-      "noRes",
-    );
+        // Coal and iron have storage below the component base (100), so both
+        // raw lines carry the limit asterisk.
+        {
+          name: "&nbsp;&nbsp;&nbsp;coal",
+          value: "0 / 2400*",
+          nameClass: "rawRes",
+          valueClass: "noRes",
+        },
+        {
+          name: "&nbsp;&nbsp;&nbsp;iron",
+          value: "0 / 2400*",
+          nameClass: "rawRes",
+          valueClass: "noRes",
+        },
+      ]);
 
     await expect(inner.locator(".tooltip-divider")).toHaveCount(0);
     await expect(inner.locator(".effectName")).toHaveCount(0);
@@ -105,50 +87,41 @@ test.describe("craft button tooltip", () => {
       "Extremely rare and expensive alloy of unobtanium and titanium.",
     );
 
-    const blocks = inner.locator(".price-block");
-    await expect(blocks).toHaveCount(6);
+    await expect
+      .poll(() => tooltipPriceLines(page))
+      .toEqual([
+        // Unobtainium is a raw top-level price whose demand exceeds the cap.
+        { name: "unobtainium", value: "0 / 1000*", valueClass: "noRes" },
 
-    // Unobtainium is a raw top-level price whose demand exceeds the cap.
-    await expectPriceBlock(
-      blocks.nth(0),
-      "unobtainium",
-      "",
-      "0 / 1000*",
-      "noRes",
-    );
+        // Level 1: alloy unrolls into titanium (raw) and steel (craftable, so
+        // it keeps the "+ " prefix while already being a raw component).
+        { name: "+ alloy", value: "0 / 2500", valueClass: "noRes" },
+        {
+          name: "&nbsp;&nbsp;&nbsp;titanium",
+          value: "0 / 23.59K*",
+          nameClass: "rawRes",
+          valueClass: "noRes",
+        },
+        {
+          name: "&nbsp;&nbsp;&nbsp;+ steel",
+          value: "0 / 176.93K",
+          nameClass: "rawRes",
+          valueClass: "noRes",
+        },
 
-    // Level 1: alloy unrolls into titanium (raw) and steel (craftable, so it
-    // keeps the "+ " prefix while already being a raw component).
-    await expectPriceBlock(blocks.nth(1), "+ alloy", "", "0 / 2500", "noRes");
-    await expectPriceBlock(
-      blocks.nth(2),
-      "&nbsp;&nbsp;&nbsp;titanium",
-      "rawRes",
-      "0 / 23.59K*",
-      "noRes",
-    );
-    await expectPriceBlock(
-      blocks.nth(3),
-      "&nbsp;&nbsp;&nbsp;+ steel",
-      "rawRes",
-      "0 / 176.93K",
-      "noRes",
-    );
-
-    // Level 2: steel's coal/iron components, indented twice and marked raw.
-    await expectPriceBlock(
-      blocks.nth(4),
-      "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;coal",
-      "rawRes",
-      "0 / 16.69M*",
-      "noRes",
-    );
-    await expectPriceBlock(
-      blocks.nth(5),
-      "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iron",
-      "rawRes",
-      "0 / 16.69M*",
-      "noRes",
-    );
+        // Level 2: steel's coal/iron components, indented twice and marked raw.
+        {
+          name: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;coal",
+          value: "0 / 16.69M*",
+          nameClass: "rawRes",
+          valueClass: "noRes",
+        },
+        {
+          name: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iron",
+          value: "0 / 16.69M*",
+          nameClass: "rawRes",
+          valueClass: "noRes",
+        },
+      ]);
   });
 });

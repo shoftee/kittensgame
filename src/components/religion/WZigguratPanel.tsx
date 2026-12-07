@@ -2,22 +2,22 @@ import * as React from "react";
 
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
-import WStackableButton from "./WStackableButton";
-import WTransformButton from "./WTransformButton";
+import { RefineTimeCrystalBtnController } from "./RefineTimeCrystalBtnController";
+import { SacrificeAlicornsBtnController } from "./SacrificeAlicornsBtnController";
+import { SacrificeUnicornBtnController } from "./SacrificeUnicornBtnController";
 import WRefineTearsButton from "./WRefineTearsButton";
+import WTransformButton from "./WTransformButton";
+import WZigguratUpgrades from "./WZigguratUpgrades";
 
 const WZigguratPanel: React.FC = () => {
-  const zigguratController = usePerMount(
-    () => new com.nuclearunicorn.game.ui.ZigguratBtnController(game),
-  );
   const alicornsController = usePerMount(
-    () => new classes.ui.religion.SacrificeAlicornsBtnController(game),
+    () => new SacrificeAlicornsBtnController(game),
   );
-  const refineTearsController = usePerMount(
-    () => new classes.ui.religion.RefineTearsBtnController(game),
+  const unicornController = usePerMount(
+    () => new SacrificeUnicornBtnController(game),
   );
   const refineTCController = usePerMount(
-    () => new classes.ui.religion.RefineTCBtnController(game),
+    () => new RefineTimeCrystalBtnController(game),
   );
 
   if (game.bld.get("ziggurat").on <= 0) {
@@ -26,17 +26,11 @@ const WZigguratPanel: React.FC = () => {
 
   return (
     <WPanel manager={game.religion} title={$I("religion.panel.ziggurat.label")}>
-      <WTransformButton controller={game.religion.unicornSacController} />
+      <WTransformButton controller={unicornController} />
       <WTransformButton controller={alicornsController} />
-      <WRefineTearsButton controller={refineTearsController} />
+      <WRefineTearsButton />
       <WTransformButton controller={refineTCController} />
-      {game.religion.zigguratUpgrades.map((upgr) => (
-        <WStackableButton
-          key={upgr.name}
-          controller={zigguratController}
-          options={{ id: upgr.name }}
-        />
-      ))}
+      <WZigguratUpgrades />
     </WPanel>
   );
 };

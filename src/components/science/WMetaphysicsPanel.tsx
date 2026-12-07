@@ -2,15 +2,15 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
-import WActionButton from "../WActionButton";
 import WPanel from "../WPanel";
+import WBurnParagonButton from "./WBurnParagonButton";
 import WPerkButton from "./WPerkButton";
+import WTurnHolyGenocideOffButton from "./WTurnHolyGenocideOffButton";
+import { PrestigeBtnController } from "./PrestigeBtnController";
 
 const WMetaphysicsPanel: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.ui.PrestigeBtnController(game),
-  );
+  const controller = usePerMount(() => new PrestigeBtnController(game));
   const showMetaphysics =
     (game.science.get("metaphysics").researched &&
       game.resPool.get("paragon").value > 0) ||
@@ -45,21 +45,8 @@ const WMetaphysicsPanel: React.FC = () => {
       {game.prestige.perks.map((perk) => (
         <WPerkButton key={perk.name} id={perk.name} controller={controller} />
       ))}
-      <WActionButton
-        name={$I("prestige.btn.burnParagon.label")}
-        description={$I("prestige.btn.burnParagon.desc")}
-        visible={game.resPool.get("paragon").value > 0}
-        onClick={() => game.discardParagon()}
-      />
-      <WActionButton
-        name={$I("prestige.btn.turnHGOff.label")}
-        description={$I("prestige.btn.turnHGOff.desc")}
-        visible={
-          game.religion.activeHolyGenocide > 0 ||
-          Boolean(game.religion.getTU("holyGenocide")?.on)
-        }
-        onClick={() => game.religion.turnHGOff()}
-      />
+      <WBurnParagonButton />
+      <WTurnHolyGenocideOffButton />
     </WPanel>
   );
 };

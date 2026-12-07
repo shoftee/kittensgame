@@ -3,7 +3,7 @@
 // btn.sell.minor) that calls controller.sell -> sellInternal: decrements
 // metadata.val, refunds prices at model.refundPercentage, re-renders.
 const { test, expect } = require("../fixtures");
-const { loadGame } = require("../helpers");
+const { loadGame, tooltipInner } = require("../helpers");
 
 const hutButton = (page) =>
   page.locator(".bldGroupContainer .btn").filter({ hasText: /^Hut/ }).first();
@@ -114,7 +114,7 @@ test.describe("Building sell button e2e", () => {
       .locator("a")
       .filter({ hasText: "sell" });
     await calcinerSellLink.hover();
-    const inner = page.locator("#tooltip .tooltip-inner");
+    const inner = tooltipInner(page);
     // ".desc" alone would strict-match both the refund line and the
     // smaller non-refundable note below it.
     await expect(inner.locator(".desc:not(.small)")).toHaveText(

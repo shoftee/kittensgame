@@ -1,7 +1,6 @@
 const { test, expect } = require("../fixtures");
 const { setupScienceTest, openScienceTab, techBtn } = require("./helpers");
-
-const tooltipInner = (page) => page.locator("#tooltip .tooltip-inner");
+const { tooltipInner, tooltipPriceLines } = require("../helpers");
 
 test.describe("Science tech tooltip", () => {
   test.beforeEach(async ({ page }) => {
@@ -27,10 +26,9 @@ test.describe("Science tech tooltip", () => {
       "Develops the ability to predict when the seasons will change. This ability is essential for advanced agriculture.",
     );
 
-    const blocks = inner.locator(".price-block");
-    await expect(blocks).toHaveCount(1);
-    expect(await blocks.locator("span").nth(0).textContent()).toBe("science");
-    await expect(blocks.locator("span").nth(1)).toHaveText("30");
+    await expect
+      .poll(() => tooltipPriceLines(page))
+      .toEqual([{ name: "science", value: "30" }]);
 
     await expect(inner.locator(".flavor")).toHaveText("What day is it again?");
   });

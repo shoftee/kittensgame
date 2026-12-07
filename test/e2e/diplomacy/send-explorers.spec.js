@@ -1,5 +1,6 @@
 // E2E: the diplomacy send-explorers button.
 const { test, expect } = require("../fixtures");
+const { tooltipPriceLines } = require("../helpers");
 const {
   setupDiplomacyTest,
   openTradeTab,
@@ -77,10 +78,11 @@ test.describe("Diplomacy send explorers button e2e", () => {
     await btn.hover();
     await expect(page.locator("#tooltip")).toBeVisible();
 
-    const manpowerLine = page
-      .locator("#tooltip .price-block")
-      .filter({ has: page.locator("span", { hasText: "catpower" }) });
-    await expect(manpowerLine.locator(".noRes")).toHaveText("500 / 1000*");
+    await expect
+      .poll(() => tooltipPriceLines(page))
+      .toEqual([
+        { name: "catpower", value: "500 / 1000*", valueClass: "noRes" },
+      ]);
   });
 
   test("clicking with 1500 culture unlocks nagas and spends the manpower", async ({

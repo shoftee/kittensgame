@@ -3,13 +3,14 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton, { withFeedbackAll } from "../WButton";
+import type { CraftButtonController } from "./CraftButtonController";
 
-interface WCraftButtonProps {
+interface Props {
   recipe: string;
-  controller: com.nuclearunicorn.game.ui.CraftButtonController;
+  controller: CraftButtonController;
 }
 
-const WCraftButton: React.FC<WCraftButtonProps> = ({ recipe, controller }) => {
+const WCraftButton: React.FC<Props> = ({ recipe, controller }) => {
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel({ recipe });
 

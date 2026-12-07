@@ -2,12 +2,13 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton from "../WButton";
+import type { PraiseBtnController } from "./PraiseBtnController";
+import type { ResetFaithBtnController } from "./ResetFaithBtnController";
+import type { TranscendBtnController } from "./TranscendBtnController";
 
 const WModernButton: React.FC<{
   controller:
-    | com.nuclearunicorn.game.ui.PraiseBtnController
-    | com.nuclearunicorn.game.ui.ResetFaithBtnController
-    | com.nuclearunicorn.game.ui.TranscendBtnController;
+    PraiseBtnController | ResetFaithBtnController | TranscendBtnController;
 }> = ({ controller }) => {
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel({});

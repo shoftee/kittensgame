@@ -2,19 +2,14 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
+import { GatherCatnipButtonController } from "./GatherCatnipButtonController";
 import WButton from "../WButton";
 
 const WGatherButton: React.FC<{ twoRow: boolean }> = ({ twoRow }) => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.game.ui.GatherCatnipButtonController(game),
-  );
+  const controller = usePerMount(() => new GatherCatnipButtonController(game));
 
-  const model = controller.fetchModel({
-    name: $I("buildings.gatherCatnip.label"),
-    description: $I("buildings.gatherCatnip.desc"),
-    twoRow,
-  });
+  const model = controller.fetchModel({ twoRow });
 
   return (
     <WButton

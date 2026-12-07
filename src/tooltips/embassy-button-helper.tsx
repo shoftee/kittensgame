@@ -24,10 +24,11 @@ class EmbassyButtonHelper {
     if (model.options.recalculateCheapestRace) {
       // Used for "cheapest embassy" queue option
       const diplomacyManager = controller.game.diplomacy;
-      model.options.race = diplomacyManager.get(
-        diplomacyManager.getCheapestEmbassy(),
-      )!;
-      model.options.prices = model.options.race.embassyPrices;
+      const cheapestRaceId = diplomacyManager.getCheapestEmbassy();
+      if (cheapestRaceId) {
+        model.options.race = diplomacyManager.get(cheapestRaceId);
+        model.options.prices = model.options.race.embassyPrices;
+      }
     }
     const options = model.options;
     // Some aspects of the metadata may have changed, so fetch the latest version of the model:

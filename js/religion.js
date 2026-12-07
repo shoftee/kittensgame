@@ -31,10 +31,6 @@ dojo.declare(
     //the amount of currently active HG buildings (typically refils during reset)
     activeHolyGenocide: 0,
 
-    //Other game systems interact with unicorn sacrificing.
-    //Rather than creating & destroying a controller every tick, let's just keep around one controller.
-    unicornSacController: null,
-
     constructor: function (game) {
       this.game = game;
       this.registerMeta(/*"stackable"*/ false, this.zigguratUpgrades, {
@@ -64,11 +60,6 @@ dojo.declare(
       this.pactsManager = new classes.religion.PactsManager(game);
       this.registerMeta("stackable", this.pactsManager.pacts, null);
       this.setEffectsCachedExisting();
-
-      //Other game systems will want to interact with unicorn sacrifice, so let's ensure that
-      // there is always a controller initialized for other systems to borrow when needed.
-      this.unicornSacController =
-        new classes.ui.religion.SacrificeUnicornBtnController(game);
     },
 
     resetState: function () {
@@ -1772,12 +1763,123 @@ dojo.declare(
       );
     },
     /**
-     * Calculates how many batches of unicorn sacrifice the player can currently afford to do.
+     * Calculates the max number of batches of a conversion the player can afford.
+     * If the gained resource has a storage cap (such as during a Unicorn Tears
+     * Challenge), it won't go farther than 1 batch above that cap.
+     * @param conversion object	The conversion descriptor to price out
      * @return A nonnegative integer
      */
-    getAvailableUnicornSacrifices: function () {
-      var model = { prices: [{ name: "unicorns", val: 2500 }] };
-      return this.unicornSacController.getCanAfford(model);
+    _getCanAfford: function (cost) {
+      var spendRes = this.game.resPool.get(cost.spendResName);
+      var gainRes = this.game.resPool.get(cost.gainResName);
+      var amtWeCanAfford = Math.floor(spendRes.value / cost.spendResVal);
+
+      if (gainRes.maxValue && amtWeCanAfford > 1) {
+        // Perform this check only if we can afford 2 or more
+        var amtToReachCap = Math.ceil(
+          (gainRes.maxValue - gainRes.value) / cost.gainPerBatch,
+        );
+        amtWeCanAfford = Math.min(amtWeCanAfford, amtToReachCap);
+        // But don't go below 1 so we always give the player the option to sacrifice 1
+        amtWeCanAfford = Math.max(1, amtWeCanAfford);
+      }
+      return amtWeCanAfford;
+    },
+    /**
+     * Performs a conversion along with handling all side effects.
+     * Returns true if we succeed (& the game-state is affected), false otherwise (& no side effects happen)
+     * @param conversion object	The conversion descriptor to perform
+     * @param amt number	How many batches to convert
+     */
+    _convert: function (cost, amt, log) {
+      // Save references to values we'll use a lot:
+      // "res from" refers to the resource consumed by the transform action
+      // "res to" refers to the resource produced by the transform action
+      var resFromName = cost.spendResName;
+      var resToName = cost.gainResName;
+      var resFromObj = this.game.resPool.get(resFromName); // Reference to the resource object
+      var resToObj = this.game.resPool.get(resToName);
+
+      var priceCount = cost.spendResVal * amt;
+      if (priceCount > resFromObj.value) {
+        return false;
+      }
+
+      var attemptedGainCount = cost.gainPerBatch * amt;
+
+      this.game.resPool.addResEvent(resFromName, -priceCount);
+
+      // Gain the resource & remember the amount we gained, taking into account resource storage limits:
+      var actualGainCount = this.game.resPool.addResEvent(
+        resToName,
+        attemptedGainCount,
+      );
+
+      // Amount of the resource we failed to gain because we hit the cap:
+      var overcap = attemptedGainCount - actualGainCount;
+      if (!resToObj.maxValue) {
+        // Having a falsy maxValue is the game engine's way of saying it's uncapped.
+        overcap = 0;
+      }
+      if (
+        actualGainCount == 0 &&
+        attemptedGainCount > 0 &&
+        resToObj.value / attemptedGainCount > 1e15
+      ) {
+        // We are in territory where overcap will be triggered due to floating-point precision limits.
+        overcap = 0;
+      }
+
+      if (overcap > 0.001) {
+        // Don't trigger from floating-point errors
+        var pollutionRate = this.game.getEffect(
+          "cathPollutionPerTearOvercapped",
+        );
+        if (pollutionRate && resToName == "tears") {
+          // Avoid possible Infinity * 0 = NaN
+          // Tears evaporate into a smoky substance
+          this.game.bld.cathPollution += overcap * pollutionRate;
+        }
+        // Optional parameter to display a message when we overcap:
+        if (typeof log.overcapMsgID === "string") {
+          this.game.msg(
+            $I(log.overcapMsgID, [this.game.getDisplayValueExt(overcap)]),
+            "",
+            log.logfilterID,
+            true /*noBullet*/,
+          );
+        }
+      }
+
+      var descriptiveStrings = [
+        this.game.getDisplayValueExt(priceCount),
+        resFromObj.title,
+        this.game.getDisplayValueExt(actualGainCount),
+        resToObj.title,
+      ];
+      var undo = this.game.registerUndoChange();
+      undo.addEvent(
+        this.id,
+        {
+          action: "refine",
+          resFrom: resFromName,
+          resTo: resToName,
+          valFrom: priceCount,
+          valTo: actualGainCount,
+        },
+        $I("ui.undo.religion.refine", descriptiveStrings),
+      );
+
+      this.game.msg(
+        $I(log.logTextID, [
+          this.game.getDisplayValueExt(priceCount),
+          this.game.getDisplayValueExt(actualGainCount),
+        ]),
+        "",
+        log.logfilterID,
+      );
+
+      return true;
     },
     getSolarRevolutionRatio: function () {
       var uncappedBonus = this.getRU("solarRevolution").on
@@ -1822,27 +1924,31 @@ dojo.declare(
     },
 
     /**
-     * Quick & easy way for other game systems to trigger a unicorn sacrifice
-     */
-    sacrificeAllUnicorns: function () {
-      var model = { prices: [{ name: "unicorns", val: 2500 }] };
-      this.unicornSacController.transform(model, 1 /*all*/);
-    },
-    /**
      * Sacrifices as many unicorns as we need to generate the desired quantity of unicorn tears.
      * If we cannot afford them all, sacrifices the amount we can.
      * @param tearsToGenerate number
      */
     sacrificeUnicornsToTarget: function (tearsToGenerate) {
-      var model = { prices: [{ name: "unicorns", val: 2500 }] };
-      var controller = this.unicornSacController;
-      var tearsPerSacrifice =
-        controller.controllerOpts.gainMultiplier.call(this); //Accessing controllerOpts in this way feels a bit hacky
+      // 2500 unicorns buy one tear per ziggurat level
+      var cost = {
+        spendResName: "unicorns",
+        spendResVal: 2500,
+        gainResName: "tears",
+        gainPerBatch: this.game.bld.get("ziggurat").on,
+      };
       var numSacrifices = Math.min(
-        Math.ceil(tearsToGenerate / tearsPerSacrifice),
-        controller.getCanAfford(model),
+        Math.ceil(tearsToGenerate / cost.gainPerBatch),
+        this._getCanAfford(cost),
       );
-      controller.transformFixed(model, numSacrifices);
+      var didWeSacrifice = this._convert(cost, numSacrifices, {
+        overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
+        logTextID: "religion.sacrificeBtn.sacrifice.msg",
+        logfilterID: "unicornSacrifice",
+      });
+      if (didWeSacrifice) {
+        this.game.stats.getStat("unicornsSacrificed").val +=
+          cost.spendResVal * numSacrifices;
+      }
     },
 
     turnHGOff: function () {
@@ -2222,196 +2328,6 @@ dojo.declare(
   },
 );
 
-/**
- * A button for ziggurat upgrade
- */
-class ZigguratBtnController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  defaults() {
-    const result = super.defaults(...arguments);
-    result.tooltipName = false;
-    return result;
-  }
-
-  getType() {
-    return "zigguratUpgrades";
-  }
-
-  getMetadata(model) {
-    if (!model.metaCached) {
-      model.metaCached = this.game.religion.getZU(model.options.id);
-    }
-    return model.metaCached;
-  }
-
-  getName(model) {
-    if (model.metadata.name == "marker" && model.metadata.val > 0) {
-      const progress = this.game.toDisplayPercentage(
-        this.game.religion.corruption,
-        0,
-        true,
-      );
-      return (
-        model.metadata.label +
-        " [" +
-        progress +
-        "%] (" +
-        model.metadata.val +
-        ")"
-      );
-    } else {
-      return super.getName(model);
-    }
-  }
-
-  // zigguratIvoryPriceRatio applies an additive modifier to the price ratio, but only for ivory
-  getPrices(model) {
-    const meta = model.metadata;
-    const ratio = meta.priceRatio || 1;
-    const ivoryRatio = Math.max(
-      ratio + this.game.getEffect("zigguratIvoryPriceRatio"),
-      1,
-    );
-    const prices = [];
-    const pricesDiscount = this.game.getLimitedDR(
-      this.game.getEffect(meta.name + "CostReduction"),
-      1,
-    );
-    const priceModifier = 1 - pricesDiscount;
-
-    for (let i = 0; i < meta.prices.length; i++) {
-      let resPriceDiscount = this.game.getEffect(
-        meta.prices[i].name + "CostReduction",
-      );
-      resPriceDiscount = this.game.getLimitedDR(resPriceDiscount, 1);
-      const resPriceModifier = 1 - resPriceDiscount;
-      const ratioToUse = meta.prices[i].name == "ivory" ? ivoryRatio : ratio;
-
-      prices.push({
-        val:
-          meta.prices[i].val *
-          Math.pow(ratioToUse, meta.val) *
-          resPriceModifier *
-          priceModifier,
-        name: meta.prices[i].name,
-      });
-    }
-    return prices;
-  }
-
-  build(model, opts) {
-    const counter = super.build(model, opts);
-    if (!counter) {
-      return; // Skip undo if nothing was built
-    }
-    const undo = this.game.registerUndoChange();
-    undo.addEvent(
-      this.game.religion.id,
-      {
-        action: "buildZU",
-        metaId: model.metadata.name,
-        val: counter,
-      },
-      $I("ui.undo.bld.build", [counter, model.metadata.label]),
-    );
-  }
-}
-
-registerClass(
-  "com.nuclearunicorn.game.ui.ZigguratBtnController",
-  ZigguratBtnController,
-);
-
-/**
- * A button for religion upgrade
- */
-class ReligionBtnController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  defaults() {
-    const result = super.defaults();
-    result.tooltipName = false;
-    return result;
-  }
-
-  getType() {
-    return "religion";
-  }
-
-  getMetadata(model) {
-    if (!model.metaCached) {
-      model.metaCached = this.game.religion.getRU(model.options.id);
-    }
-    return model.metaCached;
-  }
-
-  hasSellLink(model) {
-    return (
-      !this.game.opts.hideSell &&
-      !model.metadata.noStackable &&
-      model.metadata.val > 1
-    );
-  }
-
-  getPrices(model) {
-    const defaultPrices = super.getPrices(model);
-    for (let i = 0; i < defaultPrices.length; i++) {
-      if (defaultPrices[i].name == "faith" || defaultPrices[i].name == "gold") {
-        defaultPrices[i].val =
-          defaultPrices[i].val *
-          (1 + this.game.getEffect("religionUpgradesDiscount"));
-      }
-    }
-    return this.game.village.getEffectLeader("wise", defaultPrices);
-  }
-
-  updateVisible(model) {
-    model.visible =
-      model.metadata.on > 0 || this.game.religion.faith >= model.metadata.faith;
-  }
-
-  build(model, opts) {
-    const counter = super.build(model, opts);
-    if (!counter) {
-      // Skip undo if nothing was built
-      return;
-    }
-    const undo = this.game.registerUndoChange();
-    undo.addEvent(
-      this.game.religion.id,
-      {
-        action: "buildRU",
-        metaId: model.metadata.name,
-        val: counter,
-      },
-      $I("ui.undo.bld.build", [counter, model.metadata.label]),
-    );
-  }
-
-  sell(event, model) {
-    const amtSold = super.sell(event, model);
-
-    if (amtSold > 0) {
-      const undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.game.religion.id,
-        {
-          action: "sellRU",
-          metaId: model.metadata.name,
-          val: amtSold,
-        },
-        $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
-      );
-    }
-  }
-}
-
-registerClass(
-  "com.nuclearunicorn.game.ui.ReligionBtnController",
-  ReligionBtnController,
-);
-
 class TranscendenceBtnController
   extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
 {
@@ -2432,633 +2348,6 @@ class TranscendenceBtnController
 registerClass(
   "classes.ui.TranscendenceBtnController",
   TranscendenceBtnController,
-);
-
-class PraiseBtnController extends com.nuclearunicorn.game.ui.ButtonController {
-  getName(_model) {
-    if (this.game.religion.faithRatio > 0) {
-      const progressDisplayed = this.game.getDisplayValueExt(
-        this.game.religion.getApocryphaBonus() * 100,
-        true,
-        false,
-        3,
-      );
-      return (
-        '<div class="label"><span class="label-content">' +
-        $I("religion.praiseBtn.label") +
-        '</span></div><div class="progress">[' +
-        progressDisplayed +
-        "%]</div>"
-      );
-    } else {
-      return $I("religion.praiseBtn.label");
-    }
-  }
-
-  getDescription(_model) {
-    return $I("religion.praiseBtn.desc");
-  }
-
-  clickHandler(_model, _event) {
-    this.game.religion.praise();
-  }
-}
-
-registerClass(
-  "com.nuclearunicorn.game.ui.PraiseBtnController",
-  PraiseBtnController,
-);
-
-class ResetFaithBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  getName(_model) {
-    const ttPlus1 = this.game.religion.transcendenceTier + 1;
-    return (
-      '<div class="label"><span class="label-content">' +
-      $I("religion.adoreBtn.label") +
-      "</span></div>" +
-      (this.game.religion.getRU("transcendence").on
-        ? "<div>[×" + ttPlus1 * ttPlus1 + "]</div>"
-        : "")
-    );
-  }
-
-  getDescription(_model) {
-    return $I("religion.adoreBtn.desc");
-  }
-
-  clickHandler(_model, _event) {
-    this.game.religion.resetFaith(1.01, true);
-  }
-
-  updateVisible(model) {
-    model.visible = this.game.religion.getRU("apocripha").on;
-  }
-}
-
-registerClass(
-  "com.nuclearunicorn.game.ui.ResetFaithBtnController",
-  ResetFaithBtnController,
-);
-
-class TranscendBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  getName(_model) {
-    return (
-      $I("religion.transcendBtn.label") +
-      (this.game.religion.transcendenceTier > 0
-        ? " [" + this.game.religion.transcendenceTier + "]"
-        : "")
-    );
-  }
-
-  getDescription(_model) {
-    return $I("religion.transcendBtn.desc");
-  }
-
-  clickHandler(_model, _event) {
-    this.game.religion.transcend();
-    const transcendenceLevel = this.game.religion.transcendenceTier;
-    for (const upgrade of this.game.religion.transcendenceUpgrades) {
-      const check = !upgrade.evaluateLocks || upgrade.evaluateLocks(this.game);
-      if (check && transcendenceLevel >= upgrade.tier) {
-        upgrade.unlocked = true;
-      }
-    }
-  }
-
-  updateEnabled(model) {
-    model.enabled = this.game.religion._getTranscendNextPrice() < Infinity;
-    model.highlightUnavailable = this.game.opts.highlightUnavailable;
-    model.resourceIsLimited = model.highlightUnavailable && !model.enabled;
-  }
-
-  updateVisible(model) {
-    model.visible = this.game.religion.getRU("transcendence").on;
-  }
-}
-
-registerClass(
-  "com.nuclearunicorn.game.ui.TranscendBtnController",
-  TranscendBtnController,
-);
-
-class TransformBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  constructor(game, controllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults() {
-    const result = super.defaults(...arguments);
-    result.hasResourceHover = true;
-    result.simplePrices = false;
-    return result;
-  }
-
-  fetchModel(options) {
-    const model = super.fetchModel(options);
-    model.fifthLink = this._newLink(model, 5);
-    model.halfLink = this._newLink(model, 2);
-    model.allLink = this._newLink(model, 1);
-    return model;
-  }
-
-  getLinks(model) {
-    return [model.allLink, model.halfLink, model.fifthLink];
-  }
-
-  _newLink(model, divider) {
-    const transformations = Math.floor(this.getCanAfford(model) / divider);
-    const self = this;
-    return {
-      visible: this.game.opts.showNonApplicableButtons || transformations > 1,
-      title:
-        divider == 1
-          ? $I("religion.sacrificeBtn.all")
-          : this.game.opts.usePercentageConsumptionValues
-            ? 100 / divider + "%"
-            : "x" +
-              this.game.getDisplayValueExt(transformations, null, false, 0),
-      tooltip:
-        divider == 1 || this.game.opts.usePercentageConsumptionValues
-          ? "x" + this.game.getDisplayValueExt(transformations, null, false, 0)
-          : 100 / divider + "%",
-      handler: function (event, callback) {
-        self.transform(model, divider, event, callback);
-      },
-    };
-  }
-
-  buyItem(model, event) {
-    if (!this.hasResources(model)) {
-      return {
-        itemBought: false,
-        reason: "cannot-afford",
-      };
-    }
-    if (!model.enabled) {
-      // As far as I can tell, this shouldn't ever happen because being
-      // unable to afford it is the only reason for it to be disabled.
-      return {
-        itemBought: false,
-        reason: "not-enabled",
-      };
-    }
-    if (!event) {
-      event = {};
-    }
-    const batchSize = event.shiftKey
-      ? 10000
-      : event.ctrlKey || event.metaKey
-        ? this.game.opts.batchSize
-        : 1;
-    const didWeSucceed = this._transform(model, batchSize);
-    if (didWeSucceed) {
-      return {
-        itemBought: true,
-        reason: "paid-for",
-      };
-    } else {
-      // _transform(model, amt) returns false if we can't afford it
-      return {
-        itemBought: false,
-        reason: "cannot-afford",
-      };
-    }
-  }
-
-  /**
-   * Calculates the max number of transformations the player can afford to do.
-   * If the resource has a storage cap (such as during a Unicorn Tears Challenge),
-   * it won't give the option to go farther than 1 transformation above that cap.
-   * @param model	object	The model object which specifies the price we're working with
-   * @return A nonnegative integer
-   */
-  getCanAfford(model) {
-    const spendRes = this.game.resPool.get(model.prices[0].name);
-    const gainRes = this.game.resPool.get(this.controllerOpts.gainedResource);
-    let amtWeCanAfford = Math.floor(spendRes.value / model.prices[0].val);
-
-    if (gainRes.maxValue && amtWeCanAfford > 1) {
-      // Perform this check only if we can afford 2 or more
-      const amtToReachCap = Math.ceil(
-        (gainRes.maxValue - gainRes.value) /
-          this.controllerOpts.gainMultiplier.call(this),
-      );
-      amtWeCanAfford = Math.min(amtWeCanAfford, amtToReachCap);
-      // But don't go below 1 so we always give the player the option to sacrifice 1
-      amtWeCanAfford = Math.max(1, amtWeCanAfford);
-    }
-    return amtWeCanAfford;
-  }
-
-  /**
-   * Performs one or more transformations of one resource to another, as specified in the model, controllerOpts, etc.
-   * The number of batches of resource that are transformed depends on how many we can afford right now.
-   * @param model	The model object which this controller controls.
-   * @param divider	number > 0	Determines what fraction of available transformations to perform.
-   * 1 = ALL, 2 = one-half of the max we can afford, 5 = one-fifth of the max we can afford, etc.
-   * @param event	object (optional)	Contains information about the event (i.e. user input)
-   * @param callback	function (optional)	This is how we communicate the results to the calling code.
-   * If specified, will be called with the results of what happened.  If not specified, the results are not communicated.
-   */
-  transform(model, divider, event, callback) {
-    this.transformFixed(
-      model,
-      Math.floor(this.getCanAfford(model) / divider),
-      event,
-      callback,
-    );
-  }
-
-  /**
-   * Performs one or more transformations of one resource to another, as specified in the model, controllerOpts, etc.
-   * Unlike the regular transform function, in this one we specify exactly how many batches we want to transform.
-   * @param model	The model object which this controller controls.
-   * @param amt	number	How many batches to transform.  If less than 1, nothing happens.
-   * Somewhat non-intuitively, the reason (if amt<1) is reported as "cannot-afford".
-   * @param event	object (optional)	Contains information about the event (i.e. user input)
-   * @param callback	function (optional)	This is how we communicate the results to the calling code.
-   * If specified, will be called with the results of what happened.  If not specified, the results are not communicated.
-   */
-  transformFixed(model, amt, event, callback) {
-    if (amt < 1) {
-      if (callback) {
-        callback(false /*itemBought*/, { reason: "cannot-afford" });
-      }
-      return;
-    }
-    const didWeSucceed = this._transform(model, amt);
-    if (callback) {
-      if (didWeSucceed) {
-        callback(true /*itemBought*/, { reason: "paid-for" });
-      } else {
-        callback(false /*itemBought*/, { reason: "cannot-afford" });
-      }
-    }
-  }
-
-  // This function actually performs the transformation, along with handling all side effects.
-  // Returns true if we succeed (& the game-state is affected), false otherwise (& no side effects happen)
-  _transform(model, amt) {
-    // Save references to values we'll use a lot:
-    // "res from" refers to the resource consumed by the transform action
-    // "res to" refers to the resource produced by the transform action
-    const resFromName = model.prices[0].name;
-    const resToName = this.controllerOpts.gainedResource;
-    const resFromObj = this.game.resPool.get(resFromName); // Reference to the resource object
-    const resToObj = this.game.resPool.get(resToName);
-
-    const priceCount = model.prices[0].val * amt;
-    if (priceCount > resFromObj.value) {
-      return false;
-    }
-
-    const attemptedGainCount =
-      this.controllerOpts.gainMultiplier.call(this) * amt;
-
-    this.game.resPool.addResEvent(resFromName, -priceCount);
-
-    // Gain the resource & remember the amount we gained, taking into account resource storage limits:
-    const actualGainCount = this.game.resPool.addResEvent(
-      resToName,
-      attemptedGainCount,
-    );
-
-    // Amount of the resource we failed to gain because we hit the cap:
-    let overcap = attemptedGainCount - actualGainCount;
-    if (!resToObj.maxValue) {
-      // Having a falsy maxValue is the game engine's way of saying it's uncapped.
-      overcap = 0;
-    }
-    if (
-      actualGainCount == 0 &&
-      attemptedGainCount > 0 &&
-      resToObj.value / attemptedGainCount > 1e15
-    ) {
-      // We are in territory where overcap will be triggered due to floating-point precision limits.
-      overcap = 0;
-    }
-
-    if (this.controllerOpts.applyAtGain) {
-      this.controllerOpts.applyAtGain.call(this, priceCount);
-    }
-
-    if (overcap > 0.001) {
-      // Don't trigger from floating-point errors
-      const pollutionRate = this.game.getEffect(
-        "cathPollutionPerTearOvercapped",
-      );
-      if (pollutionRate && resToName == "tears") {
-        // Avoid possible Infinity * 0 = NaN
-        // Tears evaporate into a smoky substance
-        this.game.bld.cathPollution += overcap * pollutionRate;
-      }
-      // Optional parameter to display a message when we overcap:
-      if (typeof this.controllerOpts.overcapMsgID === "string") {
-        this.game.msg(
-          $I(this.controllerOpts.overcapMsgID, [
-            this.game.getDisplayValueExt(overcap),
-          ]),
-          "",
-          this.controllerOpts.logfilterID,
-          true /*noBullet*/,
-        );
-      }
-    }
-
-    const descriptiveStrings = [
-      this.game.getDisplayValueExt(priceCount),
-      resFromObj.title,
-      this.game.getDisplayValueExt(actualGainCount),
-      resToObj.title,
-    ];
-    const undo = this.game.registerUndoChange();
-    undo.addEvent(
-      this.game.religion.id,
-      {
-        action: "refine",
-        resFrom: resFromName,
-        resTo: resToName,
-        valFrom: priceCount,
-        valTo: actualGainCount,
-      },
-      $I("ui.undo.religion.refine", descriptiveStrings),
-    );
-
-    this.game.msg(
-      $I(this.controllerOpts.logTextID, [
-        this.game.getDisplayValueExt(priceCount),
-        this.game.getDisplayValueExt(actualGainCount),
-      ]),
-      "",
-      this.controllerOpts.logfilterID,
-    );
-
-    return true;
-  }
-}
-
-registerClass(
-  "classes.ui.religion.TransformBtnController",
-  TransformBtnController,
-);
-
-class SacrificeUnicornBtnController extends TransformBtnController {
-  constructor(game) {
-    super(game, {
-      gainMultiplier() {
-        return this.game.bld.get("ziggurat").on;
-      },
-      gainedResource: "tears",
-      applyAtGain(priceCount) {
-        this.game.stats.getStat("unicornsSacrificed").val += priceCount;
-      },
-      overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
-      logTextID: "religion.sacrificeBtn.sacrifice.msg",
-      logfilterID: "unicornSacrifice",
-    });
-  }
-
-  getPrices(_model) {
-    return [{ name: "unicorns", val: 2500 }];
-  }
-
-  getName(_model) {
-    return $I("religion.sacrificeBtn.label");
-  }
-
-  getDescription(_model) {
-    return $I("religion.sacrificeBtn.desc");
-  }
-}
-
-registerClass(
-  "classes.ui.religion.SacrificeUnicornBtnController",
-  SacrificeUnicornBtnController,
-);
-
-class SacrificeAlicornsBtnController extends TransformBtnController {
-  constructor(game) {
-    super(game, {
-      gainMultiplier() {
-        return 1 + this.game.getEffect("tcRefineRatio");
-      },
-      gainedResource: "timeCrystal",
-      applyAtGain() {
-        this.game.upgrade({
-          zigguratUpgrades: ["skyPalace", "unicornUtopia", "sunspire"],
-        });
-      },
-      logTextID: "religion.sacrificeAlicornsBtn.sacrifice.msg",
-      logfilterID: "alicornSacrifice",
-    });
-  }
-
-  getPrices(_model) {
-    return [{ name: "alicorn", val: 25 }];
-  }
-
-  getName(_model) {
-    return $I("religion.sacrificeAlicornsBtn.label");
-  }
-
-  getDescription(_model) {
-    return $I("religion.sacrificeAlicornsBtn.desc");
-  }
-
-  updateVisible(model) {
-    model.visible =
-      this.hasResources(model) ||
-      (this.game.resPool.get("alicorn").value > 0 &&
-        this.game.resPool.get("timeCrystal").unlocked);
-  }
-}
-
-registerClass(
-  "classes.ui.religion.SacrificeAlicornsBtnController",
-  SacrificeAlicornsBtnController,
-);
-
-class RefineTCBtnController extends TransformBtnController {
-  constructor(game) {
-    super(game, {
-      gainMultiplier() {
-        return (
-          1 +
-          this.game.getEffect("relicRefineRatio") *
-            this.game.religion
-              .getZU("blackPyramid")
-              .getEffectiveValue(this.game)
-        );
-      },
-      gainedResource: "relic",
-      logTextID: "religion.refineTCsBtn.refine.msg",
-      logfilterID: "tcRefine",
-    });
-  }
-
-  getPrices(_model) {
-    return [{ name: "timeCrystal", val: 25 }];
-  }
-
-  getName(_model) {
-    return $I("religion.refineTCsBtn.label");
-  }
-
-  getDescription(_model) {
-    return $I("religion.refineTCsBtn.desc");
-  }
-
-  updateVisible(model) {
-    model.visible = this.hasResources(model);
-  }
-}
-
-registerClass(
-  "classes.ui.religion.RefineTCBtnController",
-  RefineTCBtnController,
-);
-
-class RefineTearsBtnController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  defaults(...args) {
-    const result = super.defaults(...args);
-
-    result.hasResourceHover = true;
-    return result;
-  }
-
-  getPrices(_model) {
-    return [{ name: "tears", val: 10000 }];
-  }
-
-  getName(_model) {
-    return $I("religion.refineTearsBtn.label");
-  }
-
-  getDescription(_model) {
-    return $I("religion.refineTearsBtn.desc");
-  }
-
-  updateVisible(model) {
-    model.visible = this.game.religion.getZU("blackPyramid").unlocked;
-  }
-
-  fetchModel(options) {
-    const model = super.fetchModel(options);
-    model.fiveLink = this._newLink(model, 5);
-    model.twentyFiveLink = this._newLink(model, 25);
-    model.hundredLink = this._newLink(model, 100);
-    return model;
-  }
-
-  getLinks(model) {
-    return [model.hundredLink, model.twentyFiveLink, model.fiveLink];
-  }
-
-  _newLink(model, count) {
-    const self = this;
-    return {
-      visible:
-        this.game.opts.showNonApplicableButtons ||
-        (this.game.resPool.get("sorrow").value <=
-          this.game.resPool.get("sorrow").maxValue - count &&
-          this.getCanAfford(model, count) >= count),
-      title: "x" + count,
-      handler: function (event) {
-        self.buyItem(model, event, count);
-      },
-    };
-  }
-
-  getCanAfford(model, _count) {
-    return Math.floor(
-      this.game.resPool.get(model.prices[0].name).value / model.prices[0].val,
-    );
-  }
-
-  buyItem(model, event, count) {
-    if (!this.hasResources(model)) {
-      return {
-        itemBought: false,
-        reason: "cannot-afford",
-      };
-    }
-    if (!model.enabled) {
-      // As far as I can tell, this shouldn't ever happen because being
-      // unable to afford it is the only reason for it to be disabled.
-      return {
-        itemBought: false,
-        reason: "not-enabled",
-      };
-    }
-    if (
-      this.game.resPool.get("sorrow").value >=
-      this.game.resPool.get("sorrow").maxValue
-    ) {
-      // We can't refine because we're at the limit.
-      this.game.msg($I("religion.refineTearsBtn.refine.msg.failure"));
-      return {
-        itemBought: false,
-        reason: "already-bought",
-      };
-    }
-    if (!event) {
-      event = {};
-    }
-    let amtRefined = 0;
-    const sorrowObj = this.game.resPool.get("sorrow");
-    for (
-      let batchSize = count || (event.ctrlKey ? this.game.opts.batchSize : 1);
-      batchSize > 0 &&
-      this.hasResources(model) &&
-      sorrowObj.value < sorrowObj.maxValue;
-      batchSize--
-    ) {
-      this.payPrice(model);
-      this.refine();
-      amtRefined++;
-    }
-    const priceCount = model.prices[0].val * amtRefined;
-    const priceName = model.prices[0].name;
-    const descriptiveStrings = [
-      this.game.getDisplayValueExt(priceCount),
-      this.game.resPool.get(priceName).title,
-      this.game.getDisplayValueExt(amtRefined),
-      sorrowObj.title,
-    ];
-    const undo = this.game.registerUndoChange();
-    undo.addEvent(
-      this.game.religion.id,
-      {
-        action: "refine",
-        resFrom: priceName,
-        resTo: sorrowObj.name,
-        valFrom: priceCount,
-        valTo: amtRefined,
-      },
-      $I("ui.undo.religion.refine", descriptiveStrings),
-    );
-    return {
-      itemBought: true,
-      reason: "paid-for",
-    };
-  }
-
-  refine() {
-    this.game.resPool.get("sorrow").value++; // resPool.update() force below maxValue
-  }
-}
-
-registerClass(
-  "classes.ui.religion.RefineTearsBtnController",
-  RefineTearsBtnController,
 );
 
 /**

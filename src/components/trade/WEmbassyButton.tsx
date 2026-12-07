@@ -3,12 +3,11 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WButton, { withFeedbackAll } from "../WButton";
+import { EmbassyButtonController } from "./EmbassyButtonController";
 
 const WEmbassyButton: React.FC<{ race: Race }> = ({ race }) => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.diplomacy.ui.EmbassyButtonController(game),
-  );
+  const controller = usePerMount(() => new EmbassyButtonController(game));
 
   const model = controller.fetchModel({ race });
 

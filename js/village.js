@@ -5369,14 +5369,14 @@ class FestivalButtonController extends VillageButtonController {
           this.hasMultipleResources(holdQuantity)),
       handler: function (btn, callback) {
         if (!self.hasMultipleResources(holdQuantity)) {
-          callback(false);
+          callback({ itemBought: false, reason: "cannot-afford" });
           return;
         }
         self.game.village.holdFestival(holdQuantity);
         self.getPrices(model).forEach((price) => {
           self.game.resPool.addResEvent(price.name, -price.val * holdQuantity);
         });
-        callback(true);
+        callback({ itemBought: true, reason: "paid-for" });
       },
     };
   }

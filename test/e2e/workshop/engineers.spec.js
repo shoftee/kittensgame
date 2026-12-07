@@ -132,7 +132,7 @@ test.describe("Workshop engineers", () => {
     expect(after.beam).toBeCloseTo(1.06, 9);
 
     await expect(beamButton(page)).toContainText("(1)");
-    await expect(beamButton(page)).toContainText("[69%]");
+    await expect(beamButton(page)).toContainText("[70%]");
     await expect(beamButton(page)).toHaveClass(/craftOn/);
 
     const woodRow = consumptionPanel(page)

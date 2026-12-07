@@ -271,15 +271,102 @@ interface SellOptions {
   seasons?: Record<string, number>;
 }
 
+/** Race names, one per js/diplomacy.js DiplomacyManager.races row. */
+type DiplomacyRaceId =
+  | "lizards"
+  | "sharks"
+  | "griffins"
+  | "nagas"
+  | "zebras"
+  | "spiders"
+  | "dragons"
+  | "leviathans";
+
+/** Policy names, one per js/science.js ScienceManager.policies row. */
+type PolicyId =
+  | "liberty"
+  | "tradition"
+  | "monarchy"
+  | "authocracy"
+  | "republic"
+  | "socialism"
+  | "scientificCommunism"
+  | "liberalism"
+  | "communism"
+  | "fascism"
+  | "technocracy"
+  | "theocracy"
+  | "expansionism"
+  | "transkittenism"
+  | "necrocracy"
+  | "radicalXenophobia"
+  | "diplomacy"
+  | "isolationism"
+  | "zebraRelationsAppeasement"
+  | "zebraRelationsBellicosity"
+  | "knowledgeSharing"
+  | "culturalExchange"
+  | "bigStickPolicy"
+  | "cityOnAHill"
+  | "outerSpaceTreaty"
+  | "militarizeSpace"
+  | "lizardRelationsEcologists"
+  | "lizardRelationsPriests"
+  | "lizardRelationsDiplomats"
+  | "sharkRelationsScribes"
+  | "sharkRelationsMerchants"
+  | "sharkRelationsBotanists"
+  | "griffinRelationsMetallurgists"
+  | "griffinRelationsScouts"
+  | "griffinRelationsMachinists"
+  | "nagaRelationsMasons"
+  | "nagaRelationsCultists"
+  | "nagaRelationsArchitects"
+  | "spiderRelationsGeologists"
+  | "spiderRelationsChemists"
+  | "spiderRelationsPaleontologists"
+  | "dragonRelationsPhysicists"
+  | "dragonRelationsAstrologers"
+  | "dragonRelationsDynamicists"
+  | "stoicism"
+  | "epicurianism"
+  | "carnivale"
+  | "extravagance"
+  | "rationing"
+  | "frugality"
+  | "rationality"
+  | "mysticism"
+  | "stripMining"
+  | "clearCutting"
+  | "environmentalism"
+  | "sustainability"
+  | "fullIndustrialization"
+  | "conservation"
+  | "openWoodlands"
+  | "cryochamberExtraction"
+  | "terraformingInsight"
+  | "spaceBasedTerraforming"
+  | "clearSkies"
+  | "siphoning"
+  | "feedingFrenzy"
+  | "upfrontPayment";
+
 interface Race {
-  name: string;
+  name: DiplomacyRaceId;
   title: string;
   pinned: boolean;
+  /** Excluded from random unlocks; reachable only through their own gates. */
+  hidden?: boolean;
   /** Price-shaped rows ({name, val}); [0] is the caravan cost resource. */
   buys: ResourcePrice[];
   sells: SellOptions[];
   unlocked: boolean;
+  /** Absent for leviathans, which cannot hold an embassy. */
   embassyPrices?: ResourcePrice[];
+  /** Unlocked on the first successful trade (zebras, leviathans). */
+  unlocks?: {
+    policies: PolicyId[];
+  };
   /** Relation value in [-1, 1]; see DiplomacyManager.getFinalStanding. */
   standing: number;
   embassyLevel: number;
@@ -333,6 +420,8 @@ interface CraftRecipe {
   /** Auto-craft progress, 0..1 (workshop.fastforward). */
   progress?: number;
   progressHandicap?: number;
+  /** Craft tier; drives the tX craft-ratio bonuses shown under mechanization. */
+  tier?: number;
   /** Cached storage-limit flags maintained by craftByEngineers. */
   isLimited?: boolean;
   isLimitedAmt?: boolean;
@@ -355,6 +444,7 @@ type JobModifiers = Record<string, number>;
  */
 interface TabManager {
   game: GamePage;
+  id: string;
   updateEffectCached(): void;
   save(saveData: SaveData): void;
   load(saveData: SaveData): void;
@@ -404,6 +494,8 @@ interface Policy extends Tech {
   blocked: boolean;
   /** Relation policies recompute this on each description render. */
   lastCalculatedBonus?: number;
+  /** Absent on the policies whose effects live elsewhere (e.g. the scribes). */
+  effects?: Record<string, number>;
 }
 
 interface ScienceManager extends TabManager {
@@ -549,26 +641,49 @@ interface PactsManager {
  */
 type MetadataReplacer = (key: string, value: unknown) => unknown;
 
+/** What a single batch of a conversion gains. */
+interface ResourceConversionGain {
+  gainResName: string;
+  gainPerBatch: number;
+}
+
+/** What a conversion spends, and what a single batch of it gains. */
+interface ResourceConversionCost extends ResourceConversionGain {
+  spendResName: string;
+  spendResVal: number;
+}
+
+/** The messages a conversion reports itself with. */
+interface ResourceConversionLog {
+  overcapMsgID?: string;
+  logTextID: string;
+  logfilterID: string;
+}
+
 interface ReligionManager extends TabManager {
   faith: number;
   faithRatio: number;
   activeHolyGenocide: number;
   turnHGOff(): void;
   getHasUnlockedUnicornSacrifice(): boolean;
-  sacrificeUnicornsToTarget(amount: number): number;
-  getAvailableUnicornSacrifices(): number;
+  sacrificeUnicornsToTarget(amount: number): void;
   getPact(pactId: string): Pact;
   praise(event?: Event): void;
-  sacrificeAllUnicorns(event?: Event): void;
   update(): void;
   resetFaith(bonusRatio: number, withConfirmation?: boolean): void;
   transcend(): void;
   _getTranscendNextPrice(): number;
-  /** Ziggurat panel's long-lived sacrifice controller (js/religion.js ctor). */
-  unicornSacController: classes.ui.religion.SacrificeUnicornBtnController;
+  /** The conversion engine the ziggurat transform buttons delegate to. */
+  _getCanAfford(conversion: ResourceConversionCost): number;
+  _convert(
+    conversion: ResourceConversionCost,
+    amt: number,
+    log: ResourceConversionLog,
+  ): boolean;
   /** Zodiac/Transcendence/Unicorn/RU upgrade lookups over the religion tables. */
   getTU(id: string): UpgradeMetadata | undefined;
-  getRU(id: string): UpgradeMetadata | undefined;
+  getRU(id: ReligionUpgradeName): ReligionUpgradeMetadata;
+  getRU(id: string): ReligionUpgradeMetadata | undefined;
   getApocryphaResetBonus(bonusRatio?: number): number;
   getApocryphaBonus(): number;
   getSolarRevolutionRatio(): number;
@@ -580,6 +695,7 @@ interface ReligionManager extends TabManager {
   transcendenceUpgrades: ReligionUpgradeMetadata[];
   zigguratUpgrades: ZigguratUpgradeMetadata[];
   religionUpgrades: ReligionUpgradeMetadata[];
+  getZU(id: ZigguratUpgradeName): ZigguratUpgradeMetadata;
   getZU(id: string): ZigguratUpgradeMetadata | undefined;
   getCorruptionPerTick(pretendExistNecrocorn?: boolean): number;
   corruptionCached: CorruptionCache | null;
@@ -633,7 +749,22 @@ interface WorkshopUpgradeMetadata extends UpgradeMetadata {
   label: string;
 }
 
+/** Religion upgrade names, one per js/religion.js religionUpgrades row. */
+type ReligionUpgradeName =
+  | "solarchant"
+  | "scholasticism"
+  | "goldenSpire"
+  | "sunAltar"
+  | "stainedGlass"
+  | "solarRevolution"
+  | "basilica"
+  | "templars"
+  | "apocripha"
+  | "transcendence"
+  | "frescoes";
+
 interface ReligionUpgradeMetadata extends UpgradeMetadata {
+  name: ReligionUpgradeName;
   label: string;
   faith: number;
 }
@@ -655,7 +786,21 @@ interface ZebraUpgradeMetadata extends UpgradeMetadata {
   label: string;
 }
 
+/** Ziggurat upgrade names, one per js/religion.js zigguratUpgrades row. */
+type ZigguratUpgradeName =
+  | "unicornTomb"
+  | "ivoryTower"
+  | "ivoryCitadel"
+  | "skyPalace"
+  | "unicornUtopia"
+  | "sunspire"
+  | "marker"
+  | "unicornGraveyard"
+  | "unicornNecropolis"
+  | "blackPyramid";
+
 interface ZigguratUpgradeMetadata extends UpgradeMetadata {
+  name: ZigguratUpgradeName;
   label: string;
   limitBuild: boolean;
   effectsPreDeficit: unknown[];
@@ -777,12 +922,12 @@ interface WorkshopManager extends TabManager {
     suppressUndo?: boolean,
     forceAll?: boolean,
     bypassResourceCheck?: boolean,
-  ): void;
+  ): boolean;
   craftAll(craftName: string): void;
   update(): void;
 }
 
-interface DiplomacyManager {
+interface DiplomacyManager extends TabManager {
   game: GamePage;
   races: Race[];
   baseManpowerCost: number;
@@ -792,8 +937,10 @@ interface DiplomacyManager {
   unlockElders(): void;
   update(): void;
   getAmbassadorEffect(effectName: string): number;
+  /** The seeded races are always present; an unknown id is a bug (it logs and returns null). */
+  get(name: DiplomacyRaceId): Race;
   get(name: string): Race | undefined;
-  getCheapestEmbassy(): string;
+  getCheapestEmbassy(): DiplomacyRaceId | null;
   getMarkerCap(): number;
   onLeavingIW(): void;
   getResourceTradeChance(sellOptions: SellOptions, race: Race): number;
@@ -818,6 +965,8 @@ interface DiplomacyManager {
   sellBcoin(isHodl?: boolean): void;
   /** Unlocks one race (deterministic gates first, then random); null on failure. */
   unlockRandomRace(): Race | null;
+  /** Recalculates upgrades and policies gated on the number of embassies. */
+  triggerOnEmbassyCountChanged(): void;
 }
 
 interface VillageManager extends TabManager {
@@ -870,6 +1019,7 @@ interface VillageManager extends TabManager {
   ): number;
   /** Leader bonus for `trait` (a Trait name); computed from the live leader, ignoring defaultObject. */
   getEffectLeader(trait: string, defaultObject?: number): number;
+  getEffectLeader<T>(trait: string, defaultObject: T): T;
   huntAll(event?: Event): void;
   huntFifth(): void;
   huntHalf(): void;
@@ -928,6 +1078,8 @@ interface KittenSim {
     job: string,
   ): { name: string; val: number }[];
   removeJob(jobName: string, amt: number): void;
+  assignCraftJob(craft: CraftRecipe): boolean;
+  unassignCraftJob(craft: CraftRecipe): void;
   [key: string]: unknown;
 }
 
@@ -985,6 +1137,8 @@ interface PrestigeManager extends TabManager {
   /** Metaphysics panel filter flag (panel checkbox state). */
   hideResearched?: boolean;
   getParagonProductionRatio(): number;
+  /** Burned-paragon ratio, uncapped (js/prestige.js getBurnedParagonRatio). */
+  getBurnedParagonRatio(): number;
   getResetBonusBreakdown(
     paragonPoints: number,
     karmaPoints: number,
@@ -1110,6 +1264,7 @@ interface BuildingManager extends TabManager {
   unrollBuildingGroups(groups: BuildingGroup[]): string[];
   /** Degrades catnip into wood (js/buildings.js:3454). */
   refineCatnip(): void;
+  gatherCatnip(): void;
   getDetailedPollutionInfo(): string;
 }
 
@@ -1169,24 +1324,24 @@ interface QueueOptions {
   label: string;
 }
 
-/** One queue entry: a (type, name) pair stacked to `value` units. */
+type QueueItemType =
+  | "buildings"
+  | "tech"
+  | "upgrades"
+  | "policies"
+  | "embassies"
+  | "religion"
+  | "zebraUpgrades"
+  | "spaceMission"
+  | "spaceBuilding"
+  | "zigguratUpgrades"
+  | "transcendenceUpgrades"
+  | "chronoforge"
+  | "voidSpace";
+
 interface QueueItem {
   name: string;
-  /** Queue source id; one of the queueLabels keys (js/time.js). */
-  type:
-    | "buildings"
-    | "tech"
-    | "upgrades"
-    | "policies"
-    | "embassies"
-    | "religion"
-    | "zebraUpgrades"
-    | "spaceMission"
-    | "spaceBuilding"
-    | "zigguratUpgrades"
-    | "transcendenceUpgrades"
-    | "chronoforge"
-    | "voidSpace";
+  type: QueueItemType;
   label: string;
   value: number;
 }
@@ -1204,29 +1359,31 @@ interface QueueElementControllerAndModel<
 }
 
 interface QueueManager {
+  queueLabels: Record<QueueItemType, string>;
+  queueItems: QueueItem[];
+  queueSourcesArr: QueueOptions[];
+  cap: number;
+  alphabeticalSort: boolean | undefined;
+
   remove(index: number, amount: number): boolean;
   pushBack(index: number): void;
   pushFront(index: number): void;
   getQueueElementControllerAndModel(
     item: QueueItem & { type: "embassies" },
-  ): QueueElementControllerAndModel<EmbassyTooltipOptions>;
+  ): QueueElementControllerAndModel<EmbassyTooltipOptions> | null;
   getQueueElementControllerAndModel(
     item: QueueItem,
-  ): QueueElementControllerAndModel;
+  ): QueueElementControllerAndModel | null;
   getQueueElementModel(item: QueueItem): QueueItemModel;
   getQueueOptions(typeIdState: string): QueueOptions[];
   queueLength(): number;
-  cap: number;
-  queueSourcesArr: QueueOptions[];
   setAlphabeticalSort(value: boolean): void;
-  queueItems: QueueItem[];
   addToQueue(
     name: string,
     typeIdState: string,
     label: string,
     e: React.MouseEvent<Element, MouseEvent>,
   ): void;
-  alphabeticalSort: boolean | undefined;
 }
 
 interface TimeManager extends TabManager {
@@ -1309,6 +1466,11 @@ interface UndoEvent {
   description: string;
 }
 
+interface UndoChange {
+  events: UndoEvent[];
+  addEvent(managerId: string, data: unknown, description: string): void;
+}
+
 /**
  * A recurring callback registered with Timer#addEvent. `phase` counts down
  * once per tick; the handler fires and the phase resets when it reaches zero.
@@ -1343,6 +1505,8 @@ interface GamePage {
   telemetry: Telemetry;
   lastBackup: number;
   villageTab: VillageTab;
+  /** Workshop tab UI (js/ui.js); only present once the tab renders. */
+  workshopTab?: { visible?: boolean; updateTab(): void };
   isLocalhost: boolean;
   /** Touch/mobile layout flag (game.js user-agent check). */
   isMobile(): boolean;
@@ -1353,6 +1517,8 @@ interface GamePage {
   selectedBuilding: Building | null;
   /** Cached global effect value, 0 when absent. */
   getEffect(effectName: string): number;
+  /** Applies diminishing returns, approaching ±limit asymptotically. */
+  getLimitedDR(effect: number, limit: number): number;
   getEffectMeta(effectName: string): EffectMeta;
   getEffectDisplayParams(
     effectName: string,
@@ -1377,6 +1543,9 @@ interface GamePage {
   prestige: PrestigeManager;
   /** True while the iron-will challenge is running (no kittens, no housing). */
   ironWill: boolean;
+  cheatMode: boolean;
+  gatherClicks: number;
+  gatherTimeoutHandler: ReturnType<typeof setTimeout> | undefined;
   /** Whether the science tab's pollution readout is shown. */
   detailedPollutionInfo?: boolean;
   discardParagon(): void;
@@ -1389,7 +1558,6 @@ interface GamePage {
   winterCatnipPerTick: number;
   /** Send all kittens without a job hunting; consumes catpower. */
   huntAll(event: Event): void;
-  sacrificeAllUnicorns(event: Event): void;
   /** Move praised faith into the worship pool. */
   praise(event: Event): void;
   getResCraftRatio(name: string): number;
@@ -1399,6 +1567,7 @@ interface GamePage {
   /** Craft as many batches as the stock affords. */
   craftAll(resName: string): void;
   opts: GameOptions;
+  registerUndoChange(): UndoChange;
 
   workshop: WorkshopManager;
   diplomacy: DiplomacyManager;
@@ -1420,7 +1589,7 @@ interface GamePage {
   ticksPerSecond: number;
   getResourcePerTickConvertion(resName: string): number;
   getDisplayValueExt(
-    value: number,
+    value: number | string,
     prefix?: boolean,
     usePerTickHack?: boolean,
     precision?: number,

@@ -1,9 +1,10 @@
-// Unit tests for classes.diplomacy.ui.FeedEldersButtonController.
-import { classes, com } from "@/test/helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+// Unit tests for FeedEldersButtonController.
+import { com } from "@/test/helpers/namespaces";
+import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { FeedEldersButtonController } from "@/src/components/trade/FeedEldersButtonController";
 
-describe("classes.diplomacy.ui.FeedEldersButtonController", () => {
+describe("FeedEldersButtonController", () => {
   let restoreDojo;
   let game;
   let controller;
@@ -12,17 +13,13 @@ describe("classes.diplomacy.ui.FeedEldersButtonController", () => {
     restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
-    controller = new classes.diplomacy.ui.FeedEldersButtonController(game);
+    controller = new FeedEldersButtonController(game);
     game.diplomacy.feedElders = jest.fn();
   });
 
   afterEach(() => {
     restoreDojo();
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.diplomacy.ui.FeedEldersButtonController");
   });
 
   it("inherits from ButtonController", () => {

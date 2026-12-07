@@ -1,3 +1,5 @@
+import { SacrificeUnicornBtnController } from "@/src/components/religion/SacrificeUnicornBtnController";
+
 describe("challenges", () => {
   let game;
 
@@ -881,18 +883,7 @@ describe("challenges", () => {
     unic.value = 1e12; //Enough unicorns to do hundreds of transformations if we want to
     tear.value = tear.maxValue - 110; //3 transformations + 2 tears away from the cap
 
-    //Copied from religion.js
-    //I kind of wish there were a better way to make fully functional "buttons" for these test cases
-    let unicornsSacrificed = 0;
-    const controller = new classes.ui.religion.TransformBtnController(game, {
-      gainMultiplier: function () {
-        return this.game.bld.get("ziggurat").on;
-      },
-      gainedResource: "tears",
-      applyAtGain: function (priceCount) {
-        unicornsSacrificed += priceCount; //Count the number of unicorns we sacrificed
-      },
-    });
+    const controller = new SacrificeUnicornBtnController(game);
     const model = controller.fetchModel({
       prices: [{ name: "unicorns", val: 2500 }],
     });
@@ -906,7 +897,7 @@ describe("challenges", () => {
       null /*event*/,
       callbackFunction,
     );
-    expect(unicornsSacrificed).toBe(10000); //4 batches' worth
+    expect(game.stats.getStat("unicornsSacrificed").val).toBe(10000); //4 batches' worth
     expect(tear.value == tear.maxValue).toBe(true);
     expect(game.bld.cathPollution).toBeCloseTo(1497.3 + 102); //Previous pollution plus what we just made
 
@@ -918,7 +909,7 @@ describe("challenges", () => {
       null /*event*/,
       callbackFunction,
     );
-    expect(unicornsSacrificed).toBe(12500); //+1 batch
+    expect(game.stats.getStat("unicornsSacrificed").val).toBe(12500); //+1 batch
     expect(tear.value == tear.maxValue).toBe(true);
     expect(game.bld.cathPollution).toBeCloseTo(1497.3 + 102 + 108); //Previous pollution plus what we just made
   });

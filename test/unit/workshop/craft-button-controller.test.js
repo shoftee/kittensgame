@@ -1,9 +1,9 @@
-// Unit tests for com.nuclearunicorn.game.ui.CraftButtonController.
+// Unit tests for CraftButtonController (src/components/workshop).
 import { com } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { CraftButtonController } from "@/src/components/workshop/CraftButtonController";
 
-describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
+describe("CraftButtonController", () => {
   let game;
   let controller;
 
@@ -65,7 +65,7 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     // the browser's global so those link loops work.
     global.game = game;
     game.workshop.getCraft.mockImplementation((name) => craftFor({ name }));
-    controller = new com.nuclearunicorn.game.ui.CraftButtonController(game);
+    controller = new CraftButtonController(game);
   });
 
   afterEach(() => {
@@ -73,8 +73,8 @@ describe("com.nuclearunicorn.game.ui.CraftButtonController", () => {
     jest.restoreAllMocks();
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.CraftButtonController");
+  it("is a module class", () => {
+    expect(typeof CraftButtonController).toBe("function");
   });
 
   it("inherits from ButtonController", () => {

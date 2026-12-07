@@ -1,9 +1,10 @@
-// Unit tests for com.nuclearunicorn.game.ui.TradeButtonController.
+// Unit tests for TradeButtonController.
 import { com } from "@/test/helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { TradeButtonController } from "@/src/components/trade/TradeButtonController";
 
-describe("com.nuclearunicorn.game.ui.TradeButtonController", () => {
+describe("TradeButtonController", () => {
   let restoreDojo;
   let game;
   let controller;
@@ -31,15 +32,11 @@ describe("com.nuclearunicorn.game.ui.TradeButtonController", () => {
     restoreDojo = installDojoStubs("create", "classes");
 
     game = createFakeGame();
-    controller = new com.nuclearunicorn.game.ui.TradeButtonController(game);
+    controller = new TradeButtonController(game);
   });
 
   afterEach(() => {
     restoreDojo();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.TradeButtonController");
   });
 
   it("inherits from ButtonController", () => {

@@ -2,13 +2,9 @@ import * as React from "react";
 
 import WCollapsiblePanel from "../WCollapsiblePanel";
 
-interface WPinsProps {
-  game: GamePage;
-}
-
 declare global {
   interface Window {
-    WPins: React.FC<WPinsProps>;
+    WPins: React.FC;
   }
 }
 
@@ -42,8 +38,12 @@ function renderResource(name: string): React.ReactNode {
   );
 }
 
-const WPins: React.FC<WPinsProps> = ({ game }) => {
+const WPins: React.FC = () => {
   const pinLinks: React.ReactNode[] = [];
+
+  if (game.isReadOnly()) {
+    return null;
+  }
 
   for (const race of game.diplomacy.races) {
     const buy = renderResource(race.buys[0].name);
