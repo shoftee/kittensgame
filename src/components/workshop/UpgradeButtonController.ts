@@ -90,7 +90,7 @@ export class UpgradeButtonController extends NotStackableBtnController<
     return this.game.village.getEffectLeader("scientist", prices);
   }
 
-  updateVisible(model: UpgradeBtnModel): void {
+  protected updateVisible(model: UpgradeBtnModel): void {
     const upgrade = model.metadata;
     model.visible = upgrade.unlocked;
 

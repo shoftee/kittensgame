@@ -9,7 +9,7 @@ export class OptimizeJobsButtonController extends VillageButtonController {
     return $I("village.btn.manage.desc");
   }
 
-  updateVisible(model: ButtonModel): void {
+  protected updateVisible(model: ButtonModel): void {
     model.visible =
       Boolean(this.game.village.leader) &&
       this.game.village.canHaveLeaderOrPromote();

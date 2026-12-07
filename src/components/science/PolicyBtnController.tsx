@@ -65,7 +65,7 @@ export class PolicyBtnController extends NotStackableBtnController<
     return prices;
   }
 
-  updateVisible(model: PolicyBtnModel): void {
+  protected updateVisible(model: PolicyBtnModel): void {
     const meta = model.metadata;
     model.visible = meta.unlocked;
     if (meta.researched && this.game.science.policyToggleResearched) {
@@ -85,7 +85,7 @@ export class PolicyBtnController extends NotStackableBtnController<
 		*/
   }
 
-  updateEnabled(model: PolicyBtnModel): void {
+  protected updateEnabled(model: PolicyBtnModel): void {
     super.updateEnabled(model);
     if (model.metadata.blocked) {
       model.enabled = false;

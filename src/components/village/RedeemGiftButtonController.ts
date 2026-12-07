@@ -9,7 +9,7 @@ export class RedeemGiftButtonController extends VillageButtonController {
     return "";
   }
 
-  updateVisible(model: ButtonModel): void {
+  protected updateVisible(model: ButtonModel): void {
     const elderBox = this.game.resPool.get("elderBox");
     model.visible =
       !this.game.isEldermass() && elderBox.value > 0 && !elderBox.isHidden;

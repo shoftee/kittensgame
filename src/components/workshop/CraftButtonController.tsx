@@ -36,7 +36,7 @@ export class CraftButtonController extends ButtonController<
     return this.game.workshop.getCraftPrice(model.craft);
   }
 
-  updateVisible(model: CraftBtnModel): void {
+  protected updateVisible(model: CraftBtnModel): void {
     model.visible = model.craft.unlocked;
   }
 

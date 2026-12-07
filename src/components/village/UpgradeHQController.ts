@@ -48,7 +48,7 @@ export class UpgradeHQController extends BuildingStackableBtnController<
     return false;
   }
 
-  updateVisible(model: ButtonModel): void {
+  protected updateVisible(model: ButtonModel): void {
     model.visible = true;
   }
 }

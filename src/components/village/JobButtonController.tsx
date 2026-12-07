@@ -22,7 +22,7 @@ export class JobButtonController extends ButtonController<
     return this.game.village.getJob(model.options.job);
   }
 
-  updateEnabled(model: JobBtnModel): void {
+  protected updateEnabled(model: JobBtnModel): void {
     super.updateEnabled(model);
     if (
       !this.game.village.hasFreeKittens() ||
@@ -45,7 +45,7 @@ export class JobButtonController extends ButtonController<
     return model.job.description as string;
   }
 
-  updateVisible(model: JobBtnModel): void {
+  protected updateVisible(model: JobBtnModel): void {
     model.visible = model.job.unlocked;
   }
 

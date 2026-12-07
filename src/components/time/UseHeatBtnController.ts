@@ -142,7 +142,7 @@ export class UseHeatBtnController extends ButtonController<
     }
   }
 
-  updateVisible(model: UseHeatBtnModel): void {
+  protected updateVisible(model: UseHeatBtnModel): void {
     model.visible = this.game.workshop.get("tachyonModerator")
       .researched as boolean;
   }

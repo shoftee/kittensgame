@@ -36,13 +36,13 @@ export class PayDebtBtnController extends ButtonController {
     ];
   }
 
-  updateEnabled(model: ButtonModel): void {
+  protected updateEnabled(model: ButtonModel): void {
     super.updateEnabled(model);
     model.enabled =
       model.enabled && this.game.religion.pactsManager.canPayDebt();
   }
 
-  updateVisible(model: ButtonModel): void {
+  protected updateVisible(model: ButtonModel): void {
     model.visible =
       this.game.religion.pactsManager.canPayDebt() || this.game.devMode;
   }

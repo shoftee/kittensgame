@@ -14,7 +14,7 @@ export class OrderOfTheSunBtnController extends ReligionBtnController {
     return super.getPrices(paidLevel);
   }
 
-  updateEnabled(model: ReligionBtnModel): void {
+  protected updateEnabled(model: ReligionBtnModel): void {
     super.updateEnabled(model);
     if (this.isComplete(model)) {
       model.resourceIsLimited = false;

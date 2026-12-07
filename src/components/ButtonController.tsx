@@ -89,7 +89,7 @@ export class ButtonController<
     return null;
   }
 
-  updateEnabled(model: M): void {
+  protected updateEnabled(model: M): void {
     model.enabled = this.hasResources(model, model.prices);
     model.highlightUnavailable = this.game.opts.highlightUnavailable;
 
@@ -102,7 +102,7 @@ export class ButtonController<
     );
   }
 
-  updateVisible(model: M): void {
+  protected updateVisible(model: M): void {
     if (this.controllerOpts && this.controllerOpts.updateVisible) {
       this.controllerOpts.updateVisible.apply(this, [model]);
     }

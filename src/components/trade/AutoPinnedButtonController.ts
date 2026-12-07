@@ -58,7 +58,7 @@ export class AutoPinnedButtonController extends ButtonController<
     return false;
   }
 
-  updateVisible(model: ButtonModel): void {
+  protected updateVisible(model: ButtonModel): void {
     model.visible = true;
   }
 }

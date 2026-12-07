@@ -356,7 +356,7 @@ export class ShatterTCBtnController extends ButtonController<
   }
 
   // Shatter TC button will be visible as long as you've seen a time crystal in this run:
-  updateVisible(model: ShatterTCBtnModel): void {
+  protected updateVisible(model: ShatterTCBtnModel): void {
     model.visible = this.game.resPool.get("timeCrystal").unlocked;
   }
 }

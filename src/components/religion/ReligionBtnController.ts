@@ -40,7 +40,7 @@ export class ReligionBtnController extends BuildingStackableBtnController<
     return this.game.village.getEffectLeader("wise", defaultPrices);
   }
 
-  updateVisible(model: ReligionBtnModel): void {
+  protected updateVisible(model: ReligionBtnModel): void {
     model.visible =
       Number(model.metadata.on) > 0 ||
       this.game.religion.faith >= model.metadata.faith;

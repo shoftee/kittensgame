@@ -59,7 +59,7 @@ export class HuntButtonController extends VillageButtonController {
     };
   }
 
-  updateVisible(model: HuntBtnModel): void {
+  protected updateVisible(model: HuntBtnModel): void {
     model.visible =
       this.game.science.get("archery").researched &&
       !this.game.challenges.isActive("pacifism");

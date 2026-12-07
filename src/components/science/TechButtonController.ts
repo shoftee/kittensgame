@@ -41,7 +41,7 @@ export class TechButtonController extends NotStackableBtnController<
     return this.game.science.getPrices(model.metadata);
   }
 
-  updateVisible(model: TechBtnModel): void {
+  protected updateVisible(model: TechBtnModel): void {
     const meta = model.metadata;
     model.visible = meta.unlocked;
 

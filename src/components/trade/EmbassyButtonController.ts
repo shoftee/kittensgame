@@ -76,7 +76,7 @@ export class EmbassyButtonController extends BuildingStackableBtnController<
     return false;
   }
 
-  updateVisible(model: EmbassyBtnModel): void {
+  protected updateVisible(model: EmbassyBtnModel): void {
     model.visible = this.game.science.get("writing").researched;
   }
 

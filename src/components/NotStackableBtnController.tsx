@@ -41,7 +41,7 @@ export abstract class NotStackableBtnController<
     return $.extend(true, [], model.metadata.prices); // Create a new array to keep original values
   }
 
-  updateEnabled(model: M): void {
+  protected updateEnabled(model: M): void {
     super.updateEnabled(model);
     if (model.metadata.researched) {
       model.enabled = false;

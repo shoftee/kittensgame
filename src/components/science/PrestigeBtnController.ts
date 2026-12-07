@@ -19,7 +19,7 @@ export class PrestigeBtnController extends NotStackableBtnController<
     }
   }
 
-  updateVisible(model: PrestigeBtnModel): void {
+  protected updateVisible(model: PrestigeBtnModel): void {
     const meta = model.metadata;
     model.visible =
       (meta.unlocked ?? false) &&

@@ -26,7 +26,7 @@ export abstract class MetadataBtnController<
     return model.metadata.description;
   }
 
-  updateVisible(model: M): void {
+  protected updateVisible(model: M): void {
     model.visible = model.metadata.unlocked || this.game.devMode;
   }
 }

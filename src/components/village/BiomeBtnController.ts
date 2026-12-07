@@ -164,11 +164,11 @@ export class BiomeBtnController extends ButtonController<
     }
   }
 
-  updateVisible(model: BiomeBtnModel): void {
+  protected updateVisible(model: BiomeBtnModel): void {
     model.visible = this._getBiome(model.options.id).unlocked;
   }
 
-  updateEnabled(model: BiomeBtnModel): void {
+  protected updateEnabled(model: BiomeBtnModel): void {
     const map = this.game.village.map;
     if (
       map.energy <= 0 ||
