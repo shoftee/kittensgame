@@ -2,7 +2,7 @@
 // UseHeat, VoidSpace, and FixCryochamber.
 import { classes } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
-import { createFakeGame } from "@/test/helpers/fake-game";
+import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
 import { renderLabel } from "@/test/helpers/render-label";
 import { AccelerateTimeBtnController } from "@/src/components/time/AccelerateTimeBtnController";
@@ -624,7 +624,7 @@ describe("FixCryochamberBtnController", () => {
   });
 
   it("refuses to fix when the player cannot pay the fix price", () => {
-    game.resPool.hasRes.mockReturnValue(false);
+    setStock(game, 0);
     const result = controller.buyItem(
       { visible: true, prices: usedCry.fixPrices },
       null,

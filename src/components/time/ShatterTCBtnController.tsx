@@ -263,10 +263,6 @@ export class ShatterTCBtnController extends ButtonController<
     ]);
   }
 
-  hasResources(model: ShatterTCBtnModel, prices?: ResourcePrice[]): boolean {
-    return this.game.fulfillment.isAffordable(prices ?? this.getPrices(model));
-  }
-
   buyItem(model: ShatterTCBtnModel, _event?: Event): BuyItemResult {
     if (!this.hasResources(model)) {
       return {

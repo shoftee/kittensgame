@@ -74,21 +74,36 @@ describe("ButtonController", () => {
   });
 
   describe("hasResources", () => {
-    it("returns true when all resources are available", () => {
-      const model = { options: { prices: [{ name: "wood", val: 10 }] } };
-      jest.spyOn(game.resPool, "hasRes").mockReturnValue(true);
-      const hasResources = controller.hasResources(model);
-      expect(hasResources).toBe(true);
-      expect(game.resPool.hasRes).toHaveBeenCalledWith([
-        { name: "wood", val: 10 },
-      ]);
+    it("returns true when the stock covers every price line", () => {
+      const model = { options: { prices: [{ name: "wood", val: 100 }] } };
+      expect(controller.hasResources(model)).toBe(true);
     });
 
-    it("returns false when any resource is missing", () => {
+    it("returns false when a price line exceeds the stock", () => {
+      const model = {
+        options: {
+          prices: [
+            { name: "wood", val: 10 },
+            { name: "minerals", val: 101 },
+          ],
+        },
+      };
+      expect(controller.hasResources(model)).toBe(false);
+    });
+
+    it("checks the model's fetched prices", () => {
+      const model = {
+        options: { prices: [{ name: "wood", val: 10 }] },
+        prices: [{ name: "wood", val: 500 }],
+      };
+      expect(controller.hasResources(model)).toBe(false);
+    });
+
+    it("checks affordability through fulfillment", () => {
       const model = { options: { prices: [{ name: "wood", val: 10 }] } };
-      jest.spyOn(game.resPool, "hasRes").mockReturnValue(false);
-      const hasResources = controller.hasResources(model);
-      expect(hasResources).toBe(false);
+      const isAffordable = jest.spyOn(game.fulfillment, "isAffordable");
+      controller.hasResources(model);
+      expect(isAffordable).toHaveBeenCalledWith([{ name: "wood", val: 10 }]);
     });
   });
 

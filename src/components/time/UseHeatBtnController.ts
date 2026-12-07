@@ -77,14 +77,8 @@ export class UseHeatBtnController extends ButtonController<
     ]);
   }
 
-  hasResources(
-    model: UseHeatBtnModel,
-    prices?: ResourcePrice[] | UseHeatPrices,
-  ): boolean {
-    const heat = (prices as UseHeatPrices | undefined)?.heat;
-    return this.canAffordHeat(
-      heat ? { heat } : this.getPricesMultiple(model, 1),
-    );
+  hasResources(model: UseHeatBtnModel): boolean {
+    return this.canAffordHeat(this.getPricesMultiple(model, 1));
   }
 
   buyItem(

@@ -2,7 +2,7 @@
 // policy buttons in the science tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
 import { expectRegistered, stubDojoDeferred } from "@/test/helpers/dojo";
-import { createFakeGame } from "@/test/helpers/fake-game";
+import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { PolicyBtnController } from "@/src/components/science/PolicyBtnController";
 import { renderLabel } from "@/test/helpers/render-label";
 
@@ -45,6 +45,7 @@ describe("classes.ui.PolicyBtnController", () => {
       refineCatnip: jest.fn(),
     };
     game.religion = { pactsManager: { countActivePacts: jest.fn(() => 0) } };
+    setStock(game, 1e6);
     stubDojoDeferred();
     controller = new PolicyBtnController(game);
   });
@@ -142,7 +143,6 @@ describe("classes.ui.PolicyBtnController", () => {
 
   describe("updateEnabled", () => {
     it("disables a blocked policy even when affordable", () => {
-      game.resPool.hasRes.mockReturnValue(true);
       const model = policyModel({ blocked: true });
       model.enabled = true;
 
@@ -152,7 +152,6 @@ describe("classes.ui.PolicyBtnController", () => {
     });
 
     it("leaves an unblocked policy enabled when affordable", () => {
-      game.resPool.hasRes.mockReturnValue(true);
       const model = policyModel();
       model.enabled = true;
 
@@ -292,7 +291,7 @@ describe("classes.ui.PolicyBtnController", () => {
     });
 
     it("refuses when the player can't afford it", () => {
-      game.resPool.hasRes.mockReturnValue(false);
+      setStock(game, 0);
       const model = policyModel();
 
       expect(controller.buyItem(model, {})).toEqual({
@@ -303,7 +302,6 @@ describe("classes.ui.PolicyBtnController", () => {
 
     it("buys via noConfirm and pays the price", () => {
       game.opts.noConfirm = true;
-      game.resPool.hasRes.mockReturnValue(true);
       const calculateEffects = jest.fn();
       const model = policyModel({ calculateEffects });
 
@@ -317,7 +315,6 @@ describe("classes.ui.PolicyBtnController", () => {
 
     it("reports dev-mode instead of paid-for in dev mode", () => {
       game.devMode = true;
-      game.resPool.hasRes.mockReturnValue(true);
       const model = policyModel();
 
       const result = controller.buyItem(model, { boughtByQueue: true });
@@ -327,7 +324,6 @@ describe("classes.ui.PolicyBtnController", () => {
 
     it("returns a deferred confirmation when noConfirm is off", () => {
       game.opts.noConfirm = false;
-      game.resPool.hasRes.mockReturnValue(true);
       const model = policyModel();
       game.ui.confirm = jest.fn();
 
@@ -345,7 +341,6 @@ describe("classes.ui.PolicyBtnController", () => {
 
     it("does not buy when the player denies the confirmation", () => {
       game.opts.noConfirm = false;
-      game.resPool.hasRes.mockReturnValue(true);
       const model = policyModel();
       game.ui.confirm = jest.fn();
 
@@ -360,7 +355,6 @@ describe("classes.ui.PolicyBtnController", () => {
 
     it("propagates a blocked reason from shouldBeBought", () => {
       game.opts.noConfirm = true;
-      game.resPool.hasRes.mockReturnValue(true);
       game.village.leader = { job: "priest" };
       const model = policyModel({
         label: "Test Policy",
