@@ -28,8 +28,14 @@ const villagePanel = (page, title) =>
     .locator(".tabInner.Village .panelContainer")
     .filter({ has: page.locator(".title", { hasText: title }) });
 
+const jobTitle = (page, job) =>
+  villagePanel(page, "Jobs").locator(".btnTitle", {
+    hasText: new RegExp(`^${job} \\(`),
+  });
+
 module.exports = {
   addKittens,
+  jobTitle,
   openVillageTab,
   villagePanel,
 };

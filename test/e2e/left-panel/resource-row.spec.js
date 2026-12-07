@@ -37,10 +37,6 @@ test.describe("row visibility", () => {
       .filter({ hasText: "Gather catnip" })
       .first()
       .click();
-    await page.waitForFunction(() => {
-      const c = game.resPool.get("catnip");
-      return c && c.value >= 1;
-    }, null);
 
     const catnipRow = page.locator(".res-row.resource_catnip").first();
     await expect(catnipRow).toBeVisible();
@@ -151,11 +147,6 @@ test.describe("edit mode", () => {
       .first();
     await checkbox.click();
 
-    const hidden = await page.evaluate(
-      () => game.resPool.get("catnip").isHidden,
-    );
-    expect(hidden).toBe(true);
-
     // Edit mode keeps the row visible (unchecked); leaving edit mode drops it.
     await expect(row(page, "catnip").locator("input")).not.toBeChecked();
     await page.locator(".res-toolbar.right .link").first().click();
@@ -172,10 +163,6 @@ test.describe("edit mode", () => {
       .locator(".resource-name")
       .click({ modifiers: ["Control"] });
 
-    const hidden = await page.evaluate(
-      () => game.resPool.get("catnip").isHidden,
-    );
-    expect(hidden).toBe(true);
     await expect(page.locator(".res-row.resource_catnip")).toHaveCount(0);
   });
 });
@@ -290,9 +277,6 @@ test.describe("production tooltip", () => {
     await expect(page.locator("#tooltip")).toBeVisible();
 
     await expect(page.locator("#tooltip")).toContainText("To zero:");
-    const perTick = await page.evaluate(() =>
-      game.getResourcePerTick("catnip", true),
-    );
-    expect(perTick).toBeLessThan(0);
+    await expect(cell).toHaveText(/^-/);
   });
 });

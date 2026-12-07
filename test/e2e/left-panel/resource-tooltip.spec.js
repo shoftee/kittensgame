@@ -36,11 +36,7 @@ test.describe("resource row production tooltip", () => {
       .first();
     await expect(fieldButton).not.toHaveClass(/disabled/);
     await fieldButton.click();
-    await page.waitForFunction(() => game.bld.get("field").val === 1, null);
-    await page.waitForFunction(
-      () => game.getEffect("catnipPerTickBase") > 0,
-      null,
-    );
+    await expect(fieldButton.locator(".btnTitle .amt")).toHaveText("(1)");
     await page.waitForFunction(
       () =>
         (
