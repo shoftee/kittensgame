@@ -5,7 +5,11 @@ const {
   policiesPanel,
   panelBtn,
 } = require("./helpers");
-const { expectConfirmDialog, expectLogMessage } = require("../helpers");
+const {
+  expectConfirmDialog,
+  expectLogMessage,
+  resAmount,
+} = require("../helpers");
 
 const POLICY_CONFIRM_MSG =
   "Are you sure? You cannot tiptoe away from the grasp of your history.\nPolicy effects are permanent, and you cannot switch policies until you reset.";
@@ -13,6 +17,7 @@ const POLICY_CONFIRM_MSG =
 async function unlockLibertyAndTradition(page) {
   await page.evaluate(() => {
     game.resPool.get("culture").value = 10000;
+    game.resPool.get("culture").unlocked = true;
     game.science.get("writing").researched = true;
     game.unlock(game.science.get("writing").unlocks);
   });
@@ -64,24 +69,16 @@ test.describe("Science policies panel", () => {
     expectConfirmDialog(page, POLICY_CONFIRM_MSG);
     await liberty.click();
 
-    expect(
-      await page.evaluate(() => game.science.getPolicy("liberty").researched),
-    ).toBe(true);
-    expect(await page.evaluate(() => game.resPool.get("culture").value)).toBe(
-      9850,
-    );
+    await expect(liberty).toContainText("(Complete)");
+    await expect(resAmount(page, "culture")).toHaveText("9.85K");
 
     const tradition = panelBtn(page, policiesPanel(page), "Tradition");
     await expect(tradition).toContainText("(Blocked)");
     await expect(tradition).toHaveClass(/disabled/);
 
     await tradition.click();
-    expect(
-      await page.evaluate(() => game.science.getPolicy("tradition").researched),
-    ).toBe(false);
-    expect(await page.evaluate(() => game.resPool.get("culture").value)).toBe(
-      9850,
-    );
+    await expect(tradition).not.toContainText("(Complete)");
+    await expect(resAmount(page, "culture")).toHaveText("9.85K");
   });
 
   test("dismissing the policy confirmation leaves the policy unresearched", async ({
@@ -96,13 +93,8 @@ test.describe("Science policies panel", () => {
     expectConfirmDialog(page, POLICY_CONFIRM_MSG, { accept: false });
     await liberty.click();
 
-    expect(
-      await page.evaluate(() => game.science.getPolicy("liberty").researched),
-    ).toBe(false);
-    expect(await page.evaluate(() => game.resPool.get("culture").value)).toBe(
-      10000,
-    );
     await expect(liberty).not.toContainText("(Complete)");
+    await expect(resAmount(page, "culture")).toHaveText("10K");
   });
 
   test("theocracy research is blocked while a non-priest leads", async ({
@@ -118,18 +110,16 @@ test.describe("Science policies panel", () => {
         game.village.sim.kittens.find((k) => k.job === "woodcutter"),
       );
       game.resPool.get("culture").value = 200000;
+      game.resPool.get("culture").unlocked = true;
       game.science.getPolicy("theocracy").unlocked = true;
     });
     await openScienceTab(page);
 
-    await panelBtn(page, policiesPanel(page), "Order of the Stars").click();
+    const theocracy = panelBtn(page, policiesPanel(page), "Order of the Stars");
+    await theocracy.click();
 
-    expect(
-      await page.evaluate(() => game.science.getPolicy("theocracy").researched),
-    ).toBe(false);
-    expect(await page.evaluate(() => game.resPool.get("culture").value)).toBe(
-      200000,
-    );
+    await expect(theocracy).not.toContainText("(Complete)");
+    await expect(resAmount(page, "culture")).toHaveText("200K");
     expect(await page.evaluate(() => Boolean(game.village.leader))).toBe(true);
     await expectLogMessage(
       page,
