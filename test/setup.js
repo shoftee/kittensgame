@@ -90,9 +90,13 @@ try {
   require("../config");
   require("../i18n");
 
-  //mock $I
-  global.$I = function (key, _args) {
-    return "$" + key + "$";
+  //mock $I — returns "$key$"; with args, "$key$(a|b|...)" so tests can match
+  // localized output without depending on any real locale file.
+  global.$I = function (key, args) {
+    if (!args || !args.length) {
+      return "$" + key + "$";
+    }
+    return "$" + key + "$(" + args.join("|") + ")";
   };
 
   require("../core");
@@ -117,7 +121,6 @@ try {
   require("../src/math.ts");
   require("../js/preview");
   require("../game");
-  require("../js/jsx/left.jsx");
   require("../js/ui");
   require("../js/toolbar");
 

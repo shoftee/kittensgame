@@ -2,15 +2,15 @@
 // and the shift-click / ctrl-click buy-count modifiers, including the global
 // `buyType` flow from core.js's buyItem.
 const { test, expect } = require("@playwright/test");
-const { waitForGamePage, observeErrors } = require("../helpers");
+const {
+  loadGame,
+  observeErrors,
+  interceptCoinGecko,
+  expectNoRealErrors,
+} = require("../helpers");
 
 const FIX_BTN = ".tabInner.Time .btn";
 const FIX_LABEL = "Fix Cryochamber";
-
-async function loadGame(page) {
-  await page.goto("/");
-  await waitForGamePage(page);
-}
 
 // Put the game into a state where the Fix Cryochamber button renders and can
 // actually fix: Time tab visible, timeCrystals unlocked, usedCryochambers > 0,
@@ -49,18 +49,7 @@ test.describe("Fix Cryochamber button", () => {
   let consoleErrors;
 
   test.beforeEach(async ({ page }) => {
-    // Block the hodl bitcoin price request to avoid CORS noise.
-    await page.route(
-      (url) =>
-        url.hostname === "api.coingecko.com" &&
-        url.pathname === "/api/v3/simple/price",
-      (route) =>
-        route.fulfill({
-          contentType: "application/json",
-          body: JSON.stringify({ bitcoin: { usd: 63918 } }),
-        }),
-    );
-
+    await interceptCoinGecko(page);
     consoleErrors = observeErrors(page);
     await loadGame(page);
   });
@@ -161,16 +150,6 @@ test.describe("Fix Cryochamber button", () => {
   });
 
   test.afterEach(async () => {
-    // No shared benign-error filter list exists at this replay stage; filter
-    // inline. Noise: React 18 warnings, the blocked coingecko fetch, and the
-    // KGNet server (localhost:7780) that isn't running in tests.
-    const realErrors = consoleErrors.filter(
-      (e) =>
-        !e.includes("Warning:") &&
-        !e.includes("coingecko") &&
-        !e.includes("KGNet request failed") &&
-        !e.includes("ERR_CONNECTION_REFUSED"),
-    );
-    expect(realErrors).toEqual([]);
+    expectNoRealErrors(consoleErrors);
   });
 });

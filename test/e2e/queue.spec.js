@@ -1,0 +1,145 @@
+// E2E: the queue panel (WQueue) lets the player add and manage queue items.
+const { test, expect } = require("@playwright/test");
+const { loadGame } = require("./helpers");
+
+// Open the right-hand Queue tab so the queue panel is visible and clickable.
+async function openQueue(page) {
+  await page.evaluate(() => {
+    game.ui.loadQueue();
+  });
+}
+
+// Unlock a building so it becomes a valid "buildings" queue option.
+async function unlockField(page) {
+  await page.evaluate(() => {
+    const b = game.bld.get("field");
+    b.unlocked = true;
+    game.render();
+    game.ui.render();
+  });
+}
+
+// Unlock the tech queue source and an available tech to queue from that type.
+async function unlockTechSource(page) {
+  await page.evaluate(() => {
+    game.time.queue.unlockQueueSource("tech");
+    const tech = game.science.get("agriculture");
+    tech.unlocked = true;
+    tech.researched = false;
+    game.render();
+    game.ui.render();
+  });
+}
+
+async function queueState(page) {
+  return page.evaluate(() => ({
+    length: game.time.queue.queueLength(),
+    items: game.time.queue.queueItems.map((i) => i && i.label).filter(Boolean),
+  }));
+}
+
+test("a fresh game has an empty queue", async ({ page }) => {
+  await loadGame(page);
+  await openQueue(page);
+
+  // Nothing queued yet; the length indicator shows 0 against the cap of 3.
+  await expect(
+    page.locator("#queueViewport .queue-container .queue-label"),
+  ).toHaveCount(0);
+
+  // The type select offers the default buildings (Bonfire) source.
+  const typeSelect = page
+    .locator("#queueViewport .queue-container select")
+    .nth(0);
+  await expect(typeSelect.locator("option")).toHaveCount(1);
+  await expect(typeSelect.locator("option:checked")).toHaveText("Bonfire");
+
+  // No building is unlocked yet, so the item select only has the placeholder.
+  const itemSelect = page
+    .locator("#queueViewport .queue-container select")
+    .nth(1);
+  await expect(itemSelect.locator("option:checked")).toHaveText("-");
+
+  await expect(
+    page.locator("#queueViewport .queue-container span").filter({
+      hasText: "Queue length: 0/3",
+    }),
+  ).toHaveCount(1);
+});
+
+test("queue panel renders its controls", async ({ page }) => {
+  await loadGame(page);
+  await openQueue(page);
+
+  const container = page.locator("#queueViewport .queue-container");
+  await expect(container).toBeVisible({ timeout: 15000 });
+  await expect(container.locator("select")).toHaveCount(2);
+  await expect(
+    container.locator("button", { hasText: "Add to queue" }),
+  ).toHaveCount(1);
+  await expect(container.locator(".queue-label")).toHaveCount(0);
+});
+
+test("adding an item to the queue shows its label", async ({ page }) => {
+  await loadGame(page);
+  await openQueue(page);
+  await unlockField(page);
+
+  // Ensure a queue option is selected (item select defaults to index 0).
+  await page.locator("#queueViewport .queue-container button").first().click();
+  await page.waitForFunction(
+    () => game.time.queue.queueItems.some((i) => i != null),
+    null,
+    { timeout: 15000 },
+  );
+
+  // Exactly one field queued.
+  await expect(
+    page.locator("#queueViewport .queue-container .queue-label"),
+  ).toHaveCount(1);
+  const state = await queueState(page);
+  expect(state.length).toBe(1);
+});
+
+test("queue length indicator reflects the queued items", async ({ page }) => {
+  await loadGame(page);
+  await openQueue(page);
+  await unlockField(page);
+
+  await page.locator("#queueViewport .queue-container button").first().click();
+  await page.waitForFunction(() => game.time.queue.queueLength() === 1, null, {
+    timeout: 15000,
+  });
+
+  // One field queued against the fresh-game cap of 3.
+  const indicator = page
+    .locator("#queueViewport .queue-container span")
+    .filter({ hasText: "Queue length: 1/3" });
+  await expect(indicator).toHaveCount(1);
+});
+
+test("a queued item from the tech source shows its label", async ({ page }) => {
+  await loadGame(page);
+  await openQueue(page);
+  await unlockTechSource(page);
+
+  // Switch the type select to "tech".
+  await page
+    .locator("#queueViewport .queue-container select")
+    .first()
+    .selectOption("tech");
+
+  await page.locator("#queueViewport .queue-container button").first().click();
+  await page.waitForFunction(
+    () =>
+      game.time.queue.queueItems.some(
+        (i) => i && i.type === "tech" && i.label === "Agriculture",
+      ),
+    null,
+    { timeout: 15000 },
+  );
+
+  await expect(
+    page.locator("#queueViewport .queue-container .queue-label"),
+  ).toHaveCount(1);
+});

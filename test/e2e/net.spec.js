@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { waitForGamePage } = require("./helpers");
+const { loadGame } = require("./helpers");
 
 test("no external services contacted on localhost", async ({ page }) => {
   const external = [];
@@ -9,7 +9,6 @@ test("no external services contacted on localhost", async ({ page }) => {
       external.push(u);
     }
   });
-  await page.goto("/");
-  await waitForGamePage(page);
+  await loadGame(page);
   expect(external).toEqual([]);
 });

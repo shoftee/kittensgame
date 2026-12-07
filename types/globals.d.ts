@@ -1,3 +1,4 @@
+/* eslint-disable no-var */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
@@ -7,12 +8,72 @@
  * plain-script globals are visible across files automatically.
  */
 
+/** Settings accepted by $.ajax at the call sites the port uses. */
+interface JQueryAjaxSettings {
+  cache?: boolean;
+  type?: string;
+  dataType?: string;
+  data?: unknown;
+  xhrFields?: { withCredentials?: boolean };
+  url: string;
+  success?: (data: any) => void;
+}
+
+/** Error response payload: fail() receives the jqXHR plus a status string. */
+interface JQueryErrorResponse {
+  responseText?: string;
+  status: number;
+}
+
+/**
+ * jqXHR-compatible promise as returned by $.ajax and the server module's
+ * request methods (jQuery 3.6). Every callback slot returns the same
+ * object, so done/fail/always/then can chain in any order — modelled as
+ * a recursive self-reference. `T` is the payload the done()/then()
+ * handlers receive.
+ */
+interface JqXhrLike<T = any> {
+  done(handler: (value: T) => void): JqXhrLike<T>;
+  fail(
+    handler: (resp: JQueryErrorResponse, status: string) => void,
+  ): JqXhrLike<T>;
+  always(handler: () => void): JqXhrLike<T>;
+  then(onFulfilled: (value: T) => void): JqXhrLike<T>;
+}
+
+/** jQuery 3.6 (lib/jQuery.js), typed at the call sites the port uses. */
+interface JQueryGlobal {
+  (el: Window | HTMLElement | string): JQueryNode;
+  Deferred(): any;
+  ajax<T = any>(settings: JQueryAjaxSettings): JqXhrLike<T>;
+  extend(bool, any, any);
+}
+
+interface JQueryNode {
+  hide(): void;
+  show(): void;
+  val(): string;
+  get(index: number): Element;
+  attr(key: string, value: any): void;
+  is(selector: string): boolean;
+  html(html: string): void;
+  animate(...args): any;
+  toggle(boolean);
+  offset();
+  scrollTop();
+  height(): number;
+  outerHeight(): number;
+  scrollLeft();
+  width(): number;
+  outerWidth(): number;
+}
+
 /** i18n */
 declare function $I(key: string, args?: any[]): string;
 
 /** jQuery (vendored) */
-declare var $: any;
-declare var jQuery: any;
+declare var $: JQueryGlobal;
+declare var jQuery: JQueryGlobal;
 
 /** localStorage wrapper (may be a stub object on old IE) */
 declare var LCstorage: { [key: string]: any };

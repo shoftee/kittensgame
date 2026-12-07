@@ -11,9 +11,6 @@
     <link rel="shortcut icon" href="res/favicon.gif" type="image/x-icon" />
     <!-- I only use jquery ironically -->
 
-    <script src="lib/react.min.js"></script>
-    <!--todo: use min version -->
-
     <!-- Local versions of libs will be hosted so our Chinese players wont be forced to use VPN -->
     <script src="lib/jQuery.js?v=_2"></script>
     <script src="lib/dojo.xd.js"></script>
@@ -21,7 +18,13 @@
     <script src="lib/mitt.js"></script>
     <script src="lib/md5.js"></script>
 
+    <script type="module" src="src/react.ts"></script>
     <script type="module" src="src/math.ts"></script>
+    <script type="module" src="src/components/WMidPanel.tsx"></script>
+    <script type="module" src="src/components/WLeftPanel.tsx"></script>
+    <script type="module" src="src/components/WToolbar.tsx"></script>
+    <script type="module" src="src/components/WQueue.tsx"></script>
+    <script type="module" src="src/components/WChiral.tsx"></script>
 
     <!-- config/i18n load first (static, dependency order); core and the game
 		     modules load dynamically after the locale is initialized (see boot). -->
@@ -168,12 +171,6 @@
           "js/religion",
           "js/achievements",
           "js/settings",
-
-          "js/jsx/left.jsx",
-          "js/jsx/mid.jsx",
-          "js/jsx/toolbar.jsx",
-          "js/jsx/chiral.jsx",
-          "js/jsx/queue.jsx",
 
           //required for defining IReactAware, will be relied upon by js/space
           "js/ui",

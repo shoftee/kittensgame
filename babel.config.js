@@ -7,7 +7,7 @@ module.exports = {
   sourceType: "script",
   overrides: [
     {
-      test: ["src/*.js", "src/*.ts"],
+      test: ["src/*.js", "src/*.ts", "src/components/*.tsx"],
       sourceType: "module",
       presets: [
         [
@@ -18,6 +18,7 @@ module.exports = {
           },
         ],
         "@babel/preset-typescript",
+        ["@babel/preset-react", { runtime: "classic" }],
       ],
     },
   ],

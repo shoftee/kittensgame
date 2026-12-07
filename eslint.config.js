@@ -53,6 +53,7 @@ export default tseslint.config(
         // dojo / vendored / game-platform globals
         dojo: "readonly",
         React: "readonly",
+        ReactDOM: "readonly",
         $: "readonly",
         jQuery: "readonly",
 

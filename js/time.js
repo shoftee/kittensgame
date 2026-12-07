@@ -2634,6 +2634,7 @@ dojo.declare("classes.tab.TimeTab", com.nuclearunicorn.game.ui.tab, {
 dojo.declare("classes.queue.manager", null, {
   game: null,
   alphabeticalSort: true,
+  /** @type {{ name: name, type: type, label: label, value: amtToQueue }[]} */
   queueItems: [],
 
   toggleAlphabeticalSort: function () {
@@ -2944,7 +2945,7 @@ dojo.declare("classes.queue.manager", null, {
    * based on game.time.queue.alphabeticalSort
    *
    * @param {*} type: queue type (buildings, upgrades, etc.). See game.time.queue.queueSources
-   * @returns
+   * @returns {{name:string, label:string}[]}
    */
   getQueueOptions: function (type) {
     if (this.alphabeticalSort) {
@@ -2962,7 +2963,7 @@ dojo.declare("classes.queue.manager", null, {
    *
    *
    * @param {*} type: queue type (buildings, upgrades, etc.). See game.time.queue.queueSources
-   * @returns
+   * @returns {{name:string, label:string}[]}
    */
   getQueueOptionsAlphabetical: function (type) {
     return this.getQueueOptionsUnsorted(type).sort(function (a, b) {
@@ -2978,9 +2979,10 @@ dojo.declare("classes.queue.manager", null, {
    * }]
    *
    * @param {*} type: queue type (buildings, upgrades, etc.). See game.time.queue.queueSources
-   * @returns
+   * @returns {{name:string, label:string}[]}
    */
   getQueueOptionsUnsorted: function (type) {
+    /** @type {{name:string, label:string}[]} */
     var options = [];
     switch (type) {
       case "buildings":
