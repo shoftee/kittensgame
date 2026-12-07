@@ -10,6 +10,10 @@ export class TranscendenceBtnController extends BuildingStackableBtnController<
     return result;
   }
 
+  getMetaChangedEvent(): string {
+    return "religion/transcendenceUpgradeChanged";
+  }
+
   getMetadata(model: TranscendenceBtnModel): TranscendenceUpgradeMetadata {
     if (!model.metaCached) {
       model.metaCached = this.game.religion.getTU(model.options.id);

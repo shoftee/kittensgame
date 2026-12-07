@@ -8,15 +8,12 @@ import { renderLabel } from "@/test/helpers/render-label";
 
 function policyModel(overrides = {}) {
   return {
-    options: { id: "testPolicy" },
+    options: { id: "liberty" },
     metadata: {
-      name: "testPolicy",
-      label: "Test Policy",
+      name: "liberty",
       unlocked: true,
       researched: false,
       blocked: false,
-      prices: [{ name: "culture", val: 100 }],
-      blocks: [],
       ...overrides,
     },
   };
@@ -72,7 +69,7 @@ describe("classes.ui.PolicyBtnController", () => {
     it("caches the policy metadata from game.science", () => {
       const policy = policyModel().metadata;
       game.science.getPolicy.mockReturnValue(policy);
-      const model = { options: { id: "testPolicy" } };
+      const model = { options: { id: "liberty" } };
 
       expect(controller.getMetadata(model)).toBe(policy);
       expect(controller.getMetadata(model)).toBe(policy);
@@ -82,18 +79,22 @@ describe("classes.ui.PolicyBtnController", () => {
 
   describe("getName", () => {
     it("labels a blocked policy with the blocked marker", () => {
-      const model = policyModel({ blocked: true, label: "Test Policy" });
+      const model = policyModel({ blocked: true });
 
-      expect(renderLabel(controller.getName(model))).toContain("Test Policy");
+      expect(renderLabel(controller.getName(model))).toContain(
+        "$policy.liberty.label$",
+      );
       expect(renderLabel(controller.getName(model))).toContain(
         "$btn.blocked.capital$",
       );
     });
 
     it("uses the inherited label for an unblocked policy", () => {
-      const model = policyModel({ label: "Test Policy" });
+      const model = policyModel();
 
-      expect(renderLabel(controller.getName(model))).toContain("Test Policy");
+      expect(renderLabel(controller.getName(model))).toContain(
+        "$policy.liberty.label$",
+      );
       expect(renderLabel(controller.getName(model))).not.toContain(
         "$btn.blocked.capital$",
       );
@@ -106,7 +107,7 @@ describe("classes.ui.PolicyBtnController", () => {
       const model = policyModel();
 
       expect(controller.getPrices(model)).toEqual([
-        { name: "culture", val: 100 },
+        { name: "culture", val: 150 },
       ]);
     });
 
@@ -115,7 +116,7 @@ describe("classes.ui.PolicyBtnController", () => {
       const model = policyModel();
 
       expect(controller.getPrices(model)).toEqual([
-        { name: "culture", val: 100 * 1.25 * 1.25 },
+        { name: "culture", val: 150 * 1.25 * 1.25 },
       ]);
     });
   });
@@ -218,7 +219,7 @@ describe("classes.ui.PolicyBtnController", () => {
         effects: { pactNecrocornUpfrontCost: 100 },
       });
 
-      // required = 100*2 pacts + 100 policy price = 300 > 50 necrocorns
+      // required = 100*2 pacts + 1 policy price = 201 > 50 necrocorns
       expect(controller.shouldBeBought(model, game, true)).toEqual({
         reason: "blocked",
       });
@@ -227,9 +228,9 @@ describe("classes.ui.PolicyBtnController", () => {
 
     it("marks the policy blocked when a policy it blocks is already researched", () => {
       game.science = scienceStub({
-        otherPolicy: { name: "otherPolicy", researched: true },
+        tradition: { name: "tradition", researched: true },
       });
-      const model = policyModel({ blocks: ["otherPolicy"] });
+      const model = policyModel();
 
       expect(controller.shouldBeBought(model, game, true)).toEqual({
         reason: "blocked",
@@ -240,9 +241,9 @@ describe("classes.ui.PolicyBtnController", () => {
     it("stays unblocked when the policies it blocks aren't researched", () => {
       game.opts.noConfirm = true;
       game.science = scienceStub({
-        otherPolicy: { name: "otherPolicy", researched: false },
+        tradition: { name: "tradition", researched: false },
       });
-      const model = policyModel({ blocks: ["otherPolicy"] });
+      const model = policyModel();
 
       expect(controller.shouldBeBought(model, game, true)).toEqual({
         reason: "paid-for",
@@ -386,40 +387,34 @@ describe("classes.ui.PolicyBtnController", () => {
   describe("onPurchase", () => {
     it("blocks every policy this one blocks", () => {
       game.science = scienceStub({
-        otherPolicy: { name: "otherPolicy", researched: false },
+        tradition: { name: "tradition", researched: false },
       });
-      const model = policyModel({ blocks: ["otherPolicy"] });
+      const model = policyModel();
 
       controller.onPurchase(model);
 
-      expect(game.science.getPolicy("otherPolicy").blocked).toBe(true);
+      expect(game.science.getPolicy("tradition").blocked).toBe(true);
     });
 
     it("marks nothing when the policy blocks nothing", () => {
       game.science = scienceStub();
-      const model = policyModel({ blocks: [] });
+      const model = policyModel({ name: "socialism" });
 
       controller.onPurchase(model);
 
       expect(game.science.getPolicy).not.toHaveBeenCalled();
     });
 
-    it("tolerates a policy without a blocks list at all", () => {
-      game.science = scienceStub();
-      const model = policyModel();
-      delete model.metadata.blocks;
+    it("publishes the policyResearched event for consumers to react to", () => {
+      const researched = [];
+      const handle = subscribe("science/policyResearched", (name) =>
+        researched.push(name),
+      );
 
-      expect(() => controller.onPurchase(model)).not.toThrow();
-      expect(game.science.getPolicy).not.toHaveBeenCalled();
-    });
+      controller.onPurchase(policyModel());
+      unsubscribe(handle);
 
-    it("runs the onResearch hook", () => {
-      const onResearch = jest.fn();
-      const model = policyModel({ onResearch });
-
-      controller.onPurchase(model);
-
-      expect(onResearch).toHaveBeenCalledWith(game);
+      expect(researched).toEqual(["liberty"]);
     });
   });
 });

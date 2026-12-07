@@ -171,9 +171,9 @@ describe("BuildingBtnController", () => {
       expect(controller.getDescription(model)).toBe("Digs minerals");
     });
 
-    it("getDescription returns empty string when undefined", () => {
+    it("getDescription returns undefined when the metadata has no description", () => {
       const model = modelFor({ name: "mine" });
-      expect(controller.getDescription(model)).toBe("");
+      expect(controller.getDescription(model)).toBeUndefined();
     });
 
     it("getFlavor returns the building flavor", () => {
@@ -186,9 +186,14 @@ describe("BuildingBtnController", () => {
     it("on increments the working count", () => {
       const meta = { name: "mine", val: 5, on: 2 };
       const model = modelFor(meta);
+      const changed = [];
+      const handle = subscribe("buildings/buildingChanged", (name) =>
+        changed.push(name),
+      );
       controller.on(model);
+      unsubscribe(handle);
       expect(meta.on).toBe(3);
-      expect(game.upgrade).toHaveBeenCalled();
+      expect(changed).toEqual(["mine"]);
     });
 
     it("on caps the working count at val", () => {
@@ -201,9 +206,14 @@ describe("BuildingBtnController", () => {
     it("off decrements the working count", () => {
       const meta = { name: "mine", val: 5, on: 3 };
       const model = modelFor(meta);
+      const changed = [];
+      const handle = subscribe("buildings/buildingChanged", (name) =>
+        changed.push(name),
+      );
       controller.off(model);
+      unsubscribe(handle);
       expect(meta.on).toBe(2);
-      expect(game.upgrade).toHaveBeenCalled();
+      expect(changed).toEqual(["mine"]);
     });
 
     it("offAll zeroes the working count", () => {
@@ -1058,22 +1068,6 @@ describe("BuildingStackableBtnController", () => {
       expect(model.metadata.val).toBe(5);
     });
 
-    it("omits updateEffects when the metadata doesn't declare it", () => {
-      const { controller: freshController, model } = affordableSetup({
-        name: "mine",
-        val: 0,
-        on: 0,
-        upgrades: { buildings: ["library"] },
-        prices: [{ name: "minerals", val: 10 }],
-        priceRatio: 1,
-      });
-      model.metadata.updateEffects = undefined;
-
-      freshController.build(model, 1);
-
-      expect(game.upgrade).toHaveBeenCalledWith({ buildings: ["library"] });
-    });
-
     it("buyItemAll forces the buy-all path", () => {
       game.opts.noConfirm = true;
       const { controller: freshController, model } = affordableSetup({
@@ -1202,14 +1196,13 @@ describe("BuildingStackableBtnController", () => {
       );
     });
 
-    it("unlocks and upgrades what the metadata declares", () => {
+    it("unlocks what the metadata declares and runs its updateEffects", () => {
       const updateEffects = jest.fn();
       const { controller: freshController, model } = buildSetup({
         name: "mine",
         val: 0,
         on: 0,
         unlocks: { policies: ["civil"] },
-        upgrades: { buildings: ["library"] },
         updateEffects,
         prices: [{ name: "minerals", val: 10 }],
         priceRatio: 1,
@@ -1219,7 +1212,6 @@ describe("BuildingStackableBtnController", () => {
 
       expect(game.unlock).toHaveBeenCalledWith({ policies: ["civil"] });
       expect(updateEffects).toHaveBeenCalledWith(model.metadata, game);
-      expect(game.upgrade).toHaveBeenCalledWith({ buildings: ["library"] });
     });
 
     it("unlocks a scheme once the build count reaches its threshold", () => {

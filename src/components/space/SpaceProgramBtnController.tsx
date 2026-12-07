@@ -17,6 +17,10 @@ export class SpaceProgramBtnController extends BuildingStackableBtnController<
     return "spaceMission";
   }
 
+  getMetaChangedEvent(): undefined {
+    return undefined;
+  }
+
   getPrices(model: SpaceProgramBtnModel): ResourcePrice[] {
     const prices = dojo.clone(model.metadata.prices);
 

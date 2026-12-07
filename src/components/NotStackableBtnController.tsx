@@ -64,9 +64,13 @@ export abstract class NotStackableBtnController<
     model.visible = model.metadata.unlocked || this.game.devMode;
   }
 
+  getLabel(model: M): string | undefined {
+    return model.metadata.label;
+  }
+
   getName(model: M): React.ReactNode {
     const meta = model.metadata;
-    const label = <WButtonLabel text={meta.label} />;
+    const label = <WButtonLabel text={this.getLabel(model)} />;
     if (meta.researched) {
       return (
         <>
@@ -129,13 +133,18 @@ export abstract class NotStackableBtnController<
       meta.handler(this.game, meta);
     }
 
-    if (meta.unlocks) {
-      this.game.unlock(meta.unlocks);
+    const unlocks = this.getUnlocks(model);
+    if (unlocks) {
+      this.game.unlock(unlocks);
     }
 
     if (meta.upgrades) {
       this.game.upgrade(meta.upgrades);
     }
+  }
+
+  getUnlocks(model: M): Record<string, MetaSignal[]> | undefined {
+    return model.metadata.unlocks;
   }
 
   abstract getMetadata(model: M): UpgradeBtnMetadata;

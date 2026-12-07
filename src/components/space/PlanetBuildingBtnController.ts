@@ -15,6 +15,10 @@ export class PlanetBuildingBtnController extends BuildingStackableBtnController<
     return "spaceBuilding";
   }
 
+  getMetaChangedEvent(): string {
+    return "space/buildingChanged";
+  }
+
   hasSellLink(_model: PlanetBuildingBtnModel): boolean {
     return !this.game.opts.hideSell;
   }

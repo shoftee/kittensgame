@@ -252,9 +252,6 @@ type SpaceBuildingName =
  */
 interface Building {
   name: BuildingName;
-  label?: string;
-  description?: string;
-  flavor?: string;
   /** Player-visible toggle state (huts, minary...). Absent on table rows until resetState. */
   on?: number;
   /** Mirrors `on` for buildings without a fixed price ratio. Absent on table rows until resetState. */
@@ -320,9 +317,6 @@ interface Building {
 
 /** One entry of a staged building's stages table. */
 interface BuildingStage {
-  label: string;
-  description?: string;
-  flavor?: string;
   prices?: ResourcePrice[];
   priceRatio?: number;
   effects?: Record<string, number>;
@@ -349,6 +343,9 @@ interface StagedBuilding extends Building {
 interface SpaceBuilding extends Building {
   name: SpaceBuildingName;
   tooltipNameMobile?: boolean;
+  label: string;
+  description?: string;
+  flavor?: string;
 }
 
 /** The meta-cache wrapper getBuildingExt returns (classes.BuildingMeta). */
@@ -574,8 +571,6 @@ type PolicyId =
   | "openWoodlands"
   | "cryochamberExtraction"
   | "terraformingInsight"
-  | "spaceBasedTerraforming"
-  | "clearSkies"
   | "siphoning"
   | "feedingFrenzy"
   | "upfrontPayment";
@@ -803,13 +798,8 @@ type MetaSignal = string | { bld: StagedBuildingName; stage: number };
 /** science.get(id): tech metadata; researched gates unlocks. */
 interface Tech {
   name: TechId;
-  label: string;
-  description: string;
-  effectDesc: string;
-  flavor?: string;
   researched: boolean;
   unlocked?: boolean;
-  prices?: ResourcePrice[];
   effects?: Record<string, number>;
   unlocks?: Record<string, MetaSignal[]>;
   upgrades?: Record<string, string[]>;
@@ -819,24 +809,16 @@ interface Tech {
 
 interface Policy {
   name: PolicyId;
-  label: string;
-  description: string;
   researched: boolean;
   unlocked?: boolean;
   blocked: boolean;
-  blocks: PolicyId[];
-  prices: ResourcePrice[];
   requiredLeaderJob?: string;
-  onResearch?(game: GamePage): void;
-  /** Policies re-describe themselves from the live game state. */
   calculateEffects?(self: Policy, game: GamePage): void;
   evaluateLocks?(game: GamePage): boolean;
   /** Relation policies recompute this on each description render. */
   lastCalculatedBonus?: number;
   /** Absent on the policies whose effects live elsewhere (e.g. the scribes). */
   effects?: Record<string, number>;
-  unlocks?: Record<string, MetaSignal[]>;
-  upgrades?: Record<string, string[]>;
   isRelation?: boolean;
 }
 
@@ -1041,6 +1023,7 @@ interface ReligionManager extends TabManager {
   sacrificeUnicornsToTarget(amount: number): void;
   getPact(pactId: PactName): Pact;
   getPact(pactId: string): Pact | undefined;
+  isTranscendenceUpgrade(name: ReligionUpgradeName): boolean;
   praise(event?: Event): void;
   update(): void;
   resetFaith(bonusRatio: number, withConfirmation?: boolean): void;
@@ -1993,8 +1976,6 @@ interface ResourceManager extends TabManager {
 
 interface BuildingsManager extends TabManager {
   buildingsData: Building[];
-  /** Raw group table (name/title/buildings); getBuildingGroups filters it. */
-  buildingGroups: BuildingGroup[];
   cathPollution: number;
   pollutionEffects: Record<string, number>;
   effectsBase: Record<string, number>;
@@ -2012,22 +1993,18 @@ interface BuildingsManager extends TabManager {
   getBuildingExt(name: string): BuildingExt | undefined;
   getPrices(bldName: string, additionalBought?: number): ResourcePrice[];
   getPricesWithAccessor(
-    bld: BuildingExt,
+    accessor: BuildingExt,
     additionalBought?: number,
   ): ResourcePrice[];
   update(): void;
   cacheCathPollutionPerTick(): void;
-  /** Grouped view of buildingsData, runtime-modified. */
-  getBuildingGroups(includeNonGroupFilters: boolean): BuildingGroup[];
-  /** Flattens groups to unique building names, sorted by buildingsOrder. */
-  unrollBuildingGroups(groups: BuildingGroup[]): string[];
   /** Degrades catnip into wood. */
   refineCatnip(): void;
   gatherCatnip(): void;
   getDetailedPollutionInfo(): string;
 }
 
-/** One entry of the getBuildingGroups result. */
+/** One entry of the building-group listing: a filter tab or a BuildingData group. */
 interface BuildingGroup {
   name: string;
   title: string;
@@ -2264,6 +2241,7 @@ interface GamePage {
   lastBackup: number;
   villageTab: VillageTab;
   workshopTab: TabView;
+  scienceTab: TabView;
   isLocalhost: boolean;
   /** Touch/mobile layout flag (game.js user-agent check). */
   isMobile(): boolean;

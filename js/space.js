@@ -2,6 +2,38 @@
 /**
  * Behold the bringer of light!
  */
+const policySensitiveSpaceBuildings = {
+  transkittenism: ["moonBase"],
+  militarizeSpace: ["sattelite"],
+};
+
+const buildingSensitiveSpaceBuildings = {
+  warehouse: ["moonBase", "planetCracker", "cryostation"],
+  aiCore: ["moonBase"],
+};
+
+const transcendenceUpgradeSensitiveSpaceBuildings = {
+  blackNexus: ["spaceBeacon"],
+};
+
+const zigguratUpgradeSensitiveSpaceBuildings = {
+  blackPyramid: ["spaceBeacon"],
+};
+
+const pactSensitiveSpaceBuildings = {
+  pactOfChronicler: ["hrHarvester"],
+};
+
+const voidSpaceUpgradeSensitiveSpaceBuildings = {
+  voidRift: ["hrHarvester"],
+};
+
+const spaceBuildingSensitiveSpaceBuildings = {
+  heatsink: ["containmentChamber"],
+  hydroponics: ["terraformingStation"],
+  moltenCore: ["tectonic"],
+};
+
 class SpaceManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -9,6 +41,23 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.game = game;
     this.hideResearched = false;
     this.spaceBuildingsMap = [];
+
+    subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
+    subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
+    subscribe(
+      "religion/transcendenceUpgradeChanged",
+      this.onTranscendenceUpgradeChanged.bind(this),
+    );
+    subscribe(
+      "religion/zigguratUpgradeChanged",
+      this.onZigguratUpgradeChanged.bind(this),
+    );
+    subscribe("religion/pactChanged", this.onPactChanged.bind(this));
+    subscribe(
+      "time/voidSpaceUpgradeChanged",
+      this.onVoidSpaceUpgradeChanged.bind(this),
+    );
+    subscribe("space/buildingChanged", this.onSpaceBuildingChanged.bind(this));
 
     /*
      * Planets and celestial bodies from left to right:
@@ -290,16 +339,12 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
                 self.effects["energyConsumption"] = 1;
               }
 
-              game.upgrade(self.upgrades); //this way observatories won't have to use action
+              publish("space/buildingChanged", self.name); //this way observatories won't have to use action
 
               if (game.challenges.isActive("blackSky")) {
                 self.effects["starchartPerTickBaseSpace"] *=
                   1 / (1 + game.getEffect("bskSattelitePenalty"));
               }
-            },
-            upgrades: {
-              buildings: ["observatory"],
-              challenges: ["blackSky"],
             },
             unlockScheme: {
               name: "space",
@@ -659,9 +704,6 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
             ],
             effects: {},
             calculateEffects: function (_self, _game) {},
-            upgrades: {
-              spaceBuilding: ["containmentChamber"],
-            },
           },
           {
             name: "sunforge",
@@ -834,9 +876,6 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
               catnipRatio: 0.025,
               catnipMaxRatio: 0.1,
               terraformingMaxKittensRatio: 0,
-            },
-            upgrades: {
-              spaceBuilding: ["terraformingStation"],
             },
             // TODO Actually "action" is almost always just updating effects (unclear from the name), better separate the 2 concerns: update effects (can be done several times per tick) and perform specific action (only once per tick!)
             // TODO Separation of concerns currently done only for AI Core, Time Boilers and Hydroponics (REQUIRED by non-proportional effect!), will be systematized later
@@ -1021,9 +1060,6 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
               tectonicBonus: 0.05,
             },
             requiredTech: ["exogeophysics"],
-            upgrades: {
-              spaceBuilding: ["tectonic"],
-            },
           },
         ],
       },
@@ -1086,6 +1122,158 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
         this.spaceBuildingsMap.push(spaceBuildings[j]);
       }
     }
+  }
+
+  onPolicyResearched(name) {
+    const buildings = policySensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      bld.calculateEffects(bld, this.game);
+      this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+    }
+    this.game.updateCaches();
+  }
+
+  onBuildingChanged(name) {
+    const buildings = buildingSensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      if (bld.calculateEffects || bld.updateEffects) {
+        if (bld.calculateEffects) {
+          bld.calculateEffects(bld, this.game);
+        } else {
+          bld.updateEffects(bld, this.game);
+        }
+        this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      }
+      if (bld.unlockScheme && bld.val >= bld.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(bld.unlockScheme.name);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onTranscendenceUpgradeChanged(name) {
+    const buildings = transcendenceUpgradeSensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      if (bld.calculateEffects || bld.updateEffects) {
+        if (bld.calculateEffects) {
+          bld.calculateEffects(bld, this.game);
+        } else {
+          bld.updateEffects(bld, this.game);
+        }
+        this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      }
+      if (bld.unlockScheme && bld.val >= bld.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(bld.unlockScheme.name);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onZigguratUpgradeChanged(name) {
+    const buildings = zigguratUpgradeSensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      if (bld.calculateEffects || bld.updateEffects) {
+        if (bld.calculateEffects) {
+          bld.calculateEffects(bld, this.game);
+        } else {
+          bld.updateEffects(bld, this.game);
+        }
+        this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      }
+      if (bld.unlockScheme && bld.val >= bld.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(bld.unlockScheme.name);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onPactChanged(name) {
+    const buildings = pactSensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      if (bld.calculateEffects || bld.updateEffects) {
+        if (bld.calculateEffects) {
+          bld.calculateEffects(bld, this.game);
+        } else {
+          bld.updateEffects(bld, this.game);
+        }
+        this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      }
+      if (bld.unlockScheme && bld.val >= bld.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(bld.unlockScheme.name);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onVoidSpaceUpgradeChanged(name) {
+    const buildings = voidSpaceUpgradeSensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      if (bld.calculateEffects || bld.updateEffects) {
+        if (bld.calculateEffects) {
+          bld.calculateEffects(bld, this.game);
+        } else {
+          bld.updateEffects(bld, this.game);
+        }
+        this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      }
+      if (bld.unlockScheme && bld.val >= bld.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(bld.unlockScheme.name);
+      }
+    }
+    this.game.updateCaches();
+  }
+
+  onSpaceBuildingChanged(name) {
+    const buildings = spaceBuildingSensitiveSpaceBuildings[name];
+    if (!buildings) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const bldName of buildings) {
+      const bld = this.getBuilding(bldName);
+      if (bld.calculateEffects || bld.updateEffects) {
+        if (bld.calculateEffects) {
+          bld.calculateEffects(bld, this.game);
+        } else {
+          bld.updateEffects(bld, this.game);
+        }
+        this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+      }
+      if (bld.unlockScheme && bld.val >= bld.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(bld.unlockScheme.name);
+      }
+    }
+    this.game.updateCaches();
   }
 
   resetState() {

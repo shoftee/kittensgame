@@ -281,23 +281,22 @@ describe("classes.queue.manager", () => {
       const { sut, game } = queueHarness();
       game.bld = {
         buildingsData: [
-          { name: "field", label: "Catnip field", unlocked: true },
+          { name: "field", unlocked: true },
           {
             name: "pasture",
-            label: "Pasture",
             unlocked: true,
-            stages: [{ label: "Pasture" }, { label: "Solar farm" }],
+            stages: [{}, {}],
             stage: 1,
           },
-          { name: "hidden", label: "Hidden", unlocked: false },
+          { name: "hidden", unlocked: false },
         ],
       };
 
       const options = sut.getQueueOptionsUnsorted("buildings");
 
       expect(options).toEqual([
-        { name: "field", label: "Catnip field" },
-        { name: "pasture", label: "Solar farm" },
+        { name: "field", label: "$buildings.field.label$" },
+        { name: "pasture", label: "$buildings.solarfarm.label$" },
       ]);
     });
 
@@ -305,32 +304,31 @@ describe("classes.queue.manager", () => {
       const { sut, game } = queueHarness();
       game.bld = {
         buildingsData: [
-          { name: "zebra", label: "Zebra", unlocked: true },
-          { name: "aqueduct", label: "Aqueduct", unlocked: true },
+          { name: "field", unlocked: true },
+          { name: "aqueduct", unlocked: true },
         ],
       };
 
       sut.alphabeticalSort = false;
-      expect(sut.getQueueOptions("buildings")[0].label).toBe("Zebra");
+      expect(sut.getQueueOptions("buildings")[0].label).toBe(
+        "$buildings.field.label$",
+      );
 
       sut.alphabeticalSort = true;
-      expect(sut.getQueueOptions("buildings")[0].label).toBe("Aqueduct");
+      expect(sut.getQueueOptions("buildings")[0].label).toBe(
+        "$buildings.aqueduct.label$",
+      );
     });
 
     it("tech options exclude researched techs", () => {
       const { sut, game } = queueHarness();
       game.science.techs = [
-        {
-          name: "calendar",
-          label: "Calendar",
-          unlocked: true,
-          researched: true,
-        },
-        { name: "mining", label: "Mining", unlocked: true, researched: false },
+        { name: "calendar", unlocked: true, researched: true },
+        { name: "mining", unlocked: true, researched: false },
       ];
 
       expect(sut.getQueueOptionsUnsorted("tech")).toEqual([
-        { name: "mining", label: "Mining" },
+        { name: "mining", label: "$science.mining.label$" },
       ]);
     });
 
@@ -652,8 +650,8 @@ describe("classes.queue.manager", () => {
       game.bld = {
         getBuildingExt: jest.fn(() => ({
           meta: {
-            label: "Pasture",
-            stages: [{ label: "Pasture" }, { label: "Solar farm" }],
+            name: "pasture",
+            stages: [{}, {}],
             stage: 1,
           },
         })),
@@ -661,7 +659,7 @@ describe("classes.queue.manager", () => {
 
       sut.onDeltagrade("pasture");
 
-      expect(sut.queueItems[0].label).toBe("Solar farm");
+      expect(sut.queueItems[0].label).toBe("$buildings.solarfarm.label$");
     });
 
     it("ignores entries for other items and non-building types", () => {
@@ -868,23 +866,10 @@ describe("classes.queue.manager", () => {
     it("policies options exclude researched and blocked ones", () => {
       const { sut, game } = queueHarness();
       game.science.policies = [
-        {
-          name: "liberty",
-          label: "Liberty",
-          unlocked: true,
-          researched: true,
-          blocked: false,
-        },
-        {
-          name: "tradition",
-          label: "Tradition",
-          unlocked: true,
-          researched: false,
-          blocked: true,
-        },
+        { name: "liberty", unlocked: true, researched: true, blocked: false },
+        { name: "tradition", unlocked: true, researched: false, blocked: true },
         {
           name: "diplomacy",
-          label: "Diplomacy",
           unlocked: true,
           researched: false,
           blocked: false,
@@ -892,7 +877,7 @@ describe("classes.queue.manager", () => {
       ];
 
       expect(sut.getQueueOptionsUnsorted("policies")).toEqual([
-        { name: "diplomacy", label: "Diplomacy" },
+        { name: "diplomacy", label: "$policy.diplomacy.label$" },
       ]);
     });
 

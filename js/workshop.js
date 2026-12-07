@@ -1,10 +1,19 @@
 // @ts-check
+const challengeSensitiveUpgrades = {
+  pacifism: ["compositeBow", "crossbow", "railgun"],
+};
+
 class WorkshopManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
 
     this.game = game;
     this.hideResearched = false;
+
+    subscribe(
+      "challenges/challengeChanged",
+      this.onChallengeChanged.bind(this),
+    );
 
     this.upgrades = [
       //--------------------- food upgrades ----------------------
@@ -2579,6 +2588,19 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     this.registerMeta("research", this.upgrades, null);
     this.registerMeta("research", this.zebraUpgrades, null);
     this.setEffectsCachedExisting();
+  }
+
+  onChallengeChanged(name) {
+    const upgrades = challengeSensitiveUpgrades[name];
+    if (!upgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of upgrades) {
+      const upgrade = this.get(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
+    }
+    this.game.updateCaches();
   }
 
   get(upgradeName) {

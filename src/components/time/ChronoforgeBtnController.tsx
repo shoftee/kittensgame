@@ -24,6 +24,10 @@ export class ChronoforgeBtnController extends BuildingStackableBtnController<
     return "chronoforge";
   }
 
+  getMetaChangedEvent(): string {
+    return "time/chronoforgeUpgradeChanged";
+  }
+
   getName(model: ChronoforgeBtnModel): React.ReactNode {
     const meta = model.metadata;
     const game = this.game;

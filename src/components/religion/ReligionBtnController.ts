@@ -14,6 +14,10 @@ export class ReligionBtnController extends BuildingStackableBtnController<
     return "religion";
   }
 
+  getMetaChangedEvent(): string {
+    return "religion/religionUpgradeChanged";
+  }
+
   getMetadata(model: ReligionBtnModel): ReligionUpgradeMetadata {
     if (!model.metaCached) {
       model.metaCached = this.game.religion.getRU(model.options.id);

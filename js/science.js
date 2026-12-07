@@ -2,6 +2,21 @@
 /**
  * Weird cat science
  */
+const policySensitivePolicies = {
+  scientificCommunism: ["socialism"],
+  radicalXenophobia: ["feedingFrenzy"],
+};
+
+const buildingSensitivePolicies = {
+  hut: ["authocracy"],
+  logHouse: ["authocracy"],
+  mansion: ["authocracy"],
+};
+
+const transcendenceUpgradeSensitivePolicies = {
+  mausoleum: ["feedingFrenzy"],
+};
+
 class ScienceManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
@@ -14,62 +29,38 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     this.techs = /** @type {Tech[]} */ ([
       {
         name: "calendar",
-        label: $I("science.calendar.label"),
-        description: $I("science.calendar.desc"),
-        effectDesc: $I("science.calendar.effectDesc"),
-        prices: [{ name: "science", val: 30 }],
         unlocks: {
           tabs: ["time"],
           tech: ["agriculture"],
         },
-        flavor: $I("science.calendar.flavor"),
       },
       {
         name: "agriculture",
-        label: $I("science.agriculture.label"),
-        description: $I("science.agriculture.desc"),
-        effectDesc: $I("science.agriculture.effectDesc"),
-        prices: [{ name: "science", val: 100 }],
         unlocks: {
           buildings: ["barn"],
           jobs: ["farmer"],
           tech: ["mining", "archery"],
           tabs: ["queue"],
         },
-        flavor: $I("science.agriculture.flavor"),
       },
       {
         name: "archery",
-        label: $I("science.archery.label"),
-        description: $I("science.archery.desc"),
-        effectDesc: $I("science.archery.effectDesc"),
-        prices: [{ name: "science", val: 300 }],
         unlocks: {
           buildings: ["zebraOutpost", "zebraWorkshop", "zebraForge"],
           jobs: ["hunter"],
           tech: ["animal"],
         },
-        flavor: $I("science.archery.flavor"),
       },
       {
         name: "mining",
-        label: $I("science.mining.label"),
-        description: $I("science.mining.desc"),
-        effectDesc: $I("science.mining.effectDesc"),
-        prices: [{ name: "science", val: 500 }],
         unlocks: {
           buildings: ["mine", "workshop"],
           tech: ["metal"],
           upgrades: ["bolas"],
         },
-        flavor: $I("science.mining.flavor"),
       },
       {
         name: "metal",
-        label: $I("science.metal.label"),
-        description: $I("science.metal.desc"),
-        effectDesc: $I("science.metal.effectDesc"),
-        prices: [{ name: "science", val: 900 }],
         unlocks: {
           buildings: ["smelter"],
           upgrades: ["huntingArmor", "prospecting"],
@@ -77,10 +68,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "animal",
-        label: $I("science.animal.label"),
-        description: $I("science.animal.desc"),
-        effectDesc: $I("science.animal.effectDesc"),
-        prices: [{ name: "science", val: 500 }], //mostly does nothing, so price is lower
         unlocks: {
           buildings: ["pasture", "unicornPasture"],
           tech: ["civil", "math", "construction"],
@@ -90,42 +77,24 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       {
         /*==============	NOT USED ANYMORE   ============*/
         name: "brewery",
-        label: $I("science.brewery.label"),
-        description: $I("science.brewery.desc"),
-        effectDesc: $I("science.brewery.effectDesc"),
-        prices: [{ name: "science", val: 1200 }],
       },
       //--------------------------------------------------
       {
         name: "civil",
-        label: $I("science.civil.label"),
-        description: $I("science.civil.desc"),
-        effectDesc: $I("science.civil.effectDesc"),
-        prices: [{ name: "science", val: 1500 }],
         unlocks: {
           tech: ["currency"], //currency
         },
-        flavor: $I("science.civil.flavor"),
       },
       {
         name: "math",
-        label: $I("science.math.label"),
-        description: $I("science.math.desc"),
-        effectDesc: $I("science.math.effectDesc"),
-        prices: [{ name: "science", val: 1000 }],
         unlocks: {
           tabs: ["stats"],
           buildings: ["academy"],
           upgrades: ["celestialMechanics"],
         },
-        flavor: $I("science.math.flavor"),
       },
       {
         name: "construction",
-        label: $I("science.construction.label"),
-        description: $I("science.construction.desc"),
-        effectDesc: $I("science.construction.effectDesc"),
-        prices: [{ name: "science", val: 1300 }],
         effects: {
           queueCap: 1,
         },
@@ -134,14 +103,9 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           tech: ["engineering"],
           upgrades: ["compositeBow", "advancedRefinement", "reinforcedSaw"],
         },
-        flavor: $I("science.construction.flavor"),
       },
       {
         name: "engineering",
-        label: $I("science.engineering.label"),
-        description: $I("science.engineering.desc"),
-        effectDesc: $I("science.engineering.effectDesc"),
-        prices: [{ name: "science", val: 1500 }],
         unlocks: {
           buildings: ["aqueduct"],
           tech: ["writing"],
@@ -150,10 +114,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "currency",
-        label: $I("science.currency.label"),
-        description: $I("science.currency.desc"),
-        effectDesc: $I("science.currency.effectDesc"),
-        prices: [{ name: "science", val: 2200 }],
         unlocks: {
           buildings: ["tradepost"],
           policies: ["diplomacy", "isolationism"],
@@ -162,10 +122,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "writing",
-        label: $I("science.writing.label"),
-        description: $I("science.writing.desc"),
-        effectDesc: $I("science.writing.effectDesc"),
-        prices: [{ name: "science", val: 3600 }],
         unlocks: {
           buildings: ["amphitheatre"],
           tech: ["philosophy", "machinery", "steel"],
@@ -173,28 +129,18 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           upgrades: ["register"],
           crafts: ["parchment"],
         },
-        flavor: $I("science.writing.flavor"),
       },
       {
         name: "philosophy",
-        label: $I("science.philosophy.label"),
-        description: $I("science.philosophy.desc"),
-        effectDesc: $I("science.philosophy.effectDesc"),
-        prices: [{ name: "science", val: 9500 }],
         unlocks: {
           buildings: ["temple"],
           tech: ["theology"],
           policies: ["stoicism", "epicurianism"],
           crafts: ["compedium"],
         },
-        flavor: $I("science.philosophy.flavor"),
       },
       {
         name: "machinery",
-        label: $I("science.machinery.label"),
-        description: $I("science.machinery.desc"),
-        effectDesc: $I("science.machinery.effectDesc"),
-        prices: [{ name: "science", val: 15000 }],
         unlocks: {
           buildings: ["steamworks"],
           upgrades: ["printingPress", "factoryAutomation", "crossbow"],
@@ -202,10 +148,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "steel",
-        label: $I("science.steel.label"),
-        description: $I("science.steel.desc"),
-        effectDesc: $I("science.steel.effectDesc"),
-        prices: [{ name: "science", val: 12000 }],
         unlocks: {
           upgrades: [
             "deepMining",
@@ -220,13 +162,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "theology",
-        label: $I("science.theology.label"),
-        description: $I("science.theology.desc"),
-        effectDesc: $I("science.theology.effectDesc"),
-        prices: [
-          { name: "science", val: 20000 },
-          { name: "manuscript", val: 35 },
-        ],
         unlocks: {
           jobs: ["priest"],
           tech: ["astronomy", "cryptotheology"],
@@ -234,17 +169,9 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         upgrades: {
           buildings: ["temple"],
         },
-        flavor: $I("science.theology.flavor"),
       },
       {
         name: "astronomy",
-        label: $I("science.astronomy.label"),
-        description: $I("science.astronomy.desc"),
-        effectDesc: $I("science.astronomy.effectDesc"),
-        prices: [
-          { name: "science", val: 28000 },
-          { name: "manuscript", val: 65 },
-        ],
         unlocks: {
           buildings: ["observatory"],
           tech: ["navigation"],
@@ -258,13 +185,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "navigation",
-        label: $I("science.navigation.label"),
-        description: $I("science.navigation.desc"),
-        effectDesc: $I("science.navigation.effectDesc"),
-        prices: [
-          { name: "science", val: 35000 },
-          { name: "manuscript", val: 100 },
-        ],
         unlocks: {
           buildings: ["harbor"],
           tech: ["physics", "archeology", "architecture"],
@@ -280,28 +200,13 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "architecture",
-        label: $I("science.architecture.label"),
-        description: $I("science.architecture.desc"),
-        effectDesc: $I("science.architecture.effectDesc"),
-        prices: [
-          { name: "science", val: 42000 },
-          { name: "compedium", val: 10 },
-        ],
         unlocks: {
           buildings: ["mansion", "mint"],
           tech: ["acoustics"],
         },
-        flavor: $I("science.architecture.flavor"),
       },
       {
         name: "physics",
-        label: $I("science.physics.label"),
-        description: $I("science.physics.desc"),
-        effectDesc: $I("science.physics.effectDesc"),
-        prices: [
-          { name: "science", val: 50000 },
-          { name: "compedium", val: 35 },
-        ],
         unlocks: {
           tech: ["chemistry", "electricity", "metaphysics"],
           upgrades: ["pneumaticPress", "pyrolysis", "steelSaw"],
@@ -310,23 +215,9 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "metaphysics",
-        label: $I("science.metaphysics.label"),
-        description: $I("science.metaphysics.desc"),
-        effectDesc: $I("science.metaphysics.effectDesc"),
-        prices: [
-          { name: "unobtainium", val: 5 },
-          { name: "science", val: 55000 },
-        ],
       },
       {
         name: "chemistry",
-        label: $I("science.chemistry.label"),
-        description: $I("science.chemistry.desc"),
-        effectDesc: $I("science.chemistry.effectDesc"),
-        prices: [
-          { name: "science", val: 60000 },
-          { name: "compedium", val: 50 },
-        ],
         unlocks: {
           buildings: ["calciner", "oilWell"],
           upgrades: ["alloyAxe", "alloyArmor", "alloyWarehouses", "alloyBarns"],
@@ -335,13 +226,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "acoustics",
-        label: $I("science.acoustics.label"),
-        description: $I("science.acoustics.desc"),
-        effectDesc: $I("science.acoustics.effectDesc"),
-        prices: [
-          { name: "science", val: 60000 },
-          { name: "compedium", val: 60 },
-        ],
         unlocks: {
           buildings: ["chapel"],
           tech: ["drama"],
@@ -349,26 +233,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "drama",
-        label: $I("science.drama.label"),
-        description: $I("science.drama.desc"),
-        effectDesc: $I("science.drama.effectDesc"),
-        prices: [
-          { name: "science", val: 90000 },
-          { name: "parchment", val: 5000 },
-        ],
         unlocks: {
           buildings: ["brewery"],
         },
       },
       {
         name: "archeology",
-        label: $I("science.archeology.label"),
-        description: $I("science.archeology.desc"),
-        effectDesc: $I("science.archeology.effectDesc"),
-        prices: [
-          { name: "science", val: 65000 },
-          { name: "compedium", val: 65 },
-        ],
         unlocks: {
           buildings: ["quarry"],
           jobs: ["geologist"],
@@ -376,78 +246,38 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           upgrades: ["geodesy"],
           zebraUpgrades: ["minerologyDepartment"],
         },
-        flavor: $I("science.archeology.flavor"),
       },
       {
         name: "electricity",
-        label: $I("science.electricity.label"),
-        description: $I("science.electricity.desc"),
-        effectDesc: $I("science.electricity.effectDesc"),
-        prices: [
-          { name: "science", val: 75000 },
-          { name: "compedium", val: 85 },
-        ],
         unlocks: {
           buildings: ["magneto"],
           tech: ["industrialization"],
         },
-        flavor: $I("science.electricity.flavor"),
       },
       {
         name: "biology",
-        label: $I("science.biology.label"),
-        description: $I("science.biology.desc"),
-        effectDesc: $I("science.biology.effectDesc"),
-        prices: [
-          { name: "science", val: 85000 },
-          { name: "compedium", val: 100 },
-        ],
         unlocks: {
           buildings: ["biolab"],
           crafts: ["plastic"],
           upgrades: ["petri"],
           tech: ["biochemistry"],
         },
-        flavor: $I("science.biology.flavor"),
       },
       {
         name: "biochemistry",
-        label: $I("science.biochemistry.label"),
-        description: $I("science.biochemistry.desc"),
-        effectDesc: $I("science.biochemistry.effectDesc"),
-        prices: [
-          { name: "science", val: 145000 },
-          { name: "compedium", val: 500 },
-        ],
         unlocks: {
           tech: ["genetics"],
           upgrades: ["biofuel"],
         },
-        flavor: $I("science.biochemistry.flavor"),
       },
       {
         name: "genetics",
-        label: $I("science.genetics.label"),
-        description: $I("science.genetics.desc"),
-        effectDesc: $I("science.genetics.effectDesc"),
-        prices: [
-          { name: "science", val: 190000 },
-          { name: "compedium", val: 1500 },
-        ],
         unlocks: {
           upgrades: ["unicornSelection", "gmo"],
         },
-        flavor: $I("science.genetics.flavor"),
       },
       {
         name: "industrialization",
-        label: $I("science.industrialization.label"),
-        description: $I("science.industrialization.desc"),
-        effectDesc: $I("science.industrialization.effectDesc"),
-        prices: [
-          { name: "science", val: 100000 },
-          { name: "blueprint", val: 25 },
-        ],
         unlocks: {
           tech: ["mechanization", "metalurgy", "combustion"],
           upgrades: ["barges", "advancedAutomation", "logistics"],
@@ -456,13 +286,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "mechanization",
-        label: $I("science.mechanization.label"),
-        description: $I("science.mechanization.desc"),
-        effectDesc: $I("science.mechanization.effectDesc"),
-        prices: [
-          { name: "science", val: 115000 },
-          { name: "blueprint", val: 45 },
-        ],
         unlocks: {
           buildings: ["factory"],
           jobs: ["engineer"],
@@ -473,26 +296,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "metalurgy",
-        label: $I("science.metalurgy.label"),
-        description: $I("science.metalurgy.desc"),
-        effectDesc: $I("science.metalurgy.effectDesc"),
-        prices: [
-          { name: "science", val: 125000 },
-          { name: "blueprint", val: 60 },
-        ],
         unlocks: {
           upgrades: ["electrolyticSmelting", "oxidation", "miningDrill"],
         },
       },
       {
         name: "combustion",
-        label: $I("science.combustion.label"),
-        description: $I("science.combustion.desc"),
-        effectDesc: $I("science.combustion.effectDesc"),
-        prices: [
-          { name: "science", val: 115000 },
-          { name: "blueprint", val: 45 },
-        ],
         unlocks: {
           tech: ["ecology"],
           upgrades: ["offsetPress", "fuelInjectors", "oilRefinery"],
@@ -500,13 +309,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "ecology",
-        label: $I("science.ecology.label"),
-        description: $I("science.ecology.desc"),
-        effectDesc: $I("science.ecology.effectDesc"),
-        prices: [
-          { name: "science", val: 125000 },
-          { name: "blueprint", val: 55 },
-        ],
         unlocks: {
           stages: [{ bld: "pasture", stage: 1 }], // Solar Farm
           policies: ["conservation", "openWoodlands"],
@@ -518,13 +320,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "electronics",
-        label: $I("science.electronics.label"),
-        description: $I("science.electronics.desc"),
-        effectDesc: $I("science.electronics.effectDesc"),
-        prices: [
-          { name: "science", val: 135000 },
-          { name: "blueprint", val: 70 },
-        ],
         unlocks: {
           stages: [
             { bld: "library", stage: 1 }, // Data Center
@@ -544,13 +339,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "robotics",
-        label: $I("science.robotics.label"),
-        description: $I("science.robotics.desc"),
-        effectDesc: $I("science.robotics.effectDesc"),
-        prices: [
-          { name: "science", val: 140000 },
-          { name: "blueprint", val: 80 },
-        ],
         unlocks: {
           stages: [{ bld: "aqueduct", stage: 1 }], // Hydro Plant
           tech: ["ai"],
@@ -565,13 +353,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "ai",
-        label: $I("science.ai.label"),
-        description: $I("science.ai.desc"),
-        effectDesc: $I("science.ai.effectDesc"),
-        prices: [
-          { name: "science", val: 250000 },
-          { name: "blueprint", val: 150 },
-        ],
         unlocks: {
           buildings: ["aiCore"],
           tech: ["quantumCryptography"],
@@ -580,39 +361,18 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "quantumCryptography",
-        label: $I("science.quantumCryptography.label"),
-        description: $I("science.quantumCryptography.desc"),
-        effectDesc: $I("science.quantumCryptography.effectDesc"),
-        prices: [
-          { name: "science", val: 1250000 },
-          { name: "relic", val: 1024 },
-        ],
         unlocks: {
           tech: ["blackchain"],
         },
       },
       {
         name: "blackchain",
-        label: $I("science.blackchain.label"),
-        description: $I("science.blackchain.desc"),
-        effectDesc: $I("science.blackchain.effectDesc"),
-        prices: [
-          { name: "science", val: 5000000 },
-          { name: "relic", val: 4096 },
-        ],
         unlocks: {
           upgrades: ["invisibleBlackHand"],
         },
       },
       {
         name: "nuclearFission",
-        label: $I("science.nuclearFission.label"),
-        description: $I("science.nuclearFission.desc"),
-        effectDesc: $I("science.nuclearFission.effectDesc"),
-        prices: [
-          { name: "science", val: 150000 },
-          { name: "blueprint", val: 100 },
-        ],
         unlocks: {
           buildings: ["reactor"],
           tech: ["nanotechnology", "particlePhysics"],
@@ -621,13 +381,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "rocketry",
-        label: $I("science.rocketry.label"),
-        description: $I("science.rocketry.desc"),
-        effectDesc: $I("science.rocketry.effectDesc"),
-        prices: [
-          { name: "science", val: 175000 },
-          { name: "blueprint", val: 125 },
-        ],
         unlocks: {
           tabs: ["space"],
           tech: ["sattelites", "oilProcessing"],
@@ -639,13 +392,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "oilProcessing",
-        label: $I("science.oilProcessing.label"),
-        description: $I("science.oilProcessing.desc"),
-        effectDesc: $I("science.oilProcessing.effectDesc"),
-        prices: [
-          { name: "science", val: 215000 },
-          { name: "blueprint", val: 150 },
-        ],
         unlocks: {
           upgrades: ["factoryProcessing"],
           crafts: ["kerosene"],
@@ -653,13 +399,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "sattelites",
-        label: $I("science.sattelites.label"),
-        description: $I("science.sattelites.desc"),
-        effectDesc: $I("science.sattelites.effectDesc"),
-        prices: [
-          { name: "science", val: 190000 },
-          { name: "blueprint", val: 125 },
-        ],
         unlocks: {
           tech: ["orbitalEngineering"],
           upgrades: [
@@ -670,17 +409,9 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           ],
           policies: ["outerSpaceTreaty", "militarizeSpace"],
         },
-        flavor: $I("science.sattelites.flavor"),
       },
       {
         name: "orbitalEngineering",
-        label: $I("science.orbitalEngineering.label"),
-        description: $I("science.orbitalEngineering.desc"),
-        effectDesc: $I("science.orbitalEngineering.effectDesc"),
-        prices: [
-          { name: "science", val: 250000 },
-          { name: "blueprint", val: 250 },
-        ],
         unlocks: {
           tech: ["exogeology", "thorium"],
           upgrades: [
@@ -695,13 +426,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "thorium",
-        label: $I("science.thorium.label"),
-        description: $I("science.thorium.desc"),
-        effectDesc: $I("science.thorium.effectDesc"),
-        prices: [
-          { name: "science", val: 375000 },
-          { name: "blueprint", val: 375 },
-        ],
         unlocks: {
           upgrades: ["thoriumReactors", "thoriumEngine", "qdot"],
           crafts: ["thorium"],
@@ -709,13 +433,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "exogeology",
-        label: $I("science.exogeology.label"),
-        description: $I("science.exogeology.desc"),
-        effectDesc: $I("science.exogeology.effectDesc"),
-        prices: [
-          { name: "science", val: 275000 },
-          { name: "blueprint", val: 250 },
-        ],
         unlocks: {
           tech: ["advExogeology"],
           upgrades: [
@@ -729,13 +446,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "advExogeology",
-        label: $I("science.advExogeology.label"),
-        description: $I("science.advExogeology.desc"),
-        effectDesc: $I("science.advExogeology.effectDesc"),
-        prices: [
-          { name: "science", val: 325000 },
-          { name: "blueprint", val: 350 },
-        ],
         unlocks: {
           upgrades: [
             "eludiumCracker",
@@ -750,13 +460,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "nanotechnology",
-        label: $I("science.nanotechnology.label"),
-        description: $I("science.nanotechnology.desc"),
-        effectDesc: $I("science.nanotechnology.effectDesc"),
-        prices: [
-          { name: "science", val: 200000 },
-          { name: "blueprint", val: 150 },
-        ],
         unlocks: {
           tech: ["superconductors"],
           upgrades: [
@@ -769,13 +472,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "superconductors",
-        label: $I("science.superconductors.label"),
-        description: $I("science.superconductors.desc"),
-        effectDesc: $I("science.superconductors.effectDesc"),
-        prices: [
-          { name: "science", val: 225000 },
-          { name: "blueprint", val: 175 },
-        ],
         unlocks: {
           tech: ["antimatter"],
           upgrades: ["coldFusion", "spaceManufacturing", "cryocomputing"],
@@ -783,14 +479,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "antimatter",
-        label: $I("science.antimatter.label"),
-        description: $I("science.antimatter.desc"),
-        effectDesc: $I("science.antimatter.effectDesc"),
-        prices: [
-          { name: "science", val: 500000 },
-          { name: "antimatter", val: 1 },
-          { name: "relic", val: 1 },
-        ],
         unlocks: {
           tech: ["terraformation"],
           upgrades: ["amReactors", "amBases", "amDrive", "amFission"],
@@ -798,62 +486,29 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "terraformation",
-        label: $I("science.terraformation.label"),
-        description: $I("science.terraformation.desc"),
-        effectDesc: $I("science.terraformation.effectDesc"),
-        prices: [
-          { name: "science", val: 750000 },
-          { name: "relic", val: 5 },
-        ],
         unlocks: {
           tech: ["hydroponics"],
         },
       },
       {
         name: "hydroponics",
-        label: $I("science.hydroponics.label"),
-        description: $I("science.hydroponics.desc"),
-        effectDesc: $I("science.hydroponics.effectDesc"),
-        prices: [
-          { name: "science", val: 1000000 },
-          { name: "relic", val: 25 },
-        ],
         unlocks: {
           tech: ["exogeophysics"],
         },
       },
       {
         name: "exogeophysics",
-        label: $I("science.exogeophysics.label"),
-        description: $I("science.exogeophysics.desc"),
-        effectDesc: $I("science.exogeophysics.effectDesc"),
-        prices: [
-          { name: "science", val: 25000000 },
-          { name: "relic", val: 500 },
-        ],
       },
       {
         name: "particlePhysics",
-        label: $I("science.particlePhysics.label"),
-        description: $I("science.particlePhysics.desc"),
-        effectDesc: $I("science.particlePhysics.effectDesc"),
-        prices: [
-          { name: "science", val: 185000 },
-          { name: "blueprint", val: 135 },
-        ],
         unlocks: {
           buildings: ["accelerator"],
           tech: ["chronophysics", "dimensionalPhysics"],
           upgrades: ["enrichedUranium", "railgun"],
         },
-        flavor: $I("science.particlePhysics.flavor"),
       },
       {
         name: "dimensionalPhysics",
-        label: $I("science.dimensionalPhysics.label"),
-        description: $I("science.dimensionalPhysics.desc"),
-        effectDesc: $I("science.dimensionalPhysics.effectDesc"),
-        prices: [{ name: "science", val: 235000 }],
         unlocks: {
           upgrades: ["energyRifts", "lhc", "transportSuperposition"],
           // tech: ["artificialGravity"] -- see SPACE_EXPL feature flag
@@ -861,24 +516,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "artificialGravity",
-        label: $I("science.artificialGravity.label"),
-        description: $I("science.artificialGravity.desc"),
-        effectDesc: $I("science.artificialGravity.effectDesc"),
-        prices: [{ name: "science", val: 320000 }],
         unlocks: {
           upgrades: ["spiceNavigation", "longRangeSpaceships"],
         },
-        flavor: $I("science.artificialGravity.flavor"),
       },
       {
         name: "chronophysics",
-        label: $I("science.chronophysics.label"),
-        description: $I("science.chronophysics.desc"),
-        effectDesc: $I("science.chronophysics.effectDesc"),
-        prices: [
-          { name: "science", val: 250000 },
-          { name: "timeCrystal", val: 5 },
-        ],
         unlocks: {
           buildings: ["chronosphere", "stasisPod"],
           tech: ["tachyonTheory"],
@@ -887,14 +530,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "tachyonTheory",
-        label: $I("science.tachyonTheory.label"),
-        description: $I("science.tachyonTheory.desc"),
-        effectDesc: $I("science.tachyonTheory.effectDesc"),
-        prices: [
-          { name: "science", val: 750000 },
-          { name: "timeCrystal", val: 25 },
-          { name: "relic", val: 1 },
-        ],
         unlocks: {
           tech: ["voidSpace"],
           upgrades: ["tachyonAccelerators", "chronoforge", "chronoEngineers"],
@@ -902,13 +537,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "cryptotheology",
-        label: $I("science.cryptotheology.label"),
-        description: $I("science.cryptotheology.desc"),
-        effectDesc: $I("science.cryptotheology.effectDesc"),
-        prices: [
-          { name: "science", val: 650000 },
-          { name: "relic", val: 5 },
-        ],
         unlocks: {
           upgrades: ["relicStation"],
         },
@@ -918,14 +546,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "voidSpace",
-        label: $I("science.voidSpace.label"),
-        description: $I("science.voidSpace.desc"),
-        effectDesc: $I("science.voidSpace.effectDesc"),
-        prices: [
-          { name: "science", val: 800000 },
-          { name: "timeCrystal", val: 30 },
-          { name: "void", val: 100 },
-        ],
         unlocks: {
           tech: ["paradoxalKnowledge"],
           upgrades: ["voidAspiration"],
@@ -940,20 +560,11 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "paradoxalKnowledge",
-        label: $I("science.paradoxalKnowledge.label"),
-        description: $I("science.paradoxalKnowledge.desc"),
-        effectDesc: $I("science.paradoxalKnowledge.effectDesc"),
-        prices: [
-          { name: "science", val: 1000000 },
-          { name: "timeCrystal", val: 40 },
-          { name: "void", val: 250 },
-        ],
         unlocks: {
           upgrades: ["distorsion"],
           chronoforge: ["ressourceRetrieval"],
           voidSpace: ["chronocontrol", "voidResonator"],
         },
-        flavor: $I("science.paradoxalKnowledge.flavor"),
       },
     ]);
 
@@ -964,28 +575,18 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     this.policies = /** @type {Policy[]} */ ([
       {
         name: "liberty",
-        label: $I("policy.liberty.label"),
-        description: $I("policy.liberty.desc"),
-        prices: [{ name: "culture", val: 150 }],
         effects: {
           maxKittens: 0,
           happinessKittenProductionRatio: 0.1,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["tradition"],
-        unlocks: {
-          policies: ["authocracy", "republic"],
-        },
         calculateEffects: function (self, game) {
           self.effects["maxKittens"] = game.ironWill ? 0 : 1;
         },
       },
       {
         name: "tradition",
-        label: $I("policy.tradition.label"),
-        description: $I("policy.tradition.desc"),
-        prices: [{ name: "culture", val: 150 }],
         effects: {
           cultureFromManuscripts: 1,
           manuscriptParchmentCost: -5, //visual,
@@ -993,101 +594,63 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["liberty"],
-        unlocks: {
-          policies: ["authocracy", "monarchy"],
-        },
       },
       //----------------	classical age --------------------
       {
         name: "monarchy",
-        label: $I("policy.monarchy.label"),
-        description: $I("policy.monarchy.desc"),
-        prices: [{ name: "culture", val: 1500 }],
         effects: {
           goldPolicyRatio: -0.1,
         },
         unlocked: false,
-        upgrades: {
-          buildings: ["factory"],
-        },
         blocked: false,
-        blocks: ["authocracy", "republic", "communism"],
-        unlocks: {
-          policies: ["liberalism", "fascism"],
-        },
       },
       {
         name: "authocracy",
-        label: $I("policy.autocracy.label"),
-        description: $I("policy.autocracy.desc"),
-        prices: [{ name: "culture", val: 1500 }],
         effects: {
           rankLeaderBonusConversion: 0,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["monarchy", "republic", "liberalism"],
         calculateEffects: function (self, game) {
           let uncappedHousing = 0;
-          for (let i = 0; i < game.bld.buildingGroups.length; i++) {
-            if (game.bld.buildingGroups[i].name == "population") {
-              for (
-                let k = 0;
-                k < game.bld.buildingGroups[i].buildings.length;
-                k++
-              ) {
-                const building = game.bld.getBuildingExt(
-                  game.bld.buildingGroups[i].buildings[k],
+          const populationGroup = BuildingData.getGroups(game).find(
+            (group) => group.name == "population",
+          );
+          for (let k = 0; k < populationGroup.buildings.length; k++) {
+            const building = game.bld.getBuildingExt(
+              populationGroup.buildings[k],
+            );
+            if (
+              !game.resPool.isStorageLimited(
+                game.bld.getPrices(building.meta.name),
+              )
+            ) {
+              uncappedHousing += 1;
+              building.meta.almostLimited =
+                self.researched &&
+                game.resPool.isStorageLimited(
+                  game.bld.getPrices(building.meta.name, 1),
                 );
-                if (
-                  !game.resPool.isStorageLimited(
-                    game.bld.getPrices(building.meta.name),
-                  )
-                ) {
-                  uncappedHousing += 1;
-                  building.meta.almostLimited =
-                    self.researched &&
-                    game.resPool.isStorageLimited(
-                      game.bld.getPrices(building.meta.name, 1),
-                    );
-                } else {
-                  building.meta.almostLimited = false;
-                }
-              }
-              break;
+            } else {
+              building.meta.almostLimited = false;
             }
           }
           self.effects["rankLeaderBonusConversion"] = 0.004 * uncappedHousing;
         },
-        unlocks: {
-          policies: ["communism", "fascism", "socialism"],
-        },
       },
       {
         name: "republic",
-        label: $I("policy.republic.label"),
-        description: $I("policy.republic.desc"),
-        prices: [{ name: "culture", val: 1500 }],
         effects: {
           boostFromLeader: 0.01,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["monarchy", "authocracy", "fascism"],
-        unlocks: {
-          policies: ["liberalism", "communism", "socialism"],
-        },
       },
       //----------------	meme --------------------
       {
         name: "socialism",
-        label: $I("policy.socialism.label"),
-        description: $I("policy.socialism.desc"),
-        prices: [{ name: "culture", val: 7500 }],
         unlocked: false,
         blocked: false,
-        blocks: [],
         effects: {}, //Empty on purpose; this is a meme policy!
         calculateEffects: function (self, game) {
           /** @type {Record<string, number>} */
@@ -1100,15 +663,9 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           }
           self.effects = effects;
         },
-        unlocks: {
-          policies: ["scientificCommunism"],
-        },
       },
       {
         name: "scientificCommunism",
-        label: $I("policy.scientificCommunism.label"),
-        description: $I("policy.scientificCommunism.desc"),
-        prices: [{ name: "culture", val: 8500 }],
         unlocked: false,
         evaluateLocks: function (game) {
           //Secret policy that's only available if you never had more than 1 Workshop & never had any Factories.
@@ -1119,24 +676,16 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           );
         },
         blocked: false,
-        blocks: [],
-        upgrades: {
-          policies: ["socialism"],
-        },
       },
       //----------------	industrial age --------------------
       {
         name: "liberalism",
-        label: $I("policy.liberalism.label"),
-        description: $I("policy.liberalism.desc"),
-        prices: [{ name: "culture", val: 15000 }],
         effects: {
           goldCostReduction: 0.2,
           globalRelationsBonus: 10,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["communism", "fascism"],
         evaluateLocks: function (game) {
           return (
             (game.science.getPolicy("monarchy").researched ||
@@ -1147,9 +696,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "communism",
-        label: $I("policy.communism.label"),
-        description: $I("policy.communism.desc"),
-        prices: [{ name: "culture", val: 15000 }],
         effects: {
           factoryCostReduction: 0.3,
           coalPolicyRatio: 0.25,
@@ -1158,7 +704,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["liberalism", "fascism"],
         evaluateLocks: function (game) {
           return (
             (game.science.getPolicy("republic").researched ||
@@ -1169,15 +714,11 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "fascism",
-        label: $I("policy.fascism.label"),
-        description: $I("policy.fascism.desc"),
-        prices: [{ name: "culture", val: 15000 }],
         effects: {
           logHouseCostReduction: 0.5,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["liberalism", "communism"],
         evaluateLocks: function (game) {
           return (
             (game.science.getPolicy("monarchy").researched ||
@@ -1189,9 +730,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       //----------------	information age --------------------
       {
         name: "technocracy",
-        label: $I("policy.technocracy.label"),
-        description: $I("policy.technocracy.desc"),
-        prices: [{ name: "culture", val: 150000 }],
         effects: {
           technocracyScienceCap: 0.2,
           antimatterPolicyRatio: 0.0625,
@@ -1199,76 +737,48 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["theocracy", "expansionism"],
       },
       {
         name: "theocracy",
-        label: $I("policy.theocracy.label"),
-        description: $I("policy.theocracy.desc"),
-        prices: [{ name: "culture", val: 150000 }],
         effects: {
           faithPolicyRatio: 0.2,
         },
         unlocked: false,
         blocked: false,
         requiredLeaderJob: "priest",
-        blocks: ["technocracy", "expansionism"],
       },
       {
         name: "expansionism",
-        label: $I("policy.expansionism.label"),
-        description: $I("policy.expansionism.desc"),
-        prices: [{ name: "culture", val: 150000 }],
         effects: {
           unobtainiumPolicyRatio: 0.15,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["technocracy", "theocracy"],
       },
       //----------------	tier 5 age --------------------
       {
         name: "transkittenism",
-        label: $I("policy.transkittenism.label"),
-        description: $I("policy.transkittenism.desc"),
-        prices: [{ name: "culture", val: 1500000 }],
         effects: {
           aiCoreProductivness: 1,
           aiCoreUpgradeBonus: 0.1,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["necrocracy", "radicalXenophobia"],
-        upgrades: {
-          buildings: ["library"],
-          spaceBuilding: ["moonBase"],
-        },
       },
       {
         name: "necrocracy",
-        label: $I("policy.necrocracy.label"),
-        description: $I("policy.necrocracy.desc"),
-        prices: [{ name: "culture", val: 1500000 }],
         effects: {
           blsProductionBonus: 0.001,
           leviathansEnergyModifier: 0.05,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["transkittenism", "radicalXenophobia"],
       },
       {
         name: "radicalXenophobia",
-        label: $I("policy.radicalXenophobia.label"),
-        description: $I("policy.radicalXenophobia.desc"),
-        prices: [{ name: "culture", val: 1500000 }],
         effects: {
           mausoleumBonus: 1,
           pactsAvailable: 5,
-        },
-        upgrades: {
-          transcendenceUpgrades: ["mausoleum"],
-          policies: ["feedingFrenzy"],
         },
         calculateEffects: function (self, game) {
           self.effects["pactsAvailable"] = 5;
@@ -1280,88 +790,51 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           }
           game.updateCaches();
         },
-        unlocks: {
-          pacts: [
-            "pactOfCleansing",
-            "pactOfDestruction",
-            "pactOfExtermination",
-            "pactOfPurity",
-            "pactOfChronicler",
-            "pactOfArcane",
-          ],
-        },
         unlocked: false,
         blocked: false,
-        blocks: ["transkittenism", "necrocracy"],
       },
       //----------------    Foreign Policy --------------------
       {
         name: "diplomacy",
-        label: $I("policy.diplomacy.label"),
-        description: $I("policy.diplomacy.desc"),
-        prices: [{ name: "culture", val: 1600 }],
         effects: {
           tradeCatpowerDiscount: 5,
         },
         unlocked: false,
-        unlocks: {
-          policies: ["knowledgeSharing", "culturalExchange"],
-        },
         blocked: false,
-        blocks: ["isolationism"],
       },
       {
         name: "isolationism",
-        label: $I("policy.isolationism.label"),
-        description: $I("policy.isolationism.desc"),
-        prices: [{ name: "culture", val: 1600 }],
         effects: {
           tradeGoldDiscount: 1,
         },
         unlocked: false,
-        unlocks: {
-          policies: ["bigStickPolicy", "cityOnAHill"],
-        },
         blocked: false,
-        blocks: ["diplomacy"],
       },
       {
         name: "zebraRelationsAppeasement",
-        label: $I("policy.zebraRelationsAppeasement.label"),
-        description: $I("policy.zebraRelationsAppeasement.desc"),
-        prices: [{ name: "culture", val: 5000 }],
         effects: {
           goldPolicyRatio: -0.05,
           zebraRelationModifier: 15,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["zebraRelationsBellicosity"],
       },
       {
         name: "zebraRelationsBellicosity",
-        label: $I("policy.zebraRelationsBellicosity.label"),
-        description: $I("policy.zebraRelationsBellicosity.desc"),
-        prices: [{ name: "culture", val: 5000 }],
         effects: {
           nonZebraRelationModifier: 5,
           zebraRelationModifier: -10,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["zebraRelationsAppeasement"],
       },
       {
         name: "knowledgeSharing",
-        label: $I("policy.knowledgeSharing.label"),
-        description: $I("policy.knowledgeSharing.desc"),
-        prices: [{ name: "culture", val: 4000 }],
         effects: {
           sciencePolicyRatio: 0.05,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["culturalExchange"],
         evaluateLocks: function (game) {
           return (
             game.science.getPolicy("diplomacy").researched &&
@@ -1371,15 +844,11 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "culturalExchange",
-        label: $I("policy.culturalExchange.label"),
-        description: $I("policy.culturalExchange.desc"),
-        prices: [{ name: "culture", val: 4000 }],
         effects: {
           culturePolicyRatio: 0.05,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["knowledgeSharing"],
         evaluateLocks: function (game) {
           return (
             game.science.getPolicy("diplomacy").researched &&
@@ -1389,15 +858,11 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "bigStickPolicy",
-        label: $I("policy.bigStickPolicy.label"),
-        description: $I("policy.bigStickPolicy.desc"),
-        prices: [{ name: "culture", val: 4000 }],
         effects: {
           embassyCostReduction: 0.15,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["cityOnAHill"],
         evaluateLocks: function (game) {
           return (
             game.science.getPolicy("isolationism").researched &&
@@ -1408,15 +873,11 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "cityOnAHill",
-        label: $I("policy.cityOnAHill.label"),
-        description: $I("policy.cityOnAHill.desc"),
-        prices: [{ name: "culture", val: 4000 }],
         effects: {
           onAHillCultureCap: 0.05,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["bigStickPolicy"],
         evaluateLocks: function (game) {
           return (
             game.science.getPolicy("isolationism").researched &&
@@ -1426,34 +887,22 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "outerSpaceTreaty",
-        label: $I("policy.outerSpaceTreaty.label"),
-        description: $I("policy.outerSpaceTreaty.desc"),
-        prices: [{ name: "culture", val: 10000 }],
         effects: {
           globalRelationsBonus: 10,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["militarizeSpace"],
         evaluateLocks: function (game) {
           return game.space.getBuilding("sattelite").val > 0;
         },
       },
       {
         name: "militarizeSpace",
-        label: $I("policy.militarizeSpace.label"),
-        description: $I("policy.militarizeSpace.desc"),
-        prices: [{ name: "culture", val: 10000 }],
         effects: {
           satelliteSynergyBonus: 0.1,
         },
         unlocked: false,
-        upgrades: {
-          spaceBuilding: ["sattelite"],
-          buildings: ["observatory"],
-        },
         blocked: false,
-        blocks: ["outerSpaceTreaty"],
         evaluateLocks: function (game) {
           return (
             game.space.getBuilding("sattelite").val > 0 &&
@@ -1463,9 +912,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "lizardRelationsEcologists",
-        label: $I("policy.lizardRelationsEcologists.label"),
-        description: $I("policy.lizardRelationsEcologists.desc"),
-        prices: [{ name: "culture", val: 2100 }],
         effects: {
           cathPollutionRatio: -0.05,
           solarFarmRatio: 0,
@@ -1474,10 +920,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["lizardRelationsPriests", "lizardRelationsDiplomats"],
-        upgrades: {
-          buildings: ["magneto"],
-        },
         /*calculateEffects: function(self,game){
 			var cathPollution = Math.floor(game.bld.cathPollution);
 			if (cathPollution < 0.5e9) {
@@ -1497,9 +939,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "lizardRelationsPriests",
-        label: $I("policy.lizardRelationsPriests.label"),
-        description: $I("policy.lizardRelationsPriests.desc"),
-        prices: [{ name: "culture", val: 2100 }],
         effects: {
           cultureFromManuscripts: -0.25,
           faithFromManuscripts: 1,
@@ -1507,7 +946,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["lizardRelationsEcologists", "lizardRelationsDiplomats"],
         calculateEffects: function (self, game) {
           game.science.unlockRelations(); //Hack: Check relations by being upgraded by diplomacy and on load
         },
@@ -1517,69 +955,39 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "lizardRelationsDiplomats",
-        label: $I("policy.lizardRelationsDiplomats.label"),
-        description: $I("policy.lizardRelationsDiplomats.desc"),
-        prices: [{ name: "culture", val: 2100 }],
         effects: {
           neutralRaceEmbassyStanding: 0.001,
         },
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["lizardRelationsEcologists", "lizardRelationsPriests"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("lizards", 20);
         },
       },
       {
         name: "sharkRelationsScribes",
-        label: $I("policy.sharkRelationsScribes.label"),
-        description: $I("policy.sharkRelationsScribes.desc"),
-        prices: [{ name: "culture", val: 2200 }],
         //effects: see DiplomacyManager#updateSharkScribes
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["sharkRelationsMerchants", "sharkRelationsBotanists"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("sharks", 20);
         },
       },
       {
         name: "sharkRelationsMerchants",
-        label: $I("policy.sharkRelationsMerchants.label"),
-        description: $I("policy.sharkRelationsMerchants.desc"),
-        prices: [{ name: "culture", val: 2200 }],
         //effects: {}, //See DiplomacyManager#calculateTradeBonusFromPolicies
         lastCalculatedBonus: -1,
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["sharkRelationsScribes", "sharkRelationsBotanists"],
-        calculateEffects: function (self, game) {
-          //The operation of recalculating the bonus isn't that heavy, so force-recalculate whenever we update the description.
-          game.diplomacy.calculateTradeBonusFromPolicies(
-            "sharks" /*this argument doesn't actually matter*/,
-            game,
-          );
-          self.description =
-            $I("policy.sharkRelationsMerchants.desc") +
-            "<br>" +
-            $I("policy.sharkRelationsMerchants.currentBonus", [
-              "+" +
-                game.toDisplayPercentage(self.lastCalculatedBonus, 0, false) +
-                "%",
-            ]);
-        },
         evaluateLocks: function (game) {
           return game.science.checkRelation("sharks", 20);
         },
       },
       {
         name: "sharkRelationsBotanists",
-        label: $I("policy.sharkRelationsBotanists.label"),
-        description: $I("policy.sharkRelationsBotanists.desc"),
-        prices: [{ name: "culture", val: 2200 }],
         effects: {
           refinePolicyRatio: 0.25,
           biolabEnergyRatio: -0.75,
@@ -1590,7 +998,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["sharkRelationsScribes", "sharkRelationsMerchants"],
         calculateEffects: function (self, game) {
           if (game.ironWill) {
             self.effects["refinePolicyRatio"] = 0;
@@ -1600,107 +1007,72 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
             self.effects["woodRatio"] = 0;
           }
         },
-        upgrades: {
-          buildings: ["biolab", "brewery"],
-        },
         evaluateLocks: function (game) {
           return game.science.checkRelation("sharks", 20);
         },
       },
       {
         name: "griffinRelationsMetallurgists",
-        label: $I("policy.griffinRelationsMetallurgists.label"),
-        description: $I("policy.griffinRelationsMetallurgists.desc"),
-        prices: [{ name: "culture", val: 16000 }],
         effects: {
           calcinerSteelRatioBonus: 0.15,
         },
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["griffinRelationsMachinists", "griffinRelationsScouts"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("griffins", 20);
         },
       },
       {
         name: "griffinRelationsScouts",
-        label: $I("policy.griffinRelationsScouts.label"),
-        description: $I("policy.griffinRelationsScouts.desc"),
-        prices: [{ name: "culture", val: 16000 }],
         effects: {
           hunterRatio: 0.5,
         },
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["griffinRelationsMachinists", "griffinRelationsMetallurgists"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("griffins", 20);
         },
       },
       {
         name: "griffinRelationsMachinists",
-        label: $I("policy.griffinRelationsMachinists.label"),
-        description: $I("policy.griffinRelationsMachinists.desc"),
-        prices: [{ name: "culture", val: 16000 }],
         effects: {
           magnetoBoostBonusPolicy: 0.005,
         },
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["griffinRelationsMetallurgists", "griffinRelationsScouts"],
-        upgrades: {
-          buildings: ["steamworks"],
-        },
         evaluateLocks: function (game) {
           return game.science.checkRelation("griffins", 20);
         },
       },
       {
         name: "nagaRelationsMasons",
-        label: $I("policy.nagaRelationsMasons.label"),
-        description: $I("policy.nagaRelationsMasons.desc"),
-        prices: [{ name: "culture", val: 8000 }],
         effects: {
           quarrySlabCraftBonus: 0.025,
         },
         unlocked: false,
         blocked: false,
         isRelation: true,
-        upgrades: {
-          buildings: ["quarry"],
-        },
-        blocks: ["nagaRelationsCultists", "nagaRelationsArchitects"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("nagas", 20);
         },
       },
       {
         name: "nagaRelationsCultists",
-        label: $I("policy.nagaRelationsCultists.label"),
-        description: $I("policy.nagaRelationsCultists.desc"),
-        prices: [{ name: "culture", val: 8000 }],
         effects: {
           zigguratTempleEffectPolicy: 0.1,
         },
         unlocked: false,
         blocked: false,
         isRelation: true,
-        upgrades: {
-          buildings: ["ziggurat"],
-        },
-        blocks: ["nagaRelationsMasons", "nagaRelationsArchitects"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("nagas", 20);
         },
       },
       {
         name: "nagaRelationsArchitects",
-        label: $I("policy.nagaRelationsArchitects.label"),
-        description: $I("policy.nagaRelationsArchitects.desc"),
-        prices: [{ name: "culture", val: 8000 }],
         effects: {
           nagaBlueprintTradeChance: 0,
           blueprintCraftRatio: 0,
@@ -1708,7 +1080,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["nagaRelationsMasons", "nagaRelationsCultists"],
         calculateEffects: function (self, game) {
           const nagaEmbassies = game.diplomacy.get("nagas").embassyLevel;
           self.effects["nagaBlueprintTradeChance"] = Math.min(
@@ -1727,9 +1098,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "spiderRelationsGeologists",
-        label: $I("policy.spiderRelationsGeologists.label"),
-        description: $I("policy.spiderRelationsGeologists.desc"),
-        prices: [{ name: "culture", val: 20000 }],
         effects: {
           mineralsPolicyRatio: 0,
           coalPolicyRatio: 0,
@@ -1738,7 +1106,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["spiderRelationsChemists", "spiderRelationsPaleontologists"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("spiders", 10);
         },
@@ -1752,14 +1119,10 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "spiderRelationsChemists",
-        label: $I("policy.spiderRelationsChemists.label"),
-        description: $I("policy.spiderRelationsChemists.desc"),
-        prices: [{ name: "culture", val: 20000 }],
         //Spiders now trade Kerosene
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["spiderRelationsGeologists", "spiderRelationsPaleontologists"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("spiders", 10);
         },
@@ -1787,9 +1150,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "spiderRelationsPaleontologists",
-        label: $I("policy.spiderRelationsPaleontologists.label"),
-        description: $I("policy.spiderRelationsPaleontologists.desc"),
-        prices: [{ name: "culture", val: 20000 }],
         effects: {
           mintIvoryRatio: 0.15,
           oilPolicyRatio: 0.1,
@@ -1797,16 +1157,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["spiderRelationsChemists", "spiderRelationsGeologists"],
         evaluateLocks: function (game) {
           return game.science.checkRelation("spiders", 10);
         },
       },
       {
         name: "dragonRelationsPhysicists",
-        label: $I("policy.dragonRelationsPhysicists.label"),
-        description: $I("policy.dragonRelationsPhysicists.desc"),
-        prices: [{ name: "culture", val: 30000 }],
         effects: {
           reactorEnergyRatio: 0.25,
           harborLimitRatioPolicy: 0.05,
@@ -1814,19 +1170,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["dragonRelationsAstrologers", "dragonRelationsDynamicists"],
-        upgrades: {
-          buildings: ["harbor"],
-        },
         evaluateLocks: function (game) {
           return game.science.checkRelation("dragons", 10);
         },
       },
       {
         name: "dragonRelationsAstrologers",
-        label: $I("policy.dragonRelationsAstrologers.label"),
-        description: $I("policy.dragonRelationsAstrologers.desc"),
-        prices: [{ name: "culture", val: 30000 }],
         effects: {
           starEventChance: 0.004,
           starchartPolicyRatio: 0.03,
@@ -1834,7 +1183,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["dragonRelationsPhysicists", "dragonRelationsDynamicists"],
         calculateEffects: function (self, game) {
           const cycle = game.calendar.cycleYear + 1;
           self.effects["starEventChance"] = cycle * 0.004;
@@ -1846,9 +1194,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "dragonRelationsDynamicists",
-        label: $I("policy.dragonRelationsDynamicists.label"),
-        description: $I("policy.dragonRelationsDynamicists.desc"),
-        prices: [{ name: "culture", val: 30000 }],
         effects: {
           tradeCatpowerDiscount: 5,
           huntCatpowerDiscount: 10,
@@ -1857,7 +1202,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
         isRelation: true,
-        blocks: ["dragonRelationsPhysicists", "dragonRelationsAstrologers"],
         calculateEffects: function (_self, _game) {},
         evaluateLocks: function (game) {
           return game.science.checkRelation("dragons", 10);
@@ -1866,181 +1210,112 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       //----------------   Philosophy   --------------------
       {
         name: "stoicism",
-        label: $I("policy.stoicism.label"),
-        description: $I("policy.stoicism.desc"),
-        prices: [{ name: "culture", val: 2500 }],
         effects: {
           luxuryDemandRatio: -0.5,
           breweryConsumptionRatio: -0.25,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["epicurianism"],
-        unlocks: {
-          policies: ["rationality", "mysticism", "rationing", "frugality"],
-        },
-        upgrades: {
-          buildings: ["brewery"],
-        },
       },
       {
         name: "epicurianism",
-        label: $I("policy.epicurianism.label"),
-        description: $I("policy.epicurianism.desc"),
-        prices: [{ name: "culture", val: 2500 }],
         effects: {
           luxuryHappinessBonus: 1,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["stoicism"],
-        unlocks: {
-          policies: ["rationality", "mysticism", "carnivale", "extravagance"],
-        },
       },
       {
         name: "carnivale",
-        label: $I("policy.carnivale.label"),
-        description: $I("policy.carnivale.desc"),
-        prices: [{ name: "culture", val: 3500 }],
         effects: {
           festivalArrivalRatio: 0.3,
           festivalLuxuryConsumptionRatio: 0.3,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["extravagance"],
       },
       {
         name: "extravagance",
-        label: $I("policy.extravagance.label"),
-        description: $I("policy.extravagance.desc"),
-        prices: [{ name: "culture", val: 3500 }],
         effects: {
           luxuryDemandRatio: 2,
           consumableLuxuryHappiness: 5,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["carnivale"],
       },
       {
         name: "rationing",
-        label: $I("policy.rationing.label"),
-        description: $I("policy.rationing.desc"),
-        prices: [{ name: "culture", val: 3500 }],
         effects: {
           hapinnessConsumptionRatio: -0.1,
           hunterRatio: 0.1,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["frugality"],
       },
       {
         name: "frugality",
-        label: $I("policy.frugality.label"),
-        description: $I("policy.frugality.desc"),
-        prices: [{ name: "culture", val: 3500 }],
         effects: {
           mintRatio: 0.1,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["rationing"],
-        upgrades: {
-          buildings: ["mint"],
-        },
       },
       {
         name: "rationality",
-        label: $I("policy.rationality.label"),
-        description: $I("policy.rationality.desc"),
-        prices: [{ name: "culture", val: 3000 }],
         effects: {
           sciencePolicyRatio: 0.05,
           ironPolicyRatio: 0.05,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["mysticism"],
       },
       {
         name: "mysticism",
-        label: $I("policy.mysticism.label"),
-        description: $I("policy.mysticism.desc"),
-        prices: [{ name: "culture", val: 3000 }],
         effects: {
           culturePolicyRatio: 0.05,
           faithPolicyRatio: 0.05,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["rationality"],
       },
       //----------------   Environmental Policy   --------------------
       {
         name: "stripMining",
-        label: $I("policy.stripMining.label"),
-        description: $I("policy.stripMining.desc"),
-        prices: [{ name: "science", val: 2000 }],
         effects: {
           environmentUnhappiness: -2,
           mineralsPolicyRatio: 0.3,
           cathPollutionRatio: 0.05,
         },
         unlocked: false,
-        unlocks: {
-          policies: ["sustainability", "fullIndustrialization"],
-        },
         blocked: false,
-        blocks: ["clearCutting", "environmentalism"],
       },
       {
         name: "clearCutting",
-        label: $I("policy.clearCutting.label"),
-        description: $I("policy.clearCutting.desc"),
-        prices: [{ name: "science", val: 2000 }],
         effects: {
           environmentUnhappiness: -2,
           woodPolicyRatio: 0.3,
           cathPollutionRatio: 0.05,
         },
         unlocked: false,
-        unlocks: {
-          policies: ["sustainability", "fullIndustrialization"],
-        },
         blocked: false,
-        blocks: ["stripMining", "environmentalism"],
       },
       {
         name: "environmentalism",
-        label: $I("policy.environmentalism.label"),
-        description: $I("policy.environmentalism.desc"),
-        prices: [{ name: "culture", val: 2000 }],
         effects: {
           environmentHappinessBonus: 3,
           cathPollutionRatio: -0.05,
         },
         unlocked: false,
-        unlocks: {
-          policies: ["conservation", "openWoodlands"],
-        },
         blocked: false,
-        blocks: ["stripMining", "clearCutting"],
       },
       {
         name: "sustainability",
-        label: $I("policy.sustainability.label"),
-        description: $I("policy.sustainability.desc"),
-        prices: [{ name: "culture", val: 10000 }],
         effects: {
           environmentHappinessBonus: 5,
           cathPollutionRatio: -0.05,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["fullIndustrialization"],
         evaluateLocks: function (game) {
           return (
             (game.science.getPolicy("stripMining").researched ||
@@ -2051,19 +1326,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "fullIndustrialization",
-        label: $I("policy.fullIndustrialization.label"),
-        description: $I("policy.fullIndustrialization.desc"),
-        prices: [{ name: "culture", val: 10000 }],
-        upgrades: {
-          buildings: ["factory"],
-        },
         effects: {
           environmentFactoryCraftBonus: 0.05,
           cathPollutionRatio: 0.05,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["sustainability"],
         evaluateLocks: function (game) {
           return (
             (game.science.getPolicy("stripMining").researched ||
@@ -2074,16 +1342,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "conservation",
-        label: $I("policy.conservation.label"),
-        description: $I("policy.conservation.desc"),
-        prices: [{ name: "culture", val: 10000 }],
         effects: {
           environmentHappinessBonus: 5,
           cathPollutionRatio: -0.05,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["openWoodlands"],
         evaluateLocks: function (game) {
           return (
             game.science.getPolicy("environmentalism").researched &&
@@ -2093,9 +1357,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
       {
         name: "openWoodlands",
-        label: $I("policy.openWoodlands.label"),
-        description: $I("policy.openWoodlands.desc"),
-        prices: [{ name: "culture", val: 10000 }],
         effects: {
           mineralsPolicyRatio: 0.125,
           woodPolicyRatio: 0.125,
@@ -2103,7 +1364,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["conservation"],
         evaluateLocks: function (game) {
           return (
             game.science.getPolicy("environmentalism").researched &&
@@ -2117,29 +1377,16 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     },*/
       {
         name: "cryochamberExtraction",
-        label: $I("policy.cryochamberExtraction.label"),
-        description: $I("policy.cryochamberExtraction.desc"),
-        prices: [{ name: "manpower", val: 10000 }],
         unlocked: false,
         blocked: false,
-        blocks: ["terraformingInsight"],
-        onResearch: function (game) {
-          //single use policy
-          game.time.getVSU("usedCryochambers").val += 1;
-          game.time.getVSU("usedCryochambers").on += 1;
-        },
       },
       {
         name: "terraformingInsight",
-        label: $I("policy.terraformingInsight.label"),
-        description: $I("policy.terraformingInsight.desc"),
-        prices: [{ name: "manpower", val: 10000 }],
         effects: {
           terraformingMaxKittensRatio: 0.1,
         },
         unlocked: false,
         blocked: false,
-        blocks: ["cryochamberExtraction"],
       } /*{
         name: "spaceBasedTerraforming",
         label: $I("policy.spaceBasedTerraforming.label"),
@@ -2170,9 +1417,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       //---------------- Pact-related Policies --------------------
       {
         name: "siphoning",
-        label: $I("policy.siphoning.label"),
-        description: $I("policy.siphoning.desc"),
-        prices: [{ name: "necrocorn", val: 1 }],
         effects: {
           smallDebtPunishmentExemption: 5,
           repayDebtOnNecrocornGeneration: 1,
@@ -2192,13 +1436,9 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["feedingFrenzy", "upfrontPayment"],
       },
       {
         name: "feedingFrenzy",
-        label: $I("policy.feedingFrenzy.label"),
-        description: $I("policy.feedingFrenzy.desc"),
-        prices: [{ name: "necrocorn", val: 1 }],
         effects: {
           feedEldersEfficiencyRatio: 0, //Feeding Levis gives more energy per unit necrocorn spent
           necrocornCorruptionInterference: -0.1, //Reduce necrocorn income
@@ -2228,13 +1468,9 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         },
         unlocked: false,
         blocked: false,
-        blocks: ["siphoning", "upfrontPayment"],
       },
       {
         name: "upfrontPayment",
-        label: $I("policy.upfrontPayment.label"),
-        description: $I("policy.upfrontPayment.desc"),
-        prices: [{ name: "necrocorn", val: 1 }],
         effects: {
           pactNecrocornConsumption: 5e-5, //This should be a 10% reduction to Pact upkeep
           pactNecrocornUpfrontCost: 2,
@@ -2243,33 +1479,6 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         calculateEffects: function (self, game) {
           if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
             self.unlocked = false;
-            return;
-          }
-          this.description = $I("policy.upfrontPayment.desc");
-          //Add a warning to the description
-          if (!self.researched) {
-            if (game.religion.getPact("fractured").on) {
-              this.description +=
-                '<br><span class="genericWarning">' +
-                $I("policy.upfrontPayment.fractured") +
-                "</span>";
-            } else if (game.religion.pactsManager.necrocornDeficit) {
-              this.description +=
-                '<br><span class="genericWarning">' +
-                $I("policy.upfrontPayment.warning") +
-                "</span>";
-            }
-          }
-
-          if (!self.upgrades) {
-            //This will happen only once.
-            //Set upgrades table to include ALL Pacts in the game.
-            //This way, it'll automatically include new Pacts added by any future updates!
-            self.upgrades = {
-              pacts: game.religion.pactsManager.pacts.map(function (pactMeta) {
-                return pactMeta.name;
-              }),
-            };
           }
         },
         evaluateLocks: function (game) {
@@ -2279,22 +1488,8 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
             game.religion.getZU("marker").val
           );
         },
-        onResearch: function (game) {
-          //Upon purchasing this policy, the player must immediately pay the upfront cost for all active Pacts.
-          const requiredPayment =
-            this.effects["pactNecrocornUpfrontCost"] *
-            game.religion.pactsManager.countActivePacts();
-          if (requiredPayment > 0) {
-            game.resPool.addResEvent("necrocorn", -requiredPayment);
-            game.msg(
-              $I("policy.upfrontPayment.payment.complete", [requiredPayment]),
-            );
-          }
-        },
-        upgrades: null, //To be initialized later
         unlocked: false,
         blocked: false,
-        blocks: ["siphoning", "feedingFrenzy"],
       },
     ]);
 
@@ -2338,6 +1533,52 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
       },
     });
     this.setEffectsCachedExisting();
+
+    subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
+    subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
+    subscribe(
+      "religion/transcendenceUpgradeChanged",
+      this.onTranscendenceUpgradeChanged.bind(this),
+    );
+  }
+
+  onPolicyResearched(name) {
+    const policies = policySensitivePolicies[name];
+    if (!policies) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const policyName of policies) {
+      const policy = this.getPolicy(policyName);
+      policy.calculateEffects(policy, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onBuildingChanged(name) {
+    const policies = buildingSensitivePolicies[name];
+    if (!policies) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const policyName of policies) {
+      const policy = this.getPolicy(policyName);
+      policy.calculateEffects(policy, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onTranscendenceUpgradeChanged(name) {
+    const policies = transcendenceUpgradeSensitivePolicies[name];
+    if (!policies) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const policyName of policies) {
+      const policy = this.getPolicy(policyName);
+      policy.calculateEffects(policy, this.game);
+    }
+    this.game.updateCaches();
   }
 
   get(techName) {
@@ -2376,7 +1617,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
   }
 
   getPrices(tech) {
-    const prices = tech.prices;
+    const prices = TechData.getPrices(tech.name);
 
     let prices_result = $.extend(true, [], prices); // Create a new array to keep original values
     prices_result = this.game.village.getEffectLeader(
@@ -2506,7 +1747,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         continue;
       }
 
-      this.game.unlock(policy.unlocks);
+      this.game.unlock(PolicyData.getUnlocks(policy.name));
     }
   }
 
@@ -2520,7 +1761,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     for (const i in this.policies) {
       const policy = this.policies[i];
       policy.unlocked = true;
-      this.game.unlock(policy.unlocks);
+      this.game.unlock(PolicyData.getUnlocks(policy.name));
     }
 
     this.game.msg("All techs are unlocked!");

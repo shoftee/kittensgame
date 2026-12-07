@@ -24,7 +24,7 @@ export function createFakeGame(overrides = {}) {
     opts: { batchSize: 10, noConfirm: true, highlightUnavailable: false },
     devMode: false,
     science: {
-      get: jest.fn(() => ({ researched: true })),
+      get: jest.fn((name) => ({ name, researched: true })),
       getPolicy: jest.fn(() => ({ researched: false, effects: {} })),
     },
     workshop: {

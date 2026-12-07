@@ -24,14 +24,12 @@ export abstract class MetadataBtnController<
     return model.metadata.totalEffectsCached;
   }
 
-  getDescription(model: M): string {
-    const description = model.metadata.description;
-    return typeof description != "undefined" ? description : "";
+  getDescription(model: M): string | undefined {
+    return model.metadata.description;
   }
 
-  getFlavor(model: M): string {
-    const flavor = model.metadata.flavor;
-    return typeof flavor != "undefined" ? flavor : "";
+  getFlavor(model: M): string | undefined {
+    return model.metadata.flavor;
   }
 
   updateVisible(model: M): void {

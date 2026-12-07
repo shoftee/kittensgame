@@ -1,9 +1,50 @@
 // @ts-check
+const buildingSensitiveVoidUpgrades = {
+  chronosphere: ["cryochambers"],
+};
+
+const transcendenceUpgradeSensitiveChronoforgeUpgrades = {
+  blazar: ["temporalImpedance", "temporalPress"],
+};
+
+const zigguratUpgradeSensitiveChronoforgeUpgrades = {
+  blackPyramid: ["temporalImpedance"],
+};
+
+const chronoforgeUpgradeSensitiveChronoforgeUpgrades = {
+  timeBoiler: ["blastFurnace"],
+  temporalAccelerator: ["temporalImpedance"],
+};
+
+const challengeSensitiveChronoforgeUpgrades = {
+  "1000Years": ["temporalPress"],
+};
+
 class TimeManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();
 
     this.game = game;
+
+    subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
+    subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
+    subscribe(
+      "religion/transcendenceUpgradeChanged",
+      this.onTranscendenceUpgradeChanged.bind(this),
+    );
+    subscribe(
+      "religion/zigguratUpgradeChanged",
+      this.onZigguratUpgradeChanged.bind(this),
+    );
+    subscribe(
+      "time/chronoforgeUpgradeChanged",
+      this.onChronoforgeUpgradeChanged.bind(this),
+    );
+    subscribe(
+      "challenges/challengeChanged",
+      this.onChallengeChanged.bind(this),
+    );
+
     this.testShatter = 0; //0 is current function call, 1 is shatterInGroupCycles, 2 is shatterInCycles (deprecated)
     /*
      * Amount of years skipped by CF time jumps
@@ -117,9 +158,6 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
           heatMaxExpansion: 10,
           energyConsumption: 1,
         },
-        upgrades: {
-          chronoforge: ["blastFurnace"],
-        },
         // TODO Actually "action" is almost always just updating effects (unclear from the name), better separate the 2 concerns: update effects (can be done several times per tick) and perform specific action (only once per tick!)
         // TODO Separation of concerns currently done only for AI Core, Time Boilers and Hydroponics (REQUIRED by non-proportional effect!), will be systematized later
         updateEffects: function (self, _game) {
@@ -184,9 +222,6 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
           game.time.testShatter = self.isAutomationEnabled ? 1 : 0;
         },
         isAutomationEnabled: null,
-        upgrades: {
-          chronoforge: ["temporalImpedance"],
-        },
         unlocked: true,
       },
       {
@@ -283,9 +318,6 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
         effects: {
           maxKittens: 1,
         },
-        upgrades: {
-          voidSpace: ["cryochambers"],
-        },
         calculateEffects: function (self, game) {
           self.limitBuild =
             game.bld.get("chronosphere").on +
@@ -339,9 +371,6 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
         effects: {
           umbraBoostRatio: 0.1,
           globalResourceRatio: 0.02,
-        },
-        upgrades: {
-          spaceBuilding: ["hrHarvester"],
         },
         unlocked: false,
       },
@@ -408,6 +437,82 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.registerMeta("stackable", this.voidspaceUpgrades, null);
     this.setEffectsCachedExisting();
     this.queue = new classes.queue.manager(game);
+  }
+
+  onPolicyResearched(name) {
+    if (name !== "cryochamberExtraction") {
+      return;
+    }
+    //single use policy
+    const usedCryochambers = this.getVSU("usedCryochambers");
+    usedCryochambers.val += 1;
+    usedCryochambers.on += 1;
+  }
+
+  onBuildingChanged(name) {
+    const voidUpgrades = buildingSensitiveVoidUpgrades[name];
+    if (!voidUpgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of voidUpgrades) {
+      const upgrade = this.getVSU(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onTranscendenceUpgradeChanged(name) {
+    const chronoUpgrades =
+      transcendenceUpgradeSensitiveChronoforgeUpgrades[name];
+    if (!chronoUpgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of chronoUpgrades) {
+      const upgrade = this.getCFU(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onZigguratUpgradeChanged(name) {
+    const chronoUpgrades = zigguratUpgradeSensitiveChronoforgeUpgrades[name];
+    if (!chronoUpgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of chronoUpgrades) {
+      const upgrade = this.getCFU(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onChronoforgeUpgradeChanged(name) {
+    const chronoUpgrades = chronoforgeUpgradeSensitiveChronoforgeUpgrades[name];
+    if (!chronoUpgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of chronoUpgrades) {
+      const upgrade = this.getCFU(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
+    }
+    this.game.updateCaches();
+  }
+
+  onChallengeChanged(name) {
+    const chronoUpgrades = challengeSensitiveChronoforgeUpgrades[name];
+    if (!chronoUpgrades) {
+      return;
+    }
+    this.game.updateCaches();
+    for (const upgradeName of chronoUpgrades) {
+      const upgrade = this.getCFU(upgradeName);
+      upgrade.calculateEffects(upgrade, this.game);
+    }
+    this.game.updateCaches();
   }
 
   save(saveData) {

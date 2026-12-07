@@ -230,20 +230,25 @@ describe("classes.managers.ChallengesManager", () => {
     expect(atheism.effects.manpowerMaxChallenge).toBe(0);
   });
 
-  it("1000Years calculateEffects swaps values and applies its upgrades", () => {
+  it("1000Years calculateEffects swaps values and publishes its change", () => {
     const game = newGame();
     const sut = newManager(game);
     const years = sut.getChallenge("1000Years");
+    const changed = [];
+    const handle = subscribe("challenges/challengeChanged", (name) =>
+      changed.push(name),
+    );
 
     years.active = true;
     years.calculateEffects(years, game);
+    unsubscribe(handle);
     expect(years.effects.shatterCostReduction).toBe(0);
     expect(years.effects.shatterCostIncreaseChallenge).toBeCloseTo(0.5);
     expect(years.effects.shatterVoidCost).toBeCloseTo(0.4);
     expect(years.effects.temporalPressCap).toBe(0);
     expect(years.effects.heatEfficiency).toBe(0);
     expect(years.effects.heatCompression).toBe(0);
-    expect(game.upgrade).toHaveBeenCalledWith(years.upgrades);
+    expect(changed).toEqual(["1000Years"]);
 
     years.active = false;
     years.calculateEffects(years, game);
@@ -259,14 +264,19 @@ describe("classes.managers.ChallengesManager", () => {
     const game = newGame();
     const sut = newManager(game);
     const blackSky = sut.getChallenge("blackSky");
+    const changed = [];
+    const handle = subscribe("challenges/challengeChanged", (name) =>
+      changed.push(name),
+    );
 
     blackSky.active = true;
     blackSky.on = 4;
     blackSky.calculateEffects(blackSky, game);
+    unsubscribe(handle);
     expect(blackSky.effects.corruptionBoostRatioChallenge).toBe(0);
     expect(blackSky.effects.bskSattelitePenalty).toBeCloseTo(0.4);
     expect(game.bld.getBuildingExt("calciner").meta.priceRules).toBe(true);
-    expect(game.upgrade).toHaveBeenCalledWith(blackSky.upgrades);
+    expect(changed).toEqual(["blackSky"]);
 
     game.ironWill = true;
     blackSky.calculateEffects(blackSky, game);
