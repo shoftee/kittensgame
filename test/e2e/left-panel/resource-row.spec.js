@@ -3,13 +3,12 @@
 // here (real clicks, the table's gear toggle, live game data); all pure
 // rendering branches are unit-tested in test/w-resource-row.test.js.
 const { test, expect } = require("@playwright/test");
-const { loadGame } = require("../helpers");
+const { loadGame, overrideGameEffects, tick } = require("../helpers");
 
 const row = (page, name) => page.locator(".res-row.resource_" + name).first();
 
-// Give a resource real per-tick production via catnip fields, raise the cap
-// naturally (barns, like bld.devAddStorage: val AND on), then re-cache.
 async function showResource(page, name) {
+  await page.evaluate(overrideGameEffects, { [`${name}Max`]: 255000 });
   await page.evaluate((name) => {
     const res = game.resPool.get(name);
     res.unlocked = true;
@@ -17,42 +16,34 @@ async function showResource(page, name) {
     const field = game.bld.get("field");
     field.val = 5;
     field.on = 5;
-    game.bld.get("barn").val += 50;
-    game.bld.get("barn").on += 50;
-    game.calculateAllEffects();
-    game.updateCaches();
-    game.render();
   }, name);
+  await page.evaluate(tick);
 }
 
 test.describe("row visibility", () => {
   test("a fresh game starts with an empty resource list", async ({ page }) => {
     await loadGame(page);
 
-    // No resource rows render at the start (nothing is unlocked/visible yet).
     await expect(page.locator(".res-table [role='row']")).toHaveCount(0);
   });
 
-  test("gathering catnip makes the catnip row appear", async ({ page }) => {
+  test("gathering first catnip makes the catnip row appear", async ({
+    page,
+  }) => {
     await loadGame(page);
 
-    // Click Gather catnip; catnip reaches >= 1 and unlocks the resource.
     await page
       .locator(".btn")
       .filter({ hasText: "Gather catnip" })
       .first()
       .click();
-    await page.waitForFunction(
-      () => {
-        const c = game.resPool.get("catnip");
-        return c && c.value >= 1;
-      },
-      null,
-      { timeout: 15000 },
-    );
+    await page.waitForFunction(() => {
+      const c = game.resPool.get("catnip");
+      return c && c.value >= 1;
+    }, null);
 
     const catnipRow = page.locator(".res-row.resource_catnip").first();
-    await expect(catnipRow).toBeVisible({ timeout: 15000 });
+    await expect(catnipRow).toBeVisible();
     await expect(catnipRow.locator(".res-cell.resAmount")).not.toBeEmpty();
   });
 
@@ -104,7 +95,6 @@ test.describe("row cells", () => {
     const catnipRow = row(page, "catnip");
     await expect(catnipRow).toBeVisible();
     await expect(catnipRow.locator(".resAmount")).toHaveText(/123/);
-    // 50 barns: 5000 base + 50 * 5000 through the real cap math.
     await expect(catnipRow.locator(".maxRes")).toHaveText("/255K");
   });
 });
@@ -118,7 +108,6 @@ test.describe("edit mode", () => {
       page.locator(".res-row .res-cell input[type='checkbox']"),
     ).toHaveCount(0);
 
-    // Enter edit mode through the table's own gear toggle.
     await page.locator(".res-toolbar.right .link").first().click();
     await expect(
       page.locator(".res-row .res-cell input[type='checkbox']").first(),
@@ -167,19 +156,33 @@ test.describe("edit mode", () => {
 });
 
 test.describe("weather modifier", () => {
-  test("catnip row shows the live weather percentage", async ({ page }) => {
-    await loadGame(page);
-    await showResource(page, "catnip");
-
-    // Catnip has season modifiers, so the weather cell renders a value.
-    // Its gate needs the cached per-tick to be non-zero.
-    await page.evaluate(() => {
-      game.updateResources();
-      game.render();
+  for (const { season, weather, expected, cls } of [
+    { season: 0, weather: "warm", expected: "[+65%]", cls: "positive-weather" },
+    { season: 0, weather: "cold", expected: "[+35%]", cls: "positive-weather" },
+    { season: 1, weather: "warm", expected: "[+15%]", cls: "positive-weather" },
+    { season: 1, weather: "cold", expected: "[-15%]", cls: "negative-weather" },
+    { season: 3, weather: "warm", expected: "[-60%]", cls: "negative-weather" },
+    { season: 3, weather: "cold", expected: "[-90%]", cls: "negative-weather" },
+  ]) {
+    test(`catnip weather cell shows ${expected} in season ${season} ${weather}`, async ({
+      page,
+    }) => {
+      await loadGame(page);
+      await showResource(page, "catnip");
+      await page.evaluate(
+        ({ season, weather }) => {
+          game.calendar.season = season;
+          game.calendar.weather = weather;
+          game.updateResources();
+          game.render();
+        },
+        { season, weather },
+      );
+      const cell = row(page, "catnip").locator(".res-cell").last();
+      await expect(cell).toHaveText(expected);
+      await expect(cell).toHaveClass(new RegExp(cls));
     });
-    const cell = row(page, "catnip").locator(".res-cell").last();
-    await expect(cell).toHaveText(/^[[+-]/); // [+12%] / [-8%] style
-  });
+  }
 
   test("resource without season modifiers renders an empty weather cell", async ({
     page,
@@ -193,9 +196,6 @@ test.describe("weather modifier", () => {
 });
 
 test.describe("per-tick production wiring", () => {
-  // Starchart is uncapped and its production comes only from a satellite's
-  // starchartPerTickBaseSpace, so this exercises the real space-building
-  // effect path end to end.
   test("a satellite gives the starchart row a per-second value", async ({
     page,
   }) => {
@@ -207,10 +207,9 @@ test.describe("per-tick production wiring", () => {
       sattelite.val = 1;
       sattelite.on = 1;
       sattelite.unlocked = true;
-      game.calculateAllEffects();
-      game.updateCaches();
-      game.render();
     });
+    await page.evaluate(tick);
+
     await expect(row(page, "starchart").locator(".resPerTick")).toHaveText(
       /\/s$/,
     );
@@ -218,9 +217,6 @@ test.describe("per-tick production wiring", () => {
 });
 
 test.describe("production tooltip", () => {
-  // The paused game keeps every number in the tooltip frozen; internal pokes
-  // recompute the caches exactly as a tick would (see showResource) without
-  // advancing the clock, so each asserted string is a stable view.
   test("catnip tooltip shows the production stack and a finite to-cap ETA", async ({
     page,
   }) => {
@@ -234,25 +230,15 @@ test.describe("production tooltip", () => {
       game.resPool.get("catnip").value = 100;
       game.opts.paused = true;
       game.isPaused = true;
-      game.calculateAllEffects();
-      game.updateCaches();
-      game.updateResources();
-      game.render();
     });
+    await page.evaluate(tick);
 
     const cell = row(page, "catnip").locator(".res-cell.resPerTick");
     await cell.hover();
     await expect(page.locator("#tooltip")).toBeVisible();
 
-    // Raising the cap through the effect channel the resPool reads (the tick
-    // loop refreshes maxValue from the catnipMax effect) re-derives the ETA
-    // from the poke: deficit 150 / (0.625/tick * 5 tps) = 48s at the probed
-    // 3.13/sec rate; the exact frozen string:
-    await page.evaluate(() => {
-      game.globalEffectsCached["catnipMax"] = 250;
-      game.resPool.update();
-      game.render();
-    });
+    await page.evaluate(overrideGameEffects, { catnipMax: 250 });
+    await page.evaluate(tick);
     await expect(page.locator("#tooltip")).toContainText("To cap: 24s");
   });
 
@@ -263,25 +249,21 @@ test.describe("production tooltip", () => {
     await loadGame(page);
     await showResource(page, "catnip");
     await page.evaluate(() => {
-      // Two smelters consume 0.1 wood + 0.2 minerals per tick; fold that
-      // into a catnip deficit by removing production instead: 0 farmers
-      // and 6 kittens eating 4 catnip/s each outrun the field.
+      game.opts.paused = true;
+      game.isPaused = true;
+
+      // Add kittens to introduce catnip deficit.
       game.village.sim.addKitten();
       for (let i = 0; i < 5; i++) {
         game.village.sim.addKitten();
       }
-      game.opts.paused = true;
-      game.isPaused = true;
-      game.updateCaches();
-      game.updateResources();
-      game.render();
     });
+    await page.evaluate(tick);
 
     const cell = row(page, "catnip").locator(".res-cell.resPerTick");
     await cell.hover();
     await expect(page.locator("#tooltip")).toBeVisible();
 
-    // Net drain with no consumption offset: the tooltip must show "To zero".
     await expect(page.locator("#tooltip")).toContainText("To zero:");
     const perTick = await page.evaluate(() =>
       game.getResourcePerTick("catnip", true),

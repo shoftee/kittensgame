@@ -78,8 +78,6 @@ test("renders the reset breakdown with correct markup", async ({ page }) => {
 
 test("renders non-zero reset payouts", async ({ page }) => {
   await page.evaluate(() => {
-    // Paused: live ticks clamp kittens.value back to the housing cap
-    // (a fresh game has none), which would zero the payout.
     game.isPaused = true;
     game.opts.paused = true;
     game.resPool.get("kittens").value = 100;

@@ -7,6 +7,7 @@ const {
   observeErrors,
   expectNoRealErrors,
   expectConfirmDialog,
+  interceptCoinGecko,
 } = require("../helpers");
 
 // Exact confirmation text from res/i18n/en.json (challendge.btn.confirmation.msg).
@@ -53,18 +54,7 @@ test.describe("Challenges tab", () => {
   let consoleErrors;
 
   test.beforeEach(async ({ page }) => {
-    // Block the hodl bitcoin price request to avoid CORS noise.
-    await page.route(
-      (url) =>
-        url.hostname === "api.coingecko.com" &&
-        url.pathname === "/api/v3/simple/price",
-      (route) =>
-        route.fulfill({
-          contentType: "application/json",
-          body: JSON.stringify({ bitcoin: { usd: 63918 } }),
-        }),
-    );
-
+    await interceptCoinGecko(page);
     consoleErrors = observeErrors(page);
     await loadGame(page);
   });

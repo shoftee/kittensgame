@@ -16,9 +16,6 @@ const fluxParagraph = (page) =>
 const heatParagraph = (page) =>
   timePanel(page).locator("p", { hasText: "Heat" });
 
-// Anchor the label on .btnTitle: the button's own text node. Stackable
-// buttons embed -/+/* job links as SIBLINGS of .btnTitle, so their whole
-// textContent is e.g. "Chronocontrol-+" and a whole-button match fails.
 const upgradeButton = (page, panelTitle, label) =>
   panel(page, panelTitle)
     .locator(".btn.modern")

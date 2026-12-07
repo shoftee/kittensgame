@@ -1,8 +1,4 @@
-// E2E: the craft-button tooltip's unrolled raw-resource price lists (classic
-// ButtonModernHelper.getTooltipHTML on CraftButton). Concrate exercises the
-// single-level unroll; eludium exercises the deep recursion (alloy -> steel ->
-// raw), including a child that is itself craftable and therefore both raw and
-// prefixed. These pin the exact DOM the React port must reproduce.
+// E2E: the workshop craft-button tooltip's unrolled raw-resource price lists.
 const { test, expect } = require("@playwright/test");
 const { setupWorkshopTest, openWorkshopTab } = require("./helpers");
 const { expectNoRealErrors } = require("../helpers");
@@ -29,7 +25,7 @@ async function hoverCraftButton(page, label) {
     .locator(".btn.nosel.modern")
     .filter({ hasText: new RegExp("^" + label + "$") })
     .first();
-  await expect(button).toBeVisible({ timeout: 15000 });
+  await expect(button).toBeVisible();
   await button.hover();
   await expect(page.locator("#tooltip")).toBeVisible();
 }
@@ -46,7 +42,7 @@ test.describe("craft button tooltip", () => {
     expectNoRealErrors(consoleErrors);
   });
 
-  test("concrate: unrolls slab and steel into their raw components", async ({
+  test("concrete: unrolls slab and steel into their raw components", async ({
     page,
   }) => {
     await page.evaluate(() => {
@@ -56,7 +52,7 @@ test.describe("craft button tooltip", () => {
       game.render();
     });
 
-    await hoverCraftButton(page, "^Concrete$");
+    await hoverCraftButton(page, "Concrete");
 
     const inner = tooltipInner(page);
     expect(await inner.locator(".desc").innerHTML()).toBe(
@@ -109,7 +105,7 @@ test.describe("craft button tooltip", () => {
       game.render();
     });
 
-    await hoverCraftButton(page, "^Eludium$");
+    await hoverCraftButton(page, "Eludium");
 
     const inner = tooltipInner(page);
     expect(await inner.locator(".desc").innerHTML()).toBe(

@@ -111,6 +111,47 @@ test.describe("Diplomacy leviathans panel e2e", () => {
     );
   });
 
+  test("shift-clicking the feed button sacrifices a big batch of necrocorns at once", async ({
+    page,
+  }) => {
+    await openTradeForLeviathans(page);
+    await page.evaluate(() => {
+      game.resPool.get("necrocorn").value = 5;
+      game.render();
+    });
+
+    await feedBtn(page).click({ modifiers: ["Shift"] });
+
+    expect(
+      await page.evaluate(() => game.diplomacy.get("leviathans").energy),
+    ).toBe(5);
+    expect(await page.evaluate(() => game.resPool.get("necrocorn").value)).toBe(
+      0,
+    );
+    await expect(elderInfo(page)).toContainText("Energy: 5 / 5");
+  });
+
+  test("ctrl-clicking the feed button sacrifices the configured batch size", async ({
+    page,
+  }) => {
+    await openTradeForLeviathans(page);
+    await page.evaluate(() => {
+      game.opts.batchSize = 2;
+      game.resPool.get("necrocorn").value = 5;
+      game.render();
+    });
+
+    await feedBtn(page).click({ modifiers: ["Control"] });
+
+    expect(
+      await page.evaluate(() => game.diplomacy.get("leviathans").energy),
+    ).toBe(2);
+    expect(await page.evaluate(() => game.resPool.get("necrocorn").value)).toBe(
+      3,
+    );
+    await expect(elderInfo(page)).toContainText("Energy: 2 / 5");
+  });
+
   test("renders the auto-pin button with its label and an unpinned indicator", async ({
     page,
   }) => {

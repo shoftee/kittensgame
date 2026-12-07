@@ -21,7 +21,6 @@ async function openAchievementsPanel(page) {
   await page.waitForFunction(
     () => document.querySelector("a.tab.Achievements") !== null,
     null,
-    { timeout: 10000 },
   );
   const achTabBtn = page.locator("a.tab.Achievements");
   await achTabBtn.click();
@@ -74,7 +73,6 @@ test.describe("Achievements panel e2e", () => {
       const el = document.querySelector(
         ".tabInner.Achievements .achievement-header",
       );
-      // The header node's text excludes the star span child.
       return el.firstChild.textContent;
     });
     expect(header).toBe("Achievements: 1 out of 26");

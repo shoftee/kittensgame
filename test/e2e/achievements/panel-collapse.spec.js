@@ -9,8 +9,6 @@ const {
   expectNoRealErrors,
 } = require("../helpers");
 
-// The panel titles are the classic panel labels (the "Basges" typo is
-// intentional in en.json).
 const achievementsPanel = (page) =>
   page
     .locator(".tabInner.Achievements .panelContainer")
@@ -31,7 +29,6 @@ async function openAchievementsTab(page) {
   await page.waitForFunction(
     () => document.querySelector("a.tab.Achievements") !== null,
     null,
-    { timeout: 10000 },
   );
   await page.locator("a.tab.Achievements").click();
   await expect(page.locator("a.tab.Achievements")).toHaveClass(/activeTab/);
@@ -125,8 +122,6 @@ test.describe("Achievements panel shells e2e", () => {
     await achievementsPanel(page).locator(".toggle").click();
     await expect(achievementsPanel(page).locator(".toggle")).toHaveText("+");
 
-    // A full re-render recreates the tab's panels; the manager's panelData
-    // must restore the collapsed state into the fresh shells.
     await page.evaluate(() => {
       game.render();
     });

@@ -19,7 +19,7 @@ async function setupDiplomacyTest(page) {
 
 async function openTradeTab(page) {
   const tradeTab = page.locator("a.tab.Trade");
-  await expect(tradeTab).toBeVisible({ timeout: 15000 });
+  await expect(tradeTab).toBeVisible();
   await tradeTab.click();
   return tradeTab;
 }
@@ -28,13 +28,10 @@ async function waitForTradeRaceElement(page, selector) {
   await page.waitForFunction(
     (sel) => document.querySelector(`.trade-race ${sel}`) !== null,
     selector,
-    { timeout: 10000 },
   );
 }
 
 async function unlockRaces(page, raceNames, options = {}) {
-  // Stabilize the requested caps through the effect system before setting
-  // them (see overrideGameEffects).
   if (options.maxValues) {
     await page.evaluate(
       overrideGameEffects,
@@ -56,6 +53,9 @@ async function unlockRaces(page, raceNames, options = {}) {
         }
         if (options.duration !== undefined) {
           race.duration = options.duration;
+        }
+        if (options.standing !== undefined) {
+          race.standing = options.standing;
         }
         if (options.energy !== undefined) {
           race.energy = options.energy;

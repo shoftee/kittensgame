@@ -729,6 +729,8 @@ class PrestigePanel extends com.nuclearunicorn.game.ui.Panel {
   }
 
   render(container) {
+    this.children = [];
+
     const content = super.render(container);
 
     const _msgBox = dojo.create(

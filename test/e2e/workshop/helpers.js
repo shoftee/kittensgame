@@ -1,4 +1,4 @@
-// Shared helpers for the workshop craft-button e2e tests.
+// Shared helpers for the workshop e2e tests.
 const { interceptCoinGecko, observeErrors, loadGame } = require("../helpers");
 
 async function setupWorkshopTest(page) {
@@ -8,10 +8,12 @@ async function setupWorkshopTest(page) {
   return consoleErrors;
 }
 
-// Build a workshop (so the workshop tab is visible) and research construction
-// (so the craft panel renders), then open the tab. Real game data: the tab is
-// visible once a workshop is built, and the craft panel is only shown once the
-// `construction` tech is researched.
+async function pauseGame(page) {
+  await page.evaluate(() => {
+    game.isPaused = true;
+  });
+}
+
 async function openWorkshopTab(page) {
   await page.evaluate(() => {
     const ws = game.bld.get("workshop");
@@ -19,29 +21,31 @@ async function openWorkshopTab(page) {
     ws.on = 1;
     ws.val = 1;
     game.science.get("construction").researched = true;
-    // Tab visibility is computed once at load; force it visible now that the
-    // workshop exists.
     game.workshopTab.visible = true;
     game.render();
   });
 
   const tab = page.locator("a.tab.Workshop");
-  await tab.waitFor({ state: "visible", timeout: 15000 });
+  await tab.waitFor({ state: "visible" });
   await tab.click();
   return tab;
 }
 
-// The "Wooden Beam" craft button in the workshop tab's craft panel — a real
-// craft that is unlocked from the start.
-function craftButton(page) {
-  return page
+const craftButton = (page, label) =>
+  page
     .locator(".btn.nosel.modern")
-    .filter({ hasText: /^Wooden Beam/ })
+    .filter({ hasText: new RegExp("^" + label) })
     .first();
-}
+
+const panelByTitle = (page, title) =>
+  page
+    .locator(".tabInner.Workshop .panelContainer")
+    .filter({ has: page.locator(".title", { hasText: title }) });
 
 module.exports = {
   setupWorkshopTest,
+  pauseGame,
   openWorkshopTab,
   craftButton,
+  panelByTitle,
 };

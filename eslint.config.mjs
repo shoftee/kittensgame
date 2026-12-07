@@ -29,7 +29,14 @@ const testRules = {
 
 export default tseslint.config(
   {
-    ignores: ["lib/**", "node_modules/**", "simulate-combat.js"],
+    ignores: [
+      "lib/**",
+      "node_modules/**",
+      "simulate-combat.js",
+      ".agents/**",
+      "tools/**",
+      "types/**",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

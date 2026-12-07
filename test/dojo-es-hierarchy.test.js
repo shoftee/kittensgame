@@ -33,16 +33,7 @@ const DECLARE_CLASSES = [
   "com.nuclearunicorn.core.Control",
   "com.nuclearunicorn.core.TabManager",
   "com.nuclearunicorn.game.ui.ContentRowRenderer",
-  "com.nuclearunicorn.game.ui.tab",
-  "com.nuclearunicorn.game.ui.tab.BuildingsModern",
-  "com.nuclearunicorn.game.ui.tab.Diplomacy",
-  "com.nuclearunicorn.game.ui.tab.Library",
-  "com.nuclearunicorn.game.ui.tab.ReligionTab",
-  "com.nuclearunicorn.game.ui.tab.SpaceTab",
-  "com.nuclearunicorn.game.ui.tab.Village",
-  "com.nuclearunicorn.game.ui.tab.Workshop",
   "mixin.IChildrenAware",
-  "mixin.IGameAware",
 ];
 
 function isEsClass(fn) {
@@ -121,7 +112,7 @@ describe("dojo/ES class hierarchy invariants", () => {
     // the harness leaves on declare classes that pass through this suite's
     // boot: spot-check the count instead of walking namespaces (a namespace
     // walk hangs under jest's module registry).
-    expect(DECLARE_CLASSES.length).toBeGreaterThan(21);
+    expect(DECLARE_CLASSES.length).toBeGreaterThan(12);
   });
 
   it("no declare class inherits from an ES class", () => {

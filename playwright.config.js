@@ -9,6 +9,7 @@ module.exports = defineConfig({
   use: {
     baseURL: "http://localhost:5173",
     headless: true,
+    actionTimeout: 5000,
   },
   // boot the dev server automatically for the run
   webServer: {

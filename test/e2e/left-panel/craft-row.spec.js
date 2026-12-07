@@ -52,18 +52,14 @@ test("clicking a steel craft shortcut consumes its price components", async ({
   await setupSteel(page);
 
   const steelRow = page.locator(".res-row.craft.resource_steel").first();
-  await expect(steelRow).toBeVisible({ timeout: 15000 });
+  await expect(steelRow).toBeVisible();
 
   const before = await values(page);
   await steelRow.locator(".craft-link.craft-1pc").click();
-  await page.waitForFunction(
-    (prev) => {
-      const s = game.resPool.get("steel").value;
-      return s > prev;
-    },
-    before.steel,
-    { timeout: 15000 },
-  );
+  await page.waitForFunction((prev) => {
+    const s = game.resPool.get("steel").value;
+    return s > prev;
+  }, before.steel);
   const after = await values(page);
 
   // 1% of all (floor(100000/100)=1000) = 10 steel

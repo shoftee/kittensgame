@@ -1,7 +1,5 @@
 // E2E: the Time panel — the temporal flux / heat readouts and the Tempus
-// Fugit acceleration button with its on/off toggle link. The toggle routes
-// through AccelerateTimeBtnController.buyItem, which flips
-// game.time.isAccelerated (and refuses to accelerate without temporal flux).
+// Fugit acceleration toggle.
 const { test, expect } = require("@playwright/test");
 const {
   loadGame,
@@ -28,6 +26,30 @@ const accelerateButton = (page) =>
 const toggleLink = (page) =>
   accelerateButton(page).locator("a[href='#']").first();
 
+async function setupFluxReadout(page) {
+  await page.evaluate(() => {
+    const flux = game.resPool.get("temporalFlux");
+    flux.value = 300;
+    flux.maxValue = 1000;
+  });
+  await openTimeTab(page);
+}
+
+// Paused so the heat stock doesn't dissipate mid-assertion.
+async function setupPausedHeat(page, heat) {
+  await page.evaluate((h) => {
+    game.isPaused = true;
+    game.opts.paused = true;
+    game.science.get("calendar").researched = true;
+    game.workshop.get("chronoforge").researched = true;
+    game.time.heat = h;
+    game.unlock({ tabs: ["time"] });
+    game.render();
+    game.ui.render();
+  }, heat);
+  await page.locator("a.tab.Time").click();
+}
+
 let consoleErrors;
 
 test.beforeEach(async ({ page }) => {
@@ -41,12 +63,7 @@ test.afterEach(() => {
 });
 
 test("renders the temporal flux readout", async ({ page }) => {
-  await page.evaluate(() => {
-    const flux = game.resPool.get("temporalFlux");
-    flux.value = 300;
-    flux.maxValue = 1000;
-  });
-  await openTimeTab(page);
+  await setupFluxReadout(page);
 
   const panel = timePanel(page);
   await expect(panel).toBeVisible();
@@ -67,8 +84,6 @@ test("adds the heat readout once the chronoforge is researched", async ({
   });
   await page.locator("a.tab.Time").click();
 
-  // heat 0: nothing to dissipate; the base 100 cap burns off at
-  // 0.01/tick * 5 ticks = 0.05/s, i.e. 33m 20s.
   await expectReadout(
     page,
     heatParagraph(page),
@@ -81,15 +96,8 @@ test("adds the heat readout once the chronoforge is researched", async ({
 });
 
 test("pins the exact flux readout on the flux span", async ({ page }) => {
-  await page.evaluate(() => {
-    const flux = game.resPool.get("temporalFlux");
-    flux.value = 300;
-    flux.maxValue = 1000;
-  });
-  await openTimeTab(page);
+  await setupFluxReadout(page);
 
-  // 300 flux at 5 ticks/sec is 1m of acceleration left, against the 3000
-  // base cap the tick loop settles maxValue to (10m).
   await expectReadout(
     page,
     fluxParagraph(page),
@@ -138,22 +146,8 @@ test("flux span tooltip gains the heat line once the chronoforge is researched",
 test("heat readout pins exact dissipation times while paused", async ({
   page,
 }) => {
-  await page.evaluate(() => {
-    // Paused ticks keep refreshing the UI but skip time.update, so the
-    // heat stock stays put while the readout settles.
-    game.isPaused = true;
-    game.opts.paused = true;
-    game.science.get("calendar").researched = true;
-    game.workshop.get("chronoforge").researched = true;
-    game.time.heat = 10;
-    game.unlock({ tabs: ["time"] });
-    game.render();
-    game.ui.render();
-  });
-  await page.locator("a.tab.Time").click();
+  await setupPausedHeat(page, 10);
 
-  // heat 10 at 0.05/s is 3m 20s of dissipation, against the 100 cap's
-  // 33m 20s.
   await expectReadout(
     page,
     heatParagraph(page),
@@ -166,20 +160,8 @@ test("heat readout pins exact dissipation times while paused", async ({
 });
 
 test("over-limit heat renders in a red span", async ({ page }) => {
-  await page.evaluate(() => {
-    game.isPaused = true;
-    game.opts.paused = true;
-    game.science.get("calendar").researched = true;
-    game.workshop.get("chronoforge").researched = true;
-    game.time.heat = 150;
-    game.unlock({ tabs: ["time"] });
-    game.render();
-    game.ui.render();
-  });
-  await page.locator("a.tab.Time").click();
+  await setupPausedHeat(page, 150);
 
-  // 150 heat over the 100 cap: 50m of dissipation left; the overheat
-  // class (styled red in CSS) lands on the current-value span only.
   await expectReadout(
     page,
     heatParagraph(page),
@@ -234,8 +216,7 @@ test("toggling consumes temporal flux while accelerated", async ({ page }) => {
   await toggleLink(page).click();
   await expect(toggleLink(page)).toHaveText("on");
 
-  // The accelerated tick drains 1 flux per tick (5/s); wait long enough for
-  // at least one tick to elapse and confirm the stock is shrinking.
+  // Let at least one accelerated tick elapse.
   await page.waitForTimeout(600);
   const fluxAfter = await page.evaluate(
     () => game.resPool.get("temporalFlux").value,

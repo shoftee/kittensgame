@@ -70,7 +70,7 @@ test.describe("building button tooltip", () => {
       .locator(".btn.nosel.modern")
       .filter({ hasText: /^Hut$/ })
       .first();
-    await expect(hutButton).toBeVisible({ timeout: 15000 });
+    await expect(hutButton).toBeVisible();
     await hutButton.hover();
     await expect(page.locator("#tooltip")).toBeVisible();
   }
@@ -127,10 +127,6 @@ test.describe("building button tooltip", () => {
         game.workshop.getCraft(craft).unlocked = true;
       }
       game.resPool.get("titanium").value = 30;
-      // The raw-component limit asterisks depend on maxValue, which starts at
-      // 0 on a fresh game and is only recomputed by the tick loop. Settle the
-      // limits here so the asterisks below are deterministic, not a race with
-      // the first in-flight tick.
       game.resPool.updateMaxValueAll();
       game.render();
     });
@@ -139,7 +135,7 @@ test.describe("building button tooltip", () => {
       .locator(".btn.nosel.modern")
       .filter({ hasText: /^Mansion$/ })
       .first();
-    await expect(mansionButton).toBeVisible({ timeout: 15000 });
+    await expect(mansionButton).toBeVisible();
     await mansionButton.hover();
     await expect(page.locator("#tooltip")).toBeVisible();
 

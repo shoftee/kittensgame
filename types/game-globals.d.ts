@@ -996,22 +996,6 @@ interface TabView {
   addButton(button: object): void;
 }
 
-interface BuildingsTab extends TabView {
-  bldGroups: {
-    group: BuildingGroup;
-    visible: boolean;
-    tab: HTMLElement;
-    separator: HTMLElement;
-  }[];
-  activeGroup: string | null;
-  aggregateGroups: string[];
-  groupContainer: HTMLElement;
-  stageLinks: object[];
-  renderActiveGroup(groupContainer: HTMLElement): void;
-  isAggregateGroup(): boolean;
-  addCoreBtns(container: HTMLElement): void;
-}
-
 interface SpaceManager extends TabManager {
   hideResearched?: boolean;
   programs: SpaceUpgradeMetadata[];

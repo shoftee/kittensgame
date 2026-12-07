@@ -1690,141 +1690,140 @@ class FurthestRingPanel extends classes.ui.space.PlanetPanel {
 
 registerClass("classes.ui.space.FurthestRingPanel", FurthestRingPanel);
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.tab.SpaceTab",
-  com.nuclearunicorn.game.ui.tab,
-  {
-    GCPanel: null,
-    planetPanels: null,
+class SpaceTab extends com.nuclearunicorn.game.ui.tab {
+  constructor(opts, game) {
+    super(opts, game);
 
-    constructor: function () {
-      //------------ void stuff --------------
-      this.aPanel = new com.nuclearunicorn.game.ui.Panel(
-        $I("space.panel.rorshach.label"),
-      );
-      this.aPanel.setVisible(false);
-      this.addChild(this.aPanel);
+    this.GCPanel = null;
+    this.planetPanels = null;
 
-      const rorshachWgt = new classes.ui.WRorshach(this.game);
-      rorshachWgt.setGame(this.game);
-      this.aPanel.addChild(rorshachWgt);
-    },
+    //------------ void stuff --------------
+    this.aPanel = new com.nuclearunicorn.game.ui.Panel(
+      $I("space.panel.rorshach.label"),
+    );
+    this.aPanel.setVisible(false);
+    this.addChild(this.aPanel);
 
-    render: function (container) {
-      var self = this;
+    const rorshachWgt = new classes.ui.WRorshach(this.game);
+    rorshachWgt.setGame(this.game);
+    this.aPanel.addChild(rorshachWgt);
+  }
 
-      //--------------------------------------------------------------------
-      var div = dojo.create("div", { style: { float: "right" } }, container);
-      var groupCheckbox = dojo.create(
-        "input",
-        {
-          id: "toggleResearched",
-          type: "checkbox",
-          checked: this.game.space.hideResearched,
-        },
-        div,
-      );
+  render(container) {
+    //--------------------------------------------------------------------
+    const div = dojo.create("div", { style: { float: "right" } }, container);
+    const groupCheckbox = dojo.create(
+      "input",
+      {
+        id: "toggleResearched",
+        type: "checkbox",
+        checked: this.game.space.hideResearched,
+      },
+      div,
+    );
 
-      dojo.connect(groupCheckbox, "onclick", this, function () {
-        this.game.space.hideResearched = !this.game.space.hideResearched;
+    dojo.connect(groupCheckbox, "onclick", this, function () {
+      this.game.space.hideResearched = !this.game.space.hideResearched;
 
-        dojo.empty(container);
-        this.render(container);
-      });
+      dojo.empty(container);
+      this.render(container);
+    });
 
-      dojo.create(
-        "label",
-        {
-          innerHTML: $I("space.tab.hide.complete.missions"),
-          for: "toggleResearched",
-        },
-        div,
-      );
-      //---------------------------------------------------------------------
+    dojo.create(
+      "label",
+      {
+        innerHTML: $I("space.tab.hide.complete.missions"),
+        for: "toggleResearched",
+      },
+      div,
+    );
+    //---------------------------------------------------------------------
 
-      //padding div to preserve markup
-      dojo.create("div", { style: { height: "20px" } }, container);
+    //padding div to preserve markup
+    dojo.create("div", { style: { height: "20px" } }, container);
 
-      this.GCPanel = new com.nuclearunicorn.game.ui.Panel(
-        $I("space.ground.control.label"),
-        this.game.space,
-      );
-      var content = this.GCPanel.render(container);
-      var controller = new com.nuclearunicorn.game.ui.SpaceProgramBtnController(
+    this.GCPanel = new com.nuclearunicorn.game.ui.Panel(
+      $I("space.ground.control.label"),
+      this.game.space,
+    );
+    const content = this.GCPanel.render(container);
+    const controller = new com.nuclearunicorn.game.ui.SpaceProgramBtnController(
+      this.game,
+    );
+    this.game.space.programs.forEach((program, i) => {
+      const button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
+        { id: program.name, controller: controller },
         this.game,
       );
-      this.game.space.programs.forEach(function (program, i) {
-        var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
-          { id: program.name, controller: controller },
-          self.game,
-        );
-        button.render(content);
-        self.GCPanel.addChild(button);
-      });
+      button.render(content);
+      this.GCPanel.addChild(button);
+    });
 
-      //----------------------------------------------------
-      //render children right before llegacy planet rendering
+    //----------------------------------------------------
+    //render children right before llegacy planet rendering
 
-      this.container = container;
-      this.inherited(arguments);
+    this.container = container;
+    super.render(container);
 
-      //------------ space space I'm in space -------------
-      this.planetPanels = [];
-      this.game.space.planets.forEach(function (planet, i) {
-        if (planet.unlocked) {
-          if (this.game.prestige.getPerk("numerology").researched) {
-            var planetTitle = "";
-            this.game.calendar.cycles.forEach(function (cycle, i) {
-              if (
-                cycle.name == planet.name ||
-                (planet.name == "moon" && cycle.name == "redmoon")
-              ) {
-                planetTitle += cycle.uglyph + " ";
-              }
-            });
-            planetTitle += planet.label;
-          } else {
-            planetTitle = planet.label;
-          }
-
-          var planetPanel = null;
-          if (planet.name == "furthestRing") {
-            planetPanel = new classes.ui.space.FurthestRingPanel(
-              planetTitle,
-              self.game.space,
-              self.game,
-            );
-          } else {
-            planetPanel = new classes.ui.space.PlanetPanel(
-              planetTitle,
-              self.game.space,
-            );
-          }
-
-          planetPanel.planet = planet;
-          planetPanel.setGame(self.game);
-          planetPanel.render(container);
-
-          self.planetPanels.push(planetPanel);
+    //------------ space space I'm in space -------------
+    this.planetPanels = [];
+    this.game.space.planets.forEach((planet, i) => {
+      if (planet.unlocked) {
+        let planetTitle;
+        if (this.game.prestige.getPerk("numerology").researched) {
+          planetTitle = "";
+          this.game.calendar.cycles.forEach((cycle, i) => {
+            if (
+              cycle.name == planet.name ||
+              (planet.name == "moon" && cycle.name == "redmoon")
+            ) {
+              planetTitle += cycle.uglyph + " ";
+            }
+          });
+          planetTitle += planet.label;
+        } else {
+          planetTitle = planet.label;
         }
-      });
 
-      this.update();
-    },
+        let planetPanel = null;
+        if (planet.name == "furthestRing") {
+          planetPanel = new classes.ui.space.FurthestRingPanel(
+            planetTitle,
+            this.game.space,
+            this.game,
+          );
+        } else {
+          planetPanel = new classes.ui.space.PlanetPanel(
+            planetTitle,
+            this.game.space,
+          );
+        }
 
-    update: function () {
-      this.GCPanel.update();
+        planetPanel.planet = planet;
+        planetPanel.setGame(this.game);
+        planetPanel.render(container);
 
-      this.planetPanels.forEach(function (panel, i) {
-        panel.update();
-      });
-
-      this.inherited(arguments);
-
-      var hasAstronomicon = this.game.space.getProgram("rorschachMission").on;
-      if (hasAstronomicon) {
-        this.aPanel.setVisible(true);
+        this.planetPanels.push(planetPanel);
       }
-    },
-  },
-);
+    });
+
+    this.update();
+  }
+
+  update() {
+    this.GCPanel.update();
+
+    this.planetPanels.forEach(function (panel, i) {
+      panel.update();
+    });
+
+    super.update();
+
+    const hasAstronomicon = this.game.space.getProgram("rorschachMission").on;
+    if (hasAstronomicon) {
+      this.aPanel.setVisible(true);
+    }
+  }
+}
+
+registerClass("com.nuclearunicorn.game.ui.tab.SpaceTab", SpaceTab);

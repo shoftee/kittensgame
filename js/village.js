@@ -871,17 +871,17 @@ dojo.declare(
     /**
      * Sets the specified kitten to be the leader, removing the previous leader if there was one.
      * If we are in the Anarchy challenge, removes the leader.
+     * If the Order of the Stars policy is active, ensures new leader is a priest.
      * @param kitten Optional.  If it's a kitten object, that kitten becomes the leader.  Otherwise, the leader is removed.
      */
     makeLeader: function (kitten) {
       var game = this.game;
-      if (this.leader) {
-        //Remove the previous leader
-        this.leader.isLeader = false;
-      }
-
       if (game.challenges.isActive("anarchy") || !kitten) {
         //Anarchy, or no leader is specified
+        if (this.leader) {
+          //Remove the previous leader
+          this.leader.isLeader = false;
+        }
         this.leader = null;
         return;
       }
@@ -898,6 +898,10 @@ dojo.declare(
         return;
       }
 
+      if (this.leader) {
+        //Remove the previous leader
+        this.leader.isLeader = false;
+      }
       kitten.isLeader = true;
       this.leader = kitten;
     },
@@ -3560,8 +3564,9 @@ class BiomeBtn extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("classes.ui.village.BiomeBtn", BiomeBtn);
 
-// IGameAware absorbed: JS classes cannot extend two bases, and the game
-// reference arrives via setGame from the tab wiring.
+/**
+ * @implements {mixin.IGameAware}
+ */
 class WMapOverview extends mixin.IChildrenAware {
   /** @type {GamePage} */
   game = null;
@@ -6767,6 +6772,7 @@ class CensusPanel extends com.nuclearunicorn.game.ui.Panel {
   constructor(name, village, game) {
     super(name, village);
 
+    this.game = game;
     this.census = new classes.ui.village.Census(game);
     // If true, we will re-render the census panel
     this.needsRefresh = false;
@@ -6779,6 +6785,7 @@ class CensusPanel extends com.nuclearunicorn.game.ui.Panel {
   }
 
   update() {
+    this.setVisible(this.game.science.get("civil").researched);
     if (this.needsRefresh) {
       this.census.render(this.contentDiv);
       this.needsRefresh = false;
@@ -6846,7 +6853,6 @@ class HuntButtonController extends VillageButtonController {
     const squadsToSend = Math.floor(
       this.game.village.getMaxHuntAmt() / divider,
     );
-    const self = this;
     return {
       visible: this.game.opts.showNonApplicableButtons || squadsToSend > 1,
       title:
@@ -6936,7 +6942,7 @@ class FestivalButtonController extends VillageButtonController {
           callback(false);
           return;
         }
-        self.game.villageTab.holdFestival(holdQuantity);
+        self.game.village.holdFestival(holdQuantity);
         self.game.resPool.addResEvent("manpower", -1500 * holdQuantity);
         self.game.resPool.addResEvent("culture", -5000 * holdQuantity);
         self.game.resPool.addResEvent("parchment", -2500 * holdQuantity);
@@ -6993,630 +6999,629 @@ class FestivalButton extends com.nuclearunicorn.game.ui.ButtonModern {
 
 registerClass("classes.village.ui.FestivalButton", FestivalButton);
 
+class VillageJobsPanel extends com.nuclearunicorn.game.ui.Panel {
+  tdTop = null;
+
+  deleteAllLoadoutHref = null;
+  toggleDefaultLoadoutHref = null;
+  createLoadoutHref = null;
+
+  constructor(game) {
+    super($I("village.panel.job"), game.village);
+    this.game = game;
+  }
+
+  createJobBtn(job, game) {
+    const btn = new com.nuclearunicorn.game.ui.JobButton(
+      {
+        name: job.title,
+        job: job.name,
+        controller: new com.nuclearunicorn.game.ui.JobButtonController(game),
+      },
+      game,
+    );
+    return btn;
+  }
+
+  createLoadoutBtn(loadout, game) {
+    let btnName = loadout.title;
+    if (loadout.lastSelected) {
+      btnName = "> " + btnName + " <";
+    }
+    const btn = new com.nuclearunicorn.game.ui.LoadoutButton(
+      {
+        name: btnName,
+        loadout: loadout,
+        controller: new com.nuclearunicorn.game.ui.LoadoutButtonController(
+          game,
+        ),
+      },
+      game,
+    );
+    return btn;
+  }
+
+  render(container) {
+    this.children = [];
+
+    if (this.game.ironWill && !this.game.village.getKittens()) {
+      this.setVisible(false);
+    }
+
+    const content = super.render(container);
+
+    const table = dojo.create(
+      "table",
+      {
+        className: "table",
+        style: {
+          width: "100%",
+        },
+      },
+      content,
+    );
+
+    const loadoutDiv = dojo.create(
+      "div",
+      {
+        className: "loadout",
+        style: {
+          float: "right",
+          width: "50%",
+        },
+      },
+      content,
+    );
+
+    //-----------------------------------------------------------
+    for (let i = 0; i < this.game.village.jobs.length; i++) {
+      const job = this.game.village.jobs[i];
+
+      const btn = this.createJobBtn(job, this.game);
+
+      btn.updateEnabled();
+      btn.updateVisible();
+
+      btn.render(content);
+      this.addChild(btn);
+    }
+
+    const clearJobsBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+      {
+        name: $I("village.btn.job.clear"),
+        description: $I("village.btn.job.clear.desc"),
+        handler: dojo.hitch(this, function () {
+          const game = this.game;
+          if (game.opts.noConfirm) {
+            game.village.clearJobs(true);
+          } else {
+            game.ui.confirm(
+              "",
+              $I("village.tab.clear.job.confirmation.msg"),
+              function () {
+                game.village.clearJobs(true);
+              },
+            );
+          }
+        }),
+        controller: new com.nuclearunicorn.game.ui.ButtonModernController(
+          this.game,
+        ),
+      },
+      this.game,
+    );
+    clearJobsBtn.render(content);
+    this.addChild(clearJobsBtn);
+
+    //------------------------------------------------------------
+
+    let defaultOn = false;
+    for (
+      let i = 0;
+      i < this.game.village.loadoutController.loadouts.length;
+      i++
+    ) {
+      const loadout = this.game.village.loadoutController.loadouts[i];
+      if (loadout.isDefault) {
+        defaultOn = true;
+      }
+
+      const btn = this.createLoadoutBtn(loadout, this.game);
+
+      btn.updateEnabled();
+      btn.updateVisible();
+
+      btn.render(loadoutDiv);
+      this.addChild(btn);
+    }
+
+    this.deleteAllLoadoutHref = dojo.create(
+      "a",
+      {
+        // Delete all loadouts
+        href: "#",
+        innerHTML: $I("village.loadout.delete.all"),
+        className: "loadoutHref",
+        style: {
+          float: "right",
+        },
+      },
+      loadoutDiv,
+    );
+
+    dojo.connect(this.deleteAllLoadoutHref, "onclick", this, function () {
+      this.game.ui.confirm(
+        "",
+        $I("village.loadout.delete.all.confirm"),
+        function () {
+          this.game.village.loadoutController.loadouts = [];
+          this.game.render();
+        },
+      );
+    });
+
+    let toggleText = $I("village.loadout.show.default");
+    if (defaultOn) {
+      toggleText = $I("village.loadout.remove.default");
+    }
+
+    this.toggleDefaultLoadoutHref = dojo.create(
+      "a",
+      {
+        // Restore all default loadouts
+        href: "#",
+        innerHTML: toggleText,
+        className: "loadoutHref",
+      },
+      loadoutDiv,
+    );
+
+    dojo.connect(this.toggleDefaultLoadoutHref, "onclick", this, function () {
+      this.game.village.loadoutController.toggleDefaultLoadouts();
+    });
+
+    const _bottomDiv = dojo.create(
+      "div",
+      {
+        //HACK, stops the loadout buttons from overflowing
+        style: {
+          float: "bottom",
+          clear: "both",
+        },
+      },
+      content,
+    );
+
+    //------------------------------------------------------------
+
+    dojo.create("tr", null, table);
+
+    const row = dojo.create("tr", null, table);
+
+    const tdTop = dojo.create("td", { colspan: 2, width: "50%" }, row);
+
+    this.tdTop = tdTop;
+
+    const tdTop2 = dojo.create("td", null, row);
+    tdTop2.innerHTML = $I("village.loadout.title");
+
+    this.createLoadoutHref = dojo.create(
+      "a",
+      {
+        href: "#",
+        innerHTML: $I("village.loadout.create"),
+        className: "loadoutHref",
+        style: {
+          float: "right",
+        },
+      },
+      tdTop2,
+    );
+
+    dojo.connect(this.createLoadoutHref, "onclick", this, function () {
+      this.game.village.loadoutController.loadouts.push(
+        new com.nuclearunicorn.game.village.Loadout(this.game),
+      );
+      this.game.render();
+    });
+
+    if (!this.game.prestige.getPerk("engeneering").researched) {
+      loadoutDiv.style.visibility = "hidden";
+      tdTop2.style.visibility = "hidden";
+    }
+
+    if (this.game.isReadOnly()) {
+      dojo.style(this.createLoadoutHref, "display", "none");
+      dojo.style(this.deleteAllLoadoutHref, "display", "none");
+      dojo.style(this.toggleDefaultLoadoutHref, "display", "none");
+    }
+  }
+
+  update() {
+    super.update();
+
+    if (this.tdTop) {
+      this.tdTop.innerHTML =
+        $I("village.general.free.kittens.label") +
+        ": " +
+        this.game.village.getFreeKittens() +
+        " / " +
+        this.game.village.getDiligentKittens();
+    }
+
+    const jobsHidden = this.game.ironWill && !this.game.village.getKittens();
+    this.setVisible(!jobsHidden);
+  }
+}
+
+registerClass("classes.village.ui.JobsPanel", VillageJobsPanel);
+
+class VillageMapPanel extends com.nuclearunicorn.game.ui.Panel {
+  constructor(game) {
+    super("Map", game.village);
+
+    const mapWgt = new classes.village.ui.WMapOverview(game);
+    this.addChild(mapWgt);
+  }
+}
+
+registerClass("classes.village.ui.MapPanel", VillageMapPanel);
+
+class VillageManagementPanel extends com.nuclearunicorn.game.ui.Panel {
+  //---- buttons in the Management panel ----
+  huntBtn = null;
+  festivalBtn = null;
+  optimizeJobsBtn = null;
+  promoteKittensBtn = null;
+  redeemGiftBtn = null;
+
+  happinessStats = null;
+
+  constructor(game) {
+    super($I("village.panel.management"), game.village);
+    this.game = game;
+  }
+
+  render(container) {
+    this.children = [];
+
+    if (
+      this.game.village.getKittens() < 5 &&
+      this.game.resPool.get("zebras").value == 0
+    ) {
+      this.setVisible(false);
+    }
+
+    const content = super.render(container);
+
+    const advVillageTable = dojo.create(
+      "table",
+      {
+        style: {
+          width: "100%",
+        },
+      },
+      content,
+    );
+
+    const tr = dojo.create("tr", {}, advVillageTable);
+    const statsTd = dojo.create(
+      "td",
+      { style: "cursor: pointer; width: 50%; text-align: center;" },
+      tr,
+    );
+
+    this.game.ui.attachTooltip(
+      statsTd,
+      0,
+      200,
+      dojo.hitch(this, function () {
+        return $I("village.panel.management.desc");
+      }),
+    );
+
+    this.happinessStats = statsTd;
+
+    const controlsTd = dojo.create("td", {}, tr);
+    const manpowerCost = 100 - this.game.getEffect("huntCatpowerDiscount");
+    //hunt
+    const huntBtn = new classes.village.ui.HuntBtn(
+      {
+        name: $I("village.btn.hunters"),
+        description: $I("village.btn.hunters.desc"),
+        handler: dojo.hitch(this, function () {
+          this.game.village.sendHunters();
+        }),
+        prices: [{ name: "manpower", val: manpowerCost }],
+        controller: new classes.village.ui.HuntButtonController(this.game),
+      },
+      this.game,
+    );
+    huntBtn.render(controlsTd);
+    this.addChild(huntBtn);
+
+    //festival
+    const festivalBtn = new classes.village.ui.FestivalButton(
+      {
+        name: $I("village.btn.festival"),
+        description: $I("village.btn.festival.desc"),
+        handler: dojo.hitch(this, function () {
+          this.game.village.holdFestival(1);
+        }),
+        prices: [
+          { name: "manpower", val: 1500 },
+          { name: "culture", val: 5000 },
+          { name: "parchment", val: 2500 },
+        ],
+        controller: new classes.village.ui.FestivalButtonController(this.game),
+      },
+      this.game,
+    );
+    festivalBtn.render(controlsTd);
+    this.addChild(festivalBtn);
+
+    //manage
+    const optimizeJobsBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+      {
+        name: $I("village.btn.manage"),
+        description: $I("village.btn.manage.desc"),
+        handler: dojo.hitch(this, function () {
+          this.game.village.optimizeJobs();
+        }),
+        controller: new classes.village.ui.VillageButtonController(this.game, {
+          updateVisible: function (model) {
+            model.visible =
+              Boolean(this.game.village.leader) &&
+              this.game.village.canHaveLeaderOrPromote();
+          },
+        }),
+      },
+      this.game,
+    );
+    optimizeJobsBtn.render(controlsTd);
+    this.addChild(optimizeJobsBtn);
+
+    //promote
+    const promoteKittensBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+      {
+        name: $I("village.btn.promote"),
+        description: $I("village.btn.promote.desc"),
+        handler: dojo.hitch(this, function (model, event) {
+          if (event.shiftKey || event.ctrlKey || event.metaKey /*osx tears*/) {
+            //Ignore game.opts.batchSize -- just promote as many as you can!
+            this.game.village.promoteKittensRepeatedly();
+          } else {
+            this.game.village.promoteKittens();
+          }
+        }),
+        controller: new classes.village.ui.VillageButtonController(this.game, {
+          updateVisible: function (model) {
+            model.visible =
+              Boolean(this.game.village.leader) &&
+              this.game.village.canHaveLeaderOrPromote();
+          },
+        }),
+      },
+      this.game,
+    );
+    promoteKittensBtn.render(controlsTd);
+    this.addChild(promoteKittensBtn);
+
+    //redeemGift
+    //var config = new classes.KGConfig();
+    const redeemGiftBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+      {
+        name: $I("village.btn.unwrap"),
+        description: "",
+        handler: dojo.hitch(this, function () {
+          const game = this.game;
+          game.ui.confirm(
+            "",
+            $I("village.btn.unwrap.confirmation.msg"),
+            function () {
+              game.redeemGift();
+              game.render();
+            },
+          );
+        }),
+        controller: new classes.village.ui.VillageButtonController(this.game, {
+          updateVisible: function (model) {
+            const elderBox = this.game.resPool.get("elderBox");
+            model.visible =
+              !this.game.isEldermass() &&
+              elderBox.value > 0 &&
+              !elderBox.isHidden;
+          },
+        }),
+      },
+      this.game,
+    );
+    redeemGiftBtn.render(controlsTd);
+    this.addChild(redeemGiftBtn);
+  }
+
+  update() {
+    super.update();
+
+    if (this.happinessStats) {
+      const happiness = this.game.village.happiness * 100;
+      const happinessVal =
+        happiness < 10000
+          ? Math.floor(happiness)
+          : this.game.getDisplayValueExt(happiness);
+      this.happinessStats.innerHTML =
+        $I("village.census.lbl.happiness") + ":  " + happinessVal + "%";
+    }
+
+    const festivalDays = this.game.calendar.festivalDays;
+    if (festivalDays) {
+      this.happinessStats.innerHTML +=
+        "<br><br> " +
+        $I("village.census.lbl.festival.duration") +
+        " " +
+        this.game.toDisplayDays(festivalDays);
+    }
+
+    this.setVisible(
+      this.game.village.getKittens() >= 5 ||
+        this.game.resPool.get("zebras").value > 0,
+    );
+  }
+}
+
+registerClass("classes.village.ui.ManagementPanel", VillageManagementPanel);
+
 /**
  * Village tab to manage jobs
  */
-dojo.declare(
-  "com.nuclearunicorn.game.ui.tab.Village",
-  com.nuclearunicorn.game.ui.tab,
-  {
-    tdTop: null,
+class Village extends com.nuclearunicorn.game.ui.tab {
+  jobsPanel = null;
 
-    advModeButtons: null,
+  mapPanel = null;
 
-    //---- buttons in the Management panel ----
-    huntBtn: null,
-    festivalBtn: null,
-    optimizeJobsBtn: null,
-    promoteKittensBtn: null,
-    redeemGiftBtn: null,
+  statisticsPanel = null;
 
-    constructor: function (_opts, game) {
-      this.game = game;
+  censusPanel = null;
 
-      this.advModeButtons = [];
-    },
+  constructor(opts, game) {
+    super(opts, game);
+    this.game = game;
 
-    createJobBtn: function (job, game) {
-      var btn = new com.nuclearunicorn.game.ui.JobButton(
-        {
-          name: job.title,
-          job: job.name,
-          controller: new com.nuclearunicorn.game.ui.JobButtonController(game),
-        },
-        game,
-      );
-      return btn;
-    },
+    this.jobsPanel = new VillageJobsPanel(this.game);
+    this.addChild(this.jobsPanel);
 
-    createLoadoutBtn: function (loadout, game) {
-      var btnName = loadout.title;
-      if (loadout.lastSelected) {
-        btnName = "> " + btnName + " <";
-      }
-      var btn = new com.nuclearunicorn.game.ui.LoadoutButton(
-        {
-          name: btnName,
-          loadout: loadout,
-          controller: new com.nuclearunicorn.game.ui.LoadoutButtonController(
-            game,
-          ),
-        },
-        game,
-      );
-      return btn;
-    },
+    this.mapPanel = new VillageMapPanel(this.game);
+    this.addChild(this.mapPanel);
 
-    render: function (tabContainer) {
-      this.advModeButtons = [];
-      this.buttons = [];
+    this.statisticsPanel = new VillageManagementPanel(this.game);
+    this.addChild(this.statisticsPanel);
 
-      this.jobsPanel = new com.nuclearunicorn.game.ui.Panel(
-        $I("village.panel.job"),
-        this.game.village,
-      );
-      if (this.game.ironWill && !this.game.village.getKittens()) {
-        this.jobsPanel.setVisible(false);
-      }
+    this.censusPanel = new com.nuclearunicorn.game.ui.CensusPanel(
+      $I("village.panel.census"),
+      this.game.village,
+      this.game,
+    );
+    this.addChild(this.censusPanel);
+  }
 
-      var jobsPanelContainer = this.jobsPanel.render(tabContainer);
+  render(tabContainer) {
+    this.jobsPanel.render(tabContainer);
 
-      var table = dojo.create(
-        "table",
-        {
-          className: "table",
-          style: {
-            width: "100%",
-          },
-        },
-        jobsPanelContainer,
-      );
-
-      var loadoutDiv = dojo.create(
-        "div",
-        {
-          className: "loadout",
-          style: {
-            float: "right",
-            width: "50%",
-          },
-        },
-        jobsPanelContainer,
-      );
-
-      //-----------------------------------------------------------
-      for (var i = 0; i < this.game.village.jobs.length; i++) {
-        var job = this.game.village.jobs[i];
-
-        var btn = this.createJobBtn(job, this.game);
-
-        btn.updateEnabled();
-        btn.updateVisible();
-
-        btn.render(jobsPanelContainer);
-        this.addButton(btn);
-      }
-
-      var btn = new com.nuclearunicorn.game.ui.ButtonModern(
-        {
-          name: $I("village.btn.job.clear"),
-          description: $I("village.btn.job.clear.desc"),
-          handler: dojo.hitch(this, function () {
-            var game = this.game;
-            if (game.opts.noConfirm) {
-              game.village.clearJobs(true);
-            } else {
-              game.ui.confirm(
-                "",
-                $I("village.tab.clear.job.confirmation.msg"),
-                function () {
-                  game.village.clearJobs(true);
-                },
-              );
-            }
-          }),
-          controller: new com.nuclearunicorn.game.ui.ButtonModernController(
-            this.game,
-          ),
-        },
-        this.game,
-      );
-      btn.render(jobsPanelContainer);
-      this.addButton(btn);
-
-      //------------------------------------------------------------
-
-      var defaultOn = false;
-      for (
-        var i = 0;
-        i < this.game.village.loadoutController.loadouts.length;
-        i++
-      ) {
-        var loadout = this.game.village.loadoutController.loadouts[i];
-        if (loadout.isDefault) {
-          defaultOn = true;
-        }
-
-        var btn = this.createLoadoutBtn(loadout, this.game);
-
-        btn.updateEnabled();
-        btn.updateVisible();
-
-        btn.render(loadoutDiv);
-        this.addButton(btn);
-      }
-
-      this.deleteAllLoadoutHref = dojo.create(
-        "a",
-        {
-          // Delete all loadouts
-          href: "#",
-          innerHTML: $I("village.loadout.delete.all"),
-          className: "loadoutHref",
-          style: {
-            float: "right",
-          },
-        },
-        loadoutDiv,
-      );
-
-      dojo.connect(this.deleteAllLoadoutHref, "onclick", this, function () {
-        this.game.ui.confirm(
-          "",
-          $I("village.loadout.delete.all.confirm"),
-          function () {
-            this.game.village.loadoutController.loadouts = [];
-            this.game.render();
-          },
-        );
-      });
-
-      var toggleText = $I("village.loadout.show.default");
-      if (defaultOn) {
-        toggleText = $I("village.loadout.remove.default");
-      }
-
-      this.toggleDefaultLoadoutHref = dojo.create(
-        "a",
-        {
-          // Restore all default loadouts
-          href: "#",
-          innerHTML: toggleText,
-          className: "loadoutHref",
-        },
-        loadoutDiv,
-      );
-
-      dojo.connect(this.toggleDefaultLoadoutHref, "onclick", this, function () {
-        this.game.village.loadoutController.toggleDefaultLoadouts();
-      });
-
-      var bottomDiv = dojo.create(
-        "div",
-        {
-          //HACK, stops the loadout buttons from overflowing
-          style: {
-            float: "bottom",
-            clear: "both",
-          },
-        },
-        jobsPanelContainer,
-      );
-
-      //------------------------------------------------------------
-
-      dojo.create("tr", null, table);
-
-      var row = dojo.create("tr", null, table);
-
-      var tdTop = dojo.create("td", { colspan: 2, width: "50%" }, row);
-
-      this.tdTop = tdTop;
-
-      var tdTop2 = dojo.create("td", null, row);
-      tdTop2.innerHTML = $I("village.loadout.title");
-
-      this.createLoadoutHref = dojo.create(
-        "a",
-        {
-          href: "#",
-          innerHTML: $I("village.loadout.create"),
-          className: "loadoutHref",
-          style: {
-            float: "right",
-          },
-        },
-        tdTop2,
-      );
-
-      dojo.connect(this.createLoadoutHref, "onclick", this, function () {
-        this.game.village.loadoutController.loadouts.push(
-          new com.nuclearunicorn.game.village.Loadout(this.game),
-        );
-        this.game.render();
-      });
-
-      if (!this.game.prestige.getPerk("engeneering").researched) {
-        loadoutDiv.style.visibility = "hidden";
-        tdTop2.style.visibility = "hidden";
-      }
-
-      if (this.game.isReadOnly()) {
-        dojo.style(this.createLoadoutHref, "display", "none");
-        dojo.style(this.deleteAllLoadoutHref, "display", "none");
-        dojo.style(this.toggleDefaultLoadoutHref, "display", "none");
-      }
-
-      //--------------------------	map ---------------------------
-      var isMapVisible =
-        this.game.getFeatureFlag("VILLAGE_MAP") &&
-        this.game.science.get("archery").researched; /* &&
+    //--------------------------	map ---------------------------
+    const isMapVisible =
+      this.game.getFeatureFlag("VILLAGE_MAP") &&
+      this.game.science.get("archery").researched; /* &&
 			this.game.resPool.get("paragon").value >= 5*/
 
-      //TOOD: make all panels IChildAware?
-      this.mapPanel = new com.nuclearunicorn.game.ui.Panel(
-        "Map",
-        this.game.village,
-      );
-      this.mapPanel.setVisible(isMapVisible);
+    //TOOD: make all panels IChildAware?
+    this.mapPanel.setVisible(isMapVisible);
+    this.mapPanel.render(tabContainer);
 
-      var mapPanelContainer = this.mapPanel.render(tabContainer);
-      this.mapWgt = new classes.village.ui.WMapOverview(this.game);
-      this.mapWgt.render(mapPanelContainer);
+    this.statisticsPanel.render(tabContainer);
 
-      //----------------- happiness and things ----------------------
+    this.censusPanel.render(tabContainer);
 
-      this.statisticsPanel = new com.nuclearunicorn.game.ui.Panel(
-        $I("village.panel.management"),
-        this.game.village,
-      );
-      if (
-        this.game.village.getKittens() < 5 &&
-        this.game.resPool.get("zebras").value == 0
-      ) {
-        this.statisticsPanel.setVisible(false);
-      }
-      var statPanelContainer = this.statisticsPanel.render(tabContainer);
+    this.update();
+  }
 
-      var advVillageTable = dojo.create(
-        "table",
-        {
-          style: {
-            width: "100%",
-          },
-        },
-        statPanelContainer,
-      );
+  update() {
+    super.update();
 
-      this.advVillageTable = advVillageTable;
+    this.updateTab();
+  }
 
-      var tr = dojo.create("tr", {}, advVillageTable);
-      var statsTd = dojo.create(
-        "td",
-        { style: "cursor: pointer; width: 50%; text-align: center;" },
-        tr,
-      );
+  updateTab() {
+    publish("ui/refreshTabNames", [this.game]);
+  }
 
-      this.game.ui.attachTooltip(
-        statsTd,
-        0,
-        200,
-        dojo.hitch(this, function () {
-          return $I("village.panel.management.desc");
-        }),
-      );
+  evaluateLocks() {
+    const game = this.game;
+    return (
+      game.bld.get("hut").on > 0 ||
+      game.resPool.get("kittens").unlocked ||
+      game.resPool.get("zebras").unlocked ||
+      game.time.getVSU("usedCryochambers").val > 0
+    );
+  }
 
-      this.happinessStats = statsTd;
+  getVillageTitle() {
+    const kittens = this.game.village.getKittens();
+    switch (true) {
+      //you gotta be kitten me
+      case kittens > 10000:
+        return $I("village.tab.title.deities");
+      case kittens > 5000:
+        return $I("village.tab.title.elders");
+      case kittens > 2000:
+        return $I("village.tab.title.union");
+      case kittens > 1500:
+        return $I("village.tab.title.council");
+      case kittens > 1200:
+        return $I("village.tab.title.consortium");
+      case kittens > 1000:
+        return $I("village.tab.title.civilisation"); //all rights reserved, yada yada.
+      case kittens > 900:
+        return $I("village.tab.title.society");
+      case kittens > 800:
+        return $I("village.tab.title.reich");
+      case kittens > 700:
+        return $I("village.tab.title.federation");
+      case kittens > 600:
+        return $I("village.tab.title.hegemony");
+      case kittens > 500:
+        return $I("village.tab.title.dominion");
+      case kittens > 400:
+        return $I("village.tab.title.imperium");
+      case kittens > 300:
+        return $I("village.tab.title.empire");
+      case kittens > 250:
+        return $I("village.tab.title.megapolis");
+      case kittens > 200:
+        return $I("village.tab.title.metropolis");
+      case kittens > 150:
+        return $I("village.tab.title.city");
+      case kittens > 100:
+        return $I("village.tab.title.town");
+      case kittens > 50:
+        return $I("village.tab.title.smalltown");
+      case kittens > 30:
+        return $I("village.tab.title.settlement");
+      case kittens > 15:
+        return $I("village.tab.title.village");
+      case kittens > 0:
+        return $I("village.tab.title.smallvillage");
+      default:
+        return $I("village.tab.title.outpost");
+    }
+  }
 
-      var controlsTd = dojo.create("td", {}, tr);
-      var manpowerCost = 100 - this.game.getEffect("huntCatpowerDiscount");
-      //hunt
-      var huntBtn = new classes.village.ui.HuntBtn(
-        {
-          name: $I("village.btn.hunters"),
-          description: $I("village.btn.hunters.desc"),
-          handler: dojo.hitch(this, function () {
-            this.sendHunterSquad();
-          }),
-          prices: [{ name: "manpower", val: manpowerCost }],
-          controller: new classes.village.ui.HuntButtonController(this.game),
-        },
-        this.game,
-      );
-      huntBtn.render(controlsTd);
-      this.huntBtn = huntBtn;
+  skillToText(value) {
+    switch (true) {
+      case value < 100:
+        return $I("village.skill.dabbling");
+      case value < 500:
+        return $I("village.skill.novice");
+      case value < 1200:
+        return $I("village.skill.adequate");
+      case value < 2500:
+        return $I("village.skill.competent");
+      case value < 5000:
+        return $I("village.skill.skilled");
+      case value < 9000:
+        return $I("village.skill.proficient");
+      default:
+        return $I("village.skill.master");
+    }
+  }
 
-      //festival
-      var festivalBtn = new classes.village.ui.FestivalButton(
-        {
-          name: $I("village.btn.festival"),
-          description: $I("village.btn.festival.desc"),
-          handler: dojo.hitch(this, function () {
-            this.holdFestival(1);
-          }),
-          prices: [
-            { name: "manpower", val: 1500 },
-            { name: "culture", val: 5000 },
-            { name: "parchment", val: 2500 },
-          ],
-          controller: new classes.village.ui.FestivalButtonController(
-            this.game,
-          ),
-        },
-        this.game,
-      );
-      festivalBtn.render(controlsTd);
-      this.festivalBtn = festivalBtn;
+  /**
+   * The next time we perform a UI update, the census will be re-rendered from scratch instead of merely updated.
+   */
+  requestCensusRefresh() {
+    if (this.censusPanel) {
+      this.censusPanel.needsRefresh = true;
+    }
+  }
+}
 
-      //manage
-      var optimizeJobsBtn = new com.nuclearunicorn.game.ui.ButtonModern(
-        {
-          name: $I("village.btn.manage"),
-          description: $I("village.btn.manage.desc"),
-          handler: dojo.hitch(this, function () {
-            this.game.village.optimizeJobs();
-          }),
-          controller: new classes.village.ui.VillageButtonController(
-            this.game,
-            {
-              updateVisible: function (model) {
-                model.visible =
-                  Boolean(this.game.village.leader) &&
-                  this.game.village.canHaveLeaderOrPromote();
-              },
-            },
-          ),
-        },
-        this.game,
-      );
-      optimizeJobsBtn.render(controlsTd);
-      this.optimizeJobsBtn = optimizeJobsBtn;
-
-      //promote
-      var promoteKittensBtn = new com.nuclearunicorn.game.ui.ButtonModern(
-        {
-          name: $I("village.btn.promote"),
-          description: $I("village.btn.promote.desc"),
-          handler: dojo.hitch(this, function (model, event) {
-            if (
-              event.shiftKey ||
-              event.ctrlKey ||
-              event.metaKey /*osx tears*/
-            ) {
-              //Ignore game.opts.batchSize -- just promote as many as you can!
-              this.game.village.promoteKittensRepeatedly();
-            } else {
-              this.game.village.promoteKittens();
-            }
-          }),
-          controller: new classes.village.ui.VillageButtonController(
-            this.game,
-            {
-              updateVisible: function (model) {
-                model.visible =
-                  Boolean(this.game.village.leader) &&
-                  this.game.village.canHaveLeaderOrPromote();
-              },
-            },
-          ),
-        },
-        this.game,
-      );
-      promoteKittensBtn.render(controlsTd);
-      this.promoteKittensBtn = promoteKittensBtn;
-
-      //redeemGift
-      //var config = new classes.KGConfig();
-      var redeemGiftBtn = new com.nuclearunicorn.game.ui.ButtonModern(
-        {
-          name: $I("village.btn.unwrap"),
-          description: "",
-          handler: dojo.hitch(this, function () {
-            var game = this.game;
-            game.ui.confirm(
-              "",
-              $I("village.btn.unwrap.confirmation.msg"),
-              function () {
-                game.redeemGift();
-                game.render();
-              },
-            );
-          }),
-          controller: new classes.village.ui.VillageButtonController(
-            this.game,
-            {
-              updateVisible: function (model) {
-                var elderBox = this.game.resPool.get("elderBox");
-                model.visible =
-                  !this.game.isEldermass() &&
-                  elderBox.value > 0 &&
-                  !elderBox.isHidden;
-              },
-            },
-          ),
-        },
-        this.game,
-      );
-      redeemGiftBtn.render(controlsTd);
-      this.redeemGiftBtn = redeemGiftBtn;
-
-      //--------------- bureaucracy ------------------
-      this.censusPanel = new com.nuclearunicorn.game.ui.CensusPanel(
-        $I("village.panel.census"),
-        this.game.village,
-        this.game,
-      );
-      if (!this.game.science.get("civil").researched) {
-        this.censusPanel.setVisible(false);
-      }
-      this.censusPanel.render(tabContainer);
-
-      this.update();
-    },
-
-    update: function () {
-      this.inherited(arguments);
-
-      if (this.tdTop) {
-        this.tdTop.innerHTML =
-          $I("village.general.free.kittens.label") +
-          ": " +
-          this.game.village.getFreeKittens() +
-          " / " +
-          this.game.village.getDiligentKittens();
-      }
-
-      if (this.happinessStats) {
-        var happiness = this.game.village.happiness * 100;
-        var happinessVal =
-          happiness < 10000
-            ? Math.floor(happiness)
-            : this.game.getDisplayValueExt(happiness);
-        this.happinessStats.innerHTML =
-          $I("village.census.lbl.happiness") + ":  " + happinessVal + "%";
-      }
-
-      var festivalDays = this.game.calendar.festivalDays;
-      if (festivalDays) {
-        this.happinessStats.innerHTML +=
-          "<br><br> " +
-          $I("village.census.lbl.festival.duration") +
-          " " +
-          this.game.toDisplayDays(festivalDays);
-      }
-
-      if (this.statisticsPanel) {
-        this.statisticsPanel.setVisible(
-          this.game.village.getKittens() >= 5 ||
-            this.game.resPool.get("zebras").value > 0,
-        );
-      }
-
-      this.huntBtn && this.huntBtn.update();
-      this.festivalBtn && this.festivalBtn.update();
-      this.optimizeJobsBtn && this.optimizeJobsBtn.update();
-      this.promoteKittensBtn && this.promoteKittensBtn.update();
-      this.redeemGiftBtn && this.redeemGiftBtn.update();
-
-      this.mapPanel && this.mapPanel.update();
-      this.mapWgt && this.mapWgt.update();
-
-      //update kitten stats
-
-      if (this.censusPanel) {
-        var hasCivilService = this.game.science.get("civil").researched;
-        this.censusPanel.setVisible(hasCivilService);
-        this.censusPanel.update();
-      }
-      var jobsHidden = this.game.ironWill && !this.game.village.getKittens();
-      this.jobsPanel.setVisible(!jobsHidden);
-
-      this.updateTab();
-    },
-
-    updateTab: function () {
-      publish("ui/refreshTabNames", [this.game]);
-    },
-
-    evaluateLocks: function () {
-      var game = this.game;
-      return (
-        game.bld.get("hut").on > 0 ||
-        game.resPool.get("kittens").unlocked ||
-        game.resPool.get("zebras").unlocked ||
-        game.time.getVSU("usedCryochambers").val > 0
-      );
-    },
-
-    getVillageTitle: function () {
-      var kittens = this.game.village.getKittens();
-      switch (true) {
-        //you gotta be kitten me
-        case kittens > 10000:
-          return $I("village.tab.title.deities");
-        case kittens > 5000:
-          return $I("village.tab.title.elders");
-        case kittens > 2000:
-          return $I("village.tab.title.union");
-        case kittens > 1500:
-          return $I("village.tab.title.council");
-        case kittens > 1200:
-          return $I("village.tab.title.consortium");
-        case kittens > 1000:
-          return $I("village.tab.title.civilisation"); //all rights reserved, yada yada.
-        case kittens > 900:
-          return $I("village.tab.title.society");
-        case kittens > 800:
-          return $I("village.tab.title.reich");
-        case kittens > 700:
-          return $I("village.tab.title.federation");
-        case kittens > 600:
-          return $I("village.tab.title.hegemony");
-        case kittens > 500:
-          return $I("village.tab.title.dominion");
-        case kittens > 400:
-          return $I("village.tab.title.imperium");
-        case kittens > 300:
-          return $I("village.tab.title.empire");
-        case kittens > 250:
-          return $I("village.tab.title.megapolis");
-        case kittens > 200:
-          return $I("village.tab.title.metropolis");
-        case kittens > 150:
-          return $I("village.tab.title.city");
-        case kittens > 100:
-          return $I("village.tab.title.town");
-        case kittens > 50:
-          return $I("village.tab.title.smalltown");
-        case kittens > 30:
-          return $I("village.tab.title.settlement");
-        case kittens > 15:
-          return $I("village.tab.title.village");
-        case kittens > 0:
-          return $I("village.tab.title.smallvillage");
-        default:
-          return $I("village.tab.title.outpost");
-      }
-    },
-
-    skillToText: function (value) {
-      switch (true) {
-        case value < 100:
-          return $I("village.skill.dabbling");
-        case value < 500:
-          return $I("village.skill.novice");
-        case value < 1200:
-          return $I("village.skill.adequate");
-        case value < 2500:
-          return $I("village.skill.competent");
-        case value < 5000:
-          return $I("village.skill.skilled");
-        case value < 9000:
-          return $I("village.skill.proficient");
-        default:
-          return $I("village.skill.master");
-      }
-    },
-
-    sendHunterSquad: function () {
-      this.game.village.sendHunters();
-    },
-
-    holdFestival: function (amt) {
-      this.game.village.holdFestival(amt);
-    },
-
-    /**
-     * The next time we perform a UI update, the census will be re-rendered from scratch instead of merely updated.
-     */
-    requestCensusRefresh: function () {
-      if (this.censusPanel) {
-        this.censusPanel.needsRefresh = true;
-      }
-    },
-
-    rand: function (ratio) {
-      return Math.floor(Math.random() * ratio);
-    },
-  },
-);
+registerClass("com.nuclearunicorn.game.ui.tab.Village", Village);

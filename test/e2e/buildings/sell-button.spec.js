@@ -134,6 +134,57 @@ test.describe("Building sell button e2e", () => {
     );
   });
 
+  test("ctrl-click sells the configured batch size", async ({ page }) => {
+    await page.locator("a.tab.Bonfire").click();
+    await expect(page.locator(".tabInner.Bonfire")).toBeVisible();
+
+    await page.evaluate(() => {
+      game.bld.get("hut").val = 5;
+      game.bld.get("hut").on = 5;
+      game.opts.batchSize = 3;
+      game.render();
+    });
+
+    await expect(hutSellLink(page)).toBeVisible();
+    await hutSellLink(page).click({ modifiers: ["Control"] });
+
+    const result = await page.evaluate(() => ({
+      val: game.bld.get("hut").val,
+      undoEvent: game.undoChange.events[0].description,
+    }));
+    expect(result).toEqual({
+      val: 2,
+      undoEvent: "Undo selling 3x Hut.",
+    });
+  });
+
+  test("shift-click sells every hut the player owns", async ({ page }) => {
+    await page.evaluate(() => {
+      game.opts.noConfirm = true;
+      game.render();
+    });
+    await page.locator("a.tab.Bonfire").click();
+    await expect(page.locator(".tabInner.Bonfire")).toBeVisible();
+
+    await page.evaluate(() => {
+      game.bld.get("hut").val = 5;
+      game.bld.get("hut").on = 5;
+      game.render();
+    });
+
+    await expect(hutSellLink(page)).toBeVisible();
+    await hutSellLink(page).click({ modifiers: ["Shift"] });
+
+    const result = await page.evaluate(() => ({
+      val: game.bld.get("hut").val,
+      undoEvent: game.undoChange.events[0].description,
+    }));
+    expect(result).toEqual({
+      val: 0,
+      undoEvent: "Undo selling 5x Hut.",
+    });
+  });
+
   test.afterEach(() => {
     expectNoRealErrors(consoleErrors);
   });

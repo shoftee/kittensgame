@@ -29,7 +29,6 @@ async function unlockCraft(page, resName) {
   }, resName);
 }
 
-// Build a workshop and unlock a craftable resource + recipe.
 async function setupCraft(page, resName) {
   await buildWorkshop(page);
   await unlockCraft(page, resName);
@@ -60,7 +59,6 @@ function expectApprox(value, expected, tolerance) {
   expect(value).toBeLessThanOrEqual(max);
 }
 
-// Collect console errors + page errors for the lifetime of the test.
 function observeErrors(page) {
   const consoleErrors = [];
   page.on("console", (msg) => {
@@ -74,7 +72,6 @@ function observeErrors(page) {
   return consoleErrors;
 }
 
-// Load the game fresh in the given page.
 async function loadGame(page) {
   await page.goto("/");
   await waitForGame(page);
@@ -95,9 +92,6 @@ async function waitForGame(page) {
   await page.waitForFunction(
     () => game && game.calendar && typeof game.calendar.day === "number",
     null,
-    {
-      timeout: 30000,
-    },
   );
 }
 
@@ -126,7 +120,6 @@ const BENIGN_ERRORS = [
   "KGNet request failed: GET /user/ status: 0 error",
 ];
 
-// Assert that only benign errors occurred in the captured console errors.
 function expectNoRealErrors(consoleErrors) {
   const { expect } = require("@playwright/test");
   const realErrors = consoleErrors.filter(
@@ -151,9 +144,18 @@ function expectConfirmDialog(page, expectedMessage, { accept = true } = {}) {
   });
 }
 
+// Assert that a message with the exact given text shows up in the game log.
+// Polls game.console.messages, so it auto-waits for the re-render that
+// delivers the message instead of guessing a fixed offset from the end.
+function expectLogMessage(page, expectedText) {
+  const { expect } = require("@playwright/test");
+  return expect
+    .poll(() => page.evaluate(() => game.console.messages.map((m) => m.text)))
+    .toContain(expectedText);
+}
+
 // Unlock arbitrary tabs by tabId (case-insensitive, see GamePage.getTab) and
-// repaint. Any state the tabs gate on (research, resources) must be set up
-// in a separate evaluate BEFORE calling this.
+// repaint.
 async function unlockTab(page, tabIds) {
   await page.evaluate((ids) => {
     game.unlock({ tabs: ids });
@@ -174,8 +176,6 @@ async function unlockVillageTab(page) {
   });
 }
 
-// Override game effect values (see the tick-clobbering gotcha in AGENTS.md).
-//
 // INTENDED FOR page.evaluate — call as:
 //   await page.evaluate(overrideGameEffects, { blsLimit: 1000 });
 // It runs in the page against the global `game`. overrides:
@@ -187,6 +187,12 @@ function overrideGameEffects(effectOverrides) {
     Object.prototype.hasOwnProperty.call(effectOverrides, name)
       ? effectOverrides[name]
       : realGetEffect(name);
+}
+
+function tick() {
+  game.updateCaches();
+  game.update();
+  game.render();
 }
 
 // Collect every module request URL (search string starting with ?rev_=)
@@ -215,6 +221,7 @@ module.exports = {
   round3,
   expectApprox,
   expectConfirmDialog,
+  expectLogMessage,
   buildWorkshop,
   unlockCraft,
   setupCraft,
@@ -222,4 +229,5 @@ module.exports = {
   unlockTab,
   unlockVillageTab,
   overrideGameEffects,
+  tick,
 };

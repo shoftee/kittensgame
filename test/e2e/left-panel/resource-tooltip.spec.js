@@ -39,7 +39,7 @@ test.describe("resource row production tooltip", () => {
     for (let i = 0; i < 10; i++) {
       await gatherButton.click();
     }
-    await expect(catnipRow).toBeVisible({ timeout: 15000 });
+    await expect(catnipRow).toBeVisible();
 
     // The first field costs exactly 10 catnip; wait for the tick that
     // re-enables the button, then buy it.
@@ -47,15 +47,12 @@ test.describe("resource row production tooltip", () => {
       .locator(".btn")
       .filter({ hasText: "Catnip Field" })
       .first();
-    await expect(fieldButton).not.toHaveClass(/disabled/, { timeout: 15000 });
+    await expect(fieldButton).not.toHaveClass(/disabled/);
     await fieldButton.click();
-    await page.waitForFunction(() => game.bld.get("field").val === 1, null, {
-      timeout: 15000,
-    });
+    await page.waitForFunction(() => game.bld.get("field").val === 1, null);
     await page.waitForFunction(
       () => game.getEffect("catnipPerTickBase") > 0,
       null,
-      { timeout: 15000 },
     );
     await page.waitForFunction(
       () =>
@@ -65,7 +62,6 @@ test.describe("resource row production tooltip", () => {
           }
         ).textContent !== "",
       null,
-      { timeout: 15000 },
     );
 
     await productionCell.hover();

@@ -7,6 +7,9 @@ import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 function censusPanelHarness() {
   const game = {
+    science: {
+      get: jest.fn(() => ({ researched: false })),
+    },
     // Census (a declare class) is constructed inside; it only needs game
     // for its own render path, which these tests do not exercise.
   };
@@ -82,6 +85,17 @@ describe("com.nuclearunicorn.game.ui.CensusPanel", () => {
   });
 
   describe("update", () => {
+    it("is visible once civil service is researched, hidden otherwise", () => {
+      const panel = censusPanelHarness();
+
+      panel.update();
+      expect(panel.visible).toBe(false);
+
+      panel.game.science.get.mockReturnValue({ researched: true });
+      panel.update();
+      expect(panel.visible).toBe(true);
+    });
+
     it("re-renders the census from scratch when needsRefresh is set", () => {
       const panel = censusPanelHarness();
       panel.needsRefresh = true;

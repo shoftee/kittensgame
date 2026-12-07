@@ -89,7 +89,6 @@ test.describe("Bonfire building group tabs e2e", () => {
       .first();
     await expect(allTab).toHaveClass(/activeTab/);
 
-    // Aggregate view shows all three unlocked buildings again:
     await expect(
       page
         .locator(".tabInner.Bonfire .bldGroupContainer .btn")

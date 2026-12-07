@@ -258,7 +258,7 @@ test.describe("Calendar UI", () => {
       await page.locator(".right-tab-header").boundingBox()
     ).y;
 
-    await expect(observeBtn(page)).toBeVisible({ timeout: 5000 });
+    await expect(observeBtn(page)).toBeVisible();
     await expect(observeBtn(page)).toHaveValue("Observe the sky");
 
     // The button appears inside the pre-reserved slot: nothing below shifts.

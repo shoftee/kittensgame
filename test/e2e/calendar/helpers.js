@@ -12,9 +12,6 @@ function observeBtn(page) {
   return page.locator("#observeBtn");
 }
 
-// The shared #tooltip refreshes its payload on mouseover and every 5 ticks.
-// After mutating game state, force the refresh explicitly so assertions see
-// the fresh payload without waiting for the tick loop.
 function refreshTooltip(page) {
   return page.evaluate(() => {
     game.ui.tooltipUpdateFunc();

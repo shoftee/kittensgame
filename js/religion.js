@@ -2918,8 +2918,9 @@ registerClass(
   RefineTearsBtnController,
 );
 
-// IGameAware absorbed: JS classes cannot extend two bases, and the game
-// reference arrives via setGame from the tab wiring.
+/**
+ * @implements {mixin.IGameAware}
+ */
 class WCryptotheology extends mixin.IChildrenAware {
   /** @type {GamePage} */
   game = null;
@@ -2975,8 +2976,9 @@ class CryptotheologyPanel extends com.nuclearunicorn.game.ui.Panel {
 
 registerClass("classes.ui.CryptotheologyPanel", CryptotheologyPanel);
 
-// IGameAware absorbed: JS classes cannot extend two bases, and the game
-// reference arrives via setGame from the tab wiring.
+/**
+ * @implements {mixin.IGameAware}
+ */
 class WPacts extends mixin.IChildrenAware {
   // Once every 2 sec
   updateInterval = 10;
@@ -3809,362 +3811,364 @@ class PactsManager {
 
 registerClass("classes.religion.PactsManager", PactsManager);
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.tab.ReligionTab",
-  com.nuclearunicorn.game.ui.tab,
-  {
-    sacrificeBtn: null,
-    sacrificeAlicornsBtn: null,
+class ReligionTab extends com.nuclearunicorn.game.ui.tab {
+  sacrificeBtn = null;
+  sacrificeAlicornsBtn = null;
 
-    zgUpgradeButtons: null,
-    rUpgradeButtons: null,
-    pactUpgradeButtons: null,
+  zgUpgradeButtons = null;
+  rUpgradeButtons = null;
+  pactUpgradeButtons = null;
 
-    constructor: function () {
-      this.zgUpgradeButtons = [];
-      this.rUpgradeButtons = [];
-      this.pactUpgradeButtons = [];
+  constructor(opts, game) {
+    super(opts, game);
+    this.zgUpgradeButtons = [];
+    this.rUpgradeButtons = [];
+    this.pactUpgradeButtons = [];
 
-      const cryptotheologyPanel = new classes.ui.CryptotheologyPanel(
-        $I("religion.panel.cryptotheology.label"),
+    const cryptotheologyPanel = new classes.ui.CryptotheologyPanel(
+      $I("religion.panel.cryptotheology.label"),
+    );
+    cryptotheologyPanel.game = this.game;
+
+    this.addChild(cryptotheologyPanel);
+    this.ctPanel = cryptotheologyPanel;
+
+    const cryptotheologyWgt = new classes.ui.WCryptotheology(this.game);
+    cryptotheologyWgt.setGame(this.game);
+    cryptotheologyPanel.addChild(cryptotheologyWgt);
+
+    const pactsPanel = new classes.ui.PactsPanel(
+      $I("religion.panel.pacts.label"),
+    );
+    pactsPanel.game = this.game;
+    this.addChild(pactsPanel);
+    this.ptPanel = pactsPanel;
+
+    const pactsWgt = new classes.ui.WPacts(this.game);
+    pactsWgt.setGame(this.game);
+    pactsPanel.addChild(pactsWgt);
+
+    this.zigguratPanel = new com.nuclearunicorn.game.ui.Panel(
+      $I("religion.panel.ziggurat.label"),
+      this.game.religion,
+    );
+    this.addChild(this.zigguratPanel);
+
+    this.religionPanel = new com.nuclearunicorn.game.ui.Panel(
+      $I("religion.panel.orderOfTheSun.label"),
+      this.game.religion,
+    );
+    this.addChild(this.religionPanel);
+  }
+
+  render(container) {
+    const game = this.game;
+
+    this.zgUpgradeButtons = [];
+    this.rUpgradeButtons = [];
+    this.pactUpgradeButtons = [];
+
+    const zigguratCount = game.bld.get("ziggurat").on;
+    if (zigguratCount > 0) {
+      const content = this.zigguratPanel.render(container);
+
+      const sacrificeBtn = new classes.ui.religion.MultiLinkBtn(
+        {
+          name: $I("religion.sacrificeBtn.label"),
+          description: $I("religion.sacrificeBtn.desc"),
+          prices: [{ name: "unicorns", val: 2500 }],
+          controller: game.religion.unicornSacController,
+        },
+        game,
       );
-      cryptotheologyPanel.game = this.game;
+      sacrificeBtn.render(content);
+      this.sacrificeBtn = sacrificeBtn;
 
-      this.addChild(cryptotheologyPanel);
-      this.ctPanel = cryptotheologyPanel;
-
-      const cryptotheologyWgt = new classes.ui.WCryptotheology(this.game);
-      cryptotheologyWgt.setGame(this.game);
-      cryptotheologyPanel.addChild(cryptotheologyWgt);
-
-      const pactsPanel = new classes.ui.PactsPanel(
-        $I("religion.panel.pacts.label"),
-      );
-      pactsPanel.game = this.game;
-      this.addChild(pactsPanel);
-      this.ptPanel = pactsPanel;
-
-      const pactsWgt = new classes.ui.WPacts(this.game);
-      pactsWgt.setGame(this.game);
-      pactsPanel.addChild(pactsWgt);
-    },
-
-    render: function (container) {
-      var game = this.game;
-
-      this.zgUpgradeButtons = [];
-      this.rUpgradeButtons = [];
-      this.pactUpgradeButtons = [];
-
-      var zigguratCount = game.bld.get("ziggurat").on;
-      if (zigguratCount > 0) {
-        var zigguratPanel = new com.nuclearunicorn.game.ui.Panel(
-          $I("religion.panel.ziggurat.label"),
-          game.religion,
-        );
-        var content = zigguratPanel.render(container);
-
-        var sacrificeBtn = new classes.ui.religion.MultiLinkBtn(
-          {
-            name: $I("religion.sacrificeBtn.label"),
-            description: $I("religion.sacrificeBtn.desc"),
-            prices: [{ name: "unicorns", val: 2500 }],
-            controller: game.religion.unicornSacController,
-          },
-          game,
-        );
-        sacrificeBtn.render(content);
-        this.sacrificeBtn = sacrificeBtn;
-
-        var sacrificeAlicornsBtn = new classes.ui.religion.MultiLinkBtn(
-          {
-            name: $I("religion.sacrificeAlicornsBtn.label"),
-            description: $I("religion.sacrificeAlicornsBtn.desc"),
-            prices: [{ name: "alicorn", val: 25 }],
-            controller: new classes.ui.religion.TransformBtnController(game, {
-              updateVisible: function (model) {
-                model.visible =
-                  this.hasResources(model) ||
-                  (this.game.resPool.get("alicorn").value > 0 &&
-                    this.game.resPool.get("timeCrystal").unlocked);
-              },
-              gainMultiplier: function () {
-                return 1 + this.game.getEffect("tcRefineRatio");
-              },
-              gainedResource: "timeCrystal",
-              applyAtGain: function () {
-                this.game.upgrade({
-                  zigguratUpgrades: ["skyPalace", "unicornUtopia", "sunspire"],
-                });
-              },
-              logTextID: "religion.sacrificeAlicornsBtn.sacrifice.msg",
-              logfilterID: "alicornSacrifice",
-            }),
-          },
-          game,
-        );
-        sacrificeAlicornsBtn.render(content);
-        this.sacrificeAlicornsBtn = sacrificeAlicornsBtn;
-
-        var refineBtn = new classes.ui.religion.RefineBtn(
-          {
-            name: $I("religion.refineTearsBtn.label"),
-            description: $I("religion.refineTearsBtn.desc"),
-            prices: [{ name: "tears", val: 10000 }],
-            controller: new classes.ui.religion.RefineTearsBtnController(game, {
-              updateVisible: function (model) {
-                model.visible =
-                  this.game.religion.getZU("blackPyramid").unlocked;
-              },
-            }),
-          },
-          game,
-        );
-        refineBtn.render(content);
-        this.refineBtn = refineBtn;
-
-        var refineTCBtn = new classes.ui.religion.MultiLinkBtn(
-          {
-            name: $I("religion.refineTCsBtn.label"),
-            description: $I("religion.refineTCsBtn.desc"),
-            prices: [{ name: "timeCrystal", val: 25 }],
-            controller: new classes.ui.religion.TransformBtnController(game, {
-              updateVisible: function (model) {
-                model.visible = this.hasResources(model);
-              },
-              gainMultiplier: function () {
-                return (
-                  1 +
-                  this.game.getEffect("relicRefineRatio") *
-                    this.game.religion
-                      .getZU("blackPyramid")
-                      .getEffectiveValue(this.game)
-                );
-              },
-              gainedResource: "relic",
-              logTextID: "religion.refineTCsBtn.refine.msg",
-              logfilterID: "tcRefine",
-            }),
-          },
-          game,
-        );
-        refineTCBtn.render(content);
-        this.refineTCBtn = refineTCBtn;
-
-        //TODO: all the dark miracles there
-        var zigguratController =
-          new com.nuclearunicorn.game.ui.ZigguratBtnController(game);
-        var upgrades = game.religion.zigguratUpgrades;
-        for (var i = 0; i < upgrades.length; i++) {
-          var upgr = upgrades[i];
-
-          var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
-            {
-              id: upgr.name,
-              name: upgr.label,
-              description: upgr.description,
-              prices: upgr.prices,
-              controller: zigguratController,
-              handler: upgr.handler,
+      const sacrificeAlicornsBtn = new classes.ui.religion.MultiLinkBtn(
+        {
+          name: $I("religion.sacrificeAlicornsBtn.label"),
+          description: $I("religion.sacrificeAlicornsBtn.desc"),
+          prices: [{ name: "alicorn", val: 25 }],
+          controller: new classes.ui.religion.TransformBtnController(game, {
+            updateVisible: function (model) {
+              model.visible =
+                this.hasResources(model) ||
+                (this.game.resPool.get("alicorn").value > 0 &&
+                  this.game.resPool.get("timeCrystal").unlocked);
             },
+            gainMultiplier: function () {
+              return 1 + this.game.getEffect("tcRefineRatio");
+            },
+            gainedResource: "timeCrystal",
+            applyAtGain: function () {
+              this.game.upgrade({
+                zigguratUpgrades: ["skyPalace", "unicornUtopia", "sunspire"],
+              });
+            },
+            logTextID: "religion.sacrificeAlicornsBtn.sacrifice.msg",
+            logfilterID: "alicornSacrifice",
+          }),
+        },
+        game,
+      );
+      sacrificeAlicornsBtn.render(content);
+      this.sacrificeAlicornsBtn = sacrificeAlicornsBtn;
+
+      const refineBtn = new classes.ui.religion.RefineBtn(
+        {
+          name: $I("religion.refineTearsBtn.label"),
+          description: $I("religion.refineTearsBtn.desc"),
+          prices: [{ name: "tears", val: 10000 }],
+          controller: new classes.ui.religion.RefineTearsBtnController(game, {
+            updateVisible: function (model) {
+              model.visible = this.game.religion.getZU("blackPyramid").unlocked;
+            },
+          }),
+        },
+        game,
+      );
+      refineBtn.render(content);
+      this.refineBtn = refineBtn;
+
+      const refineTCBtn = new classes.ui.religion.MultiLinkBtn(
+        {
+          name: $I("religion.refineTCsBtn.label"),
+          description: $I("religion.refineTCsBtn.desc"),
+          prices: [{ name: "timeCrystal", val: 25 }],
+          controller: new classes.ui.religion.TransformBtnController(game, {
+            updateVisible: function (model) {
+              model.visible = this.hasResources(model);
+            },
+            gainMultiplier: function () {
+              return (
+                1 +
+                this.game.getEffect("relicRefineRatio") *
+                  this.game.religion
+                    .getZU("blackPyramid")
+                    .getEffectiveValue(this.game)
+              );
+            },
+            gainedResource: "relic",
+            logTextID: "religion.refineTCsBtn.refine.msg",
+            logfilterID: "tcRefine",
+          }),
+        },
+        game,
+      );
+      refineTCBtn.render(content);
+      this.refineTCBtn = refineTCBtn;
+
+      //TODO: all the dark miracles there
+      const zigguratController =
+        new com.nuclearunicorn.game.ui.ZigguratBtnController(game);
+      const upgrades = game.religion.zigguratUpgrades;
+      for (let i = 0; i < upgrades.length; i++) {
+        const upgr = upgrades[i];
+
+        const button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
+          {
+            id: upgr.name,
+            name: upgr.label,
+            description: upgr.description,
+            prices: upgr.prices,
+            controller: zigguratController,
+            handler: upgr.handler,
+          },
+          game,
+        );
+
+        button.render(content);
+        this.zgUpgradeButtons.push(button);
+      }
+    } //eo zg upgrades
+
+    if (!game.challenges.isActive("atheism")) {
+      //------------------- religion -------------------
+      const content = this.religionPanel.render(container);
+
+      const faithCount = dojo.create(
+        "span",
+        { style: { display: "inline-block", marginBottom: "10px" } },
+        content,
+      );
+      this.faithCount = faithCount;
+
+      this.praiseBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+        {
+          name: $I("religion.praiseBtn.label"),
+          description: $I("religion.praiseBtn.desc"),
+          controller: new com.nuclearunicorn.game.ui.PraiseBtnController(game),
+          handler: function () {
+            game.religion.praise(); //sigh, enjoy your automation scripts
+          },
+        },
+        game,
+      );
+
+      this.adoreBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+        {
+          name: $I("religion.adoreBtn.label"),
+          description: $I("religion.adoreBtn.desc"),
+          controller: new com.nuclearunicorn.game.ui.ResetFaithBtnController(
             game,
-          );
-
-          button.render(content);
-          this.zgUpgradeButtons.push(button);
-        }
-      } //eo zg upgrades
-
-      if (!game.challenges.isActive("atheism")) {
-        //------------------- religion -------------------
-        var religionPanel = new com.nuclearunicorn.game.ui.Panel(
-          $I("religion.panel.orderOfTheSun.label"),
-          game.religion,
-        );
-        var content = religionPanel.render(container);
-
-        var faithCount = dojo.create(
-          "span",
-          { style: { display: "inline-block", marginBottom: "10px" } },
-          content,
-        );
-        this.faithCount = faithCount;
-
-        this.praiseBtn = new com.nuclearunicorn.game.ui.ButtonModern(
-          {
-            name: $I("religion.praiseBtn.label"),
-            description: $I("religion.praiseBtn.desc"),
-            controller: new com.nuclearunicorn.game.ui.PraiseBtnController(
-              game,
-            ),
-            handler: function () {
-              game.religion.praise(); //sigh, enjoy your automation scripts
-            },
+          ),
+          handler: function (_btn) {
+            game.religion.resetFaith(1.01, true);
           },
-          game,
-        );
+        },
+        game,
+      );
 
-        this.adoreBtn = new com.nuclearunicorn.game.ui.ButtonModern(
-          {
-            name: $I("religion.adoreBtn.label"),
-            description: $I("religion.adoreBtn.desc"),
-            controller: new com.nuclearunicorn.game.ui.ResetFaithBtnController(
-              game,
-            ),
-            handler: function (_btn) {
-              game.religion.resetFaith(1.01, true);
-            },
-          },
-          game,
-        );
-
-        this.transcendBtn = new com.nuclearunicorn.game.ui.ButtonModern(
-          {
-            name: $I("religion.transcendBtn.label"),
-            description: $I("religion.transcendBtn.desc"),
-            controller: new com.nuclearunicorn.game.ui.TranscendBtnController(
-              game,
-            ),
-            handler: function (_btn) {
-              game.religion.transcend();
-              var transcendenceLevel = game.religion.transcendenceTier;
-              for (
-                var i = 0;
-                i < game.religion.transcendenceUpgrades.length;
-                i++
+      this.transcendBtn = new com.nuclearunicorn.game.ui.ButtonModern(
+        {
+          name: $I("religion.transcendBtn.label"),
+          description: $I("religion.transcendBtn.desc"),
+          controller: new com.nuclearunicorn.game.ui.TranscendBtnController(
+            game,
+          ),
+          handler: function (_btn) {
+            game.religion.transcend();
+            const transcendenceLevel = game.religion.transcendenceTier;
+            for (
+              let i = 0;
+              i < game.religion.transcendenceUpgrades.length;
+              i++
+            ) {
+              const check =
+                !game.religion.transcendenceUpgrades[i].evaluateLocks ||
+                game.religion.transcendenceUpgrades[i].evaluateLocks(game);
+              if (
+                check &&
+                transcendenceLevel >=
+                  game.religion.transcendenceUpgrades[i].tier
               ) {
-                var check =
-                  !game.religion.transcendenceUpgrades[i].evaluateLocks ||
-                  game.religion.transcendenceUpgrades[i].evaluateLocks(game);
-                if (
-                  check &&
-                  transcendenceLevel >=
-                    game.religion.transcendenceUpgrades[i].tier
-                ) {
-                  game.religion.transcendenceUpgrades[i].unlocked = true;
-                }
+                game.religion.transcendenceUpgrades[i].unlocked = true;
+              }
+            }
+          },
+        },
+        game,
+      );
+
+      const buttonAssociations = {
+        transcendence: this.transcendBtn,
+      };
+
+      this.praiseBtn.render(content);
+      this.adoreBtn.render(content);
+
+      const controller = new com.nuclearunicorn.game.ui.ReligionBtnController(
+        game,
+      );
+      const upgrades = game.religion.religionUpgrades;
+      for (let i = 0; i < upgrades.length; i++) {
+        const upgr = upgrades[i];
+
+        const button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
+          {
+            id: upgr.name,
+            name: upgr.label,
+            description: upgr.description,
+            prices: upgr.prices,
+            controller: controller,
+            handler: function (btn) {
+              const upgrade = btn.model.metadata;
+              if (upgrade.upgrades) {
+                game.upgrade(upgrade.upgrades);
               }
             },
           },
           game,
         );
-
-        var buttonAssociations = {
-          transcendence: this.transcendBtn,
-        };
-
-        this.praiseBtn.render(content);
-        this.adoreBtn.render(content);
-
-        var controller = new com.nuclearunicorn.game.ui.ReligionBtnController(
-          game,
-        );
-        var upgrades = game.religion.religionUpgrades;
-        for (var i = 0; i < upgrades.length; i++) {
-          var upgr = upgrades[i];
-
-          var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
-            {
-              id: upgr.name,
-              name: upgr.label,
-              description: upgr.description,
-              prices: upgr.prices,
-              controller: controller,
-              handler: function (btn) {
-                var upgrade = btn.model.metadata;
-                if (upgrade.upgrades) {
-                  game.upgrade(upgrade.upgrades);
-                }
-              },
-            },
-            game,
-          );
-          button.render(content);
-          var associatedButton = buttonAssociations[upgr.name];
-          if (associatedButton) {
-            associatedButton.render(content);
-          }
-          this.rUpgradeButtons.push(button);
+        button.render(content);
+        const associatedButton = buttonAssociations[upgr.name];
+        if (associatedButton) {
+          associatedButton.render(content);
         }
+        this.rUpgradeButtons.push(button);
       }
-      this.inherited(arguments);
-      this.update();
-    },
+    }
+    this.ctPanel.render(container);
+    this.ptPanel.render(container);
+    this.initRenderer(container);
+    this.update();
+  }
 
-    update: function () {
-      this.inherited(arguments);
+  update() {
+    super.update();
 
-      var religion = this.game.religion;
+    const religion = this.game.religion;
 
-      if (this.sacrificeBtn) {
-        this.sacrificeBtn.update();
+    if (this.sacrificeBtn) {
+      this.sacrificeBtn.update();
+    }
+
+    if (this.sacrificeAlicornsBtn) {
+      this.sacrificeAlicornsBtn.update();
+    }
+
+    if (this.refineBtn) {
+      this.refineBtn.update();
+    }
+
+    if (this.refineTCBtn) {
+      this.refineTCBtn.update();
+    }
+
+    if (!this.game.challenges.isActive("atheism")) {
+      if (this.praiseBtn) {
+        this.praiseBtn.update();
       }
 
-      if (this.sacrificeAlicornsBtn) {
-        this.sacrificeAlicornsBtn.update();
+      const sr = this.game.religion.getRU("solarRevolution");
+      sr.calculateEffects(sr, this.game);
+
+      if (this.adoreBtn) {
+        this.adoreBtn.update();
       }
 
-      if (this.refineBtn) {
-        this.refineBtn.update();
+      if (this.transcendBtn) {
+        this.transcendBtn.update();
       }
 
-      if (this.refineTCBtn) {
-        this.refineTCBtn.update();
+      if (religion.faith && this.faithCount) {
+        this.faithCount.innerHTML = $I("religion.faithCount.pool", [
+          this.game.getDisplayValueExt(religion.faith),
+        ]);
+      } else {
+        this.faithCount.innerHTML = "";
       }
 
-      if (!this.game.challenges.isActive("atheism")) {
-        if (this.praiseBtn) {
-          this.praiseBtn.update();
-        }
-
-        var sr = this.game.religion.getRU("solarRevolution");
-        sr.calculateEffects(sr, this.game);
-
-        if (this.adoreBtn) {
-          this.adoreBtn.update();
-        }
-
-        if (this.transcendBtn) {
-          this.transcendBtn.update();
-        }
-
-        if (religion.faith && this.faithCount) {
-          this.faithCount.innerHTML = $I("religion.faithCount.pool", [
-            this.game.getDisplayValueExt(religion.faith),
-          ]);
-        } else {
-          this.faithCount.innerHTML = "";
-        }
-
-        var bonus = religion.getSolarRevolutionRatio();
-        if (bonus != 0) {
-          this.faithCount.innerHTML +=
-            " (+" +
-            this.game.getDisplayValueExt(100 * bonus) +
-            "% " +
-            $I("religion.faithCount.bonus") +
-            ")";
-        }
-
-        this.rUpgradeButtons.forEach(function (e) {
-          e.update();
-        });
+      const bonus = religion.getSolarRevolutionRatio();
+      if (bonus != 0) {
+        this.faithCount.innerHTML +=
+          " (+" +
+          this.game.getDisplayValueExt(100 * bonus) +
+          "% " +
+          $I("religion.faithCount.bonus") +
+          ")";
       }
-      var hasCT =
-        this.game.science.get("cryptotheology").researched &&
-        this.game.religion.transcendenceTier > 0;
-      this.ctPanel.setVisible(hasCT);
 
-      this.zgUpgradeButtons.forEach(function (e) {
+      this.rUpgradeButtons.forEach((e) => {
         e.update();
       });
-      var canSeePacts =
-        !this.game.religion.getPact("fractured").researched &&
-        this.game.religion.getZU("blackPyramid").val > 0 &&
-        (this.game.religion.getTU("mausoleum").val > 0 ||
-          this.game.science.getPolicy("radicalXenophobia").researched);
-      canSeePacts = canSeePacts && this.game.getFeatureFlag("MAUSOLEUM_PACTS");
-      this.ptPanel.setVisible(canSeePacts);
-    },
-  },
-);
+    }
+    const hasCT =
+      this.game.science.get("cryptotheology").researched &&
+      this.game.religion.transcendenceTier > 0;
+    this.ctPanel.setVisible(hasCT);
+
+    this.zgUpgradeButtons.forEach((e) => {
+      e.update();
+    });
+    let canSeePacts =
+      !this.game.religion.getPact("fractured").researched &&
+      this.game.religion.getZU("blackPyramid").val > 0 &&
+      (this.game.religion.getTU("mausoleum").val > 0 ||
+        this.game.science.getPolicy("radicalXenophobia").researched);
+    canSeePacts = canSeePacts && this.game.getFeatureFlag("MAUSOLEUM_PACTS");
+    this.ptPanel.setVisible(canSeePacts);
+  }
+}
+
+registerClass("com.nuclearunicorn.game.ui.tab.ReligionTab", ReligionTab);

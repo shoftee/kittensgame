@@ -70,7 +70,7 @@ test("queue panel renders its controls", async ({ page }) => {
   await openQueue(page);
 
   const container = page.locator("#queueViewport .queue-container");
-  await expect(container).toBeVisible({ timeout: 15000 });
+  await expect(container).toBeVisible();
   await expect(container.locator("select")).toHaveCount(2);
   await expect(
     container.locator("button", { hasText: "Add to queue" }),
@@ -88,10 +88,9 @@ test("adding an item to the queue shows its label", async ({ page }) => {
   await page.waitForFunction(
     () => game.time.queue.queueItems.some((i) => i != null),
     null,
-    { timeout: 15000 },
+    {},
   );
 
-  // Exactly one field queued.
   await expect(
     page.locator("#queueViewport .queue-container .queue-label"),
   ).toHaveCount(1);
@@ -105,9 +104,7 @@ test("queue length indicator reflects the queued items", async ({ page }) => {
   await unlockField(page);
 
   await page.locator("#queueViewport .queue-container button").first().click();
-  await page.waitForFunction(() => game.time.queue.queueLength() === 1, null, {
-    timeout: 15000,
-  });
+  await page.waitForFunction(() => game.time.queue.queueLength() === 1, null);
 
   // One field queued against the fresh-game cap of 3.
   const indicator = page
@@ -134,7 +131,7 @@ test("a queued item from the tech source shows its label", async ({ page }) => {
         (i) => i && i.type === "tech" && i.label === "Agriculture",
       ),
     null,
-    { timeout: 15000 },
+    {},
   );
 
   await expect(
@@ -153,7 +150,7 @@ test("hovering a queued field's label shows its tooltip", async ({ page }) => {
   await page.waitForFunction(
     () => game.time.queue.queueItems.some((i) => i != null),
     null,
-    { timeout: 15000 },
+    {},
   );
 
   const label = page

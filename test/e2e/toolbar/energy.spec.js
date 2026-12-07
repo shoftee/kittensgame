@@ -35,7 +35,7 @@ test("energy icon shows the balance once electricity is researched", async ({
 
   // The energy icon's balance cell in the header toolbar shows 20Wt
   // (production 50 - consumption 30).
-  await expect(energyText(page)).toBeVisible({ timeout: 15000 });
+  await expect(energyText(page)).toBeVisible();
   await expect(energyText(page)).toHaveText("20Wt");
 });
 
@@ -44,7 +44,7 @@ test("energy icon marks a shortage when production is below consumption", async 
 }) => {
   await loadGame(page);
   await setEnergy(page, 10, 30);
-  await expect(icon(page)).toBeVisible({ timeout: 15000 });
+  await expect(icon(page)).toBeVisible();
   await expect(icon(page)).toHaveClass(/warning/);
 });
 
@@ -62,14 +62,14 @@ test("energy icon marks a winter shortage from winter production", async ({
     pasture.set("on", 60);
   });
   await setEnergy(page, 50, 30, 20);
-  await expect(icon(page)).toBeVisible({ timeout: 15000 });
+  await expect(icon(page)).toBeVisible();
   await expect(icon(page)).toHaveClass(/warningWinter/);
 });
 
 test("energy tooltip lists production and consumption", async ({ page }) => {
   await loadGame(page);
   await setEnergy(page, 50, 30);
-  await expect(icon(page)).toBeVisible({ timeout: 15000 });
+  await expect(icon(page)).toBeVisible();
   await icon(page).hover();
 
   const tooltip = page.locator("#tooltip");
@@ -87,7 +87,7 @@ test("energy tooltip shows the penalty when in a shortage", async ({
 }) => {
   await loadGame(page);
   await setEnergy(page, 10, 30);
-  await expect(icon(page)).toBeVisible({ timeout: 15000 });
+  await expect(icon(page)).toBeVisible();
   await icon(page).hover();
   // delta = 10/30, so the penalty is floor((1 - 10/30) * 100) = 66%.
   await expect(page.locator("#tooltip .energyPenalty")).toHaveText("-66%");

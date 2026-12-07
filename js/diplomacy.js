@@ -2099,21 +2099,19 @@ registerClass(
 //									DIPLOMACY
 //==================================================================================
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.tab.Diplomacy",
-  com.nuclearunicorn.game.ui.tab,
-  {
-    render: function (container) {
-      // The tab's content div persists across renders, so the root is
-      // created once and reused.
-      if (!this.reactRoot) {
-        this.reactRoot = createRoot(container);
-      }
-      renderSync(this.reactRoot, $r(WTradeTab));
-    },
+class Diplomacy extends com.nuclearunicorn.game.ui.tab {
+  render(container) {
+    // The tab's content div persists across renders, so the root is
+    // created once and reused.
+    if (!this.reactRoot) {
+      this.reactRoot = createRoot(container);
+    }
+    renderSync(this.reactRoot, $r(WTradeTab));
+  }
 
-    updateTab: function () {
-      publish("ui/refreshTabNames", [this.game]);
-    },
-  },
-);
+  updateTab() {
+    publish("ui/refreshTabNames", [this.game]);
+  }
+}
+
+registerClass("com.nuclearunicorn.game.ui.tab.Diplomacy", Diplomacy);

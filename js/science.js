@@ -2792,6 +2792,8 @@ class PolicyPanel extends com.nuclearunicorn.game.ui.Panel {
   toggleBlockedSpan = null;
 
   render(container) {
+    this.children = [];
+
     const content = super.render(container);
     const msgBox = dojo.create(
       "span",
@@ -2958,162 +2960,159 @@ registerClass(
   TechButtonController,
 );
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.tab.Library",
-  com.nuclearunicorn.game.ui.tab,
-  {
-    metaphysicsPanel: null,
+class LibraryTab extends com.nuclearunicorn.game.ui.tab {
+  policyPanel = null;
 
-    render: function (tabContainer) {
-      this.buttons = [];
+  metaphysicsPanel = null;
 
-      var hasCivil = this.game.science.get("civil");
+  techButtons = null;
 
-      //--------------------------------------------------------------------
-      var div = dojo.create("div", { style: { float: "right" } }, tabContainer);
-      var groupCheckbox = dojo.create(
-        "input",
-        {
-          id: "toggleResearched",
-          type: "checkbox",
-          checked: this.game.science.hideResearched,
-          style: {
-            display: hasCivil ? "" : "none",
-          },
+  constructor(opts, game) {
+    super(opts, game);
+    this.game = game;
+
+    this.techButtons = [];
+
+    this.policyPanel = new classes.ui.PolicyPanel(
+      $I("policy.panel.label"),
+      this.game.science,
+    );
+    this.policyPanel.game = this.game;
+    this.addChild(this.policyPanel);
+
+    this.metaphysicsPanel = new classes.ui.PrestigePanel(
+      $I("prestige.panel.label"),
+      this.game.prestige,
+    );
+    this.metaphysicsPanel.game = this.game;
+    this.addChild(this.metaphysicsPanel);
+  }
+
+  render(tabContainer) {
+    this.techButtons = [];
+
+    const hasCivil = this.game.science.get("civil");
+
+    //--------------------------------------------------------------------
+    const div = dojo.create("div", { style: { float: "right" } }, tabContainer);
+    const groupCheckbox = dojo.create(
+      "input",
+      {
+        id: "toggleResearched",
+        type: "checkbox",
+        checked: this.game.science.hideResearched,
+        style: {
+          display: hasCivil ? "" : "none",
         },
-        div,
-      );
+      },
+      div,
+    );
 
-      dojo.connect(groupCheckbox, "onclick", this, function () {
-        this.game.science.hideResearched = !this.game.science.hideResearched;
+    dojo.connect(groupCheckbox, "onclick", this, function () {
+      this.game.science.hideResearched = !this.game.science.hideResearched;
 
-        dojo.empty(tabContainer);
-        this.render(tabContainer);
-      });
+      dojo.empty(tabContainer);
+      this.render(tabContainer);
+    });
 
-      dojo.create(
-        "label",
-        {
-          innerHTML: $I("science.toggleResearched.label"),
-          for: "toggleResearched",
+    dojo.create(
+      "label",
+      {
+        innerHTML: $I("science.toggleResearched.label"),
+        for: "toggleResearched",
+      },
+      div,
+    );
+    //---------------------------------------------------------------------
+
+    const table = dojo.create(
+      "table",
+      {
+        className: "table",
+        style: {
+          width: "100%",
         },
-        div,
-      );
-      //---------------------------------------------------------------------
+      },
+      tabContainer,
+    );
 
-      var table = dojo.create(
-        "table",
-        {
-          className: "table",
-          style: {
-            width: "100%",
-          },
-        },
-        tabContainer,
-      );
+    dojo.create("tr", null, table);
 
-      dojo.create("tr", null, table);
+    // Empty header cell; keeps the tech table's column layout stable.
+    dojo.create("td", { colspan: 2 }, dojo.create("tr", null, table));
 
-      var tdTop = dojo.create(
-        "td",
-        { colspan: 2 },
-        dojo.create("tr", null, table),
-      );
-
-      this.tdTop = tdTop;
-
-      var tr = dojo.create("tr", null, table); /*,
+    const tr = dojo.create("tr", null, table); /*,
 			tdLeft = dojo.create("td", null, tr),
 			tdRight = dojo.create("td", null, tr)*/
 
-      for (var i = 0; i < this.game.science.techs.length; i++) {
-        var tech = this.game.science.techs[i];
+    for (let i = 0; i < this.game.science.techs.length; i++) {
+      const tech = this.game.science.techs[i];
 
-        var btn = this.createTechBtn(tech);
+      const btn = this.createTechBtn(tech);
 
-        btn.updateVisible();
-        btn.updateEnabled();
+      btn.updateVisible();
+      btn.updateEnabled();
 
-        this.addButton(btn);
-        btn.render(tr);
-      }
+      this.techButtons.push(btn);
+      btn.render(tr);
+    }
 
-      //-------------- policies ----------------
+    //-------------- policies ----------------
 
-      this.policyPanel = new classes.ui.PolicyPanel(
-        $I("policy.panel.label"),
-        this.game.science,
-      );
-      this.policyPanel.game = this.game;
-      // this.policyPanel.policyToggleBlocked = this.game.science.policyToggleBlocked;
-      // this.policyPanel.policyToggleResearched = this.game.science.policyToggleResearched;
-      this.policyPanel.render(tabContainer);
+    this.policyPanel.render(tabContainer);
 
-      //------------ metaphysics ----------------
-      this.metaphysicsPanel = null;
-
-      var showMetaphysics =
-        this.game.science.get("metaphysics").researched &&
-        this.game.resPool.get("paragon").value > 0;
-      if (!showMetaphysics) {
-        for (var i = this.game.prestige.perks.length - 1; i >= 0; i--) {
-          var perk = this.game.prestige.perks[i];
-          if (perk.researched) {
-            showMetaphysics = true;
-            break;
-          }
+    //------------ metaphysics ----------------
+    let showMetaphysics =
+      this.game.science.get("metaphysics").researched &&
+      this.game.resPool.get("paragon").value > 0;
+    if (!showMetaphysics) {
+      for (let i = this.game.prestige.perks.length - 1; i >= 0; i--) {
+        const perk = this.game.prestige.perks[i];
+        if (perk.researched) {
+          showMetaphysics = true;
+          break;
         }
       }
+    }
 
-      if (showMetaphysics) {
-        this.metaphysicsPanel = new classes.ui.PrestigePanel(
-          $I("prestige.panel.label"),
-          this.game.prestige,
-        );
-        this.metaphysicsPanel.game = this.game;
-        this.metaphysicsPanel.render(tabContainer);
-      }
-      if (this.game.detailedPollutionInfo) {
-        this.detailedPollutionInfo = dojo.create(
-          "span",
-          { style: { display: "inline-block", marginBottom: "20px" } },
-          tabContainer,
-        );
-      }
-      this.update();
-    },
-
-    update: function () {
-      this.inherited(arguments);
-
-      if (this.metaphysicsPanel) {
-        this.metaphysicsPanel.update();
-      }
-      if (this.policyPanel) {
-        this.policyPanel.update();
-      }
-      //detailedPollutionInfo is temporary tag. Don't replace lines belov with i18n lines!
-      if (this.game.detailedPollutionInfo) {
-        if (this.detailedPollutionInfo) {
-          this.detailedPollutionInfo.innerHTML =
-            this.game.bld.getDetailedPollutionInfo();
-        }
-      }
-    },
-
-    constructor: function (_opts, game) {
-      this.game = game;
-    },
-
-    createTechBtn: function (tech) {
-      var controller = new com.nuclearunicorn.game.ui.TechButtonController(
-        this.game,
+    if (showMetaphysics) {
+      this.metaphysicsPanel.render(tabContainer);
+    }
+    if (this.game.detailedPollutionInfo) {
+      this.detailedPollutionInfo = dojo.create(
+        "span",
+        { style: { display: "inline-block", marginBottom: "20px" } },
+        tabContainer,
       );
-      var btn = new com.nuclearunicorn.game.ui.BuildingResearchBtn(
-        { id: tech.name, controller: controller },
-        this.game,
-      );
-      return btn;
-    },
-  },
-);
+    }
+    this.update();
+  }
+
+  update() {
+    super.update();
+
+    this.techButtons.forEach((e) => {
+      e.update();
+    });
+    //detailedPollutionInfo is temporary tag. Don't replace lines belov with i18n lines!
+    if (this.game.detailedPollutionInfo) {
+      if (this.detailedPollutionInfo) {
+        this.detailedPollutionInfo.innerHTML =
+          this.game.bld.getDetailedPollutionInfo();
+      }
+    }
+  }
+
+  createTechBtn(tech) {
+    const controller = new com.nuclearunicorn.game.ui.TechButtonController(
+      this.game,
+    );
+    const btn = new com.nuclearunicorn.game.ui.BuildingResearchBtn(
+      { id: tech.name, controller: controller },
+      this.game,
+    );
+    return btn;
+  }
+}
+
+registerClass("com.nuclearunicorn.game.ui.tab.Library", LibraryTab);

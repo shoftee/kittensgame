@@ -71,7 +71,7 @@ test.describe("pinned races", () => {
     expect(title).not.toBeNull();
 
     const pin = tradePin(page, title);
-    await expect(pin).toBeVisible({ timeout: 15000 });
+    await expect(pin).toBeVisible();
 
     // Lizards buy minerals and sell wood; the row must be their buy icon,
     // then the arrow, then their sell icon.
@@ -120,8 +120,6 @@ test.describe("pinned races", () => {
   }) => {
     await loadGame(page);
 
-    // Fund the trade costs and capture the buy/sell pools before the trade.
-    // Caps are raised naturally (barns) first: game ticks clamp values to cap.
     const before = await page.evaluate(() => {
       const races = game.diplomacy.races.filter(
         (r) => r.buys && r.sells && r.buys.length && r.sells.length,
@@ -151,7 +149,6 @@ test.describe("pinned races", () => {
     await tradePin(page, before.title).click();
 
     const after = await readTradeRes(page, before.buy, before.sell);
-    // tradeAll pays the buy cost and yields at least one sell resource.
     expect(after.buy).toBeLessThan(before.buyValue);
     expect(after.sell).toBeGreaterThan(before.sellValue);
   });
@@ -166,7 +163,7 @@ test.describe("pinned races and loadouts together", () => {
     expect(raceTitle).not.toBeNull();
     await setPinnedLoadout(page, "Mixed Loadout");
 
-    await expect(tradePin(page, raceTitle)).toBeVisible({ timeout: 15000 });
+    await expect(tradePin(page, raceTitle)).toBeVisible();
     await expect(loadoutPin(page, "Set loadout Mixed Loadout")).toBeVisible();
 
     // Both pins live inside the single Trade collapsible panel.
@@ -188,9 +185,7 @@ test.describe("pinned loadouts", () => {
     await setPinnedLoadout(page, "Test Loadout");
 
     // left.loadout.do renders as "Set loadout <title>".
-    await expect(loadoutPin(page, "Set loadout Test Loadout")).toBeVisible({
-      timeout: 15000,
-    });
+    await expect(loadoutPin(page, "Set loadout Test Loadout")).toBeVisible();
   });
 
   test("clicking a pinned loadout applies it: clears leader and jobs", async ({

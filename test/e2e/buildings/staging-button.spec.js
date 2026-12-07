@@ -93,7 +93,6 @@ test.describe("Buildings staging button e2e", () => {
     await expect(automationLink(page).first()).toHaveText("*");
     await automationLink(page).first().click();
 
-    // the model's isAutomationEnabled flips to true
     expect(
       await page.evaluate(() => game.bld.get("warehouse").isAutomationEnabled),
     ).toBe(true);

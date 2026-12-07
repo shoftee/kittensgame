@@ -9,12 +9,11 @@ test("left column collapsible panel toggles collapse", async ({ page }) => {
 
   // The Trade collapsible panel lives in the left column.
   const collapse = page.locator(".left .link.collapse").first();
-  await expect(collapse).toBeVisible({ timeout: 15000 });
+  await expect(collapse).toBeVisible();
 
   // Initially expanded: the toggle shows the .svg-icon.down icon (no text).
   await expect(collapse.locator(".svg-icon.down")).toHaveCount(1);
 
-  // Click it: the panel collapses and the toggle flips to ">(title)" text.
   await collapse.click();
   await expect(collapse).toHaveText(/^>\(/);
   await expect(collapse.locator(".svg-icon.down")).toHaveCount(0);

@@ -1,9 +1,13 @@
-// Shared helpers for the religion refine-tears e2e tests.
+const ORDER_OF_THE_SUN = "Order of the Sun";
+const ZIGGURATS = "Ziggurats";
+
+// Shared helpers for the religion tab e2e tests.
 const {
   interceptCoinGecko,
   observeErrors,
   loadGame,
   overrideGameEffects,
+  tick,
 } = require("../helpers");
 
 async function setupReligionTest(page) {
@@ -25,8 +29,6 @@ async function openReligionTabWithRefineBtn(
   page,
   { sorrowValue = 0, sorrowMax = 1000 } = {},
 ) {
-  // Sorrow's cap is recomputed every tick (maxValue = 17 + blsLimit); raise
-  // blsLimit through the effect system so the requested cap survives:
   await page.evaluate(overrideGameEffects, { blsLimit: sorrowMax - 17 });
   await page.evaluate(
     ({ sorrowValue }) => {
@@ -50,7 +52,7 @@ async function openReligionTabWithRefineBtn(
   );
 
   const religionTab = page.locator("a.tab.Religion");
-  await religionTab.waitFor({ state: "visible", timeout: 15000 });
+  await religionTab.waitFor({ state: "visible" });
   await religionTab.click();
   return religionTab;
 }
@@ -75,20 +77,16 @@ function refineLinks(page) {
 }
 
 // Set the sorrow/tear stores and re-render the UI.
-//
-// The caller's sorrowMax is the *minimum* headroom, and sorrowValue ===
-// sorrowMax fills the store (the game clamps value to cap, so it stays full).
 async function setStores(page, { sorrowValue, sorrowMax, tearsValue }) {
-  await page.evaluate(overrideGameEffects, { blsLimit: sorrowMax });
+  await page.evaluate(overrideGameEffects, { blsLimit: sorrowMax - 17 });
   await page.evaluate(
     ({ sorrowValue, tearsValue }) => {
-      const sorrow = game.resPool.get("sorrow");
-      sorrow.value = Math.min(sorrowValue, sorrow.maxValue);
+      game.resPool.get("sorrow").value = sorrowValue;
       game.resPool.get("tears").value = tearsValue;
-      game.render();
     },
     { sorrowValue, tearsValue },
   );
+  await page.evaluate(tick);
 }
 
 // Return the two named case descriptors for a button's default-vs-Ctrl-batch
@@ -124,6 +122,41 @@ function defaultAndCtrlBatchCases(name, { batchSize } = {}) {
   ];
 }
 
+// The Religion tab's natural gate: ReligionManager#update makes
+// game.religionTab.visible once stored faith > 0 (or a ziggurat stands in an
+// atheism game). Sets a token faith store so the gate trips, re-renders, and
+// opens the tab. No other game state is touched; callers set up their own.
+async function openReligionTab(page) {
+  await page.evaluate(() => {
+    game.resPool.get("faith").value = 1;
+    game.religion.update();
+    game.render();
+  });
+  await page.locator("a.tab.Religion").click();
+  await expectVisible(page.locator(".tabInner.Religion"));
+}
+
+function expectVisible(locator) {
+  const { expect } = require("@playwright/test");
+  return expect(locator).toBeVisible();
+}
+
+// Panels are identified by their title header, like the pacts/cryptotheology
+// specs do.
+const orderOfTheSunPanel = (page) =>
+  page
+    .locator(".tabInner.Religion .panelContainer")
+    .filter({ has: page.locator(".title", { hasText: ORDER_OF_THE_SUN }) });
+
+const zigguratPanel = (page) =>
+  page
+    .locator(".tabInner.Religion .panelContainer")
+    .filter({ has: page.locator(".title", { hasText: ZIGGURATS }) });
+
+function panelButton(page, panel, name) {
+  return panel(page).locator(".btn.modern").filter({ hasText: name });
+}
+
 module.exports = {
   setupReligionTest,
   openReligionTabWithRefineBtn,
@@ -131,4 +164,8 @@ module.exports = {
   refineLinks,
   setStores,
   defaultAndCtrlBatchCases,
+  openReligionTab,
+  orderOfTheSunPanel,
+  zigguratPanel,
+  panelButton,
 };
