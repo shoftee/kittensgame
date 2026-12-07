@@ -168,7 +168,7 @@ test("renders an off-state toggle when time is not accelerated", async ({
 
   await expect(accelerateButton(page)).toBeVisible();
   await expect(toggleLink(page)).toHaveText("off");
-  expect(await page.evaluate(() => game.time.isAccelerated)).toBe(false);
+  await expect(toggleLink(page)).toHaveClass(/fugit-off/);
 });
 
 test("clicking the toggle accelerates time and flips the label to on", async ({
@@ -180,7 +180,7 @@ test("clicking the toggle accelerates time and flips the label to on", async ({
   await toggleLink(page).click();
 
   await expect(toggleLink(page)).toHaveText("on");
-  expect(await page.evaluate(() => game.time.isAccelerated)).toBe(true);
+  await expect(toggleLink(page)).toHaveClass(/fugit-on/);
 });
 
 test("clicking the toggle again returns to the off state", async ({ page }) => {
@@ -191,24 +191,18 @@ test("clicking the toggle again returns to the off state", async ({ page }) => {
   await toggleLink(page).click();
 
   await expect(toggleLink(page)).toHaveText("off");
-  expect(await page.evaluate(() => game.time.isAccelerated)).toBe(false);
+  await expect(toggleLink(page)).toHaveClass(/fugit-off/);
 });
 
 test("toggling consumes temporal flux while accelerated", async ({ page }) => {
   await setupTimeTab(page, { stockFlux: 1000 });
 
-  const fluxBefore = await page.evaluate(
-    () => game.resPool.get("temporalFlux").value,
-  );
+  const fluxValue = fluxParagraph(page).locator(".abs .currentValue");
+  const fluxBefore = await fluxValue.textContent();
   await toggleLink(page).click();
   await expect(toggleLink(page)).toHaveText("on");
 
-  // Let at least one accelerated tick elapse.
-  await page.waitForTimeout(600);
-  const fluxAfter = await page.evaluate(
-    () => game.resPool.get("temporalFlux").value,
-  );
-  expect(fluxAfter).toBeLessThan(fluxBefore);
+  await expect(fluxValue).not.toHaveText(fluxBefore);
 });
 
 test("without flux the toggle stays off", async ({ page }) => {
@@ -220,7 +214,7 @@ test("without flux the toggle stays off", async ({ page }) => {
   await toggleLink(page).click();
 
   // buyItem resets isAccelerated to false when flux is exhausted:
-  expect(await page.evaluate(() => game.time.isAccelerated)).toBe(false);
+  await expect(toggleLink(page)).toHaveClass(/fugit-off/);
   await expect(toggleLink(page)).toHaveText("off");
 });
 

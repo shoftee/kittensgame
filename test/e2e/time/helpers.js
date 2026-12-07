@@ -132,6 +132,7 @@ async function setupCryochambers(page, { used = 3 } = {}) {
 
     const vsu = game.time.getVSU("usedCryochambers");
     vsu.val = usedCount;
+    vsu.on = usedCount;
     vsu.unlocked = true;
 
     game.render();

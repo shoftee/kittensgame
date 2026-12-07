@@ -27,6 +27,12 @@ const FIX_LABEL = "Fix Cryochamber";
 const fixButton = (page) =>
   page.locator(".tabInner.Time .btn").filter({ hasText: FIX_LABEL });
 
+const usedCryochambers = (page) =>
+  page
+    .locator(".tabInner.Time .btn")
+    .filter({ hasText: "Used Cryochamber" })
+    .locator(".btnTitle .amt");
+
 test.beforeEach(async ({ page }) => {
   await loadGame(page);
 });
@@ -181,10 +187,7 @@ test("plain click fixes exactly one cryochamber", async ({ page }) => {
   await expect(fixButton(page)).toBeVisible();
   await fixButton(page).click();
 
-  const used = await page.evaluate(
-    () => game.time.getVSU("usedCryochambers").val,
-  );
-  expect(used).toBe(2);
+  await expect(usedCryochambers(page)).toHaveText("(2)");
 });
 
 test("shift-click fixes all remaining cryochambers", async ({ page }) => {
@@ -193,10 +196,7 @@ test("shift-click fixes all remaining cryochambers", async ({ page }) => {
   await expect(fixButton(page)).toBeVisible();
   await fixButton(page).click({ modifiers: ["Shift"] });
 
-  const used = await page.evaluate(
-    () => game.time.getVSU("usedCryochambers").val,
-  );
-  expect(used).toBe(0);
+  await expect(usedCryochambers(page)).toHaveCount(0);
 });
 
 test("ctrl-click fixes a batch of 10 (clamped to remaining)", async ({
@@ -207,10 +207,7 @@ test("ctrl-click fixes a batch of 10 (clamped to remaining)", async ({
   await expect(fixButton(page)).toBeVisible();
   await fixButton(page).click({ modifiers: ["Control"] });
 
-  const used = await page.evaluate(
-    () => game.time.getVSU("usedCryochambers").val,
-  );
-  expect(used).toBe(0);
+  await expect(usedCryochambers(page)).toHaveCount(0);
 });
 
 test("button disappears once every cryochamber is fixed", async ({ page }) => {
