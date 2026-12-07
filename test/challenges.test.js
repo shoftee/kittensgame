@@ -1,10 +1,4 @@
-/* global 
-
-    test,
-    expect,
-    game,
-    LCstorage
-*/
+/* global test expect game */
 
 beforeEach(() => {
   global.gamePage = global.game = new com.nuclearunicorn.game.ui.GamePage();
@@ -872,7 +866,7 @@ test("Unicorn Tears Challenge--Resource caps should be enforced, & unicorn sacri
   //Copied from religion.js
   //I kind of wish there were a better way to make fully functional "buttons" for these test cases
   let unicornsSacrificed = 0;
-  let controller = new classes.ui.religion.TransformBtnController(game, {
+  const controller = new classes.ui.religion.TransformBtnController(game, {
     gainMultiplier: function () {
       return this.game.bld.get("ziggurat").on;
     },
@@ -881,10 +875,10 @@ test("Unicorn Tears Challenge--Resource caps should be enforced, & unicorn sacri
       unicornsSacrificed += priceCount; //Count the number of unicorns we sacrificed
     },
   });
-  let model = controller.fetchModel({
+  const model = controller.fetchModel({
     prices: [{ name: "unicorns", val: 2500 }],
   });
-  let callbackFunction = function () {};
+  const callbackFunction = function () {};
 
   //The smart "sacrifice all unicorns" algorithm should have sacrificed 4 batches to give us 110 tears plus (34*3) pollution
   expect(controller.getCanAfford(model)).toBe(4);
@@ -918,8 +912,8 @@ test("Unicorn Tears Challenge--Resource caps should be enforced, & unicorn sacri
 test("Shatter TC Prices should be correct (in a variety of 1kY states)", () => {
   const oneKYChallenge = game.challenges.getChallenge("1000Years");
 
-  let controller = new classes.ui.time.ShatterTCBtnController(game);
-  let model = controller.fetchModel({
+  const controller = new classes.ui.time.ShatterTCBtnController(game);
+  const model = controller.fetchModel({
     prices: [{ name: "timeCrystal", val: 1 }],
   });
   let pricesResult = null;

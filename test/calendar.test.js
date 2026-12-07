@@ -9,7 +9,7 @@
  * the events mark.
  */
 
-var sim = require("./helpers/sim");
+const sim = require("./helpers/sim");
 
 let game;
 

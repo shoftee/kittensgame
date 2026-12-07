@@ -1,0 +1,127 @@
+// ESLint flat config (ESLint 10 + typescript-eslint). Replaces the classic
+// .eslintrc.json + .eslintignore pair: global ignores, per-tree rule tiers
+// (warn in game code, error in tests/e2e), and TS parsing for src/.
+import js from "@eslint/js";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+
+const testRules = {
+  quotes: ["error", "double", { avoidEscape: true }],
+  semi: "error",
+  "keyword-spacing": "error",
+  "no-mixed-spaces-and-tabs": "error",
+  "no-unused-vars": [
+    "error",
+    {
+      reportUsedIgnorePattern: true,
+      argsIgnorePattern: "^_",
+      varsIgnorePattern: "^_",
+    },
+  ],
+  "no-prototype-builtins": "error",
+  "space-infix-ops": "error",
+  "no-redeclare": "off",
+  "no-var": "error",
+  "prefer-const": "error",
+  curly: "error",
+};
+
+export default tseslint.config(
+  {
+    ignores: ["lib/**", "node_modules/**", "simulate-combat.js"],
+  },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    files: ["**/*.js", "**/*.ts", "**/*.tsx"],
+    languageOptions: {
+      ecmaVersion: 2020,
+      sourceType: "commonjs",
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        // jest
+        jest: "readonly",
+        expect: "readonly",
+        describe: "readonly",
+        it: "readonly",
+        test: "readonly",
+        beforeEach: "readonly",
+        afterEach: "readonly",
+        beforeAll: "readonly",
+        afterAll: "readonly",
+        // dojo / vendored / game-platform globals
+        dojo: "readonly",
+        React: "readonly",
+        $: "readonly",
+        jQuery: "readonly",
+
+        LCstorage: "readonly",
+        LZString: "readonly",
+
+        $I: "writable",
+        $r: "readonly",
+        i18nLang: "writable",
+        UIUtils: "writable",
+        ButtonModernHelper: "writable",
+
+        config: "readonly",
+        newrelic: "readonly",
+
+        com: "readonly",
+        classes: "readonly",
+        mixin: "readonly",
+      },
+    },
+    rules: {
+      quotes: ["warn", "double", { avoidEscape: true }],
+      semi: ["error", "always"],
+      "keyword-spacing": "error",
+      "no-mixed-spaces-and-tabs": ["warn", "smart-tabs"],
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-expressions": "warn",
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        {
+          reportUsedIgnorePattern: true,
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+        },
+      ],
+      "no-prototype-builtins": "warn",
+      "space-infix-ops": "warn",
+      "no-redeclare": "off",
+      "no-var": "warn",
+      "prefer-const": "warn",
+      curly: "error",
+      // Legacy trees keep require() (jest bootloader, UMD-ish modules) and
+      // dojo-style `var self = this` aliasing; modernization not in scope here.
+      "@typescript-eslint/no-require-imports": "off",
+      "@typescript-eslint/no-this-alias": "off",
+      "no-useless-assignment": "off",
+    },
+  },
+  {
+    // Node-flavored files: playwright config, jest bootloader, unit and e2e
+    // specs. Stricter level mirrors the classic root rules.
+    files: ["test/**/*.js"],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+    rules: testRules,
+  },
+  {
+    // E2E specs drive the booted game in the browser via page.evaluate;
+    // `game` and `gamePage` are implicit globals created by assignment in
+    // index.html's initGame(). Unit tests are deliberately excluded from this
+    // block — their `game` is a local variable from sim.makeGame().
+    files: ["test/e2e/**/*.js"],
+    languageOptions: {
+      globals: {
+        game: "readonly",
+        gamePage: "readonly",
+      },
+    },
+    rules: testRules,
+  },
+);

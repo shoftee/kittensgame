@@ -33,19 +33,23 @@
       });
     </script>
 
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-0QBDX221PR"
-    ></script>
+    <!-- Global site tag (gtag.js) - Google Analytics. Not loaded on localhost (dev). -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
+      var isLocalhost =
+        window.location.protocol == "file:" ||
+        window.location.hostname == "localhost" ||
+        window.location.hostname == "127.0.0.1";
+      if (!isLocalhost) {
+        document.write(
+          '<script async src="https://www.googletagmanager.com/gtag/js?id=G-0QBDX221PR"><\/script>',
+        );
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag("js", new Date());
+        gtag("config", "G-0QBDX221PR");
       }
-      gtag("js", new Date());
-
-      gtag("config", "G-0QBDX221PR");
     </script>
 
     <script type="text/javascript">

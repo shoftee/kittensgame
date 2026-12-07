@@ -1,3 +1,5 @@
+/* global describe it expect */
+
 /*
  * Unit tests for KittenSim (js/village.js, classes.village.KittenSim),
  * driven directly with a fake game object - no GamePage boot, no field

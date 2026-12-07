@@ -1,9 +1,11 @@
+/* global scope */
+/* eslint-disable no-var */
 module.exports = function (namespace) {
   var lang = {
     _mixin: function (dest, source, copyFunc) {
       var name,
         s,
-        i,
+        _i,
         empty = {};
       for (name in source) {
         // the (!(name in empty) || empty[name] !== s) condition avoids copying properties in "source"
@@ -28,9 +30,9 @@ module.exports = function (namespace) {
       return dest;
     },
 
-    mixin: function (dest, sources) {
+    mixin: function (dest, _sources) {
       if (arguments.length == 1) {
-        sources = dest;
+        _sources = dest;
         dest = scope;
       }
 
@@ -77,7 +79,7 @@ module.exports = function (namespace) {
           }
         });
       } else {
-        parts = name.split(".");
+        const parts = name.split(".");
         return lang.getProp(parts, create, context); // Object
       }
     },
@@ -138,11 +140,11 @@ module.exports = function (namespace) {
       // add bases to the name map
       for (j = lin.length - 1; j >= 0; --j) {
         proto = lin[j].prototype;
-        if (!proto.hasOwnProperty("declaredClass")) {
+        if (!Object.prototype.hasOwnProperty.call(proto, "declaredClass")) {
           proto.declaredClass = "uniqName_" + counter++;
         }
         name = proto.declaredClass;
-        if (!nameMap.hasOwnProperty(name)) {
+        if (!Object.prototype.hasOwnProperty.call(nameMap, name)) {
           nameMap[name] = { count: 0, refs: [], cls: lin[j] };
           ++clsCount;
         }
@@ -250,7 +252,8 @@ module.exports = function (namespace) {
             proto = base.prototype;
             if (
               meta &&
-              ((proto[name] === caller && proto.hasOwnProperty(name)) ||
+              ((proto[name] === caller &&
+                Object.prototype.hasOwnProperty.call(proto, name)) ||
                 meta.hidden[name] === caller)
             ) {
               break;
@@ -263,14 +266,19 @@ module.exports = function (namespace) {
       base = bases[++pos];
       if (base) {
         proto = base.prototype;
-        if (base._meta && proto.hasOwnProperty(name)) {
+        if (base._meta && Object.prototype.hasOwnProperty.call(proto, name)) {
           f = proto[name];
         } else {
           opf = op[name];
           do {
             proto = base.prototype;
             f = proto[name];
-            if (f && (base._meta ? proto.hasOwnProperty(name) : f !== opf)) {
+            if (
+              f &&
+              (base._meta
+                ? Object.prototype.hasOwnProperty.call(proto, name)
+                : f !== opf)
+            ) {
               break;
             }
           } while ((base = bases[++pos])); // intentional assignment
@@ -341,6 +349,7 @@ module.exports = function (namespace) {
     // intentionally no return if a super method was not found
   }
 
+  // eslint-disable-next-line no-constant-condition
   var inheritedImpl = true ? inherited__debug : inherited;
 
   // emulation of "instanceof"
@@ -357,7 +366,7 @@ module.exports = function (namespace) {
   function mixOwn(target, source) {
     // add props adding metadata for incoming functions skipping a constructor
     for (var name in source) {
-      if (name != cname && source.hasOwnProperty(name)) {
+      if (name != cname && Object.prototype.hasOwnProperty.call(source, name)) {
         target[name] = source[name];
       }
     }
@@ -421,7 +430,7 @@ module.exports = function (namespace) {
           }
           // process the preamble of this class
           f = bases[i].prototype;
-          f = f.hasOwnProperty("preamble") && f.preamble;
+          f = Object.prototype.hasOwnProperty.call(f, "preamble") && f.preamble;
           if (f) {
             a = f.apply(this, a) || a;
           }
@@ -665,7 +674,7 @@ module.exports = function (namespace) {
     }
 
     // build ctor
-    t = !chains || !chains.hasOwnProperty(cname);
+    t = !chains || !Object.prototype.hasOwnProperty.call(chains, cname);
     bases[0] = ctor =
       chains && chains.constructor === "manual"
         ? simpleConstructor(bases)

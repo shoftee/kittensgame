@@ -1,10 +1,4 @@
-/* global
-
-    test,
-    expect,
-    game,
-    LCstorage
-*/
+/* global test expect game */
 
 beforeEach(() => {
   global.gamePage = global.game = new com.nuclearunicorn.game.ui.GamePage();
@@ -34,8 +28,8 @@ test("Are Pacts enabled?", () => {
 });
 
 test("Markers & Black Sky Challenge reward", () => {
-  var religion = game.religion;
-  var pacts = game.religion.pactsManager;
+  const religion = game.religion;
+  const _pacts = game.religion.pactsManager;
   const PRECISION = 8; //It takes 6 digits of precision to distinguish between 0/1 Markers.
 
   //Default state
@@ -43,7 +37,7 @@ test("Markers & Black Sky Challenge reward", () => {
   expect(game.getResourcePerDay("necrocorn")).toBeCloseTo(0, PRECISION);
 
   //Kickstart necrocorn production
-  let markers = religion.getZU("marker");
+  const markers = religion.getZU("marker");
   markers.on = markers.val = 1;
   game.upgrade({ zigguratUpgrades: ["marker"] });
   game.resPool.addResEvent("alicorn", 100);
@@ -59,7 +53,7 @@ test("Markers & Black Sky Challenge reward", () => {
   expect(game.getResourcePerDay("necrocorn")).toBeCloseTo(17 / 1e5, PRECISION);
 
   //Random number from 1 to 15
-  let bsk = game.challenges.getChallenge("blackSky");
+  const bsk = game.challenges.getChallenge("blackSky");
   bsk.on = 14;
   bsk.researched = true;
   game.upgrade({ challenges: ["blackSky"], zigguratUpgrades: ["marker"] });
@@ -71,12 +65,12 @@ test("Markers & Black Sky Challenge reward", () => {
 });
 
 test("Necrocorn penalty & Unicorn Necropoli", () => {
-  var religion = game.religion;
-  var pacts = game.religion.pactsManager;
+  const religion = game.religion;
+  const _pacts = game.religion.pactsManager;
   const PRECISION = 8; //It takes 6 digits of precision to distinguish between 0/1 Markers.
 
   //Random number from 300 to 500
-  let markers = religion.getZU("marker");
+  const markers = religion.getZU("marker");
   markers.on = markers.val = 317;
   game.upgrade({ zigguratUpgrades: ["marker"] });
   game.resPool.addResEvent("alicorn", 100);
@@ -90,7 +84,7 @@ test("Necrocorn penalty & Unicorn Necropoli", () => {
 
   //Necropoli should reduce the corruption penalty.
   //Random number from 1 to 30
-  let necropoli = religion.getZU("unicornNecropolis");
+  const necropoli = religion.getZU("unicornNecropolis");
   necropoli.on = necropoli.val = 6;
   game.upgrade({ zigguratUpgrades: ["unicornNecropolis"] });
   expect(religion.getCorruptionPerTick()).toBeCloseTo(507.2 / 4e6, PRECISION);
@@ -128,14 +122,14 @@ test("Necrocorn penalty & Unicorn Necropoli", () => {
 });
 
 test("Black Radiances", () => {
-  var religion = game.religion;
+  const religion = game.religion;
   const PRECISION = 8; //It takes 6 digits of precision to distinguish between 0/1 Markers.
 
   //Random number from 1 to 100
-  let markers = religion.getZU("marker");
+  const markers = religion.getZU("marker");
   markers.on = markers.val = 100; //I wasn't expecting this to happen, but we'll roll with it
   //All these numbers are hardcoded, so we assume Black Radiance is EXACTLY *this* strong
-  let radiance = religion.getTU("blackRadiance");
+  const radiance = religion.getTU("blackRadiance");
   expect(radiance.effects["blsCorruptionRatio"]).toBeCloseTo(
     12 / 10000,
     PRECISION,
@@ -171,7 +165,7 @@ test("Black Radiances", () => {
   );
 });
 
-var fastForwardTestCases = [
+const fastForwardWithoutSiphonTestCases = [
   //Test nothing
   {
     startDeficit: 1.7,
@@ -305,16 +299,16 @@ var fastForwardTestCases = [
 ];
 //We can use this "test.each" functionality to inject the parameters of the scenario into the name of the test
 // so that if a test case fails, we know exactly which one failed!
-test.each(fastForwardTestCases)(
+test.each(fastForwardWithoutSiphonTestCases)(
   "Test necrocorn fast-forward without Siphoning (%j)",
   (scenario) => {
-    var religion = game.religion;
-    var pacts = religion.pactsManager;
-    var necrocornRes = game.resPool.get("necrocorn");
+    const religion = game.religion;
+    const pacts = religion.pactsManager;
+    const necrocornRes = game.resPool.get("necrocorn");
     const PRECISION = 4; //I don't know why, but due to rounding errors, these tests fail if we insist on super high precision.
 
-    let pactOfDestruction = religion.getPact("pactOfDestruction");
-    let marker = religion.getZU("marker");
+    const pactOfDestruction = religion.getPact("pactOfDestruction");
+    const marker = religion.getZU("marker");
 
     //Setup:
     pacts.necrocornDeficit = scenario.startDeficit;
@@ -341,7 +335,7 @@ test.each(fastForwardTestCases)(
   },
 );
 
-fastForwardTestCases = [
+const fastForwardWithSiphonTestCases = [
   //Test nothing
   {
     startDeficit: 1.7,
@@ -482,17 +476,17 @@ fastForwardTestCases = [
     endNCorns: 18,
   },
 ];
-test.each(fastForwardTestCases)(
+test.each(fastForwardWithSiphonTestCases)(
   "Test necrocorn fast-forward with Siphoning (%j)",
   (scenario) => {
-    var religion = game.religion;
-    var pacts = religion.pactsManager;
-    var necrocornRes = game.resPool.get("necrocorn");
+    const religion = game.religion;
+    const pacts = religion.pactsManager;
+    const necrocornRes = game.resPool.get("necrocorn");
     const PRECISION = 4; //I don't know why, but due to rounding errors, these tests fail if we insist on super high precision.
 
     game.science.getPolicy("siphoning").researched = true;
-    let pactOfDestruction = religion.getPact("pactOfDestruction");
-    let marker = religion.getZU("marker");
+    const pactOfDestruction = religion.getPact("pactOfDestruction");
+    const marker = religion.getZU("marker");
 
     //Setup:
     pacts.necrocornDeficit = scenario.startDeficit;

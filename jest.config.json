@@ -1,7 +1,7 @@
 {
   "rootDir": "./",
   "setupFiles": ["<rootDir>/test/setup.js"],
-  "testPathIgnorePatterns": [],
+  "testPathIgnorePatterns": ["/test/e2e/"],
   "verbose": true,
   "testEnvironment": "jsdom",
   "collectCoverageFrom": [

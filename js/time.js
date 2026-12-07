@@ -2292,6 +2292,7 @@ dojo.declare(
     },
 
     buyItem: function (model, event) {
+      // eslint-disable-next-line no-unassigned-vars -- vestigial, kept for merge fidelity
       var buyType;
       if (this.game.time.getVSU("usedCryochambers").val == 0) {
         return {
