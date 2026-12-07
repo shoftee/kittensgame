@@ -198,6 +198,30 @@ function tick() {
 
 const tooltipInner = (page) => page.locator("#tooltip .tooltip-inner");
 
+const resAmount = (page, name) =>
+  page.locator(`.res-row.resource_${name} .resAmount`);
+
+const DISPLAY_SUFFIXES = { K: 1e3, M: 1e6, G: 1e9 };
+
+async function expectResAmountApprox(page, name, expected, tolerance) {
+  const { expect } = require("@playwright/test");
+  await expect(async () => {
+    const text = await resAmount(page, name).textContent();
+    const [, number, suffix] = text.match(/^([\d.]+)([KMG]?)$/);
+    expectApprox(
+      Number(number) * (DISPLAY_SUFFIXES[suffix] ?? 1),
+      expected,
+      tolerance,
+    );
+  }).toPass();
+}
+
+async function expectUndoTooltip(page, text) {
+  const { expect } = require("@playwright/test");
+  await page.locator("#undoBtn").hover();
+  await expect(page.locator("#tooltip")).toHaveText(text);
+}
+
 async function tooltipPriceLines(page) {
   return page.locator("#tooltip .price-block").evaluateAll((blocks) =>
     blocks.map((block) => {
@@ -250,5 +274,8 @@ module.exports = {
   overrideGameEffects,
   tick,
   tooltipInner,
+  resAmount,
+  expectResAmountApprox,
+  expectUndoTooltip,
   tooltipPriceLines,
 };

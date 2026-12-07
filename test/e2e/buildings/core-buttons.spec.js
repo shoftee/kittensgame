@@ -3,7 +3,12 @@
 // registers an undo event, with the price halved once advancedRefinement is
 // researched.
 const { test, expect } = require("../fixtures");
-const { overrideGameEffects, tick } = require("../helpers");
+const {
+  expectUndoTooltip,
+  overrideGameEffects,
+  resAmount,
+  tick,
+} = require("../helpers");
 const { setupBuildingsTest } = require("./helpers");
 
 const gatherButton = (page) =>
@@ -26,11 +31,9 @@ test.describe("Bonfire core catnip buttons e2e", () => {
   test("a gather click adds exactly one catnip", async ({ page }) => {
     await openBonfire(page);
 
-    const before = await page.evaluate(() => game.resPool.get("catnip").value);
     await gatherButton(page).click();
-    const after = await page.evaluate(() => game.resPool.get("catnip").value);
 
-    expect(after).toBe(before + 1);
+    await expect(resAmount(page, "catnip")).toHaveText("1");
   });
 
   test("a refine click trades 100 catnip for 1 wood and registers an undo", async ({
@@ -44,16 +47,9 @@ test.describe("Bonfire core catnip buttons e2e", () => {
 
     await refineButton(page).click();
 
-    const result = await page.evaluate(() => ({
-      catnip: game.resPool.get("catnip").value,
-      wood: game.resPool.get("wood").value,
-      undo: game.undoChange.events[0].description,
-    }));
-    expect(result).toEqual({
-      catnip: 50,
-      wood: 1,
-      undo: "Undo crafting 1 wood.",
-    });
+    await expect(resAmount(page, "catnip")).toHaveText("50");
+    await expect(resAmount(page, "wood")).toHaveText("1");
+    await expectUndoTooltip(page, "Undo crafting 1 wood.");
   });
 
   test("advanced refinement halves the refine price", async ({ page }) => {
@@ -66,14 +62,7 @@ test.describe("Bonfire core catnip buttons e2e", () => {
 
     await refineButton(page).click();
 
-    const result = await page.evaluate(() => ({
-      catnip: game.resPool.get("catnip").value,
-      spent: game.undoChange.events[0].data.resSpent,
-    }));
-    expect(result).toEqual({
-      catnip: 100,
-      spent: [{ name: "catnip", val: 50 }],
-    });
+    await expect(resAmount(page, "catnip")).toHaveText("100");
   });
 
   test("the x100 link appears only when 100x the refine cost is affordable", async ({
@@ -105,22 +94,14 @@ test.describe("Bonfire core catnip buttons e2e", () => {
       game.opts.paused = true;
       game.isPaused = true;
       game.resPool.get("catnip").value = 10000;
+      game.resPool.get("wood").unlocked = true;
     });
     await page.evaluate(tick);
     await openBonfire(page);
 
-    const woodBefore = await page.evaluate(
-      () => game.resPool.get("wood").value,
-    );
     await refineX100Link(page).click();
 
-    const result = await page.evaluate(() => ({
-      catnip: game.resPool.get("catnip").value,
-      wood: game.resPool.get("wood").value,
-    }));
-    expect(result).toEqual({
-      catnip: 0,
-      wood: woodBefore + 100,
-    });
+    await expect(resAmount(page, "catnip")).toHaveText("0");
+    await expect(resAmount(page, "wood")).toHaveText("100");
   });
 });

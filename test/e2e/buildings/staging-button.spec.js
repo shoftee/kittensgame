@@ -59,7 +59,7 @@ test.describe("Buildings staging button e2e", () => {
     await stageLinks(page).first().click();
 
     await expect(page.locator(".bldGroupContainer")).toContainText("Spaceport");
-    expect(await page.evaluate(() => game.bld.get("warehouse").stage)).toBe(1);
+    await expect(stageLinks(page).first()).toHaveText("v");
   });
 
   test("renders an enabled automation toggle link labelled A when automation is on", async ({
@@ -91,8 +91,6 @@ test.describe("Buildings staging button e2e", () => {
     await expect(automationLink(page).first()).toHaveText("*");
     await automationLink(page).first().click();
 
-    expect(
-      await page.evaluate(() => game.bld.get("warehouse").isAutomationEnabled),
-    ).toBe(true);
+    await expect(automationLink(page).first()).toHaveText("A");
   });
 });

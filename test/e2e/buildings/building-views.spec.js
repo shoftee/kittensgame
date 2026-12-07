@@ -2,7 +2,7 @@
 // (Bonfire tab) and policy buttons (Library tab) are rendered by the React
 // building/policy panels; these specs exercise the click flows end-to-end.
 const { test, expect } = require("../fixtures");
-const { loadGame } = require("../helpers");
+const { loadGame, resAmount } = require("../helpers");
 
 async function setupBonfire(page) {
   await page.evaluate(() => {
@@ -32,12 +32,8 @@ test.describe("Building button views e2e", () => {
 
     // The click went through the controller (price paid) and the view's
     // onClick re-rendered the page with the new count:
-    expect(await page.evaluate(() => game.bld.get("hut").val)).toBe(1);
-    const [woodAfter, hutPrice] = await page.evaluate(() => [
-      game.resPool.get("wood").value,
-      game.bld.get("hut").prices.find((p) => p.name === "wood").val,
-    ]);
-    expect(woodAfter).toBe(500 - hutPrice);
+    await expect(hutButton(page).locator(".btnTitle .amt")).toHaveText("(1)");
+    await expect(resAmount(page, "wood")).toHaveText("495");
   });
 
   test("stocking the price enables a previously unaffordable building button", async ({
@@ -63,7 +59,7 @@ test.describe("Building button views e2e", () => {
 
     await expect(hutButton(page)).not.toHaveClass(/disabled/);
     await hutButton(page).click();
-    expect(await page.evaluate(() => game.bld.get("hut").val)).toBe(1);
+    await expect(hutButton(page).locator(".btnTitle .amt")).toHaveText("(1)");
   });
 
   test("hut button title tracks the next kitten's birth progress", async ({
@@ -111,9 +107,6 @@ test.describe("Building button views e2e", () => {
 
     await libertyButton.click();
 
-    const researched = await page.evaluate(
-      () => game.science.getPolicy("liberty").researched,
-    );
-    expect(researched).toBe(true);
+    await expect(libertyButton).toContainText("(Complete)");
   });
 });

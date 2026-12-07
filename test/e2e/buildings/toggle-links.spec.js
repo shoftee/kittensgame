@@ -61,7 +61,9 @@ test.describe("Building toggle links e2e", () => {
     await smelterButton(page).locator("a.add1Link").hover();
     await addList.filter({ hasText: /^\+all$/ }).click();
 
-    expect(await page.evaluate(() => game.bld.get("smelter").on)).toBe(3);
+    await expect(smelterButton(page).locator(".btnTitle .amt")).toHaveText(
+      "(3)",
+    );
 
     await smelterButton(page).locator("a.off1Link").hover();
     await smelterButton(page)
@@ -69,7 +71,10 @@ test.describe("Building toggle links e2e", () => {
       .filter({ hasText: /^-25$/ })
       .click();
 
-    expect(await page.evaluate(() => game.bld.get("smelter").on)).toBe(0);
+    await expect(smelterButton(page).locator(".btnTitle .amt")).toHaveText(
+      "(0/3)",
+    );
+    await expect(smelterButton(page)).not.toHaveClass(/bldEnabled/);
   });
 
   test("on/off switch flips a Steamworks without changing its count", async ({
@@ -99,11 +104,9 @@ test.describe("Building toggle links e2e", () => {
     await expect(steamworksButton.locator(".btnTitle .amt")).toHaveText("(1)");
     await toggleLink.click();
 
-    const result = await page.evaluate(() => ({
-      on: game.bld.get("steamworks").on,
-      val: game.bld.get("steamworks").val,
-    }));
-    expect(result).toEqual({ on: 0, val: 1 });
+    await expect(steamworksButton).not.toHaveClass(
+      /bldEnabled|bldlackResConvert/,
+    );
     await expect(steamworksButton.locator(".btnTitle .amt")).toHaveText("(1)");
   });
 });
