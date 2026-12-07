@@ -145,13 +145,14 @@ function expectConfirmDialog(page, expectedMessage, { accept = true } = {}) {
 }
 
 // Assert that a message with the exact given text shows up in the game log.
-// Polls game.console.messages, so it auto-waits for the re-render that
-// delivers the message instead of guessing a fixed offset from the end.
 function expectLogMessage(page, expectedText) {
   const { expect } = require("@playwright/test");
-  return expect
-    .poll(() => page.evaluate(() => game.console.messages.map((m) => m.text)))
-    .toContain(expectedText);
+  return expect(
+    page
+      .locator("#gameLog .msg")
+      .filter({ hasText: new RegExp(`^${RegExp.escape(expectedText)}$`) })
+      .first(),
+  ).toBeVisible();
 }
 
 // Unlock arbitrary tabs by tabId (case-insensitive, see GamePage.getTab) and
