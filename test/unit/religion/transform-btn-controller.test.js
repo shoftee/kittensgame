@@ -31,7 +31,6 @@ describe("TransformBtnController", () => {
           value: 5000,
           maxValue: 0,
         })),
-        hasRes: jest.fn(() => true),
         isStorageLimited: jest.fn(() => false),
         addResEvent: jest.fn(),
         payPrices: jest.fn(),

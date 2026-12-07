@@ -26,7 +26,6 @@ describe("AccelerateTimeBtnController", () => {
           maxValue: 3000,
           unlocked: true,
         })),
-        hasRes: jest.fn(() => true),
         isStorageLimited: jest.fn(() => false),
         addResEvent: jest.fn(),
         payPrices: jest.fn(),

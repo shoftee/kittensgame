@@ -12,7 +12,6 @@ function resPoolWith({ manpower, culture, parchment }) {
       name,
       value: { manpower, culture, parchment }[name] ?? 0,
     })),
-    hasRes: jest.fn(() => true),
     addResEvent: jest.fn(),
   };
 }

@@ -24,7 +24,6 @@ describe("SacrificeUnicornBtnController", () => {
             ? { name: "unicorns", title: "Unicorns", value: 2500, maxValue: 0 }
             : { name: "tears", title: "Tears", value: 0, maxValue: 0 },
         ),
-        hasRes: jest.fn(() => true),
         isStorageLimited: jest.fn(() => false),
         addResEvent: jest.fn(),
         payPrices: jest.fn(),

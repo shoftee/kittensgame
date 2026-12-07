@@ -34,43 +34,6 @@ describe("ResourceManager", () => {
     return res;
   }
 
-  describe("hasRes", () => {
-    it("is true when every priced resource covers its cost", () => {
-      setRes("wood", 100);
-      setRes("minerals", 50);
-
-      expect(
-        resources.hasRes([
-          { name: "wood", val: 100 },
-          { name: "minerals", val: 50 },
-        ]),
-      ).toBe(true);
-    });
-
-    it("is false when any priced resource falls short", () => {
-      setRes("wood", 100);
-      setRes("minerals", 49);
-
-      expect(
-        resources.hasRes([
-          { name: "wood", val: 100 },
-          { name: "minerals", val: 50 },
-        ]),
-      ).toBe(false);
-    });
-
-    it("scales every cost by the amt multiplier", () => {
-      setRes("wood", 150);
-
-      expect(resources.hasRes([{ name: "wood", val: 100 }], 1)).toBe(true);
-      expect(resources.hasRes([{ name: "wood", val: 100 }], 2)).toBe(false);
-    });
-
-    it("is true for an empty price list", () => {
-      expect(resources.hasRes([])).toBe(true);
-    });
-  });
-
   describe("isStorageLimited", () => {
     it("is true for an infinite price", () => {
       setRes("minerals", 1000, 1000);
