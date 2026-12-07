@@ -11,12 +11,12 @@
     "build": "node tools/generate-buildver.js",
     "test": "jest",
     "test:coverage": "jest --coverage",
-    "lint": "yarn eslint *.js js/*.js test/**/*.js --quiet && tsc -p jsconfig.json",
+    "lint": "yarn eslint *.js js/*.js test/**/*.js --quiet && tsc -p jsconfig.json && tsc --noEmit -p tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "playwright test",
-    "typecheck": "tsc -p jsconfig.json",
-    "start": "http-server"
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "vite"
   },
   "husky": {
     "hooks": {
@@ -36,17 +36,19 @@
   "license": "SEE LICENSE IN license.txt",
   "homepage": "https://kittensgame.com/",
   "devDependencies": {
+    "@babel/preset-env": "^7.10.0",
+    "@babel/preset-typescript": "^7",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.62.1",
     "eslint": "^10.9.1",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.11.0",
-    "http-server": "^0.12.3",
     "husky": "^4.2.5",
     "jest": "^26.1.0",
     "prettier": "^3.9.6",
     "typescript": "^5",
-    "typescript-eslint": "^8.68.0"
+    "typescript-eslint": "^8.68.0",
+    "vite": "^8.2.2"
   },
   "engines": {
     "node": ">=22.12.0"

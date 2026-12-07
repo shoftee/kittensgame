@@ -1,5 +1,5 @@
 /*
- * Statistical tests for the probability helpers in js/math.js.
+ * Statistical tests for the probability helpers in src/math.ts.
  *
  * Math.random is deliberately NOT mocked here: these functions exist to
  * produce draws from a known distribution, so the tests sample many real
@@ -147,5 +147,45 @@ describe("log1p", () => {
 
   test("handles p = -1 (log(0) -> -Infinity)", () => {
     expect(math.log1p(-1)).toBe(-Infinity);
+  });
+});
+
+describe("geometricRandom", () => {
+  test("mean of sampled draws is ~1/p for p in (0,1)", () => {
+    // The geometric distribution counts attempts until success, so its mean
+    // is 1/p. Sample many real draws and check the mean within tolerance.
+    const [N, p] = [50000, 0.25];
+    let sum = 0;
+    for (let i = 0; i < N; i++) {
+      sum += math.geometricRandom(p);
+    }
+    expect(sum / N).toBeCloseTo(1 / p, 0);
+  });
+
+  test("returns only positive integers", () => {
+    for (let i = 0; i < 5000; i++) {
+      const v = math.geometricRandom(0.5);
+      expect(Number.isInteger(v)).toBe(true);
+      expect(v).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  test("edge cases: p <= 0 -> Infinity, p >= 1 -> 1", () => {
+    expect(math.geometricRandom(0)).toBe(Infinity);
+    expect(math.geometricRandom(-0.5)).toBe(Infinity);
+    expect(math.geometricRandom(1)).toBe(1);
+    expect(math.geometricRandom(1.5)).toBe(1);
+  });
+
+  test("small p has a large mean, large p a small one", () => {
+    const N = 20000;
+    let sumSmall = 0;
+    let sumLarge = 0;
+    for (let i = 0; i < N; i++) {
+      sumSmall += math.geometricRandom(0.1);
+      sumLarge += math.geometricRandom(0.9);
+    }
+    // mean for p=0.1 (~10) is well above mean for p=0.9 (~1.11)
+    expect(sumSmall / N).toBeGreaterThan(sumLarge / N + 1);
   });
 });

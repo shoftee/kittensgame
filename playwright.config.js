@@ -1,5 +1,5 @@
 // Playwright config for kittens-game e2e tests.
-// The dev server is http-server (yarn start) on port 8080.
+// The dev server is Vite (yarn start) on port 5173.
 const { defineConfig } = require("@playwright/test");
 
 module.exports = defineConfig({
@@ -7,13 +7,13 @@ module.exports = defineConfig({
   timeout: 5000,
   workers: 3,
   use: {
-    baseURL: "http://localhost:8080",
+    baseURL: "http://localhost:5173",
     headless: true,
   },
   // boot the dev server automatically for the run
   webServer: {
-    command: "npx http-server -p 8080",
-    url: "http://localhost:8080",
+    command: "yarn start",
+    url: "http://localhost:5173",
     reuseExistingServer: true,
     timeout: 30000,
   },
