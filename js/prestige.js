@@ -659,61 +659,64 @@ dojo.declare(
   },
 );
 
-dojo.declare(
-  "classes.ui.PrestigeBtnController",
-  com.nuclearunicorn.game.ui.BuildingNotStackableBtnController,
-  {
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.prestige.getPerk(model.options.id);
-      }
-      return model.metaCached;
-    },
+class PrestigeBtnController
+  extends com.nuclearunicorn.game.ui.BuildingNotStackableBtnController
+{
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.prestige.getPerk(model.options.id);
+    }
+    return model.metaCached;
+  }
 
-    buyItem: function (model, event) {
-      if (this.game.science.get("metaphysics").researched) {
-        return this.inherited("buyItem", arguments);
-      } else {
-        return {
-          itemBought: false,
-          reason: "not-unlocked",
-        };
-      }
-    },
+  buyItem(model, event) {
+    if (this.game.science.get("metaphysics").researched) {
+      return super.buyItem(model, event);
+    } else {
+      return {
+        itemBought: false,
+        reason: "not-unlocked",
+      };
+    }
+  }
 
-    updateVisible: function (model) {
-      var meta = model.metadata;
-      model.visible =
-        meta.unlocked &&
-        (meta.researched || this.game.science.get("metaphysics").researched);
+  updateVisible(model) {
+    const meta = model.metadata;
+    model.visible =
+      meta.unlocked &&
+      (meta.researched || this.game.science.get("metaphysics").researched);
 
-      if (meta.researched && this.game.prestige.hideResearched) {
-        model.visible = false;
-      }
-    },
-  },
-);
+    if (meta.researched && this.game.prestige.hideResearched) {
+      model.visible = false;
+    }
+  }
+}
 
-dojo.declare(
-  "classes.ui.BurnParagonBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    updateVisible: function (model) {
-      model.visible = this.game.resPool.get("paragon").value > 0;
-    },
-  },
-);
+registerClass("classes.ui.PrestigeBtnController", PrestigeBtnController);
 
-dojo.declare(
+class BurnParagonBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  updateVisible(model) {
+    model.visible = this.game.resPool.get("paragon").value > 0;
+  }
+}
+
+registerClass("classes.ui.BurnParagonBtnController", BurnParagonBtnController);
+
+class turnHGOffButtonController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  updateVisible(model) {
+    model.visible =
+      this.game.religion.activeHolyGenocide > 0 ||
+      this.game.religion.getTU("holyGenocide").on > 0;
+  }
+}
+
+registerClass(
   "classes.ui.turnHGOffButtonController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    updateVisible: function (model) {
-      model.visible =
-        this.game.religion.activeHolyGenocide > 0 ||
-        this.game.religion.getTU("holyGenocide").on > 0;
-    },
-  },
+  turnHGOffButtonController,
 );
 
 dojo.declare("classes.ui.PrestigePanel", com.nuclearunicorn.game.ui.Panel, {

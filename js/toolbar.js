@@ -77,15 +77,13 @@ class Toolbar {
 
 registerClass("classes.ui.Toolbar", Toolbar);
 
-dojo.declare("classes.ui.ToolbarIcon", null, {
-  game: null,
-  container: null,
-
-  constructor: function (game) {
+class ToolbarIcon {
+  constructor(game) {
     this.game = game;
-  },
+    this.container = null;
+  }
 
-  render: function (container) {
+  render(container) {
     this.container = dojo.create(
       "span",
       {
@@ -95,23 +93,25 @@ dojo.declare("classes.ui.ToolbarIcon", null, {
     );
 
     return this.container;
-  },
+  }
 
-  update: function () {},
+  update() {}
 
-  getTooltip: function () {
+  getTooltip() {
     return "Unimplemented";
-  },
+  }
 
-  onClick: function () {},
+  onClick() {}
 
-  getOpts: function () {
+  getOpts() {
     return {
       needUpdate: true,
       hasTooltip: true,
     };
-  },
-});
+  }
+}
+
+registerClass("classes.ui.ToolbarIcon", ToolbarIcon);
 
 class ToolbarHappiness extends classes.ui.ToolbarIcon {
   update() {

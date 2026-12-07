@@ -18,6 +18,7 @@ export function createFakeGame(overrides = {}) {
       hasRes: jest.fn(() => true),
       isStorageLimited: jest.fn(() => false),
       addResEvent: jest.fn(),
+      payPrices: jest.fn(),
       resources: [],
     },
     opts: { batchSize: 10, noConfirm: true, highlightUnavailable: false },
@@ -36,7 +37,16 @@ export function createFakeGame(overrides = {}) {
       getPact: jest.fn(() => ({ val: false })),
     },
     bld: { get: jest.fn(), refineCatnip: jest.fn() },
-    village: { getKittens: jest.fn(), getStyledName: jest.fn((k) => k.name) },
+    village: {
+      getKittens: jest.fn(),
+      getStyledName: jest.fn((k) => k.name),
+      huntFifth: jest.fn(),
+      huntHalf: jest.fn(),
+      huntAll: jest.fn(),
+      getMaxHuntAmt: jest.fn(() => 100),
+      gainHuntRes: jest.fn(),
+      holdFestival: jest.fn(),
+    },
     calendar: { cycleEffectsBasics: jest.fn(), festivalDays: 0, season: 0 },
     diplomacy: {
       get: jest.fn((name) => ({
@@ -51,6 +61,7 @@ export function createFakeGame(overrides = {}) {
       getAmbassadorEffect: jest.fn(() => 0),
     },
     prestige: { getPerk: jest.fn(() => ({ researched: false })) },
+    challenges: { isActive: jest.fn(() => false) },
     stats: { getStatCurrent: jest.fn(() => ({ val: 0 })) },
     server: {
       showMotd: false,
@@ -81,6 +92,7 @@ export function createFakeGame(overrides = {}) {
     ironWill: false,
     rand: jest.fn(() => 0),
     getFeatureFlag: jest.fn(() => false),
+    isReadOnly: jest.fn(() => false),
     ...overrides,
   };
 }

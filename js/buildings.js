@@ -3725,110 +3725,118 @@ dojo.declare(
   },
 );
 
-dojo.declare(
+class GatherCatnipButtonController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  buyItem(_model, _event) {
+    const self = this;
+    clearTimeout(this.game.gatherTimeoutHandler);
+    this.game.gatherTimeoutHandler = setTimeout(function () {
+      self.game.gatherClicks = 0;
+    }, 2500); // 2.5 sec
+
+    this.game.gatherClicks++;
+    if (this.game.gatherClicks >= 2500 && !this.game.ironWill) {
+      this.game.gatherClicks = 0;
+      this.game.cheatMode = true;
+    }
+
+    this.game.bld.gatherCatnip();
+    return {
+      itemBought: true,
+      // It costs no resources to gather catnip, so we can't fail to buy it
+      reason: "item-is-free",
+    };
+  }
+}
+
+registerClass(
   "classes.game.ui.GatherCatnipButtonController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    buyItem: function (model, event) {
-      var self = this;
-      clearTimeout(this.game.gatherTimeoutHandler);
-      this.game.gatherTimeoutHandler = setTimeout(function () {
-        self.game.gatherClicks = 0;
-      }, 2500); //2.5 sec
-
-      this.game.gatherClicks++;
-      if (this.game.gatherClicks >= 2500 && !this.game.ironWill) {
-        this.game.gatherClicks = 0;
-        this.game.cheatMode = true;
-      }
-
-      this.game.bld.gatherCatnip();
-      return {
-        itemBought: true,
-        reason:
-          "item-is-free" /*It costs no resources to gather catnip, so we can't fail to buy it*/,
-      };
-    },
-  },
+  GatherCatnipButtonController,
 );
 
-dojo.declare(
+class RefineCatnipButtonController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    const self = this;
+    const catnipVal = this.game.resPool.get("catnip").value;
+    const catnipCost = model.prices[0].val;
+    model.x100Link = {
+      title: "x100",
+      visible: catnipVal >= catnipCost * 100,
+      handler: function (_btn) {
+        self.handleX100Click(model);
+      },
+    };
+    return model;
+  }
+
+  handleX100Click(model) {
+    const catnipVal = this.game.resPool.get("catnip").value;
+    const catnipCost = model.prices[0].val;
+
+    if (catnipVal < 100 * catnipCost) {
+      this.game.msg($I("craft.msg.notEnoughCatnip"));
+      return;
+    }
+
+    this.game.resPool.addResEvent("catnip", -100 * catnipCost);
+
+    const craftRatio = this.game.getResCraftRatio("wood");
+    const craftAmt = 100 * (1 + craftRatio);
+    const actualAmtGained = this.game.resPool.addResEvent("wood", craftAmt);
+    const undo = this.game.registerUndoChange();
+    const priceTimes100 = [];
+    model.prices.forEach(function (priceLine) {
+      priceTimes100.push({ name: priceLine.name, val: priceLine.val * 100 });
+    });
+    undo.addEvent(
+      // This is a crafting event, so its undo should be with the crafting manager
+      this.game.workshop.id,
+      {
+        metaId: "wood",
+        resGainedAmt: actualAmtGained,
+        resSpent: priceTimes100,
+      },
+      $I("ui.undo.workshop.craft", [
+        this.game.getDisplayValueExt(actualAmtGained),
+        this.game.resPool.get("wood").title,
+      ]),
+    );
+  }
+}
+
+registerClass(
   "classes.game.ui.RefineCatnipButtonController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      var self = this;
-      var catnipVal = this.game.resPool.get("catnip").value;
-      var catnipCost = model.prices[0].val;
-      model.x100Link = {
-        title: "x100",
-        visible: catnipVal >= catnipCost * 100,
-        handler: function (btn) {
-          self.handleX100Click(model);
-        },
-      };
-      return model;
-    },
+  RefineCatnipButtonController,
+);
 
-    handleX100Click: function (model) {
-      var catnipVal = this.game.resPool.get("catnip").value;
-      var catnipCost = model.prices[0].val;
+class RefineCatnipButton extends com.nuclearunicorn.game.ui.ButtonModern {
+  constructor() {
+    super(...arguments);
+    this.x100Href = null;
+  }
 
-      if (catnipVal < 100 * catnipCost) {
-        this.game.msg($I("craft.msg.notEnoughCatnip"));
-        return;
-      }
+  update() {
+    super.update();
+    // -------------- x100 ----------------
 
-      this.game.resPool.addResEvent("catnip", -100 * catnipCost);
-
-      var craftRatio = this.game.getResCraftRatio("wood");
-      var craftAmt = 100 * (1 + craftRatio);
-      var actualAmtGained = this.game.resPool.addResEvent("wood", craftAmt);
-      var undo = this.game.registerUndoChange();
-      var priceTimes100 = [];
-      model.prices.forEach(function (priceLine) {
-        priceTimes100.push({ name: priceLine.name, val: priceLine.val * 100 });
-      });
-      undo.addEvent(
-        this.game.workshop.id,
-        {
-          //This is a crafting event, so its undo should be with the crafting manager
-          metaId: "wood",
-          resGainedAmt: actualAmtGained,
-          resSpent: priceTimes100,
-        },
-        $I("ui.undo.workshop.craft", [
-          this.game.getDisplayValueExt(actualAmtGained),
-          this.game.resPool.get("wood").title,
-        ]),
+    if (!this.x100Href) {
+      this.x100Href = this.addLink(this.model.x100Link);
+    } else {
+      dojo.style(
+        this.x100Href.link,
+        "display",
+        !this.model.x100Link.visible ? "none" : "",
       );
-    },
-  },
-);
+    }
+  }
+}
 
-dojo.declare(
-  "classes.game.ui.RefineCatnipButton",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    x100Href: null,
+registerClass("classes.game.ui.RefineCatnipButton", RefineCatnipButton);
 
-    update: function () {
-      this.inherited(arguments);
-      // -------------- x100 ----------------
-
-      if (!this.x100Href) {
-        this.x100Href = this.addLink(this.model.x100Link);
-      } else {
-        dojo.style(
-          this.x100Href.link,
-          "display",
-          !this.model.x100Link.visible ? "none" : "",
-        );
-      }
-    },
-  },
-);
 class BuildingBtnModernController
   extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
 {

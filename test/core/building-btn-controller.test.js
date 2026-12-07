@@ -1,6 +1,6 @@
 // Unit tests for com.nuclearunicorn.game.ui.BuildingBtnController.
 import { com } from "../helpers/namespaces";
-import { expectRegistered } from "../helpers/dojo";
+import { expectRegistered, stubDojoDeferred } from "../helpers/dojo";
 import { createFakeGame } from "../helpers/fake-game";
 
 // Build a controller model for a building. Used by both controller suites.
@@ -203,6 +203,7 @@ describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
 
   beforeEach(() => {
     game = createFakeGame();
+    stubDojoDeferred();
     controller = new com.nuclearunicorn.game.ui.BuildingStackableBtnController(
       game,
     );
@@ -260,6 +261,59 @@ describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
       const prices = controller.getPrices(modelFor(meta));
       expect(prices[0].val).toBeCloseTo(50);
     });
+
+    it("honors a per-resource priceRatio via priceRules", () => {
+      const meta = {
+        name: "mine",
+        val: 2,
+        priceRatio: 1.15,
+        priceRules: true,
+        prices: [
+          { name: "minerals", val: 100 },
+          { name: "wood", val: 100, priceRatio: 1.1 },
+        ],
+      };
+      game.getEffect.mockReturnValue(0);
+      game.getLimitedDR.mockReturnValue(0);
+
+      const prices = controller.getPrices(modelFor(meta));
+
+      // minerals uses the default ratio, wood its own
+      expect(prices[0].val).toBeCloseTo(100 * Math.pow(1.15, 2));
+      expect(prices[1].val).toBeCloseTo(100 * Math.pow(1.1, 2));
+    });
+
+    it("honors per-resource cost reduction", () => {
+      const meta = {
+        name: "mine",
+        val: 1,
+        priceRatio: 1,
+        prices: [{ name: "wood", val: 100 }],
+      };
+      // mineCostReduction = 0 (no effect), woodCostReduction = 0.25
+      game.getEffect
+        .mockReturnValueOnce(0) // mineCostReduction
+        .mockReturnValueOnce(0.25); // woodCostReduction
+      game.getLimitedDR.mockImplementation((effect) => effect);
+
+      const prices = controller.getPrices(modelFor(meta));
+
+      expect(prices[0].val).toBeCloseTo(75);
+    });
+
+    it("defaults the price ratio to 1 when the metadata omits it", () => {
+      const meta = {
+        name: "mine",
+        val: 3,
+        prices: [{ name: "minerals", val: 100 }],
+      };
+      game.getEffect.mockReturnValue(0);
+      game.getLimitedDR.mockReturnValue(0);
+
+      const prices = controller.getPrices(modelFor(meta));
+
+      expect(prices[0].val).toBeCloseTo(100);
+    });
   });
 
   describe("updateEnabled", () => {
@@ -286,14 +340,36 @@ describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
       expect(model.enabled).toBe(false);
     });
 
-    it("leaves the button enabled below the build limit", () => {
+    it("disables a finished no-stackable building", () => {
+      const { controller, model } = controllerWithMeta({
+        name: "moonProgram",
+        val: 1,
+        on: 1,
+        noStackable: true,
+      });
+      controller.updateEnabled(model);
+      expect(model.enabled).toBe(false);
+    });
+
+    it("stays enabled for a stackable building that's on", () => {
       const { controller, model } = controllerWithMeta({
         name: "mine",
-        val: 3,
-        limitBuild: 5,
+        val: 5,
+        on: 3,
       });
       controller.updateEnabled(model);
       expect(model.enabled).toBe(true);
+    });
+
+    it("disables a running no-stackable mission", () => {
+      const { controller, model } = controllerWithMeta({
+        name: "moonProgram",
+        val: 1,
+        on: 1,
+        noStackable: true,
+      });
+      controller.updateEnabled(model);
+      expect(model.enabled).toBe(false);
     });
   });
 
@@ -316,6 +392,66 @@ describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
       const name = controller.getName(modelFor(meta));
       expect(name).toContain("2/5");
     });
+
+    it("marks a finished no-stackable mission as complete", () => {
+      const meta = {
+        name: "moonProgram",
+        val: 1,
+        label: "Moon Program",
+        noStackable: true,
+      };
+      const name = controller.getName(modelFor(meta));
+      expect(name).toContain("$btn.complete$");
+    });
+
+    it("renders the count for a togglableOnOff building", () => {
+      const meta = {
+        name: "steamworks",
+        val: 4,
+        on: 4,
+        label: "Steamworks",
+        togglableOnOff: true,
+      };
+      const name = controller.getName(modelFor(meta));
+      expect(name).toContain("(4)");
+    });
+
+    it("flags counts of 10000 or more with the small class", () => {
+      const meta = {
+        name: "mine",
+        val: 12000,
+        on: 11000,
+        label: "Mine",
+        togglable: true,
+      };
+      const name = controller.getName(modelFor(meta));
+      expect(name).toContain('class="amt small"');
+    });
+
+    it("falls through to the on-count for a togglable building fully on", () => {
+      const meta = {
+        name: "mine",
+        val: 5,
+        on: 5,
+        label: "Mine",
+        togglable: true,
+      };
+      const name = controller.getName(modelFor(meta));
+      expect(name).toContain("(5)");
+      expect(name).not.toContain("5/5");
+    });
+
+    it("renders a bare label for a not-yet-run no-stackable mission", () => {
+      const meta = {
+        name: "moonProgram",
+        val: 0,
+        label: "Moon Program",
+        noStackable: true,
+      };
+      const name = controller.getName(modelFor(meta));
+      expect(name).toContain("Moon Program");
+      expect(name).not.toContain("$btn.complete$");
+    });
   });
 
   describe("incrementValue", () => {
@@ -332,6 +468,596 @@ describe("com.nuclearunicorn.game.ui.BuildingStackableBtnController", () => {
       controller.incrementValue(modelFor(meta));
       expect(meta.val).toBe(3);
       expect(meta.on).toBe(0);
+    });
+
+    it("does not increment on for the first togglableOnOff building without paragon", () => {
+      game.resPool.get.mockImplementation((name) => ({
+        name,
+        value: 0, // no paragon
+      }));
+      const meta = { name: "steamworks", val: 0, on: 0, togglableOnOff: true };
+      controller.incrementValue(modelFor(meta));
+      expect(meta.val).toBe(1);
+      expect(meta.on).toBe(0);
+    });
+
+    it("turns on the first togglableOnOff building when paragon is present", () => {
+      game.resPool.get.mockImplementation((name) => ({
+        name,
+        value: 10, // has paragon
+      }));
+      const meta = { name: "steamworks", val: 0, on: 0, togglableOnOff: true };
+      controller.incrementValue(modelFor(meta));
+      expect(meta.val).toBe(1);
+      expect(meta.on).toBe(1);
+    });
+
+    it("keeps togglableOnOff buildings off when they were all off", () => {
+      game.resPool.get.mockImplementation((name) => ({
+        name,
+        value: 10,
+      }));
+      const meta = { name: "steamworks", val: 2, on: 0, togglableOnOff: true };
+      controller.incrementValue(modelFor(meta));
+      expect(meta.val).toBe(3);
+      expect(meta.on).toBe(0);
+    });
+  });
+
+  describe("buyItem confirmations", () => {
+    // These tests drive the two deferred-based confirmation branches of
+    // buyItem: the iron-will break confirmation and the buy-all confirmation.
+    function affordableSetup(meta) {
+      const freshController =
+        new com.nuclearunicorn.game.ui.BuildingStackableBtnController(game);
+      jest.spyOn(freshController, "hasResources").mockReturnValue(true);
+      const model = modelFor(meta);
+      model.enabled = true;
+      return { controller: freshController, model };
+    }
+
+    it("asks for confirmation when ironWill would be broken", () => {
+      game.ironWill = true;
+      game.science.get.mockReturnValue({ name: "archery", researched: true });
+      const { controller: freshController, model } = affordableSetup({
+        name: "hut",
+        val: 0,
+        on: 0,
+        effects: { maxKittens: 2 },
+      });
+
+      const result = freshController.buyItem(model, {});
+
+      expect(result.reason).toBe("require-confirmation");
+      expect(result.def).toBeDefined();
+      expect(game.ui.confirm).toHaveBeenCalledTimes(1);
+      // Nothing built before the player confirms.
+      expect(model.metadata.val).toBe(0);
+    });
+
+    it("builds when the iron-will confirmation is accepted", () => {
+      game.ironWill = true;
+      game.science.get.mockReturnValue({ name: "archery", researched: true });
+      const { controller: freshController, model } = affordableSetup({
+        name: "hut",
+        val: 0,
+        on: 0,
+        effects: { maxKittens: 2 },
+        prices: [{ name: "wood", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.buyItem(model, {});
+      const onConfirm = game.ui.confirm.mock.calls[0][2];
+      onConfirm();
+
+      expect(model.metadata.val).toBe(1);
+    });
+
+    it("builds nothing when the iron-will confirmation is denied", () => {
+      game.ironWill = true;
+      game.science.get.mockReturnValue({ name: "archery", researched: true });
+      const { controller: freshController, model } = affordableSetup({
+        name: "hut",
+        val: 0,
+        on: 0,
+        effects: { maxKittens: 2 },
+      });
+
+      freshController.buyItem(model, {});
+      const onDeny = game.ui.confirm.mock.calls[0][3];
+      onDeny();
+
+      expect(model.metadata.val).toBe(0);
+    });
+
+    it("buys everything at once on shift-click without confirmation when noConfirm is on", () => {
+      game.opts.noConfirm = true;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+      // Enough minerals for the whole run: hasResources stays true.
+
+      const result = freshController.buyItem(model, { shiftKey: true });
+
+      expect(result.itemBought).toBe(true);
+      expect(model.metadata.val).toBe(10000); // the buy-all cap
+    });
+
+    it("asks for confirmation on shift-click when noConfirm is off", () => {
+      game.opts.noConfirm = false;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      const result = freshController.buyItem(model, { shiftKey: true });
+
+      expect(result.reason).toBe("require-confirmation");
+      expect(game.ui.confirm).toHaveBeenCalledTimes(1);
+      expect(model.metadata.val).toBe(0);
+    });
+
+    it("builds the batch size on ctrl-click", () => {
+      game.opts.noConfirm = true;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.buyItem(model, { ctrlKey: true });
+
+      expect(model.metadata.val).toBe(game.opts.batchSize);
+    });
+
+    it("builds exactly one on a plain click", () => {
+      game.opts.noConfirm = true;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.buyItem(model, {});
+
+      expect(model.metadata.val).toBe(1);
+    });
+
+    it("refuses purchases in read-only mode", () => {
+      game.isReadOnly.mockReturnValue(true);
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+      });
+
+      expect(freshController.buyItem(model, {})).toEqual({
+        itemBought: false,
+        reason: "read-only",
+      });
+      expect(model.metadata.val).toBe(0);
+    });
+
+    it("allows purchases in dev mode even when unaffordable and disabled", () => {
+      game.devMode = true;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+      jest.spyOn(freshController, "hasResources").mockReturnValue(false);
+      model.enabled = false;
+
+      const result = freshController.buyItem(model, {});
+
+      expect(result.itemBought).toBe(true);
+      expect(model.metadata.val).toBe(1);
+    });
+
+    it("reports already-bought for a capped limitBuild building", () => {
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 5,
+        on: 0,
+        limitBuild: 5,
+      });
+      model.enabled = false;
+
+      expect(freshController.buyItem(model, {})).toEqual({
+        itemBought: false,
+        reason: "already-bought",
+      });
+    });
+
+    it("reports already-bought for a finished no-stackable building", () => {
+      const { controller: freshController, model } = affordableSetup({
+        name: "moonProgram",
+        val: 1,
+        on: 1,
+        noStackable: true,
+      });
+      model.enabled = false;
+
+      expect(freshController.buyItem(model, {})).toEqual({
+        itemBought: false,
+        reason: "already-bought",
+      });
+    });
+
+    it("reports not-enabled for a disabled building without a specific reason", () => {
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 5,
+        on: 0,
+      });
+      model.enabled = false;
+
+      expect(freshController.buyItem(model, {})).toEqual({
+        itemBought: false,
+        reason: "not-enabled",
+      });
+    });
+
+    it("reports already-bought for a running no-stackable mission with on set but val spent", () => {
+      // on > 0 with noStackable: the mission already ran; hit the second
+      // already-bought arm inside the disabled branch.
+      const { controller: freshController, model } = affordableSetup({
+        name: "moonProgram",
+        val: 1,
+        on: 2,
+        noStackable: true,
+      });
+      model.enabled = false;
+
+      expect(freshController.buyItem(model, {})).toEqual({
+        itemBought: false,
+        reason: "already-bought",
+      });
+    });
+
+    it("reports cannot-afford without dev mode", () => {
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+      });
+      jest.spyOn(freshController, "hasResources").mockReturnValue(false);
+
+      expect(freshController.buyItem(model, {})).toEqual({
+        itemBought: false,
+        reason: "cannot-afford",
+      });
+    });
+
+    it("treats a missing event as an empty object when building", () => {
+      game.opts.noConfirm = true;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.buyItem(model, null);
+
+      expect(model.metadata.val).toBe(1);
+    });
+
+    it("builds the default batch size of 10 on ctrl-click when opts.batchSize is unset", () => {
+      game.opts.noConfirm = true;
+      const originalBatchSize = game.opts.batchSize;
+      game.opts.batchSize = undefined;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.buyItem(model, { ctrlKey: true });
+
+      game.opts.batchSize = originalBatchSize;
+      expect(model.metadata.val).toBe(10);
+    });
+
+    it("builds nothing when the building is disabled", () => {
+      game.opts.noConfirm = true;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+      model.enabled = false;
+
+      freshController.build(model, 1);
+
+      expect(model.metadata.val).toBe(0);
+    });
+
+    it("builds nothing when the resources run out mid-build", () => {
+      game.opts.noConfirm = true;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+      // Affordable exactly once: the while loop drains resources after the
+      // first increment and stops with counter==1.
+      let afford = 1;
+      freshController.hasResources.mockReset();
+      freshController.hasResources.mockImplementation(() => afford-- > 0);
+
+      const built = freshController.build(model, 5);
+
+      expect(built).toBe(1);
+      expect(model.metadata.val).toBe(1);
+    });
+
+    it("builds nothing when limitBuild is already saturated", () => {
+      game.opts.noConfirm = true;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 5,
+        on: 5,
+        limitBuild: 5,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      const built = freshController.build(model, 3);
+
+      expect(built).toBe(0);
+      expect(model.metadata.val).toBe(5);
+    });
+
+    it("omits updateEffects when the metadata doesn't declare it", () => {
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        upgrades: { buildings: ["library"] },
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+      model.metadata.updateEffects = undefined;
+
+      freshController.build(model, 1);
+
+      expect(game.upgrade).toHaveBeenCalledWith({ buildings: ["library"] });
+    });
+
+    it("buyItemAll forces the buy-all path", () => {
+      game.opts.noConfirm = true;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.buyItemAll(model, {});
+
+      expect(model.metadata.val).toBe(10000);
+    });
+
+    it("buy-all confirmation builds when accepted", () => {
+      game.opts.noConfirm = false;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.buyItemAll(model, {});
+      const onConfirm = game.ui.confirm.mock.calls[0][2];
+      onConfirm();
+
+      expect(model.metadata.val).toBe(10000);
+    });
+
+    it("buy-all confirmation builds nothing when denied", () => {
+      game.opts.noConfirm = false;
+      const { controller: freshController, model } = affordableSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.buyItemAll(model, {});
+      const onDeny = game.ui.confirm.mock.calls[0][3];
+      onDeny();
+
+      expect(model.metadata.val).toBe(0);
+    });
+  });
+
+  describe("build side effects", () => {
+    function buildSetup(meta) {
+      const freshController =
+        new com.nuclearunicorn.game.ui.BuildingStackableBtnController(game);
+      jest.spyOn(freshController, "hasResources").mockReturnValue(true);
+      const model = modelFor(meta);
+      model.enabled = true;
+      model.prices = [];
+      return { controller: freshController, model };
+    }
+
+    it("announces multi-builds with a notice message", () => {
+      const { controller: freshController, model } = buildSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.build(model, 3);
+
+      expect(game.msg).toHaveBeenCalledWith(
+        expect.stringContaining("3"),
+        "notice",
+      );
+    });
+
+    it("stays silent for single builds", () => {
+      const { controller: freshController, model } = buildSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.build(model, 1);
+
+      expect(game.msg).not.toHaveBeenCalled();
+    });
+
+    it("respects limitBuild, clamping the requested amount", () => {
+      const { controller: freshController, model } = buildSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        limitBuild: 2,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      const built = freshController.build(model, 5);
+
+      expect(built).toBe(2);
+      expect(model.metadata.val).toBe(2);
+    });
+
+    it("recomputes effects and cycles calendar basics when the metadata declares calculateEffects", () => {
+      const calculateEffects = jest.fn();
+      const { controller: freshController, model } = buildSetup({
+        name: "harbor",
+        val: 0,
+        on: 0,
+        calculateEffects,
+        effects: { quantity: 1 },
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.build(model, 1);
+
+      expect(calculateEffects).toHaveBeenCalledWith(model.metadata, game);
+      expect(game.calendar.cycleEffectsBasics).toHaveBeenCalledWith(
+        model.metadata.effects,
+        "harbor",
+      );
+    });
+
+    it("unlocks and upgrades what the metadata declares", () => {
+      const updateEffects = jest.fn();
+      const { controller: freshController, model } = buildSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        unlocks: { policies: ["civil"] },
+        upgrades: { buildings: ["library"] },
+        updateEffects,
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.build(model, 1);
+
+      expect(game.unlock).toHaveBeenCalledWith({ policies: ["civil"] });
+      expect(updateEffects).toHaveBeenCalledWith(model.metadata, game);
+      expect(game.upgrade).toHaveBeenCalledWith({ buildings: ["library"] });
+    });
+
+    it("unlocks a scheme once the build count reaches its threshold", () => {
+      const { controller: freshController, model } = buildSetup({
+        name: "mine",
+        val: 4,
+        on: 4,
+        unlockScheme: { name: "ironWill", threshold: 5 },
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.build(model, 1);
+
+      expect(game.ui.unlockScheme).toHaveBeenCalledWith("ironWill");
+    });
+
+    it("does not unlock a scheme below its threshold", () => {
+      const { controller: freshController, model } = buildSetup({
+        name: "mine",
+        val: 0,
+        on: 0,
+        unlockScheme: { name: "ironWill", threshold: 5 },
+        prices: [{ name: "minerals", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.build(model, 1);
+
+      expect(game.ui.unlockScheme).not.toHaveBeenCalled();
+    });
+
+    it("breaks iron will and re-enables the zebra outpost when the metadata declares breakIronWill", () => {
+      game.ironWill = true;
+      game.diplomacy.onLeavingIW = jest.fn();
+      const liberty = { calculateEffects: jest.fn() };
+      game.science.getPolicy.mockImplementation((name) =>
+        name === "liberty" ? liberty : { researched: false },
+      );
+      const zebraOutpost = {
+        calculateEffects: jest.fn(),
+        jammed: true,
+      };
+      game.bld.getBuildingExt = jest.fn(() => ({ meta: zebraOutpost }));
+
+      const { controller: freshController, model } = buildSetup({
+        name: "hut",
+        val: 0,
+        on: 0,
+        breakIronWill: true,
+        prices: [{ name: "wood", val: 10 }],
+        priceRatio: 1,
+      });
+
+      freshController.build(model, 1);
+
+      expect(game.ironWill).toBe(false);
+      expect(liberty.calculateEffects).toHaveBeenCalled();
+      expect(zebraOutpost.calculateEffects).toHaveBeenCalled();
+      expect(zebraOutpost.jammed).toBe(false);
+      expect(game.upgrade).toHaveBeenCalledWith({
+        policies: ["sharkRelationsBotanists"],
+        upgrades: ["huntingArmor", "bolas", "compositeBow"],
+      });
+      expect(game.diplomacy.onLeavingIW).toHaveBeenCalled();
     });
   });
 });

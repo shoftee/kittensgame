@@ -60,7 +60,7 @@ dojo.declare(
           return effectValue * bld.on;
         },
       });
-      this.pactsManager = new classes.religion.pactsManager(game);
+      this.pactsManager = new classes.religion.PactsManager(game);
       this.registerMeta("stackable", this.pactsManager.pacts, null);
       this.setEffectsCachedExisting();
 
@@ -2220,553 +2220,568 @@ dojo.declare(
 /**
  * A button for ziggurat upgrade
  */
-dojo.declare(
+class ZigguratBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  defaults() {
+    const result = super.defaults(...arguments);
+    result.tooltipName = false;
+    return result;
+  }
+
+  getType() {
+    return "zigguratUpgrades";
+  }
+
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.religion.getZU(model.options.id);
+    }
+    return model.metaCached;
+  }
+
+  getName(model) {
+    if (model.metadata.name == "marker" && model.metadata.val > 0) {
+      const progress = this.game.toDisplayPercentage(
+        this.game.religion.corruption,
+        0,
+        true,
+      );
+      return (
+        model.metadata.label +
+        " [" +
+        progress +
+        "%] (" +
+        model.metadata.val +
+        ")"
+      );
+    } else {
+      return super.getName(model);
+    }
+  }
+
+  // zigguratIvoryPriceRatio applies an additive modifier to the price ratio, but only for ivory
+  getPrices(model) {
+    const meta = model.metadata;
+    const ratio = meta.priceRatio || 1;
+    const ivoryRatio = Math.max(
+      ratio + this.game.getEffect("zigguratIvoryPriceRatio"),
+      1,
+    );
+    const prices = [];
+    const pricesDiscount = this.game.getLimitedDR(
+      this.game.getEffect(meta.name + "CostReduction"),
+      1,
+    );
+    const priceModifier = 1 - pricesDiscount;
+
+    for (let i = 0; i < meta.prices.length; i++) {
+      let resPriceDiscount = this.game.getEffect(
+        meta.prices[i].name + "CostReduction",
+      );
+      resPriceDiscount = this.game.getLimitedDR(resPriceDiscount, 1);
+      const resPriceModifier = 1 - resPriceDiscount;
+      const ratioToUse = meta.prices[i].name == "ivory" ? ivoryRatio : ratio;
+
+      prices.push({
+        val:
+          meta.prices[i].val *
+          Math.pow(ratioToUse, meta.val) *
+          resPriceModifier *
+          priceModifier,
+        name: meta.prices[i].name,
+      });
+    }
+    return prices;
+  }
+
+  build(model, opts) {
+    const counter = super.build(model, opts);
+    if (!counter) {
+      return; // Skip undo if nothing was built
+    }
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.religion.id,
+      {
+        action: "buildZU",
+        metaId: model.metadata.name,
+        val: counter,
+      },
+      $I("ui.undo.bld.build", [counter, model.metadata.label]),
+    );
+  }
+}
+
+registerClass(
   "com.nuclearunicorn.game.ui.ZigguratBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.tooltipName = false;
-      return result;
-    },
-
-    getType: function () {
-      return "zigguratUpgrades";
-    },
-
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.religion.getZU(model.options.id);
-      }
-      return model.metaCached;
-    },
-
-    getName: function (model) {
-      if (model.metadata.name == "marker" && model.metadata.val > 0) {
-        var progress = this.game.toDisplayPercentage(
-          this.game.religion.corruption,
-          0,
-          true,
-        );
-        return (
-          model.metadata.label +
-          " [" +
-          progress +
-          "%] (" +
-          model.metadata.val +
-          ")"
-        );
-      } else {
-        return this.inherited("getName", arguments);
-      }
-    },
-
-    //zigguratIvoryPriceRatio applies an additive modifier to the price ratio, but only for ivory
-    getPrices: function (model) {
-      var meta = model.metadata;
-      var ratio = meta.priceRatio || 1;
-      var ivoryRatio = Math.max(
-        ratio + this.game.getEffect("zigguratIvoryPriceRatio"),
-        1,
-      );
-      var prices = [];
-      var pricesDiscount = this.game.getLimitedDR(
-        this.game.getEffect(meta.name + "CostReduction"),
-        1,
-      );
-      var priceModifier = 1 - pricesDiscount;
-
-      for (var i = 0; i < meta.prices.length; i++) {
-        var resPriceDiscount = this.game.getEffect(
-          meta.prices[i].name + "CostReduction",
-        );
-        resPriceDiscount = this.game.getLimitedDR(resPriceDiscount, 1);
-        var resPriceModifier = 1 - resPriceDiscount;
-        var ratioToUse = meta.prices[i].name == "ivory" ? ivoryRatio : ratio;
-
-        prices.push({
-          val:
-            meta.prices[i].val *
-            Math.pow(ratioToUse, meta.val) *
-            resPriceModifier *
-            priceModifier,
-          name: meta.prices[i].name,
-        });
-      }
-      return prices;
-    },
-
-    build: function (model, opts) {
-      var counter = this.inherited("build", arguments);
-      if (!counter) {
-        return; //Skip undo if nothing was built
-      }
-      var undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.game.religion.id,
-        {
-          action: "buildZU",
-          metaId: model.metadata.name,
-          val: counter,
-        },
-        $I("ui.undo.bld.build", [counter, model.metadata.label]),
-      );
-    },
-  },
+  ZigguratBtnController,
 );
 
 /**
  * A button for religion upgrade
  */
-dojo.declare(
-  "com.nuclearunicorn.game.ui.ReligionBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.tooltipName = false;
-      return result;
-    },
+class ReligionBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  defaults() {
+    const result = super.defaults();
+    result.tooltipName = false;
+    return result;
+  }
 
-    getType: function () {
-      return "religion";
-    },
+  getType() {
+    return "religion";
+  }
 
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.religion.getRU(model.options.id);
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.religion.getRU(model.options.id);
+    }
+    return model.metaCached;
+  }
+
+  hasSellLink(model) {
+    return (
+      !this.game.opts.hideSell &&
+      !model.metadata.noStackable &&
+      model.metadata.val > 1
+    );
+  }
+
+  getPrices(model) {
+    const defaultPrices = super.getPrices(model);
+    for (let i = 0; i < defaultPrices.length; i++) {
+      if (defaultPrices[i].name == "faith" || defaultPrices[i].name == "gold") {
+        defaultPrices[i].val =
+          defaultPrices[i].val *
+          (1 + this.game.getEffect("religionUpgradesDiscount"));
       }
-      return model.metaCached;
-    },
+    }
+    return this.game.village.getEffectLeader("wise", defaultPrices);
+  }
 
-    hasSellLink: function (model) {
-      return (
-        !this.game.opts.hideSell &&
-        !model.metadata.noStackable &&
-        model.metadata.val > 1
-      );
-    },
+  updateVisible(model) {
+    model.visible =
+      model.metadata.on > 0 || this.game.religion.faith >= model.metadata.faith;
+  }
 
-    getPrices: function (model) {
-      var defaultPrices = this.inherited("getPrices", arguments);
-      for (var i = 0; i < defaultPrices.length; i++) {
-        if (
-          defaultPrices[i].name == "faith" ||
-          defaultPrices[i].name == "gold"
-        ) {
-          defaultPrices[i].val =
-            defaultPrices[i].val *
-            (1 + this.game.getEffect("religionUpgradesDiscount"));
-        }
-      }
-      return this.game.village.getEffectLeader("wise", defaultPrices);
-    },
+  build(model, opts) {
+    const counter = super.build(model, opts);
+    if (!counter) {
+      // Skip undo if nothing was built
+      return;
+    }
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.religion.id,
+      {
+        action: "buildRU",
+        metaId: model.metadata.name,
+        val: counter,
+      },
+      $I("ui.undo.bld.build", [counter, model.metadata.label]),
+    );
+  }
 
-    updateVisible: function (model) {
-      model.visible =
-        model.metadata.on > 0 ||
-        this.game.religion.faith >= model.metadata.faith;
-    },
+  sell(event, model) {
+    const amtSold = super.sell(event, model);
 
-    build: function (model, opts) {
-      var counter = this.inherited("build", arguments);
-      if (!counter) {
-        return; //Skip undo if nothing was built
-      }
-      var undo = this.game.registerUndoChange();
+    if (amtSold > 0) {
+      const undo = this.game.registerUndoChange();
       undo.addEvent(
         this.game.religion.id,
         {
-          action: "buildRU",
+          action: "sellRU",
           metaId: model.metadata.name,
-          val: counter,
+          val: amtSold,
         },
-        $I("ui.undo.bld.build", [counter, model.metadata.label]),
+        $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
       );
-    },
+    }
+  }
+}
 
-    sell: function (event, model) {
-      var amtSold = this.inherited("sell", arguments);
-
-      if (amtSold > 0) {
-        var undo = this.game.registerUndoChange();
-        undo.addEvent(
-          this.game.religion.id,
-          {
-            action: "sellRU",
-            metaId: model.metadata.name,
-            val: amtSold,
-          },
-          $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
-        );
-      }
-    },
-  },
+registerClass(
+  "com.nuclearunicorn.game.ui.ReligionBtnController",
+  ReligionBtnController,
 );
 
-dojo.declare(
+class TranscendenceBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  defaults() {
+    const result = super.defaults(...arguments);
+    result.tooltipName = false;
+    return result;
+  }
+
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.religion.getTU(model.options.id);
+    }
+    return model.metaCached;
+  }
+}
+
+registerClass(
   "classes.ui.TranscendenceBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.tooltipName = false;
-      return result;
-    },
-
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.religion.getTU(model.options.id);
-      }
-      return model.metaCached;
-    },
-  },
+  TranscendenceBtnController,
 );
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.PraiseBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    getName: function (model) {
-      if (this.game.religion.faithRatio > 0) {
-        var progressDisplayed = this.game.getDisplayValueExt(
-          this.game.religion.getApocryphaBonus() * 100,
-          true,
-          false,
-          3,
-        );
-        return (
-          '<div class="label"><span class="label-content">' +
-          model.options.name +
-          '</span></div><div class="progress">[' +
-          progressDisplayed +
-          "%]</div>"
-        );
-      } else {
-        return model.options.name;
-      }
-    },
-  },
-);
-
-dojo.declare(
-  "com.nuclearunicorn.game.ui.ResetFaithBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    getName: function (model) {
-      var ttPlus1 = this.game.religion.transcendenceTier + 1;
+class PraiseBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  getName(model) {
+    if (this.game.religion.faithRatio > 0) {
+      const progressDisplayed = this.game.getDisplayValueExt(
+        this.game.religion.getApocryphaBonus() * 100,
+        true,
+        false,
+        3,
+      );
       return (
         '<div class="label"><span class="label-content">' +
         model.options.name +
-        "</span></div>" +
-        (this.game.religion.getRU("transcendence").on
-          ? "<div>[×" + ttPlus1 * ttPlus1 + "]</div>"
-          : "")
+        '</span></div><div class="progress">[' +
+        progressDisplayed +
+        "%]</div>"
       );
-    },
+    } else {
+      return model.options.name;
+    }
+  }
+}
 
-    updateVisible: function (model) {
-      model.visible = this.game.religion.getRU("apocripha").on;
-    },
-  },
+registerClass(
+  "com.nuclearunicorn.game.ui.PraiseBtnController",
+  PraiseBtnController,
 );
 
-dojo.declare(
+class ResetFaithBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  getName(model) {
+    const ttPlus1 = this.game.religion.transcendenceTier + 1;
+    return (
+      '<div class="label"><span class="label-content">' +
+      model.options.name +
+      "</span></div>" +
+      (this.game.religion.getRU("transcendence").on
+        ? "<div>[×" + ttPlus1 * ttPlus1 + "]</div>"
+        : "")
+    );
+  }
+
+  updateVisible(model) {
+    model.visible = this.game.religion.getRU("apocripha").on;
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.ResetFaithBtnController",
+  ResetFaithBtnController,
+);
+
+class TranscendBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  getName(model) {
+    return (
+      model.options.name +
+      (this.game.religion.transcendenceTier > 0
+        ? " [" + this.game.religion.transcendenceTier + "]"
+        : "")
+    );
+  }
+
+  updateEnabled(model) {
+    model.enabled = this.game.religion._getTranscendNextPrice() < Infinity;
+    model.highlightUnavailable = this.game.opts.highlightUnavailable;
+    model.resourceIsLimited = model.highlightUnavailable && !model.enabled;
+  }
+
+  updateVisible(model) {
+    model.visible = this.game.religion.getRU("transcendence").on;
+  }
+}
+
+registerClass(
   "com.nuclearunicorn.game.ui.TranscendBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    getName: function (model) {
-      return (
-        model.options.name +
-        (this.game.religion.transcendenceTier > 0
-          ? " [" + this.game.religion.transcendenceTier + "]"
-          : "")
-      );
-    },
-
-    updateEnabled: function (model) {
-      model.enabled = this.game.religion._getTranscendNextPrice() < Infinity;
-      model.highlightUnavailable = this.game.opts.highlightUnavailable;
-      model.resourceIsLimited = model.highlightUnavailable && !model.enabled;
-    },
-
-    updateVisible: function (model) {
-      model.visible = this.game.religion.getRU("transcendence").on;
-    },
-  },
+  TranscendBtnController,
 );
 
-dojo.declare(
-  "classes.ui.religion.TransformBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.hasResourceHover = true;
-      result.simplePrices = false;
-      return result;
-    },
+class TransformBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults() {
+    const result = super.defaults(...arguments);
+    result.hasResourceHover = true;
+    result.simplePrices = false;
+    return result;
+  }
 
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      model.fifthLink = this._newLink(model, 5);
-      model.halfLink = this._newLink(model, 2);
-      model.allLink = this._newLink(model, 1);
-      return model;
-    },
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.fifthLink = this._newLink(model, 5);
+    model.halfLink = this._newLink(model, 2);
+    model.allLink = this._newLink(model, 1);
+    return model;
+  }
 
-    _newLink: function (model, divider) {
-      var transformations = Math.floor(this.getCanAfford(model) / divider);
-      var self = this;
+  _newLink(model, divider) {
+    const transformations = Math.floor(this.getCanAfford(model) / divider);
+    const self = this;
+    return {
+      visible: this.game.opts.showNonApplicableButtons || transformations > 1,
+      title:
+        divider == 1
+          ? $I("religion.sacrificeBtn.all")
+          : this.game.opts.usePercentageConsumptionValues
+            ? 100 / divider + "%"
+            : "x" +
+              this.game.getDisplayValueExt(transformations, null, false, 0),
+      tooltip:
+        divider == 1 || this.game.opts.usePercentageConsumptionValues
+          ? "x" + this.game.getDisplayValueExt(transformations, null, false, 0)
+          : 100 / divider + "%",
+      handler: function (event, callback) {
+        self.transform(model, divider, event, callback);
+      },
+    };
+  }
+
+  buyItem(model, event) {
+    if (!this.hasResources(model)) {
       return {
-        visible: this.game.opts.showNonApplicableButtons || transformations > 1,
-        title:
-          divider == 1
-            ? $I("religion.sacrificeBtn.all")
-            : this.game.opts.usePercentageConsumptionValues
-              ? 100 / divider + "%"
-              : "x" +
-                this.game.getDisplayValueExt(transformations, null, false, 0),
-        tooltip:
-          divider == 1 || this.game.opts.usePercentageConsumptionValues
-            ? "x" +
-              this.game.getDisplayValueExt(transformations, null, false, 0)
-            : 100 / divider + "%",
-        handler: function (event, callback) {
-          self.transform(model, divider, event, callback);
-        },
+        itemBought: false,
+        reason: "cannot-afford",
       };
-    },
+    }
+    if (!model.enabled) {
+      // As far as I can tell, this shouldn't ever happen because being
+      // unable to afford it is the only reason for it to be disabled.
+      return {
+        itemBought: false,
+        reason: "not-enabled",
+      };
+    }
+    if (!event) {
+      event = {};
+    }
+    const batchSize = event.shiftKey
+      ? 10000
+      : event.ctrlKey || event.metaKey
+        ? this.game.opts.batchSize
+        : 1;
+    const didWeSucceed = this._transform(model, batchSize);
+    if (didWeSucceed) {
+      return {
+        itemBought: true,
+        reason: "paid-for",
+      };
+    } else {
+      // _transform(model, amt) returns false if we can't afford it
+      return {
+        itemBought: false,
+        reason: "cannot-afford",
+      };
+    }
+  }
 
-    buyItem: function (model, event) {
-      if (!this.hasResources(model)) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-      if (!model.enabled) {
-        //As far as I can tell, this shouldn't ever happen because being
-        //unable to afford it is the only reason for it to be disabled.
-        return {
-          itemBought: false,
-          reason: "not-enabled",
-        };
-      }
-      if (!event) {
-        event = {}; /*event is an optional parameter*/
-      }
-      var batchSize = event.shiftKey
-        ? 10000
-        : event.ctrlKey || event.metaKey
-          ? this.game.opts.batchSize
-          : 1;
-      var didWeSucceed = this._transform(model, batchSize);
-      if (didWeSucceed) {
-        return {
-          itemBought: true,
-          reason: "paid-for",
-        };
-      } else {
-        //_transform(model, amt) returns false if we can't afford it
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-    },
+  /**
+   * Calculates the max number of transformations the player can afford to do.
+   * If the resource has a storage cap (such as during a Unicorn Tears Challenge),
+   * it won't give the option to go farther than 1 transformation above that cap.
+   * @param model	object	The model object which specifies the price we're working with
+   * @return A nonnegative integer
+   */
+  getCanAfford(model) {
+    const spendRes = this.game.resPool.get(model.prices[0].name);
+    const gainRes = this.game.resPool.get(this.controllerOpts.gainedResource);
+    let amtWeCanAfford = Math.floor(spendRes.value / model.prices[0].val);
 
-    /**
-     * Calculates the max number of transformations the player can afford to do.
-     * If the resource has a storage cap (such as during a Unicorn Tears Challenge),
-     * it won't give the option to go farther than 1 transformation above that cap.
-     * @param model	object	The model object which specifies the price we're working with
-     * @return A nonnegative integer
-     */
-    getCanAfford: function (model) {
-      var spendRes = this.game.resPool.get(model.prices[0].name);
-      var gainRes = this.game.resPool.get(this.controllerOpts.gainedResource);
-      var amtWeCanAfford = Math.floor(spendRes.value / model.prices[0].val);
-
-      if (gainRes.maxValue && amtWeCanAfford > 1) {
-        //Perform this check only if we can afford 2 or more
-        var amtToReachCap = Math.ceil(
-          (gainRes.maxValue - gainRes.value) /
-            this.controllerOpts.gainMultiplier.call(this),
-        );
-        amtWeCanAfford = Math.min(amtWeCanAfford, amtToReachCap);
-        //But don't go below 1 so we always give the player the option to sacrifice 1
-        amtWeCanAfford = Math.max(1, amtWeCanAfford);
-      }
-      return amtWeCanAfford;
-    },
-
-    /**
-     * Performs one or more transformations of one resource to another, as specified in the model, controllerOpts, etc.
-     * The number of batches of resource that are transformed depends on how many we can afford right now.
-     * @param model	The model object which this controller controls.
-     * @param divider	number > 0	Determines what fraction of available transformations to perform.
-     * 1 = ALL, 2 = one-half of the max we can afford, 5 = one-fifth of the max we can afford, etc.
-     * @param event	object (optional)	Contains information about the event (i.e. user input)
-     * @param callback	function (optional)	This is how we communicate the results to the calling code.
-     * If specified, will be called with the results of what happened.  If not specified, the results are not communicated.
-     */
-    transform: function (model, divider, event, callback) {
-      this.transformFixed(
-        model,
-        Math.floor(this.getCanAfford(model) / divider),
-        event,
-        callback,
+    if (gainRes.maxValue && amtWeCanAfford > 1) {
+      // Perform this check only if we can afford 2 or more
+      const amtToReachCap = Math.ceil(
+        (gainRes.maxValue - gainRes.value) /
+          this.controllerOpts.gainMultiplier.call(this),
       );
-    },
+      amtWeCanAfford = Math.min(amtWeCanAfford, amtToReachCap);
+      // But don't go below 1 so we always give the player the option to sacrifice 1
+      amtWeCanAfford = Math.max(1, amtWeCanAfford);
+    }
+    return amtWeCanAfford;
+  }
 
-    /**
-     * Performs one or more transformations of one resource to another, as specified in the model, controllerOpts, etc.
-     * Unlike the regular transform function, in this one we specify exactly how many batches we want to transform.
-     * @param model	The model object which this controller controls.
-     * @param amt	number	How many batches to transform.  If less than 1, nothing happens.
-     * Somewhat non-intuitively, the reason (if amt<1) is reported as "cannot-afford".
-     * @param event	object (optional)	Contains information about the event (i.e. user input)
-     * @param callback	function (optional)	This is how we communicate the results to the calling code.
-     * If specified, will be called with the results of what happened.  If not specified, the results are not communicated.
-     */
-    transformFixed: function (model, amt, event, callback) {
-      if (amt < 1) {
-        if (callback) {
-          callback(false /*itemBought*/, { reason: "cannot-afford" });
-        }
-        return;
-      }
-      var didWeSucceed = this._transform(model, amt);
+  /**
+   * Performs one or more transformations of one resource to another, as specified in the model, controllerOpts, etc.
+   * The number of batches of resource that are transformed depends on how many we can afford right now.
+   * @param model	The model object which this controller controls.
+   * @param divider	number > 0	Determines what fraction of available transformations to perform.
+   * 1 = ALL, 2 = one-half of the max we can afford, 5 = one-fifth of the max we can afford, etc.
+   * @param event	object (optional)	Contains information about the event (i.e. user input)
+   * @param callback	function (optional)	This is how we communicate the results to the calling code.
+   * If specified, will be called with the results of what happened.  If not specified, the results are not communicated.
+   */
+  transform(model, divider, event, callback) {
+    this.transformFixed(
+      model,
+      Math.floor(this.getCanAfford(model) / divider),
+      event,
+      callback,
+    );
+  }
+
+  /**
+   * Performs one or more transformations of one resource to another, as specified in the model, controllerOpts, etc.
+   * Unlike the regular transform function, in this one we specify exactly how many batches we want to transform.
+   * @param model	The model object which this controller controls.
+   * @param amt	number	How many batches to transform.  If less than 1, nothing happens.
+   * Somewhat non-intuitively, the reason (if amt<1) is reported as "cannot-afford".
+   * @param event	object (optional)	Contains information about the event (i.e. user input)
+   * @param callback	function (optional)	This is how we communicate the results to the calling code.
+   * If specified, will be called with the results of what happened.  If not specified, the results are not communicated.
+   */
+  transformFixed(model, amt, event, callback) {
+    if (amt < 1) {
       if (callback) {
-        if (didWeSucceed) {
-          callback(true /*itemBought*/, { reason: "paid-for" });
-        } else {
-          callback(false /*itemBought*/, { reason: "cannot-afford" });
-        }
+        callback(false /*itemBought*/, { reason: "cannot-afford" });
       }
-    },
-
-    //This function actually performs the transformation, along with handling all side effects.
-    //Returns true if we succeed (& the game-state is affected), false otherwise (& no side effects happen)
-    _transform: function (model, amt) {
-      //Save references to values we'll use a lot:
-      // "res from" refers to the resource consumed by the transform action
-      // "res to" refers to the resource produced by the transform action
-      var resFromName = model.prices[0].name;
-      var resToName = this.controllerOpts.gainedResource;
-      var resFromObj = this.game.resPool.get(resFromName); //Reference to the resource object
-      var resToObj = this.game.resPool.get(resToName);
-
-      var priceCount = model.prices[0].val * amt;
-      if (priceCount > resFromObj.value) {
-        return false;
+      return;
+    }
+    const didWeSucceed = this._transform(model, amt);
+    if (callback) {
+      if (didWeSucceed) {
+        callback(true /*itemBought*/, { reason: "paid-for" });
+      } else {
+        callback(false /*itemBought*/, { reason: "cannot-afford" });
       }
+    }
+  }
 
-      var attemptedGainCount =
-        this.controllerOpts.gainMultiplier.call(this) * amt;
+  // This function actually performs the transformation, along with handling all side effects.
+  // Returns true if we succeed (& the game-state is affected), false otherwise (& no side effects happen)
+  _transform(model, amt) {
+    // Save references to values we'll use a lot:
+    // "res from" refers to the resource consumed by the transform action
+    // "res to" refers to the resource produced by the transform action
+    const resFromName = model.prices[0].name;
+    const resToName = this.controllerOpts.gainedResource;
+    const resFromObj = this.game.resPool.get(resFromName); // Reference to the resource object
+    const resToObj = this.game.resPool.get(resToName);
 
-      this.game.resPool.addResEvent(resFromName, -priceCount);
+    const priceCount = model.prices[0].val * amt;
+    if (priceCount > resFromObj.value) {
+      return false;
+    }
 
-      //Gain the resource & remember the amount we gained, taking into account resource storage limits:
-      var actualGainCount = this.game.resPool.addResEvent(
-        resToName,
-        attemptedGainCount,
+    const attemptedGainCount =
+      this.controllerOpts.gainMultiplier.call(this) * amt;
+
+    this.game.resPool.addResEvent(resFromName, -priceCount);
+
+    // Gain the resource & remember the amount we gained, taking into account resource storage limits:
+    const actualGainCount = this.game.resPool.addResEvent(
+      resToName,
+      attemptedGainCount,
+    );
+
+    // Amount of the resource we failed to gain because we hit the cap:
+    let overcap = attemptedGainCount - actualGainCount;
+    if (!resToObj.maxValue) {
+      // Having a falsy maxValue is the game engine's way of saying it's uncapped.
+      overcap = 0;
+    }
+    if (
+      actualGainCount == 0 &&
+      attemptedGainCount > 0 &&
+      resToObj.value / attemptedGainCount > 1e15
+    ) {
+      // We are in territory where overcap will be triggered due to floating-point precision limits.
+      overcap = 0;
+    }
+
+    if (this.controllerOpts.applyAtGain) {
+      this.controllerOpts.applyAtGain.call(this, priceCount);
+    }
+
+    if (overcap > 0.001) {
+      // Don't trigger from floating-point errors
+      const pollutionRate = this.game.getEffect(
+        "cathPollutionPerTearOvercapped",
       );
-
-      //Amount of the resource we failed to gain because we hit the cap:
-      var overcap = attemptedGainCount - actualGainCount;
-      if (!resToObj.maxValue) {
-        //Having a falsy maxValue is the game engine's way of saying it's uncapped.
-        overcap = 0;
+      if (pollutionRate && resToName == "tears") {
+        // Avoid possible Infinity * 0 = NaN
+        // Tears evaporate into a smoky substance
+        this.game.bld.cathPollution += overcap * pollutionRate;
       }
-      if (
-        actualGainCount == 0 &&
-        attemptedGainCount > 0 &&
-        resToObj.value / attemptedGainCount > 1e15
-      ) {
-        //We are in territory where overcap will be triggered due to floating-point precision limits.
-        overcap = 0;
-      }
-
-      if (this.controllerOpts.applyAtGain) {
-        this.controllerOpts.applyAtGain.call(this, priceCount);
-      }
-
-      if (overcap > 0.001) {
-        //Don't trigger from floating-point errors
-        var pollutionRate = this.game.getEffect(
-          "cathPollutionPerTearOvercapped",
+      // Optional parameter to display a message when we overcap:
+      if (typeof this.controllerOpts.overcapMsgID === "string") {
+        this.game.msg(
+          $I(this.controllerOpts.overcapMsgID, [
+            this.game.getDisplayValueExt(overcap),
+          ]),
+          "",
+          this.controllerOpts.logfilterID,
+          true /*noBullet*/,
         );
-        if (pollutionRate && resToName == "tears") {
-          //Avoid possible Infinity * 0 = NaN
-          //Tears evaporate into a smoky substance
-          this.game.bld.cathPollution += overcap * pollutionRate;
-        }
-        //Optional parameter to display a message when we overcap:
-        if (typeof this.controllerOpts.overcapMsgID === "string") {
-          this.game.msg(
-            $I(this.controllerOpts.overcapMsgID, [
-              this.game.getDisplayValueExt(overcap),
-            ]),
-            "",
-            this.controllerOpts.logfilterID,
-            true /*noBullet*/,
-          );
-        }
       }
+    }
 
-      var descriptiveStrings = [
+    const descriptiveStrings = [
+      this.game.getDisplayValueExt(priceCount),
+      resFromObj.title,
+      this.game.getDisplayValueExt(actualGainCount),
+      resToObj.title,
+    ];
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.religion.id,
+      {
+        action: "refine",
+        resFrom: resFromName,
+        resTo: resToName,
+        valFrom: priceCount,
+        valTo: actualGainCount,
+      },
+      $I("ui.undo.religion.refine", descriptiveStrings),
+    );
+
+    this.game.msg(
+      $I(this.controllerOpts.logTextID, [
         this.game.getDisplayValueExt(priceCount),
-        resFromObj.title,
         this.game.getDisplayValueExt(actualGainCount),
-        resToObj.title,
-      ];
-      var undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.game.religion.id,
-        {
-          action: "refine",
-          resFrom: resFromName,
-          resTo: resToName,
-          valFrom: priceCount,
-          valTo: actualGainCount,
-        },
-        $I("ui.undo.religion.refine", descriptiveStrings),
-      );
+      ]),
+      "",
+      this.controllerOpts.logfilterID,
+    );
 
-      this.game.msg(
-        $I(this.controllerOpts.logTextID, [
-          this.game.getDisplayValueExt(priceCount),
-          this.game.getDisplayValueExt(actualGainCount),
-        ]),
-        "",
-        this.controllerOpts.logfilterID,
-      );
+    return true;
+  }
+}
 
-      return true;
-    },
-  },
+registerClass(
+  "classes.ui.religion.TransformBtnController",
+  TransformBtnController,
 );
 
-dojo.declare(
-  "classes.ui.religion.MultiLinkBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    renderLinks: function () {
-      this.all = this.addLink(this.model.allLink);
-      this.half = this.addLink(this.model.halfLink);
-      this.fifth = this.addLink(this.model.fifthLink);
-    },
+class MultiLinkBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  renderLinks() {
+    this.all = this.addLink(this.model.allLink);
+    this.half = this.addLink(this.model.halfLink);
+    this.fifth = this.addLink(this.model.fifthLink);
+  }
 
-    update: function () {
-      this.inherited(arguments);
-      this.updateLink(this.fifth, this.model.fifthLink);
-      this.updateLink(this.half, this.model.halfLink);
-      this.updateLink(this.all, this.model.allLink);
-    },
-  },
-);
+  update() {
+    super.update();
+    this.updateLink(this.fifth, this.model.fifthLink);
+    this.updateLink(this.half, this.model.halfLink);
+    this.updateLink(this.all, this.model.allLink);
+  }
+}
+
+registerClass("classes.ui.religion.MultiLinkBtn", MultiLinkBtn);
 
 class RefineTearsBtnController
   extends com.nuclearunicorn.game.ui.ButtonModernController
@@ -2822,8 +2837,8 @@ class RefineTearsBtnController
       };
     }
     if (!model.enabled) {
-      //As far as I can tell, this shouldn't ever happen because being
-      //unable to afford it is the only reason for it to be disabled.
+      // As far as I can tell, this shouldn't ever happen because being
+      // unable to afford it is the only reason for it to be disabled.
       return {
         itemBought: false,
         reason: "not-enabled",
@@ -2833,7 +2848,7 @@ class RefineTearsBtnController
       this.game.resPool.get("sorrow").value >=
       this.game.resPool.get("sorrow").maxValue
     ) {
-      //We can't refine because we're at the limit.
+      // We can't refine because we're at the limit.
       this.game.msg($I("religion.refineTearsBtn.refine.msg.failure"));
       return {
         itemBought: false,
@@ -2841,7 +2856,7 @@ class RefineTearsBtnController
       };
     }
     if (!event) {
-      event = {}; /*event is an optional parameter*/
+      event = {};
     }
     let amtRefined = 0;
     const sorrowObj = this.game.resPool.get("sorrow");
@@ -2883,7 +2898,7 @@ class RefineTearsBtnController
   }
 
   refine() {
-    this.game.resPool.get("sorrow").value++; //resPool.update() force below maxValue
+    this.game.resPool.get("sorrow").value++; // resPool.update() force below maxValue
   }
 }
 
@@ -2898,7 +2913,7 @@ dojo.declare(
   {
     constructor: function (game) {
       var self = this;
-      var controller = classes.ui.TranscendenceBtnController(game);
+      var controller = new classes.ui.TranscendenceBtnController(game);
       game.religion.transcendenceUpgrades.forEach(function (tu, i) {
         var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
           {
@@ -2948,7 +2963,7 @@ dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
 
   constructor: function (game) {
     var self = this;
-    var controller = com.nuclearunicorn.game.ui.PactsBtnController(game);
+    var controller = new com.nuclearunicorn.game.ui.PactsBtnController(game);
     game.religion.pactsManager.pacts.forEach(function (tu, i) {
       var button = new com.nuclearunicorn.game.ui.BuildingStackableBtn(
         {
@@ -3012,6 +3027,7 @@ dojo.declare("classes.ui.PactsWGT", [mixin.IChildrenAware, mixin.IGameAware], {
     }
   },
 });
+
 class PactsPanel extends com.nuclearunicorn.game.ui.Panel {
   constructor() {
     super(...arguments);
@@ -3024,419 +3040,425 @@ registerClass("classes.ui.PactsPanel", PactsPanel);
 /**
  * A button controller for pacts upgrade
  */
-dojo.declare(
+class PactsBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  defaults(...args) {
+    const result = super.defaults(...args);
+    result.tooltipName = true;
+    return result;
+  }
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.religion.getPact(model.options.id);
+    }
+    return model.metaCached;
+  }
+
+  updateEnabled(model) {
+    super.updateEnabled(model);
+    if (
+      this.game.getEffect("pactsAvailable") <= 0 &&
+      model.metadata.effects["pactsAvailable"] != 0
+    ) {
+      model.enabled = false;
+    }
+  }
+
+  getPrices(model) {
+    const retVal = super.getPrices(model);
+    const upfront = this.game.getEffect("pactNecrocornUpfrontCost");
+    if (!model.metadata.special && upfront > 0) {
+      retVal.push({ name: "necrocorn", val: upfront });
+    }
+    return retVal;
+  }
+
+  shouldBeBough(model, game) {
+    return (
+      game.getEffect("pactsAvailable") +
+        model.metadata.effects["pactsAvailable"] >=
+      0
+    );
+  }
+  buyItem(model, event) {
+    this.game.updateCaches();
+    this.updateEnabled(model);
+
+    if (!this.hasResources(model) && !this.game.devMode) {
+      return {
+        itemBought: false,
+        reason: "cannot-afford",
+      };
+    }
+    if (!this.shouldBeBough(model, this.game)) {
+      return {
+        itemBought: false,
+        reason: "already-bought",
+      };
+    }
+    return this._buyItem_step2(model, event);
+  }
+
+  build(model, maxBld) {
+    const meta = model.metadata;
+    let counter = 0;
+    if (
+      typeof meta.limitBuild == "number" &&
+      meta.limitBuild - meta.val < maxBld
+    ) {
+      maxBld = meta.limitBuild - meta.val;
+    }
+    if (meta.effects["pactsAvailable"] != 0) {
+      maxBld = Math.min(
+        maxBld,
+        this.game.getEffect("pactsAvailable") / -meta.effects["pactsAvailable"],
+      );
+    }
+    if ((model.enabled && this.hasResources(model)) || this.game.devMode) {
+      while (this.hasResources(model) && maxBld > 0) {
+        this.incrementValue(model);
+        this.payPrice(model);
+        counter++;
+        maxBld--;
+      }
+
+      if (
+        !meta.notAddDeficit &&
+        this.game.getEffect("pactNecrocornUpfrontCost") <= 0
+      ) {
+        //Having positive "pactNecrocornUpfrontCost" removes immediate debt accumulation when the player buys a Pact.
+        this.game.religion.pactsManager.necrocornDeficit += 0.5 * counter;
+      }
+      if (counter > 1) {
+        this.game.msg(meta.label + " x" + counter + " constructed.", "notice");
+      }
+
+      if (meta.breakIronWill) {
+        this.game.ironWill = false;
+      }
+
+      if (meta.unlocks) {
+        this.game.unlock(meta.unlocks);
+      }
+
+      if (meta.unlockScheme && meta.val >= meta.unlockScheme.threshold) {
+        this.game.ui.unlockScheme(meta.unlockScheme.name);
+      }
+
+      if (meta.upgrades) {
+        if (meta.updateEffects) {
+          meta.updateEffects(meta, this.game);
+        }
+        this.game.upgrade(meta.upgrades);
+      }
+      if (meta.updatePreDeficitEffects) {
+        meta.updatePreDeficitEffects(this.game);
+      }
+      if (!meta.special) {
+        //Potential performance optimization where we batch this in with the previous call a few lines above here, so we only call game.upgrade once.
+        this.game.upgrade({
+          policies: ["feedingFrenzy"],
+          pacts: ["payDebt"],
+        });
+      }
+      if (meta.name != "payDebt") {
+        this.game.religion.getZU("blackPyramid").jammed = false;
+      }
+    }
+
+    if (counter && meta.name != "payDebt") {
+      //The player cannot un-pay their debts (I'm lazy & don't feel like making the code work properly for that one)
+      const undo = this.game.registerUndoChange();
+      undo.addEvent(
+        this.game.religion.id,
+        {
+          action: "buyPact",
+          metaId: model.metadata.name,
+          val: counter,
+        },
+        $I("ui.undo.religion.pact", [counter, model.metadata.label]),
+      );
+    }
+    return counter;
+  }
+}
+
+registerClass(
   "com.nuclearunicorn.game.ui.PactsBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.tooltipName = true;
-      return result;
-    },
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.religion.getPact(model.options.id);
-      }
-      return model.metaCached;
-    },
+  PactsBtnController,
+);
 
-    updateEnabled: function (model) {
-      this.inherited(arguments);
-      if (
-        this.game.getEffect("pactsAvailable") <= 0 &&
-        model.metadata.effects["pactsAvailable"] != 0
-      ) {
-        model.enabled = false;
-      }
-    },
+class RefineBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  renderLinks() {
+    this.hundred = this.addLink(this.model.hundredLink);
+    this.twentyFive = this.addLink(this.model.twentyFiveLink);
+    this.five = this.addLink(this.model.fiveLink);
+  }
 
-    getPrices: function (model) {
-      var retVal = this.inherited("getPrices", arguments);
-      var upfront = this.game.getEffect("pactNecrocornUpfrontCost");
-      if (!model.metadata.special && upfront > 0) {
-        retVal.push({ name: "necrocorn", val: upfront });
-      }
-      return retVal;
-    },
+  update() {
+    super.update();
 
-    shouldBeBough: function (model, game) {
-      return (
-        game.getEffect("pactsAvailable") +
-          model.metadata.effects["pactsAvailable"] >=
-        0
-      );
-    },
-    buyItem: function (model, event) {
-      this.game.updateCaches();
-      this.updateEnabled(model);
+    dojo.style(
+      this.five.link,
+      "display",
+      this.model.fiveLink.visible ? "" : "none",
+    );
+    dojo.style(
+      this.twentyFive.link,
+      "display",
+      this.model.twentyFiveLink.visible ? "" : "none",
+    );
+    dojo.style(
+      this.hundred.link,
+      "display",
+      this.model.hundredLink.visible ? "" : "none",
+    );
+  }
+}
 
-      if (!this.hasResources(model) && !this.game.devMode) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-      if (!this.shouldBeBough(model, this.game)) {
-        return {
-          itemBought: false,
-          reason: "already-bought",
-        };
-      }
-      return this._buyItem_step2(model, event);
-    },
+registerClass("classes.ui.religion.RefineBtn", RefineBtn);
 
-    build: function (model, maxBld) {
-      var meta = model.metadata;
-      var counter = 0;
-      if (
-        typeof meta.limitBuild == "number" &&
-        meta.limitBuild - meta.val < maxBld
-      ) {
-        maxBld = meta.limitBuild - meta.val;
-      }
-      if (meta.effects["pactsAvailable"] != 0) {
-        maxBld = Math.min(
-          maxBld,
-          this.game.getEffect("pactsAvailable") /
-            -meta.effects["pactsAvailable"],
-        );
-      }
-      if ((model.enabled && this.hasResources(model)) || this.game.devMode) {
-        while (this.hasResources(model) && maxBld > 0) {
-          this.incrementValue(model);
-          this.payPrice(model);
-          counter++;
-          maxBld--;
-        }
-
-        if (
-          !meta.notAddDeficit &&
-          this.game.getEffect("pactNecrocornUpfrontCost") <= 0
-        ) {
-          //Having positive "pactNecrocornUpfrontCost" removes immediate debt accumulation when the player buys a Pact.
-          this.game.religion.pactsManager.necrocornDeficit += 0.5 * counter;
-        }
-        if (counter > 1) {
-          this.game.msg(
-            meta.label + " x" + counter + " constructed.",
-            "notice",
+class PactsManager {
+  constructor(game) {
+    /** @type {GamePage} */
+    this.game = game;
+    this.necrocornDeficit = 0;
+    this.fractureNecrocornDeficit = 50;
+    this.pacts = [
+      {
+        name: "pactOfCleansing",
+        label: $I("religion.pact.pactOfCleansing.label"),
+        description: $I("religion.pact.pactOfCleansing.desc"),
+        prices: [{ name: "relic", val: 100 }],
+        unlocks: {
+          //"pacts": ["pactOfFanaticism"]
+        },
+        effects: {
+          pactsAvailable: -1,
+          necrocornPerDay: 0,
+          pactDeficitRecoveryRatio: 0.003,
+          pactGlobalResourceRatio: 0.0005,
+          //"cathPollutionPerTickCon" : -5
+        },
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            return;
+          }
+          self.effects["necrocornPerDay"] = game.getEffect(
+            "pactNecrocornConsumption",
           );
-        }
-
-        if (meta.breakIronWill) {
-          this.game.ironWill = false;
-        }
-
-        if (meta.unlocks) {
-          this.game.unlock(meta.unlocks);
-        }
-
-        if (meta.unlockScheme && meta.val >= meta.unlockScheme.threshold) {
-          this.game.ui.unlockScheme(meta.unlockScheme.name);
-        }
-
-        if (meta.upgrades) {
-          if (meta.updateEffects) {
-            meta.updateEffects(meta, this.game);
+        },
+      },
+      {
+        name: "pactOfDestruction",
+        label: $I("religion.pact.pactOfDestruction.label"),
+        description: $I("religion.pact.pactOfDestruction.desc"),
+        prices: [{ name: "relic", val: 100 }],
+        unlocks: {
+          //"pacts": ["pactOfGlowing"] will deal with this later
+        },
+        effects: {
+          pactsAvailable: -1,
+          necrocornPerDay: 0,
+          pactDeficitRecoveryRatio: -0.0001,
+          pactGlobalProductionRatio: 0.0005,
+          //"cathPollutionPerTickProd" : 10
+        },
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            return;
           }
-          this.game.upgrade(meta.upgrades);
-        }
-        if (meta.updatePreDeficitEffects) {
-          meta.updatePreDeficitEffects(this.game);
-        }
-        if (!meta.special) {
-          //Potential performance optimization where we batch this in with the previous call a few lines above here, so we only call game.upgrade once.
-          this.game.upgrade({
-            policies: ["feedingFrenzy"],
-            pacts: ["payDebt"],
-          });
-        }
-        if (meta.name != "payDebt") {
-          this.game.religion.getZU("blackPyramid").jammed = false;
-        }
-      }
-
-      if (counter && meta.name != "payDebt") {
-        //The player cannot un-pay their debts (I'm lazy & don't feel like making the code work properly for that one)
-        var undo = this.game.registerUndoChange();
-        undo.addEvent(
-          this.game.religion.id,
-          {
-            action: "buyPact",
-            metaId: model.metadata.name,
-            val: counter,
-          },
-          $I("ui.undo.religion.pact", [counter, model.metadata.label]),
-        );
-      }
-      return counter;
-    },
-  },
-);
-
-dojo.declare(
-  "classes.ui.religion.RefineBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    renderLinks: function () {
-      this.hundred = this.addLink(this.model.hundredLink);
-      this.twentyFive = this.addLink(this.model.twentyFiveLink);
-      this.five = this.addLink(this.model.fiveLink);
-    },
-
-    update: function () {
-      this.inherited(arguments);
-
-      dojo.style(
-        this.five.link,
-        "display",
-        this.model.fiveLink.visible ? "" : "none",
-      );
-      dojo.style(
-        this.twentyFive.link,
-        "display",
-        this.model.twentyFiveLink.visible ? "" : "none",
-      );
-      dojo.style(
-        this.hundred.link,
-        "display",
-        this.model.hundredLink.visible ? "" : "none",
-      );
-    },
-  },
-);
-
-dojo.declare("classes.religion.pactsManager", null, {
-  game: null,
-  necrocornDeficit: 0,
-  fractureNecrocornDeficit: 50,
-  pacts: [
-    {
-      name: "pactOfCleansing",
-      label: $I("religion.pact.pactOfCleansing.label"),
-      description: $I("religion.pact.pactOfCleansing.desc"),
-      prices: [{ name: "relic", val: 100 }],
-      unlocks: {
-        //"pacts": ["pactOfFanaticism"]
+          self.effects["necrocornPerDay"] = game.getEffect(
+            "pactNecrocornConsumption",
+          );
+        },
       },
-      effects: {
-        pactsAvailable: -1,
-        necrocornPerDay: 0,
-        pactDeficitRecoveryRatio: 0.003,
-        pactGlobalResourceRatio: 0.0005,
-        //"cathPollutionPerTickCon" : -5
-      },
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          return;
-        }
-        self.effects["necrocornPerDay"] = game.getEffect(
-          "pactNecrocornConsumption",
-        );
-      },
-    },
-    {
-      name: "pactOfDestruction",
-      label: $I("religion.pact.pactOfDestruction.label"),
-      description: $I("religion.pact.pactOfDestruction.desc"),
-      prices: [{ name: "relic", val: 100 }],
-      unlocks: {
-        //"pacts": ["pactOfGlowing"] will deal with this later
-      },
-      effects: {
-        pactsAvailable: -1,
-        necrocornPerDay: 0,
-        pactDeficitRecoveryRatio: -0.0001,
-        pactGlobalProductionRatio: 0.0005,
-        //"cathPollutionPerTickProd" : 10
-      },
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          return;
-        }
-        self.effects["necrocornPerDay"] = game.getEffect(
-          "pactNecrocornConsumption",
-        );
-      },
-    },
-    {
-      name: "pactOfExtermination",
-      label: $I("religion.pact.pactOfExtermination.label"),
-      description: $I("religion.pact.pactOfExtermination.desc"),
-      prices: [{ name: "relic", val: 100 }],
-      effects: {
-        pactsAvailable: -1,
-        necrocornPerDay: 0,
-        pactFaithRatio: 0.001,
-      },
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          return;
-        }
-        self.effects["necrocornPerDay"] = game.getEffect(
-          "pactNecrocornConsumption",
-        );
-      },
-    },
-    {
-      name: "pactOfPurity",
-      label: $I("religion.pact.pactOfPurity.label"),
-      description: $I("religion.pact.pactOfPurity.desc"),
-      prices: [{ name: "relic", val: 100 }],
-      //unlocks: {
-      //"pacts": ["pactOfFlame", "pactOfFanaticism"]
-      //},
-      effects: {
-        pactsAvailable: -1,
-        necrocornPerDay: 0,
-        pactDeficitRecoveryRatio: 0.005,
-        pactBlackLibraryBoost: 0.0005,
-        pactSpaceCompendiumRatio: 0.001,
-        //"cathPollutionPerTickCon" : -7
-      },
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          return;
-        }
-        self.effects["necrocornPerDay"] = game.getEffect(
-          "pactNecrocornConsumption",
-        );
-        game.religion.getZU("blackPyramid").jammed = false;
-      },
-    },
-    {
-      name: "pactOfArcane",
-      label: $I("religion.pact.pactOfArcane.label"),
-      description: $I("religion.pact.pactOfArcane.desc"),
-
-      prices: [{ name: "relic", val: 100 }],
-      effects: {
-        pactsAvailable: -1,
-        necrocornPerDay: 0,
-        pactcraftRatio: 0.001,
-        pactUniversalKnowHow: 0.1,
-      },
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          return;
-        }
-        self.effects["necrocornPerDay"] = game.getEffect(
-          "pactNecrocornConsumption",
-        );
-        game.religion.getZU("blackPyramid").jammed = false;
-      },
-    },
-    {
-      name: "pactOfChronicler",
-      label: $I("religion.pact.pactOfChronicler.label"),
-      description: $I("religion.pact.pactOfChronicler.desc"),
-
-      prices: [{ name: "relic", val: 100 }],
-      effects: {
-        pactsAvailable: -1,
-        necrocornPerDay: 0,
-        pactPerYearRatio: 0.003,
-        umbraBoostRatio: 0.1,
-        pacttimeRatio: 0.1,
-      },
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          return;
-        }
-        self.effects["necrocornPerDay"] = game.getEffect(
-          "pactNecrocornConsumption",
-        );
-        game.religion.getZU("blackPyramid").jammed = false;
-      },
-      upgrades: {
-        spaceBuilding: ["hrHarvester"],
-      },
-    },
-    {
-      name: "payDebt",
-      label: $I("religion.pact.payDebt.label"),
-      description: $I("religion.pact.payDebt.desc"),
-      prices: [{ name: "necrocorn", val: 0 }],
-      upgrades: {
-        pacts: ["payDebt"],
-      },
-      effects: {
-        pactsAvailable: 0,
-      },
-      special: true,
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        self.onNewDay(game);
-        if (self.val > 0) {
-          self.on = 0;
-          self.val = 0;
-          game.religion.pactsManager.necrocornDeficit = 0;
-          self.unlocked = false;
-        }
-      },
-      onNewDay: function (game) {
-        var self = game.religion.getPact("payDebt");
-        self.prices[0].val = Math.ceil(
-          game.religion.pactsManager.necrocornDeficit,
-        );
-        self.unlocked = this.evaluateLocks(game);
-      },
-      limitBuild: 1,
-      notAddDeficit: true,
-      evaluateLocks: function (game) {
-        return (
-          game.religion.pactsManager.necrocornDeficit > 0 &&
-          game.getFeatureFlag("MAUSOLEUM_PACTS")
-        );
-      },
-    },
-    {
-      name: "fractured",
-      label: $I("religion.pact.fractured.label"),
-      description: $I("religion.pact.fractured.desc"),
-      prices: [{ name: "catnip", val: 1 }],
-      effects: {
-        pyramidGlobalResourceRatio: -0.5,
-        pyramidGlobalProductionRatio: -0.5,
-        pyramidFaithRatio: -0.5,
-        pactsAvailable: 0,
-      },
-      limitBuild: 1,
-      special: true,
-      unlocked: false,
-      calculateEffects: function (self, game) {
-        if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
-          self.effects = {
-            pyramidGlobalResourceRatio: 0,
-            pyramidGlobalProductionRatio: 0,
-            pyramidFaithRatio: 0,
-            pactsAvailable: 0,
-          };
-          return;
-        }
-        if (self.on >= 1) {
-          for (var i = 0; i < game.religion.pactsManager.pacts.length; i++) {
-            game.religion.pactsManager.pacts[i].on = 0;
-            game.religion.pactsManager.pacts[i].val = 0;
-            game.religion.pactsManager.pacts[i].unlocked =
-              game.religion.pactsManager.pacts[i].name == "fractured";
+      {
+        name: "pactOfExtermination",
+        label: $I("religion.pact.pactOfExtermination.label"),
+        description: $I("religion.pact.pactOfExtermination.desc"),
+        prices: [{ name: "relic", val: 100 }],
+        effects: {
+          pactsAvailable: -1,
+          necrocornPerDay: 0,
+          pactFaithRatio: 0.001,
+        },
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            return;
           }
-          self.val = 1;
-          self.on = 1;
-        }
+          self.effects["necrocornPerDay"] = game.getEffect(
+            "pactNecrocornConsumption",
+          );
+        },
       },
-    },
-  ],
-  necrocornDeficitPunishment: function () {
-    for (var kitten in this.game.village.sim.kittens) {
-      var skills = this.game.village.sim.kittens[kitten].skills;
-      for (var job in skills) {
+      {
+        name: "pactOfPurity",
+        label: $I("religion.pact.pactOfPurity.label"),
+        description: $I("religion.pact.pactOfPurity.desc"),
+        prices: [{ name: "relic", val: 100 }],
+        //unlocks: {
+        //"pacts": ["pactOfFlame", "pactOfFanaticism"]
+        //},
+        effects: {
+          pactsAvailable: -1,
+          necrocornPerDay: 0,
+          pactDeficitRecoveryRatio: 0.005,
+          pactBlackLibraryBoost: 0.0005,
+          pactSpaceCompendiumRatio: 0.001,
+          //"cathPollutionPerTickCon" : -7
+        },
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            return;
+          }
+          self.effects["necrocornPerDay"] = game.getEffect(
+            "pactNecrocornConsumption",
+          );
+          game.religion.getZU("blackPyramid").jammed = false;
+        },
+      },
+      {
+        name: "pactOfArcane",
+        label: $I("religion.pact.pactOfArcane.label"),
+        description: $I("religion.pact.pactOfArcane.desc"),
+
+        prices: [{ name: "relic", val: 100 }],
+        effects: {
+          pactsAvailable: -1,
+          necrocornPerDay: 0,
+          pactcraftRatio: 0.001,
+          pactUniversalKnowHow: 0.1,
+        },
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            return;
+          }
+          self.effects["necrocornPerDay"] = game.getEffect(
+            "pactNecrocornConsumption",
+          );
+          game.religion.getZU("blackPyramid").jammed = false;
+        },
+      },
+      {
+        name: "pactOfChronicler",
+        label: $I("religion.pact.pactOfChronicler.label"),
+        description: $I("religion.pact.pactOfChronicler.desc"),
+
+        prices: [{ name: "relic", val: 100 }],
+        effects: {
+          pactsAvailable: -1,
+          necrocornPerDay: 0,
+          pactPerYearRatio: 0.003,
+          umbraBoostRatio: 0.1,
+          pacttimeRatio: 0.1,
+        },
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            return;
+          }
+          self.effects["necrocornPerDay"] = game.getEffect(
+            "pactNecrocornConsumption",
+          );
+          game.religion.getZU("blackPyramid").jammed = false;
+        },
+        upgrades: {
+          spaceBuilding: ["hrHarvester"],
+        },
+      },
+      {
+        name: "payDebt",
+        label: $I("religion.pact.payDebt.label"),
+        description: $I("religion.pact.payDebt.desc"),
+        prices: [{ name: "necrocorn", val: 0 }],
+        upgrades: {
+          pacts: ["payDebt"],
+        },
+        effects: {
+          pactsAvailable: 0,
+        },
+        special: true,
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          self.onNewDay(game);
+          if (self.val > 0) {
+            self.on = 0;
+            self.val = 0;
+            game.religion.pactsManager.necrocornDeficit = 0;
+            self.unlocked = false;
+          }
+        },
+        onNewDay: function (game) {
+          const self = game.religion.getPact("payDebt");
+          self.prices[0].val = Math.ceil(
+            game.religion.pactsManager.necrocornDeficit,
+          );
+          self.unlocked = this.evaluateLocks(game);
+        },
+        limitBuild: 1,
+        notAddDeficit: true,
+        evaluateLocks: function (game) {
+          return (
+            game.religion.pactsManager.necrocornDeficit > 0 &&
+            game.getFeatureFlag("MAUSOLEUM_PACTS")
+          );
+        },
+      },
+      {
+        name: "fractured",
+        label: $I("religion.pact.fractured.label"),
+        description: $I("religion.pact.fractured.desc"),
+        prices: [{ name: "catnip", val: 1 }],
+        effects: {
+          pyramidGlobalResourceRatio: -0.5,
+          pyramidGlobalProductionRatio: -0.5,
+          pyramidFaithRatio: -0.5,
+          pactsAvailable: 0,
+        },
+        limitBuild: 1,
+        special: true,
+        unlocked: false,
+        calculateEffects: function (self, game) {
+          if (!game.getFeatureFlag("MAUSOLEUM_PACTS")) {
+            self.effects = {
+              pyramidGlobalResourceRatio: 0,
+              pyramidGlobalProductionRatio: 0,
+              pyramidFaithRatio: 0,
+              pactsAvailable: 0,
+            };
+            return;
+          }
+          if (self.on >= 1) {
+            for (let i = 0; i < game.religion.pactsManager.pacts.length; i++) {
+              game.religion.pactsManager.pacts[i].on = 0;
+              game.religion.pactsManager.pacts[i].val = 0;
+              game.religion.pactsManager.pacts[i].unlocked =
+                game.religion.pactsManager.pacts[i].name == "fractured";
+            }
+            self.val = 1;
+            self.on = 1;
+          }
+        },
+      },
+    ];
+
+    // Enforce rule: all Pacts must have price ratio of 1 exactly.
+    this.pacts.forEach(function (meta) {
+      meta.priceRatio = 1;
+    });
+  }
+
+  necrocornDeficitPunishment() {
+    for (const kitten in this.game.village.sim.kittens) {
+      const skills = this.game.village.sim.kittens[kitten].skills;
+      for (const job in skills) {
         skills[job] = 0;
       }
     }
@@ -3449,7 +3471,7 @@ dojo.declare("classes.religion.pactsManager", null, {
     });
     //this.game.religion.getPact("fractured").calculateEffects(this.game.religion.getPact("fractured"), this.game);
     this.game.religion.pactsManager.necrocornDeficit = 0;
-    var alicornsLost =
+    const alicornsLost =
       Math.round(100 * this.game.resPool.get("alicorn").value) / 100;
     this.game.msg(
       $I("msg.pacts.fractured", [this.game.getDisplayValueExt(alicornsLost)]),
@@ -3457,44 +3479,42 @@ dojo.declare("classes.religion.pactsManager", null, {
       "ai",
     );
     this.game.resPool.get("alicorn").value = 0;
-    var blackPyramid = this.game.religion.getZU("blackPyramid");
-    for (var i in blackPyramid.effectsPreDeficit) {
+    const blackPyramid = this.game.religion.getZU("blackPyramid");
+    for (const i in blackPyramid.effectsPreDeficit) {
       blackPyramid.effectsPreDeficit[i] = 0;
     }
     this.game.religion
       .getZU("blackPyramid")
       .updateEffects(this.game.religion.getZU("blackPyramid"), this.game);
-  },
-  constructor: function (game) {
-    this.game = game;
+  }
 
-    //Enforce rule: all Pacts must have price ratio of 1 exactly.
-    this.pacts.forEach(function (meta) {
-      meta.priceRatio = 1;
-    });
-  },
-  resetState: function () {
+  resetState() {
     //console.warn(this)
     //console.warn(this.game.religion.pactsManager)
     //console.warn(this.game.religion.pactsManager.pacts);
-    for (var i in this.game.religion.pactsManager.pacts) {
+    for (const i in this.game.religion.pactsManager.pacts) {
       this.game.religion.pactsManager.pacts[i].on = 0;
       this.game.religion.pactsManager.pacts[i].val = 0;
       this.game.religion.pactsManager.pacts[i].unlocked = false;
     }
-  },
-  getPactsTextSum: function () {
+  }
+
+  getPactsTextSum() {
+    // Every TT above 25 adds 100% to pact effects (not consumption)
+    // and 10% to karma per millenia effect
     return $I("msg.pacts.info", [
       this.game.getEffect("pactsAvailable"),
       -this.game.getEffect("pactNecrocornConsumption"),
-    ]); //Every TT above 25 adds 100% to pact effects (not consumption) and 10% to karma per millenia effect
-  },
-  getPactsTextDeficit: function () {
+    ]);
+  }
+
+  getPactsTextDeficit() {
     if (this.game.religion.pactsManager.necrocornDeficit <= 0) {
-      return ""; //No deficit.  Nothing to see here.
+      // No deficit. Nothing to see here.
+      return "";
     }
     if (this.game.getEffect("repayDebtOnNecrocornGeneration")) {
-      //We have deficit, but it gets paid off with Siphoning.
+      // We have deficit, but it gets paid off with Siphoning.
       return $I("msg.necrocornDeficit.info.with.siphoning", [
         Math.round(this.game.religion.pactsManager.necrocornDeficit * 10000) /
           10000,
@@ -3504,7 +3524,8 @@ dojo.declare("classes.religion.pactsManager", null, {
           ),
       ]);
     }
-    //Else, we have deficit, & it makes Pacts consume more necrocorns to slowly pay it off.
+
+    // Else, we have deficit, & it makes Pacts consume more necrocorns to slowly pay it off.
     return $I("msg.necrocornDeficit.info", [
       Math.round(this.game.religion.pactsManager.necrocornDeficit * 10000) /
         10000,
@@ -3521,22 +3542,24 @@ dojo.declare("classes.religion.pactsManager", null, {
           1000000,
       ) / 1000000,
     ]);
-  },
-  getPactsTextKarmaPunishment: function () {
+  }
+
+  getPactsTextKarmaPunishment() {
     if (!this.game.science.getPolicy("upfrontPayment").researched) {
       return "";
     }
-    //Upfront Payment reduces karma effectiveness
-    var karmaEffectiveness = this.getDebtPenaltyRatio();
-    karmaEffectiveness = Math.max(karmaEffectiveness, 0.1); //Capped at -90% reduction
+    // Upfront Payment reduces karma effectiveness
+    let karmaEffectiveness = this.getDebtPenaltyRatio();
+    // Capped at -90% reduction
+    karmaEffectiveness = Math.max(karmaEffectiveness, 0.1);
 
     if (karmaEffectiveness < 1) {
-      //Transform into a percent:
-      var reduction = 100 - 100 * karmaEffectiveness;
+      // Transform into a percent:
+      const reduction = 100 - 100 * karmaEffectiveness;
       return $I("msg.necrocornDeficit.upfrontPayment.penalty", [
         '<span class="resource-name">' +
           this.game.resPool.get("karma").title +
-          "</span>", //Will be styled with CSS
+          "</span>", // Will be styled with CSS
         '<span title="' +
           reduction.toFixed(4) +
           '%">' +
@@ -3544,9 +3567,11 @@ dojo.declare("classes.religion.pactsManager", null, {
           "%</span>",
       ]);
     }
-    //Else, there's nothing to say.
+
+    // Else, there's nothing to say.
     return "";
-  },
+  }
+
   /**
    * If there is Pact debt, certain game-effects are reduced based on how deep into debt the player is.
    * This function calculates a ratio that effects are multiplied with.
@@ -3554,17 +3579,19 @@ dojo.declare("classes.religion.pactsManager", null, {
    * If Pacts are Fractured, it's treated as though we have maximum debt.
    * @return A number from 0 to 1, inclusive.
    */
-  getDebtPenaltyRatio: function () {
+  getDebtPenaltyRatio() {
     if (
       this.game.religion.getPact("fractured").on ||
       this.necrocornDeficit >= this.fractureNecrocornDeficit
     ) {
-      return 0; //Maximum debt
+      // Maximum debt
+      return 0;
     }
-    //Account for punishment exemption (0 by default):
-    var lowerBound = this.game.getEffect("smallDebtPunishmentExemption");
+    // Account for punishment exemption (0 by default):
+    const lowerBound = this.game.getEffect("smallDebtPunishmentExemption");
     if (this.necrocornDeficit <= lowerBound) {
-      return 1; //0 debt
+      // 0 debt
+      return 1;
     }
     if (lowerBound >= this.fractureNecrocornDeficit) {
       console.warn(
@@ -3576,17 +3603,19 @@ dojo.declare("classes.religion.pactsManager", null, {
       (this.necrocornDeficit - lowerBound) /
         (this.fractureNecrocornDeficit - lowerBound)
     );
-  },
-  getNecrocornDeficitConsumptionModifier: function () {
+  }
+
+  getNecrocornDeficitConsumptionModifier() {
     if (this.necrocornDeficit <= 0) {
       return 1;
     }
-    var necrocornPerDay = this.game.getEffect("necrocornPerDay");
+    const necrocornPerDay = this.game.getEffect("necrocornPerDay");
     if (this.game.getEffect("repayDebtOnNecrocornGeneration")) {
-      //The new effect of Siphoning policy changes how you pay for Pacts
+      // The new effect of Siphoning policy changes how you pay for Pacts
       return 1;
     }
-    var necrocornDeficitRepaymentModifier =
+
+    let necrocornDeficitRepaymentModifier =
       1 + 0.15 * (1 + this.game.getEffect("deficitRecoveryRatio") / 2);
     if (
       this.game.resPool.get("necrocorn").value +
@@ -3601,20 +3630,26 @@ dojo.declare("classes.religion.pactsManager", null, {
       );
       return necrocornDeficitRepaymentModifier;
     }
+
     return necrocornDeficitRepaymentModifier;
-  },
-  necrocornConsumptionDays: function (days) {
+  }
+
+  necrocornConsumptionDays(days) {
     //------------------------- necrocorns pacts -------------------------
-    //deficit changing
-    var necrocornDeficitRepaymentModifier = 1;
-    var necrocornPerDay = this.game.getEffect("necrocornPerDay"); //This is a NEGATIVE NUMBER if we have active Pacts
+    // deficit changing
+    let necrocornDeficitRepaymentModifier = 1;
+
+    // This is a NEGATIVE NUMBER if we have active Pacts
+    const necrocornPerDay = this.game.getEffect("necrocornPerDay");
     if (this.game.getEffect("repayDebtOnNecrocornGeneration")) {
-      //Debt is not paid in fractional necrocorns each day; rather, it is paid when we generate necrocorns.
-      //We do accumulate debt each day, though.
+      // Debt is not paid in fractional necrocorns each day;
+      // rather, it is paid when we generate necrocorns.
+      // We do accumulate debt each day, though.
       this.necrocornDeficit -= necrocornPerDay * days;
       return;
     }
-    //if siphening is not enough to pay for per day consumption ALSO consume necrocorns;
+
+    // if siphening is not enough to pay for per day consumption ALSO consume necrocorns;
     if (this.necrocornDeficit > 0) {
       necrocornDeficitRepaymentModifier =
         1 + 0.15 * (1 + this.game.getEffect("deficitRecoveryRatio") / 2);
@@ -3639,22 +3674,23 @@ dojo.declare("classes.religion.pactsManager", null, {
       "necrocorn",
       necrocornPerDay * necrocornDeficitRepaymentModifier * days,
     );
-  },
-  pactsMilleniumKarmaKittens: function (millenium) {
-    //pacts karma effect
+  }
+
+  pactsMilleniumKarmaKittens(millenium) {
+    // pacts karma effect
     /*
 		unspent pacts generate karma each 1000 years based on kitten numbers
 		pactsAvailable are created by mausoleum cryptotheology and radicalXenophobia
 		this function adds appropriate karmaKittens and returns change in karma; temporary logs karma generation
 		TODO: maybe make HG bonus play into this
 		*/
-    var kittens = Math.round(
+    const kittens = Math.round(
       this.game.resPool.get("kittens").value *
         (1 + this.game.getEffect("simScalingRatio")),
     );
     if (kittens > 35 && this.game.getEffect("pactsAvailable") > 0) {
-      var oldKarmaKittens = this.game.karmaKittens;
-      var kittensKarmaPerMinneliaRatio = this.game.getEffect(
+      const _oldKarmaKittens = this.game.karmaKittens;
+      const kittensKarmaPerMinneliaRatio = this.game.getEffect(
         "kittensKarmaPerMinneliaRatio",
       );
       this.game.karmaKittens +=
@@ -3666,65 +3702,77 @@ dojo.declare("classes.religion.pactsManager", null, {
             this.game.getEffect("pactsAvailable"),
           100,
         );
-      var karmaOld = this.game.resPool.get("karma").value;
+      const karmaOld = this.game.resPool.get("karma").value;
       this.game.updateKarma();
       //console.log("produced " + String(this.game.resPool.get("karma").value - karmaOld) + " karma");
       //console.log("produced " + String(this.game.karmaKittens - oldKarmaKittens) + " karmaKittens"); //for testing purposes - comment over before merging into ML
       return this.game.resPool.get("karma").value - karmaOld;
     }
     return 0;
-  },
+  }
+
   /**
    * This function counts how many unique Pacts the player is running.
    * For the purposes of this function, special objects like "pay the debt" or "fractured" don't count.
    * We're talking about regular Pacts here.
    * @return A number.  Specifically a nonnegative integer, because that's the type of number you usually use when counting something.
    */
-  countUniqueActivePacts: function () {
+  countUniqueActivePacts() {
     if (!this.game.getFeatureFlag("MAUSOLEUM_PACTS")) {
       return 0;
     }
-    var counter = 0;
-    for (var i = 0; i < this.pacts.length; i++) {
-      var pact = this.pacts[i];
+    let counter = 0;
+    for (let i = 0; i < this.pacts.length; i++) {
+      const pact = this.pacts[i];
       if (pact.name === "fractured" && pact.on) {
-        //There can be game-states where Fractured is on but so are some other Pacts (such as in the middle of the tick when fracturing triggers, before the engine has finished updating things)
+        // There can be game-states where Fractured is on but
+        // so are some other Pacts (such as in the middle of
+        // the tick when fracturing triggers, before the engine
+        // has finished updating things)
         return 0;
       }
       if (pact.special) {
         continue;
-      } //Skip counting this one
+      } // Skip counting this one
       if (pact.on) {
         counter++;
       }
     }
     return counter;
-  },
+  }
+
   /**
    * This function counts how many total Pacts the player is running.
    * For the purposes of this function, special objects like "pay the debt" or "fractured" don't count.
    * We're talking about regular Pacts here.
    * @return A nonnegative integer
    */
-  countActivePacts: function () {
+  countActivePacts() {
     if (!this.game.getFeatureFlag("MAUSOLEUM_PACTS")) {
       return 0;
     }
-    var sum = 0;
-    for (var i = 0; i < this.pacts.length; i++) {
-      var pact = this.pacts[i];
+    let sum = 0;
+    for (let i = 0; i < this.pacts.length; i++) {
+      const pact = this.pacts[i];
       if (pact.name === "fractured" && pact.on) {
-        //There can be game-states where Fractured is on but so are some other Pacts (such as in the middle of the tick when fracturing triggers, before the engine has finished updating things)
+        // There can be game-states where Fractured is on but
+        // so are some other Pacts (such as in the middle of the
+        // tick when fracturing triggers, before the engine has
+        // finished updating things)
         return 0;
       }
       if (pact.special) {
         continue;
-      } //Skip counting this one
+      } // Skip counting this one
       sum += pact.on;
     }
+
     return sum;
-  },
-});
+  }
+}
+
+registerClass("classes.religion.PactsManager", PactsManager);
+
 dojo.declare(
   "com.nuclearunicorn.game.ui.tab.ReligionTab",
   com.nuclearunicorn.game.ui.tab,
@@ -3789,7 +3837,7 @@ dojo.declare(
         sacrificeBtn.render(content);
         this.sacrificeBtn = sacrificeBtn;
 
-        var sacrificeAlicornsBtn = classes.ui.religion.MultiLinkBtn(
+        var sacrificeAlicornsBtn = new classes.ui.religion.MultiLinkBtn(
           {
             name: $I("religion.sacrificeAlicornsBtn.label"),
             description: $I("religion.sacrificeAlicornsBtn.desc"),

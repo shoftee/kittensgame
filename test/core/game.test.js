@@ -433,7 +433,7 @@ describe("game", () => {
     }
 
     // -------- buyBcoin / sellBcoin --------
-    const _reserves = new classes.reserveMan(game);
+    const _reserves = new classes.ReservesManager(game);
     const price = game.calendar.getCryptoPrice();
     const chronoVector = [
       [2e6 / price, 2e6, 2e6 * price],
@@ -1309,6 +1309,64 @@ describe("game", () => {
     }
   });
 
+  test("gathering catnip should activate cheat mode after 2500 rapid clicks in iron will-less games", () => {
+    const controller = new classes.game.ui.GatherCatnipButtonController(game);
+    const model = controller.fetchModel({});
+    jest.useFakeTimers();
+
+    try {
+      // Cheat mode requires iron will to be OFF, but a fresh GamePage starts
+      // in iron will:
+      game.ironWill = false;
+      game.cheatMode = false;
+
+      // Few clicks: no cheat mode, and the reset timer is armed:
+      controller.buyItem(model, null);
+      expect(game.gatherClicks).toBe(1);
+      expect(game.cheatMode).toBe(false);
+
+      jest.advanceTimersByTime(2500);
+      // The timer reset the click counter:
+      expect(game.gatherClicks).toBe(0);
+
+      // Rapid-fire up to the 2500 threshold without letting the timer fire:
+      for (let i = 0; i < 2499; i++) {
+        controller.buyItem(model, null);
+      }
+      expect(game.gatherClicks).toBe(2499);
+      expect(game.cheatMode).toBe(false);
+
+      // The 2500th click crosses the threshold & enables cheat mode:
+      controller.buyItem(model, null);
+      expect(game.cheatMode).toBe(true);
+      expect(game.gatherClicks).toBe(0);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test("gathering catnip should never activate cheat mode in iron will games", () => {
+    const controller = new classes.game.ui.GatherCatnipButtonController(game);
+    const model = controller.fetchModel({});
+    jest.useFakeTimers();
+
+    try {
+      game.ironWill = true;
+      game.cheatMode = false;
+
+      for (let i = 0; i < 2501; i++) {
+        controller.buyItem(model, null);
+      }
+
+      expect(game.cheatMode).toBe(false);
+      // Never reset by the cheat branch:
+      expect(game.gatherClicks).toBe(2501);
+    } finally {
+      game.ironWill = false;
+      jest.useRealTimers();
+    }
+  });
+
   test("buyItem internals should work properly for Renaissance", () => {
     const controller = new classes.ui.PrestigeBtnController(game);
     const model = controller.fetchModel({ id: "renaissance" });
@@ -1389,6 +1447,22 @@ describe("game", () => {
     controller.handleX100Click(model);
     expect(game.resPool.get("catnip").value).toBe(0); //Should have consumed 10k catnip
     expect(game.resPool.get("wood").value).toBe(200); //Crafted 100 more wood
+  });
+
+  test("Refine Catnip x100 link should delegate to handleX100Click", () => {
+    const controller = new classes.game.ui.RefineCatnipButtonController(game);
+    game.resPool.get("catnip").value = 10000;
+    const model = controller.fetchModel({
+      prices: [{ name: "catnip", val: 100 }],
+    });
+
+    // The link is only offered when the player can afford 100 crafts:
+    expect(model.x100Link.visible).toBe(true);
+
+    // Invoking the link's handler should run the same x100 flow:
+    model.x100Link.handler(model);
+    expect(game.resPool.get("catnip").value).toBe(0); // 100 x 100 catnip spent
+    expect(game.resPool.get("wood").value).toBe(100); // 100 wood crafted
   });
 
   test("Metaphysics upgrade unlock tree must be sensible", () => {

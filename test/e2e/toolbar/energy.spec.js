@@ -11,9 +11,23 @@ async function setEnergy(page, prod, cons, winterProd = prod) {
   await page.evaluate(
     ([p, c, w]) => {
       game.science.get("electricity").researched = true;
-      game.resPool.energyProd = p;
-      game.resPool.energyCons = c;
+
+      // resPool.update() recomputes energyProd/energyCons from the effect
+      // system on every game tick (5/s), so assigning the fields directly
+      // gets clobbered within ~200ms. Feed the values through the effects
+      // instead so ticks recompute the same balance the test asserts on.
+      const origGetEffect = game.getEffect.bind(game);
+      game.getEffect = (effectName) => {
+        if (effectName === "energyProduction") {
+          return p;
+        }
+        if (effectName === "energyConsumption") {
+          return c;
+        }
+        return origGetEffect(effectName);
+      };
       game.resPool.energyWinterProd = w;
+
       game.render();
       game.ui.render();
     },
@@ -51,6 +65,15 @@ test("energy icon marks a winter shortage from winter production", async ({
   page,
 }) => {
   await loadGame(page);
+  // energyWinterProd is derived inside resPool.update(): production minus the
+  // solar-farm seasonal loss. 60 farms x (2 - 1.5) per farm = the 30-unit
+  // loss that turns a 50Wt summer balance into a 20Wt winter one.
+  await page.evaluate(() => {
+    // solarfarm is stage 1 of the pasture building:
+    const pasture = game.bld.getBuildingExt("pasture");
+    pasture.set("stage", 1);
+    pasture.set("on", 60);
+  });
   await setEnergy(page, 50, 30, 20);
   await expect(icon(page)).toBeVisible({ timeout: 15000 });
   await expect(icon(page)).toHaveClass(/warningWinter/);

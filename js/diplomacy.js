@@ -1928,81 +1928,84 @@ dojo.declare(
   },
 );
 
-dojo.declare(
+class CrashBcoinButtonController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults() {
+    const result = super.defaults();
+    result.hasResourceHover = true;
+    result.simplePrices = true;
+    result.tooltipNameMobile = true;
+
+    return result;
+  }
+
+  updateEnabled(model) {
+    super.updateEnabled(model);
+    model.enabled &= this.game.calendar.getCryptoPrice() > 550;
+  }
+
+  fetchExtendedModel(model) {
+    model.prices = this.getPrices();
+    super.fetchExtendedModel(model);
+  }
+
+  getPrices() {
+    // 0.25 TC/trade × 0.98 trade probability / (5000 UO/trade) × 0.007 UO/tick × 1.75 microwarp bonus × 5 ticks/s × 800 s/year
+    let tcPerStandardYear =
+      0.002401 * this.game.space.getBuilding("moonOutpost").val;
+    tcPerStandardYear *=
+      1 +
+      this.game.space.getBuilding("spaceElevator").val * 0.01 +
+      this.game.space.getBuilding("orbitalArray").val * 0.02;
+    tcPerStandardYear *= 1 + this.game.bld.get("factory").val * 0.045;
+    tcPerStandardYear *=
+      1.03 +
+      this.game.getEffect("tradeRatio") +
+      this.game.prestige.getBurnedParagonRatio() * 0.03;
+    tcPerStandardYear *=
+      1 + this.game.diplomacy.get("leviathans").energy * 0.02;
+
+    const ticksPerYear =
+      this.game.calendar.ticksPerDay *
+      this.game.calendar.daysPerSeason *
+      this.game.calendar.seasonsPerYear;
+    // (1 × 2.4 [Redmoon] + 1 × 0.9 [Charon] + 8 × 1 [others]) / 10
+    const tcPerTick_phase0 = (1.13 * tcPerStandardYear) / ticksPerYear;
+    const tcPerTick_phase1 = (2.4 * tcPerStandardYear - 9) / ticksPerYear;
+
+    const heatPerShatter = this.game.challenges.getChallenge("1000Years")
+      .researched
+      ? 5
+      : 10;
+    const tcPerSkip =
+      1.13 *
+      tcPerStandardYear *
+      this.game.getEffect("shatterTCGain") *
+      (1 + this.game.getEffect("rrRatio"));
+    const tcPerShatter = (1 + heatPerShatter / 100) * tcPerSkip - 1;
+    const tcPerTick_phase2 =
+      tcPerTick_phase0 +
+      (tcPerShatter / heatPerShatter) * this.game.getEffect("heatPerTick");
+
+    const tcPerTick = Math.max(
+      tcPerTick_phase0,
+      tcPerTick_phase1,
+      tcPerTick_phase2,
+    );
+    // 10 ticks/day / (1.2499270834635280e-6 logInc/day), see calendar.js
+    const ticksUntilNextNaturalCrash =
+      8000466.693057134 * Math.log(1100 / this.game.calendar.getCryptoPrice());
+    const tcBasePrice =
+      Math.max(256, tcPerTick * ticksUntilNextNaturalCrash) / 8;
+    const tcPrice = Math.pow(2, Math.ceil(Math.log(tcBasePrice) * Math.LOG2E));
+    return [{ name: "timeCrystal", val: tcPrice }];
+  }
+}
+
+registerClass(
   "com.nuclearunicorn.game.ui.CrashBcoinButtonController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.hasResourceHover = true;
-      result.simplePrices = true;
-      result.tooltipNameMobile = true;
-      return result;
-    },
-
-    updateEnabled: function (model) {
-      this.inherited(arguments);
-      model.enabled &= this.game.calendar.getCryptoPrice() > 550;
-    },
-
-    fetchExtendedModel: function (model) {
-      model.prices = this.getPrices();
-      this.inherited(arguments);
-    },
-
-    getPrices: function () {
-      // 0.25 TC/trade × 0.98 trade probability / (5000 UO/trade) × 0.007 UO/tick × 1.75 microwarp bonus × 5 ticks/s × 800 s/year
-      var tcPerStandardYear =
-        0.002401 * this.game.space.getBuilding("moonOutpost").val;
-      tcPerStandardYear *=
-        1 +
-        this.game.space.getBuilding("spaceElevator").val * 0.01 +
-        this.game.space.getBuilding("orbitalArray").val * 0.02;
-      tcPerStandardYear *= 1 + this.game.bld.get("factory").val * 0.045;
-      tcPerStandardYear *=
-        1.03 +
-        this.game.getEffect("tradeRatio") +
-        this.game.prestige.getBurnedParagonRatio() * 0.03;
-      tcPerStandardYear *=
-        1 + this.game.diplomacy.get("leviathans").energy * 0.02;
-
-      var ticksPerYear =
-        this.game.calendar.ticksPerDay *
-        this.game.calendar.daysPerSeason *
-        this.game.calendar.seasonsPerYear;
-      // (1 × 2.4 [Redmoon] + 1 × 0.9 [Charon] + 8 × 1 [others]) / 10
-      var tcPerTick_phase0 = (1.13 * tcPerStandardYear) / ticksPerYear;
-      var tcPerTick_phase1 = (2.4 * tcPerStandardYear - 9) / ticksPerYear;
-
-      var heatPerShatter = this.game.challenges.getChallenge("1000Years")
-        .researched
-        ? 5
-        : 10;
-      var tcPerSkip =
-        1.13 *
-        tcPerStandardYear *
-        this.game.getEffect("shatterTCGain") *
-        (1 + this.game.getEffect("rrRatio"));
-      var tcPerShatter = (1 + heatPerShatter / 100) * tcPerSkip - 1;
-      var tcPerTick_phase2 =
-        tcPerTick_phase0 +
-        (tcPerShatter / heatPerShatter) * this.game.getEffect("heatPerTick");
-
-      var tcPerTick = Math.max(
-        tcPerTick_phase0,
-        tcPerTick_phase1,
-        tcPerTick_phase2,
-      );
-      // 10 ticks/day / (1.2499270834635280e-6 logInc/day), see calendar.js
-      var ticksUntilNextNaturalCrash =
-        8000466.693057134 *
-        Math.log(1100 / this.game.calendar.getCryptoPrice());
-      var tcBasePrice =
-        Math.max(256, tcPerTick * ticksUntilNextNaturalCrash) / 8;
-      var tcPrice = Math.pow(2, Math.ceil(Math.log(tcBasePrice) * Math.LOG2E));
-      return [{ name: "timeCrystal", val: tcPrice }];
-    },
-  },
+  CrashBcoinButtonController,
 );
 
 /** -------------------------------------
@@ -2012,8 +2015,8 @@ dojo.declare(
 class TradeButtonController
   extends com.nuclearunicorn.game.ui.ButtonModernController
 {
-  defaults(...args) {
-    const result = super.defaults(...args);
+  defaults() {
+    const result = super.defaults();
     result.hasResourceHover = true;
     result.simplePrices = false;
     return result;
@@ -2659,56 +2662,57 @@ registerClass("classes.diplomacy.ui.AutoPinnedButton", AutoPinnedButton);
  * 			Explore Button
 ----------------------------------------- */
 
-dojo.declare(
-  "classes.trade.ui.SendExplorersButtonController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.hasResourceHover = true;
-      result.simplePrices = false;
-      return result;
-    },
+class SendExplorersButtonController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults() {
+    const result = super.defaults();
+    result.hasResourceHover = true;
+    result.simplePrices = false;
+    return result;
+  }
 
-    clickHandler: function (model, event) {
-      var dip = this.game.diplomacy;
-      var race = dip.unlockRandomRace();
+  clickHandler(_model, _event) {
+    const dip = this.game.diplomacy;
+    const race = dip.unlockRandomRace();
 
-      if (race) {
-        this.game.msg($I("trade.new.civ"), "notice");
+    if (race) {
+      this.game.msg($I("trade.new.civ"), "notice");
+    } else {
+      let hint = "";
+      if (!dip.get("nagas").unlocked) {
+        hint = $I("trade.new.hint.nagas");
+      } else if (!dip.get("zebras").unlocked) {
+        hint = $I("trade.new.hint.zebras");
+      } else if (!dip.get("spiders").unlocked) {
+        hint = $I("trade.new.hint.spiders");
+      } else if (!dip.get("dragons").unlocked) {
+        hint = $I("trade.new.hint.dragons");
       } else {
-        var hint = "";
-        if (!dip.get("nagas").unlocked) {
-          hint = $I("trade.new.hint.nagas");
-        } else if (!dip.get("zebras").unlocked) {
-          hint = $I("trade.new.hint.zebras");
-        } else if (!dip.get("spiders").unlocked) {
-          hint = $I("trade.new.hint.spiders");
-        } else if (!dip.get("dragons").unlocked) {
-          hint = $I("trade.new.hint.dragons");
-        } else {
-          hint = $I("trade.new.hint.end"); //AHAHA NO
-        }
-
-        this.game.msg($I("trade.new.failure", [hint]));
-        this.game.resPool.addResEvent("manpower", 950);
+        hint = $I("trade.new.hint.end"); //AHAHA NO
       }
-      this.game.render();
-    },
-  },
+
+      this.game.msg($I("trade.new.failure", [hint]));
+      this.game.resPool.addResEvent("manpower", 950);
+    }
+    this.game.render();
+  }
+}
+
+registerClass(
+  "classes.trade.ui.SendExplorersButtonController",
+  SendExplorersButtonController,
 );
 
-dojo.declare(
-  "classes.trade.ui.SendExplorersButton",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    afterRender: function () {
-      this.inherited(arguments);
+class SendExplorersButton extends com.nuclearunicorn.game.ui.ButtonModern {
+  afterRender() {
+    super.afterRender();
 
-      dojo.addClass(this.domNode, "explore");
-    },
-  },
-);
+    dojo.addClass(this.domNode, "explore");
+  }
+}
+
+registerClass("classes.trade.ui.SendExplorersButton", SendExplorersButton);
 
 //==================================================================================
 //									DIPLOMACY

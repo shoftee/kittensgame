@@ -656,699 +656,747 @@ dojo.declare("com.nuclearunicorn.game.log.Console", null, {
   },
 });
 
-var ButtonController = dojo.declare(
-  "com.nuclearunicorn.game.ui.ButtonController",
-  null,
-  {
+class ButtonController {
+  constructor(game, controllerOpts) {
     /** @type {GamePage} */
-    game: null,
-    controllerOpts: null,
+    this.game = game;
+    if (!this.game) {
+      throw new Error("The game instance must be defined for the controller");
+    }
+    this.controllerOpts = controllerOpts || {};
+  }
 
-    constructor: function (game, controllerOpts) {
-      this.game = game;
-      if (!this.game) {
-        throw new Error("The game instance must be defined for the controller");
+  fetchModel(options) {
+    const model = this.initModel(options);
+    model.name = this.getName(model);
+    model.type = this.getType(model);
+    model.description = this.getDescription(model);
+    model.prices = this.getPrices(model);
+    model.priceRatio = options.priceRatio;
+    model.handler = options.handler;
+    model.twoRow = options.twoRow;
+
+    this.updateEnabled(model);
+    this.updateVisible(model);
+
+    return model;
+  }
+
+  fetchExtendedModel(model) {
+    const prices = model.prices;
+    const priceModels = [];
+
+    if (prices) {
+      for (let i = 0; i < prices.length; i++) {
+        const price = prices[i];
+        priceModels.push(this.createPriceLineModel(model, price));
       }
-      this.controllerOpts = controllerOpts || {};
-    },
+    }
+    model.priceModels = priceModels;
+  }
 
-    fetchModel: function (options) {
-      var model = this.initModel(options);
-      model.name = this.getName(model);
-      model.type = this.getType(model);
-      model.description = this.getDescription(model);
-      model.prices = this.getPrices(model);
-      model.priceRatio = options.priceRatio;
-      model.handler = options.handler;
-      model.twoRow = options.twoRow;
+  initModel(options) {
+    const mdl = this.defaults();
+    mdl.options = options;
+    mdl.isInQueue = Boolean(options.isInQueue);
+    return mdl;
+  }
 
-      this.updateEnabled(model);
-      this.updateVisible(model);
+  defaults() {
+    return {
+      name: "",
+      description: "",
+      type: "",
+      visible: true,
+      enabled: true,
+      handler: null,
+      prices: null,
+      priceRatio: null,
+      twoRow: null,
+      refundPercentage: 0.5,
+      // ---
+      highlightUnavailable: false,
+      resourceIsLimited: "",
+      multiplyEffects: false,
+      // Used for tooltip rendering (queued embassies)
+      isInQueue: false,
+    };
+  }
 
-      return model;
-    },
+  /** @returns {any} */
+  createPriceLineModel(_model, price) {
+    const res = this.game.resPool.get(price.name);
+    return {
+      title: res.title || res.name,
+      name: price.name,
+      val: price.val,
+      progress: res.value / price.val,
+      displayValue: this.game.getDisplayValueExt(price.val),
+    };
+  }
 
-    fetchExtendedModel: function (model) {
-      var prices = model.prices;
-      var priceModels = [];
+  hasResources(model, prices) {
+    if (!prices) {
+      prices = this.getPrices(model);
+    }
 
-      if (prices) {
-        for (var i = 0; i < prices.length; i++) {
-          var price = prices[i];
-          priceModels.push(this.createPriceLineModel(model, price));
-        }
+    return this.game.resPool.hasRes(prices);
+  }
+
+  updateEnabled(model) {
+    model.enabled = this.hasResources(model, model.prices);
+    model.highlightUnavailable = this.game.opts.highlightUnavailable;
+
+    if (!this.game.opts.highlightUnavailable) {
+      return;
+    }
+
+    //---------------------------------------------------
+    //			a bit hackish place for price highlight
+    //---------------------------------------------------
+    const limited = this.game.resPool.isStorageLimited(model.prices);
+    //---- now highlight some stuff in vanilla js way ---
+    model.resourceIsLimited = limited;
+  }
+
+  updateVisible(_model) {
+    // do nothing
+    if (this.controllerOpts && this.controllerOpts.updateVisible) {
+      this.controllerOpts.updateVisible.apply(this, arguments);
+    }
+  }
+
+  getPrices(model) {
+    return model.options.prices || [];
+  }
+
+  getName(model) {
+    if (this.controllerOpts.getName) {
+      return this.controllerOpts.getName.apply(this, arguments);
+    }
+    return model.options.name;
+  }
+
+  getDescription(model) {
+    return model.options.description;
+  }
+
+  getType(model) {
+    return model.options.type;
+  }
+
+  /**
+   * Deprecated method for price management (increases price property stored in button)
+   */
+  adjustPrice(model, ratio) {
+    const prices = this.getPrices(model);
+    if (prices.length) {
+      for (let i = 0; i < prices.length; i++) {
+        const price = prices[i];
+
+        price.val = price.val * ratio;
       }
-      model.priceModels = priceModels;
-    },
+    }
 
-    initModel: function (options) {
-      var mdl = this.defaults();
-      mdl.options = options;
-      mdl.isInQueue = Boolean(options.isInQueue);
-      return mdl;
-    },
+    this.game.render();
+  }
 
-    defaults: function () {
-      return {
-        name: "",
-        description: "",
-        type: "",
-        visible: true,
-        enabled: true,
-        handler: null,
-        prices: null,
-        priceRatio: null,
-        twoRow: null,
-        refundPercentage: 0.5,
-        // ---
-        highlightUnavailable: false,
-        resourceIsLimited: "",
-        multiplyEffects: false,
-        isInQueue: false, //Used for tooltip rendering (queued embassies)
-      };
-    },
+  /**
+   * Deprecated method for price management (same as above, but decreases price on sale)
+   */
+  rejustPrice(model, ratio) {
+    const prices = model.prices;
+    if (prices.length) {
+      for (let i = 0; i < prices.length; i++) {
+        const price = prices[i];
 
-    createPriceLineModel: function (model, price) {
-      var res = this.game.resPool.get(price.name);
-      return {
-        title: res.title || res.name,
-        name: price.name,
-        val: price.val,
-        progress: res.value / price.val,
-        displayValue: this.game.getDisplayValueExt(price.val),
-      };
-    },
-
-    hasResources: function (model, prices) {
-      if (!prices) {
-        prices = this.getPrices(model);
+        price.val = price.val / ratio;
       }
+    }
+    this.game.render();
+  }
 
-      return this.game.resPool.hasRes(prices);
-    },
+  payPrice(model) {
+    this.game.resPool.payPrices(model.prices);
+    model.prices = this.getPrices(model);
+  }
 
-    updateEnabled: function (model) {
-      model.enabled = this.hasResources(model, model.prices);
-      model.highlightUnavailable = this.game.opts.highlightUnavailable;
+  payPriceForUndoRefund(model) {
+    // Shamelessly copied from the refund code,
+    // except we'll lose resources instead of gaining them!
+    if (!model.prices.length) {
+      console.warn(
+        "unable pay prices for undo refund a building, no prices specified in metadata :O",
+      );
+      return;
+    }
+    for (let i = 0; i < model.prices.length; i++) {
+      const price = model.prices[i];
 
-      if (!this.game.opts.highlightUnavailable) {
-        return;
-      }
-
-      //---------------------------------------------------
-      //		a bit hackish place for price highlight
-      //---------------------------------------------------
-      var limited = this.game.resPool.isStorageLimited(model.prices);
-      //---- now highlight some stuff in vanilla js way ---
-      model.resourceIsLimited = limited;
-    },
-
-    updateVisible: function (model) {
-      //do nothing
-      if (this.controllerOpts && this.controllerOpts.updateVisible) {
-        this.controllerOpts.updateVisible.apply(this, arguments);
-      }
-    },
-
-    getPrices: function (model) {
-      return model.options.prices || [];
-    },
-
-    getName: function (model) {
-      if (this.controllerOpts.getName) {
-        return this.controllerOpts.getName.apply(this, arguments);
-      }
-      return model.options.name;
-    },
-
-    getDescription: function (model) {
-      return model.options.description;
-    },
-
-    getType: function (model) {
-      return model.options.type;
-    },
-
-    /**
-     * Deprecated method for price management (increases price property stored in button)
-     */
-    adjustPrice: function (model, ratio) {
-      var prices = this.getPrices(model);
-      if (prices.length) {
-        for (var i = 0; i < prices.length; i++) {
-          var price = prices[i];
-
-          price.val = price.val * ratio;
-        }
-      }
-
-      this.game.render();
-    },
-
-    /**
-     * Deprecated method for price management (same as above, but decreases price on sale)
-     */
-    rejustPrice: function (model, ratio) {
-      var prices = model.prices;
-      if (prices.length) {
-        for (var i = 0; i < prices.length; i++) {
-          var price = prices[i];
-
-          price.val = price.val / ratio;
-        }
-      }
-      this.game.render();
-    },
-
-    payPrice: function (model) {
-      this.game.resPool.payPrices(model.prices);
-      model.prices = this.getPrices(model);
-    },
-
-    payPriceForUndoRefund: function (model) {
-      //Shamelessly copied from the refund code, except we'll lose resources instead of gaining them!
-      if (!model.prices.length) {
-        console.warn(
-          "unable pay prices for undo refund a building, no prices specified in metadata :O",
+      const res = this.game.resPool.get(price.name);
+      if (res.isRefundable(this.game) && !price.isTemporary) {
+        this.game.resPool.addResEvent(
+          price.name,
+          -price.val * model.refundPercentage,
         );
-        return;
+      } else {
+        // No refund to undo
       }
-      for (var i = 0; i < model.prices.length; i++) {
-        var price = model.prices[i];
+    }
+    model.prices = this.getPrices(model);
+  }
 
-        var res = this.game.resPool.get(price.name);
-        if (res.isRefundable(this.game) && !price.isTemporary) {
-          this.game.resPool.addResEvent(
-            price.name,
-            -price.val * model.refundPercentage,
-          );
-        } else {
-          // No refund to undo
-        }
-      }
-      model.prices = this.getPrices(model);
-    },
+  clickHandler(model, event) {
+    model.handler.apply(this, [model, event]);
+  }
 
-    clickHandler: function (model, event) {
-      model.handler.apply(this, [model, event]);
-    },
-
-    /* This is probably the most important function in the button's code--when you click the button, it does the thing.
-     * This function also handles logic such as "what if you click the button but can't afford it right now."
-     * The name "buy item" is somewhat misleading, as ALL buttons in the UI (at least, all that inherit from this class)
-     * use this function.  Buttons like the "send hunters" button or the "reset game" button use their clickHandler to do the thing.
-     * Other buttons such as those for buildings or techs override the buyItem function to put their own custom logic in, but
-     * all implementations of buyItem follow the same principles.
-     * @param model	Object.  The model of this item.  For those unfamiliar with the Kittens Game game engine, the model
-     * 				specifies data such as the name of the item, whether it's visible, whether it's enabled, its prices,
-     * 				its effects, the metadata associated with this building, etc.
-     * @param event	(OPTIONAL) Object.  If given, contains information such as whether the shift key was pressed.  This is
-     * 				used by buildings to determine if we're buying 1, buying 10, buying all, etc.  If null, uses default behavior.
-     * @param callback	Function.  This is how we communicate the results of trying to buy the item.  The callback function is called
-     * 				with two parameters.  The first is itemBought, a Boolean encoding whether one or more items were bought.
-     * 				The second is an object containing the following field:
-     * 					reason		String.  Used as an enumeration encoding *why* the result happened the way it did.
-     * 								If itemBought is true, can be one of the following values:
-     * 									"paid-for"		We met the requirements & bought the item legitimately.
-     * 									"dev-mode"		We bought this item in dev mode ignoring the cost & requirements.
-     * 									"item-is-free"		The item has no cost or requirements.
-     * 								If itemBought is false, can be one of the following values:
-     * 									"not-unlocked"		The item is not unlocked yet.
-     * 									"already-bought"	For one-time purchases, the item is already bought.
-     * 													For purchases with a limit, we are at that limit.
-     * 									"blocked"			A conflicting item has already been bought.
-     * 													Also used by some policies to indicate additional unmet requirements.
-     * 									"player-denied"	This item requires the player to confirm their choice, but
-     * 													the player decided not to confirm the purchase.
-     * 									"cannot-afford"	The player can't afford the price of this item right now.
-     * 									"not-enabled"		For some unspecified reason, this item is not available.
-     * 				If the callback function returns anything, the return value from that function is ignored.
-     * @returns BuyItemResult
-     */
-    buyItem: function (model, event) {
-      if (this.game.isReadOnly()) {
-        return {
-          itemBought: false,
-          reason: "read-only",
-        };
-      }
-      if (!this.hasResources(model)) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-      if (!model.enabled) {
-        return {
-          itemBought: false,
-          reason: "not-enabled",
-        };
-      }
-      //Else, we meet all requirements to buy this item:
-      if (!event) {
-        event = {}; /*event is an optional parameter*/
-      }
-      this.clickHandler(model, event);
-      this.payPrice(model);
-
-      if (model.priceRatio) {
-        this.adjustPrice(model.priceRatio);
-      }
-
-      //A lot of normal UI buttons that don't involve building things use this method, so check if things are free:
+  /* This is probably the most important function in the button's code.
+   * When you click the button, it does the thing.
+   *
+   * This function also handles logic such as "what if you click the button
+   * but can't afford it right now."
+   *
+   * The name "buy item" is somewhat misleading, as ALL buttons in the UI (at least, all that inherit from this class)
+   * use this function.
+   *
+   * Buttons like the "send hunters" button or the "reset game" button use
+   * their clickHandler to do the thing. Other buttons such as those for
+   * buildings or techs override the buyItem function to put their own custom
+   * logic in, but all implementations of buyItem follow the same principles.
+   *
+   * @param model	Object.  The model of this item.  For those unfamiliar with the Kittens Game game engine, the model
+   * 				specifies data such as the name of the item, whether it's visible, whether it's enabled, its prices,
+   * 				its effects, the metadata associated with this building, etc.
+   * @param event	(OPTIONAL) Object.  If given, contains information such as whether the shift key was pressed.  This is
+   * 				used by buildings to determine if we're buying 1, buying 10, buying all, etc.  If null, uses default behavior.
+   * @param callback	Function.  This is how we communicate the results of trying to buy the item.  The callback function is called
+   * 				with two parameters.  The first is itemBought, a Boolean encoding whether one or more items were bought.
+   * 				The second is an object containing the following field:
+   * 					reason		String.  Used as an enumeration encoding *why* the result happened the way it did.
+   * 								If itemBought is true, can be one of the following values:
+   * 									"paid-for"		We met the requirements & bought the item legitimately.
+   * 									"dev-mode"		We bought this item in dev mode ignoring the cost & requirements.
+   * 									"item-is-free"		The item has no cost or requirements.
+   * 								If itemBought is false, can be one of the following values:
+   * 									"not-unlocked"	The item is not unlocked yet.
+   * 									"already-bought"	For one-time purchases, the item is already bought.
+   * 														For purchases with a limit, we are at that limit.
+   * 									"blocked"			A conflicting item has already been bought.
+   * 														Also used by some policies to indicate additional unmet requirements.
+   * 									"player-denied"	This item requires the player to confirm their choice, but
+   * 														the player decided not to confirm the purchase.
+   * 									"cannot-afford"	The player can't afford the price of this item right now.
+   * 									"not-enabled"		For some unspecified reason, this item is not available.
+   * 				If the callback function returns anything, the return value from that function is ignored.
+   * @returns BuyItemResult
+   */
+  buyItem(model, event) {
+    if (this.game.isReadOnly()) {
       return {
-        itemBought: true,
-        reason:
-          model.prices && model.prices.length ? "paid-for" : "item-is-free",
+        itemBought: false,
+        reason: "read-only",
       };
-    },
+    }
+    if (!this.hasResources(model)) {
+      return {
+        itemBought: false,
+        reason: "cannot-afford",
+      };
+    }
+    if (!model.enabled) {
+      return {
+        itemBought: false,
+        reason: "not-enabled",
+      };
+    }
+    if (!event) {
+      event = {};
+    }
 
-    refund: function (model) {
-      if (!model.prices.length) {
-        console.warn(
-          "unable to refund building, no prices specified in metadata :O",
+    // Else, we meet all requirements to buy this item:
+    this.clickHandler(model, event);
+    this.payPrice(model);
+
+    if (model.priceRatio) {
+      this.adjustPrice(model.priceRatio);
+    }
+
+    // A lot of normal UI buttons that don't involve
+    // building things use this method, so check if things are free:
+    return {
+      itemBought: true,
+      reason: model.prices && model.prices.length ? "paid-for" : "item-is-free",
+    };
+  }
+
+  refund(model) {
+    if (!model.prices.length) {
+      console.warn(
+        "unable to refund building, no prices specified in metadata :O",
+      );
+      return;
+    }
+    for (let i = 0; i < model.prices.length; i++) {
+      const price = model.prices[i];
+
+      const res = this.game.resPool.get(price.name);
+      if (res.isRefundable(this.game) && !price.isTemporary) {
+        this.game.resPool.addResEvent(
+          price.name,
+          price.val * model.refundPercentage,
         );
-        return;
+      } else {
+        // No refund at all
       }
-      for (var i = 0; i < model.prices.length; i++) {
-        var price = model.prices[i];
+    }
+  }
+}
 
-        var res = this.game.resPool.get(price.name);
-        if (res.isRefundable(this.game) && !price.isTemporary) {
-          this.game.resPool.addResEvent(
-            price.name,
-            price.val * model.refundPercentage,
-          );
-        } else {
-          // No refund at all
-        }
-      }
-    },
-  },
-);
+registerClass("com.nuclearunicorn.game.ui.ButtonController", ButtonController);
 
 /**
  * A base class for game button. Inventing the wheel since 2014
  */
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.Button",
-  com.nuclearunicorn.core.Control,
-  {
-    model: null,
-    controller: null,
+class Button extends com.nuclearunicorn.core.Control {
+  constructor(opts, game) {
+    super();
+
     /** @type {GamePage} */
-    game: null,
+    this.game = game;
 
-    //nodes
+    this.setOpts(opts);
+    this.init();
+  }
 
-    domNode: null,
-    container: null,
+  setOpts(opts) {
+    this.id = opts.id;
+    this.controller = opts.controller;
+    if (!this.controller) {
+      throw new Error("Controller must be defined for the button");
+    }
+    //this.model = this.controller.fetchModel(opts);
 
-    tab: null,
+    // screw this
+    this.opts = opts;
+  }
 
-    //--------------------
-    //left part of the button
-    buttonTitle: null,
+  // required by BuildingButton
+  init() {}
 
-    constructor: function (opts, game) {
-      this.game = game;
+  updateVisible() {
+    if (!this.domNode) {
+      return;
+    }
 
-      this.setOpts(opts);
-      this.init();
-    },
-
-    setOpts: function (opts) {
-      this.id = opts.id;
-      this.controller = opts.controller;
-      if (!this.controller) {
-        throw new Error("Controller must be defined for the button");
+    // locked structures are invisible
+    if (this.model.visible) {
+      if (this.domNode.style.display === "none") {
+        this.domNode.style.display = "block";
       }
-      //this.model = this.controller.fetchModel(opts);
-
-      //screw this
-      this.opts = opts;
-    },
-
-    //required by BuildingButton
-    init: function () {},
-
-    updateVisible: function () {
-      if (!this.domNode) {
-        return;
+    } else {
+      if (this.domNode.style.display === "block") {
+        this.domNode.style.display = "none";
       }
+    }
+  }
 
-      // locked structures are invisible
-      if (this.model.visible) {
-        if (this.domNode.style.display === "none") {
-          this.domNode.style.display = "block";
+  updateEnabled() {
+    if (this.domNode) {
+      const hasClass = dojo.hasClass(this.domNode, "disabled");
+      const hasClassLimited = dojo.hasClass(this.domNode, "limited");
+      if (this.model.enabled) {
+        if (hasClass) {
+          dojo.removeClass(this.domNode, "disabled");
+        }
+        if (hasClassLimited) {
+          dojo.removeClass(this.domNode, "limited");
         }
       } else {
-        if (this.domNode.style.display === "block") {
-          this.domNode.style.display = "none";
+        if (!hasClass) {
+          dojo.addClass(this.domNode, "disabled");
+        }
+        if (!hasClassLimited && this.model.resourceIsLimited) {
+          dojo.addClass(this.domNode, "limited");
         }
       }
-    },
+    }
+    //---------------------------------------------------
+    //			a bit hackish place for price highlight
+    //---------------------------------------------------
+    //---- now highlight some stuff in vanilla js way ---
+  }
 
-    updateEnabled: function () {
-      if (this.domNode) {
-        var hasClass = dojo.hasClass(this.domNode, "disabled");
-        var hasClassLimited = dojo.hasClass(this.domNode, "limited");
-        if (this.model.enabled) {
-          if (hasClass) {
-            dojo.removeClass(this.domNode, "disabled");
-          }
-          if (hasClassLimited) {
-            dojo.removeClass(this.domNode, "limited");
-          }
-        } else {
-          if (!hasClass) {
-            dojo.addClass(this.domNode, "disabled");
-          }
-          if (!hasClassLimited && this.model.resourceIsLimited) {
-            dojo.addClass(this.domNode, "limited");
-          }
-        }
-      }
-      //---------------------------------------------------
-      //		a bit hackish place for price highlight
-      //---------------------------------------------------
-      //---- now highlight some stuff in vanilla js way ---
-    },
+  update() {
+    this.model = this.controller.fetchModel(this.opts);
+    this.updateEnabled();
+    this.updateVisible();
 
-    update: function () {
-      this.model = this.controller.fetchModel(this.opts);
-      this.updateEnabled();
-      this.updateVisible();
+    // Can be potentially dangerous given that we now have markup in the model titles
+    if (this.buttonTitle && this.buttonTitle.innerHTML != this.model.name) {
+      this.buttonTitle.innerHTML = this.model.name;
+    }
+  }
 
-      //can be potentially dangerous given that we now have markup in the model titles
-      if (this.buttonTitle && this.buttonTitle.innerHTML != this.model.name) {
-        this.buttonTitle.innerHTML = this.model.name;
-      }
-    },
+  /**
+   * Renders button. Method is usually called once the tab is created.
+   */
+  render(btnContainer) {
+    this.model = this.controller.fetchModel(this.opts);
 
-    /**
-     * Renders button. Method is usually called once the tab is created.
-     */
-    render: function (btnContainer) {
-      this.model = this.controller.fetchModel(this.opts);
+    this.container = btnContainer;
 
-      this.container = btnContainer;
-
-      this.domNode = dojo.create(
-        "div",
-        {
-          style: {
-            position: "relative",
-            display: this.model.visible ? "block" : "none",
-          },
-          "aria-description": this.model.description,
-          tabIndex: 0,
+    this.domNode = dojo.create(
+      "div",
+      {
+        style: {
+          position: "relative",
+          display: this.model.visible ? "block" : "none",
         },
-        btnContainer,
-      );
+        "aria-description": this.model.description,
+        tabIndex: 0,
+      },
+      btnContainer,
+    );
 
-      if (this.model.twoRow) {
-        dojo.style(this.domNode, "marginLeft", "auto");
-        dojo.style(this.domNode, "marginRight", "auto");
-      }
+    if (this.model.twoRow) {
+      dojo.style(this.domNode, "marginLeft", "auto");
+      dojo.style(this.domNode, "marginRight", "auto");
+    }
 
-      this.buttonContent = dojo.create(
+    this.buttonContent = dojo.create(
+      "div",
+      {
+        className: "btnContent",
+        title: this.model.description,
+      },
+      this.domNode,
+    );
+
+    this.buttonTitle = dojo.create(
+      "span",
+      {
+        innerHTML: this.model.name,
+        className: "btnTitle",
+        style: {},
+      },
+      this.buttonContent,
+    );
+
+    this.domNode.className = "btn nosel";
+
+    if (!this.model.enabled) {
+      this.domNode.className += " disabled";
+    }
+
+    this.updateVisible();
+    this.afterRender();
+
+    dojo.connect(this.domNode, "onclick", this, "onClick");
+    dojo.connect(this.domNode, "onkeypress", this, "onKeyPress");
+  }
+
+  animate() {
+    const btnNode = jQuery(this.domNode);
+
+    btnNode.animate(
+      {
+        opacity: 0.5,
+      },
+      70,
+      function () {
+        btnNode.animate(
+          {
+            opacity: 1.0,
+          },
+          70,
+        );
+      },
+    );
+  }
+
+  onClick(event) {
+    if (this.game.isReadOnly()) {
+      return;
+    }
+    this.animate();
+    const self = this;
+    const result = this.controller.buyItem(this.model, event);
+    if (result.itemBought) {
+      self.update();
+    }
+  }
+
+  onKeyPress(e) {
+    if (e.key == "Enter") {
+      this.onClick(e);
+    }
+  }
+
+  afterRender() {
+    const prices = this.model.prices;
+    if (prices.length && !this.tooltip) {
+      const tooltip = dojo.create(
         "div",
         {
-          className: "btnContent",
-          title: this.model.description,
+          classname: "button_tooltip",
+          style: {
+            display: "none",
+            border: "1px solid black",
+            marginLeft: "4px",
+
+            padding: "5px",
+            position: "absolute",
+
+            left: "170px",
+            top: "-1px",
+
+            width: "120px",
+          },
         },
         this.domNode,
       );
 
-      this.buttonTitle = dojo.create(
-        "span",
-        {
-          innerHTML: this.model.name,
-          className: "btnTitle",
-          style: {},
-        },
-        this.buttonContent,
-      );
+      /**
+       * Create prices tooltip and store it inside of the button DOM node
+       */
 
-      this.domNode.className = "btn nosel";
+      const tooltipPricesNodes = [];
 
-      if (!this.model.enabled) {
-        this.domNode.className += " disabled";
-      }
+      for (let i = 0; i < prices.length; i++) {
+        const price = prices[i];
 
-      this.updateVisible();
-      this.afterRender();
-
-      dojo.connect(this.domNode, "onclick", this, "onClick");
-      dojo.connect(this.domNode, "onkeypress", this, "onKeyPress");
-    },
-
-    animate: function () {
-      var btnNode = jQuery(this.domNode);
-
-      btnNode.animate(
-        {
-          opacity: 0.5,
-        },
-        70,
-        function () {
-          btnNode.animate(
-            {
-              opacity: 1.0,
-            },
-            70,
-          );
-        },
-      );
-    },
-
-    onClick: function (event) {
-      if (this.game.isReadOnly()) {
-        return;
-      }
-      this.animate();
-      var self = this;
-      var result = this.controller.buyItem(this.model, event);
-      if (result.itemBought) {
-        self.update();
-      }
-    },
-
-    onKeyPress: function (e) {
-      if (e.key == "Enter") {
-        this.onClick(e);
-      }
-    },
-
-    afterRender: function () {
-      var prices = this.model.prices;
-      if (prices.length && !this.tooltip) {
-        var tooltip = dojo.create(
+        const priceItemNode = dojo.create(
           "div",
           {
-            classname: "button_tooltip",
             style: {
-              display: "none",
-              border: "1px solid black",
-              marginLeft: "4px",
-
-              padding: "5px",
-              position: "absolute",
-
-              left: "170px",
-              top: "-1px",
-
-              width: "120px",
+              overflow: "hidden",
             },
           },
-          this.domNode,
+          tooltip,
         );
 
-        /**
-         * Create prices tooltip and store it inside of the button DOM node
-         */
+        const nameSpan = dojo.create(
+          "span",
+          { innerHTML: price.title, style: { float: "left" } },
+          priceItemNode,
+        );
+        const priceSpan = dojo.create(
+          "span",
+          { innerHTML: price.displayValue, style: { float: "right" } },
+          priceItemNode,
+        );
 
-        var tooltipPricesNodes = [];
+        tooltipPricesNodes.push({ name: nameSpan, price: priceSpan });
+      }
 
-        for (var i = 0; i < prices.length; i++) {
-          var price = prices[i];
+      dojo.connect(
+        this.domNode,
+        "onmouseover",
+        this,
+        dojo.partial(function (tooltip) {
+          dojo.style(tooltip, "display", "");
+        }, tooltip),
+      );
+      dojo.connect(
+        this.domNode,
+        "onmouseout",
+        this,
+        dojo.partial(function (tooltip) {
+          dojo.style(tooltip, "display", "none");
+        }, tooltip),
+      );
 
-          var priceItemNode = dojo.create(
-            "div",
-            {
-              style: {
-                overflow: "hidden",
-              },
-            },
-            tooltip,
-          );
+      this.tooltip = tooltip;
+      this.tooltipPricesNodes = tooltipPricesNodes;
 
-          var nameSpan = dojo.create(
-            "span",
-            { innerHTML: price.title, style: { float: "left" } },
-            priceItemNode,
-          );
-          var priceSpan = dojo.create(
-            "span",
-            { innerHTML: price.displayValue, style: { float: "right" } },
-            priceItemNode,
-          );
+      console.log("this after render", this);
+    }
+  }
 
-          tooltipPricesNodes.push({ name: nameSpan, price: priceSpan });
+  /**
+   * Wrap sub-buttons in a hidden parent to keep update() working
+   */
+  getButtonContent() {
+    return dojo.create(
+      "div",
+      {
+        style: {
+          display: this.game.isReadOnly() ? "none" : "contents",
+        },
+      },
+      this.buttonContent,
+    );
+  }
+
+  /**
+   * Fast access snippet to create button links like "on", "off", "sell", etc.
+   * @param {function} [tooltipHtmlProvider] Optional.  If provided, this link will have its own tooltip.
+   */
+  addLink(linkModel, tooltipHtmlProvider) {
+    const longTitleClass = linkModel.title.length > 4 ? "small" : "";
+    const link = dojo.create(
+      "a",
+      {
+        href: "#",
+        innerHTML: linkModel.title,
+        className:
+          longTitleClass + (linkModel.cssClass ? " " + linkModel.cssClass : ""),
+        style: {
+          paddingLeft: "2px",
+          float: "right",
+          cursor: "pointer",
+        },
+      },
+      null,
+    );
+
+    const linkHandler = dojo.connect(
+      link,
+      "onclick",
+      this,
+      dojo.partial(function (handler, event) {
+        event.stopPropagation();
+        event.preventDefault();
+
+        if (this.game.isReadOnly()) {
+          return;
         }
 
-        dojo.connect(
-          this.domNode,
-          "onmouseover",
-          this,
-          dojo.partial(function (tooltip) {
-            dojo.style(tooltip, "display", "");
-          }, tooltip),
-        );
-        dojo.connect(
-          this.domNode,
-          "onmouseout",
-          this,
-          dojo.partial(function (tooltip) {
-            dojo.style(tooltip, "display", "none");
-          }, tooltip),
-        );
-
-        this.tooltip = tooltip;
-        this.tooltipPricesNodes = tooltipPricesNodes;
-
-        console.log("this after render", this);
-      }
-    },
-
-    /**
-     * Wrap sub-buttons in a hidden parent to keep update() working
-     */
-    getButtonContent: function () {
-      return dojo.create(
-        "div",
-        {
-          style: {
-            display: this.game.isReadOnly() ? "none" : "contents",
-          },
-        },
-        this.buttonContent,
-      );
-    },
-
-    /**
-     * Fast access snippet to create button links like "on", "off", "sell", etc.
-     * @param {function} [tooltipHtmlProvider] Optional.  If provided, this link will have its own tooltip.
-     */
-    addLink: function (linkModel, tooltipHtmlProvider) {
-      var longTitleClass = linkModel.title.length > 4 ? "small" : "";
-      var link = dojo.create(
-        "a",
-        {
-          href: "#",
-          innerHTML: linkModel.title,
-          className:
-            longTitleClass +
-            (linkModel.cssClass ? " " + linkModel.cssClass : ""),
-          style: {
-            paddingLeft: "2px",
-            float: "right",
-            cursor: "pointer",
-          },
-        },
-        null,
-      );
-
-      var linkHandler = dojo.connect(
-        link,
-        "onclick",
-        this,
-        dojo.partial(function (handler, event) {
-          event.stopPropagation();
-          event.preventDefault();
-
-          if (this.game.isReadOnly()) {
-            return;
+        const self = this;
+        this.animate();
+        // FIXME should as easy as handler.apply(this, [args...])
+        dojo.hitch(this, handler, event, function (result) {
+          if (result) {
+            self.update();
           }
+        })();
+      }, linkModel.handler),
+    );
 
-          var self = this;
-          this.animate();
-          // FIXME should as easy as handler.apply(this, [args...])
-          dojo.hitch(this, handler, event, function (result) {
-            if (result) {
-              self.update();
-            }
-          })();
-        }, linkModel.handler),
-      );
+    dojo.place(link, this.getButtonContent());
 
-      dojo.place(link, this.getButtonContent());
+    if (tooltipHtmlProvider) {
+      UIUtils.attachTooltip(this.game, link, 0, 300, tooltipHtmlProvider);
+    }
 
-      if (tooltipHtmlProvider) {
-        UIUtils.attachTooltip(this.game, link, 0, 300, tooltipHtmlProvider);
-      }
+    return {
+      link: link,
+      linkHandler: linkHandler,
+    };
+  }
 
-      return {
-        link: link,
-        linkHandler: linkHandler,
-      };
-    },
+  /*
+   * Add a link control with a collapsible menu of other links
+   */
+  addLinkList(links) {
+    const linkList = {};
 
-    /*
-     * Add a link control with a collapsible menu of other links
-     */
-    addLinkList: function (links) {
-      var linkList = {};
-
-      var linksDiv = dojo.create(
-        "div",
-        {
-          style: {
-            float: "right",
-          },
+    const linksDiv = dojo.create(
+      "div",
+      {
+        style: {
+          float: "right",
         },
-        this.getButtonContent(),
-      );
+      },
+      this.getButtonContent(),
+    );
 
-      var linksTooltip = dojo.create(
-        "div",
-        {
-          className: "linkContent",
-          style: {
-            display: "none",
-            position: "absolute",
-            float: "right",
-            marginTop: "35px",
-            zIndex: "100",
-          },
+    const linksTooltip = dojo.create(
+      "div",
+      {
+        className: "linkContent",
+        style: {
+          display: "none",
+          position: "absolute",
+          float: "right",
+          marginTop: "35px",
+          zIndex: "100",
         },
-        linksDiv,
-      );
+      },
+      linksDiv,
+    );
 
-      //linksTooltip.innerHTML = "<div>FOO</div><div>BAR</div><div>BAZ</div>";
+    //linksTooltip.innerHTML = "<div>FOO</div><div>BAR</div><div>BAZ</div>";
 
-      if (!links.length) {
-        return linkList;
-      }
-      //------------- root href --------------
-      var link = dojo.create(
+    if (!links.length) {
+      return linkList;
+    }
+    //------------- root href --------------
+    const link = dojo.create(
+      "a",
+      {
+        href: "#",
+        className: links[0].id ? links[0].id + "Link" : "",
+        style: {
+          display: "block",
+          float: "right",
+        },
+        innerHTML: links[0].title,
+        title: links[0].alt || links[0].title,
+      },
+      linksDiv,
+    );
+
+    linksTooltip.style.left = link.offsetLeft + "px"; // hack hack hack
+
+    dojo.connect(
+      link,
+      "onclick",
+      this,
+      dojo.partial(function (handler, event) {
+        event.stopPropagation();
+        event.preventDefault();
+
+        if (this.game.isReadOnly()) {
+          return;
+        }
+
+        dojo.hitch(this, handler)();
+
+        this.update();
+      }, links[0].handler),
+    );
+
+    linkList[links[0].id] = { link: link };
+
+    if (links.length <= 1) {
+      return linkList;
+    }
+
+    //-----------dropdown
+
+    dojo.connect(
+      linksDiv,
+      "onmouseover",
+      this,
+      dojo.partial(function (tooltip) {
+        dojo.style(tooltip, "display", "block");
+      }, linksTooltip),
+    );
+    dojo.connect(
+      linksDiv,
+      "onmouseout",
+      this,
+      dojo.partial(function (tooltip) {
+        dojo.style(tooltip, "display", "none");
+      }, linksTooltip),
+    );
+
+    for (let i = 1; i < links.length; i++) {
+      const link = dojo.create(
         "a",
         {
           href: "#",
-          className: links[0].id ? links[0].id + "Link" : "",
+          innerHTML: links[i].title,
+          title: links[i].alt || links[i].title,
+          className: "dropdown-link",
           style: {
             display: "block",
-            float: "right",
           },
-          innerHTML: links[0].title,
-          title: links[0].alt || links[0].title,
         },
-        linksDiv,
+        linksTooltip,
       );
-
-      linksTooltip.style.left = link.offsetLeft + "px"; //hack hack hack
 
       dojo.connect(
         link,
@@ -1365,316 +1413,259 @@ dojo.declare(
           dojo.hitch(this, handler)();
 
           this.update();
-        }, links[0].handler),
+        }, links[i].handler),
       );
+      linkList[links[i].id] = { link: link };
+    }
 
-      linkList[links[0].id] = { link: link };
+    return linkList;
+  }
+}
 
-      if (links.length <= 1) {
-        return linkList;
+registerClass("com.nuclearunicorn.game.ui.Button", Button);
+
+class ButtonModernController extends ButtonController {
+  defaults() {
+    const result = super.defaults();
+
+    result.simplePrices = true;
+    result.hasResourceHover = false;
+    result.tooltipName = false;
+    return result;
+  }
+
+  getFlavor(_model) {
+    return undefined;
+  }
+
+  getEffects(_model) {
+    return undefined;
+  }
+
+  getTotalEffects(_model) {
+    return undefined;
+  }
+
+  getNextEffectValue(_model, _effectName) {
+    return undefined;
+  }
+
+  createPriceLineModel(model, price) {
+    return this._createPriceLineModel(price, model.simplePrices);
+  }
+
+  _createPriceLineModel(price, simplePrices, indent) {
+    const res = this.game.resPool.get(price.name);
+    const hasRes = res.value >= price.val;
+
+    let hasLimitIssue =
+      res.maxValue &&
+      ((price.val > res.maxValue && !indent) || price.baseVal > res.maxValue);
+    if (price.val == Infinity && !indent) {
+      hasLimitIssue = true; //The player can't have infinite of any resource.
+    }
+    const asterisk = hasLimitIssue ? "*" : ""; //mark limit issues with asterisk
+
+    let displayValue =
+      hasRes || simplePrices
+        ? this.game.getDisplayValueExt(price.val)
+        : this.game.getDisplayValueExt(res.value) +
+          " / " +
+          this.game.getDisplayValueExt(price.val) +
+          asterisk;
+    const resPerTick = this.game.getResourcePerTick(res.name, true);
+    let eta = 0;
+    if (!hasRes && resPerTick > 0 && !simplePrices) {
+      eta =
+        (price.val - res.value) /
+        (resPerTick * this.game.getTicksPerSecondUI());
+      if (eta >= 1) {
+        displayValue += " (" + this.game.toDisplaySeconds(eta) + ")";
       }
+    }
 
-      //-----------dropdown
+    if (!indent) {
+      indent = 0;
+    }
 
-      dojo.connect(
-        linksDiv,
-        "onmouseover",
-        this,
-        dojo.partial(function (tooltip) {
-          dojo.style(tooltip, "display", "block");
-        }, linksTooltip),
-      );
-      dojo.connect(
-        linksDiv,
-        "onmouseout",
-        this,
-        dojo.partial(function (tooltip) {
-          dojo.style(tooltip, "display", "none");
-        }, linksTooltip),
-      );
+    const result = {
+      title: res.title || res.name,
+      name: price.name,
+      val: price.val,
+      hasResources: hasRes,
+      displayValue: displayValue,
+      indent: indent,
+      eta: eta,
+      hasLimitIssue: hasLimitIssue,
+    };
 
-      for (var i = 1; i < links.length; i++) {
-        var link = dojo.create(
-          "a",
-          {
-            href: "#",
-            innerHTML: links[i].title,
-            title: links[i].alt || links[i].title,
-            className: "dropdown-link",
-            style: {
-              display: "block",
-            },
-          },
-          linksTooltip,
-        );
+    // unroll prices to the raw resources
+    if (!hasRes && res.craftable && !simplePrices && res.name != "wood") {
+      const craft = this.game.workshop.getCraft(res.name);
+      const diff = price.val - res.value;
+      // Only unroll if we've unlocked the craft; don't unroll infinite prices
+      if (craft.unlocked && isFinite(diff)) {
+        const craftRatio = this.game.getResCraftRatio(res.name);
+        result.title = "+ " + result.title;
+        result.children = [];
 
-        dojo.connect(
-          link,
-          "onclick",
-          this,
-          dojo.partial(function (handler, event) {
-            event.stopPropagation();
-            event.preventDefault();
-
-            if (this.game.isReadOnly()) {
-              return;
-            }
-
-            dojo.hitch(this, handler)();
-
-            this.update();
-          }, links[i].handler),
-        );
-        linkList[links[i].id] = { link: link };
-      }
-
-      return linkList;
-    },
-  },
-);
-
-var ButtonModernController = dojo.declare(
-  "com.nuclearunicorn.game.ui.ButtonModernController",
-  ButtonController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-
-      result.simplePrices = true;
-      result.hasResourceHover = false;
-      result.tooltipName = false;
-      return result;
-    },
-
-    getFlavor: function (model) {
-      return undefined;
-    },
-
-    getEffects: function (model) {
-      return undefined;
-    },
-
-    getTotalEffects: function (model) {
-      return undefined;
-    },
-
-    getNextEffectValue: function (model, effectName) {
-      return undefined;
-    },
-
-    createPriceLineModel: function (model, price) {
-      return this._createPriceLineModel(price, model.simplePrices);
-    },
-
-    _createPriceLineModel: function (price, simplePrices, indent) {
-      var res = this.game.resPool.get(price.name);
-      var hasRes = res.value >= price.val;
-
-      var hasLimitIssue =
-        res.maxValue &&
-        ((price.val > res.maxValue && !indent) || price.baseVal > res.maxValue);
-      if (price.val == Infinity && !indent) {
-        hasLimitIssue = true; //The player can't have infinite of any resource.
-      }
-      var asterisk = hasLimitIssue ? "*" : ""; //mark limit issues with asterisk
-
-      var displayValue =
-        hasRes || simplePrices
-          ? this.game.getDisplayValueExt(price.val)
-          : this.game.getDisplayValueExt(res.value) +
-            " / " +
-            this.game.getDisplayValueExt(price.val) +
-            asterisk;
-      var resPerTick = this.game.getResourcePerTick(res.name, true);
-      var eta = 0;
-      if (!hasRes && resPerTick > 0 && !simplePrices) {
-        eta =
-          (price.val - res.value) /
-          (resPerTick * this.game.getTicksPerSecondUI());
-        if (eta >= 1) {
-          displayValue += " (" + this.game.toDisplaySeconds(eta) + ")";
-        }
-      }
-
-      if (!indent) {
-        indent = 0;
-      }
-
-      var result = {
-        title: res.title || res.name,
-        name: price.name,
-        val: price.val,
-        hasResources: hasRes,
-        displayValue: displayValue,
-        indent: indent,
-        eta: eta,
-        hasLimitIssue: hasLimitIssue,
-      };
-
-      //unroll prices to the raw resources
-      if (!hasRes && res.craftable && !simplePrices && res.name != "wood") {
-        var craft = this.game.workshop.getCraft(res.name);
-        var diff = price.val - res.value;
-        //Only unroll if we've unlocked the craft; don't unroll infinite prices
-        if (craft.unlocked && isFinite(diff)) {
-          var craftRatio = this.game.getResCraftRatio(res.name);
-          result.title = "+ " + result.title;
-          result.children = [];
-
-          var components = this.game.workshop.getCraftPrice(craft);
-          for (var j in components) {
-            // Round up to the nearest craftable amount
-            var val = Math.ceil((components[j].val * diff) / (1 + craftRatio));
-            var remainder = val % components[j].val;
-            if (remainder != 0 && isFinite(remainder)) {
-              val += components[j].val - remainder;
-            }
-
-            var comp = {
-              name: components[j].name,
-              val: val,
-              baseVal: components[j].val,
-            };
-
-            var compResult = this._createPriceLineModel(
-              comp,
-              simplePrices,
-              indent + 1,
-            );
-            result.children.push(compResult);
+        const components = this.game.workshop.getCraftPrice(craft);
+        for (const j in components) {
+          // Round up to the nearest craftable amount
+          let val = Math.ceil((components[j].val * diff) / (1 + craftRatio));
+          const remainder = val % components[j].val;
+          if (remainder != 0 && isFinite(remainder)) {
+            val += components[j].val - remainder;
           }
+
+          const comp = {
+            name: components[j].name,
+            val: val,
+            baseVal: components[j].val,
+          };
+
+          const compResult = this._createPriceLineModel(
+            comp,
+            simplePrices,
+            indent + 1,
+          );
+          result.children.push(compResult);
         }
       }
-      return result;
-    },
+    }
 
-    fetchExtendedModel: function (model) {
-      this.inherited(arguments);
-      model.flavor = this.getFlavor(model);
-      this.updateEffectModels(model);
-    },
+    return result;
+  }
 
-    updateEffectModels: function (model) {
-      var effectsList = this.getEffects(model);
-      model.effectModels = [];
-      if (!effectsList || Object.keys(effectsList).length === 0) {
-        return;
-      }
+  fetchExtendedModel(model) {
+    super.fetchExtendedModel(model);
+    model.flavor = this.getFlavor(model);
+    this.updateEffectModels(model);
+  }
 
-      //-----------------------------------------
-      var displayEffects = effectsList;
-      var isEffectMultiplierEnabled =
-        model.multiplyEffects && this.game.ui.isEffectMultiplierEnabled();
-      if (isEffectMultiplierEnabled) {
-        displayEffects = this.getTotalEffects(model) || effectsList;
-      }
-      for (var effectName in effectsList) {
-        var effectMeta = this.game.getEffectMeta(effectName);
-        var effectValue = displayEffects[effectName];
-        if (
-          !isEffectMultiplierEnabled &&
-          effectMeta.calculation !== "nonProportional"
-        ) {
-          var nextEffectValue = this.getNextEffectValue(model, effectName);
-          if (nextEffectValue) {
-            effectValue =
-              nextEffectValue * (model.metadata.on + 1) -
-              effectValue * model.metadata.on;
-          }
-        }
+  updateEffectModels(model) {
+    const effectsList = this.getEffects(model);
+    model.effectModels = [];
+    if (!effectsList || Object.keys(effectsList).length === 0) {
+      return;
+    }
 
-        var displayParams = this.game.getEffectDisplayParams(
-          effectName,
-          effectValue,
-          false /*showIfZero*/,
-        );
-        //The function might have returned null if this is the type of effect that's supposed to be hidden.
-        if (displayParams) {
-          model.effectModels.push(displayParams);
-        }
-      }
-    },
-
-    isPrecraftAvailable: function (model) {
-      for (var i in model.prices) {
-        var price = model.prices[i];
-        if (price.name == "wood") {
-          if (this.game.village.getKittens() == 0) {
-            //(We don't want any kittens starving to death.)
-            return true;
-          }
-          //Else, treat wood as non-craftable
-          continue;
-        }
-        if (price.name == "tears") {
-          return true;
-        }
-        var res = this.game.resPool.get(price.name);
-        if (res.craftable) {
-          return true;
-        }
-      }
-      return false;
-    },
-
-    //craftWood: also convert catnip into the wood shortfall (long-press precraft). Off by default
-    //since crafting wood while kittens are present risks catnip starvation.
-    precraft: function (model, craftWood) {
-      this.fetchExtendedModel(model);
-      for (var i in model.priceModels) {
-        var price = model.priceModels[i];
-        this._precraftRes(price, craftWood);
-      }
-    },
-
-    _precraftRes: function (price, craftWood) {
-      if (price.children) {
-        for (var i in price.children) {
-          this._precraftRes(price.children[i], craftWood);
-        }
-      }
-
-      var game = this.game;
-      if (game.resPool.isStorageLimited([price])) {
-        //Do not precraft if we cannot afford it anyways
-        return;
-      }
-      var res = game.resPool.get(price.name);
-      var amt = price.val - res.value;
-      if (amt <= 0) {
-        return;
-      }
-      if (res.name == "wood" && game.village.getKittens() > 0 && !craftWood) {
-        //Don't craft wood if we have kittens, as there's risk of causing starvation
-        return;
-      }
-      if (res.craftable && game.workshop.getCraft(res.name).unlocked) {
-        var baseAmt = amt / (1 + game.getResCraftRatio(res.name));
-        game.workshop.craft(
-          res.name,
-          baseAmt,
-          false /*no undo*/,
-          true /*force all*/,
-        );
-      }
+    //-----------------------------------------
+    let displayEffects = effectsList;
+    const isEffectMultiplierEnabled =
+      model.multiplyEffects && this.game.ui.isEffectMultiplierEnabled();
+    if (isEffectMultiplierEnabled) {
+      displayEffects = this.getTotalEffects(model) || effectsList;
+    }
+    for (const effectName in effectsList) {
+      const effectMeta = this.game.getEffectMeta(effectName);
+      let effectValue = displayEffects[effectName];
       if (
-        res.name == "tears" &&
-        game.religion.getHasUnlockedUnicornSacrifice()
+        !isEffectMultiplierEnabled &&
+        effectMeta.calculation !== "nonProportional"
       ) {
-        game.religion.sacrificeUnicornsToTarget(amt);
+        const nextEffectValue = this.getNextEffectValue(model, effectName);
+        if (nextEffectValue) {
+          effectValue =
+            nextEffectValue * (model.metadata.on + 1) -
+            effectValue * model.metadata.on;
+        }
       }
-    },
-    getName: function (model) {
-      if (this.controllerOpts.getName) {
-        return this.controllerOpts.getName.apply(this, arguments);
+
+      const displayParams = this.game.getEffectDisplayParams(
+        effectName,
+        effectValue,
+        false /*showIfZero*/,
+      );
+      //The function might have returned null if this is the type of effect that's supposed to be hidden.
+      if (displayParams) {
+        model.effectModels.push(displayParams);
       }
-      var name =
-        '<div class="label"><span class="label-content">' +
-        model.options.name +
-        "</span></div>";
-      return name;
-    },
-  },
+    }
+  }
+
+  isPrecraftAvailable(model) {
+    for (const i in model.prices) {
+      const price = model.prices[i];
+      if (price.name == "wood") {
+        if (this.game.village.getKittens() == 0) {
+          //(We don't want any kittens starving to death.)
+          return true;
+        }
+        //Else, treat wood as non-craftable
+        continue;
+      }
+      if (price.name == "tears") {
+        return true;
+      }
+      const res = this.game.resPool.get(price.name);
+      if (res.craftable) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  //craftWood: also convert catnip into the wood shortfall (long-press precraft). Off by default
+  //since crafting wood while kittens are present risks catnip starvation.
+  precraft(model, craftWood) {
+    this.fetchExtendedModel(model);
+    for (const i in model.priceModels) {
+      const price = model.priceModels[i];
+      this._precraftRes(price, craftWood);
+    }
+  }
+
+  _precraftRes(price, craftWood) {
+    if (price.children) {
+      for (const i in price.children) {
+        this._precraftRes(price.children[i], craftWood);
+      }
+    }
+
+    const game = this.game;
+    if (game.resPool.isStorageLimited([price])) {
+      //Do not precraft if we cannot afford it anyways
+      return;
+    }
+    const res = game.resPool.get(price.name);
+    const amt = price.val - res.value;
+    if (amt <= 0) {
+      return;
+    }
+    if (res.name == "wood" && game.village.getKittens() > 0 && !craftWood) {
+      //Don't craft wood if we have kittens, as there's risk of causing starvation
+      return;
+    }
+    if (res.craftable && game.workshop.getCraft(res.name).unlocked) {
+      const baseAmt = amt / (1 + game.getResCraftRatio(res.name));
+      game.workshop.craft(
+        res.name,
+        baseAmt,
+        false /*no undo*/,
+        true /*force all*/,
+      );
+    }
+    if (res.name == "tears" && game.religion.getHasUnlockedUnicornSacrifice()) {
+      game.religion.sacrificeUnicornsToTarget(amt);
+    }
+  }
+
+  getName(model) {
+    if (this.controllerOpts.getName) {
+      return this.controllerOpts.getName.apply(this, arguments);
+    }
+    const name =
+      '<div class="label"><span class="label-content">' +
+      model.options.name +
+      "</span></div>";
+    return name;
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.ButtonModernController",
+  ButtonModernController,
 );
 
 var ButtonModernHelper = {
@@ -1932,716 +1923,755 @@ var ButtonModernHelper = {
  * Restyled button with slightly more sophisticated tooltip mechanism
  */
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.ButtonModern",
-  com.nuclearunicorn.game.ui.Button,
-  {
-    afterRender: function () {
-      dojo.addClass(this.domNode, "modern");
+class ButtonModern extends com.nuclearunicorn.game.ui.Button {
+  afterRender() {
+    dojo.addClass(this.domNode, "modern");
 
-      this.renderLinks();
-      this.attachTooltip(
-        dojo.partial(this.getTooltipHTML(), this.controller, this.model),
+    this.renderLinks();
+    this.attachTooltip(
+      dojo.partial(this.getTooltipHTML(), this.controller, this.model),
+    );
+
+    // no old title for modern buttons :V
+    this.buttonContent.title = "";
+
+    if (this.model.hasResourceHover) {
+      dojo.connect(
+        this.domNode,
+        "onmouseover",
+        this,
+        dojo.hitch(this, function () {
+          this.game.setSelectedObject(this.getSelectedObject(), this.domNode);
+        }),
       );
-
-      this.buttonContent.title = ""; //no old title for modern buttons :V
-
-      if (this.model.hasResourceHover) {
-        dojo.connect(
-          this.domNode,
-          "onmouseover",
-          this,
-          dojo.hitch(this, function () {
-            this.game.setSelectedObject(this.getSelectedObject(), this.domNode);
-          }),
-        );
-        dojo.connect(
-          this.domNode,
-          "onmouseout",
-          this,
-          dojo.hitch(this, function () {
-            this.game.clearSelectedObject();
-          }),
-        );
-      }
-    },
-
-    getTooltipHTML: function () {
-      return ButtonModernHelper.getTooltipHTML;
-    },
-
-    attachTooltip: function (htmlProvider) {
-      var container = this.domNode;
-
-      UIUtils.attachTooltip(this.game, container, 0, 300, htmlProvider);
-    },
-
-    updateTooltip: function (container, tooltip, htmlProvider) {
-      tooltip.innerHTML = dojo.hitch(this, htmlProvider)();
-    },
-
-    renderLinks: function () {
-      //do nothing, implement me
-    },
-
-    updateLink: function (buttonLink, modelLink) {
-      if (buttonLink) {
-        if (!modelLink) {
-          //This only ever happens if I mess around with console commands
-          dojo.destroy(buttonLink.link);
-          return;
-        }
-        buttonLink.link.textContent = modelLink.title;
-        if (modelLink.cssClass) {
-          buttonLink.link.className = modelLink.cssClass;
-        }
-        if (modelLink.tooltip) {
-          buttonLink.link.title = modelLink.tooltip;
-        }
-        dojo.style(
-          buttonLink.link,
-          "display",
-          modelLink.visible === undefined || modelLink.visible ? "" : "none",
-        );
-      }
-    },
-
-    getSelectedObject: function () {
-      return this.model;
-    },
-  },
-);
-
-var BuildingBtnController = dojo.declare(
-  "com.nuclearunicorn.game.ui.BuildingBtnController",
-  ButtonModernController,
-  {
-    initModel: function (options) {
-      var model = this.inherited("initModel", arguments);
-      model.metadata = this.getMetadata(model);
-      return model;
-    },
-
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      model.hasSellLink = this.hasSellLink(model);
-      model.showSellLink =
-        model.metadata && model.metadata.val && model.hasSellLink;
-      var self = this;
-      if (typeof model.metadata.togglableOnOff != "undefined") {
-        model.togglableOnOffLink = {
-          title: model.metadata.on ? $I("btn.on.minor") : $I("btn.off.minor"),
-          tooltip: model.metadata.on
-            ? $I("btn.on.tooltip")
-            : $I("btn.off.tooltip"),
-          cssClass: model.metadata.on ? "bld-on" : "bld-off",
-          //reserved for mobile
-          //if you remove it one more time I will find where you live
-          enabled: model.metadata.val > 0,
-          handler: function (btn) {
-            self.handleTogglableOnOffClick(model);
-          },
-        };
-      }
-      if (
-        typeof model.metadata.isAutomationEnabled == "boolean" ||
-        (model.metadata.stages &&
-          typeof model.metaAccessor.meta.isAutomationEnabled == "boolean") //stage hack
-      ) {
-        model.toggleAutomationLink = {
-          title: model.metadata.isAutomationEnabled ? "A" : "*",
-          tooltip: model.metadata.isAutomationEnabled
-            ? $I("btn.aon.tooltip")
-            : $I("btn.aoff.tooltip"),
-          //reserved for mobile
-          //if you remove it one more time I will find where you live
-          enabled: model.metadata.val > 0,
-          cssClass: model.metadata.isAutomationEnabled ? "auto-on" : "auto-off",
-          handler: function (btn) {
-            self.handleToggleAutomationLinkClick(model);
-          },
-        };
-      }
-      model.togglable = model.metadata.togglable;
-      if (typeof model.metadata.on != "undefined") {
-        model.on = model.metadata.on;
-      }
-      model.hasResourceHover = true;
-      return model;
-    },
-
-    getMetadata: function (model) {
-      if (model.options.building) {
-        var meta = this.game.bld.get(model.options.building);
-        return meta;
-      }
-      return null;
-    },
-
-    getEffects: function (model) {
-      return model.metadata.effects;
-    },
-
-    getTotalEffects: function (model) {
-      return model.metadata.totalEffectsCached;
-    },
-
-    getNextEffectValue: function (model, effectName) {
-      var underlying = model.metadata;
-      if (!underlying.updateEffects) {
-        return undefined;
-      }
-
-      underlying.on++;
-      underlying.updateEffects(underlying, this.game);
-      this.game.calendar.cycleEffectsBasics(
-        underlying.effects,
-        underlying.name,
+      dojo.connect(
+        this.domNode,
+        "onmouseout",
+        this,
+        dojo.hitch(this, function () {
+          this.game.clearSelectedObject();
+        }),
       );
-      var nextEffectValue = underlying.effects[effectName];
-      underlying.on--;
-      underlying.updateEffects(underlying, this.game);
-      this.game.calendar.cycleEffectsBasics(
-        underlying.effects,
-        underlying.name,
+    }
+  }
+
+  getTooltipHTML() {
+    return ButtonModernHelper.getTooltipHTML;
+  }
+
+  attachTooltip(htmlProvider) {
+    const container = this.domNode;
+
+    UIUtils.attachTooltip(this.game, container, 0, 300, htmlProvider);
+  }
+
+  updateTooltip(container, tooltip, htmlProvider) {
+    tooltip.innerHTML = dojo.hitch(this, htmlProvider)();
+  }
+
+  renderLinks() {
+    //do nothing, implement me
+  }
+
+  updateLink(buttonLink, modelLink) {
+    if (buttonLink) {
+      if (!modelLink) {
+        // This only ever happens if I mess around with console commands
+        dojo.destroy(buttonLink.link);
+        return;
+      }
+      buttonLink.link.textContent = modelLink.title;
+      if (modelLink.cssClass) {
+        buttonLink.link.className = modelLink.cssClass;
+      }
+      if (modelLink.tooltip) {
+        buttonLink.link.title = modelLink.tooltip;
+      }
+      dojo.style(
+        buttonLink.link,
+        "display",
+        modelLink.visible === undefined || modelLink.visible ? "" : "none",
       );
-      return nextEffectValue;
-    },
+    }
+  }
 
-    getDescription: function (model) {
-      var description = model.metadata.description;
-      return typeof description != "undefined" ? description : "";
-    },
+  getSelectedObject() {
+    return this.model;
+  }
+}
 
-    getFlavor: function (model) {
-      var flavor = model.metadata.flavor;
-      return typeof flavor != "undefined" ? flavor : "";
-    },
+registerClass("com.nuclearunicorn.game.ui.ButtonModern", ButtonModern);
 
-    hasSellLink: function (model) {
-      return false;
-    },
+class BuildingBtnController extends ButtonModernController {
+  initModel(options) {
+    const model = super.initModel(options);
+    model.metadata = this.getMetadata(model);
+    return model;
+  }
 
-    //Called whenever we turn the building on or off.
-    //The function was previously empty, so I repurposed it for possible non-proportional calculations.
-    metadataHasChanged: function (model) {
-      var meta = model.metadata;
-      if (meta.calculateEffects) {
-        meta.calculateEffects(meta, this.game);
-        this.game.calendar.cycleEffectsBasics(meta.effects, meta.name); //(Only relevant for space buildings)
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.hasSellLink = this.hasSellLink(model);
+    model.showSellLink =
+      model.metadata && model.metadata.val && model.hasSellLink;
+    const self = this;
+    if (typeof model.metadata.togglableOnOff != "undefined") {
+      model.togglableOnOffLink = {
+        title: model.metadata.on ? $I("btn.on.minor") : $I("btn.off.minor"),
+        tooltip: model.metadata.on
+          ? $I("btn.on.tooltip")
+          : $I("btn.off.tooltip"),
+        cssClass: model.metadata.on ? "bld-on" : "bld-off",
+        //reserved for mobile
+        //if you remove it one more time I will find where you live
+        enabled: model.metadata.val > 0,
+        handler: function (_btn) {
+          self.handleTogglableOnOffClick(model);
+        },
+      };
+    }
+
+    if (
+      typeof model.metadata.isAutomationEnabled == "boolean" ||
+      // stage hack
+      (model.metadata.stages &&
+        typeof model.metaAccessor.meta.isAutomationEnabled == "boolean")
+    ) {
+      model.toggleAutomationLink = {
+        title: model.metadata.isAutomationEnabled ? "A" : "*",
+        tooltip: model.metadata.isAutomationEnabled
+          ? $I("btn.aon.tooltip")
+          : $I("btn.aoff.tooltip"),
+        // reserved for mobile
+        // if you remove it one more time I will find where you live
+        enabled: model.metadata.val > 0,
+        cssClass: model.metadata.isAutomationEnabled ? "auto-on" : "auto-off",
+        handler: function (_btn) {
+          self.handleToggleAutomationLinkClick(model);
+        },
+      };
+    }
+    model.togglable = model.metadata.togglable;
+    if (typeof model.metadata.on != "undefined") {
+      model.on = model.metadata.on;
+    }
+    model.hasResourceHover = true;
+    return model;
+  }
+
+  getMetadata(model) {
+    if (model.options.building) {
+      const meta = this.game.bld.get(model.options.building);
+      return meta;
+    }
+    return null;
+  }
+
+  getEffects(model) {
+    return model.metadata.effects;
+  }
+
+  getTotalEffects(model) {
+    return model.metadata.totalEffectsCached;
+  }
+
+  getNextEffectValue(model, effectName) {
+    const underlying = model.metadata;
+    if (!underlying.updateEffects) {
+      return undefined;
+    }
+
+    underlying.on++;
+    underlying.updateEffects(underlying, this.game);
+    this.game.calendar.cycleEffectsBasics(underlying.effects, underlying.name);
+    const nextEffectValue = underlying.effects[effectName];
+    underlying.on--;
+    underlying.updateEffects(underlying, this.game);
+    this.game.calendar.cycleEffectsBasics(underlying.effects, underlying.name);
+    return nextEffectValue;
+  }
+
+  getDescription(model) {
+    const description = model.metadata.description;
+    return typeof description != "undefined" ? description : "";
+  }
+
+  getFlavor(model) {
+    const flavor = model.metadata.flavor;
+    return typeof flavor != "undefined" ? flavor : "";
+  }
+
+  hasSellLink(_model) {
+    return false;
+  }
+
+  // Called whenever we turn the building on or off.
+  // The function was previously empty, so I repurposed it for possible non-proportional calculations.
+  metadataHasChanged(model) {
+    const meta = model.metadata;
+    if (meta.calculateEffects) {
+      meta.calculateEffects(meta, this.game);
+      this.game.calendar.cycleEffectsBasics(meta.effects, meta.name); //(Only relevant for space buildings)
+    }
+  }
+
+  off(model, amt) {
+    amt = amt || 1;
+
+    const building = model.metadata;
+    if (amt > building.on) {
+      amt = building.on;
+    }
+
+    if (building.on >= amt) {
+      building.on -= amt;
+      if (building.stages) {
+        model.metaAccessor.meta.on -= amt; //stage hack
       }
-    },
-
-    off: function (model, amt) {
-      amt = amt || 1;
-
-      var building = model.metadata;
-      if (amt > building.on) {
-        amt = building.on;
-      }
-
-      if (building.on >= amt) {
-        building.on -= amt;
-        if (building.stages) {
-          model.metaAccessor.meta.on -= amt; //stage hack
-        }
-        this.metadataHasChanged(model);
-        this.game.upgrade(building.upgrades);
-      }
-    },
-
-    offAll: function (model) {
-      var building = model.metadata;
-      if (building.on) {
-        building.on = 0;
-        if (building.stages) {
-          model.metaAccessor.meta.on = 0; //stage hack
-        }
-        this.metadataHasChanged(model);
-        this.game.upgrade(building.upgrades);
-      }
-    },
-
-    on: function (model, amt) {
-      amt = amt || 1;
-
-      var building = model.metadata;
-      if (amt > building.val - building.on) {
-        amt = building.val - building.on;
-      }
-
-      if (building.on + amt <= building.val) {
-        building.on += amt;
-        if (building.stages) {
-          model.metaAccessor.meta.on += amt; //stage hack
-        }
-        this.metadataHasChanged(model);
-        this.game.upgrade(building.upgrades);
-      }
-    },
-
-    onAll: function (model) {
-      var building = model.metadata;
-      if (building.on < building.val) {
-        building.on = building.val;
-        if (building.stages) {
-          model.metaAccessor.meta.on = building.val; //stage hack
-        }
-        this.metadataHasChanged(model);
-        this.game.upgrade(building.upgrades);
-      }
-    },
-
-    /**
-     * Returns the number of buildings sold.
-     */
-    sell: function (event, model) {
-      var building = model.metadata;
-
-      // Allow buildings to override sell button with custom actions
-      // But, proceed with normal action as well if true returned.
-      if (building.canSell) {
-        if (!building.canSell(building, this.game)) {
-          return 0;
-        }
-      }
-
-      var start = building.val;
-      var end = building.val - 1;
-      if (event.ctrlKey || event.metaKey /*osx tears*/) {
-        end = Math.max(0, building.val - (this.game.opts.batchSize || 10));
-      }
-      if (end > 0 && event && event.shiftKey) {
-        //no need to confirm if selling just 1
-        end = 0;
-        if (this.game.opts.noConfirm) {
-          this.sellInternal(model, end, true /*requireSellLink*/);
-          return start;
-        } else {
-          var self = this;
-          var amtSold = 0;
-          this.game.ui.confirm(
-            $("sell.all.confirmation.title"),
-            $I("sell.all.confirmation.msg"),
-            function () {
-              amtSold = self.sellInternal(model, end, true /*requireSellLink*/);
-            },
-          );
-          return amtSold;
-        }
-      } else if (end >= 0) {
-        return this.sellInternal(model, end, true /*requireSellLink*/);
-      }
-    },
-
-    /**
-     * Performs the game-logic of selling a building.
-     * @param model	Object representing the building to be sold.
-     * @param end		Number representing when to stop selling the building.  Expected to be a nonnegative integer.
-     * @param requireSellLink	Boolean.  If true, in between each iteration we check to see if the building has a sell link.
-     * 						If the building doesn't have the sell link, we stop selling at that point.
-     * 						Note that in order to have a sell link, game.opts.hideSell must be false.
-     * 						If this parameter is false, we don't perform such a check & keep selling until we reach end.
-     * 						This feature exists so that Order of the Sun upgrades can have additional requirements
-     * 						for when they can be sold, but also so that those requirements can be bypassed
-     * 						for purposes such as the implementation of the undo feature.
-     * @return The number of buildings actually sold.
-     */
-    sellInternal: function (model, end, requireSellLink) {
-      //Check input parameters for validity.
-      if (typeof requireSellLink !== "boolean") {
-        console.warn(
-          'Boolean parameter "requireSellLink" was not specified, defaulting to false.',
-        );
-        requireSellLink = false;
-      }
-
-      var counter = 0;
-      var building = model.metadata;
-      while (building.val > end) {
-        this.decrementValue(model);
-        counter += 1;
-
-        model.prices = this.getPrices(model);
-        this.refund(model);
-
-        if (requireSellLink && !this.hasSellLink(model)) {
-          //religion upgrades can't sell past 1
-          break;
-        }
-      }
-
       this.metadataHasChanged(model);
       this.game.upgrade(building.upgrades);
-      this.game.render();
-      return counter;
-    },
+    }
+  }
 
-    decrementValue: function (model) {
-      var building = model.metadata;
-      if (building) {
-        building.val--;
+  offAll(model) {
+    const building = model.metadata;
+    if (building.on) {
+      building.on = 0;
+      if (building.stages) {
+        model.metaAccessor.meta.on = 0; //stage hack
       }
-      if (building.on > building.val) {
-        building.on = building.val;
-      }
-    },
-
-    updateVisible: function (model) {
-      model.visible = model.metadata.unlocked || this.game.devMode;
-    },
-
-    handleTogglableOnOffClick: function (model) {
-      var building = model.metadata;
-
-      building.on = building.on ? 0 : building.val; //legacy safe switch
+      this.metadataHasChanged(model);
       this.game.upgrade(building.upgrades);
-    },
+    }
+  }
 
-    handleToggleAutomationLinkClick: function (model) {
-      var building = model.metadata;
-      building.isAutomationEnabled = !building.isAutomationEnabled;
-      this.game.upgrade({ buildings: [building.name] });
-    },
-  },
+  on(model, amt) {
+    amt = amt || 1;
+
+    const building = model.metadata;
+    if (amt > building.val - building.on) {
+      amt = building.val - building.on;
+    }
+
+    if (building.on + amt <= building.val) {
+      building.on += amt;
+      if (building.stages) {
+        model.metaAccessor.meta.on += amt; //stage hack
+      }
+      this.metadataHasChanged(model);
+      this.game.upgrade(building.upgrades);
+    }
+  }
+
+  onAll(model) {
+    const building = model.metadata;
+    if (building.on < building.val) {
+      building.on = building.val;
+      if (building.stages) {
+        model.metaAccessor.meta.on = building.val; //stage hack
+      }
+      this.metadataHasChanged(model);
+      this.game.upgrade(building.upgrades);
+    }
+  }
+
+  /**
+   * Returns the number of buildings sold.
+   */
+  sell(event, model) {
+    const building = model.metadata;
+
+    // Allow buildings to override sell button with custom actions
+    // But, proceed with normal action as well if true returned.
+    if (building.canSell) {
+      if (!building.canSell(building, this.game)) {
+        return 0;
+      }
+    }
+
+    const start = building.val;
+    let end = building.val - 1;
+    if (event.ctrlKey || event.metaKey /*osx tears*/) {
+      end = Math.max(0, building.val - (this.game.opts.batchSize || 10));
+    }
+    if (end > 0 && event && event.shiftKey) {
+      //no need to confirm if selling just 1
+      end = 0;
+      if (this.game.opts.noConfirm) {
+        this.sellInternal(model, end, true /*requireSellLink*/);
+        return start;
+      } else {
+        const self = this;
+        let amtSold = 0;
+        this.game.ui.confirm(
+          $("sell.all.confirmation.title"),
+          $I("sell.all.confirmation.msg"),
+          function () {
+            amtSold = self.sellInternal(model, end, true /*requireSellLink*/);
+          },
+        );
+        return amtSold;
+      }
+    } else if (end >= 0) {
+      return this.sellInternal(model, end, true /*requireSellLink*/);
+    }
+  }
+
+  /**
+   * Performs the game-logic of selling a building.
+   * @param model	Object representing the building to be sold.
+   * @param end		Number representing when to stop selling the building.  Expected to be a nonnegative integer.
+   * @param requireSellLink	Boolean.  If true, in between each iteration we check to see if the building has a sell link.
+   * 					If the building doesn't have the sell link, we stop selling at that point.
+   * 					Note that in order to have a sell link, game.opts.hideSell must be false.
+   * 					If this parameter is false, we don't perform such a check & keep selling until we reach end.
+   * 					This feature exists so that Order of the Sun upgrades can have additional requirements
+   * 					for when they can be sold, but also so that those requirements can be bypassed
+   * 					for purposes such as the implementation of the undo feature.
+   * @return The number of buildings actually sold.
+   */
+  sellInternal(model, end, requireSellLink) {
+    //Check input parameters for validity.
+    if (typeof requireSellLink !== "boolean") {
+      console.warn(
+        'Boolean parameter "requireSellLink" was not specified, defaulting to false.',
+      );
+      requireSellLink = false;
+    }
+
+    let counter = 0;
+    const building = model.metadata;
+    while (building.val > end) {
+      this.decrementValue(model);
+      counter += 1;
+
+      model.prices = this.getPrices(model);
+      this.refund(model);
+
+      if (requireSellLink && !this.hasSellLink(model)) {
+        //religion upgrades can't sell past 1
+        break;
+      }
+    }
+
+    this.metadataHasChanged(model);
+    this.game.upgrade(building.upgrades);
+    this.game.render();
+    return counter;
+  }
+
+  decrementValue(model) {
+    const building = model.metadata;
+    if (building) {
+      building.val--;
+    }
+    if (building.on > building.val) {
+      building.on = building.val;
+    }
+  }
+
+  updateVisible(model) {
+    model.visible = model.metadata.unlocked || this.game.devMode;
+  }
+
+  handleTogglableOnOffClick(model) {
+    const building = model.metadata;
+
+    building.on = building.on ? 0 : building.val; //legacy safe switch
+    this.game.upgrade(building.upgrades);
+  }
+
+  handleToggleAutomationLinkClick(model) {
+    const building = model.metadata;
+    building.isAutomationEnabled = !building.isAutomationEnabled;
+    this.game.upgrade({ buildings: [building.name] });
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.BuildingBtnController",
+  BuildingBtnController,
 );
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.BuildingBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    sellHref: null,
-    toggleHref: null,
+class BuildingBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  constructor(...args) {
+    super(...args);
 
-    /**
-     * Render button links like off/on and sell
-     */
-    renderLinks: function () {
-      var building = this.model.metadata;
+    this.sellHref = null;
+    this.toggleHref = null;
+  }
 
-      //var sellLinkAdded = false;
-      if (this.model.showSellLink) {
-        if (!this.sellHref) {
-          this.sellHref = this.addLink(
-            {
-              title: $I("btn.sell.minor"),
-              handler: function (event) {
-                this.sell(event);
-              },
+  // Render button links like off/on and sell
+  renderLinks() {
+    const building = this.model.metadata;
+
+    //var sellLinkAdded = false;
+    if (this.model.showSellLink) {
+      if (!this.sellHref) {
+        this.sellHref = this.addLink(
+          {
+            title: $I("btn.sell.minor"),
+            handler: function (event) {
+              this.sell(event);
             },
-            dojo.partial(
-              ButtonModernHelper.getSellTooltip,
-              this.game,
-              this.model,
-            ),
-          );
-          //var sellLinkAdded = true;
-          dojo.addClass(this.domNode, "hasSellLink");
-        }
+          },
+          dojo.partial(
+            ButtonModernHelper.getSellTooltip,
+            this.game,
+            this.model,
+          ),
+        );
+        //var sellLinkAdded = true;
+        dojo.addClass(this.domNode, "hasSellLink");
+      }
+    }
+
+    //--------------- style -------------
+    if (
+      (building.val > 9 || building.name.length > 10) &&
+      this.model.hasSellLink
+    ) {
+      // Steamworks and accelerator specifically can be too large
+      // when sell button is on (tested to support max 99 bld count)
+      dojo.addClass(this.domNode, "small-text");
+    }
+
+    //--------------- toggle ------------
+    if (typeof this.model.togglable != "undefined" && this.model.togglable) {
+      this.remove = this.addLinkList([
+        {
+          id: "off1",
+          title: "-",
+          handler: function () {
+            this.controller.off(this.model);
+          },
+        },
+        {
+          id: "off25",
+          title: "-25",
+          handler: function () {
+            this.controller.off(this.model, 25);
+          },
+        },
+        {
+          id: "offAll",
+          title: "-" + $I("btn.all.minor"),
+          handler: function () {
+            this.controller.offAll(this.model);
+          },
+        },
+      ]);
+
+      this.add = this.addLinkList([
+        {
+          id: "add1",
+          title: "+",
+          handler: function () {
+            this.controller.on(this.model);
+          },
+        },
+        {
+          id: "add25",
+          title: "+25",
+          handler: function () {
+            this.controller.on(this.model, 25);
+          },
+        },
+        {
+          id: "add",
+          title: "+" + $I("btn.all.minor"),
+          handler: function () {
+            this.controller.onAll(this.model);
+          },
+        },
+      ]);
+    }
+
+    if (this.model.togglableOnOffLink) {
+      this.toggle = this.addLink(this.model.togglableOnOffLink);
+    }
+
+    if (this.model.toggleAutomationLink) {
+      this.toggleAutomation = this.addLink(this.model.toggleAutomationLink);
+    }
+  }
+
+  sell(event) {
+    this.controller.sell(event, this.model);
+  }
+
+  update() {
+    super.update();
+
+    // we are calling update before render, panic flee
+    if (!this.buttonContent) {
+      return;
+    }
+
+    const building = this.model.metadata;
+    if (!building) {
+      // Everything else we want to do here depends on the building property.
+      // If we don't have that, then skip
+      return;
+    }
+    if (building.val) {
+      // -------------- sell ----------------
+      if (this.sellHref) {
+        dojo.style(
+          this.sellHref.link,
+          "display",
+          building.val > 0 ? "" : "none",
+        );
       }
 
       //--------------- style -------------
-      if (
-        (building.val > 9 || building.name.length > 10) &&
-        this.model.hasSellLink
-      ) {
-        //Steamworks and accelerator specifically can be too large when sell button is on
-        //(tested to support max 99 bld count)
-        dojo.addClass(this.domNode, "small-text");
+      if (building.val > 9) {
+        dojo.style(this.domNode, "font-size", "90%");
+      }
+
+      if (this.toggle || this.remove || this.add) {
+        dojo.removeClass(this.domNode, "bldEnabled");
+        dojo.removeClass(this.domNode, "bldlackResConvert");
+        if (building.lackResConvert) {
+          dojo.toggleClass(this.domNode, "bldlackResConvert", building.on > 0);
+        } else {
+          dojo.toggleClass(this.domNode, "bldEnabled", building.on > 0);
+        }
       }
 
       //--------------- toggle ------------
-      if (typeof this.model.togglable != "undefined" && this.model.togglable) {
-        this.remove = this.addLinkList([
-          {
-            id: "off1",
-            title: "-",
-            handler: function () {
-              this.controller.off(this.model);
-            },
-          },
-          {
-            id: "off25",
-            title: "-25",
-            handler: function () {
-              this.controller.off(this.model, 25);
-            },
-          },
-          {
-            id: "offAll",
-            title: "-" + $I("btn.all.minor"),
-            handler: function () {
-              this.controller.offAll(this.model);
-            },
-          },
-        ]);
-
-        this.add = this.addLinkList([
-          {
-            id: "add1",
-            title: "+",
-            handler: function () {
-              this.controller.on(this.model);
-            },
-          },
-          {
-            id: "add25",
-            title: "+25",
-            handler: function () {
-              this.controller.on(this.model, 25);
-            },
-          },
-          {
-            id: "add",
-            title: "+" + $I("btn.all.minor"),
-            handler: function () {
-              this.controller.onAll(this.model);
-            },
-          },
-        ]);
-      }
-
-      if (this.model.togglableOnOffLink) {
-        this.toggle = this.addLink(this.model.togglableOnOffLink);
-      }
-
-      if (this.model.toggleAutomationLink) {
-        this.toggleAutomation = this.addLink(this.model.toggleAutomationLink);
-      }
-    },
-
-    sell: function (event) {
-      this.controller.sell(event, this.model);
-    },
-
-    update: function () {
-      this.inherited(arguments);
-
-      //we are calling update before render, panic flee
-      if (!this.buttonContent) {
-        return;
-      }
-
-      var building = this.model.metadata;
-      if (!building) {
-        //Everything else we want to do here depends on the building property.
-        //If we don't have that, then skip
-        return;
-      }
-      if (building.val) {
-        // -------------- sell ----------------
-        if (this.sellHref) {
-          dojo.style(
-            this.sellHref.link,
-            "display",
-            building.val > 0 ? "" : "none",
-          );
-        }
-
-        //--------------- style -------------
-        if (building.val > 9) {
-          dojo.style(this.domNode, "font-size", "90%");
-        }
-
-        if (this.toggle || this.remove || this.add) {
-          dojo.removeClass(this.domNode, "bldEnabled");
-          dojo.removeClass(this.domNode, "bldlackResConvert");
-          if (building.lackResConvert) {
-            dojo.toggleClass(
-              this.domNode,
-              "bldlackResConvert",
-              building.on > 0,
-            );
-          } else {
-            dojo.toggleClass(this.domNode, "bldEnabled", building.on > 0);
-          }
-        }
-
-        //--------------- toggle ------------
-        if (this.add) {
-          dojo.toggleClass(
-            this.add["add1"].link,
-            "enabled",
-            building.on < building.val,
-          );
-        }
-        this.updateLink(this.toggle, this.model.togglableOnOffLink);
-      }
-      //Update this specific link even if there are 0 of the building in question:
-      this.updateLink(this.toggleAutomation, this.model.toggleAutomationLink);
-    },
-  },
-);
-
-dojo.declare(
-  "com.nuclearunicorn.game.ui.BuildingStackableBtnController",
-  BuildingBtnController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.simplePrices = false;
-      result.multiplyEffects = true;
-      return result;
-    },
-
-    getName: function (model) {
-      var meta = model.metadata;
-
-      var label =
-        '<div class="label"><span class="label-content">' +
-        meta.label +
-        "</span></div>";
-
-      var amtClass = "amt";
-      if (meta.val >= 10000) {
-        amtClass = "amt small";
-      }
-
-      if (!meta.val) {
-        return label;
-      } else if (meta.noStackable) {
-        return label + "<div>" + $I("btn.complete") + "</div>";
-      } else if (meta.togglableOnOff) {
-        return label + '<div class="amt">(' + meta.val + ")</div>";
-      } else if (meta.togglable && meta.on != meta.val) {
-        //do not display redundand 1000/1000 to save real estate
-        return (
-          label +
-          '<div class="' +
-          amtClass +
-          '">(' +
-          meta.on +
-          "/" +
-          meta.val +
-          ")</div>"
+      if (this.add) {
+        dojo.toggleClass(
+          this.add["add1"].link,
+          "enabled",
+          building.on < building.val,
         );
-      } else {
-        return label + '<div class="amt">(' + meta.on + ")</div>";
       }
-    },
+      this.updateLink(this.toggle, this.model.togglableOnOffLink);
+    }
+    // Update this specific link even if there are 0 of the building in question:
+    this.updateLink(this.toggleAutomation, this.model.toggleAutomationLink);
+  }
+}
 
-    getPrices: function (model) {
-      var meta = model.metadata;
-      var ratio = meta.priceRatio || 1;
-      var prices = [];
-      var pricesDiscount = this.game.getLimitedDR(
-        this.game.getEffect(meta.name + "CostReduction"),
-        1,
+registerClass("com.nuclearunicorn.game.ui.BuildingBtn", BuildingBtn);
+
+class BuildingStackableBtnController extends BuildingBtnController {
+  defaults() {
+    const result = super.defaults();
+    result.simplePrices = false;
+    result.multiplyEffects = true;
+    return result;
+  }
+
+  getName(model) {
+    const meta = model.metadata;
+
+    const label =
+      '<div class="label"><span class="label-content">' +
+      meta.label +
+      "</span></div>";
+
+    let amtClass = "amt";
+    if (meta.val >= 10000) {
+      amtClass = "amt small";
+    }
+
+    if (!meta.val) {
+      return label;
+    } else if (meta.noStackable) {
+      return label + "<div>" + $I("btn.complete") + "</div>";
+    } else if (meta.togglableOnOff) {
+      return label + '<div class="amt">(' + meta.val + ")</div>";
+    } else if (meta.togglable && meta.on != meta.val) {
+      //do not display redundand 1000/1000 to save real estate
+      return (
+        label +
+        '<div class="' +
+        amtClass +
+        '">(' +
+        meta.on +
+        "/" +
+        meta.val +
+        ")</div>"
       );
-      var priceModifier = 1 - pricesDiscount;
+    } else {
+      return label + '<div class="amt">(' + meta.on + ")</div>";
+    }
+  }
 
-      if (meta.priceRules) {
-        for (var i = 0; i < meta.prices.length; i++) {
-          var resPriceDiscount = this.game.getEffect(
-            meta.prices[i].name + "CostReduction",
-          );
-          resPriceDiscount = this.game.getLimitedDR(resPriceDiscount, 1);
-          var resPriceModifier = 1 - resPriceDiscount;
-          var resourcePriceRatio = meta.prices[i].priceRatio || ratio;
-          prices.push({
-            val:
-              meta.prices[i].val *
-              Math.pow(resourcePriceRatio, meta.val) *
-              resPriceModifier *
-              priceModifier,
-            name: meta.prices[i].name,
-          });
-        }
-        return prices;
-      }
-      for (var i = 0; i < meta.prices.length; i++) {
-        var resPriceDiscount = this.game.getEffect(
+  getPrices(model) {
+    const meta = model.metadata;
+    const ratio = meta.priceRatio || 1;
+    const prices = [];
+    const pricesDiscount = this.game.getLimitedDR(
+      this.game.getEffect(meta.name + "CostReduction"),
+      1,
+    );
+    const priceModifier = 1 - pricesDiscount;
+
+    if (meta.priceRules) {
+      for (let i = 0; i < meta.prices.length; i++) {
+        let resPriceDiscount = this.game.getEffect(
           meta.prices[i].name + "CostReduction",
         );
         resPriceDiscount = this.game.getLimitedDR(resPriceDiscount, 1);
-        var resPriceModifier = 1 - resPriceDiscount;
+        const resPriceModifier = 1 - resPriceDiscount;
+        const resourcePriceRatio = meta.prices[i].priceRatio || ratio;
         prices.push({
           val:
             meta.prices[i].val *
-            Math.pow(ratio, meta.val) *
+            Math.pow(resourcePriceRatio, meta.val) *
             resPriceModifier *
             priceModifier,
           name: meta.prices[i].name,
         });
       }
       return prices;
-    },
+    }
+    for (let i = 0; i < meta.prices.length; i++) {
+      let resPriceDiscount = this.game.getEffect(
+        meta.prices[i].name + "CostReduction",
+      );
+      resPriceDiscount = this.game.getLimitedDR(resPriceDiscount, 1);
+      const resPriceModifier = 1 - resPriceDiscount;
+      prices.push({
+        val:
+          meta.prices[i].val *
+          Math.pow(ratio, meta.val) *
+          resPriceModifier *
+          priceModifier,
+        name: meta.prices[i].name,
+      });
+    }
+    return prices;
+  }
 
-    updateEnabled: function (model) {
-      this.inherited(arguments);
-      var meta = model.metadata;
-      // Beginning with exceptions
+  updateEnabled(model) {
+    super.updateEnabled(model);
+    const meta = model.metadata;
+    // Beginning with exceptions
+    if (typeof meta.limitBuild == "number" && meta.limitBuild <= meta.val) {
+      model.enabled = false;
+    } else if (!meta.on || (meta.on && !meta.noStackable)) {
+      // do nothing
+    } else if (meta.on && meta.noStackable) {
+      model.enabled = false;
+    }
+  }
+
+  /**
+   * @returns BuyResultOperation
+   *
+   * where BuyResultOperation is {
+   * 	itemBought: boolean
+   *  reason: string
+   *  def?: Thenable<BuyResultOperation>
+   * }
+   *
+   * buyItem will return {reason: "require-confirmation"} and a deferred object that will be resolved when user confirms the choice
+   * def objects can chain
+   */
+
+  buyItem(model, event, buyType) {
+    if (this.game.isReadOnly()) {
+      return {
+        itemBought: false,
+        reason: "read-only",
+      };
+    }
+    if (event && event.shiftKey) {
+      buyType = "all";
+    }
+
+    const isInDevMode = this.game.devMode;
+    if (!this.hasResources(model) && !isInDevMode) {
+      return {
+        itemBought: false,
+        reason: "cannot-afford",
+      };
+    }
+    if (!model.enabled && !isInDevMode) {
+      //Give a more detailed reason of why we can't buy it at this time:
+      let whyArentWeEnabled = "not-enabled"; //(default reason--unspecified)
+      const meta = model.metadata;
       if (typeof meta.limitBuild == "number" && meta.limitBuild <= meta.val) {
-        model.enabled = false;
-      } else if (!meta.on || (meta.on && !meta.noStackable)) {
-        // do nothing
+        whyArentWeEnabled = "already-bought";
       } else if (meta.on && meta.noStackable) {
-        model.enabled = false;
+        whyArentWeEnabled = "already-bought";
       }
-    },
+      return {
+        itemBought: false,
+        reason: whyArentWeEnabled,
+      };
+    }
+    //Else, we meet all the requirements for being able to buy this item:
+    const meta = model.metadata;
+    if (
+      this.game.ironWill &&
+      meta.effects &&
+      meta.effects["maxKittens"] > 0 &&
+      this.game.science.get("archery").researched
+    ) {
+      //Show a confirmation message if we're building something that would break Iron Will mode.
+      const def = new dojo.Deferred();
+      const self = this;
+      this.game.ui.confirm(
+        "",
+        $I("iron.will.break.confirmation.msg"),
+        function () {
+          const _defResult = self._buyItem_step2(model, event);
+          def.callback(_defResult);
+        },
+        function () {
+          def.callback({
+            itemBought: false,
+            reason: "player-denied",
+          });
+        },
+      );
+      return {
+        itemBought: false,
+        reason: "require-confirmation",
+        def: def,
+      };
+    } else {
+      return this._buyItem_step2(model, event, buyType);
+    }
+  }
 
-    /**
-     * @returns BuyResultOperation
-     *
-     * where BuyResultOperation is {
-     * 	itemBought: boolean
-     *  reason: string
-     *  def?: Thenable<BuyResultOperation>
-     * }
-     *
-     * buyItem will return {reason: "require-confirmation"} and a deferred object that will be resolved when user confirms the choice
-     * def objects can chain
-     */
+  buyItemAll(model, event, callback) {
+    return this.buyItem(model, event, "all" /*isBuyAll*/);
+  }
 
-    buyItem: function (model, event, buyType) {
-      if (this.game.isReadOnly()) {
-        return {
-          itemBought: false,
-          reason: "read-only",
-        };
-      }
-      if (event && event.shiftKey) {
-        buyType = "all";
-      }
+  _buyItem_step2(model, event, buyType) {
+    if (!event) {
+      event = {}; /*event is an optional parameter*/
+    }
+    //This is what we pass to the callback function if we succeed:
+    const resultIfBuySuccessful = this.game.devMode ? "dev-mode" : "paid-for";
 
-      var isInDevMode = this.game.devMode;
-      if (!this.hasResources(model) && !isInDevMode) {
+    const meta = model.metadata;
+    if (!meta.noStackable && buyType == "all") {
+      const maxBld = 10000;
+      if (this.game.opts.noConfirm) {
+        this.build(model, maxBld);
         return {
-          itemBought: false,
-          reason: "cannot-afford",
+          itemBought: true,
+          reason: resultIfBuySuccessful,
         };
-      }
-      if (!model.enabled && !isInDevMode) {
-        //Give a more detailed reason of why we can't buy it at this time:
-        var whyArentWeEnabled = "not-enabled"; //(default reason--unspecified)
-        var meta = model.metadata;
-        if (typeof meta.limitBuild == "number" && meta.limitBuild <= meta.val) {
-          whyArentWeEnabled = "already-bought";
-        } else if (meta.on && meta.noStackable) {
-          whyArentWeEnabled = "already-bought";
-        }
-        return {
-          itemBought: false,
-          reason: whyArentWeEnabled,
-        };
-      }
-      //Else, we meet all the requirements for being able to buy this item:
-      var meta = model.metadata;
-      if (
-        this.game.ironWill &&
-        meta.effects &&
-        meta.effects["maxKittens"] > 0 &&
-        this.game.science.get("archery").researched
-      ) {
-        //Show a confirmation message if we're building something that would break Iron Will mode.
-        var def = new dojo.Deferred();
-        var self = this;
+      } else {
+        const self = this;
+        const def = new dojo.Deferred();
         this.game.ui.confirm(
-          "",
-          $I("iron.will.break.confirmation.msg"),
+          $I("construct.all.confirmation.title"),
+          $I("construct.all.confirmation.msg"),
           function () {
-            var _defResult = self._buyItem_step2(model, event);
-            def.callback(_defResult);
+            self.build(model, maxBld);
+            def.callback({
+              itemBought: true,
+              reason: resultIfBuySuccessful,
+            });
           },
           function () {
             def.callback({
@@ -2655,296 +2685,253 @@ dojo.declare(
           reason: "require-confirmation",
           def: def,
         };
-      } else {
-        return this._buyItem_step2(model, event, buyType);
       }
-    },
-
-    buyItemAll: function (model, event, callback) {
-      return this.buyItem(model, event, "all" /*isBuyAll*/);
-    },
-
-    _buyItem_step2: function (model, event, buyType) {
-      if (!event) {
-        event = {}; /*event is an optional parameter*/
-      }
-      //This is what we pass to the callback function if we succeed:
-      var resultIfBuySuccessful = this.game.devMode ? "dev-mode" : "paid-for";
-
-      var meta = model.metadata;
-      if (!meta.noStackable && buyType == "all") {
-        var maxBld = 10000;
-        if (this.game.opts.noConfirm) {
-          this.build(model, maxBld);
-          return {
-            itemBought: true,
-            reason: resultIfBuySuccessful,
-          };
-        } else {
-          var self = this;
-          var def = new dojo.Deferred();
-          this.game.ui.confirm(
-            $I("construct.all.confirmation.title"),
-            $I("construct.all.confirmation.msg"),
-            function () {
-              self.build(model, maxBld);
-              def.callback({
-                itemBought: true,
-                reason: resultIfBuySuccessful,
-              });
-            },
-            function () {
-              def.callback({
-                itemBought: false,
-                reason: "player-denied",
-              });
-            },
-          );
-          return {
-            itemBought: false,
-            reason: "require-confirmation",
-            def: def,
-          };
-        }
-      } else if (
-        !meta.noStackable &&
-        (event.ctrlKey || event.metaKey) /*osx tears*/
-      ) {
-        this.build(model, this.game.opts.batchSize || 10);
-        return {
-          itemBought: true,
-          reason: resultIfBuySuccessful,
-        };
-      } else {
-        this.build(model, 1);
-        return {
-          itemBought: true,
-          reason: resultIfBuySuccessful,
-        };
-      }
-    },
-
-    /**
-     * Ultimate entry point to building construction
-     * @param {*} model
-     * @param {*} maxBld
-     *
-     */
-    build: function (model, maxBld) {
-      var meta = model.metadata;
-      var counter = 0;
-      if (
-        typeof meta.limitBuild == "number" &&
-        meta.limitBuild - meta.val < maxBld
-      ) {
-        maxBld = meta.limitBuild - meta.val;
-      }
-
-      if (!model.enabled && !this.game.devMode) {
-        return 0;
-      }
-
-      while ((this.game.devMode || this.hasResources(model)) && maxBld > 0) {
-        this.incrementValue(model);
-        this.payPrice(model);
-
-        counter++;
-        maxBld--;
-      }
-
-      if (!counter) {
-        return 0;
-      }
-
-      if (counter > 1) {
-        this.game.msg($I("construct.all.msg", [meta.label, counter]), "notice");
-      }
-
-      if (meta.breakIronWill) {
-        this.game.ironWill = false;
-        var liberty = this.game.science.getPolicy("liberty");
-        liberty.calculateEffects(liberty, this.game);
-        var zebraOutpostMeta =
-          this.game.bld.getBuildingExt("zebraOutpost").meta;
-        zebraOutpostMeta.calculateEffects(zebraOutpostMeta, this.game);
-        zebraOutpostMeta.jammed = false;
-        this.game.upgrade({
-          policies: ["sharkRelationsBotanists"],
-          upgrades: ["huntingArmor", "bolas", "compositeBow"],
-        });
-        this.game.diplomacy.onLeavingIW();
-      }
-
-      if (meta.unlocks) {
-        this.game.unlock(meta.unlocks);
-      }
-
-      if (meta.calculateEffects) {
-        meta.calculateEffects(meta, this.game);
-        this.game.calendar.cycleEffectsBasics(meta.effects, meta.name); //(Only relevant for space buildings)
-      }
-      if (meta.unlockScheme && meta.val >= meta.unlockScheme.threshold) {
-        this.game.ui.unlockScheme(meta.unlockScheme.name);
-      }
-
-      if (meta.upgrades) {
-        if (meta.updateEffects) {
-          meta.updateEffects(meta, this.game);
-        }
-        this.game.upgrade(meta.upgrades);
-      }
-
-      return counter;
-    },
-
-    incrementValue: function (model) {
-      var meta = model.metadata;
-      var allOff = meta.val > 0 && meta.on == 0;
-      meta.val++;
-      meta.on++;
-
-      // don't turn on the new building if it's .togglable or .togglableOnOff, you already built at least 1, and all were off before,
-      // or if it's .togglableOnOff, it's your first, and you don't have paragon
-      // (because steamworks isn't useful without upgrades so we don't want to confuse new players)
-      if (
-        (meta.togglableOnOff &&
-          (allOff ||
-            (meta.val == 1 && this.game.resPool.get("paragon").value == 0))) ||
-        (meta.togglable && allOff)
-      ) {
-        meta.on--;
-      }
-    },
-  },
-);
-
-dojo.declare(
-  "com.nuclearunicorn.game.ui.BuildingStackableBtn",
-  com.nuclearunicorn.game.ui.BuildingBtn,
-  {
-    onClick: function (event) {
-      this.inherited(arguments);
-      this.game.render();
-    },
-  },
-);
-
-dojo.declare(
-  "com.nuclearunicorn.game.ui.BuildingNotStackableBtnController",
-  BuildingBtnController,
-  {
-    getDescription: function (model) {
-      var meta = model.metadata;
-      if (meta.effectDesc && meta.researched) {
-        return (
-          this.inherited("getDescription", arguments) +
-          "<br>" +
-          $I("res.effect") +
-          ": " +
-          meta.effectDesc
-        );
-      } else {
-        return this.inherited("getDescription", arguments);
-      }
-    },
-
-    getName: function (model) {
-      var meta = model.metadata;
-      var label =
-        '<div class="label"><span class="label-content">' +
-        meta.label +
-        "</span></div>";
-      if (meta.researched) {
-        return label + "<div>" + $I("btn.complete.capital") + "</div>";
-      } else {
-        return label;
-      }
-    },
-
-    getPrices: function (model) {
-      return $.extend(true, [], model.metadata.prices); // Create a new array to keep original values
-    },
-
-    updateEnabled: function (model) {
-      this.inherited(arguments);
-      if (model.metadata.researched) {
-        model.enabled = false;
-      }
-    },
-
-    buyItem: function (model, event, callback) {
-      if (this.game.isReadOnly()) {
-        return {
-          itemBought: false,
-          reason: "read-only",
-        };
-      }
-      var isInDevMode = this.game.devMode;
-      if (model.metadata.researched && !isInDevMode) {
-        return {
-          itemBought: false,
-          reason: "already-bought",
-        };
-      }
-      if (!this.hasResources(model) && !isInDevMode) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-      //Else, we can buy it:
-      this.payPrice(model);
-      this.onPurchase(model);
-
-      this.game.render();
+    } else if (
+      !meta.noStackable &&
+      (event.ctrlKey || event.metaKey) /*osx tears*/
+    ) {
+      this.build(model, this.game.opts.batchSize || 10);
       return {
         itemBought: true,
-        reason: isInDevMode ? "dev-mode" : "paid-for",
+        reason: resultIfBuySuccessful,
       };
-    },
+    } else {
+      this.build(model, 1);
+      return {
+        itemBought: true,
+        reason: resultIfBuySuccessful,
+      };
+    }
+  }
 
-    onPurchase: function (model) {
-      var meta = model.metadata;
-      meta.researched = true;
+  /**
+   * Ultimate entry point to building construction
+   * @param {*} model
+   * @param {*} maxBld
+   *
+   */
+  build(model, maxBld) {
+    const meta = model.metadata;
+    let counter = 0;
+    if (
+      typeof meta.limitBuild == "number" &&
+      meta.limitBuild - meta.val < maxBld
+    ) {
+      maxBld = meta.limitBuild - meta.val;
+    }
 
-      if (meta.handler) {
-        meta.handler(this.game, meta);
+    if (!model.enabled && !this.game.devMode) {
+      return 0;
+    }
+
+    while ((this.game.devMode || this.hasResources(model)) && maxBld > 0) {
+      this.incrementValue(model);
+      this.payPrice(model);
+
+      counter++;
+      maxBld--;
+    }
+
+    if (!counter) {
+      return 0;
+    }
+
+    if (counter > 1) {
+      this.game.msg($I("construct.all.msg", [meta.label, counter]), "notice");
+    }
+
+    if (meta.breakIronWill) {
+      this.game.ironWill = false;
+      const liberty = this.game.science.getPolicy("liberty");
+      liberty.calculateEffects(liberty, this.game);
+      const zebraOutpostMeta =
+        this.game.bld.getBuildingExt("zebraOutpost").meta;
+      zebraOutpostMeta.calculateEffects(zebraOutpostMeta, this.game);
+      zebraOutpostMeta.jammed = false;
+      this.game.upgrade({
+        policies: ["sharkRelationsBotanists"],
+        upgrades: ["huntingArmor", "bolas", "compositeBow"],
+      });
+      this.game.diplomacy.onLeavingIW();
+    }
+
+    if (meta.unlocks) {
+      this.game.unlock(meta.unlocks);
+    }
+
+    if (meta.calculateEffects) {
+      meta.calculateEffects(meta, this.game);
+      this.game.calendar.cycleEffectsBasics(meta.effects, meta.name); //(Only relevant for space buildings)
+    }
+    if (meta.unlockScheme && meta.val >= meta.unlockScheme.threshold) {
+      this.game.ui.unlockScheme(meta.unlockScheme.name);
+    }
+
+    if (meta.upgrades) {
+      if (meta.updateEffects) {
+        meta.updateEffects(meta, this.game);
       }
+      this.game.upgrade(meta.upgrades);
+    }
 
-      if (meta.unlocks) {
-        this.game.unlock(meta.unlocks);
-      }
+    return counter;
+  }
 
-      if (meta.upgrades) {
-        this.game.upgrade(meta.upgrades);
-      }
-    },
-  },
+  incrementValue(model) {
+    const meta = model.metadata;
+    const allOff = meta.val > 0 && meta.on == 0;
+    meta.val++;
+    meta.on++;
+
+    // don't turn on the new building if it's .togglable or .togglableOnOff, you already built at least 1, and all were off before,
+    // or if it's .togglableOnOff, it's your first, and you don't have paragon
+    // (because steamworks isn't useful without upgrades so we don't want to confuse new players)
+    if (
+      (meta.togglableOnOff &&
+        (allOff ||
+          (meta.val == 1 && this.game.resPool.get("paragon").value == 0))) ||
+      (meta.togglable && allOff)
+    ) {
+      meta.on--;
+    }
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.BuildingStackableBtnController",
+  BuildingStackableBtnController,
 );
 
-dojo.declare(
+class BuildingStackableBtn extends com.nuclearunicorn.game.ui.BuildingBtn {
+  onClick(event) {
+    super.onClick(event);
+    this.game.render();
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.BuildingStackableBtn",
+  BuildingStackableBtn,
+);
+
+class BuildingNotStackableBtnController extends BuildingBtnController {
+  getDescription(model) {
+    const meta = model.metadata;
+    if (meta.effectDesc && meta.researched) {
+      return (
+        super.getDescription(model) +
+        "<br>" +
+        $I("res.effect") +
+        ": " +
+        meta.effectDesc
+      );
+    } else {
+      return super.getDescription(model);
+    }
+  }
+
+  getName(model) {
+    const meta = model.metadata;
+    const label =
+      '<div class="label"><span class="label-content">' +
+      meta.label +
+      "</span></div>";
+    if (meta.researched) {
+      return label + "<div>" + $I("btn.complete.capital") + "</div>";
+    } else {
+      return label;
+    }
+  }
+
+  getPrices(model) {
+    return $.extend(true, [], model.metadata.prices); // Create a new array to keep original values
+  }
+
+  updateEnabled(model) {
+    super.updateEnabled(model);
+    if (model.metadata.researched) {
+      model.enabled = false;
+    }
+  }
+
+  buyItem(model, event, callback) {
+    if (this.game.isReadOnly()) {
+      return {
+        itemBought: false,
+        reason: "read-only",
+      };
+    }
+    const isInDevMode = this.game.devMode;
+    if (model.metadata.researched && !isInDevMode) {
+      return {
+        itemBought: false,
+        reason: "already-bought",
+      };
+    }
+    if (!this.hasResources(model) && !isInDevMode) {
+      return {
+        itemBought: false,
+        reason: "cannot-afford",
+      };
+    }
+    //Else, we can buy it:
+    this.payPrice(model);
+    this.onPurchase(model);
+
+    this.game.render();
+    return {
+      itemBought: true,
+      reason: isInDevMode ? "dev-mode" : "paid-for",
+    };
+  }
+
+  onPurchase(model) {
+    const meta = model.metadata;
+    meta.researched = true;
+
+    if (meta.handler) {
+      meta.handler(this.game, meta);
+    }
+
+    if (meta.unlocks) {
+      this.game.unlock(meta.unlocks);
+    }
+
+    if (meta.upgrades) {
+      this.game.upgrade(meta.upgrades);
+    }
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.BuildingNotStackableBtnController",
+  BuildingNotStackableBtnController,
+);
+
+class BuildingResearchBtn extends com.nuclearunicorn.game.ui.BuildingBtn {}
+
+registerClass(
   "com.nuclearunicorn.game.ui.BuildingResearchBtn",
-  com.nuclearunicorn.game.ui.BuildingBtn,
-  {},
+  BuildingResearchBtn,
 );
 
-dojo.declare("com.nuclearunicorn.game.ui.Spacer", null, {
-  title: "",
-
-  constructor: function (title) {
+class Spacer {
+  constructor(title) {
     this.title = title;
-  },
+  }
 
-  render: function (container) {
+  render(container) {
     dojo.create(
       "div",
       { innerHTML: this.title, className: "spacer" },
       container,
     );
-  },
+  }
 
-  update: function () {},
-});
+  update() {}
+}
+
+registerClass("com.nuclearunicorn.game.ui.Spacer", Spacer);
 
 dojo.declare("com.nuclearunicorn.game.ui.ContentRowRenderer", null, {
   twoRows: false, //by default every tab/panel has one row only

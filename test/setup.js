@@ -17,6 +17,9 @@
 try {
   global.React = require("../lib/react.min.js");
   global.$ = require("../lib/jQuery");
+  // The browser exposes jQuery as both $ and jQuery; core.js's animate()
+  // references the latter directly.
+  global.jQuery = global.$;
 
   //todo: make portable dojo for jest bootloader
   const createNamespace = require("./declare");
@@ -51,7 +54,10 @@ try {
       return Object.assign({}, mixin);
     },
     hitch: function (ctx, method) {
-      return method.bind(ctx, arguments);
+      // Real dojo.hitch appends the trailing arguments to every invocation;
+      // bind the varargs (not the arguments object itself, which is the
+      // [ctx, method, ...] array).
+      return method.bind(ctx, ...Array.prototype.slice.call(arguments, 2));
     },
     connect: function () {},
     publish: function () {},

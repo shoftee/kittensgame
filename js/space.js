@@ -1402,217 +1402,224 @@ dojo.declare(
   },
 );
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.SpaceProgramBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.space.getProgram(model.options.id);
-      }
-      return model.metaCached;
-    },
+class SpaceProgramBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.space.getProgram(model.options.id);
+    }
+    return model.metaCached;
+  }
 
-    getType: function () {
-      return "spaceMission";
-    },
+  getType() {
+    return "spaceMission";
+  }
 
-    getPrices: function (model) {
-      var prices = dojo.clone(model.metadata.prices);
+  getPrices(model) {
+    const prices = dojo.clone(model.metadata.prices);
 
-      for (var i = 0; i < prices.length; i++) {
-        if (prices[i].name == "oil") {
-          var reductionRatio = this.game.getLimitedDR(
-            this.game.getEffect("oilReductionRatio"),
-            0.75,
-          );
-          prices[i].val *= 1 - reductionRatio;
-        }
-        if (prices[i].name == "manpower") {
-          var reductionRatio = this.game.getLimitedDR(
-            this.game.getEffect("catpowerReductionRatio"),
-            0.75,
-          );
-          prices[i].val *= 1 - reductionRatio;
-        }
-      }
-
-      if (
-        this.game.challenges.isActive("blackSky") &&
-        model.metadata.name == "orbitalLaunch"
-      ) {
-        for (var i = 0; i < prices.length; i++) {
-          prices[i].val *= prices[i].name == "starchart" ? 0 : 11;
-        }
-      }
-
-      return prices;
-    },
-
-    updateVisible: function (model) {
-      var meta = model.metadata;
-      if (meta.requiredTech) {
-        for (var i = meta.requiredTech.length - 1; i >= 0; i--) {
-          var tech = this.game.science.get(meta.requiredTech[i]);
-          if (!tech.researched) {
-            model.visible = false;
-            return;
-          }
-        }
-      }
-      if (meta.on && meta.noStackable && this.game.space.hideResearched) {
-        model.visible = false;
-        return;
-      }
-      model.visible = meta.unlocked;
-    },
-
-    updateEnabled: function (model) {
-      var meta = model.metadata;
-      if (meta.val != 0 && meta.on == 0) {
-        //This checks for if the mission is "in progress"
-        model.enabled = false;
-        return;
-      }
-      this.inherited(arguments);
-    },
-
-    getName: function (model) {
-      var meta = model.metadata;
-
-      if (meta.val == 0) {
-        return meta.label;
-      } else if (meta.on == 0) {
-        return $I("space.mission.name.inprogress", [meta.label]);
-      } else {
-        return $I("space.mission.name.complete", [meta.label]);
-      }
-    },
-
-    buyItem: function (model, event) {
-      if (model.metadata.val == 0) {
-        return this.inherited("buyItem", arguments);
-      } else {
-        return {
-          itemBought: false,
-          reason: "already-bought",
-        };
-      }
-    },
-
-    build: function (model, maxBld) {
-      var counter = this.inherited("build", arguments);
-      model.metadata.on = 0;
-      if (model.metadata.name == "rorschachMission") {
-        model.metadata.on = 1;
-        this.game.msg(
-          $I("space.mission.rorschach.complete.log.msg"),
-          "important",
+    for (let i = 0; i < prices.length; i++) {
+      if (prices[i].name == "oil") {
+        const reductionRatio = this.game.getLimitedDR(
+          this.game.getEffect("oilReductionRatio"),
+          0.75,
         );
+        prices[i].val *= 1 - reductionRatio;
       }
-      return counter;
-    },
-  },
+      if (prices[i].name == "manpower") {
+        const reductionRatio = this.game.getLimitedDR(
+          this.game.getEffect("catpowerReductionRatio"),
+          0.75,
+        );
+        prices[i].val *= 1 - reductionRatio;
+      }
+    }
+
+    if (
+      this.game.challenges.isActive("blackSky") &&
+      model.metadata.name == "orbitalLaunch"
+    ) {
+      for (let i = 0; i < prices.length; i++) {
+        prices[i].val *= prices[i].name == "starchart" ? 0 : 11;
+      }
+    }
+
+    return prices;
+  }
+
+  updateVisible(model) {
+    const meta = model.metadata;
+    if (meta.requiredTech) {
+      for (let i = meta.requiredTech.length - 1; i >= 0; i--) {
+        const tech = this.game.science.get(meta.requiredTech[i]);
+        if (!tech.researched) {
+          model.visible = false;
+          return;
+        }
+      }
+    }
+    if (meta.on && meta.noStackable && this.game.space.hideResearched) {
+      model.visible = false;
+      return;
+    }
+    model.visible = meta.unlocked;
+  }
+
+  updateEnabled(model) {
+    const meta = model.metadata;
+    if (meta.val != 0 && meta.on == 0) {
+      // This checks for if the mission is "in progress"
+      model.enabled = false;
+      return;
+    }
+    super.updateEnabled(model);
+  }
+
+  getName(model) {
+    const meta = model.metadata;
+
+    if (meta.val == 0) {
+      return meta.label;
+    } else if (meta.on == 0) {
+      return $I("space.mission.name.inprogress", [meta.label]);
+    } else {
+      return $I("space.mission.name.complete", [meta.label]);
+    }
+  }
+
+  buyItem(model, event) {
+    if (model.metadata.val == 0) {
+      return super.buyItem(model, event);
+    } else {
+      return {
+        itemBought: false,
+        reason: "already-bought",
+      };
+    }
+  }
+
+  build(model, maxBld) {
+    const counter = super.build(model, maxBld);
+    model.metadata.on = 0;
+    if (model.metadata.name == "rorschachMission") {
+      model.metadata.on = 1;
+      this.game.msg(
+        $I("space.mission.rorschach.complete.log.msg"),
+        "important",
+      );
+    }
+    return counter;
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.SpaceProgramBtnController",
+  SpaceProgramBtnController,
 );
 
-dojo.declare(
-  "classes.ui.space.PlanetBuildingBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.space.getBuilding(model.options.id);
-        if (model.metaCached.tooltipNameMobile) {
-          model.tooltipNameMobile = true;
-        }
+class PlanetBuildingBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.space.getBuilding(model.options.id);
+      if (model.metaCached.tooltipNameMobile) {
+        model.tooltipNameMobile = true;
       }
-      return model.metaCached;
-    },
+    }
 
-    getType: function () {
-      return "spaceBuilding";
-    },
+    return model.metaCached;
+  }
 
-    hasSellLink: function (model) {
-      return !this.game.opts.hideSell;
-    },
+  getType() {
+    return "spaceBuilding";
+  }
 
-    getPrices: function (model) {
-      var meta = model.metadata;
-      var ratio = meta.priceRatio || 1.15;
+  hasSellLink(_model) {
+    return !this.game.opts.hideSell;
+  }
 
-      var prices = dojo.clone(meta.prices);
-      var pricesDiscount = this.game.getLimitedDR(
-        this.game.getEffect(meta.name + "CostReduction"),
+  getPrices(model) {
+    const meta = model.metadata;
+    const ratio = meta.priceRatio || 1.15;
+
+    const prices = dojo.clone(meta.prices);
+    const pricesDiscount = this.game.getLimitedDR(
+      this.game.getEffect(meta.name + "CostReduction"),
+      1,
+    );
+    const priceModifier = 1 - pricesDiscount;
+    for (let i = 0; i < prices.length; i++) {
+      if (prices[i].name !== "oil") {
+        prices[i].val = prices[i].val * Math.pow(ratio, meta.val);
+      } else {
+        prices[i].val = prices[i].val * Math.pow(1.05, meta.val);
+        const reductionRatio = this.game.getLimitedDR(
+          this.game.getEffect("oilReductionRatio"),
+          0.75,
+        );
+        prices[i].val *= 1 - reductionRatio;
+      }
+      const resPriceDiscount = this.game.getLimitedDR(
+        this.game.getEffect(prices[i].name + "CostReduction"),
         1,
       );
-      var priceModifier = 1 - pricesDiscount;
-      for (var i = 0; i < prices.length; i++) {
-        if (prices[i].name !== "oil") {
-          prices[i].val = prices[i].val * Math.pow(ratio, meta.val);
-        } else {
-          prices[i].val = prices[i].val * Math.pow(1.05, meta.val);
-          var reductionRatio = this.game.getLimitedDR(
-            this.game.getEffect("oilReductionRatio"),
-            0.75,
-          );
-          prices[i].val *= 1 - reductionRatio;
-        }
-        var resPriceDiscount = this.game.getLimitedDR(
-          this.game.getEffect(prices[i].name + "CostReduction"),
-          1,
-        );
-        var resPriceModifier = 1 - resPriceDiscount;
-        prices[i].val *= priceModifier * resPriceModifier; //CostReduction effects
-      }
+      const resPriceModifier = 1 - resPriceDiscount;
+      prices[i].val *= priceModifier * resPriceModifier; // CostReduction effects
+    }
 
-      if (
-        this.game.challenges.isActive("blackSky") &&
-        meta.name == "sattelite" &&
-        meta.val == 0
-      ) {
-        for (var i = 0; i < prices.length; i++) {
-          prices[i].val *= prices[i].name == "starchart" ? 0 : 14;
-        }
+    if (
+      this.game.challenges.isActive("blackSky") &&
+      meta.name == "sattelite" &&
+      meta.val == 0
+    ) {
+      for (let i = 0; i < prices.length; i++) {
+        prices[i].val *= prices[i].name == "starchart" ? 0 : 14;
       }
+    }
 
-      return prices;
-    },
+    return prices;
+  }
 
-    build: function (model, opts) {
-      var counter = this.inherited("build", arguments);
-      if (!counter) {
-        return; //Skip undo if nothing was built
-      }
-      var undo = this.game.registerUndoChange();
+  build(model, opts) {
+    const counter = super.build(model, opts);
+    if (!counter) {
+      return; // Skip undo if nothing was built
+    }
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.space.id,
+      {
+        action: "build",
+        metaId: model.metadata.name,
+        val: counter,
+      },
+      $I("ui.undo.bld.build", [counter, model.metadata.label]),
+    );
+  }
+
+  sell(event, model) {
+    const amtSold = super.sell(event, model);
+
+    if (amtSold > 0) {
+      const undo = this.game.registerUndoChange();
       undo.addEvent(
         this.game.space.id,
         {
-          action: "build",
+          action: "sell",
           metaId: model.metadata.name,
-          val: counter,
+          val: amtSold,
         },
-        $I("ui.undo.bld.build", [counter, model.metadata.label]),
+        $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
       );
-    },
+    }
+  }
+}
 
-    sell: function (event, model) {
-      var amtSold = this.inherited("sell", arguments);
-
-      if (amtSold > 0) {
-        var undo = this.game.registerUndoChange();
-        undo.addEvent(
-          this.game.space.id,
-          {
-            action: "sell",
-            metaId: model.metadata.name,
-            val: amtSold,
-          },
-          $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
-        );
-      }
-    },
-  },
+registerClass(
+  "classes.ui.space.PlanetBuildingBtnController",
+  PlanetBuildingBtnController,
 );
 
 dojo.declare("classes.ui.space.PlanetPanel", com.nuclearunicorn.game.ui.Panel, {

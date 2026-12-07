@@ -1358,59 +1358,60 @@ dojo.declare(
   },
 );
 
-dojo.declare(
+class AccelerateTimeBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    const self = this;
+    model.toggle = {
+      title: this.game.time.isAccelerated
+        ? $I("btn.on.minor")
+        : $I("btn.off.minor"),
+      tooltip: this.game.time.isAccelerated
+        ? $I("time.AccelerateTimeBtn.tooltip.accelerated")
+        : $I("time.AccelerateTimeBtn.tooltip.normal"),
+      cssClass: this.game.time.isAccelerated ? "fugit-on" : "fugit-off",
+      handler: function (_btn) {
+        self.buyItem(null, null);
+      },
+    };
+    return model;
+  }
+
+  buyItem(_model, _event) {
+    const self = this;
+    if (self.game.resPool.get("temporalFlux").value <= 0) {
+      self.game.time.isAccelerated = false;
+      self.game.resPool.get("temporalFlux").value = 0;
+    } else {
+      self.game.time.isAccelerated = !self.game.time.isAccelerated;
+    }
+    return {
+      itemBought: true,
+      reason:
+        "item-is-free" /*It costs flux, but you can still toggle it freely*/,
+    };
+  }
+}
+
+registerClass(
   "classes.ui.time.AccelerateTimeBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      var self = this;
-      model.toggle = {
-        title: this.game.time.isAccelerated
-          ? $I("btn.on.minor")
-          : $I("btn.off.minor"),
-        tooltip: this.game.time.isAccelerated
-          ? $I("time.AccelerateTimeBtn.tooltip.accelerated")
-          : $I("time.AccelerateTimeBtn.tooltip.normal"),
-        cssClass: this.game.time.isAccelerated ? "fugit-on" : "fugit-off",
-        handler: function (btn) {
-          self.buyItem(null, null);
-        },
-      };
-      return model;
-    },
-
-    buyItem: function (model, event) {
-      var self = this;
-      if (self.game.resPool.get("temporalFlux").value <= 0) {
-        self.game.time.isAccelerated = false;
-        self.game.resPool.get("temporalFlux").value = 0;
-      } else {
-        self.game.time.isAccelerated = !self.game.time.isAccelerated;
-      }
-      return {
-        itemBought: true,
-        reason:
-          "item-is-free" /*It costs flux, but you can still toggle it freely*/,
-      };
-    },
-  },
+  AccelerateTimeBtnController,
 );
 
-dojo.declare(
-  "classes.ui.time.AccelerateTimeBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    renderLinks: function () {
-      this.toggle = this.addLink(this.model.toggle);
-    },
+class AccelerateTimeBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  renderLinks() {
+    this.toggle = this.addLink(this.model.toggle);
+  }
 
-    update: function () {
-      this.inherited(arguments);
-      this.updateLink(this.toggle, this.model.toggle);
-    },
-  },
-);
+  update() {
+    super.update();
+    this.updateLink(this.toggle, this.model.toggle);
+  }
+}
+
+registerClass("classes.ui.time.AccelerateTimeBtn", AccelerateTimeBtn);
 
 dojo.declare(
   "classes.ui.TimeControlWgt",
@@ -1518,657 +1519,672 @@ dojo.declare(
   },
 );
 
-dojo.declare(
-  "classes.ui.time.ShatterTCBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.hasResourceHover = true;
-      return result;
-    },
+class ShatterTCBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults() {
+    const result = super.defaults();
+    result.hasResourceHover = true;
+    return result;
+  }
 
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      model.nextCycleLink = this._newLink(
-        model,
-        this.game.calendar.yearsPerCycle,
-      );
-      model.previousCycleLink = this._newLink(
-        model,
-        this.game.calendar.yearsPerCycle *
-          (this.game.calendar.cyclesPerEra - 1),
-      );
-      model.tenErasLink = this._newLink(
-        model,
-        10 * this.game.calendar.yearsPerCycle * this.game.calendar.cyclesPerEra,
-      );
-      var shatterYearBoost = this.game.getEffect("shatterYearBoost");
-      if (shatterYearBoost) {
-        model.customLink = this._newLink(model, shatterYearBoost); //Creates additional custom shatter link based on the effect
-      }
-      return model;
-    },
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.nextCycleLink = this._newLink(
+      model,
+      this.game.calendar.yearsPerCycle,
+    );
+    model.previousCycleLink = this._newLink(
+      model,
+      this.game.calendar.yearsPerCycle * (this.game.calendar.cyclesPerEra - 1),
+    );
+    model.tenErasLink = this._newLink(
+      model,
+      10 * this.game.calendar.yearsPerCycle * this.game.calendar.cyclesPerEra,
+    );
+    const shatterYearBoost = this.game.getEffect("shatterYearBoost");
+    if (shatterYearBoost) {
+      model.customLink = this._newLink(model, shatterYearBoost); //Creates additional custom shatter link based on the effect
+    }
+    return model;
+  }
 
-    _newLink: function (model, shatteredQuantity) {
-      // TODO(shoftee): the controller builds fully-formed link models with
-      // click handlers (a view concern) inside fetchModel; split link-model
-      // construction out of the controller.
-      var self = this;
-      var isVisible = true; //Always true if showNonApplicableButtons is true
-      if (!this.game.opts.showNonApplicableButtons) {
-        var prices = this.getPricesMultiple(model, shatteredQuantity);
-        isVisible =
-          prices.timeCrystal <= this.game.resPool.get("timeCrystal").value &&
-          prices.void <= this.game.resPool.get("void").value;
+  _newLink(model, shatteredQuantity) {
+    // TODO(shoftee): the controller builds fully-formed link models with
+    // click handlers (a view concern) inside fetchModel; split link-model
+    // construction out of the controller.
+    const self = this;
+
+    // Always true if showNonApplicableButtons is true
+    let isVisible = true;
+
+    if (!this.game.opts.showNonApplicableButtons) {
+      const prices = this.getPricesMultiple(model, shatteredQuantity);
+      isVisible =
+        prices.timeCrystal <= this.game.resPool.get("timeCrystal").value &&
+        prices.void <= this.game.resPool.get("void").value;
+    }
+    return {
+      visible: isVisible,
+      title: "x" + self.game.getDisplayValueExt(shatteredQuantity),
+      handler: function (_event) {
+        self.doShatterAmt(model, shatteredQuantity);
+      },
+    };
+  }
+
+  getName(model) {
+    let name = super.getName(model);
+    if (this.game.time.heat > this.game.getEffect("heatMax")) {
+      name += $I("common.warning");
+    }
+    return name;
+  }
+
+  /**
+   * @return A prices object, which is an array of objects that each have "name" & "val" properties.
+   */
+  getPrices(model) {
+    // Calculate the price using the same algorithm so the code is easier to maintain:
+    const price = this.getPricesMultiple(model, 1);
+
+    // getPricesMultiple returns an object in a different format than we want
+    // So we just need to convert it to the format we DO want
+    const retVal = [];
+    for (const key in price) {
+      if (price[key]) {
+        retVal.push({ name: key, val: price[key] });
       }
+    }
+    return retVal;
+  }
+
+  /**
+   * Updated function that doesn't lag for high values of amt.
+   * @return An object with 2 keys: void & timeCrystal, which contain the prices of shattering amt times.
+   */
+  getPricesMultiple(model, amt) {
+    const pricesTotal = {
+      void: 0,
+      timeCrystal: 0,
+    };
+    const prices_cloned = $.extend(true, [], model.options.prices);
+    if (this.game.getEffect("shatterVoidCost")) {
+      const shatterVoidCost = this.game.getEffect("shatterVoidCost");
+      prices_cloned.push({
+        name: "void",
+        val: shatterVoidCost,
+      });
+    }
+
+    // Number of units of heat we can have before penalties start being applied:
+    const heatMax = this.game.getEffect("heatMax");
+    // Number of units of heat generated for each shatter performed:
+    const heatPerShatter = this.game.challenges.getChallenge("1000Years")
+      .researched
+      ? 5
+      : 10;
+    // Number of units of heat we had before we started calculating the prices:
+    const heatCurrent = this.game.time.heat;
+    // Each unit of heat above heatMax increases the cost by this ratio:
+    const penaltyPerHeat = 0.01; //1% per excessive heat unit
+
+    // How many shatters we can do before heat starts affecting them:
+    // Not guaranteed to be an integer or even positive
+    let shattersBeforeHeat = (heatMax - heatCurrent) / heatPerShatter;
+    shattersBeforeHeat = Math.max(
+      0,
+      Math.min(Math.ceil(shattersBeforeHeat), amt),
+    );
+    if (shattersBeforeHeat < 0) {
+      shattersBeforeHeat = 0;
+    }
+    if (shattersBeforeHeat > amt) {
+      shattersBeforeHeat = amt;
+    }
+    // How many shatters we do where each one generates heat which increases the price of the next:
+    const shattersAfterHeat = amt - shattersBeforeHeat;
+
+    // How many years we are into the Dark Future penalty:
+    const darkYears = this.game.calendar.darkFutureYears(true);
+    // Each year into the penalty region increases the cost by this ratio:
+    const penaltyPerDarkYear = 0.00001; //1% for every 1000 years
+
+    // How many shatters we can do before the Dark Future penalty starts affecting them:
+    // (Remember that we can build Time Impedances to delay the onset of this penalty.)
+    let shattersBeforeDF = -darkYears; //Should already be an integer!
+    shattersBeforeDF = Math.max(0, Math.min(shattersBeforeDF, amt)); //Clamp
+    // How many shatters we do where each shatter takes us deeper into the Dark Future penalty:
+    const shattersAfterDF = amt - shattersBeforeDF;
+
+    // There's a thing called discrete integrals which are EXACTLY what I want in this situation.
+    // Imagine integrating Ax^2 + Bx + C, except you don't want a smooth integral, you just want the area under a "staircase" looking thing.
+    // To simplify things a little bit, we're taking the definite integral from 0 to T, where T is a positive integer.
+    // The result turns out to be A*T*(T-1)*(2*T-1)/6 + B*T*(T-1)/2 + C*T.
+
+    // I'm going to break this into 4 segments:
+    // Constant-cost
+    // Linear cost (heat penalty only)
+    // Linear cost (Dark Future penalty only)
+    // Quadratic cost (both penalties)
+
+    const shattersConstant = Math.min(shattersBeforeDF, shattersBeforeHeat);
+    const shattersLinearHeatOnly = Math.max(
+      0,
+      shattersBeforeDF - shattersConstant,
+    );
+    const shattersLinearDFOnly = Math.max(
+      0,
+      shattersBeforeHeat - shattersConstant,
+    );
+    const shattersQuadratic = Math.min(shattersAfterDF, shattersAfterHeat);
+
+    //console.log("Shatters before/after heat = " + shattersBeforeHeat + "/" + shattersAfterHeat + ", DF = " + shattersBeforeDF + "/" + shattersAfterDF);
+    //console.log("Shatters per category: constant = " + shattersConstant + ", heat only = " + shattersLinearHeatOnly + ", DF only = " + shattersLinearDFOnly + ", quadratic = " + shattersQuadratic);
+
+    // Alright, now time to evaluate these 4 segments.
+    // All of these are stored as temp variables so you can use console.log to query them.
+    const resultConstant = 1 * shattersConstant;
+
+    // How much 1 shatter causes the cost to increase by
+    const slopeHeat = penaltyPerHeat * heatPerShatter;
+    // Cost of the first one that falls in this linear category
+    const yInterceptHeat =
+      1 +
+      (heatCurrent + heatPerShatter * shattersBeforeHeat - heatMax) *
+        penaltyPerHeat;
+    const resultLinearHeatOnly =
+      (slopeHeat * shattersLinearHeatOnly * (shattersLinearHeatOnly - 1)) / 2 +
+      yInterceptHeat * shattersLinearHeatOnly;
+
+    // How much 1 shatter causes the cost to increase by
+    const slopeDF = penaltyPerDarkYear * 1;
+    // Cost of the first one that falls in this linear category
+    const yInterceptDF =
+      1 + (darkYears + 1 * shattersBeforeDF) * penaltyPerDarkYear;
+    const resultLinearDFOnly =
+      (slopeDF * shattersLinearDFOnly * (shattersLinearDFOnly - 1)) / 2 +
+      yInterceptDF * shattersLinearDFOnly;
+
+    // Now for the quadratic part, the y-intercepts need to be updated
+    const yInterceptHeatQuadratic =
+      1 +
+      (heatCurrent + heatPerShatter * (amt - shattersQuadratic) - heatMax) *
+        penaltyPerHeat;
+    const yInterceptDFQuadratic =
+      1 + (darkYears + 1 * (amt - shattersQuadratic)) * penaltyPerDarkYear;
+    const coefficientA = slopeHeat * slopeDF;
+    const coefficientB =
+      slopeHeat * yInterceptDFQuadratic + slopeDF * yInterceptHeatQuadratic;
+    const coefficientC = yInterceptHeatQuadratic * yInterceptDFQuadratic;
+    // T*(T-1) is a term that occurs twice, so cache it here
+    const shattersQuadraticS = shattersQuadratic * (shattersQuadratic - 1);
+    const resultQuadratic =
+      (coefficientA * shattersQuadraticS * (2 * shattersQuadratic - 1)) / 6 +
+      (coefficientB * shattersQuadraticS) / 2 +
+      coefficientC * shattersQuadratic;
+
+    const resultTotal =
+      resultConstant +
+      resultLinearHeatOnly +
+      resultLinearDFOnly +
+      resultQuadratic;
+
+    //console.log("Integral results: constant = " + resultConstant + ", heat only = " + resultLinearHeatOnly + ", DF only = " + resultLinearDFOnly + ", quadratic = " + resultQuadratic);
+
+    // After all that math we did above, we take the base price
+    // times the area of our discrete integral:
+    for (const i in prices_cloned) {
+      const price = prices_cloned[i];
+      pricesTotal[price.name] = price.val * resultTotal;
+      // Previously, void costs didn't increase in Dark Future.
+      // I changed it so now both void & TC costs are affected by Dark Future,
+      // but I think it's fine because shattering only costs void in a 1000
+      // Years Challenge, so you complete the 1000 Years Challenge long before
+      // reaching any Dark Future penalties.
+    }
+    // Apply effects to specific resources:
+    // LDR for the effect "shatterCostReduction" is specified in challenges.js
+    pricesTotal.timeCrystal *=
+      1 +
+      this.game.getEffect("shatterCostReduction") +
+      this.game.getEffect("shatterCostIncreaseChallenge");
+    pricesTotal.void = Math.round(pricesTotal.void * 1000) / 1000;
+    return pricesTotal;
+  }
+
+  buyItem(model, _event) {
+    if (!this.hasResources(model)) {
       return {
-        visible: isVisible,
-        title: "x" + self.game.getDisplayValueExt(shatteredQuantity),
-        handler: function (event) {
-          self.doShatterAmt(model, shatteredQuantity);
-        },
+        itemBought: false,
+        reason: "cannot-afford",
       };
-    },
-
-    getName: function (model) {
-      var name = this.inherited("getName", arguments);
-      if (this.game.time.heat > this.game.getEffect("heatMax")) {
-        name += $I("common.warning");
-      }
-      return name;
-    },
-
-    /**
-     * @return A prices object, which is an array of objects that each have "name" & "val" properties.
-     */
-    getPrices: function (model) {
-      //Calculate the price using the same algorithm so the code is easier to maintain:
-      var price = this.getPricesMultiple(model, 1);
-
-      //getPricesMultiple returns an object in a different format than we want
-      //So we just need to convert it to the format we DO want
-      var retVal = [];
-      for (var key in price) {
-        if (price[key]) {
-          retVal.push({ name: key, val: price[key] });
-        }
-      }
-      return retVal;
-    },
-
-    /**
-     * Updated function that doesn't lag for high values of amt.
-     * @return An object with 2 keys: void & timeCrystal, which contain the prices of shattering amt times.
-     */
-    getPricesMultiple: function (model, amt) {
-      var pricesTotal = {
-        void: 0,
-        timeCrystal: 0,
-      };
-      var prices_cloned = $.extend(true, [], model.options.prices);
-      if (this.game.getEffect("shatterVoidCost")) {
-        var shatterVoidCost = this.game.getEffect("shatterVoidCost");
-        prices_cloned.push({
-          name: "void",
-          val: shatterVoidCost,
-        });
-      }
-
-      //Number of units of heat we can have before penalties start being applied:
-      var heatMax = this.game.getEffect("heatMax");
-      //Number of units of heat generated for each shatter performed:
-      var heatPerShatter = this.game.challenges.getChallenge("1000Years")
-        .researched
-        ? 5
-        : 10;
-      //Number of units of heat we had before we started calculating the prices:
-      var heatCurrent = this.game.time.heat;
-      //Each unit of heat above heatMax increases the cost by this ratio:
-      var penaltyPerHeat = 0.01; //1% per excessive heat unit
-
-      //How many shatters we can do before heat starts affecting them:
-      var shattersBeforeHeat = (heatMax - heatCurrent) / heatPerShatter; //Not guaranteed to be an integer or even positive
-      shattersBeforeHeat = Math.max(
-        0,
-        Math.min(Math.ceil(shattersBeforeHeat), amt),
-      ); //Clamp & ceiling
-      if (shattersBeforeHeat < 0) {
-        shattersBeforeHeat = 0;
-      }
-      if (shattersBeforeHeat > amt) {
-        shattersBeforeHeat = amt;
-      }
-      //How many shatters we do where each one generates heat which increases the price of the next:
-      var shattersAfterHeat = amt - shattersBeforeHeat;
-
-      //How many years we are into the Dark Future penalty:
-      var darkYears = this.game.calendar.darkFutureYears(true);
-      //Each year into the penalty region increases the cost by this ratio:
-      var penaltyPerDarkYear = 0.00001; //1% for every 1000 years
-
-      //How many shatters we can do before the Dark Future penalty starts affecting them:
-      // (Remember that we can build Time Impedances to delay the onset of this penalty.)
-      var shattersBeforeDF = -darkYears; //Should already be an integer!
-      shattersBeforeDF = Math.max(0, Math.min(shattersBeforeDF, amt)); //Clamp
-      //How many shatters we do where each shatter takes us deeper into the Dark Future penalty:
-      var shattersAfterDF = amt - shattersBeforeDF;
-
-      //There's a thing called discrete integrals which are EXACTLY what I want in this situation.
-      //Imagine integrating Ax^2 + Bx + C, except you don't want a smooth integral, you just want the area under a "staircase" looking thing.
-      //To simplify things a little bit, we're taking the definite integral from 0 to T, where T is a positive integer.
-      //The result turns out to be A*T*(T-1)*(2*T-1)/6 + B*T*(T-1)/2 + C*T.
-
-      //I'm going to break this into 4 segments:
-      // Constant-cost
-      // Linear cost (heat penalty only)
-      // Linear cost (Dark Future penalty only)
-      // Quadratic cost (both penalties)
-
-      var shattersConstant = Math.min(shattersBeforeDF, shattersBeforeHeat);
-      var shattersLinearHeatOnly = Math.max(
-        0,
-        shattersBeforeDF - shattersConstant,
-      );
-      var shattersLinearDFOnly = Math.max(
-        0,
-        shattersBeforeHeat - shattersConstant,
-      );
-      var shattersQuadratic = Math.min(shattersAfterDF, shattersAfterHeat);
-
-      //console.log("Shatters before/after heat = " + shattersBeforeHeat + "/" + shattersAfterHeat + ", DF = " + shattersBeforeDF + "/" + shattersAfterDF);
-      //console.log("Shatters per category: constant = " + shattersConstant + ", heat only = " + shattersLinearHeatOnly + ", DF only = " + shattersLinearDFOnly + ", quadratic = " + shattersQuadratic);
-
-      //Alright, now time to evaluate these 4 segments.
-      //All of these are stored as temp variables so you can use console.log to query them.
-      var resultConstant = 1 * shattersConstant;
-
-      var slopeHeat = penaltyPerHeat * heatPerShatter; //How much 1 shatter causes the cost to increase by
-      var yInterceptHeat =
-        1 +
-        (heatCurrent + heatPerShatter * shattersBeforeHeat - heatMax) *
-          penaltyPerHeat; //Cost of the first one that falls in this linear category
-      var resultLinearHeatOnly =
-        (slopeHeat * shattersLinearHeatOnly * (shattersLinearHeatOnly - 1)) /
-          2 +
-        yInterceptHeat * shattersLinearHeatOnly;
-
-      var slopeDF = penaltyPerDarkYear * 1; //How much 1 shatter causes the cost to increase by
-      var yInterceptDF =
-        1 + (darkYears + 1 * shattersBeforeDF) * penaltyPerDarkYear; //Cost of the first one that falls in this linear category
-      var resultLinearDFOnly =
-        (slopeDF * shattersLinearDFOnly * (shattersLinearDFOnly - 1)) / 2 +
-        yInterceptDF * shattersLinearDFOnly;
-
-      //Now for the quadratic part, the y-intercepts need to be updated
-      yInterceptHeat =
-        1 +
-        (heatCurrent + heatPerShatter * (amt - shattersQuadratic) - heatMax) *
-          penaltyPerHeat;
-      yInterceptDF =
-        1 + (darkYears + 1 * (amt - shattersQuadratic)) * penaltyPerDarkYear;
-      var coefficientA = slopeHeat * slopeDF;
-      var coefficientB = slopeHeat * yInterceptDF + slopeDF * yInterceptHeat;
-      var coefficientC = yInterceptHeat * yInterceptDF;
-      var shattersQuadraticS = shattersQuadratic * (shattersQuadratic - 1); // T*(T-1) is a term that occurs twice, so cache it here
-      var resultQuadratic =
-        (coefficientA * shattersQuadraticS * (2 * shattersQuadratic - 1)) / 6 +
-        (coefficientB * shattersQuadraticS) / 2 +
-        coefficientC * shattersQuadratic;
-
-      var resultTotal =
-        resultConstant +
-        resultLinearHeatOnly +
-        resultLinearDFOnly +
-        resultQuadratic;
-
-      //console.log("Integral results: constant = " + resultConstant + ", heat only = " + resultLinearHeatOnly + ", DF only = " + resultLinearDFOnly + ", quadratic = " + resultQuadratic);
-
-      //After all that math we did above, we take the base price times the area of our discrete integral:
-      for (var i in prices_cloned) {
-        var price = prices_cloned[i];
-        pricesTotal[price.name] = price.val * resultTotal;
-        //Previously, void costs didn't increase in Dark Future.
-        //I changed it so now both void & TC costs are affected by Dark Future, but I think it's
-        // fine because shattering only costs void in a 1000 Years Challenge, so you complete the
-        // 1000 Years Challenge long before reaching any Dark Future penalties.
-      }
-      //Apply effects to specific resources:
-      //LDR for the effect "shatterCostReduction" is specified in challenges.js
-      pricesTotal.timeCrystal *=
-        1 +
-        this.game.getEffect("shatterCostReduction") +
-        this.game.getEffect("shatterCostIncreaseChallenge");
-      pricesTotal.void = Math.round(pricesTotal.void * 1000) / 1000;
-      return pricesTotal;
-    },
-
-    buyItem: function (model, event) {
-      if (!this.hasResources(model)) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-      if (!model.enabled) {
-        //As far as I can tell, this shouldn't ever happen because being
-        //unable to afford it is the only reason for it to be disabled.
-        return {
-          itemBought: false,
-          reason: "not-enabled",
-        };
-      }
-      var price = this.getPrices(model);
-      for (var i in price) {
-        this.game.resPool.addResEvent(price[i].name, -price[i].val);
-      }
-      this.doShatter(model, 1);
+    }
+    if (!model.enabled) {
+      // As far as I can tell, this shouldn't ever happen because being
+      // unable to afford it is the only reason for it to be disabled.
       return {
-        itemBought: true,
-        reason: "paid-for",
+        itemBought: false,
+        reason: "not-enabled",
       };
-    },
+    }
+    const price = this.getPrices(model);
+    for (const i in price) {
+      this.game.resPool.addResEvent(price[i].name, -price[i].val);
+    }
+    this.doShatter(model, 1);
+    return {
+      itemBought: true,
+      reason: "paid-for",
+    };
+  }
 
-    doShatterAmt: function (model, amt) {
-      if (!model.enabled) {
-        return;
-      }
-      var price = this.getPricesMultiple(model, amt);
-      if (price.void) {
-        if (
-          price.timeCrystal <= this.game.resPool.get("timeCrystal").value &&
-          price.void <= this.game.resPool.get("void").value
-        ) {
-          this.game.resPool.addResEvent("timeCrystal", -price.timeCrystal);
-          this.game.resPool.addResEvent("void", -price.void);
-          this.doShatter(model, amt);
-        }
-      } else if (
-        price.timeCrystal <= this.game.resPool.get("timeCrystal").value
+  doShatterAmt(model, amt) {
+    if (!model.enabled) {
+      return;
+    }
+    const price = this.getPricesMultiple(model, amt);
+    if (price.void) {
+      if (
+        price.timeCrystal <= this.game.resPool.get("timeCrystal").value &&
+        price.void <= this.game.resPool.get("void").value
       ) {
         this.game.resPool.addResEvent("timeCrystal", -price.timeCrystal);
+        this.game.resPool.addResEvent("void", -price.void);
         this.doShatter(model, amt);
       }
-    },
+    } else if (
+      price.timeCrystal <= this.game.resPool.get("timeCrystal").value
+    ) {
+      this.game.resPool.addResEvent("timeCrystal", -price.timeCrystal);
+      this.doShatter(model, amt);
+    }
+  }
 
-    doShatter: function (model, amt) {
-      var game = this.game;
-      var timeManager = game.time;
-      if (game.calendar.day < 0 && amt >= 500) {
-        var badge = game.achievements.getBadge("whatYearIsIt");
-        //One-time bonus: gain void upon unlocking the basge
-        if (!badge.unlocked) {
-          var voidAmtGained = 3; //This is more of a joke than anything, so the amount is small
-          game.resPool.addResEvent("void", voidAmtGained);
-          game.achievements.unlockBadge("whatYearIsIt");
-          game.msg($I("badges.whatYearIsIt.get", [voidAmtGained]));
-        }
-        //Silly thing: randomize the fur color of the leader kitten
-        if (game.village.leader != null) {
-          game.village.leader.color = game.createRandomVarietyAndColor(
-            100 /*chance for rare color*/,
-            0 /*chance for variety*/,
-          )[0]; //extract color information
-        }
+  doShatter(model, amt) {
+    const game = this.game;
+    const timeManager = game.time;
+    if (game.calendar.day < 0 && amt >= 500) {
+      const badge = game.achievements.getBadge("whatYearIsIt");
+      // One-time bonus: gain void upon unlocking the basge
+      if (!badge.unlocked) {
+        // This is more of a joke than anything, so the amount is small
+        const voidAmtGained = 3;
+        game.resPool.addResEvent("void", voidAmtGained);
+        game.achievements.unlockBadge("whatYearIsIt");
+        game.msg($I("badges.whatYearIsIt.get", [voidAmtGained]));
       }
-      if (game.space.getProgram("orbitalLaunch").val == 0) {
-        game.achievements.unlockBadge("tardis");
+      // Silly thing: randomize the fur color of the leader kitten
+      if (game.village.leader != null) {
+        game.village.leader.color = game.createRandomVarietyAndColor(
+          100 /*chance for rare color*/,
+          0 /*chance for variety*/,
+        )[0]; // extract color information
       }
+    }
+    if (game.space.getProgram("orbitalLaunch").val == 0) {
+      game.achievements.unlockBadge("tardis");
+    }
 
-      var factor = game.challenges.getChallenge("1000Years").researched
-        ? 5
-        : 10;
-      var heat_acutoconverted = 1 - 1 / (1 + game.getEffect("heatCompression"));
-      if (heat_acutoconverted) {
-        timeManager.heat += amt * factor * (1 - heat_acutoconverted);
-        var efficiency = 1 + this.game.getEffect("heatEfficiency");
-        timeManager.getCFU("blastFurnace").heat +=
-          amt * factor * heat_acutoconverted * efficiency;
-      } else {
-        timeManager.heat += amt * factor;
-      }
-      //timeManager.shatter(amt);
-      if (timeManager.testShatter == 1) {
-        timeManager.shatterInGroupCycles(amt);
-      }
-      //else if(timeManager.testShatter == 2) {timeManager.shatterInCycles(amt);}
-      //shatterInCycles is deprecated
-      else {
-        timeManager.shatter(amt);
-      }
-    },
+    const factor = game.challenges.getChallenge("1000Years").researched
+      ? 5
+      : 10;
+    const heat_acutoconverted = 1 - 1 / (1 + game.getEffect("heatCompression"));
+    if (heat_acutoconverted) {
+      timeManager.heat += amt * factor * (1 - heat_acutoconverted);
+      const efficiency = 1 + this.game.getEffect("heatEfficiency");
+      timeManager.getCFU("blastFurnace").heat +=
+        amt * factor * heat_acutoconverted * efficiency;
+    } else {
+      timeManager.heat += amt * factor;
+    }
+    //timeManager.shatter(amt);
+    if (timeManager.testShatter == 1) {
+      timeManager.shatterInGroupCycles(amt);
+    }
+    //else if(timeManager.testShatter == 2) {timeManager.shatterInCycles(amt);}
+    //shatterInCycles is deprecated
+    else {
+      timeManager.shatter(amt);
+    }
+  }
 
-    //Shatter TC button will be visible as long as you've seen a time crystal in this run:
-    updateVisible: function (model) {
-      model.visible = this.game.resPool.get("timeCrystal").unlocked;
-    },
-  },
-);
+  // Shatter TC button will be visible as long as you've seen a time crystal in this run:
+  updateVisible(model) {
+    model.visible = this.game.resPool.get("timeCrystal").unlocked;
+  }
+}
 
-dojo.declare(
-  "classes.ui.time.ShatterTCBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    /**
-     * TODO: this is a horrible pile of copypaste, can we fix it somehow?
-     * => the whole button-controller-model stuff will be factorized in order to reduce copy&paste
-     */
-    renderLinks: function () {
-      this.tenEras = this.addLink(this.model.tenErasLink);
-      this.previousCycle = this.addLink(this.model.previousCycleLink);
-      this.nextCycle = this.addLink(this.model.nextCycleLink);
-      if (this.model.customLink) {
-        this.custom = this.addLink(this.model.customLink);
-      }
-    },
+registerClass("classes.ui.time.ShatterTCBtnController", ShatterTCBtnController);
 
-    update: function () {
-      this.inherited(arguments);
+class ShatterTCBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  // TODO: this is a horrible pile of copypaste, can we fix it somehow?
+  // => the whole button-controller-model stuff will be factorized in order to reduce copy&paste
+  renderLinks() {
+    this.tenEras = this.addLink(this.model.tenErasLink);
+    this.previousCycle = this.addLink(this.model.previousCycleLink);
+    this.nextCycle = this.addLink(this.model.nextCycleLink);
+    if (this.model.customLink) {
+      this.custom = this.addLink(this.model.customLink);
+    }
+  }
+
+  update() {
+    super.update();
+    dojo.style(
+      this.nextCycle.link,
+      "display",
+      this.model.nextCycleLink.visible ? "" : "none",
+    );
+    dojo.style(
+      this.previousCycle.link,
+      "display",
+      this.model.previousCycleLink.visible ? "" : "none",
+    );
+    dojo.style(
+      this.tenEras.link,
+      "display",
+      this.model.tenErasLink.visible ? "" : "none",
+    );
+
+    if (this.model.customLink && !this.custom) {
+      // Create custom link if needed
+      this.custom = this.addLink(this.model.customLink);
+    }
+    if (!this.model.customLink && this.custom) {
+      // Destroy custom link if needed
+      dojo.destroy(this.custom.link);
+      this.custom = undefined;
+    }
+    if (
+      this.custom &&
+      this.model.customLink &&
+      this.model.customLink.title != this.custom.link.innerHTML
+    ) {
+      // Change the value of the custom link if needed.
+      // We can't just call updateLink() because we need to change the link handler as well!
+      // Instead, destroy the old link & create a new one.
+      dojo.destroy(this.custom.link);
+      this.custom = this.addLink(this.model.customLink);
+    }
+    if (this.custom && this.model.customLink) {
       dojo.style(
-        this.nextCycle.link,
+        this.custom.link,
         "display",
-        this.model.nextCycleLink.visible ? "" : "none",
+        this.model.customLink.visible ? "" : "none",
       );
-      dojo.style(
-        this.previousCycle.link,
-        "display",
-        this.model.previousCycleLink.visible ? "" : "none",
+    }
+
+    if (this.model.tenErasLink.visible) {
+      dojo.addClass(this.tenEras.link, "rightestLink");
+      dojo.removeClass(this.previousCycle.link, "rightestLink");
+    } else if (this.model.previousCycleLink.visible) {
+      dojo.addClass(this.previousCycle.link, "rightestLink");
+      dojo.removeClass(this.nextCycle.link, "rightestLink");
+    } else if (this.model.nextCycleLink.visible) {
+      dojo.addClass(this.nextCycle.link, "rightestLink");
+    }
+  }
+}
+
+registerClass("classes.ui.time.ShatterTCBtn", ShatterTCBtn);
+
+class UseHeatBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.useAllLink = this._newLink(model, "all");
+    const shatterYearBoost = this.game.getEffect("shatterYearBoost");
+    if (shatterYearBoost) {
+      model.customLink = this._newLink(model, shatterYearBoost); //Creates additional custom shatter link based on the effect
+    }
+    return model;
+  }
+
+  _newLink(model, shatteredQuantity) {
+    // TODO(shoftee): the controller builds fully-formed link models with
+    // click handlers (a view concern) inside fetchModel; split link-model
+    // construction out of the controller.
+    const self = this;
+    if (shatteredQuantity == "all") {
+      //"all" means as many as we can afford, minimum of 2
+      shatteredQuantity = Math.max(
+        2,
+        Math.floor(this.game.time.getCFU("blastFurnace").heat / 100),
       );
-      dojo.style(
-        this.tenEras.link,
-        "display",
-        this.model.tenErasLink.visible ? "" : "none",
-      );
+    }
 
-      if (this.model.customLink && !this.custom) {
-        //Create custom link if needed
-        this.custom = this.addLink(this.model.customLink);
-      }
-      if (!this.model.customLink && this.custom) {
-        //Destroy custom link if needed
-        dojo.destroy(this.custom.link);
-        this.custom = undefined;
-      }
-      if (
-        this.custom &&
-        this.model.customLink &&
-        this.model.customLink.title != this.custom.link.innerHTML
-      ) {
-        //Change the value of the custom link if needed.
-        //We can't just call updateLink() because we need to change the link handler as well!
-        //Instead, destroy the old link & create a new one.
-        dojo.destroy(this.custom.link);
-        this.custom = this.addLink(this.model.customLink);
-      }
-      if (this.custom && this.model.customLink) {
-        dojo.style(
-          this.custom.link,
-          "display",
-          this.model.customLink.visible ? "" : "none",
-        );
-      }
+    let isVisible = true; //Always true if showNonApplicableButtons is true
+    if (!this.game.opts.showNonApplicableButtons) {
+      const prices = this.getPricesMultiple(model, shatteredQuantity);
+      const furnaceHeat = this.game.time.getCFU("blastFurnace").heat;
+      isVisible = prices.heat <= furnaceHeat;
+    }
+    return {
+      visible: isVisible,
+      title: "x" + self.game.getDisplayValueExt(shatteredQuantity),
+      handler: function (_event) {
+        self.doShatterAmt(model, shatteredQuantity);
+      },
+    };
+  }
 
-      if (this.model.tenErasLink.visible) {
-        dojo.addClass(this.tenEras.link, "rightestLink");
-        dojo.removeClass(this.previousCycle.link, "rightestLink");
-      } else if (this.model.previousCycleLink.visible) {
-        dojo.addClass(this.previousCycle.link, "rightestLink");
-        dojo.removeClass(this.nextCycle.link, "rightestLink");
-      } else if (this.model.nextCycleLink.visible) {
-        dojo.addClass(this.nextCycle.link, "rightestLink");
-      }
-    },
-  },
-);
+  getPricesMultiple(model, amt) {
+    return { heat: 100 * amt };
+  }
 
-dojo.declare(
-  "classes.ui.time.UseHeatBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      model.useAllLink = this._newLink(model, "all");
-      var shatterYearBoost = this.game.getEffect("shatterYearBoost");
-      if (shatterYearBoost) {
-        model.customLink = this._newLink(model, shatterYearBoost); //Creates additional custom shatter link based on the effect
-      }
-      return model;
-    },
+  hasResources(model, prices) {
+    const furnace = this.game.time.getCFU("blastFurnace");
+    if (!prices) {
+      prices = this.getPricesMultiple(model, 1);
+    }
+    if (prices && prices.heat) {
+      return furnace.heat >= prices.heat;
+    }
+    return furnace.heat >= 100;
+  }
 
-    _newLink: function (model, shatteredQuantity) {
-      // TODO(shoftee): the controller builds fully-formed link models with
-      // click handlers (a view concern) inside fetchModel; split link-model
-      // construction out of the controller.
-      var self = this;
-      if (shatteredQuantity == "all") {
-        //"all" means as many as we can afford, minimum of 2
-        shatteredQuantity = Math.max(
-          2,
-          Math.floor(this.game.time.getCFU("blastFurnace").heat / 100),
-        );
-      }
-
-      var isVisible = true; //Always true if showNonApplicableButtons is true
-      if (!this.game.opts.showNonApplicableButtons) {
-        var prices = this.getPricesMultiple(model, shatteredQuantity);
-        var furnaceHeat = this.game.time.getCFU("blastFurnace").heat;
-        isVisible = prices.heat <= furnaceHeat;
-      }
+  buyItem(model, _event, _callback) {
+    const amt = 1;
+    const price = this.getPricesMultiple(model, amt);
+    const furnace = this.game.time.getCFU("blastFurnace");
+    if (furnace.heat < price.heat) {
       return {
-        visible: isVisible,
-        title: "x" + self.game.getDisplayValueExt(shatteredQuantity),
-        handler: function (event) {
-          self.doShatterAmt(model, shatteredQuantity);
-        },
+        itemBought: false,
+        reason: "cannot-afford",
       };
-    },
+    }
+    if (!model.enabled) {
+      return {
+        itemBought: false,
+        reason: "not-enabled",
+      };
+    }
+    furnace.heat -= price.heat;
+    this.doShatter(model, amt);
+    return {
+      itemBought: true /*itemBought*/,
+      reason: "paid-for",
+    };
+  }
 
-    getPricesMultiple: function (model, amt) {
-      return { heat: 100 * amt };
-    },
-
-    hasResources: function (model, prices) {
-      var furnace = this.game.time.getCFU("blastFurnace");
-      if (!prices) {
-        prices = this.getPricesMultiple(model, 1);
-      }
-      if (prices && prices.heat) {
-        return furnace.heat >= prices.heat;
-      }
-      return furnace.heat >= 100;
-    },
-
-    buyItem: function (model, event, callback) {
-      var amt = 1;
-      var price = this.getPricesMultiple(model, amt);
-      var furnace = this.game.time.getCFU("blastFurnace");
-      if (furnace.heat < price.heat) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-      if (!model.enabled) {
-        return {
-          itemBought: false,
-          reason: "not-enabled",
-        };
-      }
+  doShatterAmt(model, amt) {
+    if (!model.enabled) {
+      return;
+    }
+    const price = this.getPricesMultiple(model, amt);
+    const furnace = this.game.time.getCFU("blastFurnace");
+    if (furnace.heat >= price.heat) {
       furnace.heat -= price.heat;
       this.doShatter(model, amt);
-      return {
-        itemBought: true /*itemBought*/,
-        reason: "paid-for",
-      };
-    },
+    }
+  }
 
-    doShatterAmt: function (model, amt) {
-      if (!model.enabled) {
-        return;
-      }
-      var price = this.getPricesMultiple(model, amt);
-      var furnace = this.game.time.getCFU("blastFurnace");
-      if (furnace.heat >= price.heat) {
-        furnace.heat -= price.heat;
-        this.doShatter(model, amt);
-      }
-    },
+  doShatter(model, amt) {
+    const game = this.game;
+    const timeManager = game.time;
+    //timeManager.shatter(amt);
+    if (timeManager.testShatter == 1) {
+      timeManager.shatterInGroupCycles(amt);
+    }
+    //else if(timeManager.testShatter == 2) {timeManager.shatterInCycles(amt);}
+    //shatterInCycles is deprecated
+    else {
+      timeManager.shatter(amt);
+    }
+  }
 
-    doShatter: function (model, amt) {
-      var game = this.game;
-      var timeManager = game.time;
-      //timeManager.shatter(amt);
-      if (timeManager.testShatter == 1) {
-        timeManager.shatterInGroupCycles(amt);
-      }
-      //else if(timeManager.testShatter == 2) {timeManager.shatterInCycles(amt);}
-      //shatterInCycles is deprecated
-      else {
-        timeManager.shatter(amt);
-      }
-    },
+  updateVisible(model) {
+    model.visible = this.game.workshop.get("tachyonModerator").researched;
+  }
+}
 
-    updateVisible: function (model) {
-      model.visible = this.game.workshop.get("tachyonModerator").researched;
-    },
-  },
-);
+registerClass("classes.ui.time.UseHeatBtnController", UseHeatBtnController);
 
-dojo.declare(
-  "classes.ui.time.UseHeatBtn",
-  com.nuclearunicorn.game.ui.ButtonModern,
-  {
-    renderLinks: function () {
+class UseHeatBtn extends com.nuclearunicorn.game.ui.ButtonModern {
+  renderLinks() {
+    this.useAllLink = this.addLink(this.model.useAllLink);
+    dojo.addClass(this.useAllLink.link, "rightestLink");
+    if (this.model.customLink) {
+      this.custom = this.addLink(this.model.customLink);
+    }
+  }
+
+  update() {
+    super.update();
+
+    // If needed, update the value of the "all" link:
+    if (this.model.useAllLink.title != this.useAllLink.link.innerHTML) {
+      dojo.destroy(this.useAllLink.link);
       this.useAllLink = this.addLink(this.model.useAllLink);
       dojo.addClass(this.useAllLink.link, "rightestLink");
-      if (this.model.customLink) {
-        this.custom = this.addLink(this.model.customLink);
+      if (this.custom) {
+        dojo.place(this.useAllLink.link, this.custom.link, "before"); //Rearrange DOM
       }
-    },
+    }
+    dojo.style(
+      this.useAllLink.link,
+      "display",
+      this.model.useAllLink.visible ? "" : "none",
+    );
 
-    update: function () {
-      this.inherited(arguments);
-
-      //If needed, update the value of the "all" link:
-      if (this.model.useAllLink.title != this.useAllLink.link.innerHTML) {
-        dojo.destroy(this.useAllLink.link);
-        this.useAllLink = this.addLink(this.model.useAllLink);
-        dojo.addClass(this.useAllLink.link, "rightestLink");
-        if (this.custom) {
-          dojo.place(this.useAllLink.link, this.custom.link, "before"); //Rearrange DOM
-        }
-      }
+    if (this.model.customLink && !this.custom) {
+      // Create custom link if needed
+      this.custom = this.addLink(this.model.customLink);
+    }
+    if (!this.model.customLink && this.custom) {
+      // Destroy custom link if needed
+      dojo.destroy(this.custom.link);
+      this.custom = undefined;
+    }
+    if (
+      this.custom &&
+      this.model.customLink &&
+      this.model.customLink.title != this.custom.link.innerHTML
+    ) {
+      // Change the value of the custom link if needed.
+      // We can't just call updateLink() because we need to change the link handler as well!
+      // Instead, destroy the old link & create a new one.
+      dojo.destroy(this.custom.link);
+      this.custom = this.addLink(this.model.customLink);
+      // Rearrange DOM
+      dojo.place(this.custom.link, this.useAllLink.link, "after");
+    }
+    if (this.custom && this.model.customLink) {
       dojo.style(
-        this.useAllLink.link,
+        this.custom.link,
         "display",
-        this.model.useAllLink.visible ? "" : "none",
+        this.model.customLink.visible ? "" : "none",
       );
+    }
+  }
+}
 
-      if (this.model.customLink && !this.custom) {
-        //Create custom link if needed
-        this.custom = this.addLink(this.model.customLink);
-      }
-      if (!this.model.customLink && this.custom) {
-        //Destroy custom link if needed
-        dojo.destroy(this.custom.link);
-        this.custom = undefined;
-      }
-      if (
-        this.custom &&
-        this.model.customLink &&
-        this.model.customLink.title != this.custom.link.innerHTML
-      ) {
-        //Change the value of the custom link if needed.
-        //We can't just call updateLink() because we need to change the link handler as well!
-        //Instead, destroy the old link & create a new one.
-        dojo.destroy(this.custom.link);
-        this.custom = this.addLink(this.model.customLink);
-        dojo.place(this.custom.link, this.useAllLink.link, "after"); //Rearrange DOM
-      }
-      if (this.custom && this.model.customLink) {
-        dojo.style(
-          this.custom.link,
-          "display",
-          this.model.customLink.visible ? "" : "none",
-        );
-      }
-    },
-  },
-);
+registerClass("classes.ui.time.UseHeatBtn", UseHeatBtn);
 
 /**
  * I wonder if we can get rid of such tremendous amounts of boilerplate code
  */
 
-dojo.declare(
-  "classes.ui.time.ChronoforgeBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.time.getCFU(model.options.id);
-        if (model.metaCached.tooltipNameMobile) {
-          model.tooltipNameMobile = true;
-        }
+class ChronoforgeBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.time.getCFU(model.options.id);
+      if (model.metaCached.tooltipNameMobile) {
+        model.tooltipNameMobile = true;
       }
-      return model.metaCached;
-    },
+    }
 
-    getType: function () {
-      return "chronoforge";
-    },
+    return model.metaCached;
+  }
 
-    getName: function (model) {
-      var meta = model.metadata;
-      var game = this.game;
-      var label = this.inherited("getName", arguments);
+  getType() {
+    return "chronoforge";
+  }
 
-      if (meta.delayTicks > 0) {
-        //It's kind of a happy accident that delayTicks has one of 24 different values & that there are 24 clock emoji.
-        var timeStr = meta.isAutomationEnabled
-          ? String.fromCodePoint(0x1f550 + meta.delayTicks - 1)
-          : game.getDisplayValueExt(
-              meta.delayTicks / game.ticksPerSecond,
-              false /*prefix*/,
-              false /*usePerTickHack*/,
-              1 /*precision*/,
-            ) + $I("unit.s");
-        return timeStr + " " + label;
-      }
+  getName(model) {
+    const meta = model.metadata;
+    const game = this.game;
+    const label = super.getName(model);
 
-      if (meta.heat) {
-        return (
-          label +
-          '<div class="progress">[' +
-          game.getDisplayValueExt(meta.heat) +
-          "%]</div>"
-        );
-      }
-      return label;
-    },
-    handleToggleAutomationLinkClick: function (model) {
-      //specify game.upgrade for cronoforge upgrades
-      var building = model.metadata;
-      building.isAutomationEnabled = !building.isAutomationEnabled;
-      this.game.upgrade({ chronoforge: [building.name] });
-    },
-    build: function (model, opts) {
-      var counter = this.inherited("build", arguments);
-      if (!counter) {
-        return; //Skip undo if nothing was built
-      }
-      var undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.game.time.id,
-        {
-          action: "buildCFU",
-          metaId: model.metadata.name,
-          val: counter,
-        },
-        $I("ui.undo.bld.build", [counter, model.metadata.label]),
+    if (meta.delayTicks > 0) {
+      // It's kind of a happy accident that delayTicks has one of 24 different
+      // values & that there are 24 clock emoji.
+      const timeStr = meta.isAutomationEnabled
+        ? String.fromCodePoint(0x1f550 + meta.delayTicks - 1)
+        : game.getDisplayValueExt(
+            meta.delayTicks / game.ticksPerSecond,
+            false /*prefix*/,
+            false /*usePerTickHack*/,
+            1 /*precision*/,
+          ) + $I("unit.s");
+      return timeStr + " " + label;
+    }
+
+    if (meta.heat) {
+      return (
+        label +
+        '<div class="progress">[' +
+        game.getDisplayValueExt(meta.heat) +
+        "%]</div>"
       );
-    },
-  },
+    }
+    return label;
+  }
+
+  handleToggleAutomationLinkClick(model) {
+    // specify game.upgrade for cronoforge upgrades
+    const building = model.metadata;
+    building.isAutomationEnabled = !building.isAutomationEnabled;
+    this.game.upgrade({ chronoforge: [building.name] });
+  }
+
+  build(model, opts) {
+    const counter = super.build(model, opts);
+    if (!counter) {
+      // Skip undo if nothing was built
+      return;
+    }
+
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.time.id,
+      {
+        action: "buildCFU",
+        metaId: model.metadata.name,
+        val: counter,
+      },
+      $I("ui.undo.bld.build", [counter, model.metadata.label]),
+    );
+  }
+}
+
+registerClass(
+  "classes.ui.time.ChronoforgeBtnController",
+  ChronoforgeBtnController,
 );
 
 dojo.declare(
@@ -2227,198 +2243,199 @@ dojo.declare(
   },
 );
 
-dojo.declare(
-  "classes.ui.time.VoidSpaceBtnController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    getMetadata: function (model) {
-      if (!model.metaCached) {
-        model.metaCached = this.game.time.getVSU(model.options.id);
-      }
-      return model.metaCached;
-    },
+class VoidSpaceBtnController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  getMetadata(model) {
+    if (!model.metaCached) {
+      model.metaCached = this.game.time.getVSU(model.options.id);
+    }
+    return model.metaCached;
+  }
 
-    getType: function () {
-      return "voidSpace";
-    },
+  getType() {
+    return "voidSpace";
+  }
 
-    getName: function (model) {
-      var meta = model.metadata;
-      if (meta.name == "cryochambers" && meta.on != meta.val) {
-        return meta.label + " (" + meta.on + "/" + meta.val + ")";
-      } else {
-        return this.inherited("getName", arguments);
-      }
-    },
+  getName(model) {
+    const meta = model.metadata;
+    if (meta.name == "cryochambers" && meta.on != meta.val) {
+      return meta.label + " (" + meta.on + "/" + meta.val + ")";
+    } else {
+      return super.getName(model);
+    }
+  }
 
-    getPrices: function (model) {
-      var prices = this.inherited("getPrices", arguments);
-      if (model.metadata.name == "cryochambers") {
-        for (var i = 0; i < prices.length; i++) {
-          if (prices[i].name == "karma") {
-            prices[i].val -=
-              prices[i].val *
-              this.game.getLimitedDR(
-                0.01 * this.game.prestige.getBurnedParagonRatio(),
-                1,
-              );
-          }
+  getPrices(model) {
+    const prices = super.getPrices(model);
+    if (model.metadata.name == "cryochambers") {
+      for (let i = 0; i < prices.length; i++) {
+        if (prices[i].name == "karma") {
+          prices[i].val -=
+            prices[i].val *
+            this.game.getLimitedDR(
+              0.01 * this.game.prestige.getBurnedParagonRatio(),
+              1,
+            );
         }
       }
-      return prices;
-    },
+    }
+    return prices;
+  }
 
-    build: function (model, opts) {
-      var counter = this.inherited("build", arguments);
-      if (!counter) {
-        return; //Skip undo if nothing was built
+  build(model, opts) {
+    const counter = super.build(model, opts);
+    if (!counter) {
+      return; // Skip undo if nothing was built
+    }
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.time.id,
+      {
+        action: "buildVSU",
+        metaId: model.metadata.name,
+        val: counter,
+      },
+      $I("ui.undo.bld.build", [counter, model.metadata.label]),
+    );
+  }
+}
+
+registerClass("classes.ui.time.VoidSpaceBtnController", VoidSpaceBtnController);
+
+class FixCryochamberBtnController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults() {
+    const result = super.defaults(...arguments);
+    result.hasResourceHover = true;
+    return result;
+  }
+
+  buyItem(model, event) {
+    if (this.game.time.getVSU("usedCryochambers").val == 0) {
+      return {
+        itemBought: false,
+        reason: "already-bought",
+      };
+    }
+    if (!model.visible) {
+      return {
+        itemBought: false,
+        reason: "not-unlocked",
+      };
+    }
+    if (!this.hasResources(model)) {
+      return {
+        itemBought: false,
+        reason: "cannot-afford",
+      };
+    }
+
+    if (!event) {
+      event = {};
+    }
+    const isBuyAll = event && event.shiftKey;
+    let fixCount = isBuyAll // Represents how many we *intend* to fix
+      ? 1000
+      : event.ctrlKey || event.metaKey /*osx tears*/
+        ? this.game.opts.batchSize || 10
+        : 1;
+    fixCount = Math.min(
+      fixCount,
+      this.game.time.getVSU("usedCryochambers").val,
+    );
+
+    let numFixed = 0; //Count the amount we actually fixed
+    for (let i = 0; i < fixCount && this.hasResources(model); ++i) {
+      this.payPrice(model);
+      if (this.doFixCryochamber(model)) {
+        numFixed++;
       }
-      var undo = this.game.registerUndoChange();
+    }
+
+    if (numFixed) {
+      const undo = this.game.registerUndoChange();
       undo.addEvent(
         this.game.time.id,
         {
-          action: "buildVSU",
-          metaId: model.metadata.name,
-          val: counter,
+          action: "fixCryochamber",
+          metaId: "usedCryochambers", //Just in case a future dev wants to add multiple types of Cryochambers
+          val: numFixed,
         },
-        $I("ui.undo.bld.build", [counter, model.metadata.label]),
+        numFixed == 1
+          ? $I("ui.undo.fix.one.cryochamber")
+          : $I("ui.undo.fix.many.cryochambers", [numFixed]),
       );
-    },
-  },
-);
+      const cry = this.game.time.getVSU("cryochambers");
+      cry.calculateEffects(cry, this.game);
+      return {
+        itemBought: true,
+        reason: "paid-for",
+      };
+    } else {
+      return {
+        itemBought: false,
+        reason: "not-enabled",
+      };
+    }
+  }
 
-dojo.declare(
+  doFixCryochamber(model) {
+    const cry = this.game.time.getVSU("cryochambers");
+    const usedCry = this.game.time.getVSU("usedCryochambers");
+    if (this.game.workshop.get("chronoforge").researched && usedCry.val) {
+      usedCry.val -= 1;
+      usedCry.on -= 1;
+      cry.val += 1;
+      cry.on += 1;
+      if (!usedCry.on) {
+        usedCry.unlocked = false;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * @param amountToFix number How many Cryochambers to turn back into Used Cryochambers
+   * @return number of Cryochambers actually fixed.
+   */
+  undoFixCryochambers(amountToFix) {
+    const cry = this.game.time.getVSU("cryochambers");
+    const usedCry = this.game.time.getVSU("usedCryochambers");
+    amountToFix = Math.min(cry.val, amountToFix);
+    usedCry.val += amountToFix;
+    usedCry.on += amountToFix;
+    usedCry.unlocked = true;
+    cry.val -= amountToFix;
+    cry.on -= amountToFix;
+    return amountToFix;
+  }
+
+  updateVisible(model) {
+    model.visible =
+      this.game.workshop.get("chronoforge").researched &&
+      this.game.time.getVSU("usedCryochambers").val != 0;
+  }
+
+  //This is a bit of a hack to get the correct description to appear in the queue tooltips...
+  getDescription(model) {
+    return $I("time.fixCryochambers.desc");
+  }
+
+  getPrices(model) {
+    if (!model.prices) {
+      //Initialize model.prices if it hasn't been initialized already.
+      model.prices = this.game.time.getVSU("usedCryochambers").fixPrices;
+    }
+    return model.prices;
+  }
+}
+
+registerClass(
   "classes.ui.time.FixCryochamberBtnController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.hasResourceHover = true;
-      return result;
-    },
-
-    buyItem: function (model, event) {
-      // eslint-disable-next-line no-unassigned-vars -- vestigial, kept for merge fidelity
-      var buyType;
-      if (this.game.time.getVSU("usedCryochambers").val == 0) {
-        return {
-          itemBought: false,
-          reason: "already-bought",
-        };
-      }
-      if (!model.visible) {
-        return {
-          itemBought: false,
-          reason: "not-unlocked",
-        };
-      }
-      if (!this.hasResources(model)) {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-
-      if (!event) {
-        event = {}; /*event is an optional parameter*/
-      }
-      var isBuyAll = (event && event.shiftKey) || buyType == "all";
-      var fixCount = isBuyAll //Represents how many we *intend* to fix
-        ? 1000
-        : event.ctrlKey || event.metaKey /*osx tears*/
-          ? this.game.opts.batchSize || 10
-          : 1;
-      fixCount = Math.min(
-        fixCount,
-        this.game.time.getVSU("usedCryochambers").val,
-      );
-
-      var numFixed = 0; //Count the amount we actually fixed
-      for (var i = 0; i < fixCount && this.hasResources(model); ++i) {
-        this.payPrice(model);
-        if (this.doFixCryochamber(model)) {
-          numFixed++;
-        }
-      }
-
-      if (numFixed) {
-        var undo = this.game.registerUndoChange();
-        undo.addEvent(
-          this.game.time.id,
-          {
-            action: "fixCryochamber",
-            metaId: "usedCryochambers", //Just in case a future dev wants to add multiple types of Cryochambers
-            val: numFixed,
-          },
-          numFixed == 1
-            ? $I("ui.undo.fix.one.cryochamber")
-            : $I("ui.undo.fix.many.cryochambers", [numFixed]),
-        );
-        var cry = this.game.time.getVSU("cryochambers");
-        cry.calculateEffects(cry, this.game);
-        return {
-          itemBought: true,
-          reason: "paid-for",
-        };
-      } else {
-        return {
-          itemBought: false,
-          reason: "not-enabled",
-        };
-      }
-    },
-
-    doFixCryochamber: function (model) {
-      var cry = this.game.time.getVSU("cryochambers");
-      var usedCry = this.game.time.getVSU("usedCryochambers");
-      if (this.game.workshop.get("chronoforge").researched && usedCry.val) {
-        usedCry.val -= 1;
-        usedCry.on -= 1;
-        cry.val += 1;
-        cry.on += 1;
-        if (!usedCry.on) {
-          usedCry.unlocked = false;
-        }
-        return true;
-      }
-      return false;
-    },
-
-    /**
-     * @param amountToFix number How many Cryochambers to turn back into Used Cryochambers
-     * @return number of Cryochambers actually fixed.
-     */
-    undoFixCryochambers: function (amountToFix) {
-      var cry = this.game.time.getVSU("cryochambers");
-      var usedCry = this.game.time.getVSU("usedCryochambers");
-      amountToFix = Math.min(cry.val, amountToFix);
-      usedCry.val += amountToFix;
-      usedCry.on += amountToFix;
-      usedCry.unlocked = true;
-      cry.val -= amountToFix;
-      cry.on -= amountToFix;
-      return amountToFix;
-    },
-
-    updateVisible: function (model) {
-      model.visible =
-        this.game.workshop.get("chronoforge").researched &&
-        this.game.time.getVSU("usedCryochambers").val != 0;
-    },
-
-    //This is a bit of a hack to get the correct description to appear in the queue tooltips...
-    getDescription: function (model) {
-      return $I("time.fixCryochambers.desc");
-    },
-
-    getPrices: function (model) {
-      if (!model.prices) {
-        //Initialize model.prices if it hasn't been initialized already.
-        model.prices = this.game.time.getVSU("usedCryochambers").fixPrices;
-      }
-      return model.prices;
-    },
-  },
+  FixCryochamberBtnController,
 );
 
 dojo.declare(
