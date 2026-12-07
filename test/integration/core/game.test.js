@@ -1,4 +1,6 @@
 import hoglasave from "@/test/res/save.js";
+import { ButtonController } from "@/src/components/ButtonController";
+import { ShatterTCBtnController } from "@/src/components/time/ShatterTCBtnController";
 
 describe("game", () => {
   let game;
@@ -1159,7 +1161,7 @@ describe("game", () => {
   });
 
   test("buyItem internals should work properly for shattering time crystals", () => {
-    const controller = new classes.ui.time.ShatterTCBtnController(game);
+    const controller = new ShatterTCBtnController(game);
     const model = controller.fetchModel({});
 
     //For shattering TCs, we'll watch what happens with the calendar year:
@@ -1194,7 +1196,7 @@ describe("game", () => {
     const handlerFunction = function (model) {
       handlerResult = model.name;
     };
-    const controller = new com.nuclearunicorn.game.ui.ButtonController(game);
+    const controller = new ButtonController(game);
     const model = controller.fetchModel({
       name: "A",
       prices: [],
@@ -1297,6 +1299,29 @@ describe("game", () => {
     expect(game.load()).toBe(true);
     // the save actually loaded: catnip resource value matches the fixture
     expect(game.resPool.get("catnip").value).toBeGreaterThan(0);
+  });
+
+  test("save/load: v15 migration drops the legacy payDebt pact row", () => {
+    const save = {
+      saveVersion: 15,
+      religion: {
+        pact: [
+          { name: "pactOfCleansing", val: 1 },
+          { name: "payDebt", val: 1 },
+          null,
+          { name: "fractured", val: 1 },
+        ],
+      },
+    };
+
+    game.migrateSave(save);
+
+    expect(save.saveVersion).toBe(16);
+    expect(save.religion.pact.map((row) => row && row.name)).toEqual([
+      "pactOfCleansing",
+      null,
+      "fractured",
+    ]);
   });
 
   test("save/load: corrupt save data recovers gracefully (no silent reset)", () => {

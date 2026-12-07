@@ -4,10 +4,11 @@ import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WButton from "../WButton";
 import WPanel from "../WPanel";
+import { UpgradeButtonController } from "./UpgradeButtonController";
 
 interface WUpgradeButtonProps {
-  id: string;
-  controller: com.nuclearunicorn.game.ui.UpgradeButtonController;
+  id: WorkshopUpgradeName;
+  controller: UpgradeButtonController;
 }
 
 const WUpgradeButton: React.FC<WUpgradeButtonProps> = ({ id, controller }) => {
@@ -29,9 +30,7 @@ const WUpgradeButton: React.FC<WUpgradeButtonProps> = ({ id, controller }) => {
 };
 
 const WUpgradesPanel: React.FC = () => {
-  const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.UpgradeButtonController(game),
-  );
+  const controller = usePerMount(() => new UpgradeButtonController(game));
 
   return (
     <WPanel manager={game.workshop} title={$I("workshop.upgradePanel.label")}>

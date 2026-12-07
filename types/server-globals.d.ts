@@ -62,4 +62,5 @@ interface Server {
 interface Telemetry {
   /** Persistent client identifier sent with cloud-save uploads. */
   guid: string;
+  logEvent(eventType: string, payload?: Record<string, unknown>): void;
 }

@@ -1,7 +1,7 @@
 // Unit tests for RefineCatnipButtonController (src/components/buildings) — the
 // core Refine catnip button and its x100 bulk-refine link.
-import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ButtonController } from "@/src/components/ButtonController";
 import { RefineCatnipButtonController } from "@/src/components/buildings/RefineCatnipButtonController";
 
 describe("RefineCatnipButtonController", () => {
@@ -33,9 +33,7 @@ describe("RefineCatnipButtonController", () => {
   });
 
   it("inherits from ButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonController,
-    );
+    expect(controller).toBeInstanceOf(ButtonController);
   });
 
   describe("fetchModel", () => {

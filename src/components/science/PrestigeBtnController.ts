@@ -1,20 +1,12 @@
-export class PrestigeBtnController
-  extends com.nuclearunicorn.game.ui.BuildingNotStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { NotStackableBtnController } from "../NotStackableBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  fetchModel(options: ButtonOptions): PrestigeBtnModel {
-    return super.fetchModel(options);
-  }
-
+export class PrestigeBtnController extends NotStackableBtnController<
+  ButtonOptions,
+  PrestigeBtnModel
+> {
   getMetadata(model: PrestigeBtnModel): UpgradeMetadata {
     if (!model.metaCached) {
-      model.metaCached = this.game.prestige.getPerk(model.options.id as string);
+      model.metaCached = this.game.prestige.getPerk(model.options.id);
     }
     return model.metaCached;
   }
@@ -33,29 +25,16 @@ export class PrestigeBtnController
   updateVisible(model: PrestigeBtnModel): void {
     const meta = model.metadata;
     model.visible =
-      meta.unlocked &&
+      (meta.unlocked ?? false) &&
       (meta.researched || this.game.science.get("metaphysics").researched);
 
     if (meta.researched && this.game.prestige.hideResearched) {
       model.visible = false;
     }
   }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: ButtonModel): string {
-    return super.getDescription(model);
-  }
-
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
 }
 
-interface PrestigeBtnModel extends BuildingBtnModel {
+interface PrestigeBtnModel extends ButtonModel<PrestigeButtonOptions> {
   metaCached?: UpgradeMetadata;
+  metadata: UpgradeMetadata;
 }

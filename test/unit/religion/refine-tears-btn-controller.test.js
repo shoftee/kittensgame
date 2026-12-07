@@ -1,7 +1,7 @@
 // Unit tests for RefineTearsBtnController.
-import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
+import { ButtonController } from "@/src/components/ButtonController";
 import { RefineTearsBtnController } from "@/src/components/religion/RefineTearsBtnController";
 
 describe("RefineTearsBtnController", () => {
@@ -71,9 +71,7 @@ describe("RefineTearsBtnController", () => {
   });
 
   it("inherits from ButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonController,
-    );
+    expect(controller).toBeInstanceOf(ButtonController);
   });
 
   describe("defaults", () => {
@@ -218,10 +216,7 @@ describe("RefineTearsBtnController", () => {
         .spyOn(controller, "refine")
         .mockImplementation(() => {});
       const payPriceSpy = jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.ButtonController.prototype,
-          "payPrice",
-        )
+        .spyOn(ButtonController.prototype, "payPrice")
         .mockImplementation(() => {});
 
       const result = controller.buyItem(modelFor(), {}, 1);
@@ -243,10 +238,7 @@ describe("RefineTearsBtnController", () => {
         .spyOn(controller, "refine")
         .mockImplementation(() => {});
       jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.ButtonController.prototype,
-          "payPrice",
-        )
+        .spyOn(ButtonController.prototype, "payPrice")
         .mockImplementation(() => {});
 
       // batchSize defaults to 10; ctrl-click triggers it.
@@ -262,10 +254,7 @@ describe("RefineTearsBtnController", () => {
         .spyOn(controller, "refine")
         .mockImplementation(() => {});
       jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.ButtonController.prototype,
-          "payPrice",
-        )
+        .spyOn(ButtonController.prototype, "payPrice")
         .mockImplementation(() => {});
 
       controller.buyItem(modelFor(), {}, null);
@@ -280,10 +269,7 @@ describe("RefineTearsBtnController", () => {
         .spyOn(controller, "refine")
         .mockImplementation(() => {});
       jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.ButtonController.prototype,
-          "payPrice",
-        )
+        .spyOn(ButtonController.prototype, "payPrice")
         .mockImplementation(() => {});
 
       // Event omitted entirely -> buyItem defaults it to {} and refines once.
@@ -302,10 +288,7 @@ describe("RefineTearsBtnController", () => {
           sorrow.value++;
         });
       jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.ButtonController.prototype,
-          "payPrice",
-        )
+        .spyOn(ButtonController.prototype, "payPrice")
         .mockImplementation(() => {});
 
       controller.buyItem(modelFor(), {}, 100);

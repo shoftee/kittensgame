@@ -7,10 +7,12 @@ import { usePerMount } from "../hooks";
 import WActionButton from "../WActionButton";
 import WButton, { withFeedbackAll } from "../WButton";
 import WPanel from "../WPanel";
+import { JobButtonController } from "./JobButtonController";
+import { LoadoutButtonController } from "./LoadoutButtonController";
 
 const WJobButton: React.FC<{
   job: Job;
-  controller: com.nuclearunicorn.game.ui.JobButtonController;
+  controller: JobButtonController;
 }> = ({ job, controller }) => {
   const forceUpdate = useContextForceUpdate();
   const model = controller.fetchModel({ name: job.title, job: job.name });
@@ -37,7 +39,7 @@ const WJobButton: React.FC<{
 
 const WLoadoutButton: React.FC<{
   loadout: Loadout;
-  controller: com.nuclearunicorn.game.ui.LoadoutButtonController;
+  controller: LoadoutButtonController;
 }> = ({ loadout, controller }) => {
   const forceUpdate = useContextForceUpdate();
 
@@ -62,14 +64,12 @@ const WLoadoutButton: React.FC<{
 
 const WJobsPanel: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const jobController = usePerMount(
-    () => new com.nuclearunicorn.game.ui.JobButtonController(game),
-  );
+  const jobController = usePerMount(() => new JobButtonController(game));
   const loadoutController = usePerMount(
-    () => new com.nuclearunicorn.game.ui.LoadoutButtonController(game),
+    () => new LoadoutButtonController(game),
   );
 
-  const loadoutsUnlocked = game.prestige.getPerk("engeneering").researched;
+  const loadoutsUnlocked = game.prestige.getPerk("engeneering")?.researched;
   const readOnly = game.isReadOnly();
   const loadouts = game.village.loadoutController.loadouts;
   const defaultOn = loadouts.some((loadout) => loadout.isDefault);

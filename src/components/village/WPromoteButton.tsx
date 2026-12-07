@@ -3,35 +3,22 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WButton from "../WButton";
+import { PromoteButtonController } from "./PromoteButtonController";
 
 const WPromoteButton: React.FC = () => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () =>
-      new classes.village.ui.VillageButtonController(game, {
-        updateVisible(model) {
-          model.visible =
-            Boolean(game.village.leader) &&
-            game.village.canHaveLeaderOrPromote();
-        },
-      }),
-  );
+  const controller = usePerMount(() => new PromoteButtonController(game));
 
-  const model = controller.fetchModel({
-    name: $I("village.btn.promote"),
-    description: $I("village.btn.promote.desc"),
-  });
+  const model = controller.fetchModel({});
 
   return (
     <WButton
       model={model}
       onAction={(event) => {
-        if (event.shiftKey || event.ctrlKey || event.metaKey) {
-          game.village.promoteKittensRepeatedly();
-        } else {
-          game.village.promoteKittens();
+        const result = controller.buyItem(model, event);
+        if (result.itemBought) {
+          forceUpdate();
         }
-        forceUpdate();
       }}
       tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
     />

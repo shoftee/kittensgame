@@ -1,8 +1,8 @@
 // Unit tests for classes.ui.village.BiomeBtnController — the controller
 // behind the village map's biome explore buttons.
-import { classes, com } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ButtonController } from "@/src/components/ButtonController";
+import { BiomeBtnController } from "@/src/components/village/BiomeBtnController";
 
 function biomeGame() {
   const game = createFakeGame();
@@ -48,21 +48,15 @@ describe("classes.ui.village.BiomeBtnController", () => {
 
   beforeEach(() => {
     game = biomeGame();
-    controller = new classes.ui.village.BiomeBtnController(game);
+    controller = new BiomeBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.village.BiomeBtnController");
-  });
-
   it("inherits from ButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonController,
-    );
+    expect(controller).toBeInstanceOf(ButtonController);
   });
 
   describe("content", () => {

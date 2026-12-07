@@ -1,19 +1,9 @@
-export class EmbassyButtonController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults(): ButtonModel {
-    const result = super.defaults();
-    result.simplePrices = false;
-    return result;
-  }
-
+export class EmbassyButtonController extends BuildingStackableBtnController<
+  EmbassyBtnModel,
+  EmbassyMetadata
+> {
   //Since all embassies have the same name by default, that'd make the "cheapest embassy"
   // queued item really confusing to use.  So, we use use custom behavior to change the
   // displayed name of the embassy, but only for the tooltip of an item in the queue.
@@ -56,10 +46,11 @@ export class EmbassyButtonController
     return undefined;
   }
 
-  getMetadata(model: EmbassyBtnModel): EmbassyBtnMetadata {
+  getMetadata(model: EmbassyBtnModel): EmbassyMetadata {
     if (!model.metaCached) {
       const race = model.options.race;
       model.metaCached = {
+        name: race.name,
         label: model.isInQueue
           ? $I("trade.embassy.queue.item", [race.title])
           : $I("trade.embassy.label"),
@@ -154,10 +145,10 @@ export class EmbassyButtonController
     return super.buyItem(model, event);
   }
 
-  build(model: EmbassyBtnModel, opts: number): void {
+  build(model: EmbassyBtnModel, opts: number): number {
     const counter = super.build(model, opts);
     if (!counter) {
-      return; //Skip triggers & undo if nothing was built
+      return 0; //Skip triggers & undo if nothing was built
     }
 
     this.game.diplomacy.triggerOnEmbassyCountChanged();
@@ -177,14 +168,7 @@ export class EmbassyButtonController
             model.options.race.title,
           ]),
     );
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: ButtonModel): string {
-    return super.getDescription(model);
+    return counter;
   }
 }
 

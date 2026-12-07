@@ -2,11 +2,12 @@ import * as React from "react";
 
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
+import { PlanetBuildingBtnController } from "./PlanetBuildingBtnController";
 import WPlanetBuildingButton from "./WPlanetBuildingButton";
 
 function buildPlanetLabel(planet: Planet): string {
   let title = "";
-  if (game.prestige.getPerk("numerology").researched) {
+  if (game.prestige.getPerk("numerology")?.researched) {
     for (const cycle of game.calendar.cycles) {
       if (
         cycle.name == planet.name ||
@@ -38,9 +39,7 @@ interface WPlanetPanelProps {
 }
 
 const WPlanetPanel: React.FC<WPlanetPanelProps> = ({ planet }) => {
-  const controller = usePerMount(
-    () => new classes.ui.space.PlanetBuildingBtnController(game),
-  );
+  const controller = usePerMount(() => new PlanetBuildingBtnController(game));
 
   return (
     <WPanel

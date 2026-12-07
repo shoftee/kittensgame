@@ -2,8 +2,9 @@
 // controller behind each loadout button (apply action, tooltip description,
 // the save/rename/delete loadout mutations, and the edit/pin link lists).
 import { com } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ButtonController } from "@/src/components/ButtonController";
+import { LoadoutButtonController } from "@/src/components/village/LoadoutButtonController";
 
 function villageStub() {
   return {
@@ -51,21 +52,20 @@ describe("com.nuclearunicorn.game.ui.LoadoutButtonController", () => {
     game.workshop = workshopStub();
     game.ui.confirm = jest.fn();
     game.ui.prompt = jest.fn();
-    controller = new com.nuclearunicorn.game.ui.LoadoutButtonController(game);
+    controller = new LoadoutButtonController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.LoadoutButtonController");
+  it("has no classic dotted path", () => {
+    expect(typeof LoadoutButtonController).toBe("function");
+    expect(com.nuclearunicorn.game.ui.LoadoutButtonController).toBeUndefined();
   });
 
   it("inherits from ButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonController,
-    );
+    expect(controller).toBeInstanceOf(ButtonController);
   });
 
   describe("defaults", () => {

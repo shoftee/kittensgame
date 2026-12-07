@@ -64,7 +64,7 @@ class QueueManager {
     zigguratUpgrades: (game) =>
       new com.nuclearunicorn.game.ui.ZigguratBtnController(game),
     religion: (game) =>
-      new com.nuclearunicorn.game.ui.ReligionBtnController(game),
+      new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(game),
     transcendenceUpgrades: (game) =>
       new classes.ui.TranscendenceBtnController(game),
     pacts: (game) => new com.nuclearunicorn.game.ui.PactsBtnController(game),

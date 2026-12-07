@@ -14,9 +14,9 @@ const WResourceTable: React.FC = () => {
   const [isEditMode, setIsEditMode] = React.useState(false);
   const [isCollapsed, setIsCollapsed] = React.useState(false);
 
-  const resources: GameResource[] = [
-    ...(game.resPool.resources as GameResource[]),
-    ...(game.resPool.getPseudoResources() as GameResource[]),
+  const resources = [
+    ...game.resPool.resources,
+    ...game.resPool.getPseudoResources(),
   ];
   const highlightedResources = game.getRequiredResources(game.selectedBuilding);
 

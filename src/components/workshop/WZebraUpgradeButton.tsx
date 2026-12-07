@@ -2,10 +2,11 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton from "../WButton";
+import { ZebraUpgradeButtonController } from "./ZebraUpgradeButtonController";
 
 interface WZebraUpgradeButtonProps {
-  id: string;
-  controller: com.nuclearunicorn.game.ui.ZebraUpgradeButtonController;
+  id: ZebraUpgradeName;
+  controller: ZebraUpgradeButtonController;
 }
 
 const WZebraUpgradeButton: React.FC<WZebraUpgradeButtonProps> = ({

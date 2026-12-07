@@ -1,7 +1,7 @@
 // Unit tests for BcoinTradeButtonController.
-import { com } from "@/test/helpers/namespaces";
 import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ButtonController } from "@/src/components/ButtonController";
 import { BcoinTradeButtonController } from "@/src/components/trade/BcoinTradeButtonController";
 
 describe("BcoinTradeButtonController", () => {
@@ -24,9 +24,7 @@ describe("BcoinTradeButtonController", () => {
   });
 
   it("inherits from ButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonController,
-    );
+    expect(controller).toBeInstanceOf(ButtonController);
   });
 
   describe("content", () => {

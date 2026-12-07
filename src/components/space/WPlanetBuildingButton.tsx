@@ -3,10 +3,11 @@ import * as React from "react";
 
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import WButton, { withFeedbackAll } from "../WButton";
+import type { PlanetBuildingBtnController } from "./PlanetBuildingBtnController";
 
 interface Props {
-  id: string;
-  controller: classes.ui.space.PlanetBuildingBtnController;
+  id: SpaceBuildingName;
+  controller: PlanetBuildingBtnController;
 }
 
 const WPlanetBuildingButton: React.FC<Props> = ({ id, controller }) => {
@@ -19,9 +20,9 @@ const WPlanetBuildingButton: React.FC<Props> = ({ id, controller }) => {
       className={clsx(
         model.sellLink && "hasSellLink",
         model.sellLink &&
-          (model.metadata.val > 9 || model.metadata.name.length > 10) &&
+          ((model.metadata.val ?? 0) > 9 || model.metadata.name.length > 10) &&
           "small-text",
-        model.togglable && model.metadata.on > 0 && "bldEnabled",
+        model.togglable && (model.metadata.on ?? 0) > 0 && "bldEnabled",
       )}
       onAction={(event) => {
         const result = controller.buyItem(model, event);

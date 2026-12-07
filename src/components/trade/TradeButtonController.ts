@@ -1,14 +1,10 @@
-export class TradeButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults(): ButtonModel {
+export class TradeButtonController extends ButtonController<
+  ButtonOptions & { race: Race },
+  TradeBtnModel
+> {
+  defaults(): TradeBtnModel {
     const result = super.defaults();
     result.hasResourceHover = true;
     result.simplePrices = false;
@@ -87,13 +83,5 @@ export class TradeButtonController
         self.game.diplomacy.tradeMultiple(race, amt);
       },
     };
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  buyItem(model: ButtonModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }

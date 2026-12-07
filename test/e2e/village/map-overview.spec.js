@@ -56,4 +56,46 @@ test.describe("Map overview panel e2e", () => {
     await expect(panel).toContainText("ATK:");
     await expect(panel).toContainText("Stamina:");
   });
+
+  test("buying the HQ spends manpower and raises the HQ level", async ({
+    page,
+  }) => {
+    await openVillageTabWithMap(page);
+
+    await page.evaluate(() => {
+      game.resPool.get("manpower").value = 1000;
+      game.render();
+    });
+
+    const panel = mapPanel(page);
+    const hqButton = panel
+      .locator(".btn.modern")
+      .filter({ hasText: UPGRADE_HQ });
+    await expect(hqButton).toBeVisible();
+    await hqButton.click();
+
+    await expect
+      .poll(() => page.evaluate(() => game.village.map.hqLevel))
+      .toBe(1);
+    expect(await page.evaluate(() => game.resPool.get("manpower").value)).toBe(
+      750,
+    );
+  });
+
+  test("the HQ button is disabled when manpower cannot cover the price", async ({
+    page,
+  }) => {
+    await openVillageTabWithMap(page);
+
+    await page.evaluate(() => {
+      game.resPool.get("manpower").value = 100;
+      game.render();
+    });
+
+    const hqButton = mapPanel(page)
+      .locator(".btn.modern")
+      .filter({ hasText: UPGRADE_HQ });
+
+    await expect(hqButton).toHaveClass(/disabled/);
+  });
 });

@@ -2,9 +2,9 @@
 // The controller sells bcoin by crashing it into time crystals: prices come
 // from the crystal economy math in getPrices, and the button is only enabled
 // when the current bcoin price exceeds the 550 mark.
-import { com } from "@/test/helpers/namespaces";
 import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ButtonController } from "@/src/components/ButtonController";
 import { CrashBcoinButtonController } from "@/src/components/trade/CrashBcoinButtonController";
 
 describe("CrashBcoinButtonController", () => {
@@ -54,9 +54,7 @@ describe("CrashBcoinButtonController", () => {
   });
 
   it("inherits from ButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.ButtonController,
-    );
+    expect(controller).toBeInstanceOf(ButtonController);
   });
 
   describe("defaults", () => {

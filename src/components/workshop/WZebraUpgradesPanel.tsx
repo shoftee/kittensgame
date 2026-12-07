@@ -2,12 +2,11 @@ import * as React from "react";
 
 import { usePerMount } from "../hooks";
 import WPanel from "../WPanel";
+import { ZebraUpgradeButtonController } from "./ZebraUpgradeButtonController";
 import WZebraUpgradeButton from "./WZebraUpgradeButton";
 
 const WZebraUpgradesPanel: React.FC = () => {
-  const controller = usePerMount(
-    () => new com.nuclearunicorn.game.ui.ZebraUpgradeButtonController(game),
-  );
+  const controller = usePerMount(() => new ZebraUpgradeButtonController(game));
 
   const zebraWorkshopVal =
     game.bld.getBuildingExt("zebraWorkshop")?.meta.val ?? 0;

@@ -2241,9 +2241,8 @@ dojo.declare(
           description: bld.description,
           building: bld.name,
         };
-        props.controller = new com.nuclearunicorn.game.ui.ReligionBtnController(
-          this.game,
-        );
+        props.controller =
+          new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(this.game);
         var model = props.controller.fetchModel(props);
         model.refundPercentage = 1.0; //full refund for undo
         props.controller.sellInternal(
@@ -2259,9 +2258,8 @@ dojo.declare(
           description: bld.description,
           building: bld.name,
         };
-        props.controller = new com.nuclearunicorn.game.ui.ReligionBtnController(
-          this.game,
-        );
+        props.controller =
+          new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(this.game);
         var model = props.controller.fetchModel(props);
 
         //The meat of the function: un-sell the buildings.
@@ -2317,7 +2315,6 @@ dojo.declare(
           if (!model.metadata.special) {
             this.game.upgrade({
               policies: ["feedingFrenzy"],
-              pacts: ["payDebt"],
             });
           }
           this.getZU("blackPyramid").jammed = false;
@@ -2326,180 +2323,6 @@ dojo.declare(
       this.game.render();
     },
   },
-);
-
-class TranscendenceBtnController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  defaults() {
-    const result = super.defaults(...arguments);
-    result.tooltipName = false;
-    return result;
-  }
-
-  getMetadata(model) {
-    if (!model.metaCached) {
-      model.metaCached = this.game.religion.getTU(model.options.id);
-    }
-    return model.metaCached;
-  }
-}
-
-registerClass(
-  "classes.ui.TranscendenceBtnController",
-  TranscendenceBtnController,
-);
-
-/**
- * A button controller for pacts upgrade
- */
-class PactsBtnController
-  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
-{
-  defaults(...args) {
-    const result = super.defaults(...args);
-    result.tooltipName = true;
-    return result;
-  }
-  getMetadata(model) {
-    if (!model.metaCached) {
-      model.metaCached = this.game.religion.getPact(model.options.id);
-    }
-    return model.metaCached;
-  }
-
-  updateEnabled(model) {
-    super.updateEnabled(model);
-    if (
-      this.game.getEffect("pactsAvailable") <= 0 &&
-      model.metadata.effects["pactsAvailable"] != 0
-    ) {
-      model.enabled = false;
-    }
-  }
-
-  getPrices(model) {
-    const retVal = super.getPrices(model);
-    const upfront = this.game.getEffect("pactNecrocornUpfrontCost");
-    if (!model.metadata.special && upfront > 0) {
-      retVal.push({ name: "necrocorn", val: upfront });
-    }
-    return retVal;
-  }
-
-  shouldBeBough(model, game) {
-    return (
-      game.getEffect("pactsAvailable") +
-        model.metadata.effects["pactsAvailable"] >=
-      0
-    );
-  }
-  buyItem(model, event) {
-    this.game.updateCaches();
-    this.updateEnabled(model);
-
-    if (!this.hasResources(model) && !this.game.devMode) {
-      return {
-        itemBought: false,
-        reason: "cannot-afford",
-      };
-    }
-    if (!this.shouldBeBough(model, this.game)) {
-      return {
-        itemBought: false,
-        reason: "already-bought",
-      };
-    }
-    return this._buyItem_step2(model, event);
-  }
-
-  build(model, maxBld) {
-    const meta = model.metadata;
-    let counter = 0;
-    if (
-      typeof meta.limitBuild == "number" &&
-      meta.limitBuild - meta.val < maxBld
-    ) {
-      maxBld = meta.limitBuild - meta.val;
-    }
-    if (meta.effects["pactsAvailable"] != 0) {
-      maxBld = Math.min(
-        maxBld,
-        this.game.getEffect("pactsAvailable") / -meta.effects["pactsAvailable"],
-      );
-    }
-    if ((model.enabled && this.hasResources(model)) || this.game.devMode) {
-      while (this.hasResources(model) && maxBld > 0) {
-        this.incrementValue(model);
-        this.payPrice(model);
-        counter++;
-        maxBld--;
-      }
-
-      if (
-        !meta.notAddDeficit &&
-        this.game.getEffect("pactNecrocornUpfrontCost") <= 0
-      ) {
-        //Having positive "pactNecrocornUpfrontCost" removes immediate debt accumulation when the player buys a Pact.
-        this.game.religion.pactsManager.necrocornDeficit += 0.5 * counter;
-      }
-      if (counter > 1) {
-        this.game.msg(meta.label + " x" + counter + " constructed.", "notice");
-      }
-
-      if (meta.breakIronWill) {
-        this.game.ironWill = false;
-      }
-
-      if (meta.unlocks) {
-        this.game.unlock(meta.unlocks);
-      }
-
-      if (meta.unlockScheme && meta.val >= meta.unlockScheme.threshold) {
-        this.game.ui.unlockScheme(meta.unlockScheme.name);
-      }
-
-      if (meta.upgrades) {
-        if (meta.updateEffects) {
-          meta.updateEffects(meta, this.game);
-        }
-        this.game.upgrade(meta.upgrades);
-      }
-      if (meta.updatePreDeficitEffects) {
-        meta.updatePreDeficitEffects(this.game);
-      }
-      if (!meta.special) {
-        //Potential performance optimization where we batch this in with the previous call a few lines above here, so we only call game.upgrade once.
-        this.game.upgrade({
-          policies: ["feedingFrenzy"],
-          pacts: ["payDebt"],
-        });
-      }
-      if (meta.name != "payDebt") {
-        this.game.religion.getZU("blackPyramid").jammed = false;
-      }
-    }
-
-    if (counter && meta.name != "payDebt") {
-      //The player cannot un-pay their debts (I'm lazy & don't feel like making the code work properly for that one)
-      const undo = this.game.registerUndoChange();
-      undo.addEvent(
-        this.game.religion.id,
-        {
-          action: "buyPact",
-          metaId: model.metadata.name,
-          val: counter,
-        },
-        $I("ui.undo.religion.pact", [counter, model.metadata.label]),
-      );
-    }
-    return counter;
-  }
-}
-
-registerClass(
-  "com.nuclearunicorn.game.ui.PactsBtnController",
-  PactsBtnController,
 );
 
 class PactsManager {
@@ -2511,6 +2334,8 @@ class PactsManager {
     this.pacts = [
       {
         name: "pactOfCleansing",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.pactOfCleansing.label"),
         description: $I("religion.pact.pactOfCleansing.desc"),
         prices: [{ name: "relic", val: 100 }],
@@ -2536,6 +2361,8 @@ class PactsManager {
       },
       {
         name: "pactOfDestruction",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.pactOfDestruction.label"),
         description: $I("religion.pact.pactOfDestruction.desc"),
         prices: [{ name: "relic", val: 100 }],
@@ -2561,6 +2388,8 @@ class PactsManager {
       },
       {
         name: "pactOfExtermination",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.pactOfExtermination.label"),
         description: $I("religion.pact.pactOfExtermination.desc"),
         prices: [{ name: "relic", val: 100 }],
@@ -2581,6 +2410,8 @@ class PactsManager {
       },
       {
         name: "pactOfPurity",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.pactOfPurity.label"),
         description: $I("religion.pact.pactOfPurity.desc"),
         prices: [{ name: "relic", val: 100 }],
@@ -2608,6 +2439,8 @@ class PactsManager {
       },
       {
         name: "pactOfArcane",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.pactOfArcane.label"),
         description: $I("religion.pact.pactOfArcane.desc"),
 
@@ -2631,6 +2464,8 @@ class PactsManager {
       },
       {
         name: "pactOfChronicler",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.pactOfChronicler.label"),
         description: $I("religion.pact.pactOfChronicler.desc"),
 
@@ -2657,45 +2492,9 @@ class PactsManager {
         },
       },
       {
-        name: "payDebt",
-        label: $I("religion.pact.payDebt.label"),
-        description: $I("religion.pact.payDebt.desc"),
-        prices: [{ name: "necrocorn", val: 0 }],
-        upgrades: {
-          pacts: ["payDebt"],
-        },
-        effects: {
-          pactsAvailable: 0,
-        },
-        special: true,
-        unlocked: false,
-        calculateEffects: function (self, game) {
-          self.onNewDay(game);
-          if (self.val > 0) {
-            self.on = 0;
-            self.val = 0;
-            game.religion.pactsManager.necrocornDeficit = 0;
-            self.unlocked = false;
-          }
-        },
-        onNewDay: function (game) {
-          const self = game.religion.getPact("payDebt");
-          self.prices[0].val = Math.ceil(
-            game.religion.pactsManager.necrocornDeficit,
-          );
-          self.unlocked = this.evaluateLocks(game);
-        },
-        limitBuild: 1,
-        notAddDeficit: true,
-        evaluateLocks: function (game) {
-          return (
-            game.religion.pactsManager.necrocornDeficit > 0 &&
-            game.getFeatureFlag("MAUSOLEUM_PACTS")
-          );
-        },
-      },
-      {
         name: "fractured",
+        val: 0,
+        on: 0,
         label: $I("religion.pact.fractured.label"),
         description: $I("religion.pact.fractured.desc"),
         prices: [{ name: "catnip", val: 1 }],
@@ -2888,6 +2687,40 @@ class PactsManager {
     );
   }
 
+  /**
+   * The necrocorn cost of settling the whole deficit: the debt owed, rounded up
+   * to whole necrocorns.
+   * @return A number in units of necrocorns.
+   */
+  getDebtPaymentPrice() {
+    return Math.ceil(this.necrocornDeficit);
+  }
+
+  /**
+   * Whether the deficit can be settled right now: a debt has to be owed, and the
+   * pacts have to be a live feature.
+   * @return A boolean.
+   */
+  canPayDebt() {
+    return (
+      this.necrocornDeficit > 0 && this.game.getFeatureFlag("MAUSOLEUM_PACTS")
+    );
+  }
+
+  /**
+   * Settle the deficit in full: hand over the necrocorns it costs, then wipe
+   * the debt. Callers are expected to have checked #canPayDebt and the player's
+   * ability to afford #getDebtPaymentPrice first.
+   * @return The number of necrocorns handed over.
+   */
+  payDebt() {
+    const price = this.getDebtPaymentPrice();
+    this.game.resPool.addResEvent("necrocorn", -price);
+    this.necrocornDeficit = 0;
+    this.game.updateCaches();
+    return price;
+  }
+
   getNecrocornDeficitConsumptionModifier() {
     if (this.necrocornDeficit <= 0) {
       return 1;
@@ -2996,7 +2829,7 @@ class PactsManager {
 
   /**
    * This function counts how many unique Pacts the player is running.
-   * For the purposes of this function, special objects like "pay the debt" or "fractured" don't count.
+   * For the purposes of this function, Fractured doesn't count.
    * We're talking about regular Pacts here.
    * @return A number.  Specifically a nonnegative integer, because that's the type of number you usually use when counting something.
    */
@@ -3026,7 +2859,7 @@ class PactsManager {
 
   /**
    * This function counts how many total Pacts the player is running.
-   * For the purposes of this function, special objects like "pay the debt" or "fractured" don't count.
+   * For the purposes of this function, Fractured doesn't count.
    * We're talking about regular Pacts here.
    * @return A nonnegative integer
    */

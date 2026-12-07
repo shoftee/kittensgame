@@ -30,7 +30,7 @@ const WChallengesPanel: React.FC = () => {
   const forceUpdate = useForceUpdate();
 
   const numPending = game.challenges.getCountPending();
-  const hasChronospheres = game.bld.get("chronosphere").val > 0;
+  const hasChronospheres = (game.bld.get("chronosphere")?.val ?? 0) > 0;
 
   return (
     <ForceUpdateProvider forceUpdate={forceUpdate}>

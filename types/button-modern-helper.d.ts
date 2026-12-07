@@ -2,7 +2,7 @@
 declare var ButtonModernHelper: {
   getSellTooltip(game: GamePage, model: SellTooltipModel): React.ReactElement;
   getTooltipHTML(
-    controller: com.nuclearunicorn.game.ui.ButtonController,
+    controller: ButtonController,
     model: ButtonTooltipModel,
   ): React.ReactElement;
   renderPrices(prices?: PriceLineModel[]): React.ReactNode;

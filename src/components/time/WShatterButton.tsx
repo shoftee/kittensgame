@@ -2,12 +2,11 @@ import React from "react";
 
 import { usePerMount, useForceUpdate } from "../hooks";
 import WButton, { withFeedbackAll } from "../WButton";
+import { ShatterTCBtnController } from "./ShatterTCBtnController";
 
 const WShatterButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
-  const controller = usePerMount(
-    () => new classes.ui.time.ShatterTCBtnController(game),
-  );
+  const controller = usePerMount(() => new ShatterTCBtnController(game));
 
   const model = controller.fetchModel({});
 

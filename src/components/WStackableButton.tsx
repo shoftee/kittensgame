@@ -1,17 +1,12 @@
 import clsx from "clsx";
 import * as React from "react";
 
-import { useContextForceUpdate } from "../ForceUpdateContext";
-import WButton, { withFeedbackAll } from "../WButton";
-import { ReligionBtnController } from "./ReligionBtnController";
-import { ZigguratBtnController } from "./ZigguratBtnController";
+import { useContextForceUpdate } from "./ForceUpdateContext";
+import WButton, { withFeedbackAll } from "./WButton";
+import type { BuildingStackableBtnController } from "./BuildingStackableBtnController";
 
 const WStackableButton: React.FC<{
-  controller:
-    | ReligionBtnController
-    | ZigguratBtnController
-    | classes.ui.TranscendenceBtnController
-    | com.nuclearunicorn.game.ui.PactsBtnController;
+  controller: BuildingStackableBtnController;
   options: ButtonOptions;
 }> = ({ controller, options }) => {
   const forceUpdate = useContextForceUpdate();

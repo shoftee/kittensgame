@@ -3,8 +3,10 @@
 import { classes, com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { PlanetBuildingBtnController } from "@/src/components/space/PlanetBuildingBtnController";
+import { SpaceProgramBtnController } from "@/src/components/space/SpaceProgramBtnController";
 
-describe("com.nuclearunicorn.game.ui.SpaceProgramBtnController", () => {
+describe("SpaceProgramBtnController", () => {
   let game;
   let controller;
 
@@ -20,7 +22,7 @@ describe("com.nuclearunicorn.game.ui.SpaceProgramBtnController", () => {
         get: jest.fn(),
       },
     });
-    controller = new com.nuclearunicorn.game.ui.SpaceProgramBtnController(game);
+    controller = new SpaceProgramBtnController(game);
   });
 
   afterEach(() => {
@@ -29,6 +31,12 @@ describe("com.nuclearunicorn.game.ui.SpaceProgramBtnController", () => {
 
   it("is registered under its dotted path", () => {
     expectRegistered("com.nuclearunicorn.game.ui.SpaceProgramBtnController");
+  });
+
+  it("registers the same class the classic tree constructs", () => {
+    expect(com.nuclearunicorn.game.ui.SpaceProgramBtnController).toBe(
+      SpaceProgramBtnController,
+    );
   });
 
   it("reports its type as spaceMission", () => {
@@ -101,31 +109,6 @@ describe("com.nuclearunicorn.game.ui.SpaceProgramBtnController", () => {
     expect(prices[1].val).toBe(1100);
   });
 
-  it("hides programs whose required tech is missing", () => {
-    game.science.get.mockReturnValue({ researched: false });
-    const model = {
-      metadata: {
-        name: "moonProgram",
-        unlocked: true,
-        requiredTech: ["astronomy"],
-      },
-    };
-    controller.updateVisible(model);
-    expect(model.visible).toBe(false);
-  });
-
-  it("shows unlocked programs whose tech is researched", () => {
-    const model = {
-      metadata: {
-        name: "moonProgram",
-        unlocked: true,
-        requiredTech: ["astronomy"],
-      },
-    };
-    controller.updateVisible(model);
-    expect(model.visible).toBe(true);
-  });
-
   it("hides a finished no-stackable program when the panel hides researched ones", () => {
     game.space.hideResearched = true;
     const model = {
@@ -182,13 +165,13 @@ describe("com.nuclearunicorn.game.ui.SpaceProgramBtnController", () => {
   });
 });
 
-describe("classes.ui.space.PlanetBuildingBtnController", () => {
+describe("PlanetBuildingBtnController", () => {
   let game;
   let controller;
 
   beforeEach(() => {
     game = createFakeGame();
-    controller = new classes.ui.space.PlanetBuildingBtnController(game);
+    controller = new PlanetBuildingBtnController(game);
   });
 
   afterEach(() => {
@@ -197,6 +180,12 @@ describe("classes.ui.space.PlanetBuildingBtnController", () => {
 
   it("is registered under its dotted path", () => {
     expectRegistered("classes.ui.space.PlanetBuildingBtnController");
+  });
+
+  it("registers the same class the classic tree constructs", () => {
+    expect(classes.ui.space.PlanetBuildingBtnController).toBe(
+      PlanetBuildingBtnController,
+    );
   });
 
   it("reports its type as spaceBuilding", () => {

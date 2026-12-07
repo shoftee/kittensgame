@@ -1,19 +1,20 @@
-// Unit tests for com.nuclearunicorn.game.ui.ButtonController.
+// Unit tests for ButtonController.
 import { com } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ButtonController } from "@/src/components/ButtonController";
 
-describe("com.nuclearunicorn.game.ui.ButtonController", () => {
+describe("ButtonController", () => {
   let game;
   let controller;
 
   beforeEach(() => {
     game = createFakeGame();
-    controller = new com.nuclearunicorn.game.ui.ButtonController(game);
+    controller = new ButtonController(game);
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.ButtonController");
+  it("has no classic dotted path", () => {
+    expect(typeof ButtonController).toBe("function");
+    expect(com.nuclearunicorn.game.ui.ButtonController).toBeUndefined();
   });
 
   describe("getName", () => {
@@ -26,10 +27,9 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
     });
 
     it("returns controllerOpts.getName result when defined", () => {
-      const namedController = new com.nuclearunicorn.game.ui.ButtonController(
-        game,
-        { getName: () => "Custom Name" },
-      );
+      const namedController = new ButtonController(game, {
+        getName: () => "Custom Name",
+      });
       const model = { options: { name: "Test Button" } };
       const name = namedController.getName(model);
       expect(name).toBe("Custom Name");
@@ -143,8 +143,8 @@ describe("com.nuclearunicorn.game.ui.ButtonController", () => {
       expect(controller.getTotalEffects({})).toBeUndefined();
     });
 
-    it("getNextEffectValue returns undefined", () => {
-      expect(controller.getNextEffectValue({}, "foo")).toBeUndefined();
+    it("projectEffectValue returns the value unchanged", () => {
+      expect(controller.projectEffectValue({}, "foo", 7)).toBe(7);
     });
   });
 

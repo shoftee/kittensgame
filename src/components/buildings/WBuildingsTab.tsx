@@ -3,6 +3,8 @@ import * as React from "react";
 
 import { ForceUpdateProvider } from "../ForceUpdateContext";
 import { usePerMount, useUiUpdate } from "../hooks";
+import { BuildingBtnModernController } from "./BuildingBtnModernController";
+import { StagingBldBtnController } from "./StagingBldBtnController";
 import WBuildingButton from "./WBuildingButton";
 import WGatherButton from "./WGatherButton";
 import WRefineButton from "./WRefineButton";
@@ -11,17 +13,17 @@ const AGGREGATE_GROUPS = ["all", "available", "allEnabled", "togglable", "iw"];
 
 const hasVisibleBuildings = (group: BuildingGroup): boolean =>
   !group.buildings.length ||
-  group.buildings.some((name) => game.bld.get(name).unlocked);
+  group.buildings.some((name) => game.bld.get(name)?.unlocked);
 
 const WBuildingsTab: React.FC = () => {
   const forceUpdate = useUiUpdate(() => game.ui.activeTabId === "Bonfire");
   const [selectedGroup, selectGroup] = React.useState<string | null>(null);
 
   const buildingController = usePerMount(
-    () => new classes.ui.btn.BuildingBtnModernController(game),
+    () => new BuildingBtnModernController(game),
   );
   const stagingController = usePerMount(
-    () => new classes.ui.btn.StagingBldBtnController(game),
+    () => new StagingBldBtnController(game),
   );
 
   const groups = game.bld.getBuildingGroups(true);

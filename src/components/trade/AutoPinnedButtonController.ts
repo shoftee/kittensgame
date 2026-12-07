@@ -1,14 +1,10 @@
-export class AutoPinnedButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults(): ButtonModel {
+export class AutoPinnedButtonController extends ButtonController<
+  ButtonOptions,
+  AutoPinnedBtnModel
+> {
+  defaults(): AutoPinnedBtnModel {
     const result = super.defaults();
     result.hasResourceHover = false;
     result.simplePrices = false;
@@ -60,13 +56,5 @@ export class AutoPinnedButtonController
 
   updateVisible(model: ButtonModel): void {
     model.visible = true;
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  buyItem(model: ButtonModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }

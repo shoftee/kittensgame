@@ -79,7 +79,6 @@ function loadMap() {
     null,
     {},
   );
-  dojo.declare("com.nuclearunicorn.game.ui.ButtonController", null, {});
   dojo.declare("com.nuclearunicorn.game.ui.Panel", null, {});
   dojo.declare("com.nuclearunicorn.game.ui.tab", null, {});
   dojo.declare("mixin.IChildrenAware", null, {});

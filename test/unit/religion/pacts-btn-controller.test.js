@@ -1,9 +1,10 @@
 // Unit tests for com.nuclearunicorn.game.ui.PactsBtnController — the
 // controller behind pact buttons in the religion tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { PactsBtnController } from "@/src/components/religion/PactsBtnController";
+import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 import { captureUndoEvents } from "@/test/helpers/undo";
 
 function pactModel(overrides = {}) {
@@ -37,7 +38,7 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
     game.religion.getZU = jest.fn(() => ({ jammed: false }));
     game.updateCaches = jest.fn();
     game.getEffect.mockReturnValue(5); // pactsAvailable etc.
-    controller = new com.nuclearunicorn.game.ui.PactsBtnController(game);
+    controller = new PactsBtnController(game);
   });
 
   afterEach(() => {
@@ -49,9 +50,7 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
   });
 
   it("inherits from BuildingStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-    );
+    expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
   describe("defaults", () => {
@@ -146,14 +145,14 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
     });
   });
 
-  describe("shouldBeBough", () => {
+  describe("shouldBeBought", () => {
     it("allows the pact when headroom remains", () => {
       game.getEffect.mockImplementation((name) =>
         name === "pactsAvailable" ? 2 : 0,
       );
       const model = pactModel({ effects: { pactsAvailable: -1 } });
 
-      expect(controller.shouldBeBough(model, game)).toBe(true);
+      expect(controller.shouldBeBought(model, game)).toBe(true);
     });
 
     it("rejects the pact when it would exceed the pact capacity", () => {
@@ -162,7 +161,7 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
       );
       const model = pactModel({ effects: { pactsAvailable: -1 } });
 
-      expect(controller.shouldBeBough(model, game)).toBe(false);
+      expect(controller.shouldBeBought(model, game)).toBe(false);
     });
   });
 
@@ -294,7 +293,7 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
       expect(game.ironWill).toBe(false);
     });
 
-    it("unjam the black pyramid unless the pact is payDebt", () => {
+    it("unjams the black pyramid on every purchase", () => {
       game.getEffect.mockReturnValue(5);
       const blackPyramid = { jammed: true };
       game.religion.getZU.mockReturnValue(blackPyramid);
@@ -303,17 +302,6 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
       controller.build(model, 1);
 
       expect(blackPyramid.jammed).toBe(false);
-    });
-
-    it("leaves the black pyramid jammed for payDebt", () => {
-      game.getEffect.mockReturnValue(5);
-      const blackPyramid = { jammed: true };
-      game.religion.getZU.mockReturnValue(blackPyramid);
-      const model = buildSetup({ name: "payDebt", label: "Pay Debt" });
-
-      controller.build(model, 1);
-
-      expect(blackPyramid.jammed).toBe(true);
     });
 
     it("runs unlocks, scheme, and upgrades declared by the pact", () => {
@@ -379,7 +367,7 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
       });
     });
 
-    it("registers a buyPact undo event for normal pacts", () => {
+    it("registers a buyPact undo event", () => {
       game.getEffect.mockReturnValue(5);
       const undoEvents = captureUndoEvents(game);
       const model = buildSetup();
@@ -395,16 +383,6 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
         metaId: "pactOfCleansing",
         val: 1,
       });
-    });
-
-    it("registers no undo event for payDebt", () => {
-      game.getEffect.mockReturnValue(5);
-      const undoEvents = captureUndoEvents(game);
-      const model = buildSetup({ name: "payDebt", label: "Pay Debt" });
-
-      controller.build(model, 1);
-
-      expect(undoEvents.length).toBe(0);
     });
 
     it("clamps the build to limitBuild when declared", () => {
@@ -448,11 +426,10 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
 
       expect(game.upgrade).not.toHaveBeenCalledWith({
         policies: ["feedingFrenzy"],
-        pacts: ["payDebt"],
       });
     });
 
-    it("runs the feedingFrenzy/payDebt upgrade for normal pacts", () => {
+    it("runs the feedingFrenzy upgrade for normal pacts", () => {
       game.getEffect.mockReturnValue(5);
       const model = buildSetup({ special: false });
 
@@ -460,7 +437,6 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
 
       expect(game.upgrade).toHaveBeenCalledWith({
         policies: ["feedingFrenzy"],
-        pacts: ["payDebt"],
       });
     });
   });

@@ -1,17 +1,14 @@
-// Unit tests for com.nuclearunicorn.game.ui.BuildingNotStackableBtnController
-// — the base for one-shot research buttons (techs, policies, workshop
-// upgrades, perks). Written test-first to pin behavior before the ES2015
-// class conversion.
-import { com } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+// Unit tests for NotStackableBtnController — the base for one-shot
+// research buttons (techs, policies, workshop upgrades, perks). Written
+// test-first to pin behavior before the ES2015 class conversion.
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ButtonController } from "@/src/components/ButtonController";
+import { NotStackableBtnController } from "@/src/components/NotStackableBtnController";
 
 // The class itself is abstract-ish (no getType override), so tests drive it
 // through a minimal concrete subclass, the same way the game uses it.
 function makeController(game) {
-  const Controller =
-    com.nuclearunicorn.game.ui.BuildingNotStackableBtnController;
-  return new Controller(game);
+  return new NotStackableBtnController(game);
 }
 
 function modelFor(metadata) {
@@ -21,7 +18,7 @@ function modelFor(metadata) {
   };
 }
 
-describe("com.nuclearunicorn.game.ui.BuildingNotStackableBtnController", () => {
+describe("NotStackableBtnController", () => {
   let game;
   let controller;
 
@@ -35,16 +32,8 @@ describe("com.nuclearunicorn.game.ui.BuildingNotStackableBtnController", () => {
     jest.restoreAllMocks();
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered(
-      "com.nuclearunicorn.game.ui.BuildingNotStackableBtnController",
-    );
-  });
-
-  it("inherits from BuildingBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingBtnController,
-    );
+  it("inherits from ButtonController", () => {
+    expect(controller).toBeInstanceOf(ButtonController);
   });
 
   describe("getName", () => {

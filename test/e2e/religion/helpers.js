@@ -1,5 +1,28 @@
 const ORDER_OF_THE_SUN = "Order of the Sun";
 const ZIGGURATS = "Ziggurats";
+const PACTS_PANEL = "Pacts";
+
+// The pacts metadata table, in table order (js/religion.js PactsManager),
+// followed by the two rows the table also carries: the debt payment and
+// Fractured.
+const PACT_IDS = [
+  "pactOfCleansing",
+  "pactOfDestruction",
+  "pactOfExtermination",
+  "pactOfPurity",
+  "pactOfArcane",
+  "pactOfChronicler",
+];
+const PACT_LABELS = [
+  "Pact of Cleansing",
+  "Pact of Destruction",
+  "Pact of Extermination",
+  "Pact of Purity",
+  "Pact of Arcane",
+  "Pact of Chronicler",
+];
+const PAY_THE_DEBT = "Pay the debt";
+const FRACTURED = "Fractured";
 
 // Shared helpers for the religion tab e2e tests.
 const { loadGame, overrideGameEffects, tick } = require("../helpers");
@@ -148,6 +171,90 @@ function panelButton(page, panel, name) {
   return panel(page).locator(".btn.modern").filter({ hasText: name });
 }
 
+const pactsPanel = (page) =>
+  page
+    .locator(".tabInner.Religion .panelContainer")
+    .filter({ has: page.locator(".title", { hasText: PACTS_PANEL }) });
+
+const pactButton = (page, label) => panelButton(page, pactsPanel, label);
+
+// The debt payment sits in the pacts panel but is not a pact: it is the way out
+// of a necrocorn deficit.
+const payDebtButton = (page) => pactButton(page, PAY_THE_DEBT);
+
+const pactSumText = (page) => pactsPanel(page).locator("#pactsTextSum");
+const pactDeficitText = (page) => pactsPanel(page).locator("#pactsTextDeficit");
+
+const resourceAmount = (page, name) =>
+  page.locator(`.res-row.resource_${name} .resAmount`);
+
+const undoButton = (page) => page.locator("#undoBtn");
+
+// Stand the pacts system up: a black pyramid ziggurat upgrade plus the
+// mausoleum transcendence upgrade (tier 23, one pact slot), the six pacts
+// unlocked, and the stores the panel is read against. `pactsAvailable` is
+// pinned through the effect system (the mausoleum otherwise grants exactly
+// one slot) so batch buys are deterministic. The game is paused so live
+// counters stay pinned while the panel is read; the setup still ends on a
+// tick() so the effect cache and derived values settle.
+async function standUpPacts(
+  page,
+  {
+    pactsAvailable,
+    mausoleum = true,
+    unlockPacts = true,
+    relicValue = 1000,
+    necrocornValue = 0,
+  } = {},
+) {
+  const effects = { relicMax: 1e9, necrocornMax: 1e9 };
+  if (pactsAvailable !== undefined) {
+    effects.pactsAvailable = pactsAvailable;
+  }
+  await page.evaluate(overrideGameEffects, effects);
+  await page.evaluate(
+    ({ mausoleum, unlockPacts, relicValue, necrocornValue, pacts }) => {
+      const religion = game.religion;
+      religion.transcendenceTier = 23;
+      const blackPyramid = religion.getZU("blackPyramid");
+      blackPyramid.unlocked = true;
+      blackPyramid.on = 1;
+      blackPyramid.val = 1;
+      if (mausoleum) {
+        const mausoleumUpgrade = religion.getTU("mausoleum");
+        mausoleumUpgrade.unlocked = true;
+        mausoleumUpgrade.on = 1;
+        mausoleumUpgrade.val = 1;
+      }
+      game.resPool.get("faith").value = 1;
+      const stores = [
+        ["relic", relicValue],
+        ["necrocorn", necrocornValue],
+      ];
+      for (const [name, value] of stores) {
+        const res = game.resPool.get(name);
+        res.unlocked = true;
+        res.visible = true;
+        res.value = value;
+      }
+      game.unlock({ tabs: ["religion"] });
+      if (unlockPacts) {
+        game.unlock({ pacts });
+      }
+      game.opts.paused = true;
+      game.isPaused = true;
+    },
+    { mausoleum, unlockPacts, relicValue, necrocornValue, pacts: PACT_IDS },
+  );
+  await page.evaluate(tick);
+}
+
+async function openPactsPanel(page, opts = {}) {
+  await standUpPacts(page, opts);
+  await page.locator("a.tab.Religion").click();
+  await expectVisible(pactsPanel(page));
+}
+
 module.exports = {
   setupReligionTest,
   openReligionTabWithRefineBtn,
@@ -159,4 +266,17 @@ module.exports = {
   orderOfTheSunPanel,
   zigguratPanel,
   panelButton,
+  PACT_IDS,
+  PACT_LABELS,
+  PAY_THE_DEBT,
+  FRACTURED,
+  pactsPanel,
+  pactButton,
+  payDebtButton,
+  pactSumText,
+  pactDeficitText,
+  resourceAmount,
+  undoButton,
+  standUpPacts,
+  openPactsPanel,
 };

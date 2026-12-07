@@ -1,15 +1,18 @@
-// Unit tests for classes.ui.btn.BuildingBtnModernController.
-import { classes, com } from "@/test/helpers/namespaces";
+// Unit tests for BuildingBtnModernController.
+import { classes } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { BuildingBtnModernController } from "@/src/components/buildings/BuildingBtnModernController";
+import { BuildingBtnController } from "@/src/components/BuildingBtnController";
+import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
-describe("classes.ui.btn.BuildingBtnModernController", () => {
+describe("BuildingBtnModernController", () => {
   let game;
   let controller;
 
   beforeEach(() => {
     game = createFakeGame();
-    controller = new classes.ui.btn.BuildingBtnModernController(game);
+    controller = new BuildingBtnModernController(game);
   });
 
   afterEach(() => {
@@ -20,10 +23,14 @@ describe("classes.ui.btn.BuildingBtnModernController", () => {
     expectRegistered("classes.ui.btn.BuildingBtnModernController");
   });
 
-  it("inherits from BuildingStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingStackableBtnController,
+  it("registers the same class the classic tree constructs", () => {
+    expect(classes.ui.btn.BuildingBtnModernController).toBe(
+      BuildingBtnModernController,
     );
+  });
+
+  it("inherits from BuildingStackableBtnController", () => {
+    expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
   const rawMeta = (overrides = {}) => ({
@@ -126,7 +133,7 @@ describe("classes.ui.btn.BuildingBtnModernController", () => {
 
     it("falls through to the inherited name when a magneto has no phantoms", () => {
       const inherited = jest.spyOn(
-        com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
+        BuildingStackableBtnController.prototype,
         "getName",
       );
       inherited.mockReturnValue("base-name");
@@ -166,10 +173,7 @@ describe("classes.ui.btn.BuildingBtnModernController", () => {
   describe("build", () => {
     it("records stats, telemetry, and an undo event for built quantity", () => {
       jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
-          "build",
-        )
+        .spyOn(BuildingStackableBtnController.prototype, "build")
         .mockReturnValue(3);
       game.telemetry = { logEvent: jest.fn() };
       const undo = { addEvent: jest.fn() };
@@ -199,7 +203,7 @@ describe("classes.ui.btn.BuildingBtnModernController", () => {
 
     it("skips stats and undo when nothing was built", () => {
       const baseBuild = jest.spyOn(
-        com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
+        BuildingStackableBtnController.prototype,
         "build",
       );
       baseBuild.mockReturnValue(0);
@@ -219,12 +223,7 @@ describe("classes.ui.btn.BuildingBtnModernController", () => {
 
   describe("sell", () => {
     it("records an undo event for the sold quantity", () => {
-      jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingBtnController.prototype,
-          "sell",
-        )
-        .mockReturnValue(2);
+      jest.spyOn(BuildingBtnController.prototype, "sell").mockReturnValue(2);
       const undo = { addEvent: jest.fn() };
       game.registerUndoChange.mockReturnValue(undo);
       const model = {
@@ -242,12 +241,7 @@ describe("classes.ui.btn.BuildingBtnModernController", () => {
     });
 
     it("records no undo event when nothing was sold", () => {
-      jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingBtnController.prototype,
-          "sell",
-        )
-        .mockReturnValue(0);
+      jest.spyOn(BuildingBtnController.prototype, "sell").mockReturnValue(0);
       const undo = { addEvent: jest.fn() };
       game.registerUndoChange.mockReturnValue(undo);
       const model = {
@@ -264,10 +258,7 @@ describe("classes.ui.btn.BuildingBtnModernController", () => {
   describe("decrementValue / incrementValue", () => {
     it("decrementValue mirrors val and on back onto the meta accessor", () => {
       jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingBtnController.prototype,
-          "decrementValue",
-        )
+        .spyOn(BuildingBtnController.prototype, "decrementValue")
         .mockImplementation(() => {});
       const metaAccessor = { set: jest.fn() };
       const model = { metadata: rawMeta(), metaAccessor };
@@ -280,10 +271,7 @@ describe("classes.ui.btn.BuildingBtnModernController", () => {
 
     it("incrementValue mirrors val and on back onto the meta accessor", () => {
       jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
-          "incrementValue",
-        )
+        .spyOn(BuildingStackableBtnController.prototype, "incrementValue")
         .mockImplementation(() => {});
       const metaAccessor = { set: jest.fn() };
       const model = { metadata: rawMeta(), metaAccessor };

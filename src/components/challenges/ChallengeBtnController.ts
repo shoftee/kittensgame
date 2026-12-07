@@ -1,13 +1,10 @@
-export class ChallengeBtnController
-  extends com.nuclearunicorn.game.ui.BuildingBtnController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { MetadataBtnController } from "../MetadataBtnController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
+export class ChallengeBtnController extends MetadataBtnController<
+  ChallengeBtnOptions,
+  Challenge,
+  ChallengeBtnModel
+> {
   initModel(options: ChallengeBtnOptions): ChallengeBtnModel {
     const model = super.initModel(options);
     // When the player holds the SHIFT key, it'll multiply
@@ -27,7 +24,7 @@ export class ChallengeBtnController
     if (model.metadata.name == "ironWill") {
       // Show the "your game will be reset" bit for Iron Will only
       const msgChronosphere =
-        this.game.bld.get("chronosphere").val > 0
+        (this.game.bld.get("chronosphere")?.val ?? 0) > 0
           ? $I("challendge.btn.chronosphere.with.ironWill.desc")
           : "";
       return (
@@ -92,24 +89,6 @@ export class ChallengeBtnController
   updateEnabled(model: ChallengeBtnModel): void {
     model.enabled = true;
   }
-
-  fetchModel(options: ChallengeBtnOptions): ChallengeBtnModel {
-    return super.fetchModel(options);
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getLinks(
-    model: ButtonModel,
-  ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-    return super.getLinks(model);
-  }
 }
 
-interface ChallengeBtnModel extends BuildingBtnModel {
-  options: ChallengeBtnOptions;
-  metaCached?: Challenge;
-  metadata: Challenge;
-}
+type ChallengeBtnModel = MetadataButtonModel<ChallengeBtnOptions, Challenge>;

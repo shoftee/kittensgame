@@ -1,7 +1,7 @@
 // Unit tests for the workshop zebra-upgrade button controller.
-import { com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ZebraUpgradeButtonController } from "@/src/components/workshop/ZebraUpgradeButtonController";
 
 describe("com.nuclearunicorn.game.ui.ZebraUpgradeButtonController", () => {
   let game;
@@ -11,9 +11,7 @@ describe("com.nuclearunicorn.game.ui.ZebraUpgradeButtonController", () => {
     game = createFakeGame();
     game.workshop.getZebraUpgrade = jest.fn();
     game.village.getEffectLeader = jest.fn();
-    controller = new com.nuclearunicorn.game.ui.ZebraUpgradeButtonController(
-      game,
-    );
+    controller = new ZebraUpgradeButtonController(game);
   });
 
   afterEach(() => {

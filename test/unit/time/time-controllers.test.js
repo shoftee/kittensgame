@@ -4,8 +4,13 @@ import { classes } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
+import { AccelerateTimeBtnController } from "@/src/components/time/AccelerateTimeBtnController";
+import { FixCryochamberBtnController } from "@/src/components/time/FixCryochamberBtnController";
+import { ShatterTCBtnController } from "@/src/components/time/ShatterTCBtnController";
+import { UseHeatBtnController } from "@/src/components/time/UseHeatBtnController";
+import { VoidSpaceBtnController } from "@/src/components/time/VoidSpaceBtnController";
 
-describe("classes.ui.time.AccelerateTimeBtnController", () => {
+describe("AccelerateTimeBtnController", () => {
   let game;
   let controller;
 
@@ -27,15 +32,11 @@ describe("classes.ui.time.AccelerateTimeBtnController", () => {
         resources: [],
       },
     });
-    controller = new classes.ui.time.AccelerateTimeBtnController(game);
+    controller = new AccelerateTimeBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.time.AccelerateTimeBtnController");
   });
 
   it("owns its name and description", () => {
@@ -97,7 +98,7 @@ describe("classes.ui.time.AccelerateTimeBtnController", () => {
   });
 });
 
-describe("classes.ui.time.UseHeatBtnController", () => {
+describe("UseHeatBtnController", () => {
   let game;
   let controller;
   let furnace;
@@ -119,15 +120,11 @@ describe("classes.ui.time.UseHeatBtnController", () => {
       name,
       researched: true,
     }));
-    controller = new classes.ui.time.UseHeatBtnController(game);
+    controller = new UseHeatBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.time.UseHeatBtnController");
   });
 
   it("owns its name and description", () => {
@@ -185,6 +182,19 @@ describe("classes.ui.time.UseHeatBtnController", () => {
     expect(game.time.shatter).toHaveBeenCalledWith(2);
   });
 
+  it("keeps the heat when the amount outruns the furnace", () => {
+    game.time = timeStub(150);
+    controller.doShatterAmt({ enabled: true }, 2);
+    expect(furnace.heat).toBe(150);
+    expect(game.time.shatter).not.toHaveBeenCalled();
+  });
+
+  it("shatters nothing when a disabled button shatters an amount", () => {
+    controller.doShatterAmt({ enabled: false }, 2);
+    expect(furnace.heat).toBe(250);
+    expect(game.time.shatter).not.toHaveBeenCalled();
+  });
+
   it("routes through shatterInGroupCycles when the test flag is set", () => {
     game.time = timeStub(250);
     game.time.testShatter = 1;
@@ -217,9 +227,48 @@ describe("classes.ui.time.UseHeatBtnController", () => {
       boosted.customLink,
     ]);
   });
+
+  it("offers as many shatters as the furnace heat affords, at least 2", () => {
+    const model = controller.fetchModel({});
+
+    expect(model.useAllLink.title).toBe("x2");
+    expect(model.useAllLink.visible).toBe(true);
+
+    game.time = timeStub(1000);
+    const rich = controller.fetchModel({});
+    expect(rich.useAllLink.title).toBe("x10");
+    expect(rich.useAllLink.visible).toBe(true);
+  });
+
+  it("hides the use-all link the furnace cannot afford", () => {
+    game.time = timeStub(150);
+
+    const model = controller.fetchModel({});
+
+    expect(model.useAllLink.visible).toBe(false);
+  });
+
+  it("keeps an unaffordable use-all link visible when non-applicable buttons show", () => {
+    game.time = timeStub(150);
+
+    expect(controller.fetchModel({}).useAllLink.visible).toBe(false);
+
+    game.opts.showNonApplicableButtons = true;
+
+    expect(controller.fetchModel({}).useAllLink.visible).toBe(true);
+  });
+
+  it("shatters the affordable amount when the use-all link is clicked", () => {
+    const model = controller.fetchModel({});
+
+    model.useAllLink.handler();
+
+    expect(furnace.heat).toBe(50);
+    expect(game.time.shatter).toHaveBeenCalledWith(2);
+  });
 });
 
-describe("classes.ui.time.ShatterTCBtnController", () => {
+describe("ShatterTCBtnController", () => {
   let game;
   let controller;
 
@@ -240,15 +289,11 @@ describe("classes.ui.time.ShatterTCBtnController", () => {
       },
     });
     game.getEffect.mockImplementation((name) => (name === "heatMax" ? 100 : 0));
-    controller = new classes.ui.time.ShatterTCBtnController(game);
+    controller = new ShatterTCBtnController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.time.ShatterTCBtnController");
   });
 
   it("owns its name and description", () => {
@@ -306,9 +351,42 @@ describe("classes.ui.time.ShatterTCBtnController", () => {
       boosted.customLink,
     ]);
   });
+
+  it("hides a cycle link the player cannot afford", () => {
+    game.opts.showNonApplicableButtons = false;
+    game.resPool.get = jest.fn((name) => ({ name, value: 1, unlocked: true }));
+
+    const model = controller.fetchModel({});
+
+    expect(model.nextCycleLink.visible).toBe(false);
+  });
+
+  it("shows every cycle link once showNonApplicableButtons is on", () => {
+    game.opts.showNonApplicableButtons = true;
+    game.resPool.get = jest.fn((name) => ({ name, value: 0, unlocked: true }));
+
+    const model = controller.fetchModel({});
+
+    expect(model.nextCycleLink.visible).toBe(true);
+    expect(model.previousCycleLink.visible).toBe(true);
+    expect(model.tenErasLink.visible).toBe(true);
+  });
+
+  it("stays hidden until a time crystal has been seen", () => {
+    game.resPool.get = jest.fn((name) => ({ name, unlocked: false }));
+    const model = controller.fetchModel({});
+
+    controller.updateVisible(model);
+    expect(model.visible).toBe(false);
+
+    game.resPool.get = jest.fn((name) => ({ name, unlocked: true }));
+    const seen = controller.fetchModel({});
+    controller.updateVisible(seen);
+    expect(seen.visible).toBe(true);
+  });
 });
 
-describe("classes.ui.time.VoidSpaceBtnController", () => {
+describe("VoidSpaceBtnController", () => {
   let game;
   let controller;
 
@@ -331,7 +409,19 @@ describe("classes.ui.time.VoidSpaceBtnController", () => {
       name,
       researched: true,
     }));
-    controller = new classes.ui.time.VoidSpaceBtnController(game);
+    controller = new VoidSpaceBtnController(game);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("is registered under its dotted path", () => {
+    expectRegistered("classes.ui.time.VoidSpaceBtnController");
+  });
+
+  it("registers the same class the classic tree constructs", () => {
+    expect(classes.ui.time.VoidSpaceBtnController).toBe(VoidSpaceBtnController);
   });
 
   afterEach(() => {
@@ -436,7 +526,7 @@ describe("classes.ui.time.VoidSpaceBtnController", () => {
   });
 });
 
-describe("classes.ui.time.FixCryochamberBtnController", () => {
+describe("FixCryochamberBtnController", () => {
   let game;
   let controller;
   let cry;
@@ -468,7 +558,7 @@ describe("classes.ui.time.FixCryochamberBtnController", () => {
       name,
       researched: true,
     }));
-    controller = new classes.ui.time.FixCryochamberBtnController(game);
+    controller = new FixCryochamberBtnController(game);
   });
 
   afterEach(() => {
@@ -477,6 +567,12 @@ describe("classes.ui.time.FixCryochamberBtnController", () => {
 
   it("is registered under its dotted path", () => {
     expectRegistered("classes.ui.time.FixCryochamberBtnController");
+  });
+
+  it("registers the same class the classic tree constructs", () => {
+    expect(classes.ui.time.FixCryochamberBtnController).toBe(
+      FixCryochamberBtnController,
+    );
   });
 
   it("owns its name and description", () => {

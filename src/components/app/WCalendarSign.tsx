@@ -27,7 +27,7 @@ function buildSignTooltip(cycle: Cycle): TooltipPayload {
   }
 
   const calendar = game.calendar;
-  const hasNumerology = game.prestige.getPerk("numerology").researched;
+  const hasNumerology = game.prestige.getPerk("numerology")?.researched;
 
   return (
     <div className="button_tooltip">
@@ -53,7 +53,7 @@ function buildSignTooltip(cycle: Cycle): TooltipPayload {
           ))}
         </>
       )}
-      {game.prestige.getPerk("numeromancy").researched &&
+      {game.prestige.getPerk("numeromancy")?.researched &&
         calendar.festivalDays > 0 && (
           <>
             <div className="cycle-effects-title">

@@ -1,3 +1,4 @@
+import type { ButtonController } from "../components/ButtonController";
 import * as React from "react";
 
 import WDescText from "./WDescText";
@@ -18,7 +19,7 @@ const TOTAL_TRADES_TO_SEE_CHANCES = 50;
 class EmbassyButtonHelper {
   // This is a modified version of ButtonModernHelper.getTooltipHTML.
   static getTooltipHTML(
-    controller: com.nuclearunicorn.game.ui.ButtonController,
+    controller: ButtonController,
     model: ButtonTooltipModel<EmbassyTooltipOptions>,
   ): React.ReactElement {
     if (model.options.recalculateCheapestRace) {

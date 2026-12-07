@@ -4,12 +4,11 @@ import * as React from "react";
 import { useContextForceUpdate } from "../ForceUpdateContext";
 import { usePerMount } from "../hooks";
 import WButton, { withFeedbackAll } from "../WButton";
+import { BiomeBtnController } from "./BiomeBtnController";
 
 const WBiomeButton: React.FC<{ biome: Biome }> = ({ biome }) => {
   const forceUpdate = useContextForceUpdate();
-  const controller = usePerMount(
-    () => new classes.ui.village.BiomeBtnController(game),
-  );
+  const controller = usePerMount(() => new BiomeBtnController(game));
 
   const model = controller.fetchModel({ id: biome.name });
 

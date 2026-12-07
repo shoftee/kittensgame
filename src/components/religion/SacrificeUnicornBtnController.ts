@@ -4,7 +4,7 @@ export class SacrificeUnicornBtnController extends TransformBtnController {
   _gain(): ResourceConversionGain {
     return {
       gainResName: "tears",
-      gainPerBatch: this.game.bld.get("ziggurat").on,
+      gainPerBatch: this.game.bld.get("ziggurat")?.on ?? 0,
     };
   }
 

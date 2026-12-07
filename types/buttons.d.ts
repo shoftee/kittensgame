@@ -12,20 +12,19 @@ interface ButtonOptions {
   id?: string;
   name?: string;
   description?: string;
-  handler?: (event: Event) => void;
+  handler?: (model: ButtonModel, event: Event) => void;
   prices?: ResourcePrice[];
   priceRatio?: number;
   type?: string;
   twoRow?: boolean;
   isInQueue?: boolean;
-  /** CraftButtonController: the craft recipe name (src/components/workshop/CraftButtonController.ts). */
-  recipe?: string;
-  /** JobButtonController: the job name (js/village.js). */
   job?: string;
-  /** LoadoutButtonController: the loadout (js/village.js). */
   loadout?: Loadout;
-  /** BuildingBtnModernController: the building name (js/buildings.js). */
-  building?: string;
+  building?: BuildingName | PactName;
+}
+
+interface CraftButtonOptions extends ButtonOptions {
+  recipe: CraftName;
 }
 
 /** The options slice the embassy tooltip builder reads and rewrites. */
@@ -43,15 +42,19 @@ interface ChallengeBtnOptions extends ButtonOptions {
 }
 
 /** The embassy button's model with its pin toggle link. */
-interface EmbassyBtnModel extends ButtonModel<EmbassyTooltipOptions> {
-  metaCached?: EmbassyBtnMetadata;
+interface EmbassyBtnModel extends BuildingBtnModel<EmbassyTooltipOptions> {
+  metaCached?: EmbassyMetadata;
   pinLink: ButtonSegmentModel;
+  isInQueue: boolean;
 }
 
-/** The building-metadata row an embassy button's model stands in for. */
-interface EmbassyBtnMetadata {
-  label: string;
-  description: string;
+/**
+ * Not a table row: EmbassyButtonController.getMetadata builds this from the
+ * race each time, with localized strings and the embassy level as val/on. A
+ * Race has none of label, description or a duplicated on.
+ */
+interface EmbassyMetadata extends MetadataSource {
+  name: DiplomacyRaceId;
   val: number;
   on: number;
 }
@@ -63,28 +66,31 @@ interface AutoPinnedBtnModel extends ButtonModel<ButtonOptions> {
 
 /** The data model a controller builds from options and refreshes every tick. */
 interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
-  name: string;
-  description: string;
-  type: string;
+  name?: string;
+  description?: string;
+  type?: string;
   visible: boolean;
   enabled: boolean;
   options: O;
-  handler: ((event: Event) => void) | null;
+  handler?: (model: ButtonModel, event: Event) => void;
   prices: ResourcePrice[];
-  priceRatio: number | null;
-  twoRow: boolean | null;
-  refundPercentage: number;
-  highlightUnavailable: boolean;
-  resourceIsLimited: boolean;
+  priceRatio: number | null | undefined;
+  twoRow: boolean | null | undefined;
+  highlightUnavailable?: boolean;
+  resourceIsLimited?: boolean;
   multiplyEffects: boolean;
+  isInQueue: boolean;
+  refundPercentage: number;
+  priceModels?: PriceLineModel[];
+  effectModels?: EffectModel[];
+  flavor?: string;
   tooltipName?: boolean;
+  tooltipNameMobile?: boolean;
+  simplePrices?: boolean;
   /** Highlights the priced resources in the left panel while hovered. */
   hasResourceHover?: boolean;
-  /** Used for tooltip rendering (queued embassies) */
-  isInQueue: boolean;
 }
 
-/** AccelerateTimeBtnController's on/off toggle link. */
 interface AccelerateTimeBtnModel extends ButtonModel<ButtonOptions> {
   toggle: ButtonSegmentModel;
 }
@@ -104,11 +110,35 @@ interface UseHeatBtnModel extends ButtonModel<ButtonOptions> {
   customLink?: ButtonSegmentModel;
 }
 
+/**
+ * What MetadataBtnController's accessors read off a metadata object. Every
+ * metadata type satisfies this structurally; which concrete type it is stays
+ * the subclass's business.
+ */
+interface MetadataSource {
+  name: string;
+  label?: string;
+  description?: string;
+  flavor?: string;
+  effects?: Record<string, number>;
+  totalEffectsCached?: Record<string, number>;
+  unlocked?: boolean;
+}
+
+/** The model shape MetadataBtnController's generic parameter must have. */
+interface MetadataButtonModel<
+  O extends ButtonOptions = ButtonOptions,
+  Meta = any,
+> extends ButtonModel<O> {
+  metadata: Meta;
+  metaCached?: Meta;
+}
+
 /** Model fields the building-button controllers attach in fetchModel. */
 interface BuildingBtnModel<
   O extends ButtonOptions = ButtonOptions,
-> extends ButtonModel<O> {
-  metadata: any;
+  Meta = any,
+> extends MetadataButtonModel<O, Meta> {
   togglable?: boolean;
   togglableOnOffLink?: ButtonSegmentModel;
   toggleAutomationLink?: ButtonSegmentModel;
@@ -121,27 +151,110 @@ interface BuildingBtnModel<
   addLinks?: ButtonSegmentModel[];
   /** Staged-building stage switch links (js/buildings.js). */
   stageLinks?: ButtonSegmentModel[];
+  /** The meta-cache wrapper fetchModel attaches; staged buttons read through it. */
+  metaAccessor?: BuildingExt;
+}
+
+interface BuildingBtnModernOptions extends ButtonOptions {
+  building: BuildingName;
+}
+
+interface BuildingBtnModernModel<
+  O extends BuildingBtnModernOptions = BuildingBtnModernOptions,
+> extends BuildingBtnModel<O> {
+  metadata: Building;
+  metaAccessor: BuildingExt;
+}
+
+interface StagingBldButtonOptions extends ButtonOptions {
+  building: BuildingName;
+}
+
+interface StagingBldBtnModel<
+  O extends StagingBldButtonOptions = StagingBldButtonOptions,
+> extends BuildingBtnModel<O> {
+  metadata: StagedBuilding;
+  metaAccessor: BuildingExt & { meta: StagedBuilding };
+  stageLinks: ButtonSegmentModel[];
+}
+
+interface SpaceProgramBtnOptions extends ButtonOptions {
+  id: SpaceUpgradeName;
+}
+
+interface SpaceProgramBtnModel<
+  O extends SpaceProgramBtnOptions = SpaceProgramBtnOptions,
+> extends BuildingBtnModel<O> {
+  metadata: SpaceUpgradeMetadata;
+  metaCached?: SpaceUpgradeMetadata;
+}
+
+interface PlanetBuildingBtnOptions extends ButtonOptions {
+  id: SpaceBuildingName;
+}
+
+interface PlanetBuildingBtnModel<
+  O extends PlanetBuildingBtnOptions = PlanetBuildingBtnOptions,
+> extends BuildingBtnModel<O> {
+  metadata: SpaceBuilding;
+  metaCached?: SpaceBuilding;
+}
+
+interface ChronoforgeBtnOptions extends ButtonOptions {
+  id: ChronoforgeUpgradeName;
+}
+
+interface ChronoforgeBtnModel<
+  O extends ChronoforgeBtnOptions = ChronoforgeBtnOptions,
+> extends BuildingBtnModel<O> {
+  metadata: ChronoforgeUpgradeMetadata;
+  metaCached?: ChronoforgeUpgradeMetadata;
+}
+
+interface VoidSpaceBtnOptions extends ButtonOptions {
+  id: VoidSpaceUpgradeName;
+}
+
+interface VoidSpaceBtnModel<
+  O extends VoidSpaceBtnOptions = VoidSpaceBtnOptions,
+> extends BuildingBtnModel<O> {
+  metadata: VoidSpaceUpgradeMetadata;
+  metaCached?: VoidSpaceUpgradeMetadata;
+}
+
+interface RefineCatnipButtonOptions extends ButtonOptions {
+  prices: ResourcePrice[];
 }
 
 /** RefineCatnipButtonController's bulk-refine link (src/components/buildings/RefineCatnipButtonController.ts). */
-interface RefineCatnipBtnModel extends ButtonModel<ButtonOptions> {
+interface RefineCatnipBtnModel extends ButtonModel<RefineCatnipButtonOptions> {
+  prices: [ResourcePrice];
   x100Link: ButtonSegmentModel;
 }
 
-/** The ziggurat upgrade row a ziggurat button's model stands in for. */
-interface ZigguratBtnMetadata extends ZigguratUpgradeMetadata {
-  prices: ResourcePrice[];
-  priceRatio: number;
+interface PrestigeButtonOptions extends ButtonOptions {
+  id: PerkName;
 }
 
 interface ZigguratButtonOptions extends ButtonOptions {
   id: ZigguratUpgradeName;
 }
 
+interface UpgradeHQMetadata {
+  name: string;
+  label: string;
+  val: number;
+  on: number;
+}
+
+interface UpgradeHQBtnModel extends BuildingBtnModel {
+  metaCached?: UpgradeHQMetadata;
+}
+
 /** ZigguratBtnController's model, with its cached ziggurat upgrade row. */
 interface ZigguratBtnModel extends BuildingBtnModel<ZigguratButtonOptions> {
-  metaCached?: ZigguratBtnMetadata;
-  metadata: ZigguratBtnMetadata;
+  metaCached?: ZigguratUpgradeMetadata;
+  metadata: ZigguratUpgradeMetadata;
 }
 
 interface ReligionButtonOptions extends ButtonOptions {
@@ -154,8 +267,63 @@ interface ReligionBtnModel extends BuildingBtnModel<ReligionButtonOptions> {
   metadata: ReligionUpgradeMetadata;
 }
 
+interface TechButtonOptions extends ButtonOptions {
+  id: TechId;
+}
+
+interface UpgradeButtonOptions extends ButtonOptions {
+  id: WorkshopUpgradeName;
+}
+
+interface UpgradeBtnModel extends ButtonModel<UpgradeButtonOptions> {
+  metaCached?: WorkshopUpgradeMetadata;
+  metadata: WorkshopUpgradeMetadata;
+}
+
+interface ZebraUpgradeOptions extends ButtonOptions {
+  id: ZebraUpgradeName;
+}
+
+interface ZebraUpgradeBtnModel extends ButtonModel<ZebraUpgradeOptions> {
+  metaCached?: ZebraUpgradeMetadata;
+  metadata: ZebraUpgradeMetadata;
+}
+
+interface UpgradeBtnMetadata {
+  name?: string;
+  label?: string;
+  description?: string;
+  flavor?: string;
+  effectDesc?: string;
+  researched?: boolean;
+  unlocked?: boolean;
+  val?: number;
+  on?: number;
+  prices?: ResourcePrice[];
+  effects?: Record<string, number>;
+  totalEffectsCached?: Record<string, number>;
+  unlocks?: Record<string, string[]>;
+  upgrades?: Record<string, string[]>;
+  handler?: (game: GamePage, meta: UpgradeBtnMetadata) => void;
+  updateEffects?: (self: UpgradeBtnMetadata, game: GamePage) => void;
+}
+
+interface TechBtnModel extends ButtonModel<TechButtonOptions> {
+  metaCached?: Tech;
+  metadata: Tech;
+}
+
+interface PolicyButtonOptions extends ButtonOptions {
+  id: PolicyId;
+}
+
+interface PolicyBtnModel extends ButtonModel<PolicyButtonOptions> {
+  metaCached?: Policy;
+  metadata: Policy;
+}
+
 /** The craft-button model's engineer-assignment link lists (src/components/workshop/CraftButtonController.ts). */
-interface CraftBtnModel extends ButtonModel<ButtonOptions> {
+interface CraftBtnModel extends ButtonModel<CraftButtonOptions> {
   /** The CraftRecipe this button crafts. */
   craft: CraftRecipe;
   /** [-]/[+]/[-25]/[+25]/... engineer assignment links; empty without mechanization. */
@@ -177,17 +345,46 @@ interface TradeBtnModel extends ButtonModel<ButtonOptions & { race: Race }> {
   fifthLink: ButtonSegmentModel;
 }
 
+interface JobButtonOptions extends ButtonOptions {
+  job: JobName;
+}
+
 /** The village job button's live job plus assign/unassign link lists. */
-interface JobBtnModel extends ButtonModel<ButtonOptions & { job: string }> {
+interface JobBtnModel extends ButtonModel<JobButtonOptions> {
   job: Job;
   unassignLinks: ButtonSegmentModel[];
   assignLinks: ButtonSegmentModel[];
 }
 
+interface BiomeButtonOptions extends ButtonOptions {
+  id: BiomeName;
+}
+
+interface BiomeBtnModel extends ButtonModel<BiomeButtonOptions> {
+  metadata: Biome;
+}
+
+interface TranscendenceButtonOptions extends ButtonOptions {
+  id: TranscendenceUpgradeName;
+}
+
+interface TranscendenceBtnModel extends BuildingBtnModel<TranscendenceButtonOptions> {
+  metaCached?: TranscendenceUpgradeMetadata;
+  metadata: TranscendenceUpgradeMetadata;
+}
+
+interface PactButtonOptions extends ButtonOptions {
+  id: PactName;
+}
+
+interface PactBtnModel extends BuildingBtnModel<PactButtonOptions, Pact> {}
+
+interface LoadoutButtonOptions extends ButtonOptions {
+  loadout: Loadout;
+}
+
 /** The loadout button's edit-links list and pin link. */
-interface LoadoutBtnModel extends ButtonModel<
-  ButtonOptions & { loadout: Loadout }
-> {}
+interface LoadoutBtnModel extends ButtonModel<LoadoutButtonOptions> {}
 
 /** The hunt button's squad-count links, rebuilt on every fetchModel. */
 interface HuntBtnModel extends ButtonModel<ButtonOptions> {
@@ -221,13 +418,18 @@ interface RefineTearsBtnModel extends ButtonModel<ButtonOptions> {
 interface PriceLineModel {
   title: string;
   displayValue: string;
+  name: ResourceName;
+  val: number;
+  indent: number;
+  eta: number;
+  hasLimitIssue: boolean;
   hasResources?: boolean;
   children?: PriceLineModel[];
 }
 
 /** The automation/pollution/limited flags the tooltip renders rows for. */
 interface ButtonTooltipMetadata {
-  isAutomationEnabled?: boolean;
+  isAutomationEnabled?: boolean | null;
   effects?: Record<string, number>;
   almostLimited?: boolean;
 }
@@ -272,6 +474,8 @@ interface ButtonSegmentModel {
   ) => void;
   /** Undefined renders; false hides the link. */
   visible?: boolean;
+  /** Set by controllers that gate a link on game state (js/buildings.js stage links). */
+  enabled?: boolean;
   /** React tooltip payload; rendered through WTooltipContent when set. */
   tooltipPayload?: () => TooltipPayload;
 }
@@ -287,11 +491,18 @@ type BuyItemReason =
   | "blocked"
   | "player-denied"
   | "cannot-afford"
-  | "not-enabled";
+  | "not-enabled"
+  | "require-confirmation";
+
+interface BuyItemDeferred {
+  callback(result: BuyItemResult): void;
+  then(onFulfilled: (result: BuyItemResult) => void): void;
+}
 
 interface BuyItemResult {
   itemBought: boolean;
   reason: BuyItemReason;
+  def?: BuyItemDeferred;
 }
 
 /** The minimal callback surface the view layer wires through controllerOpts. */
@@ -303,7 +514,7 @@ interface ButtonControllerOpts {
 
 /** A price line as stored in options.prices / metadata prices. */
 interface ResourcePrice {
-  name: string;
+  name: ResourceName;
   val: number;
   isTemporary?: boolean;
 }
@@ -321,70 +532,6 @@ declare namespace com.nuclearunicorn.game.ui {
       model: ButtonModel,
     ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
   }
-
-  /** Missions on the Space tab's Ground Control panel (js/space.js). */
-  export interface SpaceProgramBtnController {
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): BuildingBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-  }
-
-  /** The controller surface the religion tab's stackable buttons rely on. */
-  export interface BuildingStackableBtnController extends ButtonController {
-    fetchModel(options: ButtonOptions): BuildingBtnModel;
-    sell(event: Event, model: ButtonModel): number;
-    hasSellLink(model: ButtonModel): boolean;
-    off(model: ButtonModel, amt?: number): void;
-    on(model: ButtonModel, amt?: number): void;
-    offAll(model: ButtonModel): void;
-    onAll(model: ButtonModel): void;
-  }
-
-  /** One-shot research buttons (core.js BuildingNotStackableBtnController). */
-  export interface BuildingNotStackableBtnController extends ButtonController {
-    fetchModel(options: ButtonOptions): BuildingBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    onPurchase(model: ButtonModel): void;
-  }
-
-  /** Workshop upgrade research buttons (js/workshop.js). */
-  export interface UpgradeButtonController extends BuildingNotStackableBtnController {}
-
-  /** Science tech research buttons (js/science.js). */
-  export interface TechButtonController extends BuildingNotStackableBtnController {}
-
-  /** Zebra-outpost upgrade research buttons (js/workshop.js). */
-  export interface ZebraUpgradeButtonController extends BuildingNotStackableBtnController {}
-
-  /** Village job buttons (js/village.js). */
-  export interface JobButtonController extends ButtonController {
-    fetchModel(options: ButtonOptions & { job: string }): JobBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    assignJobs(model: JobBtnModel, amt: number): void;
-    assignAllJobs(model: JobBtnModel): void;
-    unassignJobs(model: JobBtnModel, amt: number): void;
-    unassignAllJobs(model: JobBtnModel): void;
-  }
-
-  /** Village loadout buttons (js/village.js). */
-  export interface LoadoutButtonController extends ButtonController {
-    fetchModel(options: ButtonOptions & { loadout: Loadout }): LoadoutBtnModel;
-    fetchExtendedModel(model: ButtonModel): void;
-    getDescription(model: ButtonModel): string;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    saveLoadout(loadout: Loadout): void;
-    renameLoadout(loadout: Loadout): void;
-    deleteLoadout(loadout: Loadout): void;
-  }
-
-  export interface PactsBtnController extends BuildingStackableBtnController {}
 }
 
 /** What TransformBtnController.transform/transformFixed report back. */

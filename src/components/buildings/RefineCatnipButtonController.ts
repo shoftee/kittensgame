@@ -1,14 +1,10 @@
-export class RefineCatnipButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  fetchModel(options: ButtonOptions): RefineCatnipBtnModel {
+export class RefineCatnipButtonController extends ButtonController<
+  RefineCatnipButtonOptions,
+  RefineCatnipBtnModel
+> {
+  fetchModel(options: RefineCatnipButtonOptions): RefineCatnipBtnModel {
     const model = super.fetchModel(options) as RefineCatnipBtnModel;
     const self = this;
     const catnipVal = this.game.resPool.get("catnip").value;
@@ -44,7 +40,7 @@ export class RefineCatnipButtonController
     const craftAmt = 100 * (1 + craftRatio);
     const actualAmtGained = this.game.resPool.addResEvent("wood", craftAmt);
     const undo = this.game.registerUndoChange();
-    const priceTimes100: Array<{ name: string; val: number }> = [];
+    const priceTimes100: ResourcePrice[] = [];
     model.prices.forEach(function (priceLine) {
       priceTimes100.push({ name: priceLine.name, val: priceLine.val * 100 });
     });
@@ -61,17 +57,5 @@ export class RefineCatnipButtonController
         this.game.resPool.get("wood").title,
       ]),
     );
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
-  }
-
-  getDescription(model: ButtonModel): string {
-    return super.getDescription(model);
-  }
-
-  buyItem(model: ButtonModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }

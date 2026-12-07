@@ -127,9 +127,24 @@ try {
   };
 
   require("../core");
+  require("../src/components/ButtonController.ts");
+  require("../src/components/MetadataBtnController.ts");
+  require("../src/components/buildings/BuildingBtnModernController.ts");
+  require("../src/components/buildings/StagingBldBtnController.ts");
+  require("../src/components/space/PlanetBuildingBtnController.ts");
+  require("../src/components/space/SpaceProgramBtnController.ts");
+  require("../src/components/time/ChronoforgeBtnController.ts");
+  require("../src/components/time/VoidSpaceBtnController.ts");
+  require("../src/components/time/FixCryochamberBtnController.ts");
   require("../src/components/trade/EmbassyButtonController.ts");
   require("../src/components/religion/ZigguratBtnController.ts");
-  require("../src/components/religion/ReligionBtnController.ts");
+  require("../src/components/religion/OrderOfTheSunBtnController.ts");
+  require("../src/components/religion/PactsBtnController.ts");
+  require("../src/components/religion/TranscendenceBtnController.ts");
+  require("../src/components/science/TechButtonController.ts");
+  require("../src/components/science/PolicyBtnController.ts");
+  require("../src/components/workshop/UpgradeButtonController.ts");
+  require("../src/components/workshop/ZebraUpgradeButtonController.ts");
 
   require("../js/resources");
   require("../js/calendar");

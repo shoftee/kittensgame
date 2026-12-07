@@ -1,8 +1,8 @@
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
-import { com } from "@/test/helpers/namespaces";
 import { captureUndoEvents, undoHasLabel } from "@/test/helpers/undo";
 import { ZigguratBtnController } from "@/src/components/religion/ZigguratBtnController";
+import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
 describe("ZigguratBtnController", () => {
   let game;
@@ -159,10 +159,7 @@ describe("ZigguratBtnController", () => {
   describe("build", () => {
     function buildWithCounter(counter) {
       jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
-          "build",
-        )
+        .spyOn(BuildingStackableBtnController.prototype, "build")
         .mockReturnValue(counter);
       const undoEvents = captureUndoEvents(game);
       const model = {

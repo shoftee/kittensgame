@@ -2,12 +2,11 @@ import React from "react";
 
 import { usePerMount, useForceUpdate } from "../hooks";
 import WButton, { withFeedbackAll } from "../WButton";
+import { UseHeatBtnController } from "./UseHeatBtnController";
 
 const WUseHeatButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
-  const controller = usePerMount(
-    () => new classes.ui.time.UseHeatBtnController(game),
-  );
+  const controller = usePerMount(() => new UseHeatBtnController(game));
 
   const model = controller.fetchModel({});
 

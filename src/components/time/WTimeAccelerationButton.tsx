@@ -2,12 +2,11 @@ import * as React from "react";
 
 import { usePerMount, useForceUpdate } from "../hooks";
 import WButton from "../WButton";
+import { AccelerateTimeBtnController } from "./AccelerateTimeBtnController";
 
 const WTimeAccelerationButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
-  const controller = usePerMount(
-    () => new classes.ui.time.AccelerateTimeBtnController(game),
-  );
+  const controller = usePerMount(() => new AccelerateTimeBtnController(game));
 
   const model = controller.fetchModel({});
 

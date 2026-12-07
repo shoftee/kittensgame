@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-var
 declare var EmbassyButtonHelper: {
   getTooltipHTML(
-    controller: com.nuclearunicorn.game.ui.ButtonController,
+    controller: ButtonController,
     model: ButtonTooltipModel<EmbassyTooltipOptions>,
   ): React.ReactElement;
 };

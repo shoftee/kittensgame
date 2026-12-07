@@ -65,24 +65,8 @@ test.describe("Praise the sun button", () => {
       game.render();
     });
 
-    const expectedText = await page.evaluate(() => {
-      const pool = $I("religion.faithCount.pool", [
-        game.getDisplayValueExt(game.religion.faith),
-      ]);
-      const bonus = game.religion.getSolarRevolutionRatio();
-      return (
-        pool +
-        " (+" +
-        game.getDisplayValueExt(100 * bonus) +
-        "% " +
-        $I("religion.faithCount.bonus") +
-        ")"
-      );
-    });
-
-    await expect(worshipSpan(page)).toHaveText(expectedText);
+    await expect(worshipSpan(page)).toHaveText("Worship: 100K (+13.65% bonus)");
   });
-
   test("shows the apocrypha conversion progress on the button once epiphany is earned", async ({
     page,
   }) => {

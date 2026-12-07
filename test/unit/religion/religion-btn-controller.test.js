@@ -1,11 +1,10 @@
 // Unit tests for ReligionBtnController — the
 // controller behind religion-upgrade (RU) buttons.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
-import { com } from "@/test/helpers/namespaces";
 import { captureUndoEvents } from "@/test/helpers/undo";
 import { ReligionBtnController } from "@/src/components/religion/ReligionBtnController";
+import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
 function ruModel(overrides = {}) {
   return {
@@ -39,14 +38,8 @@ describe("ReligionBtnController", () => {
     jest.restoreAllMocks();
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.ReligionBtnController");
-  });
-
   it("inherits from BuildingStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-    );
+    expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
   describe("defaults", () => {

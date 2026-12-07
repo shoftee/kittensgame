@@ -33,9 +33,9 @@ describe("get", () => {
     expect(dip.get("leviathans").name).toBe("leviathans");
   });
 
-  it("returns null for an unknown race", () => {
+  it("returns undefined for an unknown race", () => {
     const logError = jest.spyOn(console, "error").mockImplementation(() => {});
-    expect(dip.get("nonexistent")).toBeNull();
+    expect(dip.get("nonexistent")).toBeUndefined();
     expect(logError).toHaveBeenCalled();
   });
 });

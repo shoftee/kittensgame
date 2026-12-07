@@ -9,7 +9,7 @@ declare global {
 
 const WFoodAdvisor: React.FC = () => {
   let show = false;
-  if (game.bld.get("field").on > 0) {
+  if ((game.bld.get("field")?.on ?? 0) > 0) {
     const calendar = game.calendar;
     const winterDays =
       calendar.daysPerSeason -

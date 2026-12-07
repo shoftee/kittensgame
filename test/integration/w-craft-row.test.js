@@ -114,6 +114,14 @@ describe("WCraftRow (unit)", () => {
       game.workshop.getCraft("steel").unlocked = true;
     });
 
+    it("renders nothing for a craftable resource with no recipe", () => {
+      const catnip = game.resPool.get("catnip");
+      catnip.unlocked = true;
+      catnip.visible = true;
+      expect(game.workshop.getCraft("catnip")).toBeUndefined();
+      expect(mountRow(rawProps(catnip)).innerHTML).toBe("");
+    });
+
     it("renders nothing when the resource is hidden, outside edit mode", () => {
       const steel = steelResource({ isHidden: true });
       expect(mountRow(rawProps(steel)).innerHTML).toBe("");

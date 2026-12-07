@@ -1,17 +1,6 @@
-export class FeedEldersButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  fetchModel(options: ButtonOptions): ButtonModel {
-    return super.fetchModel(options);
-  }
-
+export class FeedEldersButtonController extends ButtonController {
   getName(_model: ButtonModel): string {
     return $I("trade.msg.elders.feed");
   }
@@ -27,9 +16,5 @@ export class FeedEldersButtonController
         ? (this.game.opts.batchSize ?? 1)
         : 1;
     this.game.diplomacy.feedElders(batchSize);
-  }
-
-  buyItem(model: ButtonModel, event?: Event): BuyItemResult {
-    return super.buyItem(model, event);
   }
 }

@@ -1,9 +1,9 @@
 // Unit tests for EmbassyButtonController and EmbassyButton.
-import { com } from "@/test/helpers/namespaces";
 import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents, undoHasLabel } from "@/test/helpers/undo";
 import { EmbassyButtonController } from "@/src/components/trade/EmbassyButtonController";
+import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
 describe("EmbassyButtonController", () => {
   let restoreDojo;
@@ -26,9 +26,7 @@ describe("EmbassyButtonController", () => {
   });
 
   it("inherits from BuildingStackableBtnController", () => {
-    expect(controller).toBeInstanceOf(
-      com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-    );
+    expect(controller).toBeInstanceOf(BuildingStackableBtnController);
   });
 
   describe("defaults", () => {
@@ -286,10 +284,7 @@ describe("EmbassyButtonController", () => {
       game.science.get.mockReturnValue({ researched: true });
       // Defer to the base buyItem (which charges prices and builds).
       const spy = jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
-          "buyItem",
-        )
+        .spyOn(BuildingStackableBtnController.prototype, "buyItem")
         .mockReturnValue({ itemBought: true, reason: "success" });
       const result = controller.buyItem({ options: { race, prices: [] } }, {});
       expect(spy).toHaveBeenCalled();
@@ -302,10 +297,7 @@ describe("EmbassyButtonController", () => {
     // the embassy-count change and registers an undo event.
     function buildWithCounter(counter, opts = {}) {
       jest
-        .spyOn(
-          com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
-          "build",
-        )
+        .spyOn(BuildingStackableBtnController.prototype, "build")
         .mockReturnValue(counter);
       const undoEvents = captureUndoEvents(game);
       const race = { title: "Sharks", embassyLevel: 0 };

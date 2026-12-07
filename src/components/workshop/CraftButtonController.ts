@@ -1,28 +1,24 @@
-export class CraftButtonController
-  extends com.nuclearunicorn.game.ui.ButtonController
-{
-  declare game: GamePage;
-  declare controllerOpts: ButtonControllerOpts;
+import { ButtonController } from "../ButtonController";
 
-  constructor(game: GamePage, controllerOpts?: ButtonControllerOpts) {
-    super(game, controllerOpts);
-  }
-
-  defaults(): ButtonModel {
+export class CraftButtonController extends ButtonController<
+  CraftButtonOptions,
+  CraftBtnModel
+> {
+  defaults(): CraftBtnModel {
     const result = super.defaults();
     result.hasResourceHover = true;
     result.simplePrices = false;
     return result;
   }
 
-  initModel(options: ButtonOptions): CraftBtnModel {
+  initModel(options: CraftButtonOptions): CraftBtnModel {
     const model = super.initModel(options);
     model.craft = this.getCraft(model);
     return model;
   }
 
   getCraft(model: CraftBtnModel): CraftRecipe {
-    return this.game.workshop.getCraft(model.options.recipe as string);
+    return this.game.workshop.getCraft(model.options.recipe);
   }
 
   getPrices(model: CraftBtnModel): ResourcePrice[] {
@@ -154,7 +150,7 @@ export class CraftButtonController
       }
     }
     craft.value = (craft.value as number) + valueAdded;
-    (this.game.workshopTab as { updateTab(): void }).updateTab();
+    this.game.workshopTab.updateTab();
   }
 
   unassignCraftJob(model: CraftBtnModel, value: number): void {
@@ -167,10 +163,10 @@ export class CraftButtonController
     for (let i = 0; i < valueCorrected; i++) {
       this.game.village.sim.unassignCraftJob(craft);
     }
-    (this.game.workshopTab as { updateTab(): void }).updateTab();
+    this.game.workshopTab.updateTab();
   }
 
-  fetchModel(options: ButtonOptions): CraftBtnModel {
+  fetchModel(options: CraftButtonOptions): CraftBtnModel {
     const model = super.fetchModel(options);
     if (this.game.science.get("mechanization").researched) {
       // TODO(shoftee): this conflates controller and view behavior — it derives
@@ -229,10 +225,6 @@ export class CraftButtonController
       model.unassignCraftLinks = [];
     }
     return model;
-  }
-
-  fetchExtendedModel(model: ButtonModel): void {
-    super.fetchExtendedModel(model);
   }
 
   getLinks(

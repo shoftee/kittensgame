@@ -1,8 +1,7 @@
-// Unit tests for classes.village.ui.HuntButtonController — the controller
-// behind the village tab's hunt button and its x1/2/5 squad links.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+// Unit tests for the HuntButtonController — the controller behind the
+// village tab's hunt button and its x1/2/5 squad links.
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { HuntButtonController } from "@/src/components/village/HuntButtonController";
 
 function huntGame({ maxHuntAmt = 100, showNonApplicable = false } = {}) {
   const game = createFakeGame();
@@ -20,27 +19,17 @@ function huntGame({ maxHuntAmt = 100, showNonApplicable = false } = {}) {
   return game;
 }
 
-describe("classes.village.ui.HuntButtonController", () => {
+describe("HuntButtonController", () => {
   let game;
   let controller;
 
   beforeEach(() => {
     game = huntGame();
-    controller = new classes.village.ui.HuntButtonController(game);
+    controller = new HuntButtonController(game);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.village.ui.HuntButtonController");
-  });
-
-  it("inherits from VillageButtonController", () => {
-    expect(controller).toBeInstanceOf(
-      classes.village.ui.VillageButtonController,
-    );
   });
 
   describe("content", () => {

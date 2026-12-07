@@ -1,12 +1,11 @@
 import React from "react";
 import { usePerMount, useForceUpdate } from "../hooks";
 import WButton from "../WButton";
+import { FixCryochamberBtnController } from "./FixCryochamberBtnController";
 
 const WFixCryochamberButton: React.FC = () => {
   const forceUpdate = useForceUpdate();
-  const controller = usePerMount(
-    () => new classes.ui.time.FixCryochamberBtnController(game),
-  );
+  const controller = usePerMount(() => new FixCryochamberBtnController(game));
 
   const model = controller.fetchModel({});
 
