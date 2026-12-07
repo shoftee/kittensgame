@@ -12,12 +12,16 @@ const WTechsPanel: React.FC = () => {
 
   return (
     <WPanel manager={game.science} title={$I("techs.panel.label")}>
-      <div style={{ float: "right" }}>
+      <div
+        style={{
+          float: "right",
+          display: game.science.get("civil").researched ? "" : "none",
+        }}
+      >
         <input
           id="toggleResearched"
           type="checkbox"
           checked={Boolean(game.science.hideResearched)}
-          style={{ display: game.science.get("civil") ? "" : "none" }}
           onChange={() => {
             game.science.hideResearched = !game.science.hideResearched;
             forceUpdate();
