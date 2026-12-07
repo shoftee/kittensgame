@@ -816,20 +816,3 @@ class QueueManager {
 }
 
 registerClass("classes.queue.manager", QueueManager);
-
-class QueueTab extends com.nuclearunicorn.game.ui.tab {
-  update() {
-    this.updateTab();
-  }
-
-  updateTab() {
-    this.tabName = $I("tab.name.queue");
-    const queueManager = this.game.time.queue;
-
-    this.tabName += "(" + queueManager.queueLength() + ")";
-
-    publish("ui/refreshTabNames", [this.game]);
-  }
-}
-
-registerClass("classes.tab.QueueTab", QueueTab);

@@ -2904,14 +2904,3 @@ class PactsManager {
 }
 
 registerClass("classes.religion.PactsManager", PactsManager);
-
-class ReligionTab extends com.nuclearunicorn.game.ui.tab {
-  render(container) {
-    if (!this.reactRoot) {
-      this.reactRoot = createRoot(container);
-    }
-    renderSync(this.reactRoot, $r(WReligionTab));
-  }
-}
-
-registerClass("com.nuclearunicorn.game.ui.tab.ReligionTab", ReligionTab);

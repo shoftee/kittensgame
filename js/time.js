@@ -1349,16 +1349,3 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
 }
 
 registerClass("classes.managers.TimeManager", TimeManager);
-
-class TimeTab extends com.nuclearunicorn.game.ui.tab {
-  render(container) {
-    // The tab's content div persists across renders, so the root is created
-    // once and reused.
-    if (!this.reactRoot) {
-      this.reactRoot = createRoot(container);
-    }
-    renderSync(this.reactRoot, $r(WTimeTab));
-  }
-}
-
-registerClass("classes.tab.TimeTab", TimeTab);

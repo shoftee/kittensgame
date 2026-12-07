@@ -19,13 +19,4 @@ const WReligionTab: React.FC = () => {
     </ForceUpdateProvider>
   );
 };
-
-declare global {
-  interface Window {
-    WReligionTab: typeof WReligionTab;
-  }
-}
-
-window.WReligionTab = WReligionTab;
-
 export default WReligionTab;

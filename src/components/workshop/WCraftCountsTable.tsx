@@ -8,7 +8,7 @@ const WCraftCountsTable: React.FC = () => {
       </span>
       <table key="counts-table">
         <tbody>
-          {...game.resPool.resources
+          {game.resPool.resources
             .filter((res) => res.craftable && res.value)
             .map((res) => (
               <tr key={res.name}>

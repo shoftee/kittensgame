@@ -19,13 +19,4 @@ const WVillageTab: React.FC = () => {
     </ForceUpdateProvider>
   );
 };
-
-declare global {
-  interface Window {
-    WVillageTab: typeof WVillageTab;
-  }
-}
-
-window.WVillageTab = WVillageTab;
-
 export default WVillageTab;

@@ -14,13 +14,4 @@ const WAchievementsTab: React.FC = () => {
     </>
   );
 };
-
-declare global {
-  interface Window {
-    WAchievementsTab: typeof WAchievementsTab;
-  }
-}
-
-window.WAchievementsTab = WAchievementsTab;
-
 export default WAchievementsTab;

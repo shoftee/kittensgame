@@ -744,7 +744,8 @@ class DesktopUI extends UISystem {
     game.settingsTab.render($("#optionsDiv")[0]);
 
     //The settingsTab above only handles boolean options; we must still handle non-booleans ourselves.
-    $("#batchSize")[0].value = game.opts.batchSize;
+    /** @type {HTMLInputElement} */ ($("#batchSize")[0]).value =
+      game.opts.batchSize;
 
     var selectedLang = i18nLang.getLanguage();
     var locales = i18nLang.getAvailableLocales();

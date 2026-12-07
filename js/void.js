@@ -48,14 +48,3 @@ class VoidManager extends com.nuclearunicorn.core.TabManager {
 }
 
 registerClass("classes.managers.VoidManager", VoidManager);
-
-/*dojo.declare("classes.ui.space.VoidBuildingController", com.nuclearunicorn.game.ui.PlanetBuildingBtnController, {
-	updateVisible: function(model){
-		var meta = model.metadata;
-		if (this.game.calendar.day < 0){
-			model.visible = meta.unlocked;
-		} else {
-			model.visible = false;
-		}
-	}
-});*/

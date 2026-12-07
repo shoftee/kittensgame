@@ -106,12 +106,6 @@ try {
   global.LZString = require("../lib/lz-string.js");
   require("../lib/system.js");
 
-  global.LCstorage = window.localStorage;
-  if (document.all && !window.localStorage) {
-    global.LCstorage = {};
-    global.LCstorage.removeItem = function () {};
-  }
-
   global.mitt = require("../lib/mitt.js");
   require("../shims");
   require("../config");
@@ -127,6 +121,22 @@ try {
   };
 
   require("../core");
+  require("../src/components/Tab.ts");
+  require("../src/tabs/AchTab.ts");
+  require("../src/tabs/BuildingsTab.ts");
+  require("../src/tabs/ChallengesTab.ts");
+  require("../src/tabs/DiplomacyTab.ts");
+  require("../src/tabs/QueueTab.ts");
+  require("../src/tabs/ReligionTab.ts");
+  require("../src/tabs/ScienceTab.ts");
+  require("../src/tabs/SettingsTab.ts");
+  require("../src/tabs/SpaceTab.ts");
+  require("../src/tabs/StatsTab.ts");
+  require("../src/tabs/TimeTab.ts");
+  require("../src/tabs/VillageTab.ts");
+  require("../src/tabs/WorkshopTab.ts");
+  require("../src/console.ts");
+  require("../src/managers/TabManager.ts");
   require("../src/components/ButtonController.tsx");
   require("../src/components/MetadataBtnController.ts");
   require("../src/components/buildings/BuildingBtnModernController.tsx");

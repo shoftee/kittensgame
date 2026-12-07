@@ -689,16 +689,3 @@ class AchievementsManager extends com.nuclearunicorn.core.TabManager {
 }
 
 registerClass("classes.managers.AchievementsManager", AchievementsManager);
-
-class AchTab extends com.nuclearunicorn.game.ui.tab {
-  render(container) {
-    // The tab's content div persists across renders, so the root is created
-    // once and reused.
-    if (!this.reactRoot) {
-      this.reactRoot = createRoot(container);
-    }
-    renderSync(this.reactRoot, $r(WAchievementsTab));
-  }
-}
-
-registerClass("com.nuclearunicorn.game.ui.tab.AchTab", AchTab);

@@ -749,9 +749,8 @@ type JobName =
   | "ambassador";
 
 /**
- * The core.js TabManager base class; every js/<x>.js manager inherits it
- * (dojo.declare chain rooted at com.nuclearunicorn.core.TabManager), except
- * the standalone DiplomacyManager. game/updateEffectCached/filterMetadata
+ * The TabManager base class (ES class in src/managers/TabManager.ts); every
+ * js/<x>.js manager inherits it. game/updateEffectCached/filterMetadata
  * are inherited surface; the save-blob accessors are not on the base class -
  * every manager implements its own, all with the same SaveData shape.
  */
@@ -774,7 +773,7 @@ interface TabManager {
     metaId?: string,
   ): void;
   /** Collapse-state mirror, keyed by panel title; written by registerPanel's onToggle hook. */
-  panelData: Record<string, Panel>;
+  panelData: Record<string, { collapsed: boolean }>;
   /**
    * Registers a panel with the manager. When panels are toggled, panel.onToggle will be called.
    */
@@ -1541,6 +1540,45 @@ interface AchievementsManager extends TabManager {
   update(): void;
 }
 
+/**
+ * One boolean game option's metadata, as registered in SettingsManager#settingsArr.
+ * The values themselves live in GamePage#opts, keyed by name.
+ */
+interface SettingOption {
+  name: string;
+  /** Value used until the player picks one; registerSettings rejects anything else. */
+  defaultValue: boolean;
+  /** Web label; an option without one is hidden from the web UI, so it stays mobile-only. */
+  label?: string;
+  /** "(?)" hover tooltip HTML next to the web label. */
+  tooltip?: string;
+  mobileTitle?: string;
+  mobileDesc?: string;
+  /** Rendered under "More..." in the options menu. */
+  isExtra?: boolean;
+  /** Re-renders the options UI when this one is toggled. */
+  triggerUpdateUI?: boolean;
+  /** Hidden unless dev mode is on. */
+  devModeOnly?: boolean;
+  showOnlyIfKSDetected?: boolean;
+  /** Side effect on a genuine change; registration and reset skip it. */
+  onChange?(game: GamePage, oldValue: boolean, newValue: boolean): void;
+}
+
+/** Owns the boolean game options; reads and writes GamePage#opts by setting name. */
+interface SettingsManager extends TabManager {
+  settingsArr: SettingOption[];
+  /** Array-style iteration over every registered option, with an optional thisArg. */
+  forEach<A>(
+    callbackFn: (this: A, setting: SettingOption) => void,
+    thisArg: A,
+  ): void;
+  forEach(callbackFn: (setting: SettingOption) => void): void;
+  get(setting: SettingOption | string): boolean;
+  set(setting: SettingOption | string, newValue: boolean): void;
+  getSetting(name: string): SettingOption | undefined;
+}
+
 interface GameOptions {
   highlightUnavailable?: boolean;
   usePercentageConsumptionValues?: boolean;
@@ -1589,7 +1627,6 @@ interface WorkshopManager extends TabManager {
 }
 
 interface DiplomacyManager extends TabManager {
-  game: GamePage;
   races: Race[];
   baseManpowerCost: number;
   onNewDay(): void;
@@ -1597,6 +1634,8 @@ interface DiplomacyManager extends TabManager {
   hasUnlockedRaces(): boolean;
   unlockElders(): void;
   update(): void;
+  /** Stores the per-tick ambassador effects computed by VillageManager#actionAmbassadors. */
+  setAmbassadorEffects(effects: Record<string, number>): void;
   getAmbassadorEffect(effectName: string): number;
   /** The seeded races are always present; an unknown id is a bug (it logs and returns undefined). */
   get(name: DiplomacyRaceId): Race;
@@ -1831,6 +1870,23 @@ interface PrestigeManager extends TabManager {
  */
 type TooltipPayload = string | React.ReactNode;
 
+/**
+ * One entry in the right-side message log. Built by com.nuclearunicorn.game.log.Console#msg
+ * (src/console.ts) and handed to UIManager.notifyLogEvent; year/season stay null until the
+ * calendar tech is researched.
+ */
+interface ConsoleMessage {
+  text: string;
+  type?: string;
+  tag?: string;
+  noBullet?: boolean;
+  id: string;
+  hasCalendarTech: boolean;
+  year: string | null;
+  seasonTitle: string | null;
+  seasonTitleShorten: string | null;
+}
+
 interface UIManager {
   /** The id of the currently displayed tab. */
   activeTabId: string;
@@ -1858,6 +1914,9 @@ interface UIManager {
   resetConsole(): void;
   updateOptions(): void;
   renderFilters(): void;
+  /** Re-renders the right-side log from console.messages. */
+  renderConsoleLog(): void;
+  notifyLogEvent(logmsg: ConsoleMessage): void;
   /** UI state persists straight to localStorage; the save blob is not involved. */
   save(): void;
   load(): void;
@@ -1976,26 +2035,14 @@ interface BuildingGroup {
 }
 
 /**
- * The core.js Tab view chain: com.nuclearunicorn.game.ui.tab extends
- * [ContentRowRenderer, mixin.IChildrenAware]. The `this` type for any
- * dojo.declare'd tab view (js/<x>.js classes ending in ...Modern / tab);
- * checked files annotate callbacks with `@this {XxxTab}` where the checker
- * cannot infer it (jsconfig runs without noImplicitThis).
+ * The core.js Tab view chain: com.nuclearunicorn.game.ui.tab. The `this` type
+ * for any tab view class (js/<x>.js
+ * classes ending in ...Modern / tab); checked files annotate callbacks with
+ * `@this {XxxTab}` where the checker cannot infer it (jsconfig runs without
+ * noImplicitThis).
  */
 interface TabView {
   game: GamePage;
-  /** ContentRowRenderer: one row by default, two when twoRows is set. */
-  twoRows: boolean;
-  leftRow: HTMLElement | null;
-  rightRow: HTMLElement | null;
-  content: HTMLElement | null;
-  initRenderer(content: HTMLElement): void;
-  getElementContainer(id: number): HTMLElement;
-  /** IChildrenAware */
-  children: { render(container: HTMLElement): void; update(): void }[];
-  addChild(child: object): void;
-  /** Tab base */
-  buttons: { update(): void }[];
   tabId: string | null;
   tabName: string | null;
   domNode: HTMLElement | null;
@@ -2003,7 +2050,6 @@ interface TabView {
   render(tabContainer: HTMLElement): void;
   update(): void;
   updateTab(): void;
-  addButton(button: object): void;
 }
 
 interface SpaceManager extends TabManager {
@@ -2252,6 +2298,8 @@ interface GamePage {
   science: ScienceManager;
   challenges: ChallengesManager;
   prestige: PrestigeManager;
+  /** Per-tick cache of every effect contributed by every tab manager. */
+  globalEffectsCached: Record<string, number>;
   updateCaches(): void;
   /** True while the iron-will challenge is running (no kittens, no housing). */
   ironWill: boolean;
@@ -2285,6 +2333,7 @@ interface GamePage {
   /** Craft as many batches as the stock affords. */
   craftAll(resName: CraftName): void;
   opts: GameOptions;
+  settings: SettingsManager;
   registerUndoChange(): UndoChange;
 
   workshop: WorkshopManager;

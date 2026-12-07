@@ -45,13 +45,4 @@ const WWorkshopTab: React.FC = () => {
     </ForceUpdateProvider>
   );
 };
-
-declare global {
-  interface Window {
-    WWorkshopTab: typeof WWorkshopTab;
-  }
-}
-
-window.WWorkshopTab = WWorkshopTab;
-
 export default WWorkshopTab;

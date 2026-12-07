@@ -15,7 +15,7 @@ const WCraftConsumptionTable: React.FC = () => {
       </span>
       <table key="consumption-table">
         <tbody>
-          {...game.resPool.resources
+          {game.resPool.resources
             .filter((res) => engineerConsumption[res.name])
             .map((res) => (
               <tr key={res.name}>

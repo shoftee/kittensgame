@@ -316,11 +316,6 @@ select > option {
   white-space: nowrap !important;
 }
 
-.spacer {
-  border-bottom: 1px solid gray;
-  margin-bottom: 12px;
-}
-
 .highlited {
   background-color: #eee;
 }

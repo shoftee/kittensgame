@@ -18,13 +18,4 @@ const WTimeTab: React.FC = () => {
     </>
   );
 };
-
-declare global {
-  interface Window {
-    WTimeTab: typeof WTimeTab;
-  }
-}
-
-window.WTimeTab = WTimeTab;
-
 export default WTimeTab;

@@ -56,6 +56,8 @@ interface JQueryGlobal {
 }
 
 interface JQueryNode {
+  /** Selections are array-like; `[0]` is the first matched element. */
+  [index: number]: HTMLElement;
   hide(): void;
   show(): void;
   val(): string;
@@ -127,21 +129,14 @@ declare var registerClass: (className: string, cls: any) => void;
 declare var unsafeWindow: any;
 declare var $r: typeof React.createElement;
 declare var createRoot: typeof import("react-dom/client").createRoot;
+declare function renderSync(
+  root: ReturnType<typeof createRoot>,
+  element: React.ReactNode,
+): void;
 
 /** Components already migrated to React.FC */
 declare var WApp: any;
 declare var WTabBar: any;
-declare var WChallengesTab: any;
-declare var WTradeTab: any;
-declare var WTimeTab: any;
-declare var WAchievementsTab: any;
-declare var WStatsTab: any;
-declare var WScienceTab: any;
-declare var WSpaceTab: any;
-declare var WReligionTab: any;
-declare var WWorkshopTab: any;
-declare var WVillageTab: any;
-declare var WBuildingsTab: any;
 
 /** mitt (vendored, lib/mitt.js) — tiny pub/sub bus */
 declare var mitt: <T = any>(
@@ -158,6 +153,7 @@ declare const subscribe: (
   fn: (game: unknown) => void,
 ) => unknown;
 declare const unsubscribe: (handle: unknown) => void;
+declare const publish: (topic: string, arg?: any) => void;
 
 interface Window {
   /** New Relic browser agent; absent unless the page was served with it */

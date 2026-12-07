@@ -17,13 +17,4 @@ const WChallengesTab: React.FC = () => {
     </>
   );
 };
-
-declare global {
-  interface Window {
-    WChallengesTab: typeof WChallengesTab;
-  }
-}
-
-window.WChallengesTab = WChallengesTab;
-
 export default WChallengesTab;

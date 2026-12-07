@@ -2,8 +2,10 @@
 /**
  * Diplomacy
  */
-class DiplomacyManager {
+class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
+    super();
+
     /** @type {GamePage} */
     this.game = game;
 
@@ -12,7 +14,11 @@ class DiplomacyManager {
     this.baseGoldCost = 15;
     this.baseManpowerCost = 50;
 
-    this.cachedAmbassadorEffects = {}; //We need to cache this separately from globalEffectsCached because, I dunno, reasons.  ???  I guess there just are problems with how globalEffectsCached is recalculated, & we want these cached effects to update every tick.
+    //Ambassador effects are kept out of globalEffectsCached: trade combines them multiplicatively
+    //with the cached effect of the same name (see getTradeVolume), & they are scaled by how much
+    //culture & spice the stock actually covers, which the effect pipeline has no hook for.
+    //Written by VillageManager#actionAmbassadors through setAmbassadorEffects.
+    this.cachedAmbassadorEffects = {};
 
     this.nonRandomTrades = 0; //Way to prevent using the undo feature to exploit RNG
     this.nonRandomResetDays = 0; //nonRandomTrades will get reset to 0 after enough game-days have passed
@@ -694,12 +700,12 @@ class DiplomacyManager {
     }
     this.nonRandomTrades = 0;
     this.nonRandomResetDays = 0;
-    this.cachedAmbassadorEffects = {};
+    this.setAmbassadorEffects({});
   }
 
   save(saveData) {
     saveData.diplomacy = {
-      races: this.game.bld.filterMetadata(this.races, [
+      races: this.filterMetadata(this.races, [
         "name",
         "embassyLevel",
         "unlocked",
@@ -716,13 +722,13 @@ class DiplomacyManager {
 
   load(saveData) {
     if (saveData.diplomacy) {
-      this.game.bld.loadMetadata(this.races, saveData.diplomacy.races, "races");
+      this.loadMetadata(this.races, saveData.diplomacy.races, "races");
       this.get("leviathans").autoPinned =
         saveData.diplomacy.autoPinLeviathans || false;
     }
     this.nonRandomTrades = 0; //Don't preserve this in the save-state (has very little meaningful gameplay value)
     this.nonRandomResetDays = 0;
-    this.cachedAmbassadorEffects = {};
+    this.setAmbassadorEffects({});
   }
 
   hasUnlockedRaces() {
@@ -761,6 +767,10 @@ class DiplomacyManager {
     const positiveChance =
       sell.chance + this.getAmbassadorEffect("tradeNormalResChance") > 0;
     return hasHighEnoughEmbassyLevel && isResourceTradeable && positiveChance;
+  }
+
+  setAmbassadorEffects(effects) {
+    this.cachedAmbassadorEffects = effects;
   }
 
   getAmbassadorEffect(effectName) {
@@ -1792,24 +1802,3 @@ class DiplomacyManager {
 }
 
 registerClass("classes.managers.DiplomacyManager", DiplomacyManager);
-
-//==================================================================================
-//									DIPLOMACY
-//==================================================================================
-
-class Diplomacy extends com.nuclearunicorn.game.ui.tab {
-  render(container) {
-    // The tab's content div persists across renders, so the root is
-    // created once and reused.
-    if (!this.reactRoot) {
-      this.reactRoot = createRoot(container);
-    }
-    renderSync(this.reactRoot, $r(WTradeTab));
-  }
-
-  updateTab() {
-    publish("ui/refreshTabNames", [this.game]);
-  }
-}
-
-registerClass("com.nuclearunicorn.game.ui.tab.Diplomacy", Diplomacy);

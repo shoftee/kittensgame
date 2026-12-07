@@ -20,6 +20,11 @@ window.subscribe = subscribe;
 window.unsubscribe = unsubscribe;
 window.publish = publish;
 
+// Storage indirection. Not a browser-compat shim: Preview.detachStorage
+// (js/preview.js) repoints this at a detached in-memory object so a read-only
+// save preview never touches the player's real save.
+window.LCstorage = window.localStorage;
+
 // Registers a class under a dotted global path (com.* / classes.* / mixin.*)
 // that classic consumers reach by name. Loaded before any module that calls it
 // (config.js etc.). globalThis is window in the browser and the jest global

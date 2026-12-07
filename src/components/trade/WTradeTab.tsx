@@ -80,13 +80,4 @@ const WTradeTab: React.FC = () => {
     </ForceUpdateProvider>
   );
 };
-
-declare global {
-  interface Window {
-    WTradeTab: typeof WTradeTab;
-  }
-}
-
-window.WTradeTab = WTradeTab;
-
 export default WTradeTab;

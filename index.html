@@ -46,22 +46,6 @@
       }
     </script>
 
-    <script>
-      /**
-       * Workaround for IE9 local storage :V
-       *
-       * This fix is intended for IE in general and especially for IE9,
-       * where localStorage is defined as system variable.
-       *
-       */
-
-      window.LCstorage = window.localStorage;
-      if (document.all && !window.localStorage) {
-        window.LCstorage = {};
-        window.LCstorage.removeItem = function () {};
-      }
-    </script>
-
     <script type="text/javascript">
       var version = "1.6.1.0"; // fallback only; real value from version.json (stamped by metachrome release.ts)
       var buildRevision = 0;
@@ -133,6 +117,21 @@
         { src: "src/tooltips/embassy-button-helper.tsx", es: true },
 
         "core",
+        { src: "src/tabs/AchTab.ts", es: true },
+        { src: "src/tabs/BuildingsTab.ts", es: true },
+        { src: "src/tabs/ChallengesTab.ts", es: true },
+        { src: "src/tabs/DiplomacyTab.ts", es: true },
+        { src: "src/tabs/QueueTab.ts", es: true },
+        { src: "src/tabs/ReligionTab.ts", es: true },
+        { src: "src/tabs/ScienceTab.ts", es: true },
+        { src: "src/tabs/SettingsTab.ts", es: true },
+        { src: "src/tabs/SpaceTab.ts", es: true },
+        { src: "src/tabs/StatsTab.ts", es: true },
+        { src: "src/tabs/TimeTab.ts", es: true },
+        { src: "src/tabs/VillageTab.ts", es: true },
+        { src: "src/tabs/WorkshopTab.ts", es: true },
+        { src: "src/console.ts", es: true },
+        { src: "src/managers/TabManager.ts", es: true },
         { src: "src/components/ButtonController.tsx", es: true },
         { src: "src/components/MetadataBtnController.ts", es: true },
         {
@@ -194,23 +193,7 @@
 
         "js/ui",
 
-        { src: "src/components/app/WMidPanel.tsx", es: true },
-        { src: "src/components/left-panel/WLeftPanel.tsx", es: true },
-        { src: "src/components/toolbar/WToolbar.tsx", es: true },
-        { src: "src/components/app/WQueue.tsx", es: true },
         { src: "src/components/space/WChiral.tsx", es: true },
-        { src: "src/components/trade/WTradeTab.tsx", es: true },
-        { src: "src/components/space/WSpaceTab.tsx", es: true },
-        { src: "src/components/time/WTimeTab.tsx", es: true },
-        { src: "src/components/challenges/WChallengesTab.tsx", es: true },
-        { src: "src/components/achievements/WAchievementsTab.tsx", es: true },
-        { src: "src/components/stats/WStatsTab.tsx", es: true },
-        { src: "src/components/science/WScienceTab.tsx", es: true },
-        { src: "src/components/religion/WReligionTab.tsx", es: true },
-        { src: "src/components/workshop/WWorkshopTab.tsx", es: true },
-        { src: "src/components/village/WVillageTab.tsx", es: true },
-        { src: "src/components/buildings/WBuildingsTab.tsx", es: true },
-        { src: "src/components/WButton.tsx", es: true },
         { src: "src/components/app/WTabBar.tsx", es: true },
         { src: "src/components/app/WApp.tsx", es: true },
 

@@ -124,13 +124,4 @@ const WBuildingsTab: React.FC = () => {
     </ForceUpdateProvider>
   );
 };
-
-declare global {
-  interface Window {
-    WBuildingsTab: typeof WBuildingsTab;
-  }
-}
-
-window.WBuildingsTab = WBuildingsTab;
-
 export default WBuildingsTab;
