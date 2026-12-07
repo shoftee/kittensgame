@@ -68,6 +68,7 @@ interface GamePop {
   fakeColor?: number;
   fakeVariety?: number;
   combatExp?: number;
+  save(compress: boolean, jobNames: string[]): unknown;
 }
 
 /**
@@ -351,6 +352,7 @@ interface ChallengesManager extends TabManager {
   getChallenge(challengeId: string): Challenge;
   anyChallengeActive(): boolean;
   getCountPending(): number;
+  getCountCompletions(): number;
   applyPending(isIronWillPending?: boolean): void;
   update(): void;
   onRunReset(): void;
@@ -360,17 +362,39 @@ interface Challenge {
   name: string;
   label: string;
   description: string;
-  unlocked: boolean;
-  pending: boolean;
-  active: boolean;
-  researched: boolean;
-  on: number;
+  effectDesc?: string;
+  flavor?: string;
+  /** State flags are absent from the data literals and assigned by resetStateStackable. */
+  unlocked?: boolean;
+  pending?: boolean;
+  active?: boolean;
+  researched?: boolean;
+  on?: number;
   /** Effect values for the current active/inactive state, written by calculateEffects. */
-  effects: Record<string, number>;
+  effects?: Record<string, number>;
   /** Per-effect values as of the last updateEffectCached pass; empty before the challenge is entered. */
   totalEffectsCached?: Record<string, number>;
+  defaultUnlocked?: boolean;
+  upgrades?: Record<string, string[]>;
+  unlocks?: Record<string, string[]>;
+  stackOptions?: Record<
+    string,
+    { noStack?: boolean; LDRLimit?: number; capMagnitude?: number }
+  >;
+  reserveDelay?: boolean;
+  leviEnergyToUnlock?: number;
+  calculateEffects?(self: Challenge, game: GamePage): void;
+  checkCompletionCondition?(game: GamePage): boolean;
+  checkCompletionConditionOnReset?(game: GamePage): boolean;
+  actionOnCompletion?(game: GamePage): void;
+  updateTradeKnowledgeRatio?(self: Challenge, game: GamePage): void;
+  findRuins?(self: Challenge, game: GamePage): void;
   /** Pacifism only: completed-pacifism trade ratio bonus; 0 while inactive. */
   getTradeBonusEffect?(game: GamePage): number;
+  /** Unicorn Tears only: weighted-price helpers used by its price rules. */
+  sumPricesWeighted?(prices: { name: string; val: number }[]): number;
+  _getResWeight?(resName: string): number;
+  resWeights?: Record<string, number>;
 }
 
 interface Panel {
@@ -502,6 +526,9 @@ interface UpgradeMetadata {
   on?: number;
   researched?: boolean;
   unlocked?: boolean;
+  defaultUnlocked?: boolean;
+  /** Prestige bookkeeping: paragon cost spent on researched perks (js/prestige.js). */
+  paragon?: number;
   heat?: number;
   isAutomationEnabled?: boolean | null;
   tier?: number;
@@ -576,7 +603,9 @@ interface Stat {
   name: string;
   title: string;
   val: number;
-  unlocked: boolean;
+  unlocked?: boolean;
+  defaultUnlocked?: boolean;
+  calculate?: (game: GamePage) => number | string;
 }
 
 interface StatGroup {
@@ -666,6 +695,7 @@ interface WorkshopManager extends TabManager {
 interface DiplomacyManager {
   game: GamePage;
   races: Race[];
+  baseManpowerCost: number;
   onNewDay(): void;
   tradeAll(race: Race): void;
   hasUnlockedRaces(): boolean;
@@ -700,6 +730,7 @@ interface DiplomacyManager {
 }
 
 interface VillageManager extends TabManager {
+  jobNames: string[];
   getCombatExpProgress(combatExp: number): { current: number; total: number };
   getCombatLevel(combatExp: number): unknown;
   getKittens(): number;
@@ -769,6 +800,8 @@ interface CalendarManager {
   season: number;
   cycle: number;
   cycleYear: number;
+  /** Years since the dark-future beginning; negative before it starts. */
+  darkFutureYears(withImpedance?: boolean): number;
   cycles: Cycle[];
   weather: "warm" | "cold" | null;
   observeRemainingTime: number;
@@ -1080,6 +1113,7 @@ interface VillageTab {
   visible: boolean;
   evaluateLocks(): boolean;
   updateTab(): void;
+  requestCensusRefresh(): void;
 }
 
 /** One line of a resource breakdown tooltip (game.js). */

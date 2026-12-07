@@ -1,53 +1,18 @@
 // @ts-check
-dojo.declare(
-  "classes.managers.ChallengesManager",
-  com.nuclearunicorn.core.TabManager,
-  {
-    constructor: function (game) {
-      this.game = game;
-      //Register the metas with a custom provider.
-      this.registerMeta(false, this.challenges, {
-        getEffect: function (challenge, effectName) {
-          if (!challenge.effects) {
-            //Challenge has no effects defined, so just return 0 for "no effect."
-            return 0;
-          }
-          //Get the base amount for the effect:
-          var amt = challenge.effects[effectName] || 0;
-          var stackOptions = (challenge.stackOptions || {})[effectName] || {}; //Get the stack options for this effect.  If it doesn't exist, get an empty object instead.
-          if (stackOptions.noStack) {
-            //This effect doesn't stack; use value directly from the Challenge data.
-            return amt;
-          }
-          //Else, the effect stacks with Challenge completions.
-          amt *= challenge.on;
-          if (stackOptions.LDRLimit) {
-            amt = game.getLimitedDR(amt, stackOptions.LDRLimit);
-          }
-          if (stackOptions.capMagnitude) {
-            //Used for weapon efficiency in the Pacifism Challenge.
-            //Clamp amt so its magnitude is no greater than capMagnitude.
-            amt = Math.max(
-              -stackOptions.capMagnitude,
-              Math.min(stackOptions.capMagnitude, amt),
-            );
-          }
-          return amt;
-        },
-      });
-      this.setEffectsCachedExisting();
-      this.reserves = new classes.ReservesManager(game);
-    },
+class ChallengesManager extends com.nuclearunicorn.core.TabManager {
+  constructor(game) {
+    super();
 
-    currentChallenge: null,
+    /** @type {GamePage} */
+    this.game = game;
 
     //Challenges have an optional property named "stackOptions".
-    //stackOptions is a table where the keys are the names of effects & the values are objects with parameters that control how that effect behaves when the challenge has been completed multiple times.
+    //	stackOptions is a table where the keys are the names of effects & the values are objects with parameters that control how that effect behaves when the challenge has been completed multiple times.
     //	noStack - If true, the effect is used directly from the Challenge data with no modifications at all.
     //	LDRLimit - Applies Limited Diminishing Returns (LDR) specifying the asymptotic limit.
     //	capMagnitude - The magnitude of the effect will be clamped to this value, but the sign of the effect will not be changed.
     //			If capMagnitude is combined with LDRLimit, the LDR will be applied first, then the magnitude will be capped afterwards.
-    challenges: [
+    this.challenges = [
       {
         name: "ironWill",
         label: $I("challendge.ironWill.label"),
@@ -390,7 +355,7 @@ dojo.declare(
         },
         calculateEffects: function (self, game) {
           if (!game.getFeatureFlag("UNICORN_TEARS_CHALLENGE")) {
-            for (var key in self.effects) {
+            for (const key in self.effects) {
               self.effects[key] = 0;
             }
             return;
@@ -445,9 +410,9 @@ dojo.declare(
          * @return A number.  It could be positive, negative, or infinite, but it will NOT be NaN.
          */
         sumPricesWeighted: function (prices) {
-          var total = 0;
-          var lineValue = 0;
-          for (var i = 0; i < prices.length; i += 1) {
+          let total = 0;
+          let lineValue = 0;
+          for (let i = 0; i < prices.length; i += 1) {
             lineValue = this._getResWeight(prices[i].name) * prices[i].val;
             //Indeterminate forms such as 0*Infinity could give us NaN here.
             //NaNs are contagious, so get rid of them ASAP.
@@ -538,267 +503,301 @@ dojo.declare(
           game.science.getPolicy("cryochamberExtraction").unlocked = true; //single use policy; gets not researched after player gets the bonus
         },
       },
-    ],
+    ];
 
-    game: null,
+    //Register the metas with a custom provider.
+    this.registerMeta(false, this.challenges, {
+      getEffect: function (challenge, effectName) {
+        if (!challenge.effects) {
+          //Challenge has no effects defined, so just return 0 for "no effect."
+          return 0;
+        }
+        //Get the base amount for the effect:
+        let amt = challenge.effects[effectName] || 0;
+        const stackOptions = (challenge.stackOptions || {})[effectName] || {}; //Get the stack options for this effect.  If it doesn't exist, get an empty object instead.
+        if (stackOptions.noStack) {
+          //This effect doesn't stack; use value directly from the Challenge data.
+          return amt;
+        }
+        //Else, the effect stacks with Challenge completions.
+        amt *= challenge.on;
+        if (stackOptions.LDRLimit) {
+          amt = game.getLimitedDR(amt, stackOptions.LDRLimit);
+        }
+        if (stackOptions.capMagnitude) {
+          //Used for weapon efficiency in the Pacifism Challenge.
+          //Clamp amt so its magnitude is no greater than capMagnitude.
+          amt = Math.max(
+            -stackOptions.capMagnitude,
+            Math.min(stackOptions.capMagnitude, amt),
+          );
+        }
+        return amt;
+      },
+    });
+    this.setEffectsCachedExisting();
+    this.reserves = new classes.ReservesManager(game);
+    this.currentChallenge = null;
+  }
 
-    resetState: function () {
-      for (var i = 0; i < this.challenges.length; i++) {
-        this.resetStateStackable(this.challenges[i]);
-      }
-      this.currentChallenge = null;
-      this.reserves.resetState();
-    },
+  resetState() {
+    for (let i = 0; i < this.challenges.length; i++) {
+      this.resetStateStackable(this.challenges[i]);
+    }
+    this.currentChallenge = null;
+    this.reserves.resetState();
+  }
 
-    /**
-     * The parent class's resetStateStackable, defined in core.js, is designed for buildings.
-     * Challenges are so fundamentally different that I felt it was best to write custom logic for them.
-     * That way, if someone decides to call this function, it'll have well-defined behavior.
-     * @param challenge The Challenge whose state will be reset to default values.
-     * @return Nothing
-     */
-    resetStateStackable: function (challenge) {
-      challenge.unlocked = Boolean(challenge.defaultUnlocked);
-      challenge.pending = false;
-      challenge.active = false;
-      challenge.researched = false;
-      challenge.on = 0;
-    },
+  /**
+   * The parent class's resetStateStackable, defined in core.js, is designed for buildings.
+   * Challenges are so fundamentally different that I felt it was best to write custom logic for them.
+   * That way, if someone decides to call this function, it'll have well-defined behavior.
+   * @param challenge The Challenge whose state will be reset to default values.
+   * @return Nothing
+   */
+  resetStateStackable(challenge) {
+    challenge.unlocked = Boolean(challenge.defaultUnlocked);
+    challenge.pending = false;
+    challenge.active = false;
+    challenge.researched = false;
+    challenge.on = 0;
+  }
 
-    save: function (saveData) {
-      saveData.challenges = {
-        challenges: this.filterMetadata(this.challenges, [
-          "name",
-          "researched", //deprecated
-          "on",
-          "unlocked",
-          "active", //if currently active or not
-        ]),
-      };
-      var kittens = [];
-      for (var i in this.game.challenges.reserves.reserveKittens) {
-        var _kitten = this.game.challenges.reserves.reserveKittens[i].save(
-          this.game.opts.compressSaveFile,
-          this.game.village.jobNames,
-        );
-        kittens.push(_kitten);
-      }
-      saveData.challenges.reserves = this.reserves.getSaveData();
-    },
-
-    load: function (saveData) {
-      if (!saveData.challenges) {
-        return;
-      }
-
-      this.loadMetadata(
-        this.challenges,
-        saveData.challenges.challenges,
-        "challenges",
+  save(saveData) {
+    saveData.challenges = {
+      challenges: this.filterMetadata(this.challenges, [
+        "name",
+        "researched", //deprecated
+        "on",
+        "unlocked",
+        "active", //if currently active or not
+      ]),
+    };
+    const kittens = [];
+    for (const i in this.game.challenges.reserves.reserveKittens) {
+      const _kitten = this.game.challenges.reserves.reserveKittens[i].save(
+        this.game.opts.compressSaveFile,
+        this.game.village.jobNames,
       );
+      kittens.push(_kitten);
+    }
+    saveData.challenges.reserves = this.reserves.getSaveData();
+  }
 
-      //legacy saves compatibility mode
-      var currentChallenge = saveData.challenges.currentChallenge;
-      if (currentChallenge) {
-        this.getChallenge(currentChallenge).active = true;
+  load(saveData) {
+    if (!saveData.challenges) {
+      return;
+    }
+
+    this.loadMetadata(
+      this.challenges,
+      saveData.challenges.challenges,
+      "challenges",
+    );
+
+    //legacy saves compatibility mode
+    const currentChallenge = saveData.challenges.currentChallenge;
+    if (currentChallenge) {
+      this.getChallenge(currentChallenge).active = true;
+    }
+
+    for (let i = 0; i < this.challenges.length; i++) {
+      if (this.challenges[i].researched && !this.challenges[i].on) {
+        this.challenges[i].on = 1;
       }
-
-      for (var i = 0; i < this.challenges.length; i++) {
-        if (this.challenges[i].researched && !this.challenges[i].on) {
-          this.challenges[i].on = 1;
-        }
-        if (
-          this.challenges[i].unlocks &&
-          this.challenges[i].on &&
-          !this.challenges[i].active
-        ) {
-          this.game.unlock(this.challenges[i].unlocks);
-        }
-      }
-      if (saveData.challenges.reserves) {
-        var kittens = saveData.challenges.reserves.reserveKittens;
-
-        var reserveKittens = [];
-
-        for (var i = kittens.length - 1; i >= 0; i--) {
-          var kitten = kittens[i];
-
-          var newKitten = new com.nuclearunicorn.game.village.Kitten();
-          newKitten.load(kitten, this.game.village.jobNames);
-          reserveKittens.unshift(newKitten);
-        }
-        this.game.challenges.reserves.reserveKittens = reserveKittens;
-        this.game.challenges.reserves.reserveResources =
-          saveData.challenges.reserves.reserveResources;
-        this.game.challenges.reserves.reserveCryochambers =
-          saveData.challenges.reserves.reserveCryochambers || kittens.length;
-      }
-    },
-
-    update: function () {
-      //Disable challenge if the feature flag for it is disabled
-      if (!this.game.getFeatureFlag("UNICORN_TEARS_CHALLENGE")) {
-        var chall = this.getChallenge("unicornTears");
-        //Lock the challenge, kick the player out of it, & don't let them re-enter it.
-        chall.active = false;
-        chall.pending = false;
-        chall.unlocked = false;
-      }
-
-      //Unlock special challenge-specific Workshop upgrades
       if (
-        this.isActive("unicornTears") &&
-        !this.game.workshop.get("alicornStable").unlocked &&
-        this.game.resPool.get("alicorn").value >= 15
+        this.challenges[i].unlocks &&
+        this.challenges[i].on &&
+        !this.challenges[i].active
       ) {
-        this.game.unlock({ upgrades: ["alicornStable"] });
+        this.game.unlock(this.challenges[i].unlocks);
       }
+    }
+    if (saveData.challenges.reserves) {
+      const kittens = saveData.challenges.reserves.reserveKittens;
 
-      //Iron Will has special rules.  Just make the UI more obvious when the game is in IW mode:
-      this.getChallenge("ironWill").active = this.game.ironWill;
+      const reserveKittens = [];
 
-      //checkCompletionCondition for functions tested for completion here
-      for (var i = 0; i < this.challenges.length; i++) {
-        if (
-          this.challenges[i].active &&
-          this.challenges[i].checkCompletionCondition &&
-          this.challenges[i].checkCompletionCondition(this.game)
-        ) {
-          this.researchChallenge(this.challenges[i].name);
-        }
+      for (let i = kittens.length - 1; i >= 0; i--) {
+        const kitten = kittens[i];
+
+        const newKitten = new com.nuclearunicorn.game.village.Kitten();
+        newKitten.load(kitten, this.game.village.jobNames);
+        reserveKittens.unshift(newKitten);
       }
-    },
+      this.game.challenges.reserves.reserveKittens = reserveKittens;
+      this.game.challenges.reserves.reserveResources =
+        saveData.challenges.reserves.reserveResources;
+      this.game.challenges.reserves.reserveCryochambers =
+        saveData.challenges.reserves.reserveCryochambers || kittens.length;
+    }
+  }
 
-    getChallenge: function (name) {
-      return this.getMeta(name, this.challenges);
-    },
-    anyChallengeActive: function () {
-      var challengeActive = false;
-      for (var i in this.challenges) {
-        if (this.isActive(this.challenges[i].name)) {
-          challengeActive = true;
-        }
+  update() {
+    //Disable challenge if the feature flag for it is disabled
+    if (!this.game.getFeatureFlag("UNICORN_TEARS_CHALLENGE")) {
+      const chall = this.getChallenge("unicornTears");
+      //Lock the challenge, kick the player out of it, & don't let them re-enter it.
+      chall.active = false;
+      chall.pending = false;
+      chall.unlocked = false;
+    }
+
+    //Unlock special challenge-specific Workshop upgrades
+    if (
+      this.isActive("unicornTears") &&
+      !this.game.workshop.get("alicornStable").unlocked &&
+      this.game.resPool.get("alicorn").value >= 15
+    ) {
+      this.game.unlock({ upgrades: ["alicornStable"] });
+    }
+
+    //Iron Will has special rules.  Just make the UI more obvious when the game is in IW mode:
+    this.getChallenge("ironWill").active = this.game.ironWill;
+
+    //checkCompletionCondition for functions tested for completion here
+    for (let i = 0; i < this.challenges.length; i++) {
+      if (
+        this.challenges[i].active &&
+        this.challenges[i].checkCompletionCondition &&
+        this.challenges[i].checkCompletionCondition(this.game)
+      ) {
+        this.researchChallenge(this.challenges[i].name);
       }
-      return challengeActive;
-    },
-    /*
+    }
+  }
+
+  getChallenge(name) {
+    return this.getMeta(name, this.challenges);
+  }
+  anyChallengeActive() {
+    let challengeActive = false;
+    for (const i in this.challenges) {
+      if (this.isActive(this.challenges[i].name)) {
+        challengeActive = true;
+      }
+    }
+    return challengeActive;
+  }
+  /*
 		returns true if challenge currently in progress
 	*/
-    isActive: function (name) {
-      return !!this.getChallenge(name).active;
-    },
-    /**
-     * Returns the number of Challenges currently marked as pending.
-     */
-    getCountPending: function () {
-      var count = 0;
-      this.challenges.forEach(function (challenge) {
-        count += challenge.pending ? 1 : 0;
-      });
-      return count;
-    },
-    /**
-     * Returns the total number of Challenge completions.
-     */
-    getCountCompletions: function () {
-      var total = 0;
-      for (var i = 0; i < this.challenges.length; i += 1) {
-        total += this.challenges[i].on;
-      }
-      return total;
-    },
-    /**
-     * Returns the number of different Challenges completed.
-     */
-    getCountUniqueCompletions: function () {
-      var total = 0;
-      for (var i = 0; i < this.challenges.length; i += 1) {
-        total += 1 * this.challenges[i].researched;
-      }
-      return total;
-    },
+  isActive(name) {
+    return !!this.getChallenge(name).active;
+  }
+  /**
+   * Returns the number of Challenges currently marked as pending.
+   */
+  getCountPending() {
+    let count = 0;
+    this.challenges.forEach(function (challenge) {
+      count += challenge.pending ? 1 : 0;
+    });
+    return count;
+  }
+  /**
+   * Returns the total number of Challenge completions.
+   */
+  getCountCompletions() {
+    let total = 0;
+    for (let i = 0; i < this.challenges.length; i += 1) {
+      total += this.challenges[i].on;
+    }
+    return total;
+  }
+  /**
+   * Returns the number of different Challenges completed.
+   */
+  getCountUniqueCompletions() {
+    let total = 0;
+    for (let i = 0; i < this.challenges.length; i += 1) {
+      total += Number(this.challenges[i].researched);
+    }
+    return total;
+  }
 
-    researchChallenge: function (challenge) {
-      if (this.isActive(challenge)) {
-        this.getChallenge(challenge).researched = true;
-        this.getChallenge(challenge).on += 1;
-        this.getChallenge(challenge).active = false;
-        this.game.msg(
-          $I("challendge.btn.log.message.on.complete", [
-            this.getChallenge(challenge).label,
-          ]),
-        );
-        if (this.getChallenge(challenge).actionOnCompletion) {
-          this.getChallenge(challenge).actionOnCompletion(this.game);
-        }
-        /*if(!this.anyChallengeActive() && !this.game.ironWill && !this.getChallenge(challenge).reserveDelay){
+  researchChallenge(challenge) {
+    if (this.isActive(challenge)) {
+      this.getChallenge(challenge).researched = true;
+      this.getChallenge(challenge).on += 1;
+      this.getChallenge(challenge).active = false;
+      this.game.msg(
+        $I("challendge.btn.log.message.on.complete", [
+          this.getChallenge(challenge).label,
+        ]),
+      );
+      if (this.getChallenge(challenge).actionOnCompletion) {
+        this.getChallenge(challenge).actionOnCompletion(this.game);
+      }
+      /*if(!this.anyChallengeActive() && !this.game.ironWill && !this.getChallenge(challenge).reserveDelay){
 				this.reserves.addReserves();
 			}*/
-        if (this.getChallenge(challenge).unlocks) {
-          this.game.unlock(this.getChallenge(challenge).unlocks);
-        }
-        this.game.calculateAllEffects();
+      if (this.getChallenge(challenge).unlocks) {
+        this.game.unlock(this.getChallenge(challenge).unlocks);
       }
-    },
-    onRunReset: function () {
-      for (var i = 0; i < this.challenges.length; i++) {
+      this.game.calculateAllEffects();
+    }
+  }
+  onRunReset() {
+    for (let i = 0; i < this.challenges.length; i++) {
+      if (
+        this.challenges[i].active &&
+        this.challenges[i].checkCompletionConditionOnReset &&
+        this.challenges[i].checkCompletionConditionOnReset(this.game)
+      ) {
+        this.researchChallenge(this.challenges[i].name);
+      }
+    }
+  }
+  /**
+   * Apply challenges marked by player as pending
+   *
+   * @param {boolean} isIronWillPending `true` if we try to apply pending ironWill challenge
+   */
+  applyPending(isIronWillPending) {
+    const game = this.game;
+    const winterAndPA =
+      game.challenges.getChallenge("postApocalypse").pending &&
+      game.challenges.getChallenge("winterIsComing").pending &&
+      !isIronWillPending &&
+      game.time.getVSU("cryochambers").val;
+    const WPA_warning = $I(
+      "challendge.btn.confirmation_postApocalypse_winterIsComing.msg",
+    );
+    game.ui.confirm(
+      $I("challendge.btn.confirmation.title"),
+      winterAndPA
+        ? $I("challendge.btn.confirmation.msg") + WPA_warning
+        : $I("challendge.btn.confirmation.msg"),
+      function () {
+        // Reset with any benefit of chronosphere (resources, kittens, etc...)
+        // Should put resources and kittens to reserve HERE!
+        // Kittens won't be put into reserve in post apocalypcis!
+        game.challenges.onRunReset();
+        game.challenges.reserves.calculateReserves(isIronWillPending);
+        game.bld.get("chronosphere").val = 0;
+        game.bld.get("chronosphere").on = 0;
         if (
-          this.challenges[i].active &&
-          this.challenges[i].checkCompletionConditionOnReset &&
-          this.challenges[i].checkCompletionConditionOnReset(this.game)
+          !game.challenges.getChallenge("postApocalypse").pending ||
+          isIronWillPending
         ) {
-          this.researchChallenge(this.challenges[i].name);
+          game.time.getVSU("cryochambers").val = 0;
+          game.time.getVSU("cryochambers").on = 0;
+        } else if (
+          game.challenges.getChallenge("anarchy").pending &&
+          this.game.village.leader
+        ) {
+          this.game.village.leader.isLeader = false;
+          this.game.village.leader = null;
         }
-      }
-    },
-    /**
-     * Apply challenges marked by player as pending
-     *
-     * @param {boolean} isIronWillPending `true` if we try to apply pending ironWill challenge
-     */
-    applyPending: function (isIronWillPending) {
-      var game = this.game;
-      var winterAndPA =
-        game.challenges.getChallenge("postApocalypse").pending &&
-        game.challenges.getChallenge("winterIsComing").pending &&
-        !isIronWillPending &&
-        game.time.getVSU("cryochambers").val;
-      var WPA_warning = $I(
-        "challendge.btn.confirmation_postApocalypse_winterIsComing.msg",
-      );
-      game.ui.confirm(
-        $I("challendge.btn.confirmation.title"),
-        winterAndPA
-          ? $I("challendge.btn.confirmation.msg") + WPA_warning
-          : $I("challendge.btn.confirmation.msg"),
-        function () {
-          // Reset with any benefit of chronosphere (resources, kittens, etc...)
-          // Should put resources and kittens to reserve HERE!
-          // Kittens won't be put into reserve in post apocalypcis!
-          game.challenges.onRunReset();
-          game.challenges.reserves.calculateReserves(isIronWillPending);
-          game.bld.get("chronosphere").val = 0;
-          game.bld.get("chronosphere").on = 0;
-          if (
-            !game.challenges.getChallenge("postApocalypse").pending ||
-            isIronWillPending
-          ) {
-            game.time.getVSU("cryochambers").val = 0;
-            game.time.getVSU("cryochambers").on = 0;
-          } else if (
-            game.challenges.getChallenge("anarchy").pending &&
-            this.game.village.leader
-          ) {
-            this.game.village.leader.isLeader = false;
-            this.game.village.leader = null;
-          }
-          game.resetAutomatic();
-        },
-        function () {},
-      );
-    },
-  },
-);
+        game.resetAutomatic();
+      },
+      function () {},
+    );
+  }
+}
+
+registerClass("classes.managers.ChallengesManager", ChallengesManager);
 
 class ReservesManager {
   constructor(game) {
