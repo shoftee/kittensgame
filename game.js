@@ -2105,15 +2105,18 @@ class EffectsManager {
    */
   effectMeta(effectName) {
     const game = this.game;
+    let resname;
+    let restitle;
+    let type;
     for (let i = 0; i < game.resPool.resources.length; i++) {
       const res = game.resPool.resources[i];
       if (effectName.indexOf(res.name) == 0) {
-        var resname = res.name;
-        var restitle = res.title || resname;
+        resname = res.name;
+        restitle = res.title || resname;
         restitle =
           restitle.charAt(0).toUpperCase() +
           restitle.substring(1, restitle.length);
-        var type = effectName.substring(resname.length, effectName.length);
+        type = effectName.substring(resname.length, effectName.length);
         break;
       }
     }
@@ -2606,13 +2609,6 @@ class GamePage {
       10,
     ); //every 2 seconds
 
-    this.timer.addEvent(
-      dojo.hitch(this, function () {
-        this.updateCaches();
-      }),
-      5,
-    ); //once per 5 ticks
-
     //Update descriptions of some policies where it's a pain to call game.upgrade every time something changes.
     this.timer.addEvent(
       dojo.hitch(this, function () {
@@ -2729,11 +2725,7 @@ class GamePage {
 
   //update winter catnip consumption for the UI every 5-10 seconds to avoid calculating it every tick
   updateWinterCatnip() {
-    this.winterCatnipPerTick = this.calcResourcePerTick("catnip", {
-      modifiers: {
-        catnip: 0.25,
-      },
-    }); //calculate estimate winter per tick for catnip;
+    this.winterCatnipPerTick = this.calcResourcePerTick("catnip"); //calculate estimate winter per tick for catnip;
   }
 
   heartbeat() {
@@ -2885,11 +2877,11 @@ class GamePage {
     this.calendar.resetState();
     this.ui.resetConsole();
 
-    for (var i in this.managers) {
+    for (const i in this.managers) {
       this.managers[i].resetState();
     }
 
-    for (var i in this.tabs) {
+    for (const i in this.tabs) {
       if (this.tabs[i].tabId != "Bonfire") {
         this.tabs[i].visible = false;
       }
@@ -3145,7 +3137,7 @@ class GamePage {
    *   save over localStorage afterwards, or the broken save is made permanent.
    */
   load() {
-    var data = LCstorage["com.nuclearunicorn.kittengame.savedata"];
+    const data = LCstorage["com.nuclearunicorn.kittengame.savedata"];
     this.resetState();
     this.currentSaveIsBroken = false;
     if (!data) {
@@ -3154,9 +3146,10 @@ class GamePage {
       return;
     }
     let success = true;
+    let saveData = null;
 
     try {
-      var saveData = this._parseLSSaveData();
+      saveData = this._parseLSSaveData();
       if (saveData) {
         console.log(
           "game#load - Successfully parsed local storage data, loading tab managers...",
@@ -3213,7 +3206,7 @@ class GamePage {
     }
 
     if (saveData && saveData.game) {
-      var data = saveData.game;
+      const data = saveData.game;
 
       //something should really be done with this mess there
       this.colorScheme = data.colorScheme ? data.colorScheme : null;
@@ -3410,9 +3403,9 @@ class GamePage {
     if (save.saveVersion == 1) {
       // Move Lunar Outpost and Moon Base from programs to moon planet
       if (save.space && save.space.programs && save.space.planets) {
-        var buildings = [];
-        for (var i = 0; i < save.space.programs.length; i++) {
-          var program = save.space.programs[i];
+        const buildings = [];
+        for (let i = 0; i < save.space.programs.length; i++) {
+          const program = save.space.programs[i];
           if (program.name == "moonOutpost" || program.name == "moonBase") {
             program.unlocked = true;
             buildings.push(program);
@@ -3421,7 +3414,7 @@ class GamePage {
             i--;
           }
         }
-        for (var i = 0; i < save.space.planets.length; i++) {
+        for (let i = 0; i < save.space.planets.length; i++) {
           if (save.space.planets[i].name == "moon") {
             save.space.planets[i].buildings = buildings;
             break;
@@ -3435,9 +3428,9 @@ class GamePage {
     if (save.saveVersion == 2) {
       // Move !noStackable programs from programs to cath planet
       if (save.space && save.space.programs && save.space.planets) {
-        var buildings = [];
-        for (var i = 0; i < save.space.programs.length; i++) {
-          var program = save.space.programs[i];
+        const buildings = [];
+        for (let i = 0; i < save.space.programs.length; i++) {
+          const program = save.space.programs[i];
           if (
             program.name == "spaceElevator" ||
             program.name == "sattelite" ||
@@ -3459,7 +3452,7 @@ class GamePage {
     if (save.saveVersion == 3) {
       // Use .on instead of .val and .enabled for all buildings
       if (save.buildings) {
-        for (var i = 0; i < save.buildings.length; i++) {
+        for (let i = 0; i < save.buildings.length; i++) {
           save.buildings[i].on = save.buildings[i].val;
         }
       }
@@ -3470,7 +3463,7 @@ class GamePage {
     if (save.saveVersion == 4) {
       // Use .on instead of .val and .enabled for all buildings
       if (save.religion && save.religion.ru) {
-        for (var i = 0; i < save.religion.ru.length; i++) {
+        for (let i = 0; i < save.religion.ru.length; i++) {
           const saveRU = save.religion.ru[i];
           // Hack to fix old saves
           if (saveRU.researched && (saveRU.val == 0 || saveRU.val == null)) {
@@ -3481,7 +3474,7 @@ class GamePage {
       }
       if (save.space) {
         if (save.space.programs) {
-          for (var i = 0; i < save.space.programs.length; i++) {
+          for (let i = 0; i < save.space.programs.length; i++) {
             if (save.space.programs[i].researched) {
               save.space.programs[i].on = 1;
               save.space.programs[i].val = 1;
@@ -3489,11 +3482,11 @@ class GamePage {
           }
         }
         if (save.space.planets) {
-          for (i = 0; i < save.space.planets.length; i++) {
-            var planet = save.space.planets[i];
+          for (let i = 0; i < save.space.planets.length; i++) {
+            const planet = save.space.planets[i];
             if (planet.buildings) {
-              for (var j = 0; j < planet.buildings.length; j++) {
-                var building = planet.buildings[j];
+              for (let j = 0; j < planet.buildings.length; j++) {
+                const building = planet.buildings[j];
                 building.on = building.val;
               }
             }
@@ -3508,7 +3501,7 @@ class GamePage {
       // Move energy into a true resource
       if (save.time && save.time.energy && save.resources) {
         let changement = false;
-        for (var i = 0; i < save.resources.length; i++) {
+        for (let i = 0; i < save.resources.length; i++) {
           const res = save.resources[i];
           if (res.name == "temporalFlux") {
             res.value = save.time.energy;
@@ -3537,30 +3530,30 @@ class GamePage {
     if (save.saveVersion == 6) {
       if (save.religion) {
         if (save.religion.zu) {
-          for (i = 0; i < save.religion.zu.length; i++) {
+          for (let i = 0; i < save.religion.zu.length; i++) {
             save.religion.zu[i].on = save.religion.zu[i].val;
           }
         }
         if (save.religion.tu) {
-          for (i = 0; i < save.religion.tu.length; i++) {
+          for (let i = 0; i < save.religion.tu.length; i++) {
             save.religion.tu[i].on = save.religion.tu[i].val;
           }
         }
       }
       if (save.time) {
         if (save.time.usedCryochambers) {
-          for (i = 0; i < save.time.usedCryochambers.length; i++) {
+          for (let i = 0; i < save.time.usedCryochambers.length; i++) {
             save.time.usedCryochambers[i].on =
               save.time.usedCryochambers[i].val;
           }
         }
         if (save.time.cfu) {
-          for (i = 0; i < save.time.cfu.length; i++) {
+          for (let i = 0; i < save.time.cfu.length; i++) {
             save.time.cfu[i].on = save.time.cfu[i].val;
           }
         }
         if (save.time.vsu) {
-          for (i = 0; i < save.time.vsu.length; i++) {
+          for (let i = 0; i < save.time.vsu.length; i++) {
             save.time.vsu[i].on = save.time.vsu[i].val;
           }
         }
@@ -3579,13 +3572,13 @@ class GamePage {
 
     if (save.saveVersion == 9) {
       if (save.buildings) {
-        for (var i = 0; i < save.buildings.length; i++) {
+        for (let i = 0; i < save.buildings.length; i++) {
           save.buildings[i].unlockable = save.buildings[i].unlocked;
           save.buildings[i].unlocked = false;
         }
       }
       if (save.space && save.space.programs) {
-        for (var i = 0; i < save.space.programs.length; i++) {
+        for (let i = 0; i < save.space.programs.length; i++) {
           if (
             save.space.programs[i].name == "rorschachMission" &&
             save.space.programs[i].on == 1
@@ -3606,7 +3599,7 @@ class GamePage {
 
     if (save.saveVersion == 10) {
       if (save.resources) {
-        for (var i = 0; i < save.resources.length; i++) {
+        for (let i = 0; i < save.resources.length; i++) {
           save.resources[i].unlocked = false;
         }
       }
@@ -3619,7 +3612,7 @@ class GamePage {
         save.challenges = [];
       }
       if (save.religion && save.religion.ru) {
-        for (var i = 0; i < save.religion.ru.length; i++) {
+        for (let i = 0; i < save.religion.ru.length; i++) {
           if (
             save.religion.ru[i].name == "transcendence" &&
             save.religion.ru[i].on == 1
@@ -3649,7 +3642,7 @@ class GamePage {
             Math.log(10 * this.getUnlimitedDR(save.religion.tcratio, 0.1)),
           ),
         );
-        for (var i = 0; i < save.religion.tu.length; i++) {
+        for (let i = 0; i < save.religion.tu.length; i++) {
           if (
             transcendenceLevel >=
             this.religion.getTU(save.religion.tu[i].name).tier
@@ -3664,12 +3657,12 @@ class GamePage {
 
     if (save.saveVersion == 13) {
       if (save.challenges && save.challenges.challenges) {
-        for (var i = 0; i < save.challenges.challenges.length; i++) {
+        for (let i = 0; i < save.challenges.challenges.length; i++) {
           if (save.challenges.challenges[i].name == "atheism") {
             save.challenges.challenges[i].unlocked = false;
 
             if (save.science && save.science.techs) {
-              for (var j = 0; j < save.science.techs.length; j++) {
+              for (let j = 0; j < save.science.techs.length; j++) {
                 if (
                   save.science.techs[j].name == "voidSpace" &&
                   save.science.techs[j].researched == true
@@ -3688,10 +3681,10 @@ class GamePage {
     if (save.saveVersion == 14) {
       if (save.space && save.space.planets) {
         for (const planetId in save.space.planets) {
-          var planet = save.space.planets[planetId];
+          const planet = save.space.planets[planetId];
           if (planet.buildings) {
             for (const buildingId in planet.buildings) {
-              var building = planet.buildings[buildingId];
+              const building = planet.buildings[buildingId];
               if (typeof building.unlocked != "undefined") {
                 building.unlockable = building.unlocked;
               } else {
@@ -3791,10 +3784,9 @@ class GamePage {
    * below recomputes the same thing as a displayable breakdown - the two must be
    * kept in step by hand.
    * @param {ResourceName|PseudoResourceName} resName
-   * @param {any} [season] - season override; the current one is used otherwise
    * @returns {number} 0 rather than NaN when the maths degenerates
    */
-  calcResourcePerTick(resName, season) {
+  calcResourcePerTick(resName) {
     const res = this.resPool.get(resName);
 
     // BUILDING PerTickBase
@@ -3853,7 +3845,7 @@ class GamePage {
     perTick *= 1 + this.getEffect(res.name + "SuperRatio");
 
     // +*AFTER PRODUCTION REDUCTION (SPECIAL STEAMWORKS HACK FOR COAL)
-    var steamworks = this.bld.get("steamworks");
+    const steamworks = this.bld.get("steamworks");
     const swEffectGlobal = steamworks.effects[res.name + "RatioGlobal"];
     if (steamworks.on > 0 && swEffectGlobal) {
       perTick *= 1 + swEffectGlobal;
@@ -3890,7 +3882,7 @@ class GamePage {
       this.bld.get("magneto").on > 0 &&
       res.name != "catnip"
     ) {
-      var steamworks = this.bld.get("steamworks");
+      const steamworks = this.bld.get("steamworks");
       const swRatio =
         steamworks.on > 0
           ? 1 + steamworks.effects["magnetoBoostRatio"] * steamworks.on
@@ -4046,19 +4038,17 @@ class GamePage {
   /**
    * Generates a stack of resource modifiers. (TODO: use it with resource per tick calculation logic)
    * @param {ResourceName|PseudoResourceName} resName
-   * @param {boolean} [calcAutomatedEffect]
-   * @param {any} [season]
    * @returns {ResStack} undefined for an unknown resource
    */
-  getResourcePerTickStack(resName, calcAutomatedEffect, season) {
+  getResourcePerTickStack(resName) {
     /** @type {ResStack} */
     const stack = [];
 
     let res = null;
     for (const i in this.resPool.resources) {
-      const _res = this.resPool.resources[i];
-      if (_res.name == resName) {
-        res = _res;
+      const resource = this.resPool.resources[i];
+      if (resource.name == resName) {
+        res = resource;
         break;
       }
     }
@@ -4161,7 +4151,7 @@ class GamePage {
     });
 
     // +*AFTER PRODUCTION REDUCTION (SPECIAL STEAMWORKS HACK FOR COAL)
-    var steamworks = this.bld.get("steamworks");
+    const steamworks = this.bld.get("steamworks");
     const swEffectGlobal = steamworks.effects[res.name + "RatioGlobal"];
     if (steamworks.on > 0 && swEffectGlobal) {
       stack.push({
@@ -4224,7 +4214,7 @@ class GamePage {
       this.bld.get("magneto").on > 0 &&
       res.name != "catnip"
     ) {
-      var steamworks = this.bld.get("steamworks");
+      const steamworks = this.bld.get("steamworks");
       const swRatio =
         steamworks.on > 0
           ? 1 + steamworks.effects["magnetoBoostRatio"] * steamworks.on
@@ -4505,9 +4495,9 @@ class GamePage {
     const stack = [];
     let res = null;
     for (const resId in this.resPool.resources) {
-      const _res = this.resPool.resources[resId];
-      if (_res.name == resName) {
-        res = _res;
+      const resource = this.resPool.resources[resId];
+      if (resource.name == resName) {
+        res = resource;
         break;
       }
     }
@@ -4585,9 +4575,9 @@ class GamePage {
     const stack = [];
     let res = null;
     for (const i in this.resPool.resources) {
-      const _res = this.resPool.resources[i];
-      if (_res.name == resName) {
-        res = _res;
+      const resource = this.resPool.resources[i];
+      if (resource.name == resName) {
+        res = resource;
         break;
       }
     }
@@ -4777,6 +4767,7 @@ class GamePage {
     kittens.value = this.village.getKittens(); //just a simple way to display them
     kittens.maxValue = this.village.sim.maxKittens; //for HG
 
+    this.updateCaches();
     this.timer.update();
   }
 
@@ -4972,9 +4963,9 @@ class GamePage {
    */
   getDetailedResMap(res) {
     if (res.calculatePerDay) {
-      var resStack = this.getResourcePerDayStack(res.name),
-        resString = this.processResourcePerTickStack(resStack, res, 0, false), //processResourcePerTickStack can work with perDay stack
-        resPerDay = this.getResourcePerDay(res.name);
+      const resStack = this.getResourcePerDayStack(res.name);
+      let resString = this.processResourcePerTickStack(resStack, res, 0, false); //processResourcePerTickStack can work with perDay stack
+      const resPerDay = this.getResourcePerDay(res.name);
       if (this.opts.usePercentageResourceValues) {
         resString +=
           "<br> " +
@@ -4999,7 +4990,7 @@ class GamePage {
           //It also doesn't account for if we run out of alicorns to corrupt.
         }
 
-        var toZero =
+        let toZero =
           (this.calendar.ticksPerDay * resourceValue) /
           (-resPerDay * this.getTicksPerSecondUI());
         if (res.value == 0) {
@@ -5025,9 +5016,9 @@ class GamePage {
       }
       return resString;
     } else if (res.calculateOnYear) {
-      var resStack = this.getResourceOnYearStack(res.name),
-        resString = this.processResourcePerTickStack(resStack, res, 0, false), //processResourcePerTickStack can work with perDay stack
-        resPerYear = this.getResourceOnYearProduction(res.name);
+      const resStack = this.getResourceOnYearStack(res.name);
+      let resString = this.processResourcePerTickStack(resStack, res, 0, false); //processResourcePerTickStack can work with perDay stack
+      const resPerYear = this.getResourceOnYearProduction(res.name);
       if (this.opts.usePercentageResourceValues) {
         resString +=
           "<br> " +
@@ -5047,7 +5038,7 @@ class GamePage {
     if (res.name == "kittens") {
       const nextKittenProgress = this.village.sim.nextKittenProgress;
       const kittensPerTick = this.village.calculateKittensPerTick();
-      var resString = " [" + (nextKittenProgress * 100).toFixed() + "%]";
+      let resString = " [" + (nextKittenProgress * 100).toFixed() + "%]";
       resString +=
         "<br>" +
         $I("res.toNextKitten") +
@@ -5058,9 +5049,9 @@ class GamePage {
         );
       return resString;
     }
-    var resStack = this.getResourcePerTickStack(res.name),
-      resString = this.processResourcePerTickStack(resStack, res, 0, false),
-      resPerTick = this.getResourcePerTick(res.name, true);
+    const resStack = this.getResourcePerTickStack(res.name);
+    let resString = this.processResourcePerTickStack(resStack, res, 0, false);
+    const resPerTick = this.getResourcePerTick(res.name, true);
 
     if (this.opts.usePercentageResourceValues) {
       resString +=
@@ -5071,7 +5062,7 @@ class GamePage {
     }
 
     if (resPerTick < 0) {
-      var toZero = res.value / (-resPerTick * this.getTicksPerSecondUI());
+      const toZero = res.value / (-resPerTick * this.getTicksPerSecondUI());
       resString +=
         "<br>" +
         $I("res.toZero") +
@@ -5423,14 +5414,16 @@ class GamePage {
     //This code was copy-pasted from core.js with minor changes.
     //display resMax values with global ratios like Refrigeration and Paragon
     if (effectName.substr(-3) === "Max") {
-      var res = this.resPool.get(effectMeta.resName || effectName.slice(0, -3));
+      const res = this.resPool.get(
+        effectMeta.resName || effectName.slice(0, -3),
+      );
       if (res) {
         // If res is a resource and not just a variable
         effectValue = this.resPool.addResMaxRatios(res, effectValue);
       }
     }
     if (effectName.substr(-12) === "MaxChallenge") {
-      var res = this.resPool.get(
+      const res = this.resPool.get(
         effectMeta.resName || effectName.slice(0, -12),
       );
       if (res) {
@@ -5448,8 +5441,8 @@ class GamePage {
     }
     if (effectMeta.type === "perTick" && this.opts.usePerSecondValues) {
       // avoid mantisa if we can, later on this can be changed to show scaled up values, e.g. minutes, hours
-      let tempVal = Math.abs(effectValue * this.ticksPerSecond),
-        precision;
+      const tempVal = Math.abs(effectValue * this.ticksPerSecond);
+      let precision;
       if (tempVal >= 0.001) {
         precision = tempVal < 0.01 ? 3 : 2;
         displayEffectValue =
@@ -5567,8 +5560,10 @@ class GamePage {
         break;
     }
 
-    const _value = this.getDisplayValue(value, prefix, precision);
-    return _value + postfix + (usePerTickHack ? "/" + $I("unit.sec") : "");
+    const displayedValue = this.getDisplayValue(value, prefix, precision);
+    return (
+      displayedValue + postfix + (usePerTickHack ? "/" + $I("unit.sec") : "")
+    );
   }
 
   /**
@@ -5605,10 +5600,10 @@ class GamePage {
     }
 
     if (floatVal % 1 === 0) {
-      var toFixed = floatVal.toFixed();
+      const toFixed = floatVal.toFixed();
       return plusSign + toFixed;
     } else {
-      var toFixed = floatVal.toFixed(precision);
+      const toFixed = floatVal.toFixed(precision);
       return plusSign + toFixed + mantisa;
     }
   }
@@ -5671,7 +5666,7 @@ class GamePage {
       this.worker = new Worker(blobURL);
       this.worker.addEventListener(
         "message",
-        dojo.hitch(this, function (e) {
+        dojo.hitch(this, function (_e) {
           this.tick();
         }),
       );
@@ -5862,7 +5857,6 @@ class GamePage {
 
   discardParagon() {
     const game = this;
-    const confirmDiscard = false;
 
     if (game.resPool.get("paragon").value <= 100) {
       game.ui.confirm("", $I("discardParagon.confirmation.msg1"), function () {
@@ -6002,10 +5996,10 @@ class GamePage {
    * @returns {SaveData}
    */
   _resetInternal() {
-    const _prestige = this.getResetPrestige();
+    const prestige = this.getResetPrestige();
 
-    const karmaKittens = _prestige.karmaKittens,
-      paragonPoints = _prestige.paragonPoints;
+    const karmaKittens = prestige.karmaKittens,
+      paragonPoints = prestige.paragonPoints;
 
     const addRes = {
       paragon: paragonPoints,
@@ -6022,7 +6016,7 @@ class GamePage {
     this.telemetry.logEvent("reset", this.stats.getStat("totalResets").val + 1);
 
     const stats = [];
-    for (var i = 0; i < this.stats.stats.length; i++) {
+    for (let i = 0; i < this.stats.stats.length; i++) {
       const stat = this.stats.stats[i];
 
       let val = stat.val;
@@ -6036,7 +6030,7 @@ class GamePage {
     }
 
     const statsCurrent = [];
-    for (var i = 0; i < this.stats.statsCurrent.length; i++) {
+    for (let i = 0; i < this.stats.statsCurrent.length; i++) {
       statsCurrent.push({
         name: this.stats.statsCurrent[i].name,
         val: 0,
@@ -6137,6 +6131,7 @@ class GamePage {
     const cryochambers = this.time.getVSU("cryochambers").on;
 
     let cathPollution = 0;
+    let usedCryochambers_reset;
 
     if (cryochambers > 0) {
       this.village.sim.sortKittensByExp();
@@ -6147,14 +6142,14 @@ class GamePage {
         delete newKittens[kittenId].engineerSpeciality;
         newKittens[kittenId].favorite = true;
       }
-      var usedCryochambers_reset = this.time.filterMetadata(
+      usedCryochambers_reset = this.time.filterMetadata(
         [this.time.getVSU("usedCryochambers")],
         ["name", "val", "on"],
       );
       usedCryochambers_reset[0]["val"] = cryochambers;
       usedCryochambers_reset[0]["on"] = cryochambers;
     } else {
-      var usedCryochambers_reset = this.time.filterMetadata(
+      usedCryochambers_reset = this.time.filterMetadata(
         [this.time.getVSU("usedCryochambers")],
         ["name", "val", "on"],
       );
@@ -6212,7 +6207,7 @@ class GamePage {
 		}
 */
     // Set the challenge for after reset
-    for (var i = 0; i < this.challenges.challenges.length; i++) {
+    for (let i = 0; i < this.challenges.challenges.length; i++) {
       const challenge = this.challenges.challenges[i];
       if (challenge.pending) {
         challenge.pending = false;
@@ -6225,9 +6220,8 @@ class GamePage {
 
     const loadouts = [];
     for (const loadoutId in this.village.loadoutController.loadouts) {
-      const _loadout =
-        this.village.loadoutController.loadouts[loadoutId].save();
-      loadouts.push(_loadout);
+      const loadout = this.village.loadoutController.loadouts[loadoutId].save();
+      loadouts.push(loadout);
     }
 
     const saveData = {
@@ -6469,16 +6463,17 @@ class GamePage {
       case "zebraUpgrades":
         return this.workshop.getZebraUpgrade(unlockId);
       //--- Trade tab
-      case "embassies":
+      case "embassies": {
         if (unlockId === "cheapest") {
           unlockId = this.diplomacy.getCheapestEmbassy();
         }
-        var raceObj = this.diplomacy.get(unlockId);
+        const raceObj = this.diplomacy.get(unlockId);
         if (raceObj.embassyPrices) {
           return raceObj;
         }
         //Else, this race has no embassies
         return undefined;
+      }
       //--- Religion tab
       case "zigguratUpgrades":
         return this.religion.getZU(unlockId);
@@ -6787,110 +6782,121 @@ class GamePage {
       return string.charAt(0).toUpperCase() + string.slice(1);
     };
 
+    let msg;
     switch (gift) {
-      case "Karma":
+      case "Karma": {
+        let amt;
         if (this.resPool.get("karma").value > 50) {
-          var amt = 25 * Math.min(this.karmaKittens, 25000);
+          amt = 25 * Math.min(this.karmaKittens, 25000);
         } else {
-          var amt = 5000;
+          amt = 5000;
         }
-        var karmaGained =
+        const karmaGained =
           this.getUnlimitedDR(this.karmaKittens + amt, 5) -
           this.getUnlimitedDR(this.karmaKittens, 5);
-        var msg = $I("gift.resources", [
+        msg = $I("gift.resources", [
           this.getDisplayValueExt(karmaGained),
           ucfirst($I("resources.karma.title")),
         ]);
 
         this.karmaKittens += amt;
         break;
+      }
 
-      case "Paragon":
+      case "Paragon": {
+        let amt;
         if (this.resPool.get("paragon").value > 500) {
-          var amt = Math.min(this.resPool.get("paragon").value, 1000);
+          amt = Math.min(this.resPool.get("paragon").value, 1000);
         } else {
-          var amt = 100;
+          amt = 100;
         }
-        var msg = $I("gift.resources", [
+        msg = $I("gift.resources", [
           this.getDisplayValueExt(amt),
           ucfirst($I("resources.paragon.title")),
         ]);
         this.resPool.addResEvent("paragon", amt);
         break;
+      }
 
-      case "TimeCrystal":
+      case "TimeCrystal": {
+        let amt;
         if (this.resPool.get("timeCrystal").value > 100) {
-          var amt = Math.min(this.resPool.get("timeCrystal").value, 2000);
+          amt = Math.min(this.resPool.get("timeCrystal").value, 2000);
         } else {
-          var amt = 50;
+          amt = 50;
         }
-        var msg = $I("gift.resources", [
+        msg = $I("gift.resources", [
           this.getDisplayValueExt(amt),
           ucfirst($I("resources.timeCrystal.title")),
         ]);
         this.resPool.addResEvent("timeCrystal", amt);
         break;
+      }
 
-      case "BLS":
-        amt =
+      case "BLS": {
+        const amt =
           this.resPool.get("sorrow").maxValue -
           this.resPool.get("sorrow").value;
-        var msg = $I("gift.resources", [
+        msg = $I("gift.resources", [
           this.getDisplayValueExt(amt),
           ucfirst($I("resources.sorrow.full")),
         ]);
         this.resPool.addResEvent("sorrow", amt);
         break;
+      }
 
-      case "Apocrypha":
+      case "Apocrypha": {
+        let amt;
         if (this.religion.faithRatio > 10) {
-          var amt = 4 * Math.min(this.religion.faithRatio, 1000);
+          amt = 4 * Math.min(this.religion.faithRatio, 1000);
         } else {
-          var amt = 5;
+          amt = 5;
         }
-        var pre = this.religion.getApocryphaBonus();
+        const pre = this.religion.getApocryphaBonus();
         this.religion.faithRatio += amt;
-        var post = this.religion.getApocryphaBonus();
-        var apocryphaGained = (post - pre) * 100;
-        var msg = $I("gift.apocrypha", [
-          this.getDisplayValueExt(apocryphaGained),
-        ]);
+        const post = this.religion.getApocryphaBonus();
+        const apocryphaGained = (post - pre) * 100;
+        msg = $I("gift.apocrypha", [this.getDisplayValueExt(apocryphaGained)]);
         break;
+      }
 
       case "Transcendence":
         this.religion.transcendenceTier += 4;
-        var msg = $I("gift.transcendence");
+        msg = $I("gift.transcendence");
         break;
 
-      case "Metaphysics":
+      case "Metaphysics": {
+        let perk;
         if (!this.prestige.getPerk("goldenRatio").researched) {
           this.prestige.getPerk("goldenRatio").researched = true;
           this.unlock(this.prestige.getPerk("goldenRatio").unlocks);
-          var perk = "Golden Ratio";
+          perk = "Golden Ratio";
         } else if (!this.prestige.getPerk("divineProportion").researched) {
           this.prestige.getPerk("divineProportion").researched = true;
           this.unlock(this.prestige.getPerk("divineProportion").unlocks);
-          var perk = "Divine Proportion";
+          perk = "Divine Proportion";
         } else if (!this.prestige.getPerk("vitruvianFeline").researched) {
           this.prestige.getPerk("vitruvianFeline").researched = true;
           this.unlock(this.prestige.getPerk("vitruvianFeline").unlocks);
-          var perk = "Vitruvian Feline";
+          perk = "Vitruvian Feline";
         } else if (!this.prestige.getPerk("renaissance").researched) {
           this.prestige.getPerk("renaissance").researched = true;
-          var perk = "Renaissance";
+          perk = "Renaissance";
         }
-        var msg = $I("gift.metaphysics", [perk]);
+        msg = $I("gift.metaphysics", [perk]);
         break;
+      }
 
-      case "Compendiums":
+      case "Compendiums": {
+        let amt;
         if (this.resPool.get("compedium").value > 500000) {
-          var amt = 4 * this.resPool.get("compedium").value;
+          amt = 4 * this.resPool.get("compedium").value;
         } else {
-          var amt = 100000;
+          amt = 100000;
         }
-        var unicornGraveyard = this.religion.getZU("unicornGraveyard");
-        var unicornNecropolis = this.religion.getZU("unicornNecropolis");
-        var getSumOfPrices = function (item, resName) {
+        const unicornGraveyard = this.religion.getZU("unicornGraveyard");
+        const unicornNecropolis = this.religion.getZU("unicornNecropolis");
+        const getSumOfPrices = function (item, resName) {
           //this function should return how much of one resource was spent on a stackable
           const priceRatio = item.priceRatio;
           let resPrice = 0;
@@ -6904,12 +6910,12 @@ class GamePage {
             (resPrice * (Math.pow(priceRatio, num) - 1)) / (priceRatio - 1)
           );
         };
-        var amt1 = Math.max(
+        const amt1 = Math.max(
           getSumOfPrices(unicornGraveyard, "necrocorn") +
             getSumOfPrices(unicornNecropolis, "necrocorn"),
           Math.max(this.resPool.get("necrocorn").value, 10),
         );
-        var msg = $I("gift.resources", [
+        msg = $I("gift.resources", [
           this.getDisplayValueExt(amt),
           ucfirst($I("resources.compedium.title")),
         ]);
@@ -6920,18 +6926,21 @@ class GamePage {
         this.resPool.addResEvent("compedium", amt);
         this.resPool.addResEvent("necrocorn", amt1);
         break;
-      case "BurnedParagon":
+      }
+      case "BurnedParagon": {
+        let amt;
         if (this.resPool.get("burnedParagon").value > 500) {
-          var amt = Math.min(this.resPool.get("burnedParagon").value, 1500);
+          amt = Math.min(this.resPool.get("burnedParagon").value, 1500);
         } else {
-          var amt = 150;
+          amt = 150;
         }
-        var msg = $I("gift.resources", [
+        msg = $I("gift.resources", [
           this.getDisplayValueExt(amt),
           ucfirst($I("resources.burnedParagon.title")),
         ]);
         this.resPool.addResEvent("burnedParagon", amt);
         break;
+      }
     }
 
     this.msg(msg);

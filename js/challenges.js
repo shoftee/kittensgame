@@ -41,7 +41,7 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
           coldChance: { LDRLimit: 0.825 },
           coldHarshness: { LDRLimit: 1 },
         },
-        calculateEffects: function (self, game) {
+        calculateEffects: function (self, _game) {
           if (self.active) {
             self.effects["springCatnipRatio"] = 0;
             self.effects["summerSolarFarmRatio"] = 0;
@@ -105,7 +105,7 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
         stackOptions: {
           energyConsumptionRatio: { LDRLimit: 1 },
         },
-        calculateEffects: function (self, game) {
+        calculateEffects: function (self, _game) {
           if (self.active) {
             self.effects["energyConsumptionRatio"] = 0;
             self.effects["energyConsumptionIncrease"] = 0.1;
@@ -146,7 +146,7 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
         stackOptions: {
           faithSolarRevolutionBoost: { LDRLimit: 4 },
         },
-        calculateEffects: function (self, game) {
+        calculateEffects: function (self, _game) {
           if (self.active) {
             self.effects["faithSolarRevolutionBoost"] = 0;
             self.effects["cultureMaxChallenge"] = -250;
@@ -320,15 +320,15 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
         },
         reserveDelay: true,
         getTradeBonusEffect: function (game) {
-          var self = game.challenges.getChallenge("pacifism");
+          const self = game.challenges.getChallenge("pacifism");
           if (!self.on || game.challenges.isActive("pacifism")) {
             return 0;
           }
-          var tradepost = game.bld.getBuildingExt("tradepost").meta;
-          var tradeKnowledge = game.getEffect("tradeKnowledge");
-          var tradepostLimit =
+          const tradepost = game.bld.getBuildingExt("tradepost").meta;
+          const tradeKnowledge = game.getEffect("tradeKnowledge");
+          const tradepostLimit =
             (7 + tradeKnowledge * 3) * (0.99 + tradeKnowledge * 0.01);
-          var tradepostRatioLimit = game.getLimitedDR(
+          const tradepostRatioLimit = game.getLimitedDR(
             0.099 + tradeKnowledge * 0.0075,
             0.25,
           );
@@ -487,7 +487,7 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
             game.bld.getBuildingExt("field").meta.priceRules = undefined;
           }
         },
-        findRuins: function (self, game) {},
+        findRuins: function (_self, _game) {},
         checkCompletionCondition: function (game) {
           return game.bld.cathPollution == 0;
         },
@@ -575,11 +575,11 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
     };
     const kittens = [];
     for (const i in this.game.challenges.reserves.reserveKittens) {
-      const _kitten = this.game.challenges.reserves.reserveKittens[i].save(
+      const kitten = this.game.challenges.reserves.reserveKittens[i].save(
         this.game.opts.compressSaveFile,
         this.game.village.jobNames,
       );
-      kittens.push(_kitten);
+      kittens.push(kitten);
     }
     saveData.challenges.reserves = this.reserves.getSaveData();
   }
