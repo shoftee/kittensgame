@@ -1,6 +1,3 @@
 {
-    "recommendations": [
-        "firsttris.vscode-jest-runner",
-        "dbaeumer.vscode-eslint"
-    ]
+  "recommendations": ["firsttris.vscode-jest-runner", "dbaeumer.vscode-eslint"]
 }

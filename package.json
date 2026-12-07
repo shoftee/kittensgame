@@ -12,12 +12,14 @@
     "test": "jest",
     "test:coverage": "jest --coverage",
     "lint": "yarn eslint *.js js/*.js --quiet && tsc -p jsconfig.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "tsc -p jsconfig.json",
     "start": "http-server"
   },
   "husky": {
     "hooks": {
-      "pre-commit": "yarn lint",
+      "pre-commit": "yarn lint && yarn format:check",
       "commit-msg": "echo 'commitlint -E HUSKY_GIT_PARAMS'"
     }
   },
@@ -34,9 +36,11 @@
   "homepage": "https://kittensgame.com/",
   "devDependencies": {
     "eslint": "^7.4.0",
+    "eslint-config-prettier": "^10.1.8",
     "http-server": "^0.12.3",
     "husky": "^4.2.5",
     "jest": "^26.1.0",
+    "prettier": "^3.9.6",
     "typescript": "^5"
   },
   "packageManager": "yarn@1.22.21+sha1.1959a18351b811cdeedbd484a8f86c3cc3bbaf72"
