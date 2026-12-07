@@ -36,12 +36,13 @@ test.describe("Diplomacy bcoin buttons e2e", () => {
     });
   }
 
-  function unlockCrashResearch(page) {
-    return page.evaluate(() => {
+  function unlockCrashResearch(page, { hodl = false } = {}) {
+    return page.evaluate((hodl) => {
+      game.opts.hodl = hodl;
       game.science.get("antimatter").researched = true;
       game.workshop.get("invisibleBlackHand").researched = true;
       game.render();
-    });
+    }, hodl);
   }
 
   test("renders the buy and sell bcoin buttons with blackchain researched", async ({
@@ -105,6 +106,13 @@ test.describe("Diplomacy bcoin buttons e2e", () => {
     page,
   }) => {
     await openTradeForLeviathans(page);
+
+    await expect(crashBtn(page)).toHaveCount(0);
+  });
+
+  test("hides the crash button in HODL mode", async ({ page }) => {
+    await openTradeForLeviathans(page);
+    await unlockCrashResearch(page, { hodl: true });
 
     await expect(crashBtn(page)).toHaveCount(0);
   });

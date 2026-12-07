@@ -104,6 +104,7 @@ const WRacePanel: React.FC<{ race: Race }> = ({ race }) => {
     game.science.get("blackchain").researched ||
     game.resPool.get("blackcoin").value > 0;
   const hasBcoinCrash =
+    !game.opts.hodl &&
     game.science.get("antimatter").researched &&
     game.workshop.get("invisibleBlackHand").researched;
 
