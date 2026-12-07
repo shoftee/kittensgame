@@ -539,6 +539,77 @@ test("Test NR calls", () => {
 });
 
 //--------------------------------
+//      Save/load regression
+//--------------------------------
+// Guards the save-format boundary: any refactor of LZString handling,
+// save() serialization, or manager save/load symmetry breaks these first.
+// Load paths collapse falsy values to numeric zero (e.g. time.js `|| 0`),
+// so a `false` pre-save becomes `0` after a load cycle. To compare the two
+// sides symmetrically we drop ALL falsy values from both, and strip transient
+// metadata (clock timestamps, telemetry/server infra) that is legitimately
+// rewritten on every save. This still catches real drift: a field that is
+// truthy on one side and falsy on the other, or a structural change, fails.
+function coerce(v){
+    if (Array.isArray(v)){
+        return v.map(coerce);
+    }
+    if (v && typeof v === "object"){
+        var out = {};
+        for (var k in v){
+            if (k === "timestamp"){
+                continue;   // Date.now() written at save time — not state
+            }
+            var val = v[k];
+            if (val){
+                out[k] = coerce(val);
+            }
+        }
+        return out;
+    }
+    return v;
+}
+
+function normalizeSave(saveData){
+    // telemetry/server subtrees carry transient infra state (guids, motd)
+    var copy = coerce(JSON.parse(JSON.stringify(saveData)));
+    delete copy.telemetry;
+    delete copy.server;
+    return copy;
+}
+
+test("save/load round-trip: LZString compress/decompress is lossless", () => {
+    var snapshot = normalizeSave(game.save());
+
+    var restoredU16 = JSON.parse(game.decompressLZData(
+        game.compressLZData(JSON.stringify(snapshot), true)));
+    expect(restoredU16).toEqual(snapshot);
+
+    var restoredB64 = JSON.parse(game.decompressLZData(
+        game.compressLZData(JSON.stringify(snapshot), false)));
+    expect(restoredB64).toEqual(snapshot);
+});
+
+test("save/load round-trip: reloading a settled save is idempotent", () => {
+    // Golden invariant: given a settled state (here a real save fixture),
+    // save() -> resetState() -> load() -> save() must reproduce the same
+    // serialized state. This guards every save-serialization or manager
+    // save/load symmetry change. load() calls resetState() internally, so
+    // saving then loading again gives us the clean round-trip.
+    var hoglasave = require("./res/save.js");
+    LCstorage["com.nuclearunicorn.kittengame.savedata"] = hoglasave;
+
+    expect(game.load()).toBe(true);
+
+    var snapshot = normalizeSave(game.save());
+
+    // Wipe and reload from the just-written save, then save again.
+    game.resetState();
+    expect(game.load()).toBe(true);
+
+    expect(normalizeSave(game.save())).toEqual(snapshot);
+});
+
+//--------------------------------
 //      Map test
 //--------------------------------
 test("Explored biomes should update effects", () => {
