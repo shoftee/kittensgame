@@ -9,7 +9,7 @@
  * the events mark.
  */
 
-const sim = require("./helpers/sim");
+import sim from "../helpers/sim";
 
 let game;
 

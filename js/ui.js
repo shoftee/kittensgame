@@ -26,16 +26,14 @@
  */
 
 var $r = React.createElement;
-dojo.declare("mixin.IReactAware", null, {
-  component: null,
-  container: null,
-
-  constructor: function (component, game) {
+class IReactAware {
+  constructor(component, game) {
     this.component = component;
     this.game = game;
-  },
+    this.container = null;
+  }
 
-  render: function (container) {
+  render(container) {
     this.game.ui.dirtyComponents.push(this);
 
     React.render(
@@ -47,122 +45,129 @@ dojo.declare("mixin.IReactAware", null, {
 
     this.container = container;
     return container;
-  },
+  }
 
-  update: function () {},
+  update() {}
 
   //does not seem to be called automatically
-  destroy: function () {
+  destroy() {
     if (!this.container) {
       throw "Integrity failure, trying to unmount component on an empty container";
     }
     React.unmountComponentAtNode(this.container);
-  },
-});
+  }
+}
+
+registerClass("mixin.IReactAware", IReactAware);
 
 /**
  * Class that provides an abstraction layer for UI/model communication
  * Extended in web version and in mobile version, so change signatures below only if you can change them in mobile too!
  */
-dojo.declare("classes.ui.UISystem", null, {
-  game: null,
+class UISystem {
+  constructor() {
+    this.game = null;
+  }
 
-  setGame: function (game) {
+  setGame(game) {
     this.game = game;
-  },
+  }
 
-  render: function () {},
+  render() {}
 
-  update: function () {},
+  update() {}
 
-  updateOptions: function () {},
+  updateOptions() {}
 
-  unlockScheme: function (name) {},
+  unlockScheme(name) {}
 
-  relockSchemes: function () {},
+  relockSchemes() {}
 
-  notifyLogEvent: function (logmsg) {},
+  notifyLogEvent(logmsg) {}
 
-  confirm: function (title, msg, callbackOk, callbackCancel) {},
+  confirm(title, msg, callbackOk, callbackCancel) {}
 
-  openPopupPage: function (pageName) {},
+  openPopupPage(pageName) {}
 
-  pulse: function (node) {},
+  pulse(node) {}
 
-  displayAutosave: function () {},
+  displayAutosave() {}
 
-  resetConsole: function () {},
+  resetConsole() {}
 
-  renderFilters: function () {},
+  renderFilters() {}
 
-  renderConsoleLog: function () {},
+  renderConsoleLog() {}
 
-  saveExport: function (encodedData) {},
+  saveExport(encodedData) {}
 
-  observeCallback: function () {},
+  observeCallback() {}
 
-  observeClear: function () {},
+  observeClear() {}
 
-  updateCalendar: function () {},
+  updateCalendar() {}
 
-  updateLanguage: function () {},
+  updateLanguage() {}
 
-  updateNotation: function () {},
+  updateNotation() {}
 
-  load: function () {},
+  load() {}
 
-  save: function () {},
+  save() {}
 
-  isEffectMultiplierEnabled: function () {
+  isEffectMultiplierEnabled() {
     return false;
-  },
+  }
 
   /**
    * Lays out one resource breakdown row (see GamePage.getStackElemString).
    * The legacy tooltip is a flat text blob, so the value is floated to the right
    * and rows are separated by line breaks.
    */
-  formatStackRow: function (label, value) {
+  formatStackRow(label, value) {
     return label + '&nbsp;<div style="float: right;">' + value + "</div><br>";
-  },
+  }
 
-  checkForUpdates: function () {
+  checkForUpdates() {
     //nothing
-  },
-});
+  }
+}
+
+registerClass("classes.ui.UISystem", UISystem);
 
 /**
  * Legacy UI renderer
  */
-dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
-  containerId: null,
-  toolbar: null,
-  calenderDivTooltip: null,
-  calendarSignSpanTooltip: null,
-
-  fontSize: null,
-
-  //current selected game tab
-  activeTabId: "Bonfire",
-
-  keyStates: {
-    shiftKey: false,
-    ctrlKey: false,
-    altKey: false,
-  },
-
-  isDisplayOver: false,
-  isCenter: false,
-
-  defaultSchemes: ["default"].concat(
-    new classes.KGConfig().statics.defaultSchemes,
-  ),
-  allSchemes: ["default"].concat(new classes.KGConfig().statics.schemes),
-
-  dirtyComponents: [],
-
-  constructor: function (containerId) {
+class DesktopUI extends UISystem {
+  constructor(containerId) {
+    super();
     this.containerId = containerId;
+    this.toolbar = null;
+    this.calenderDivTooltip = null;
+    this.calendarSignSpanTooltip = null;
+
+    this.fontSize = null;
+
+    //current selected game tab
+    this.activeTabId = "Bonfire";
+
+    this.keyStates = {
+      shiftKey: false,
+      ctrlKey: false,
+      altKey: false,
+    };
+
+    this.isDisplayOver = false;
+    this.isCenter = false;
+
+    this.defaultSchemes = ["default"].concat(
+      new classes.KGConfig().statics.defaultSchemes,
+    );
+    this.allSchemes = ["default"].concat(
+      new classes.KGConfig().statics.schemes,
+    );
+
+    this.dirtyComponents = [];
 
     dojo.connect($("html")[0], "onclick", this, function () {
       this.game.stats.getStat("totalClicks").val += 1;
@@ -260,6 +265,8 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
         },
       ];
 
+      this.logMessagesToFade = 15; //how many messages to fade as they approach message limits
+
       //babel someday
 
       /*var allKeybinds = typeof userKeybinds != 'undefined' ? userKeybinds.concat(keybinds) : keybinds;
@@ -352,9 +359,9 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
         }
       }
     });
-  },
+  }
 
-  setGame: function (game) {
+  setGame(game) {
     this.game = game;
 
     //This tooltip needs to be created EXACTLY ONCE.
@@ -376,9 +383,9 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
         "<div class='option-tooltip'>" + $I("ui.option.scheme.tip") + "</div>"
       );
     });
-  },
+  }
 
-  render: function () {
+  render() {
     var game = this.game;
 
     var midColumn = dojo.byId("midColumn");
@@ -708,10 +715,10 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
       }),
       document.getElementById("headerToolbar"),
     );
-  },
+  }
 
   //---------------------------------------------------------------
-  update: function () {
+  update() {
     //TODO: use ui managers?
     this.updateTabs();
     this.updateFastHunt();
@@ -745,10 +752,10 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
     /*React.render($r(WLeftPanel, {
             game: this.game
         }), document.getElementById("leftColumnViewport")); */
-    this.game._publish("ui/update", this.game);
-  },
+    publish("ui/update", this.game);
+  }
 
-  updateTabs: function () {
+  updateTabs() {
     var tabs = this.game.tabs;
     for (var i = 0; i < tabs.length; i++) {
       var tab = tabs[i];
@@ -795,15 +802,15 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
           break;
       }
     }
-  },
+  }
 
-  updateFastHunt: function () {
+  updateFastHunt() {
     if (!this.fastHuntContainer) {
       this.fastHuntContainer = dojo.byId("fastHuntContainer");
     }
-  },
+  }
 
-  updateFastPraise: function () {
+  updateFastPraise() {
     if (!this.fastPraiseContainer) {
       this.fastPraiseContainer = dojo.byId("fastPraiseContainer");
     }
@@ -821,9 +828,9 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
         this.fastPraiseContainer.style.visibility = "hidden";
       }
     }
-  },
+  }
 
-  updateCalendar: function () {
+  updateCalendar() {
     var calendar = this.game.calendar;
     var seasonTitle = calendar.getCurSeasonTitle();
     var hasCalendarTech = this.game.science.get("calendar").researched;
@@ -867,10 +874,10 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
     } else {
       calendarDiv.textContent = seasonTitle;
     }
-  },
+  }
   //--------------------------------------------
 
-  updateUndoButton: function () {
+  updateUndoButton() {
     var undoState = this.game.undoChange;
     var isVisible = undoState !== null;
     $("#undoBtn").toggle(isVisible);
@@ -880,30 +887,30 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
         $I("ui.undo", [Math.floor(undoState.ttl / this.game.ticksPerSecond)]),
       );
     }
-  },
+  }
 
-  updateAdvisors: function () {},
+  updateAdvisors() {}
 
-  updateLanguage: function () {
+  updateLanguage() {
     var languageSelector = $("#languageSelector");
     $("#languageApplyLink").toggle(
       languageSelector.val() != i18nLang.getLanguage(),
     );
-  },
+  }
 
-  applyLanguage: function () {
+  applyLanguage() {
     var languageSelector = $("#languageSelector");
     i18nLang.updateLanguage(languageSelector.val());
     this.game.updateOptionsUI();
     window.location.reload();
-  },
+  }
 
-  updateNotation: function () {
+  updateNotation() {
     var notationSelector = $("#notationSelector");
     this.game.opts.notation = notationSelector.val();
-  },
+  }
 
-  updateOptions: function () {
+  updateOptions() {
     var game = this.game;
 
     if (game.unlockedSchemes.indexOf(game.colorScheme) < 0) {
@@ -976,9 +983,9 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
       option.appendTo(schemeSelect);
     }
     schemeSelect.val(game.colorScheme);
-  },
+  }
 
-  unlockScheme: function (name) {
+  unlockScheme(name) {
     if (this.game.unlockedSchemes.indexOf(name) < 0) {
       $("#schemeToggle > option[value=" + name + "]").removeAttr("disabled");
       this.game.msg(
@@ -987,14 +994,14 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
       );
       this.game.unlockedSchemes.push(name);
     }
-  },
+  }
 
-  relockSchemes: function () {
+  relockSchemes() {
     this.game.unlockedSchemes = this.defaultSchemes;
     this.updateOptions();
-  },
+  }
 
-  displayAutosave: function () {
+  displayAutosave() {
     dojo.style(dojo.byId("autosaveTooltip"), "opacity", "1");
     dojo
       .animateProperty({
@@ -1005,50 +1012,50 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
         duration: 1200,
       })
       .play();
-  },
+  }
 
-  getFontSize: function () {
+  getFontSize() {
     //account for themes like sleek that set the default font size to something other than 16
     if (this.fontSize == null) {
       var computedStyle = getComputedStyle(dojo.byId("leftColumn")).fontSize;
       this.fontSize = parseInt(computedStyle, 10) || 16;
     }
     return this.fontSize;
-  },
+  }
 
-  zoomUp: function () {
+  zoomUp() {
     this.fontSize = this.getFontSize() + 1;
     this.updateFontSize();
-  },
-  zoomDown: function () {
+  }
+  zoomDown() {
     this.fontSize = this.getFontSize() - 1;
     if (this.fontSize < 1) {
       this.fontSize = 1; //prevent resources text from disappearing altogether
     }
     this.updateFontSize();
-  },
-  updateFontSize: function () {
+  }
+  updateFontSize() {
     $("#leftColumn").css("font-size", this.fontSize + "px");
-  },
+  }
 
-  loadLog: function () {
+  loadLog() {
     //actually loads log!
     $("#rightTabLog").show();
     $("#logLink").toggleClass("active", true);
     $("#queueLink").toggleClass("active", false);
     $("#rightTabQueue").hide();
-  },
-  loadQueue: function () {
+  }
+  loadQueue() {
     $("#rightTabLog").hide();
     $("#rightTabQueue").show();
     $("#logLink").toggleClass("active", false);
     $("#queueLink").toggleClass("active", true);
-  },
-  resetConsole: function () {
+  }
+  resetConsole() {
     this.game.console.resetState();
-  },
+  }
 
-  renderFilters: function () {
+  renderFilters() {
     var console = this.game.console,
       filtersDiv = dojo.byId("logFilters");
 
@@ -1064,9 +1071,9 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
       }
     }
     $("#logFiltersBlock").toggle(show);
-  },
+  }
 
-  onLoad: function () {
+  onLoad() {
     var self = this;
     $(document).on("keyup keydown keypress", function (e) {
       /*if (e.altKey){    //firefox shenenigans
@@ -1082,9 +1089,9 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
     });
 
     this.updateIndexHTMLLanguage();
-  },
+  }
 
-  updateIndexHTMLLanguage: function () {
+  updateIndexHTMLLanguage() {
     $("#save-link").text($I("menu.save"));
     $("#options-link").text($I("menu.options"));
     $("#reset-link").text($I("menu.reset"));
@@ -1127,9 +1134,9 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
     $("#appText").text($I("ui.option.app.text"));
     $("#appAndroid").text($I("ui.option.app.android"));
     $("#appIOS").text($I("ui.option.app.ios"));
-  },
+  }
 
-  _createFilter: function (filter, fId, filtersDiv) {
+  _createFilter(filter, fId, filtersDiv) {
     var id = "filter-" + fId;
 
     var checkbox = dojo.create(
@@ -1154,11 +1161,9 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
       filtersDiv,
     );
     dojo.create("br", null, filtersDiv);
-  },
+  }
 
-  logMessagesToFade: 15, //how many messages to fade as they approach message limits
-
-  renderConsoleLog: function () {
+  renderConsoleLog() {
     var _console = this.game.console,
       messages = _console.messages;
 
@@ -1235,13 +1240,13 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
     for (var i = fadeStart + 1; i < spans.length; i++) {
       dojo.style(spans[i], "opacity", 1 - (i - fadeStart) * fadeInterval);
     }
-  },
+  }
 
-  notifyLogEvent: function (logmsg) {
+  notifyLogEvent(logmsg) {
     // do nothing
-  },
+  }
 
-  saveExport: function (encodedData, rawData) {
+  saveExport(encodedData, rawData) {
     var is_chrome = /*window.chrome*/ true;
     if (is_chrome) {
       $("#exportDiv").show();
@@ -1250,23 +1255,23 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
     } else {
       window.prompt($I("general.copy.to.clipboard.prompt"), encodedData);
     }
-  },
+  }
 
-  confirm: function (title, msg, callbackOk, callbackCancel) {
+  confirm(title, msg, callbackOk, callbackCancel) {
     if (window.confirm(msg)) {
       callbackOk.apply(window);
     } else if (callbackCancel != undefined) {
       callbackCancel.apply(window);
     }
-  },
+  }
 
-  prompt: function (title, defaultValue, callbackOk) {
+  prompt(title, defaultValue, callbackOk) {
     var result = window.prompt(title, defaultValue);
     callbackOk.call(window, result);
-  },
+  }
 
   //TODO: add dialog and close/bind events
-  showDialog: function (id) {
+  showDialog(id) {
     var container = $("#" + id);
     container.show();
 
@@ -1274,13 +1279,13 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
       $(".close", container).unbind();
       container.hide();
     });
-  },
+  }
 
-  displayAppDialog: function () {
+  displayAppDialog() {
     this.showDialog("appDiv");
-  },
+  }
 
-  load: function () {
+  load() {
     // swap to bonfire if the current tab is not visible
     var tabs = this.game.tabs;
     for (var i = 0; i < tabs.length; i++) {
@@ -1305,17 +1310,17 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
     }
     this.updateFontSize();
     this.updateCenter();
-  },
+  }
 
-  save: function () {
+  save() {
     LCstorage["com.nuclearunicorn.kittengame.ui"] = JSON.stringify({
       fontSize: this.fontSize,
       isCenter: this.isCenter,
       theme: this.game.colorScheme,
     });
-  },
+  }
 
-  updateCenter: function () {
+  updateCenter() {
     if (this.isCenter) {
       $("#game").addClass("centered");
       $("#toggleCenterIcon").removeClass("right");
@@ -1325,19 +1330,19 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
       $("#toggleCenterIcon").removeClass("left");
       $("#toggleCenterIcon").addClass("right");
     }
-  },
+  }
 
-  toggleCenter: function () {
+  toggleCenter() {
     this.isCenter = !this.isCenter;
     this.updateCenter();
-  },
+  }
 
-  isEffectMultiplierEnabled: function () {
+  isEffectMultiplierEnabled() {
     //console.log(this.keyStates);
     return this.keyStates.shiftKey;
-  },
+  }
 
-  checkForUpdates: function () {
+  checkForUpdates() {
     var self = this;
     var now = Date.now();
 
@@ -1348,5 +1353,7 @@ dojo.declare("classes.ui.DesktopUI", classes.ui.UISystem, {
         $("#newVersion").toggle(true);
       }
     });
-  },
-});
+  }
+}
+
+registerClass("classes.ui.DesktopUI", DesktopUI);

@@ -3,17 +3,16 @@
  */
 
 //Localization support
-dojo.declare("com.nuclearunicorn.i18n.Lang", null, {
-  fallbackLocale: "en",
-  availableLocales: null,
-  availableLocaleLabels: null,
-  language: null,
-  messages: null,
-  _deffered: null,
-  platformLocale: null,
+class Lang {
+  constructor() {
+    this.fallbackLocale = "en";
+    this.availableLocales = null;
+    this.availableLocaleLabels = null;
+    this.language = null;
+    this.messages = null;
+    this._deffered = null;
+    this.platformLocale = null;
 
-  //TODO: move to the configuration file
-  constructor: function () {
     var config = new classes.KGConfig();
     this.availableLocales = [this.fallbackLocale];
 
@@ -47,9 +46,9 @@ dojo.declare("com.nuclearunicorn.i18n.Lang", null, {
       zh: "中文",
       zht: "漢語",
     };
-  },
+  }
 
-  init: function (timestamp) {
+  init(timestamp) {
     var self = this;
     if (navigator.globalization !== undefined) {
       var def = $.Deferred();
@@ -72,9 +71,9 @@ dojo.declare("com.nuclearunicorn.i18n.Lang", null, {
     } else {
       return this._init(timestamp);
     }
-  },
+  }
 
-  _init: function (timestamp) {
+  _init(timestamp) {
     if (this._deffered) {
       return this._deffered.promise();
     }
@@ -171,35 +170,35 @@ dojo.declare("com.nuclearunicorn.i18n.Lang", null, {
       });
 
     return this._deferred.promise();
-  },
+  }
 
-  getAvailableLocales: function () {
+  getAvailableLocales() {
     return this.availableLocales;
-  },
+  }
 
-  getAvailableLocaleLabels: function () {
+  getAvailableLocaleLabels() {
     return this.availableLocaleLabels;
-  },
+  }
 
-  getLanguage: function () {
+  getLanguage() {
     return this.language;
-  },
+  }
 
-  updateLanguage: function (lang) {
+  updateLanguage(lang) {
     this.language = lang;
     LCstorage["com.nuclearunicorn.kittengame.language"] = lang;
-  },
+  }
 
-  isAvailable: function (lang) {
+  isAvailable(lang) {
     for (var i = 0; i < this.availableLocales.length; i++) {
       if (this.availableLocales[i] == lang) {
         return true;
       }
     }
     return false;
-  },
+  }
 
-  msg: function (key, args) {
+  msg(key, args) {
     var msg = this.messages[key];
     if (!msg) {
       console.error("Key '" + key + "' wasn't found");
@@ -212,8 +211,10 @@ dojo.declare("com.nuclearunicorn.i18n.Lang", null, {
       }
     }
     return msg;
-  },
-});
+  }
+}
+
+registerClass("com.nuclearunicorn.i18n.Lang", Lang);
 
 i18nLang = new com.nuclearunicorn.i18n.Lang();
 // i18nLang.init();

@@ -1,0 +1,187 @@
+// Shared helpers for unit-testing dojo-declared classes.
+import { dojo } from "./namespaces";
+
+// Resolves a dotted path against the bootloader globals and asserts the
+// class is registered there with a matching declaredClass.
+export function expectRegistered(dottedPath) {
+  const ctor = dottedPath
+    .split(".")
+    .reduce((ns, part) => ns?.[part], globalThis);
+
+  expect(ctor).toBeDefined();
+  expect(ctor.prototype.declaredClass).toBe(dottedPath);
+}
+
+// Minimal DOM stand-in for dojo.create, which the jest dojo mock lacks.
+// Returns a restore function.
+export function stubDojoCreate() {
+  const original = dojo.create;
+  dojo.create = (tag, attrs = {}, parent) => {
+    const el = document.createElement(tag);
+    if (attrs) {
+      Object.entries(attrs).forEach(([key, value]) => {
+        if (key === "className") {
+          el.className = value;
+        } else if (key === "innerHTML") {
+          el.innerHTML = value;
+        } else if (key === "style" && typeof value === "string") {
+          el.style.cssText = value;
+        } else {
+          el.setAttribute(key, value);
+        }
+      });
+    }
+    if (parent) {
+      parent.appendChild(el);
+    }
+    return el;
+  };
+  return () => {
+    if (original === undefined) {
+      delete dojo.create;
+    } else {
+      dojo.create = original;
+    }
+  };
+}
+
+// Minimal stub for dojo.style (get/set). Returns a restore function.
+export function stubDojoStyle() {
+  const original = dojo.style;
+  dojo.style = jest.fn((el, prop, value) => {
+    if (value !== undefined) {
+      el.style[prop] = value;
+    }
+    return el.style[prop];
+  });
+  return () => {
+    if (original === undefined) {
+      delete dojo.style;
+    } else {
+      dojo.style = original;
+    }
+  };
+}
+
+// Minimal stub for dojo.addClass/dojo.removeClass. Returns a restore function.
+export function stubDojoClasses() {
+  const originalAdd = dojo.addClass;
+  const originalRemove = dojo.removeClass;
+  dojo.addClass = jest.fn((el, cls) => {
+    if (el && el.classList) {
+      el.classList.add(cls);
+    }
+  });
+  dojo.removeClass = jest.fn((el, cls) => {
+    if (el && el.classList) {
+      el.classList.remove(cls);
+    }
+  });
+  return () => {
+    if (originalAdd === undefined) {
+      delete dojo.addClass;
+    } else {
+      dojo.addClass = originalAdd;
+    }
+    if (originalRemove === undefined) {
+      delete dojo.removeClass;
+    } else {
+      dojo.removeClass = originalRemove;
+    }
+  };
+}
+
+// Stub dojo.partial (used by ButtonModern controller). Returns a restore function.
+export function stubDojoPartial() {
+  const original = dojo.partial;
+  dojo.partial = jest.fn(
+    (fn, ...boundArgs) =>
+      (...args) =>
+        fn(...boundArgs, ...args),
+  );
+  return () => {
+    if (original === undefined) {
+      delete dojo.partial;
+    } else {
+      dojo.partial = original;
+    }
+  };
+}
+
+// Stub dojo.destroy. Returns a restore function.
+export function stubDojoDestroy() {
+  const original = dojo.destroy;
+  dojo.destroy = jest.fn((el) => {
+    if (el && el.parentNode) {
+      el.parentNode.removeChild(el);
+    }
+  });
+  return () => {
+    if (original === undefined) {
+      delete dojo.destroy;
+    } else {
+      dojo.destroy = original;
+    }
+  };
+}
+
+// Stub dojo.attr (get/set). Returns a restore function.
+export function stubDojoAttr() {
+  const original = dojo.attr;
+  dojo.attr = jest.fn((el, prop, value) => {
+    if (value !== undefined) {
+      if (prop === "innerHTML") {
+        el.innerHTML = value;
+      } else {
+        el.setAttribute(prop, value);
+      }
+    }
+    if (prop === "innerHTML") {
+      return el.innerHTML;
+    }
+    return el.getAttribute(prop);
+  });
+  return () => {
+    if (original === undefined) {
+      delete dojo.attr;
+    } else {
+      dojo.attr = original;
+    }
+  };
+}
+
+// Stub dojo.empty. Returns a restore function.
+export function stubDojoEmpty() {
+  const original = dojo.empty;
+  dojo.empty = jest.fn((el) => {
+    while (el.firstChild) {
+      el.removeChild(el.firstChild);
+    }
+  });
+  return () => {
+    if (original === undefined) {
+      delete dojo.empty;
+    } else {
+      dojo.empty = original;
+    }
+  };
+}
+
+// Stub dojo.connect. Returns a restore function.
+export function stubDojoConnect() {
+  const original = dojo.connect;
+  dojo.connect = jest.fn((obj, event, context, callback) => {
+    // Simulate the connection by attaching event listener
+    if (obj && obj.addEventListener && typeof callback === "function") {
+      obj.addEventListener(event.replace("on", ""), callback.bind(context));
+    }
+    return { remove: () => {} };
+  });
+  return () => {
+    if (original === undefined) {
+      delete dojo.connect;
+    } else {
+      dojo.connect = original;
+    }
+  };
+}

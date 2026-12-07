@@ -107,6 +107,8 @@ declare var mitt: <T = any>(
   emit(type: string, event?: T): void;
 };
 
+declare var registerClass: (className: string, cls: any) => void;
+
 interface Window {
   /** New Relic browser agent; absent unless the page was served with it */
   newrelic: any;

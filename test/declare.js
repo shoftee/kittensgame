@@ -600,6 +600,12 @@ module.exports = function (namespace) {
     }
     props = props || {};
 
+    // Extract statics before mixing into prototype
+    var statics = props.statics;
+    if (statics) {
+      delete props.statics;
+    }
+
     var proto,
       i,
       t,
@@ -682,6 +688,13 @@ module.exports = function (namespace) {
           ? singleConstructor(props.constructor, t)
           : chainedConstructor(bases, t);
 
+    // Attach statics to constructor
+    if (statics) {
+      for (name in statics) {
+        ctor[name] = statics[name];
+      }
+    }
+
     // add meta information to the constructor
     ctor._meta = {
       bases: bases,
@@ -694,6 +707,7 @@ module.exports = function (namespace) {
     ctor.extend = extend;
     ctor.prototype = proto;
     proto.constructor = ctor;
+    proto.statics = ctor;
 
     // add "standard" methods to the prototype
     proto.getInherited = getInherited;

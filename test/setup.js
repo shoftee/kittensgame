@@ -18,8 +18,6 @@ try {
   global.React = require("../lib/react.min.js");
   global.$ = require("../lib/jQuery");
 
-  global.mitt = require("../lib/mitt.js");
-
   //todo: make portable dojo for jest bootloader
   const createNamespace = require("./declare");
 
@@ -87,6 +85,8 @@ try {
     global.LCstorage.removeItem = function () {};
   }
 
+  global.mitt = require("../lib/mitt.js");
+  require("../shims");
   require("../config");
   require("../i18n");
 
@@ -118,8 +118,8 @@ try {
   require("../js/stats");
   require("../js/challenges");
   require("../js/void");
-  require("../src/math.ts");
   require("../js/preview");
+  require("../src/math.ts");
   require("../game");
   require("../js/ui");
   require("../js/toolbar");

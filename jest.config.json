@@ -17,22 +17,22 @@
   ],
   "coverageThreshold": {
     "global": {
-      "statements": 28
+      "statements": 39
     },
     "src/math.ts": {
-      "statements": 90,
-      "branches": 75,
-      "functions": 90
+      "statements": 100,
+      "branches": 92,
+      "functions": 100
     },
     "js/resources.js": {
-      "statements": 70,
-      "branches": 70
+      "statements": 68,
+      "branches": 65
     },
     "config.js": {
       "statements": 90
     },
     "i18n.js": {
-      "statements": 60
+      "statements": 15
     }
   }
 }

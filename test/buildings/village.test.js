@@ -1,5 +1,3 @@
-/* global jest describe it expect */
-
 /*
  * Unit tests for the village upkeep / starvation decision in
  * VillageManager.update() (js/village.js:306-338), driven with jest.fn
@@ -107,5 +105,23 @@ describe("VillageManager.update starvation", () => {
     // not starving -> sim.update with a positive birth rate
     expect(sim.update).toHaveBeenCalledWith(expect.any(Number));
     expect(sim.killKittens).not.toHaveBeenCalled();
+  });
+});
+
+describe("classes.ui.village.Census statics", () => {
+  test("filterJob defaults to null", () => {
+    expect(classes.ui.village.Census.filterJob).toBeNull();
+  });
+
+  test("filterTrait defaults to null", () => {
+    expect(classes.ui.village.Census.filterTrait).toBeNull();
+  });
+
+  test("sortKittens defaults to null", () => {
+    expect(classes.ui.village.Census.sortKittens).toBeNull();
+  });
+
+  test("startKitten defaults to 0", () => {
+    expect(classes.ui.village.Census.startKitten).toBe(0);
   });
 });
