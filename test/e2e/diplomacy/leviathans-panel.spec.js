@@ -6,6 +6,7 @@ const {
   unlockRace,
   unlockRaces,
 } = require("./helpers");
+const { resAmount } = require("../helpers");
 
 const elderPanel = (page) =>
   page
@@ -20,6 +21,11 @@ const autoPinnedBtn = (page) =>
   page.locator("div[aria-description^='Turning auto-pin on and off']");
 
 const autopinLink = (page) => autoPinnedBtn(page).locator("a");
+
+const leviathansPin = (page) =>
+  page.locator("#leftColumnViewport .pin-link", {
+    hasText: "Trade Leviathans",
+  });
 
 test.describe("Diplomacy leviathans panel e2e", () => {
   test.beforeEach(async ({ page }) => {
@@ -64,7 +70,9 @@ test.describe("Diplomacy leviathans panel e2e", () => {
     await openTradeForLeviathans(page);
     await page.evaluate(() => {
       game.science.get("antimatter").researched = true;
-      game.calendar.getCryptoPrice = () => 0.12345;
+      game.isPaused = true;
+      game.opts.hodl = false;
+      game.calendar.cryptoPrice = 0.12345;
       game.render();
     });
 
@@ -76,17 +84,13 @@ test.describe("Diplomacy leviathans panel e2e", () => {
     await openTradeForLeviathans(page);
     await page.evaluate(() => {
       game.resPool.get("necrocorn").value = 5;
+      game.resPool.get("necrocorn").unlocked = true;
       game.render();
     });
 
     await feedBtn(page).click();
 
-    expect(
-      await page.evaluate(() => game.diplomacy.get("leviathans").energy),
-    ).toBe(1);
-    expect(await page.evaluate(() => game.resPool.get("necrocorn").value)).toBe(
-      4,
-    );
+    await expect(resAmount(page, "necrocorn")).toHaveText("4");
     await expect(page.locator("#gameLog")).toContainText(
       "Elder gods are pleased",
     );
@@ -97,12 +101,13 @@ test.describe("Diplomacy leviathans panel e2e", () => {
     page,
   }) => {
     await openTradeForLeviathans(page, { duration: 410, energy: 0 });
+    await page.evaluate(() => {
+      game.isPaused = true;
+    });
 
     await feedBtn(page).click();
 
-    expect(
-      await page.evaluate(() => game.diplomacy.get("leviathans").duration),
-    ).toBe(0);
+    await expect(elderInfo(page)).toHaveText("Time to leave: 0d");
     await expect(page.locator("#gameLog")).toContainText(
       "Elder gods are displeased",
     );
@@ -114,17 +119,13 @@ test.describe("Diplomacy leviathans panel e2e", () => {
     await openTradeForLeviathans(page);
     await page.evaluate(() => {
       game.resPool.get("necrocorn").value = 5;
+      game.resPool.get("necrocorn").unlocked = true;
       game.render();
     });
 
     await feedBtn(page).click({ modifiers: ["Shift"] });
 
-    expect(
-      await page.evaluate(() => game.diplomacy.get("leviathans").energy),
-    ).toBe(5);
-    expect(await page.evaluate(() => game.resPool.get("necrocorn").value)).toBe(
-      0,
-    );
+    await expect(resAmount(page, "necrocorn")).toHaveText("0");
     await expect(elderInfo(page)).toContainText("Energy: 5 / 5");
   });
 
@@ -135,17 +136,13 @@ test.describe("Diplomacy leviathans panel e2e", () => {
     await page.evaluate(() => {
       game.opts.batchSize = 2;
       game.resPool.get("necrocorn").value = 5;
+      game.resPool.get("necrocorn").unlocked = true;
       game.render();
     });
 
     await feedBtn(page).click({ modifiers: ["Control"] });
 
-    expect(
-      await page.evaluate(() => game.diplomacy.get("leviathans").energy),
-    ).toBe(2);
-    expect(await page.evaluate(() => game.resPool.get("necrocorn").value)).toBe(
-      3,
-    );
+    await expect(resAmount(page, "necrocorn")).toHaveText("3");
     await expect(elderInfo(page)).toContainText("Energy: 2 / 5");
   });
 
@@ -166,17 +163,11 @@ test.describe("Diplomacy leviathans panel e2e", () => {
     await openTradeForLeviathans(page, { autoPinned: false });
 
     await autoPinnedBtn(page).click();
-    expect(
-      await page.evaluate(() => game.diplomacy.get("leviathans").autoPinned),
-    ).toBe(true);
     await expect(autoPinnedBtn(page).locator(".btnTitle")).toHaveText(
       "Turn off auto-pin",
     );
 
     await autoPinnedBtn(page).click();
-    expect(
-      await page.evaluate(() => game.diplomacy.get("leviathans").autoPinned),
-    ).toBe(false);
     await expect(autoPinnedBtn(page).locator(".btnTitle")).toHaveText(
       "Turn on auto-pin",
     );
@@ -194,18 +185,10 @@ test.describe("Diplomacy leviathans panel e2e", () => {
 
     await page.evaluate(() => game.diplomacy.unlockElders());
 
-    const elders = await page.evaluate(() => {
-      const race = game.diplomacy.get("leviathans");
-      return {
-        pinned: race.pinned,
-        unlocked: race.unlocked,
-        duration: race.duration,
-      };
-    });
-    expect(elders.pinned).toBe(true);
-    expect(elders.unlocked).toBe(true);
-    expect(elders.duration).toBeGreaterThan(0);
+    await expect(elderPanel(page)).toBeVisible();
+    await expect(elderInfo(page)).toHaveText(/Time to leave: [1-9]/);
     await expect(autopinLink(page)).toHaveText("[v]");
+    await expect(leviathansPin(page)).toHaveCount(1);
   });
 
   test("auto-pinned button tooltip shows correct text", async ({ page }) => {
@@ -228,15 +211,11 @@ test.describe("Diplomacy leviathans panel e2e", () => {
     await autopinLink(page).click();
     await expect(autopinLink(page)).toHaveText("[v]");
     await expect(autopinLink(page)).toHaveAttribute("title", "Pinned");
-    expect(
-      await page.evaluate(() => game.diplomacy.get("leviathans").pinned),
-    ).toBe(true);
+    await expect(leviathansPin(page)).toHaveCount(1);
 
     await autopinLink(page).click();
     await expect(autopinLink(page)).toHaveText("[ ]");
     await expect(autopinLink(page)).toHaveAttribute("title", "Unpinned");
-    expect(
-      await page.evaluate(() => game.diplomacy.get("leviathans").pinned),
-    ).toBe(false);
+    await expect(leviathansPin(page)).toHaveCount(0);
   });
 });

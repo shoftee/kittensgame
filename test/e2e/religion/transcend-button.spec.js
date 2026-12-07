@@ -14,6 +14,7 @@ const { expectConfirmDialog } = require("../helpers");
 // "Transcendence" (the RU button) also renders here, so match the
 // transcend button's label as a whole word.
 const TRANSCEND_BTN = /^Transcend\b/;
+const PRAISE_BTN = "Praise the sun!";
 const TRANSCEND_CONFIRM_MSG =
   "Are you sure you want to discard part of your epiphany?\n\n" +
   "You can reach special transcendence tiers by sacrificing part of your " +
@@ -65,11 +66,9 @@ test.describe("Transcend button", () => {
     await unlockTranscendence(page);
     await page.evaluate(() => {
       game.religion.faithRatio = 1;
+      game.science.get("cryptotheology").researched = true;
       game.render();
     });
-    const nextPrice = await page.evaluate(() =>
-      game.religion._getTranscendNextPrice(),
-    );
 
     const transcendBtn = panelButton(page, orderOfTheSunPanel, TRANSCEND_BTN);
     await expect(transcendBtn).toBeVisible();
@@ -77,16 +76,14 @@ test.describe("Transcend button", () => {
     expectConfirmDialog(page, TRANSCEND_CONFIRM_MSG);
     await transcendBtn.click();
 
-    expect(await page.evaluate(() => game.religion.transcendenceTier)).toBe(1);
-    expect(await page.evaluate(() => game.religion.faithRatio)).toBeCloseTo(
-      1 - nextPrice,
+    await expect(transcendBtn).toContainText("Transcend [1]");
+    await expect(panelButton(page, orderOfTheSunPanel, PRAISE_BTN)).toHaveText(
+      `${PRAISE_BTN}[+39.737%]`,
     );
-    expect(
-      await page.evaluate(() => game.religion.getTU("blackObelisk").unlocked),
-    ).toBe(true);
-    expect(
-      await page.evaluate(() => game.religion.getTU("blackNexus").unlocked),
-    ).toBe(false);
+    const transcendenceButton = (label) =>
+      page.locator(".tabInner.Religion .btn").filter({ hasText: label });
+    await expect(transcendenceButton("Black Obelisk")).toBeVisible();
+    await expect(transcendenceButton("Black Nexus")).toBeHidden();
   });
 
   test("transcending without enough epiphany keeps the tier", async ({
@@ -104,6 +101,6 @@ test.describe("Transcend button", () => {
     expectConfirmDialog(page, TRANSCEND_CONFIRM_MSG);
     await transcendBtn.click();
 
-    expect(await page.evaluate(() => game.religion.transcendenceTier)).toBe(0);
+    await expect(transcendBtn).toHaveText("Transcend");
   });
 });

@@ -8,10 +8,12 @@ const {
   openReligionTab,
   orderOfTheSunPanel,
   panelButton,
+  worshipSpan,
 } = require("./helpers");
 const { expectConfirmDialog } = require("../helpers");
 
 const ADORE_BTN = "Adore the galaxy";
+const PRAISE_BTN = "Praise the sun!";
 const ADORE_CONFIRM_MSG =
   "Are you sure you want to convert all worship to epiphany?\n\n" +
   "You will get a bonus to faith conversion (Praise the sun) based on your " +
@@ -48,10 +50,10 @@ test.describe("Adore the galaxy button", () => {
 
     await adoreBtn.click();
 
-    expect(await page.evaluate(() => game.religion.faithRatio)).toBeCloseTo(
-      1.01,
+    await expect(worshipSpan(page)).toHaveText("Worship: 0.01");
+    await expect(panelButton(page, orderOfTheSunPanel, PRAISE_BTN)).toHaveText(
+      `${PRAISE_BTN}[+40.222%]`,
     );
-    expect(await page.evaluate(() => game.religion.faith)).toBe(0.01);
   });
 
   test("adoring asks for confirmation and declining keeps the worship pool", async ({
@@ -72,8 +74,10 @@ test.describe("Adore the galaxy button", () => {
     expectConfirmDialog(page, ADORE_CONFIRM_MSG, { accept: false });
     await adoreBtn.click();
 
-    expect(await page.evaluate(() => game.religion.faithRatio)).toBeCloseTo(0);
-    expect(await page.evaluate(() => game.religion.faith)).toBe(1000000);
+    await expect(worshipSpan(page)).toHaveText("Worship: 1M");
+    await expect(panelButton(page, orderOfTheSunPanel, PRAISE_BTN)).toHaveText(
+      PRAISE_BTN,
+    );
   });
 
   test("shows the transcendence multiplier on the label once transcendence is bought", async ({

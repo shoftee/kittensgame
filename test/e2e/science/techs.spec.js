@@ -1,9 +1,13 @@
 const { test, expect } = require("../fixtures");
 const { setupScienceTest, openScienceTab, techBtn } = require("./helpers");
+const { resAmount } = require("../helpers");
 
 test.describe("Science tech list", () => {
   test.beforeEach(async ({ page }) => {
     await setupScienceTest(page);
+    await page.evaluate(() => {
+      game.resPool.get("science").unlocked = true;
+    });
   });
 
   test("fresh tab shows only the unlocked tech", async ({ page }) => {
@@ -25,12 +29,8 @@ test.describe("Science tech list", () => {
     await calendar.click();
 
     await expect(calendar).toHaveClass(/disabled/);
-    expect(
-      await page.evaluate(() => game.science.get("calendar").researched),
-    ).toBe(false);
-    expect(await page.evaluate(() => game.resPool.get("science").value)).toBe(
-      0,
-    );
+    await expect(calendar).not.toContainText("(Complete)");
+    await expect(resAmount(page, "science")).toHaveText("0");
   });
 
   test("researching a tech pays its price and unlocks its dependents", async ({
@@ -47,13 +47,8 @@ test.describe("Science tech list", () => {
 
     await calendar.click();
 
-    expect(
-      await page.evaluate(() => game.science.get("calendar").researched),
-    ).toBe(true);
-    expect(await page.evaluate(() => game.resPool.get("science").value)).toBe(
-      70,
-    );
     await expect(calendar).toContainText("(Complete)");
+    await expect(resAmount(page, "science")).toHaveText("70");
     await expect(page.locator("a.tab.Time")).toBeVisible();
     await expect(techBtn(page, "Agriculture")).toBeVisible();
   });
@@ -76,12 +71,8 @@ test.describe("Science tech list", () => {
     });
     await calendar.click();
 
-    expect(await page.evaluate(() => game.resPool.get("science").value)).toBe(
-      100,
-    );
-    expect(
-      await page.evaluate(() => game.science.get("calendar").researched),
-    ).toBe(true);
+    await expect(calendar).toHaveClass(/disabled/);
+    await expect(resAmount(page, "science")).toHaveText("100");
   });
 
   test("hide researched techs toggle is hidden before Civil Service", async ({

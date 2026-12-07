@@ -2,7 +2,7 @@
 // Gated on the VILLAGE_MAP feature flag and the archery tech; renders the
 // upgrade-HQ button, the map selector, the biome buttons, and the explorer HUD.
 const { test, expect } = require("../fixtures");
-const { loadGame, unlockVillageTab } = require("../helpers");
+const { loadGame, unlockVillageTab, resAmount } = require("../helpers");
 
 const MAP_PANEL = "Map";
 const UPGRADE_HQ = "Upgrade HQ";
@@ -64,6 +64,7 @@ test.describe("Map overview panel e2e", () => {
 
     await page.evaluate(() => {
       game.resPool.get("manpower").value = 1000;
+      game.resPool.get("manpower").unlocked = true;
       game.render();
     });
 
@@ -74,12 +75,8 @@ test.describe("Map overview panel e2e", () => {
     await expect(hqButton).toBeVisible();
     await hqButton.click();
 
-    await expect
-      .poll(() => page.evaluate(() => game.village.map.hqLevel))
-      .toBe(1);
-    expect(await page.evaluate(() => game.resPool.get("manpower").value)).toBe(
-      750,
-    );
+    await expect(hqButton.locator(".btnTitle .amt")).toHaveText("(1)");
+    await expect(resAmount(page, "manpower")).toHaveText("750");
   });
 
   test("the HQ button is disabled when manpower cannot cover the price", async ({

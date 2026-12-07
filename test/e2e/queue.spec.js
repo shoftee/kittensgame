@@ -70,13 +70,6 @@ async function addFixCryochamberToQueue(page) {
     .click();
 }
 
-async function queueState(page) {
-  return page.evaluate(() => ({
-    length: game.time.queue.queueLength(),
-    items: game.time.queue.queueItems.map((i) => i && i.label).filter(Boolean),
-  }));
-}
-
 test("a fresh game has an empty queue", async ({ page }) => {
   await loadGame(page);
   await openQueue(page);
@@ -126,17 +119,10 @@ test("adding an item to the queue shows its label", async ({ page }) => {
 
   // Ensure a queue option is selected (item select defaults to index 0).
   await page.locator("#queueViewport .queue-container button").first().click();
-  await page.waitForFunction(
-    () => game.time.queue.queueItems.some((i) => i != null),
-    null,
-    {},
-  );
 
   await expect(
     page.locator("#queueViewport .queue-container .queue-label"),
   ).toHaveCount(1);
-  const state = await queueState(page);
-  expect(state.length).toBe(1);
 });
 
 test("queue length indicator reflects the queued items", async ({ page }) => {
@@ -145,7 +131,6 @@ test("queue length indicator reflects the queued items", async ({ page }) => {
   await unlockField(page);
 
   await page.locator("#queueViewport .queue-container button").first().click();
-  await page.waitForFunction(() => game.time.queue.queueLength() === 1, null);
 
   // One field queued against the fresh-game cap of 3.
   const indicator = page
@@ -166,18 +151,10 @@ test("a queued item from the tech source shows its label", async ({ page }) => {
     .selectOption("tech");
 
   await page.locator("#queueViewport .queue-container button").first().click();
-  await page.waitForFunction(
-    () =>
-      game.time.queue.queueItems.some(
-        (i) => i && i.type === "tech" && i.label === "Agriculture",
-      ),
-    null,
-    {},
-  );
 
-  await expect(
-    page.locator("#queueViewport .queue-container .queue-label"),
-  ).toHaveCount(1);
+  const labels = page.locator("#queueViewport .queue-container .queue-label");
+  await expect(labels).toHaveCount(1);
+  await expect(labels).toContainText("Agriculture");
 });
 
 test("hovering a queued field's label shows its tooltip", async ({ page }) => {
@@ -188,11 +165,6 @@ test("hovering a queued field's label shows its tooltip", async ({ page }) => {
   await unlockField(page);
 
   await page.locator("#queueViewport .queue-container button").first().click();
-  await page.waitForFunction(
-    () => game.time.queue.queueItems.some((i) => i != null),
-    null,
-    {},
-  );
 
   const label = page
     .locator("#queueViewport .queue-container .queue-label")

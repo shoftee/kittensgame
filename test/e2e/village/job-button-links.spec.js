@@ -14,7 +14,6 @@ const {
   expectConfirmDialog,
 } = require("../helpers");
 
-const WOODCUTTER = "woodcutter";
 const WOODCUTTER_BTN = "Woodcutter";
 
 // Village size drives which batch links exist: a link appears only when the
@@ -46,11 +45,7 @@ const assignDropdownLink = (page, label) =>
     .filter({ hasText: label })
     .first();
 
-// Polled rather than read once: job counts settle on the next render, and
-// game.update() consumes a kitten, so an explicit tick would move the number
-// the assertion is about (see job-buttons.spec.js).
-const assignedToWoodcutter = (page) =>
-  page.evaluate((job) => game.village.getJob(job).value, WOODCUTTER);
+const jobButtonTitle = (page) => jobButton(page).locator(".btnTitle");
 
 // The dropdown is display:none until its wrapper is hovered.
 async function openAssignDropdown(page) {
@@ -99,7 +94,7 @@ test.describe("Job button links e2e", () => {
     await openAssignDropdown(page);
     await assignDropdownLink(page, "[+25]").click();
 
-    await expect.poll(() => assignedToWoodcutter(page)).toBe(25);
+    await expect(jobButtonTitle(page)).toHaveText(`${WOODCUTTER_BTN} (25)`);
   });
 
   test("omits a batch link that exceeds the job limit", async ({ page }) => {
@@ -124,7 +119,7 @@ test.describe("Job button links e2e", () => {
 
     await jobButton(page).click({ modifiers: ["Control"] });
 
-    await expect.poll(() => assignedToWoodcutter(page)).toBe(8);
+    await expect(jobButtonTitle(page)).toHaveText(`${WOODCUTTER_BTN} (8)`);
   });
 
   test("shift-clicking assigns every free kitten once confirmed", async ({
@@ -140,7 +135,7 @@ test.describe("Job button links e2e", () => {
     });
     await jobButton(page).click({ modifiers: ["Shift"] });
 
-    expect(await assignedToWoodcutter(page)).toBe(0);
+    await expect(jobButtonTitle(page)).toHaveText(`${WOODCUTTER_BTN} (0)`);
   });
 
   test("the button title counts assigned kittens", async ({ page }) => {

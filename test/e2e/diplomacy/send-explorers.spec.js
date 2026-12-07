@@ -1,6 +1,8 @@
 // E2E: the diplomacy send-explorers button.
 const { test, expect } = require("../fixtures");
-const { tooltipPriceLines } = require("../helpers");
+const { resAmount, tooltipPriceLines } = require("../helpers");
+const { openScienceTab, policiesPanel } = require("../science/helpers");
+const { openWorkshopTab } = require("../workshop/helpers");
 const {
   setupDiplomacyTest,
   openTradeTab,
@@ -59,9 +61,7 @@ test.describe("Diplomacy send explorers button e2e", () => {
       resources: { manpower: 999 },
     });
     await btn.click();
-    expect(await page.evaluate(() => game.resPool.get("manpower").value)).toBe(
-      999,
-    );
+    await expect(resAmount(page, "manpower")).toHaveText("999");
   });
 
   test("tooltip marks the manpower cost unaffordable below the price", async ({
@@ -94,12 +94,7 @@ test.describe("Diplomacy send explorers button e2e", () => {
 
     await btn.click();
 
-    expect(
-      await page.evaluate(() => game.diplomacy.get("nagas").unlocked),
-    ).toBe(true);
-    expect(await page.evaluate(() => game.resPool.get("manpower").value)).toBe(
-      0,
-    );
+    await expect(resAmount(page, "manpower")).toHaveText("0");
     await expect(page.locator("#gameLog")).toContainText(
       "You've found a new civilization!",
     );
@@ -119,9 +114,7 @@ test.describe("Diplomacy send explorers button e2e", () => {
 
     await btn.click();
 
-    expect(await page.evaluate(() => game.resPool.get("manpower").value)).toBe(
-      950,
-    );
+    await expect(resAmount(page, "manpower")).toHaveText("950");
     await expect(page.locator("#gameLog")).toContainText(
       "Your explorers failed to find anyone. *** Maybe there are no more civilizations left? ***",
     );
@@ -140,9 +133,7 @@ test.describe("Diplomacy send explorers button e2e", () => {
 
     await btn.click();
 
-    expect(await page.evaluate(() => game.resPool.get("manpower").value)).toBe(
-      950,
-    );
+    await expect(resAmount(page, "manpower")).toHaveText("950");
     await expect(page.locator("#gameLog")).toContainText(
       "Your explorers failed to find anyone. *** Maybe you are not cultural enough. ***",
     );
@@ -161,9 +152,7 @@ test.describe("Diplomacy send explorers button e2e", () => {
 
     await btn.click();
 
-    expect(await page.evaluate(() => game.resPool.get("manpower").value)).toBe(
-      950,
-    );
+    await expect(resAmount(page, "manpower")).toHaveText("950");
     await expect(page.locator("#gameLog")).toContainText(
       "Your explorers failed to find anyone. *** Maybe you should try to reach other continents. ***",
     );
@@ -182,25 +171,26 @@ test.describe("Diplomacy send explorers button e2e", () => {
 
     await btn.click();
 
-    expect(
-      await page.evaluate(() => game.diplomacy.get("zebras").unlocked),
-    ).toBe(true);
-    expect(
-      await page.evaluate(() => game.workshop.get("caravanserai").unlocked),
-    ).toBe(true);
-    expect(
-      await page.evaluate(
-        () => game.science.getPolicy("zebraRelationsAppeasement").unlocked,
-      ),
-    ).toBe(true);
-    expect(
-      await page.evaluate(
-        () => game.science.getPolicy("zebraRelationsBellicosity").unlocked,
-      ),
-    ).toBe(true);
     await expect(page.locator("#gameLog")).toContainText(
       "You've found a new civilization!",
     );
     await expect(page.locator(".trade-race")).toHaveCount(4);
+    await expect(
+      page.locator(".panelContainer .title", { hasText: "Zebras" }),
+    ).toBeVisible();
+
+    await openWorkshopTab(page);
+    await expect(
+      page.locator(".tabInner.Workshop .btn", { hasText: "Caravanserai" }),
+    ).toBeVisible();
+
+    await openScienceTab(page);
+    for (const policy of ["Appeasement", "Bellicosity"]) {
+      await expect(
+        policiesPanel(page).locator(".btn", {
+          hasText: "Zebra Relations: " + policy,
+        }),
+      ).toBeVisible();
+    }
   });
 });

@@ -103,13 +103,11 @@ test.describe("Loadout buttons e2e", () => {
     await pinLink(page, title).click();
 
     await expect(pinLink(page, title)).toHaveText("[v]");
-    const pinned = await page.evaluate(
-      (t) =>
-        game.village.loadoutController.loadouts.find((l) => l.title === t)
-          .pinned,
-      title,
-    );
-    expect(pinned).toBe(true);
+    await expect(
+      page
+        .locator("#leftColumnViewport .pin-link")
+        .filter({ hasText: `Set loadout ${title}` }),
+    ).toHaveCount(1);
   });
 
   test("saving a loadout stores the current job assignments", async ({
@@ -123,14 +121,8 @@ test.describe("Loadout buttons e2e", () => {
 
     await editRootLink(page, title).click();
 
-    const savedJobs = await page.evaluate((t) => {
-      const loadout = game.village.loadoutController.loadouts.find(
-        (l) => l.title === t,
-      );
-      return loadout.jobs.map((j) => ({ name: j.name, value: j.value }));
-    }, title);
-    const totalAssigned = savedJobs.reduce((sum, j) => sum + j.value, 0);
-    expect(totalAssigned).toBeGreaterThan(0);
+    await loadoutButton(page, title).locator(".btnTitle").hover();
+    await expect(page.locator("#tooltip")).toContainText("Woodcutter: 100%");
   });
 
   test("deleting a loadout removes its button", async ({ page }) => {

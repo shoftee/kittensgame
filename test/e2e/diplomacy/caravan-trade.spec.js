@@ -1,5 +1,12 @@
 const { test, expect } = require("../fixtures");
-const { expectApprox, overrideGameEffects } = require("../helpers");
+const {
+  buildWorkshop,
+  expectResAmountApprox,
+  expectUndoTooltip,
+  overrideGameEffects,
+  resAmount,
+  unlockCraft,
+} = require("../helpers");
 const {
   setupDiplomacyTest,
   openTradeTab,
@@ -51,16 +58,10 @@ test.describe("Diplomacy caravan trade e2e", () => {
 
     await clickCaravanButton(btn);
 
-    const after = await page.evaluate(() => ({
-      gold: game.resPool.get("gold").value,
-      manpower: game.resPool.get("manpower").value,
-      minerals: game.resPool.get("minerals").value,
-      wood: game.resPool.get("wood").value,
-    }));
-    expect(after.gold).toBe(9985);
-    expect(after.manpower).toBe(9950);
-    expect(after.minerals).toBe(9000);
-    expectApprox(after.wood, 475, 0.04);
+    await expect(resAmount(page, "gold")).toHaveText("9.98K");
+    await expect(resAmount(page, "manpower")).toHaveText("9.95K");
+    await expect(resAmount(page, "minerals")).toHaveText("9K");
+    await expectResAmountApprox(page, "wood", 475, 0.04);
     await expect(page.locator("#gameLog")).toContainText(
       "You have sent 1 trade caravan(s)",
     );
@@ -70,27 +71,26 @@ test.describe("Diplomacy caravan trade e2e", () => {
     page,
   }) => {
     const btn = await openCaravanTrade(page, "zebras", {
-      resources: { gold: 10000, manpower: 10000, slab: 10000 },
+      resources: { gold: 10000, manpower: 10000 },
     });
+    await buildWorkshop(page);
+    await unlockCraft(page, "slab");
     await page.evaluate(() => {
+      game.resPool.get("slab").value = 10000;
       game.diplomacy.nonRandomTrades = 1;
       game.diplomacy.nonRandomResetDays = 45;
+      game.render();
     });
 
     await clickCaravanButton(btn);
 
-    const after = await page.evaluate(() => ({
-      gold: game.resPool.get("gold").value,
-      manpower: game.resPool.get("manpower").value,
-      slab: game.resPool.get("slab").value,
-      iron: game.resPool.get("iron").value,
-      nonRandomTrades: game.diplomacy.nonRandomTrades,
-    }));
-    expect(after.gold).toBe(9985);
-    expect(after.manpower).toBe(9950);
-    expect(after.slab).toBe(9950);
-    expect(after.iron).toBe(0);
-    expect(after.nonRandomTrades).toBe(0);
+    await expect(resAmount(page, "gold")).toHaveText("9.98K");
+    await expect(resAmount(page, "manpower")).toHaveText("9.95K");
+    await expect(
+      page.locator(".res-row.craft.resource_slab .resource-value"),
+    ).toHaveText("9.95K");
+    await expect(page.locator(".res-row.resource_iron")).toHaveCount(0);
+    expect(await page.evaluate(() => game.diplomacy.nonRandomTrades)).toBe(0);
     await expect(page.locator("#gameLog")).toContainText(
       "Zebras hate you for no reason",
     );
@@ -104,8 +104,7 @@ test.describe("Diplomacy caravan trade e2e", () => {
 
     await clickCaravanButton(btn);
 
-    const wood = await page.evaluate(() => game.resPool.get("wood").value);
-    expectApprox(wood, 593.75, 0.04);
+    await expectResAmountApprox(page, "wood", 593.75, 0.04);
     await expect(page.locator("#gameLog")).toContainText(
       "Lizards think your kittens are adorable",
     );
@@ -124,28 +123,13 @@ test.describe("Diplomacy caravan trade e2e", () => {
     });
 
     await clickCaravanButton(btn);
-    expect(
-      await page.evaluate(() => game.undoChange.events[0].description),
-    ).toBe("Undo trade x1 with the Lizards.");
-
-    await page.locator("#undoBtn").hover();
-    await expect(page.locator("#tooltip")).toHaveText(
-      "Undo trade x1 with the Lizards.",
-    );
+    await expectUndoTooltip(page, "Undo trade x1 with the Lizards.");
 
     await page.locator("#undoBtn").click();
 
-    const after = await page.evaluate(() => ({
-      gold: game.resPool.get("gold").value,
-      manpower: game.resPool.get("manpower").value,
-      minerals: game.resPool.get("minerals").value,
-      wood: game.resPool.get("wood").value,
-    }));
-    expect(after).toEqual({
-      gold: 10000,
-      manpower: 10000,
-      minerals: 10000,
-      wood: 0,
-    });
+    await expect(resAmount(page, "gold")).toHaveText("10K");
+    await expect(resAmount(page, "manpower")).toHaveText("10K");
+    await expect(resAmount(page, "minerals")).toHaveText("10K");
+    await expect(resAmount(page, "wood")).toHaveText("0");
   });
 });

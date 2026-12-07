@@ -167,6 +167,12 @@ const zigguratPanel = (page) =>
     .locator(".tabInner.Religion .panelContainer")
     .filter({ has: page.locator(".title", { hasText: ZIGGURATS }) });
 
+function worshipSpan(page) {
+  return orderOfTheSunPanel(page)
+    .locator("span")
+    .filter({ hasText: /^Worship:/ });
+}
+
 function panelButton(page, panel, name) {
   return panel(page).locator(".btn.modern").filter({ hasText: name });
 }
@@ -187,6 +193,8 @@ const pactDeficitText = (page) => pactsPanel(page).locator("#pactsTextDeficit");
 
 const resourceAmount = (page, name) =>
   page.locator(`.res-row.resource_${name} .resAmount`);
+
+const sorrowIcon = (page) => page.locator("#headerToolbar .toolbarIcon.sorrow");
 
 const undoButton = (page) => page.locator("#undoBtn");
 
@@ -266,6 +274,8 @@ module.exports = {
   orderOfTheSunPanel,
   zigguratPanel,
   panelButton,
+  worshipSpan,
+  sorrowIcon,
   PACT_IDS,
   PACT_LABELS,
   PAY_THE_DEBT,

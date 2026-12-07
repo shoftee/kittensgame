@@ -1,5 +1,6 @@
 const { test, expect } = require("../fixtures");
 const { setupBuildingsTest } = require("./helpers");
+const { expectUndoTooltip, resAmount } = require("../helpers");
 
 const hutButton = (page) =>
   page.locator(".bldGroupContainer .btn").filter({ hasText: /^Hut/ }).first();
@@ -24,31 +25,13 @@ test.describe("Building undo e2e", () => {
 
     await hutButton(page).click();
 
-    const afterBuild = await page.evaluate(() => ({
-      val: game.bld.get("hut").val,
-      wood: game.resPool.get("wood").value,
-      undoEvent: game.undoChange.events[0].description,
-    }));
-    expect(afterBuild).toEqual({
-      val: 1,
-      wood: 25,
-      undoEvent: "Undo building 1x Hut.",
-    });
-
-    await page.locator("#undoBtn").hover();
-    await expect(page.locator("#tooltip")).toHaveText("Undo building 1x Hut.");
+    await expect(hutButton(page).locator(".btnTitle .amt")).toHaveText("(1)");
+    await expect(resAmount(page, "wood")).toHaveText("25");
+    await expectUndoTooltip(page, "Undo building 1x Hut.");
     await page.locator("#undoBtn").click();
 
-    const afterUndo = await page.evaluate(() => ({
-      val: game.bld.get("hut").val,
-      wood: game.resPool.get("wood").value,
-      pendingUndo: game.undoChange,
-    }));
-    expect(afterUndo).toEqual({
-      val: 0,
-      wood: 30,
-      pendingUndo: null,
-    });
+    await expect(hutButton(page).locator(".btnTitle .amt")).toHaveCount(0);
+    await expect(resAmount(page, "wood")).toHaveText("30");
     await expect(page.locator("#undoBtn")).toBeHidden();
   });
 
@@ -67,28 +50,14 @@ test.describe("Building undo e2e", () => {
     await hutButton(page).click();
     await hutSellLink(page).click();
 
-    const afterSell = await page.evaluate(() => ({
-      val: game.bld.get("hut").val,
-      wood: game.resPool.get("wood").value,
-      undoEvent: game.undoChange.events[0].description,
-    }));
-    expect(afterSell).toEqual({
-      val: 1,
-      wood: 18.75,
-      undoEvent: "Undo selling 1x Hut.",
-    });
+    await expect(hutButton(page).locator(".btnTitle .amt")).toHaveText("(1)");
+    await expect(resAmount(page, "wood")).toHaveText("18.75");
+    await expectUndoTooltip(page, "Undo selling 1x Hut.");
 
     await page.locator("#undoBtn").click();
 
-    const afterUndo = await page.evaluate(() => ({
-      val: game.bld.get("hut").val,
-      wood: game.resPool.get("wood").value,
-      pendingUndo: game.undoChange,
-    }));
-    expect(afterUndo).toEqual({
-      val: 2,
-      wood: 12.5,
-      pendingUndo: null,
-    });
+    await expect(hutButton(page).locator(".btnTitle .amt")).toHaveText("(2)");
+    await expect(resAmount(page, "wood")).toHaveText("12.50");
+    await expect(page.locator("#undoBtn")).toBeHidden();
   });
 });

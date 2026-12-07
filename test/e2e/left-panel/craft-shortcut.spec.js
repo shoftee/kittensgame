@@ -3,7 +3,7 @@
 // test/integration/w-craft-shortcut.test.js; what needs a real browser here is the
 // shared #tooltip hover wiring and the end-to-end craft transaction.
 const { test, expect } = require("../fixtures");
-const { loadGame, setupCraft, tick } = require("../helpers");
+const { loadGame, resAmount, setupCraft, tick } = require("../helpers");
 
 // Grant catnip so the craft shortcuts are affordable (wood costs 100 catnip).
 async function grantCatnip(page) {
@@ -33,23 +33,14 @@ test("clicking the 1% craft shortcut crafts a fraction of all", async ({
   const woodRow = page.locator(".res-row.craft.resource_wood").first();
   await expect(woodRow).toBeVisible();
 
-  const before = await page.evaluate(() => ({
-    wood: game.resPool.get("wood").value,
-    catnip: game.resPool.get("catnip").value,
-  }));
+  await expect(woodRow.locator(".resource-value")).toHaveText("0");
+  await expect(resAmount(page, "catnip")).toHaveText("100K");
+
   await woodRow.locator(".craft-link.craft-1pc").click();
-  await page.waitForFunction((prev) => {
-    const w = game.resPool.get("wood").value;
-    return w > prev;
-  }, before.wood);
-  const after = await page.evaluate(() => ({
-    wood: game.resPool.get("wood").value,
-    catnip: game.resPool.get("catnip").value,
-  }));
 
   // 1% of allCount (1000) = 10 wood; cost 1000 catnip.
-  expect(after.wood).toBe(before.wood + 10);
-  expect(after.catnip).toBe(before.catnip - 1000);
+  await expect(woodRow.locator(".resource-value")).toHaveText("10");
+  await expect(resAmount(page, "catnip")).toHaveText("99K");
 });
 
 test("craft shortcut tooltip shows the recipe price rows", async ({ page }) => {

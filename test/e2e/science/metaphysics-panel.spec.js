@@ -5,7 +5,7 @@ const {
   metaphysicsPanel,
   panelBtn,
 } = require("./helpers");
-const { expectConfirmDialog } = require("../helpers");
+const { expectConfirmDialog, resAmount } = require("../helpers");
 
 const TURN_OFF_HG_BTN = "Turn off HG";
 const TURN_OFF_HG_CONFIRM_MSG =
@@ -48,6 +48,7 @@ test.describe("Science metaphysics panel", () => {
     await page.evaluate(() => {
       game.science.get("metaphysics").researched = true;
       game.resPool.get("paragon").value = 50;
+      game.resPool.get("paragon").unlocked = true;
     });
     await openScienceTab(page);
 
@@ -56,15 +57,8 @@ test.describe("Science metaphysics panel", () => {
 
     await chronomancy.click();
 
-    expect(
-      await page.evaluate(
-        () => game.prestige.getPerk("chronomancy").researched,
-      ),
-    ).toBe(true);
-    expect(await page.evaluate(() => game.resPool.get("paragon").value)).toBe(
-      25,
-    );
     await expect(chronomancy).toContainText("(Complete)");
+    await expect(resAmount(page, "paragon")).toHaveText("25");
   });
 
   test("metaphysics panel appears once any perk is researched", async ({

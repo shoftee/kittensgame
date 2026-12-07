@@ -1,6 +1,6 @@
 const { test, expect } = require("../fixtures");
 const { setupBuildingsTest } = require("./helpers");
-const { expectLogMessage } = require("../helpers");
+const { expectLogMessage, resAmount } = require("../helpers");
 
 const hutButton = (page) =>
   page.locator(".bldGroupContainer .btn").filter({ hasText: /^Hut/ }).first();
@@ -42,13 +42,9 @@ test.describe("Building batch buttons e2e", () => {
     await populateVillage(page, 4);
     await hutButton(page).click({ modifiers: ["Control"] });
 
-    const result = await page.evaluate(() => ({
-      huts: game.bld.get("hut").val,
-      wood: game.resPool.get("wood").value,
-    }));
-    expect(result.huts).toBe(4);
+    await expect(hutButton(page).locator(".btnTitle .amt")).toHaveText("(4)");
     await expectLogMessage(page, "Hut x4 constructed.");
-    expect(result.wood).toBeCloseTo(873.125, 6);
+    await expect(resAmount(page, "wood")).toHaveText("873.13");
   });
 
   test("shift click builds every hut the wallet can afford", async ({
@@ -60,13 +56,8 @@ test.describe("Building batch buttons e2e", () => {
 
     await hutButton(page).click({ modifiers: ["Shift"] });
 
-    const result = await page.evaluate(() => ({
-      huts: game.bld.get("hut").val,
-      wood: game.resPool.get("wood").value,
-    }));
-    expect(result.huts).toBe(6);
+    await expect(hutButton(page).locator(".btnTitle .amt")).toHaveText("(6)");
     await expectLogMessage(page, "Hut x6 constructed.");
-    expect(result.wood).toBe(189.53125);
-    expect(result.wood).toBeGreaterThan(0);
+    await expect(resAmount(page, "wood")).toHaveText("189.53");
   });
 });

@@ -2,7 +2,7 @@
 // click both go through SacrificeUnicornBtnController, so this covers the
 // controller's getCanAfford/transform wiring as well as the link itself.
 const { test, expect } = require("../fixtures");
-const { loadGame } = require("../helpers");
+const { expectLogMessage, loadGame, resAmount } = require("../helpers");
 
 const fastSacrifice = (page) => page.locator("#fastSacrificeContainer a");
 
@@ -16,6 +16,7 @@ async function unlockSacrifice(page) {
     ziggurat.on = 4;
     ziggurat.val = 4;
     game.resPool.addResEvent("unicorns", 25000);
+    game.resPool.get("unicorns").unlocked = true;
     game.opts.noConfirm = true;
     game.render();
   });
@@ -39,25 +40,16 @@ test.describe("Left panel fast sacrifice", () => {
     await expect(fastSacrifice(page)).toHaveText(/10\s+times/);
   });
 
-  test("sacrifices every affordable batch and credits the stat", async ({
-    page,
-  }) => {
-    const tearsBefore = await page.evaluate(
-      () => game.resPool.get("tears").value,
-    );
-
+  test("sacrifices every affordable batch for tears", async ({ page }) => {
     await fastSacrifice(page).click();
 
-    const after = await page.evaluate(() => ({
-      unicorns: game.resPool.get("unicorns").value,
-      tears: game.resPool.get("tears").value,
-      sacrificed: game.stats.getStat("unicornsSacrificed").val,
-    }));
-
-    expect(after.unicorns).toBe(25000 - 10 * 2500);
     // 10 sacrifices x 4 tears each
-    expect(after.tears).toBeCloseTo(tearsBefore + 40);
-    expect(after.sacrificed).toBe(10 * 2500);
+    await expectLogMessage(
+      page,
+      "25K unicorns have been sacrificed. You've got 40 unicorn tears!",
+    );
+    await expect(resAmount(page, "unicorns")).toHaveText("0");
+    await expect(resAmount(page, "tears")).toHaveText("40");
   });
 
   test("does not navigate away from the page", async ({ page }) => {

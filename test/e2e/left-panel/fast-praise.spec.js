@@ -1,5 +1,5 @@
 const { test, expect } = require("../fixtures");
-const { loadGame } = require("../helpers");
+const { expectUndoTooltip, loadGame, resAmount } = require("../helpers");
 
 const praise = (page) => page.locator("#fastPraiseContainer a");
 
@@ -33,21 +33,10 @@ test.describe("Left panel fast praise", () => {
   test("converts the faith resource into worship", async ({ page }) => {
     await openPraise(page);
 
-    const before = await page.evaluate(() => ({
-      faith: game.religion.faith,
-      res: game.resPool.get("faith").value,
-    }));
-
     await praise(page).click();
 
-    const after = await page.evaluate(() => ({
-      faith: game.religion.faith,
-      res: game.resPool.get("faith").value,
-    }));
-
-    expect(after.res).toBeLessThan(0.01);
-    expect(after.faith).toBeGreaterThan(before.faith);
-    expect(after.faith).toBeGreaterThan(before.res);
+    await expect(resAmount(page, "faith")).toHaveText("0.00(...)");
+    await expectUndoTooltip(page, "Un-praise the sun for 100 worship.");
   });
 
   test("is not offered in read-only mode", async ({ page }) => {

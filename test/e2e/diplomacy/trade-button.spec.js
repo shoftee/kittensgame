@@ -1,6 +1,10 @@
 // E2E: the diplomacy trade button.
 const { test, expect } = require("../fixtures");
-const { expectApprox, tooltipPriceLines } = require("../helpers");
+const {
+  expectResAmountApprox,
+  resAmount,
+  tooltipPriceLines,
+} = require("../helpers");
 const {
   setupDiplomacyTest,
   openTradeTab,
@@ -34,27 +38,19 @@ test.describe("Diplomacy trade button e2e", () => {
   test("clicking 'all' link trades the maximum amount", async ({ page }) => {
     const btn = await openTradeForLizards(page, LIZARD_RESOURCES_MAX);
     const links = btn.locator("a");
-    const woodBefore = await page.evaluate(() => {
-      const wood = game.resPool.get("wood");
-      return { value: wood.value, maxValue: wood.maxValue };
-    });
+    await expect(resAmount(page, "wood")).toHaveText("0");
     await links.nth(0).click();
-    await page.waitForTimeout(200);
-    const woodAfter = await page.evaluate(() => game.resPool.get("wood").value);
-    expect(woodAfter).toBeGreaterThan(woodBefore.value);
+
+    await expect(resAmount(page, "wood")).not.toHaveText("0");
   });
 
   test("clicking 'half' link trades half the maximum", async ({ page }) => {
     const btn = await openTradeForLizards(page, LIZARD_RESOURCES_MAX);
     const links = btn.locator("a");
-    const woodBefore = await page.evaluate(() => {
-      const wood = game.resPool.get("wood");
-      return { value: wood.value, maxValue: wood.maxValue };
-    });
+    await expect(resAmount(page, "wood")).toHaveText("0");
     await links.nth(1).click();
-    await page.waitForTimeout(200);
-    const woodAfter = await page.evaluate(() => game.resPool.get("wood").value);
-    expect(woodAfter).toBeGreaterThan(woodBefore.value);
+
+    await expect(resAmount(page, "wood")).not.toHaveText("0");
   });
 
   test("clicking 'fifth' link trades a fifth of the maximum", async ({
@@ -62,14 +58,10 @@ test.describe("Diplomacy trade button e2e", () => {
   }) => {
     const btn = await openTradeForLizards(page, LIZARD_RESOURCES_MAX);
     const links = btn.locator("a");
-    const woodBefore = await page.evaluate(() => {
-      const wood = game.resPool.get("wood");
-      return { value: wood.value, maxValue: wood.maxValue };
-    });
+    await expect(resAmount(page, "wood")).toHaveText("0");
     await links.nth(2).click();
-    await page.waitForTimeout(200);
-    const woodAfter = await page.evaluate(() => game.resPool.get("wood").value);
-    expect(woodAfter).toBeGreaterThan(woodBefore.value);
+
+    await expect(resAmount(page, "wood")).not.toHaveText("0");
   });
 
   test.describe("trade button amount links", () => {
@@ -127,24 +119,19 @@ test.describe("Diplomacy trade button e2e", () => {
     test(`'${link}' link trades ${trades} caravans (~${expected} wood)`, async ({
       page,
     }) => {
-      await openTradeForLizards(page, {
+      const btn = await openTradeForLizards(page, {
         ...LIZARD_RESOURCES_MAX,
-        maxValues: { wood: 100000 },
+        maxValues: {
+          wood: 100000,
+          gold: 10000,
+          manpower: 10000,
+          minerals: 100000,
+        },
       });
 
-      const wood = await page.evaluate((linkIndex) => {
-        const links = document.querySelectorAll(".trade-race .right .trade a");
-        const wood = game.resPool.get("wood");
-        wood.value = 0;
-        game.resPool.get("gold").value = 10000;
-        game.resPool.get("manpower").value = 10000;
-        game.resPool.get("minerals").value = 100000;
-        game.diplomacyTab.update();
-        links[linkIndex].click();
-        return wood.value;
-      }, index);
+      await btn.locator("a").nth(index).click();
 
-      expectApprox(wood, expected, 0.1);
+      await expectResAmountApprox(page, "wood", expected, 0.1);
     });
   }
 

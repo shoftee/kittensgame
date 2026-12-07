@@ -7,6 +7,7 @@ const {
   refineLinks,
   setStores,
   defaultAndCtrlBatchCases,
+  sorrowIcon,
 } = require("./helpers");
 const { overrideGameEffects } = require("../helpers");
 
@@ -45,10 +46,7 @@ test.describe("Refine Tears button", () => {
     await expect(links.nth(0)).toBeVisible();
     await links.nth(0).click();
 
-    const sorrowAfter = await page.evaluate(
-      () => game.resPool.get("sorrow").value,
-    );
-    expect(sorrowAfter).toBe(100);
+    await expect(sorrowIcon(page)).toHaveText("BLS: 100%");
   });
 
   for (const batchCase of defaultAndCtrlBatchCases("refines by button click")) {
@@ -58,8 +56,8 @@ test.describe("Refine Tears button", () => {
         game.render();
       });
       await batchCase.click(refineTearsButton(page));
-      expect(await page.evaluate(() => game.resPool.get("sorrow").value)).toBe(
-        await batchCase.expected(page),
+      await expect(sorrowIcon(page)).toHaveText(
+        `BLS: ${await batchCase.expected(page)}%`,
       );
     });
   }
@@ -71,11 +69,8 @@ test.describe("Refine Tears button", () => {
       tearsValue: 100000,
     });
 
-    const sorrow = await page.evaluate(() => {
-      const s = game.resPool.get("sorrow");
-      return { value: s.value, max: s.maxValue };
-    });
-    expect(sorrow).toEqual({ value: 1000, max: 1000 });
+    await expect(sorrowIcon(page)).toHaveText("BLS: 1000%");
+    await expect(sorrowIcon(page)).toHaveClass(/\bmax\b/);
 
     await expect(refineTearsButton(page)).toBeVisible();
     for (const link of await refineLinks(page).all()) {

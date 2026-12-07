@@ -7,7 +7,12 @@ const {
   expectConfirmDialog,
   unlockVillageTab,
 } = require("../helpers");
-const { addKittens, openVillageTab, villagePanel } = require("./helpers");
+const {
+  addKittens,
+  jobTitle,
+  openVillageTab,
+  villagePanel,
+} = require("./helpers");
 
 const jobsPanel = (page) => villagePanel(page, "Jobs");
 const freeKittensLabel = (page) =>
@@ -47,12 +52,8 @@ test.describe("Jobs panel e2e", () => {
     expectConfirmDialog(page, "Are you sure?");
     await clearButton(page).click();
 
-    await expect
-      .poll(() => page.evaluate(() => game.village.getJob("woodcutter").value))
-      .toBe(0);
-    expect(await page.evaluate(() => game.village.getJob("farmer").value)).toBe(
-      0,
-    );
+    await expect(jobTitle(page, "Woodcutter")).toHaveText("Woodcutter (0)");
+    await expect(jobTitle(page, "Farmer")).toHaveText("Farmer (0)");
   });
 
   test("Clear skips the dialog when confirmations are disabled", async ({
@@ -67,9 +68,7 @@ test.describe("Jobs panel e2e", () => {
 
     await clearButton(page).click();
 
-    await expect
-      .poll(() => page.evaluate(() => game.village.getJob("woodcutter").value))
-      .toBe(0);
+    await expect(jobTitle(page, "Woodcutter")).toHaveText("Woodcutter (0)");
   });
 
   test("hidden in Iron Will while the settlement has no kittens", async ({

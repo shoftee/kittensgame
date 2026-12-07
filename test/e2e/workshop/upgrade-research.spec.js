@@ -6,6 +6,7 @@ const {
   craftButton,
   panelByTitle,
 } = require("./helpers");
+const { resAmount } = require("../helpers");
 
 const mineralHoes = (page) => craftButton(page, "Mineral Hoes");
 const ironHoes = (page) => craftButton(page, "Iron Hoes");
@@ -23,6 +24,8 @@ test.describe("Workshop upgrades", () => {
     await page.evaluate(() => {
       game.resPool.get("minerals").value = 275;
       game.resPool.get("science").value = 100;
+      game.resPool.get("minerals").unlocked = true;
+      game.resPool.get("science").unlocked = true;
       game.render();
     });
 
@@ -34,16 +37,8 @@ test.describe("Workshop upgrades", () => {
     await expect(button).toContainText("(Complete)");
     await expect(button).toHaveClass(/disabled/);
 
-    const after = await page.evaluate(() => ({
-      researched: game.workshop.get("mineralHoes").researched,
-      minerals: game.resPool.get("minerals").value,
-      science: game.resPool.get("science").value,
-    }));
-    expect(after).toEqual({
-      researched: true,
-      minerals: 0,
-      science: 0,
-    });
+    await expect(resAmount(page, "minerals")).toHaveText("0");
+    await expect(resAmount(page, "science")).toHaveText("0");
 
     await page.evaluate(() => game.updateCaches());
     expect(
@@ -55,15 +50,16 @@ test.describe("Workshop upgrades", () => {
     await page.evaluate(() => {
       game.resPool.get("minerals").value = 275;
       game.resPool.get("science").value = 200;
+      game.resPool.get("science").unlocked = true;
       game.workshop.get("mineralHoes").researched = true;
       game.render();
     });
 
+    await expect(mineralHoes(page)).toHaveClass(/disabled/);
     await mineralHoes(page).click();
 
-    expect(await page.evaluate(() => game.resPool.get("science").value)).toBe(
-      200,
-    );
+    await expect(mineralHoes(page)).toContainText("(Complete)");
+    await expect(resAmount(page, "science")).toHaveText("200");
   });
 
   test("researching an upgrade unlocks its dependent upgrade", async ({
@@ -80,9 +76,6 @@ test.describe("Workshop upgrades", () => {
     await mineralHoes(page).click();
 
     await expect(ironHoes(page)).toBeVisible();
-    expect(
-      await page.evaluate(() => game.workshop.get("ironHoes").unlocked),
-    ).toBe(true);
   });
 
   test("hide researched upgrades toggle filters researched upgrades", async ({

@@ -3,8 +3,13 @@
 // leader and the register upgrade (canHaveLeaderOrPromote), and both hide
 // under the anarchy challenge.
 const { test, expect } = require("../fixtures");
-const { loadGame, tick } = require("../helpers");
-const { addKittens, openVillageTab } = require("./helpers");
+const { loadGame, tick, resAmount } = require("../helpers");
+const {
+  addKittens,
+  jobTitle,
+  openVillageTab,
+  villagePanel,
+} = require("./helpers");
 
 const manageButton = (page) =>
   page
@@ -78,14 +83,17 @@ test.describe("Leader actions e2e", () => {
     await page.evaluate(() => {
       game.village.leader.exp = 1000;
       game.resPool.get("gold").value = 100;
+      game.resPool.get("gold").unlocked = true;
+      game.science.get("civil").researched = true;
+      game.render();
     });
 
     await promoteButton(page).click();
 
-    await expect
-      .poll(() => page.evaluate(() => game.village.leader.rank))
-      .toBe(1);
-    expect(await page.evaluate(() => game.resPool.get("gold").value)).toBe(75);
+    await expect(
+      villagePanel(page, "Census").locator(".currentGovernment"),
+    ).toContainText("[rank 1]");
+    await expect(resAmount(page, "gold")).toHaveText("75");
   });
 
   test("Manage Jobs keeps every job assignment in place", async ({ page }) => {
@@ -98,11 +106,7 @@ test.describe("Leader actions e2e", () => {
 
     await manageButton(page).click();
 
-    await expect
-      .poll(() => page.evaluate(() => game.village.getJob("woodcutter").value))
-      .toBe(2);
-    expect(await page.evaluate(() => game.village.getJob("farmer").value)).toBe(
-      1,
-    );
+    await expect(jobTitle(page, "Woodcutter")).toHaveText("Woodcutter (2)");
+    await expect(jobTitle(page, "Farmer")).toHaveText("Farmer (1)");
   });
 });

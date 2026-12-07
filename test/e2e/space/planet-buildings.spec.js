@@ -1,5 +1,10 @@
 const { test, expect } = require("../fixtures");
-const { loadGame, overrideGameEffects } = require("../helpers");
+const {
+  loadGame,
+  overrideGameEffects,
+  resAmount,
+  expectUndoTooltip,
+} = require("../helpers");
 const { openSpaceTab } = require("./helpers");
 
 const CATH_BUILDING_LABELS = ["Space Elevator", "Satellite", "Space St."];
@@ -60,6 +65,9 @@ async function seedWallet(page) {
     game.resPool.get("titanium").value = 7000;
     game.resPool.get("unobtainium").value = 100;
     game.resPool.get("science").value = 80000;
+    for (const name of ["titanium", "unobtainium", "science"]) {
+      game.resPool.get(name).unlocked = true;
+    }
   });
 }
 
@@ -129,20 +137,9 @@ test.describe("Space planet buildings e2e", () => {
     });
     await elevator.click();
 
-    const afterBuild = await page.evaluate(() => ({
-      val: game.space.getBuilding("spaceElevator").val,
-      titanium: game.resPool.get("titanium").value,
-      unobtainium: game.resPool.get("unobtainium").value,
-      science: game.resPool.get("science").value,
-      undoEvent: game.undoChange.events[0].description,
-    }));
-    expect(afterBuild).toEqual({
-      val: 1,
-      titanium: 1000,
-      unobtainium: 50,
-      science: 5000,
-      undoEvent: "Undo building 1x Space Elevator.",
-    });
+    await expect(resAmount(page, "titanium")).toHaveText("1000");
+    await expect(resAmount(page, "unobtainium")).toHaveText("50");
+    await expect(resAmount(page, "science")).toHaveText("5000");
 
     await expect(elevator.locator(".btnTitle .label-content")).toHaveText(
       "Space Elevator",
@@ -159,18 +156,10 @@ test.describe("Space planet buildings e2e", () => {
 
     await page.locator("#undoBtn").click();
 
-    const afterUndo = await page.evaluate(() => ({
-      val: game.space.getBuilding("spaceElevator").val,
-      titanium: game.resPool.get("titanium").value,
-      unobtainium: game.resPool.get("unobtainium").value,
-      science: game.resPool.get("science").value,
-    }));
-    expect(afterUndo).toEqual({
-      val: 0,
-      titanium: 7000,
-      unobtainium: 100,
-      science: 80000,
-    });
+    await expect(elevator.locator(".btnTitle .amt")).toHaveCount(0);
+    await expect(resAmount(page, "titanium")).toHaveText("7000");
+    await expect(resAmount(page, "unobtainium")).toHaveText("100");
+    await expect(resAmount(page, "science")).toHaveText("80K");
     await expect(page.locator("#undoBtn")).toBeHidden();
   });
 
@@ -191,20 +180,11 @@ test.describe("Space planet buildings e2e", () => {
 
     await sellLink.click();
 
-    const afterSell = await page.evaluate(() => ({
-      val: game.space.getBuilding("spaceElevator").val,
-      titanium: game.resPool.get("titanium").value,
-      unobtainium: game.resPool.get("unobtainium").value,
-      science: game.resPool.get("science").value,
-      undoEvent: game.undoChange.events[0].description,
-    }));
-    expect(afterSell).toEqual({
-      val: 0,
-      titanium: 4000,
-      unobtainium: 75,
-      science: 42500,
-      undoEvent: "Undo selling 1x Space Elevator.",
-    });
+    await expect(elevator.locator(".btnTitle .amt")).toHaveCount(0);
+    await expect(resAmount(page, "titanium")).toHaveText("4000");
+    await expect(resAmount(page, "unobtainium")).toHaveText("75");
+    await expect(resAmount(page, "science")).toHaveText("42.50K");
+    await expectUndoTooltip(page, "Undo selling 1x Space Elevator.");
   });
 
   test("togglable space buildings render +/- links that adjust the active count", async ({

@@ -27,8 +27,6 @@ async function activateAchievementsTab(page) {
   await expect(achTabBtn).toBeVisible();
   await achTabBtn.click();
   await expect(achTabBtn).toHaveClass(/activeTab/);
-  const activeTabId = await page.evaluate(() => game.ui.activeTabId);
-  expect(activeTabId).toBe("Achievements");
   return achTabBtn;
 }
 

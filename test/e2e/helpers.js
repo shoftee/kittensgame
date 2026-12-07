@@ -145,13 +145,14 @@ function expectConfirmDialog(page, expectedMessage, { accept = true } = {}) {
 }
 
 // Assert that a message with the exact given text shows up in the game log.
-// Polls game.console.messages, so it auto-waits for the re-render that
-// delivers the message instead of guessing a fixed offset from the end.
 function expectLogMessage(page, expectedText) {
   const { expect } = require("@playwright/test");
-  return expect
-    .poll(() => page.evaluate(() => game.console.messages.map((m) => m.text)))
-    .toContain(expectedText);
+  return expect(
+    page
+      .locator("#gameLog .msg")
+      .filter({ hasText: new RegExp(`^${RegExp.escape(expectedText)}$`) })
+      .first(),
+  ).toBeVisible();
 }
 
 // Unlock arbitrary tabs by tabId (case-insensitive, see GamePage.getTab) and
@@ -196,6 +197,30 @@ function tick() {
 }
 
 const tooltipInner = (page) => page.locator("#tooltip .tooltip-inner");
+
+const resAmount = (page, name) =>
+  page.locator(`.res-row.resource_${name} .resAmount`);
+
+const DISPLAY_SUFFIXES = { K: 1e3, M: 1e6, G: 1e9 };
+
+async function expectResAmountApprox(page, name, expected, tolerance) {
+  const { expect } = require("@playwright/test");
+  await expect(async () => {
+    const text = await resAmount(page, name).textContent();
+    const [, number, suffix] = text.match(/^([\d.]+)([KMG]?)$/);
+    expectApprox(
+      Number(number) * (DISPLAY_SUFFIXES[suffix] ?? 1),
+      expected,
+      tolerance,
+    );
+  }).toPass();
+}
+
+async function expectUndoTooltip(page, text) {
+  const { expect } = require("@playwright/test");
+  await page.locator("#undoBtn").hover();
+  await expect(page.locator("#tooltip")).toHaveText(text);
+}
 
 async function tooltipPriceLines(page) {
   return page.locator("#tooltip .price-block").evaluateAll((blocks) =>
@@ -249,5 +274,8 @@ module.exports = {
   overrideGameEffects,
   tick,
   tooltipInner,
+  resAmount,
+  expectResAmountApprox,
+  expectUndoTooltip,
   tooltipPriceLines,
 };

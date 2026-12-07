@@ -2,7 +2,8 @@
 // WPins renders a Trade collapsible panel whose pin-links appear when a race
 // is pinned. Tests pin/unpin a race via the game API first.
 const { test, expect } = require("../fixtures");
-const { loadGame } = require("../helpers");
+const { loadGame, resAmount } = require("../helpers");
+const { jobTitle, openVillageTab } = require("../village/helpers");
 
 const tradeCollapse = (page) =>
   page.locator(".left .link.collapse[title='Trade']").first();
@@ -18,15 +19,6 @@ const loadoutPin = (page, title) =>
     .locator("a");
 
 // Read the pool values of a race's buy/sell resources.
-const readTradeRes = (page, buy, sell) =>
-  page.evaluate(
-    ([b, s]) => ({
-      buy: game.resPool.get(b).value,
-      sell: game.resPool.get(s).value,
-    }),
-    [buy, sell],
-  );
-
 // Pin the first tradeable race (or unpin all) and return its title.
 async function setPinnedRace(page, raceIdx, pinned) {
   const title = await page.evaluate(
@@ -141,16 +133,16 @@ test.describe("pinned races", () => {
         title: race.title,
         buy: race.buys[0].name,
         sell: race.sells[0].name,
-        buyValue: game.resPool.get(race.buys[0].name).value,
-        sellValue: game.resPool.get(race.sells[0].name).value,
       };
     });
+    await expect(resAmount(page, before.sell)).toHaveText("0");
+    await expect(resAmount(page, before.buy)).not.toHaveText("0");
+    const buyText = await resAmount(page, before.buy).textContent();
 
     await tradePin(page, before.title).click();
 
-    const after = await readTradeRes(page, before.buy, before.sell);
-    expect(after.buy).toBeLessThan(before.buyValue);
-    expect(after.sell).toBeGreaterThan(before.sellValue);
+    await expect(resAmount(page, before.buy)).not.toHaveText(buyText);
+    await expect(resAmount(page, before.sell)).not.toHaveText("0");
   });
 });
 
@@ -195,6 +187,7 @@ test.describe("pinned loadouts", () => {
 
     // Give the village a leader and a job assignment to observe being cleared.
     await page.evaluate(() => {
+      game.resPool.get("catnip").value = 1000000;
       game.village.sim.addKitten();
       const kitten = game.village.sim.kittens[0];
       game.village.sim.assignJob("farmer", 1);
@@ -204,11 +197,8 @@ test.describe("pinned loadouts", () => {
 
     await loadoutPin(page, "Set loadout Empty Setup").click();
 
-    const state = await page.evaluate(() => ({
-      leaderGone: game.village.leader === null,
-      farmers: game.village.getJob("farmer").value,
-    }));
-    expect(state.leaderGone).toBe(true);
-    expect(state.farmers).toBe(0);
+    expect(await page.evaluate(() => game.village.leader)).toBe(null);
+    await openVillageTab(page);
+    await expect(jobTitle(page, "Farmer")).toHaveText("Farmer (0)");
   });
 });

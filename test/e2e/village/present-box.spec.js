@@ -2,7 +2,7 @@
 // It appears only when an elder box is held outside the Eldermass season;
 // clicking asks for confirmation, then redeems the gift.
 const { test, expect } = require("../fixtures");
-const { loadGame, expectConfirmDialog } = require("../helpers");
+const { loadGame, expectConfirmDialog, resAmount } = require("../helpers");
 const { addKittens, openVillageTab } = require("./helpers");
 
 const UNWRAP_BTN = "Unwrap present box";
@@ -57,6 +57,8 @@ test.describe("Present box e2e", () => {
   test("unwrapping after confirmation redeems the gift", async ({ page }) => {
     await page.evaluate(() => {
       game.resPool.get("elderBox").value = 1;
+      game.resPool.get("elderBox").unlocked = true;
+      game.resPool.get("wrappingPaper").unlocked = true;
     });
     await addKittens(page, 5);
     await openVillageTab(page);
@@ -64,11 +66,7 @@ test.describe("Present box e2e", () => {
     expectConfirmDialog(page, UNWRAP_CONFIRM);
     await unwrapButton(page).click();
 
-    await expect
-      .poll(() => page.evaluate(() => game.resPool.get("elderBox").value))
-      .toBe(0);
-    expect(
-      await page.evaluate(() => game.resPool.get("wrappingPaper").value),
-    ).toBe(1);
+    await expect(resAmount(page, "elderBox")).toHaveText("0");
+    await expect(resAmount(page, "wrappingPaper")).toHaveText("1");
   });
 });

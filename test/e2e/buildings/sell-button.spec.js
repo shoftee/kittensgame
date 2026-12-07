@@ -3,7 +3,12 @@
 // btn.sell.minor) that calls controller.sell -> sellInternal: decrements
 // metadata.val, refunds prices at model.refundPercentage, re-renders.
 const { test, expect } = require("../fixtures");
-const { loadGame, tooltipInner } = require("../helpers");
+const {
+  expectUndoTooltip,
+  loadGame,
+  resAmount,
+  tooltipInner,
+} = require("../helpers");
 
 const hutButton = (page) =>
   page.locator(".bldGroupContainer .btn").filter({ hasText: /^Hut/ }).first();
@@ -59,24 +64,12 @@ test.describe("Building sell button e2e", () => {
     await hutButton(page).click();
 
     await expect(hutSellLink(page)).toBeVisible();
-
-    const woodBefore = await page.evaluate(
-      () => game.resPool.get("wood").value,
-    );
+    await expect(resAmount(page, "wood")).toHaveText("12.50");
 
     await hutSellLink(page).click();
 
-    const [hutVal, woodAfter, priceAtOne] = await page.evaluate(() => [
-      game.bld.get("hut").val,
-      game.resPool.get("wood").value,
-      game.bld.getPrices("hut").find((p) => p.name === "wood").val,
-    ]);
-    // One sell click = one hut down (decrementValue), refund of the price at
-    // the decremented val (2 huts -> val 1) at the default 50%
-    // refundPercentage. getPrices after the sell reads the post-decrement
-    // price, which is what the refund used:
-    expect(hutVal).toBe(1);
-    expect(woodAfter).toBe(woodBefore + priceAtOne * 0.5);
+    await expect(hutButton(page).locator(".btnTitle .amt")).toHaveText("(1)");
+    await expect(resAmount(page, "wood")).toHaveText("18.75");
   });
 
   test("sell link tooltip states the refund percentage and marks non-refundable costs", async ({
@@ -139,14 +132,8 @@ test.describe("Building sell button e2e", () => {
     await expect(hutSellLink(page)).toBeVisible();
     await hutSellLink(page).click({ modifiers: ["Control"] });
 
-    const result = await page.evaluate(() => ({
-      val: game.bld.get("hut").val,
-      undoEvent: game.undoChange.events[0].description,
-    }));
-    expect(result).toEqual({
-      val: 2,
-      undoEvent: "Undo selling 3x Hut.",
-    });
+    await expect(hutButton(page).locator(".btnTitle .amt")).toHaveText("(2)");
+    await expectUndoTooltip(page, "Undo selling 3x Hut.");
   });
 
   test("shift-click sells every hut the player owns", async ({ page }) => {
@@ -166,13 +153,8 @@ test.describe("Building sell button e2e", () => {
     await expect(hutSellLink(page)).toBeVisible();
     await hutSellLink(page).click({ modifiers: ["Shift"] });
 
-    const result = await page.evaluate(() => ({
-      val: game.bld.get("hut").val,
-      undoEvent: game.undoChange.events[0].description,
-    }));
-    expect(result).toEqual({
-      val: 0,
-      undoEvent: "Undo selling 5x Hut.",
-    });
+    await expect(hutButton(page).locator(".btnTitle .amt")).toHaveCount(0);
+    await expect(hutSellLink(page)).toBeHidden();
+    await expectUndoTooltip(page, "Undo selling 5x Hut.");
   });
 });

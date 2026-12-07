@@ -3,7 +3,7 @@
 // the button spends 100 catpower per squad and the [all] link sends every
 // affordable squad at once.
 const { test, expect } = require("../fixtures");
-const { loadGame, tick } = require("../helpers");
+const { loadGame, tick, resAmount } = require("../helpers");
 const { addKittens, openVillageTab } = require("./helpers");
 
 const HUNT_BTN = "Send hunters";
@@ -17,6 +17,8 @@ async function setupHunters(page, manpower) {
   await page.evaluate((catpower) => {
     game.science.get("archery").researched = true;
     game.resPool.get("manpower").value = catpower;
+    game.resPool.get("manpower").unlocked = true;
+    game.resPool.get("furs").unlocked = true;
   }, manpower);
   await addKittens(page, 5);
   await openVillageTab(page);
@@ -52,11 +54,8 @@ test.describe("Hunt button e2e", () => {
 
     await huntButton(page).click();
 
-    await expect
-      .poll(() => page.evaluate(() => game.resPool.get("manpower").value))
-      .toBe(950);
-    const furs = await page.evaluate(() => game.resPool.get("furs").value);
-    expect(furs).toBeGreaterThan(0);
+    await expect(resAmount(page, "manpower")).toHaveText("950");
+    await expect(resAmount(page, "furs")).not.toHaveText("0");
   });
 
   test("clicking without catpower changes nothing", async ({ page }) => {
@@ -65,10 +64,8 @@ test.describe("Hunt button e2e", () => {
 
     await huntButton(page).click();
 
-    expect(await page.evaluate(() => game.resPool.get("manpower").value)).toBe(
-      0,
-    );
-    expect(await page.evaluate(() => game.resPool.get("furs").value)).toBe(0);
+    await expect(resAmount(page, "manpower")).toHaveText("0");
+    await expect(resAmount(page, "furs")).toHaveText("0");
   });
 
   test("the [all] link sends every affordable squad", async ({ page }) => {
@@ -77,10 +74,7 @@ test.describe("Hunt button e2e", () => {
     await huntButton(page).locator("a").filter({ hasText: /^all$/ }).click();
 
     // 10 squads at 100 catpower each leaves 50:
-    await expect
-      .poll(() => page.evaluate(() => game.resPool.get("manpower").value))
-      .toBe(50);
-    const furs = await page.evaluate(() => game.resPool.get("furs").value);
-    expect(furs).toBeGreaterThan(0);
+    await expect(resAmount(page, "manpower")).toHaveText("50");
+    await expect(resAmount(page, "furs")).not.toHaveText("0");
   });
 });

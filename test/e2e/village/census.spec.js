@@ -8,8 +8,14 @@ const {
   expectLogMessage,
   expectConfirmDialog,
   tick,
+  resAmount,
 } = require("../helpers");
-const { addKittens, openVillageTab, villagePanel } = require("./helpers");
+const {
+  addKittens,
+  jobTitle,
+  openVillageTab,
+  villagePanel,
+} = require("./helpers");
 
 const censusPanel = (page) => villagePanel(page, "Census");
 const censusBlocks = (page) => censusPanel(page).locator(".census-block");
@@ -311,23 +317,14 @@ test.describe("Census panel e2e", () => {
       .locator(".leaderHref")
       .click();
 
-    const after = await page.evaluate(() => {
-      const leader = game.village.leader;
-      const priest = game.village.sim.kittens.find((k) => k.job === "priest");
-      const woodcutter = game.village.sim.kittens.find(
-        (k) => k.job === "woodcutter",
-      );
-      return {
-        leaderName: leader ? leader.name + " " + leader.surname : null,
-        leaderJob: leader ? leader.job : null,
-        priestIsLeader: priest.isLeader,
-        woodcutterIsLeader: woodcutter.isLeader,
-      };
-    });
-    expect(after.leaderName).toBe(PRIEST);
-    expect(after.leaderJob).toBe("priest");
-    expect(after.priestIsLeader).toBe(true);
-    expect(after.woodcutterIsLeader).toBe(false);
+    await expect(
+      censusPanel(page).locator(".census-block").filter({ hasText: PRIEST }),
+    ).toHaveClass(/simLeader/);
+    await expect(
+      censusPanel(page)
+        .locator(".census-block")
+        .filter({ hasText: WOODCUTTER }),
+    ).not.toHaveClass(/simLeader/);
     await expect(censusPanel(page).locator(".currentGovernment")).toContainText(
       PRIEST,
     );
@@ -357,9 +354,9 @@ test.describe("Census panel e2e", () => {
 
     expectConfirmDialog(page, POLICY_CONFIRM_MSG);
     await policyButton(page, "Order of the Stars").click();
-    expect(
-      await page.evaluate(() => game.science.getPolicy("theocracy").researched),
-    ).toBe(true);
+    await expect(policyButton(page, "Order of the Stars")).toContainText(
+      "(Complete)",
+    );
 
     await page.locator("a.tab.Village").click();
     await censusPanel(page)
@@ -367,12 +364,7 @@ test.describe("Census panel e2e", () => {
       .getByText("Unassign Leader")
       .click();
 
-    const after = await page.evaluate(() => ({
-      leader: game.village.leader,
-      priestKitten: game.village.sim.kittens.find((k) => k.job === "priest"),
-    }));
-    expect(after.leader).toBe(null);
-    expect(after.priestKitten).toBeUndefined();
+    await expect(jobTitle(page, "Priest")).toHaveText("Priest (0)");
     await expect(censusPanel(page).locator(".currentGovernment")).toContainText(
       "No leader",
     );
@@ -412,24 +404,16 @@ test.describe("Census panel e2e", () => {
       .locator(".leaderHref")
       .click();
 
-    const after = await page.evaluate(() => ({
-      leaderName: game.village.leader
-        ? game.village.leader.name + " " + game.village.leader.surname
-        : null,
-      leaderJob: game.village.leader ? game.village.leader.job : null,
-      kittens: game.village.sim.kittens.map((k) => ({
-        name: k.name + " " + k.surname,
-        job: k.job,
-        isLeader: k.isLeader,
-        isLeaderRef: k === game.village.leader,
-      })),
-    }));
-    expect(after.leaderName).toBe(NEXT_LEADER);
-    expect(after.leaderJob).toBe("priest");
-    for (const kitten of after.kittens) {
-      expect(kitten.isLeader, kitten.name).toBe(kitten.isLeaderRef);
-      expect(kitten.isLeader, kitten.name).toBe(kitten.name === NEXT_LEADER);
-    }
+    await expect(
+      censusPanel(page)
+        .locator(".census-block")
+        .filter({ hasText: NEXT_LEADER }),
+    ).toHaveClass(/simLeader/);
+    await expect(
+      censusPanel(page)
+        .locator(".census-block")
+        .filter({ hasText: "Abbot Ancient" }),
+    ).not.toHaveClass(/simLeader/);
     await expect(censusPanel(page).locator(".currentGovernment")).toContainText(
       NEXT_LEADER,
     );
@@ -444,6 +428,7 @@ test.describe("Census panel e2e", () => {
       kitten.surname = "Prospect";
       kitten.exp = 1000;
       game.resPool.get("gold").value = 100;
+      game.resPool.get("gold").unlocked = true;
     });
 
     // The census re-sorts kittens by exp on re-render, so the target block
@@ -454,17 +439,10 @@ test.describe("Census panel e2e", () => {
       .locator(".promoteHref")
       .click();
 
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const kitten = game.village.sim.kittens.find(
-            (k) => k.name === "Rookie" && k.surname === "Prospect",
-          );
-          return kitten ? kitten.rank : null;
-        }),
-      )
-      .toBe(1);
-    expect(await page.evaluate(() => game.resPool.get("gold").value)).toBe(75);
+    await expect(
+      censusPanel(page).locator(".census-block").filter({ hasText: PROMOTEE }),
+    ).toContainText("(rank 1)");
+    await expect(resAmount(page, "gold")).toHaveText("75");
   });
 
   test("the promote link displays the rank threshold as a whole number", async ({

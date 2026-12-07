@@ -21,6 +21,11 @@ test.describe("Diplomacy race panel headers e2e", () => {
     await setupDiplomacyTest(page);
   });
 
+  async function reopenTradeTab(page) {
+    await page.locator("a.tab.Bonfire").click();
+    await openTradeTab(page);
+  }
+
   async function openTradeFor(page, races) {
     for (const { name, options } of races) {
       await unlockRace(page, name, options);
@@ -69,12 +74,12 @@ test.describe("Diplomacy race panel headers e2e", () => {
         racePanel(page, raceTitle).locator(".trade-race"),
       ).toBeHidden();
     }
-    expect(
-      await page.evaluate(() => game.diplomacy.get("lizards").collapsed),
-    ).toBe(true);
-    expect(
-      await page.evaluate(() => game.diplomacy.get("sharks").collapsed),
-    ).toBe(true);
+    await reopenTradeTab(page);
+    for (const raceTitle of ["Lizards", "Sharks"]) {
+      await expect(racePanel(page, raceTitle).locator(".toggle")).toHaveText(
+        "+",
+      );
+    }
   });
 
   test("expands every race panel from the expand-all link", async ({
@@ -103,12 +108,12 @@ test.describe("Diplomacy race panel headers e2e", () => {
         racePanel(page, raceTitle).locator(".trade-race"),
       ).toBeVisible();
     }
-    expect(
-      await page.evaluate(() => game.diplomacy.get("lizards").collapsed),
-    ).toBe(false);
-    expect(
-      await page.evaluate(() => game.diplomacy.get("sharks").collapsed),
-    ).toBe(false);
+    await reopenTradeTab(page);
+    for (const raceTitle of ["Lizards", "Sharks"]) {
+      await expect(racePanel(page, raceTitle).locator(".toggle")).toHaveText(
+        "-",
+      );
+    }
   });
 
   test("restores a race panel collapsed from the saved race state", async ({
@@ -141,14 +146,12 @@ test.describe("Diplomacy race panel headers e2e", () => {
 
     await toggle.click();
     await expect(toggle).toHaveText("+");
-    expect(
-      await page.evaluate(() => game.diplomacy.get("lizards").collapsed),
-    ).toBe(true);
+    await reopenTradeTab(page);
+    await expect(toggle).toHaveText("+");
 
     await toggle.click();
     await expect(toggle).toHaveText("-");
-    expect(
-      await page.evaluate(() => game.diplomacy.get("lizards").collapsed),
-    ).toBe(false);
+    await reopenTradeTab(page);
+    await expect(toggle).toHaveText("-");
   });
 });
