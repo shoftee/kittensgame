@@ -8,15 +8,28 @@
     "game.js",
     "core.js",
     "js/*.js",
-    "!js/ui.js",
-    "!js/toolbar.js",
-    "!js/jsx/**",
-    "!config.js",
-    "!i18n.js"
+    "js/jsx/*.jsx.js",
+    "config.js",
+    "i18n.js"
   ],
   "coverageThreshold": {
     "global": {
-      "statements": 30
+      "statements": 28
+    },
+    "js/math.js": {
+      "statements": 90,
+      "branches": 90,
+      "functions": 90
+    },
+    "js/resources.js": {
+      "statements": 70,
+      "branches": 70
+    },
+    "config.js": {
+      "statements": 90
+    },
+    "i18n.js": {
+      "statements": 60
     }
   }
 }

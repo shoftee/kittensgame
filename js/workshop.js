@@ -3916,7 +3916,7 @@ dojo.declare(
       if (this.domNode) {
         this.domNode.innerHTML = this.tabName;
       }
-      dojo.publish("ui/refreshTabNames", [this.game]);
+      publish("ui/refreshTabNames", [this.game]);
     },
   },
 );

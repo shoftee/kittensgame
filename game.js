@@ -144,8 +144,8 @@ var IDataStorageAware = dojo.declare("mixin.IDataStorageAware", null, {
    * @this {{save: (...args: any[]) => any, load: (...args: any[]) => any}}
    */
   constructor: function () {
-    dojo.subscribe("server/save", dojo.hitch(this, this.save));
-    dojo.subscribe("server/load", dojo.hitch(this, this.load));
+    subscribe("server/save", dojo.hitch(this, this.save));
+    subscribe("server/load", dojo.hitch(this, this.load));
   },
 });
 
@@ -2666,7 +2666,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
     }
 
     var game = this;
-    dojo.forEach(tabRegistry, function (tab) {
+    tabRegistry.forEach(function (tab) {
       var tabProp = new tab.class(
         {
           name: $I(tab.name),
@@ -2974,11 +2974,7 @@ var GamePage = dojo.declare("com.nuclearunicorn.game.ui.GamePage", null, {
    * @param {any} [arg]
    */
   _publish: function (topic, arg) {
-    if (dojo.version.minor == 6) {
-      dojo.publish(topic, [arg]);
-    } else {
-      dojo.publish(topic, arg);
-    }
+    publish(topic, arg);
   },
 
   /**

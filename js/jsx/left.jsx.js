@@ -1291,7 +1291,7 @@ WLeftPanel = React.createClass({
 
   componentDidMount: function () {
     var self = this;
-    dojo.subscribe("ui/update", function (game) {
+    subscribe("ui/update", function (game) {
       self.setState({ game: game });
     });
   },

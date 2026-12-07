@@ -691,7 +691,7 @@ dojo.declare(
      */
     getCountPending: function () {
       var count = 0;
-      dojo.forEach(this.challenges, function (challenge) {
+      this.challenges.forEach(function (challenge) {
         count += challenge.pending ? 1 : 0;
       });
       return count;
@@ -1047,7 +1047,7 @@ dojo.declare("classes.ui.ChallengePanel", com.nuclearunicorn.game.ui.Panel, {
 
     var self = this;
     var controller = new classes.ui.ChallengeBtnController(self.game);
-    dojo.forEach(this.game.challenges.challenges, function (challenge, i) {
+    this.game.challenges.challenges.forEach(function (challenge, i) {
       var button = new com.nuclearunicorn.game.ui.BuildingBtn(
         { id: challenge.name, controller: controller },
         self.game,

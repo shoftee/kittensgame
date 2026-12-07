@@ -153,13 +153,13 @@ WChiral = React.createClass({
 
   componentDidMount: function () {
     var self = this;
-    this.updateHandler = dojo.subscribe("ui/update", function (game) {
+    this.updateHandler = subscribe("ui/update", function (game) {
       self.setState({ game: game });
     });
   },
 
   componentWillUnmount: function () {
-    dojo.unsubscribe(this.updateHandler);
+    unsubscribe(this.updateHandler);
   },
 
   setCommand: function (e) {

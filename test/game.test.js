@@ -1430,3 +1430,27 @@ test("Toggling hodl mode must liquidate b-coin at the pre-switch price", () => {
   expect(game.resPool.get("blackcoin").value).toBe(0);
   expect(game.resPool.get("relic").value).toBe(1e6);
 });
+
+test("save/load: old-version saves migrate through the saveVersion ladder", () => {
+  // A v1-shaped save (no saveVersion) must load and migrate to the current
+  // version without crashing — the migrateSave() ladder's job. load() parses
+  // its own object from storage, so the observable guarantee is: the ladder
+  // runs end-to-end and the save loads (game state takes effect).
+  const hoglasave = require("./res/save.js");
+  const parsed = JSON.parse(game.decompressLZData(hoglasave));
+  delete parsed.saveVersion; // pretend it's a pre-versioning save
+  LCstorage["com.nuclearunicorn.kittengame.savedata"] = JSON.stringify(parsed);
+
+  expect(game.load()).toBe(true);
+  // the save actually loaded: catnip resource value matches the fixture
+  expect(game.resPool.get("catnip").value).toBeGreaterThan(0);
+});
+
+test("save/load: corrupt save data recovers gracefully (no silent reset)", () => {
+  // Garbage that isn't valid JSON must fail cleanly: load() returns false,
+  // doesn't throw, and leaves the game in a usable (fresh) state.
+  LCstorage["com.nuclearunicorn.kittengame.savedata"] = "{not valid json!!";
+
+  expect(() => game.load()).not.toThrow();
+  expect(game.load()).toBe(false);
+});

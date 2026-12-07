@@ -2805,7 +2805,7 @@ dojo.declare("classes.queue.manager", null, {
    * */
   queueLength: function () {
     var length = 0;
-    dojo.forEach(this.queueItems, function (item) {
+    this.queueItems.forEach(function (item) {
       if (item) {
         length += item.value || 1;
       }
@@ -3451,7 +3451,7 @@ dojo.declare("classes.queue.manager", null, {
   //@param itemName   String.  The ID of whichever building was deltagraded.
   onDeltagrade: function (itemName) {
     var buildingsManager = this.game.bld;
-    dojo.forEach(this.queueItems, function (item) {
+    this.queueItems.forEach(function (item) {
       if (!item || item.name !== itemName) {
         return;
       }
@@ -3482,6 +3482,6 @@ dojo.declare("classes.tab.QueueTab", com.nuclearunicorn.game.ui.tab, {
     if (this.domNode) {
       this.domNode.innerHTML = this.tabName;
     }
-    dojo.publish("ui/refreshTabNames", [this.game]);
+    publish("ui/refreshTabNames", [this.game]);
   },
 });

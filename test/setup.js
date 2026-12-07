@@ -18,6 +18,8 @@ try {
   global.React = require("../lib/react.min.js");
   global.$ = require("../lib/jQuery");
 
+  global.mitt = require("../lib/mitt.js");
+
   //todo: make portable dojo for jest bootloader
   const createNamespace = require("./declare");
 

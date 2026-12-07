@@ -71,6 +71,11 @@ export default tseslint.config(
         com: "readonly",
         classes: "readonly",
         mixin: "readonly",
+
+        mitt: "writable",
+        subscribe: "writable",
+        unsubscribe: "writable",
+        publish: "writable",
       },
     },
     rules: {
