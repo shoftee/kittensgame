@@ -1,4 +1,7 @@
+import * as React from "react";
+
 import { ButtonController } from "./ButtonController";
+import WButtonLabel from "./WButtonLabel";
 
 export abstract class NotStackableBtnController<
   O extends ButtonOptions,
@@ -61,14 +64,16 @@ export abstract class NotStackableBtnController<
     model.visible = model.metadata.unlocked || this.game.devMode;
   }
 
-  getName(model: M): string {
+  getName(model: M): React.ReactNode {
     const meta = model.metadata;
-    const label =
-      '<div class="label"><span class="label-content">' +
-      meta.label +
-      "</span></div>";
+    const label = <WButtonLabel text={meta.label} />;
     if (meta.researched) {
-      return label + "<div>" + $I("btn.complete.capital") + "</div>";
+      return (
+        <>
+          {label}
+          <div>{$I("btn.complete.capital")}</div>
+        </>
+      );
     } else {
       return label;
     }

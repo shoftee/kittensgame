@@ -21,7 +21,7 @@ export class ZigguratBtnController extends BuildingStackableBtnController<
     return model.metaCached;
   }
 
-  getName(model: ZigguratBtnModel): string {
+  getName(model: ZigguratBtnModel): React.ReactNode {
     const meta = model.metadata;
     if (meta.name == "marker" && Number(meta.val) > 0) {
       const progress = this.game.toDisplayPercentage(
@@ -29,7 +29,7 @@ export class ZigguratBtnController extends BuildingStackableBtnController<
         0,
         true,
       );
-      return meta.label + " [" + progress + "%] (" + meta.val + ")";
+      return `${meta.label} [${progress}%] (${meta.val})`;
     } else {
       return super.getName(model);
     }

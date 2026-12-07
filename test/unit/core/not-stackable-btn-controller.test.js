@@ -4,6 +4,7 @@
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ButtonController } from "@/src/components/ButtonController";
 import { NotStackableBtnController } from "@/src/components/NotStackableBtnController";
+import { renderLabel } from "@/test/helpers/render-label";
 
 // The class itself is abstract-ish (no getType override), so tests drive it
 // through a minimal concrete subclass, the same way the game uses it.
@@ -38,14 +39,18 @@ describe("NotStackableBtnController", () => {
 
   describe("getName", () => {
     it("renders a bare label for an unresearched upgrade", () => {
-      const name = controller.getName(modelFor({ researched: false }));
+      const name = renderLabel(
+        controller.getName(modelFor({ researched: false })),
+      );
 
       expect(name).toContain("Test Upgrade");
       expect(name).not.toContain("$btn.complete.capital$");
     });
 
     it("marks a researched upgrade as complete", () => {
-      const name = controller.getName(modelFor({ researched: true }));
+      const name = renderLabel(
+        controller.getName(modelFor({ researched: true })),
+      );
 
       expect(name).toContain("Test Upgrade");
       expect(name).toContain("$btn.complete.capital$");

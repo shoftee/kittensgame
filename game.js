@@ -2466,7 +2466,7 @@ class GamePage {
       { id: "diplomacy", class: "DiplomacyManager" },
       { id: "bld", class: "BuildingsManager" },
       { id: "science", class: "ScienceManager" },
-      { id: "achievements", class: "Achievements" },
+      { id: "achievements", class: "AchievementsManager" },
       { id: "religion", class: "ReligionManager" },
       { id: "space", class: "SpaceManager" },
       { id: "time", class: "TimeManager" },
@@ -6565,7 +6565,9 @@ class GamePage {
         } else if (type == "buildings") {
           newUnlock.unlockable = true;
         } else if (type == "stages") {
-          newUnlock.stages[unlockId.stage].stageUnlocked = true;
+          newUnlock.stages[
+            /** @type {{ stage: number }} */ (unlockId).stage
+          ].stageUnlocked = true;
         } else {
           if (!newUnlock) {
             console.warn(

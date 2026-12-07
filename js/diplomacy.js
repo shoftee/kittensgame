@@ -2,632 +2,653 @@
 /**
  * Diplomacy
  */
-dojo.declare("classes.managers.DiplomacyManager", null, {
-  id: null,
-  game: null,
+class DiplomacyManager {
+  constructor(game) {
+    /** @type {GamePage} */
+    this.game = game;
 
-  defaultGoldCost: 15,
-  defaultManpowerCost: 50,
-  baseGoldCost: 15,
-  baseManpowerCost: 50,
+    this.defaultGoldCost = 15;
+    this.defaultManpowerCost = 50;
+    this.baseGoldCost = 15;
+    this.baseManpowerCost = 50;
 
-  cachedAmbassadorEffects: null, //We need to cache this separately from globalEffectsCached because, I dunno, reasons.  ???  I guess there just are problems with how globalEffectsCached is recalculated, & we want these cached effects to update every tick.
+    this.cachedAmbassadorEffects = {}; //We need to cache this separately from globalEffectsCached because, I dunno, reasons.  ???  I guess there just are problems with how globalEffectsCached is recalculated, & we want these cached effects to update every tick.
 
-  nonRandomTrades: 0, //Way to prevent using the undo feature to exploit RNG
-  nonRandomResetDays: 0, //nonRandomTrades will get reset to 0 after enough game-days have passed
+    this.nonRandomTrades = 0; //Way to prevent using the undo feature to exploit RNG
+    this.nonRandomResetDays = 0; //nonRandomTrades will get reset to 0 after enough game-days have passed
 
-  races: [
-    {
-      name: "lizards",
-      title: $I("trade.race.lizards"),
-      standing: 0.25,
-      embassyPrices: [
-        {
-          name: "culture",
-          val: 100,
-        },
-      ],
-      buys: [{ name: "minerals", val: 1000 }],
-      sells: [
-        {
-          name: "wood",
-          value: 500,
-          chance: 1,
-          width: 0.08,
-          seasons: {
-            spring: -0.05,
-            summer: 0.35, //Wood surplus, as lumber harvest is well & truly over, & domestic demand is already satisfied
-            autumn: 0.15,
-            winter: 0.05,
+    this.races = [
+      {
+        name: "lizards",
+        title: $I("trade.race.lizards"),
+        standing: 0.25,
+        embassyPrices: [
+          {
+            name: "culture",
+            val: 100,
           },
-        },
-        {
-          name: "beam",
-          value: 10,
-          chance: 0.25,
-          width: 0.15,
-          minLevel: 5,
-          seasons: {
-            spring: -0.15,
-            summer: 0.2, //Late summer-early autumn: surplus wood is gradually turned into beams
-            autumn: 0.2,
-            winter: 0.1,
+        ],
+        buys: [{ name: "minerals", val: 1000 }],
+        sells: [
+          {
+            name: "wood",
+            value: 500,
+            chance: 1,
+            width: 0.08,
+            seasons: {
+              spring: -0.05,
+              summer: 0.35, //Wood surplus, as lumber harvest is well & truly over, & domestic demand is already satisfied
+              autumn: 0.15,
+              winter: 0.05,
+            },
           },
-        },
-        {
-          name: "scaffold",
-          value: 1,
-          chance: 0.1,
-          width: 0.1,
-          minLevel: 10,
-          seasons: {
-            spring: -0.1,
-            summer: 0.05,
-            autumn: 0.3, //By autumn, most beams are turned into scaffold
-            winter: 0.1,
+          {
+            name: "beam",
+            value: 10,
+            chance: 0.25,
+            width: 0.15,
+            minLevel: 5,
+            seasons: {
+              spring: -0.15,
+              summer: 0.2, //Late summer-early autumn: surplus wood is gradually turned into beams
+              autumn: 0.2,
+              winter: 0.1,
+            },
           },
-        },
-        {
-          name: "manuscript",
-          value: 4,
-          chance: -0.03,
-          width: 0.42,
-          minLevel: 25,
-          seasons: {
-            spring: 0.08,
-            summer: 0.5, //Lots of literature & music is published in late spring, in time for summer festivals
-            autumn: -0.04,
-            winter: -0.12,
+          {
+            name: "scaffold",
+            value: 1,
+            chance: 0.1,
+            width: 0.1,
+            minLevel: 10,
+            seasons: {
+              spring: -0.1,
+              summer: 0.05,
+              autumn: 0.3, //By autumn, most beams are turned into scaffold
+              winter: 0.1,
+            },
           },
-        },
-        {
-          name: "furs",
-          value: 12,
-          chance: -0.06,
-          width: 0.25,
-          minLevel: 40,
-          seasons: {
-            spring: -0.05,
-            summer: 0.2,
-            autumn: 0.1,
-            winter: -0.5, //High domestic demand for furs
+          {
+            name: "manuscript",
+            value: 4,
+            chance: -0.03,
+            width: 0.42,
+            minLevel: 25,
+            seasons: {
+              spring: 0.08,
+              summer: 0.5, //Lots of literature & music is published in late spring, in time for summer festivals
+              autumn: -0.04,
+              winter: -0.12,
+            },
           },
-        },
-      ],
-      collapsed: false,
-      pinned: false,
-    },
-    {
-      name: "sharks",
-      title: $I("trade.race.sharks"),
-      standing: 0,
-      embassyPrices: [
-        {
-          name: "culture",
-          val: 100,
-        },
-      ],
-      buys: [{ name: "iron", val: 100 }],
-      sells: [
-        {
-          name: "catnip",
-          value: 35000,
-          chance: 1,
-          width: 0.15,
-          seasons: {
-            spring: 0.2,
-            summer: -0.05,
-            autumn: 0.15,
-            winter: 0.45, //Peak catnip harvest time--no like actually please buy our catnip we don't want it we have too much
+          {
+            name: "furs",
+            value: 12,
+            chance: -0.06,
+            width: 0.25,
+            minLevel: 40,
+            seasons: {
+              spring: -0.05,
+              summer: 0.2,
+              autumn: 0.1,
+              winter: -0.5, //High domestic demand for furs
+            },
           },
-        },
-        {
-          name: "parchment",
-          value: 5,
-          chance: 0.25,
-          width: 0.25,
-          minLevel: 5,
-          seasons: {
-            spring: 0.15,
-            summer: -0.35, //Parchment production season
-            autumn: -0.05,
-            winter: 0.4, //Domestic demand is satisfied by now, surplus can be sold
-          },
-        },
-        {
-          name: "manuscript",
-          value: 3,
-          chance: 0.15,
-          width: 0.25,
-          minLevel: 10,
-          seasons: {
-            spring: -0.15, //Running out of parchments...printing presses sit idle
-            summer: -0.35,
-            autumn: 0.35, //Parchments are finished --> peak printing season
-            winter: 0.1,
-          },
-        },
-        {
-          name: "compedium",
-          value: 1,
-          chance: 0.1,
-          width: 0.25,
-          minLevel: 15,
-          seasons: {
-            spring: 0.4, //Peer review finishes, papers can be published
-            summer: 0.2,
-            autumn: -0.15,
-            winter: -0.3, //Papers are stuck in peer review
-          },
-        },
-        {
-          name: "oil",
-          value: 160,
-          chance: -0.01,
-          width: 0.7,
-          minLevel: 25,
-          seasons: {
-            //Bio-oil made from catnip
-            spring: 0.2,
-            summer: -0.1,
-            autumn: -0.1,
-            winter: 0.3, //Peak catnip harvest time
-          },
-        },
-        {
-          name: "plastic",
-          value: 0.5,
-          chance: -0.2,
-          width: 0.7,
-          minLevel: 40,
-          seasons: {
-            //Bioplastic made from catnip
-            spring: 0.25, //Takes a few weeks to process all the oil into plastic
-            summer: 0.1,
-            autumn: -0.2,
-            winter: -0.1,
-          },
-        },
-      ],
-      collapsed: false,
-      pinned: false,
-    },
-    {
-      name: "griffins",
-      title: $I("trade.race.griffins"),
-      standing: -0.15,
-      embassyPrices: [
-        {
-          name: "culture",
-          val: 1000,
-        },
-      ],
-      buys: [{ name: "wood", val: 500 }],
-      sells: [
-        {
-          name: "iron",
-          value: 250,
-          chance: 1,
-          width: 0.12,
-          seasons: {
-            spring: -0.25,
-            summer: -0.05,
-            autumn: 0.35,
-            winter: -0.2,
-          },
-        },
-        {
-          name: "steel",
-          value: 25,
-          chance: 0.25,
-          width: 0.1,
-          minLevel: 5,
-          seasons: {
-            spring: -0.15,
-            summer: 0.1,
-            autumn: 0.15,
-            winter: -0.4, //Coal is burned for heating, less is available for industrial use
-          },
-        },
-        {
-          name: "gear",
-          value: 5,
-          chance: 0.1,
-          width: 0.25,
-          minLevel: 10,
-          seasons: {
-            spring: 0,
-            summer: 0.1,
-            autumn: 0.25,
-            winter: -0.35, //Production lines shut down during winter due to weather
-          },
-        },
-        {
-          name: "alloy",
-          value: 2,
-          chance: -0.05,
-          width: 0.18,
-          minLevel: 20,
-          seasons: {
-            spring: -0.05,
-            summer: 0.05,
-            autumn: 0.2,
-            winter: -0.2,
-          },
-        },
-        {
-          name: "microchip",
-          value: 6,
-          chance: -0.125,
-          width: 0.5,
-          minLevel: 30,
-          seasons: {
-            spring: -0.25, //High domestic demand for chips; few available for export
-            summer: 0.05,
-            autumn: 0.3,
-            winter: -0.7,
-          },
-        },
-      ],
-      collapsed: false,
-      pinned: false,
-    },
-    {
-      name: "nagas",
-      title: $I("trade.race.nagas"),
-      standing: 0,
-      hidden: true,
-      buys: [{ name: "ivory", val: 500 }],
-      embassyPrices: [
-        {
-          name: "culture",
-          val: 500,
-        },
-      ],
-      sells: [
-        //Stone-based materials are available year-round.
-        //Seasonal variation is due to cultural influences, not resource availability.
-        {
-          name: "minerals",
-          value: 1000,
-          chance: 1,
-          width: 0.18,
-          seasons: {
-            spring: 0.25,
-            summer: 0.05,
-            autumn: -0.35, //Holiday season.  International trade slows down.
-            winter: -0.05,
-          },
-        },
-        {
-          name: "slab",
-          value: 5,
-          chance: 0.75,
-          width: 0.15,
-          minLevel: 5,
-          seasons: {
-            spring: 0.3, //Working season.  Peak time for international trade.
-            summer: 0.075,
-            autumn: -0.4,
-            winter: -0.075,
-          },
-        },
-        {
-          name: "concrate",
-          value: 5,
-          chance: 0.25,
-          width: 0.05,
-          minLevel: 10,
-          seasons: {
-            spring: 0.4, //Variance is higher for concrete blocks since they do be heavy
-            summer: 0.1,
-            autumn: -0.45,
-            winter: -0.1,
-          },
-        },
-        {
-          name: "megalith",
-          value: 1,
-          chance: 0.1,
-          width: 0.1,
-          minLevel: 15,
-          seasons: {
-            spring: 0.48, //Megaliths are hard to transport due to sheer physical dimensions,
-            summer: 0.12, //so the seasonal variance is even higher.
-            autumn: -0.48,
-            winter: -0.12,
-          },
-        },
-        {
-          name: "uranium",
-          value: 0.2,
-          chance: -0.08,
-          width: 0.1,
-          minLevel: 40,
-          seasons: {
-            spring: 0.6, //Working season.
-            summer: 0.1,
-            autumn: -0.4,
-            winter: -0.3,
-          },
-        },
-        {
-          name: "thorium",
-          value: 0.05,
-          chance: -0.16,
-          width: 0.04,
-          minLevel: 55,
-          seasons: {
-            spring: 0.5, //Working season.
-            summer: 0.2,
-            autumn: -0.7,
-            winter: -0.3,
-          },
-        },
-      ],
-      collapsed: false,
-      pinned: false,
-    },
-    {
-      name: "zebras",
-      hidden: true,
-      title: $I("trade.race.zebras"),
-      //evil little bastards
-      standing: -0.3,
-      embassyPrices: [
-        {
-          name: "culture",
-          val: 25000,
-        },
-      ],
-      buys: [{ name: "slab", val: 50 }],
-      sells: [
-        {
-          name: "iron",
-          value: 300,
-          chance: 1,
-          width: 0.08,
-          seasons: {
-            spring: 0,
-            summer: 0.15, //Stronger focus on raw resource extraction
-            autumn: -0.1,
-            winter: -0.2,
-          },
-        },
-        {
-          name: "plate",
-          value: 2,
-          chance: 0.65,
-          width: 0.25,
-          seasons: {
-            spring: 0.05,
-            summer: -0.15,
-            autumn: 0.05,
-            winter: 0.25, //Stronger focus on crafting refined resources
-          },
-        },
-        {
-          name: "alloy",
-          value: 0.25,
-          chance: 0.05,
-          width: 0.05,
-          minLevel: 5,
-          seasons: {
-            spring: -0.02,
-            summer: 0,
-            autumn: 0.03,
-            winter: 0.08, //Stronger focus on crafting refined resources
-          },
-        },
-        {
-          name: "steel",
-          value: 0.01,
-          chance: -0.05,
-          width: 0.1,
-          minLevel: 15,
-          seasons: {
-            //Requires ambassadors
-            spring: -0.15,
-            summer: -0.15,
-            autumn: 0,
-            winter: 0.3, //Stronger focus on crafting refined resources
-          },
-        },
-        {
-          name: "starchart",
-          value: 0.05,
-          chance: -0.15,
-          width: 0.6,
-          minLevel: 30,
-          seasons: {
-            //The zebras hate you
-            spring: 0.2,
-            summer: -0.5, //All the smoke from the refineries makes stargazing hard
-            autumn: 0.15,
-            winter: -0.8, //Again, too much smoke
-          },
-        },
-        {
-          name: "coal",
-          value: 0.004,
-          chance: -0.2,
-          width: 0.25,
-          minLevel: 50,
-          seasons: {
-            //They're quite stingy with their resources
-            spring: 0.05,
-            summer: 0.2, //Stronger focus on raw resource extraction
-            autumn: 0.05,
-            winter: -0.15,
-          },
-        },
-        {
-          name: "unobtainium",
-          value: 1e-6 /*might be too high, even*/,
-          chance: -0.245,
-          width: 0.3,
-          minLevel: 80,
-          seasons: {
-            //Exists purely to taunt the player
-            spring: -0.1,
-            summer: 0.6, //Stronger focus on raw resource extraction
-            autumn: 0.2,
-            winter: -0.4,
-          },
-        },
-      ],
-      unlocks: {
-        policies: ["zebraRelationsAppeasement", "zebraRelationsBellicosity"],
+        ],
+        collapsed: false,
+        pinned: false,
+        unlocked: false,
+        embassyLevel: 0,
+        duration: 0,
       },
-      collapsed: false,
-      pinned: false,
-    },
-    {
-      name: "spiders",
-      hidden: true,
-      title: $I("trade.race.spiders"),
-      //friendly, but not much
-      standing: 0.15,
-      embassyPrices: [
-        {
-          name: "culture",
-          val: 5000,
-        },
-      ],
-      buys: [{ name: "scaffold", val: 50 }],
-      sells: [
-        {
-          name: "coal",
-          value: 350,
-          chance: 1,
-          width: 0.15,
-          seasons: {
-            spring: 0,
-            summer: 0.05,
-            autumn: 0.15,
-            winter: -0.05, //Domestic demand leaves slightly less available for selling
+      {
+        name: "sharks",
+        title: $I("trade.race.sharks"),
+        standing: 0,
+        embassyPrices: [
+          {
+            name: "culture",
+            val: 100,
           },
-        },
-        {
-          name: "oil",
-          value: 100,
-          chance: 0.25,
-          width: 0.15,
-          minLevel: 5,
-          seasons: {
-            spring: 0.11, //Oil not burned in the winter becomes surplus
-            summer: -0.01,
-            autumn: 0.04,
-            winter: -0.06,
+        ],
+        buys: [{ name: "iron", val: 100 }],
+        sells: [
+          {
+            name: "catnip",
+            value: 35000,
+            chance: 1,
+            width: 0.15,
+            seasons: {
+              spring: 0.2,
+              summer: -0.05,
+              autumn: 0.15,
+              winter: 0.45, //Peak catnip harvest time--no like actually please buy our catnip we don't want it we have too much
+            },
           },
+          {
+            name: "parchment",
+            value: 5,
+            chance: 0.25,
+            width: 0.25,
+            minLevel: 5,
+            seasons: {
+              spring: 0.15,
+              summer: -0.35, //Parchment production season
+              autumn: -0.05,
+              winter: 0.4, //Domestic demand is satisfied by now, surplus can be sold
+            },
+          },
+          {
+            name: "manuscript",
+            value: 3,
+            chance: 0.15,
+            width: 0.25,
+            minLevel: 10,
+            seasons: {
+              spring: -0.15, //Running out of parchments...printing presses sit idle
+              summer: -0.35,
+              autumn: 0.35, //Parchments are finished --> peak printing season
+              winter: 0.1,
+            },
+          },
+          {
+            name: "compedium",
+            value: 1,
+            chance: 0.1,
+            width: 0.25,
+            minLevel: 15,
+            seasons: {
+              spring: 0.4, //Peer review finishes, papers can be published
+              summer: 0.2,
+              autumn: -0.15,
+              winter: -0.3, //Papers are stuck in peer review
+            },
+          },
+          {
+            name: "oil",
+            value: 160,
+            chance: -0.01,
+            width: 0.7,
+            minLevel: 25,
+            seasons: {
+              //Bio-oil made from catnip
+              spring: 0.2,
+              summer: -0.1,
+              autumn: -0.1,
+              winter: 0.3, //Peak catnip harvest time
+            },
+          },
+          {
+            name: "plastic",
+            value: 0.5,
+            chance: -0.2,
+            width: 0.7,
+            minLevel: 40,
+            seasons: {
+              //Bioplastic made from catnip
+              spring: 0.25, //Takes a few weeks to process all the oil into plastic
+              summer: 0.1,
+              autumn: -0.2,
+              winter: -0.1,
+            },
+          },
+        ],
+        collapsed: false,
+        pinned: false,
+        unlocked: false,
+        embassyLevel: 0,
+        duration: 0,
+      },
+      {
+        name: "griffins",
+        title: $I("trade.race.griffins"),
+        standing: -0.15,
+        embassyPrices: [
+          {
+            name: "culture",
+            val: 1000,
+          },
+        ],
+        buys: [{ name: "wood", val: 500 }],
+        sells: [
+          {
+            name: "iron",
+            value: 250,
+            chance: 1,
+            width: 0.12,
+            seasons: {
+              spring: -0.25,
+              summer: -0.05,
+              autumn: 0.35,
+              winter: -0.2,
+            },
+          },
+          {
+            name: "steel",
+            value: 25,
+            chance: 0.25,
+            width: 0.1,
+            minLevel: 5,
+            seasons: {
+              spring: -0.15,
+              summer: 0.1,
+              autumn: 0.15,
+              winter: -0.4, //Coal is burned for heating, less is available for industrial use
+            },
+          },
+          {
+            name: "gear",
+            value: 5,
+            chance: 0.1,
+            width: 0.25,
+            minLevel: 10,
+            seasons: {
+              spring: 0,
+              summer: 0.1,
+              autumn: 0.25,
+              winter: -0.35, //Production lines shut down during winter due to weather
+            },
+          },
+          {
+            name: "alloy",
+            value: 2,
+            chance: -0.05,
+            width: 0.18,
+            minLevel: 20,
+            seasons: {
+              spring: -0.05,
+              summer: 0.05,
+              autumn: 0.2,
+              winter: -0.2,
+            },
+          },
+          {
+            name: "microchip",
+            value: 6,
+            chance: -0.125,
+            width: 0.5,
+            minLevel: 30,
+            seasons: {
+              spring: -0.25, //High domestic demand for chips; few available for export
+              summer: 0.05,
+              autumn: 0.3,
+              winter: -0.7,
+            },
+          },
+        ],
+        collapsed: false,
+        pinned: false,
+        unlocked: false,
+        embassyLevel: 0,
+        duration: 0,
+      },
+      {
+        name: "nagas",
+        title: $I("trade.race.nagas"),
+        standing: 0,
+        hidden: true,
+        buys: [{ name: "ivory", val: 500 }],
+        embassyPrices: [
+          {
+            name: "culture",
+            val: 500,
+          },
+        ],
+        sells: [
+          //Stone-based materials are available year-round.
+          //Seasonal variation is due to cultural influences, not resource availability.
+          {
+            name: "minerals",
+            value: 1000,
+            chance: 1,
+            width: 0.18,
+            seasons: {
+              spring: 0.25,
+              summer: 0.05,
+              autumn: -0.35, //Holiday season.  International trade slows down.
+              winter: -0.05,
+            },
+          },
+          {
+            name: "slab",
+            value: 5,
+            chance: 0.75,
+            width: 0.15,
+            minLevel: 5,
+            seasons: {
+              spring: 0.3, //Working season.  Peak time for international trade.
+              summer: 0.075,
+              autumn: -0.4,
+              winter: -0.075,
+            },
+          },
+          {
+            name: "concrate",
+            value: 5,
+            chance: 0.25,
+            width: 0.05,
+            minLevel: 10,
+            seasons: {
+              spring: 0.4, //Variance is higher for concrete blocks since they do be heavy
+              summer: 0.1,
+              autumn: -0.45,
+              winter: -0.1,
+            },
+          },
+          {
+            name: "megalith",
+            value: 1,
+            chance: 0.1,
+            width: 0.1,
+            minLevel: 15,
+            seasons: {
+              spring: 0.48, //Megaliths are hard to transport due to sheer physical dimensions,
+              summer: 0.12, //so the seasonal variance is even higher.
+              autumn: -0.48,
+              winter: -0.12,
+            },
+          },
+          {
+            name: "uranium",
+            value: 0.2,
+            chance: -0.08,
+            width: 0.1,
+            minLevel: 40,
+            seasons: {
+              spring: 0.6, //Working season.
+              summer: 0.1,
+              autumn: -0.4,
+              winter: -0.3,
+            },
+          },
+          {
+            name: "thorium",
+            value: 0.05,
+            chance: -0.16,
+            width: 0.04,
+            minLevel: 55,
+            seasons: {
+              spring: 0.5, //Working season.
+              summer: 0.2,
+              autumn: -0.7,
+              winter: -0.3,
+            },
+          },
+        ],
+        collapsed: false,
+        pinned: false,
+        unlocked: false,
+        embassyLevel: 0,
+        duration: 0,
+      },
+      {
+        name: "zebras",
+        hidden: true,
+        title: $I("trade.race.zebras"),
+        //evil little bastards
+        standing: -0.3,
+        embassyPrices: [
+          {
+            name: "culture",
+            val: 25000,
+          },
+        ],
+        buys: [{ name: "slab", val: 50 }],
+        sells: [
+          {
+            name: "iron",
+            value: 300,
+            chance: 1,
+            width: 0.08,
+            seasons: {
+              spring: 0,
+              summer: 0.15, //Stronger focus on raw resource extraction
+              autumn: -0.1,
+              winter: -0.2,
+            },
+          },
+          {
+            name: "plate",
+            value: 2,
+            chance: 0.65,
+            width: 0.25,
+            seasons: {
+              spring: 0.05,
+              summer: -0.15,
+              autumn: 0.05,
+              winter: 0.25, //Stronger focus on crafting refined resources
+            },
+          },
+          {
+            name: "alloy",
+            value: 0.25,
+            chance: 0.05,
+            width: 0.05,
+            minLevel: 5,
+            seasons: {
+              spring: -0.02,
+              summer: 0,
+              autumn: 0.03,
+              winter: 0.08, //Stronger focus on crafting refined resources
+            },
+          },
+          {
+            name: "steel",
+            value: 0.01,
+            chance: -0.05,
+            width: 0.1,
+            minLevel: 15,
+            seasons: {
+              //Requires ambassadors
+              spring: -0.15,
+              summer: -0.15,
+              autumn: 0,
+              winter: 0.3, //Stronger focus on crafting refined resources
+            },
+          },
+          {
+            name: "starchart",
+            value: 0.05,
+            chance: -0.15,
+            width: 0.6,
+            minLevel: 30,
+            seasons: {
+              //The zebras hate you
+              spring: 0.2,
+              summer: -0.5, //All the smoke from the refineries makes stargazing hard
+              autumn: 0.15,
+              winter: -0.8, //Again, too much smoke
+            },
+          },
+          {
+            name: "coal",
+            value: 0.004,
+            chance: -0.2,
+            width: 0.25,
+            minLevel: 50,
+            seasons: {
+              //They're quite stingy with their resources
+              spring: 0.05,
+              summer: 0.2, //Stronger focus on raw resource extraction
+              autumn: 0.05,
+              winter: -0.15,
+            },
+          },
+          {
+            name: "unobtainium",
+            value: 1e-6 /*might be too high, even*/,
+            chance: -0.245,
+            width: 0.3,
+            minLevel: 80,
+            seasons: {
+              //Exists purely to taunt the player
+              spring: -0.1,
+              summer: 0.6, //Stronger focus on raw resource extraction
+              autumn: 0.2,
+              winter: -0.4,
+            },
+          },
+        ],
+        unlocks: {
+          policies: ["zebraRelationsAppeasement", "zebraRelationsBellicosity"],
         },
-        /*{name: "silk", value: 1, chance: -0.1, width: 0.3, minLevel: 15, seasons: {
+        collapsed: false,
+        pinned: false,
+        unlocked: false,
+        embassyLevel: 0,
+        duration: 0,
+      },
+      {
+        name: "spiders",
+        hidden: true,
+        title: $I("trade.race.spiders"),
+        //friendly, but not much
+        standing: 0.15,
+        embassyPrices: [
+          {
+            name: "culture",
+            val: 5000,
+          },
+        ],
+        buys: [{ name: "scaffold", val: 50 }],
+        sells: [
+          {
+            name: "coal",
+            value: 350,
+            chance: 1,
+            width: 0.15,
+            seasons: {
+              spring: 0,
+              summer: 0.05,
+              autumn: 0.15,
+              winter: -0.05, //Domestic demand leaves slightly less available for selling
+            },
+          },
+          {
+            name: "oil",
+            value: 100,
+            chance: 0.25,
+            width: 0.15,
+            minLevel: 5,
+            seasons: {
+              spring: 0.11, //Oil not burned in the winter becomes surplus
+              summer: -0.01,
+              autumn: 0.04,
+              winter: -0.06,
+            },
+          },
+          /*{name: "silk", value: 1, chance: -0.1, width: 0.3, minLevel: 15, seasons: {
 				"spring": 0.6,
 				"summer": -0.5,
 				"autumn": -0.9,
 				"winter": 1.5
 			}},*/
-        {
-          name: "plastic",
-          value: 1,
-          chance: -0.2,
-          width: 0.8,
-          minLevel: 15,
-          seasons: {
-            //Spider plastic is made from their own silk
-            spring: 1.0,
-            summer: -0.3,
-            autumn: -0.6,
-            winter: 2.0,
+          {
+            name: "plastic",
+            value: 1,
+            chance: -0.2,
+            width: 0.8,
+            minLevel: 15,
+            seasons: {
+              //Spider plastic is made from their own silk
+              spring: 1.0,
+              summer: -0.3,
+              autumn: -0.6,
+              winter: 2.0,
+            },
           },
-        },
-        // Spiders will sell some plastics with A LOT OF ambassadors.
-        // Numbers are small on purpose. Buffing better than nerfing.
-      ],
-      collapsed: false,
-      pinned: false,
-    },
-    {
-      name: "dragons",
-      hidden: true,
-      title: $I("trade.race.dragons"),
-      standing: 0,
-      embassyPrices: [
-        {
-          name: "culture",
-          val: 7500,
-        },
-      ],
-      buys: [{ name: "titanium", val: 250 }],
-      sells: [
-        //Not affected by Cath seasons because they're so technologically advanced they don't care
-        { name: "uranium", value: 1, chance: 0.95, width: 0.25 },
-        { name: "thorium", value: 1, chance: 0.5, width: 0.25, minLevel: 5 },
-        {
-          name: "temporalFlux",
-          value: 0.2,
-          chance: -0.075,
-          width: 0.18,
-          minLevel: 30,
-        },
-        {
-          name: "antimatter",
-          value: 0.1,
-          chance: -0.175,
-          width: 0.18,
-          minLevel: 50,
-        },
-      ],
-      collapsed: false,
-      pinned: false,
-    },
-    {
-      name: "leviathans",
-      hidden: true,
-      title: $I("trade.race.leviathans"),
-      standing: 0,
-      buys: [{ name: "unobtainium", val: 5000 }],
-      sells: [
-        //Not affected by Cath seasons in the slightest because they live offworld
-        { name: "starchart", value: 250, chance: 0.5, width: 0.8 },
-        { name: "timeCrystal", value: 0.25, chance: 0.98, width: 0.15 },
-        { name: "sorrow", value: 1, chance: 0.15, width: 0.1 },
-        { name: "relic", value: 1, chance: 0.05, width: 0 },
-        { name: "temporalFlux", value: 3, chance: -0.1, width: 0.2 },
-        { name: "tears", value: 1500, chance: -0.1, width: 0.8 },
-      ],
-      unlocks: {
-        policies: ["transkittenism", "necrocracy", "radicalXenophobia"],
+          // Spiders will sell some plastics with A LOT OF ambassadors.
+          // Numbers are small on purpose. Buffing better than nerfing.
+        ],
+        collapsed: false,
+        pinned: false,
+        unlocked: false,
+        embassyLevel: 0,
+        duration: 0,
       },
-      collapsed: false,
-      pinned: false,
-    },
-  ],
+      {
+        name: "dragons",
+        hidden: true,
+        title: $I("trade.race.dragons"),
+        standing: 0,
+        embassyPrices: [
+          {
+            name: "culture",
+            val: 7500,
+          },
+        ],
+        buys: [{ name: "titanium", val: 250 }],
+        sells: [
+          //Not affected by Cath seasons because they're so technologically advanced they don't care
+          { name: "uranium", value: 1, chance: 0.95, width: 0.25 },
+          { name: "thorium", value: 1, chance: 0.5, width: 0.25, minLevel: 5 },
+          {
+            name: "temporalFlux",
+            value: 0.2,
+            chance: -0.075,
+            width: 0.18,
+            minLevel: 30,
+          },
+          {
+            name: "antimatter",
+            value: 0.1,
+            chance: -0.175,
+            width: 0.18,
+            minLevel: 50,
+          },
+        ],
+        collapsed: false,
+        pinned: false,
+        unlocked: false,
+        embassyLevel: 0,
+        duration: 0,
+      },
+      {
+        name: "leviathans",
+        hidden: true,
+        title: $I("trade.race.leviathans"),
+        standing: 0,
+        buys: [{ name: "unobtainium", val: 5000 }],
+        sells: [
+          //Not affected by Cath seasons in the slightest because they live offworld
+          { name: "starchart", value: 250, chance: 0.5, width: 0.8 },
+          { name: "timeCrystal", value: 0.25, chance: 0.98, width: 0.15 },
+          { name: "sorrow", value: 1, chance: 0.15, width: 0.1 },
+          { name: "relic", value: 1, chance: 0.05, width: 0 },
+          { name: "temporalFlux", value: 3, chance: -0.1, width: 0.2 },
+          { name: "tears", value: 1500, chance: -0.1, width: 0.8 },
+        ],
+        unlocks: {
+          policies: ["transkittenism", "necrocracy", "radicalXenophobia"],
+        },
+        collapsed: false,
+        pinned: false,
+        unlocked: false,
+        embassyLevel: 0,
+        duration: 0,
+      },
+    ];
+  }
 
-  constructor: function (game) {
-    this.game = game;
-    this.cachedAmbassadorEffects = {};
-  },
-
-  get: function (raceName) {
-    for (var i = 0; i < this.races.length; i++) {
+  get(raceName) {
+    for (let i = 0; i < this.races.length; i++) {
       if (this.races[i].name == raceName) {
         return this.races[i];
       }
     }
     console.error("Failed to get race for id '" + raceName + "'");
-  },
+  }
 
   /**
    * Calculates which race (out of all the unlocked races) has the least expensive embassy.
    * If no race is unlocked, returns null.
    * @return {DiplomacyRaceId | null}	The internal name of the race chosen
    */
-  getCheapestEmbassy: function () {
-    var priceCoeficient = 1 - this.game.getEffect("embassyCostReduction");
-    var fakeEmbassies = this.game.getEffect("embassyFakeBought");
+  getCheapestEmbassy() {
+    const priceCoeficient = 1 - this.game.getEffect("embassyCostReduction");
+    const fakeEmbassies = this.game.getEffect("embassyFakeBought");
 
-    var raceArr = [];
+    const raceArr = [];
     this.races.forEach(function (race) {
       if (race.unlocked && race.embassyPrices) {
         //Duplicate of EmbassyButtonController#getPrices logic
@@ -648,22 +669,22 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       return a.price - b.price;
     });
     return raceArr[0].name;
-  },
+  }
 
-  getTradeRatio: function () {
+  getTradeRatio() {
     return (
       this.game.getEffect("tradeRatio") +
       this.game.village.getEffectLeader("merchant", 0)
     );
-  },
+  }
 
-  getDisplayTradeValue: function (value) {
+  getDisplayTradeValue(value) {
     return this.game.getDisplayValueExt(value, false, false, 0);
-  },
+  }
 
-  resetState: function () {
-    for (var i = 0; i < this.races.length; i++) {
-      var race = this.races[i];
+  resetState() {
+    for (let i = 0; i < this.races.length; i++) {
+      const race = this.races[i];
       race.embassyLevel = 0;
       race.unlocked = false;
       race.collapsed = false;
@@ -674,9 +695,9 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     this.nonRandomTrades = 0;
     this.nonRandomResetDays = 0;
     this.cachedAmbassadorEffects = {};
-  },
+  }
 
-  save: function (saveData) {
+  save(saveData) {
     saveData.diplomacy = {
       races: this.game.bld.filterMetadata(this.races, [
         "name",
@@ -691,9 +712,9 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     if (this.get("leviathans").autoPinned) {
       saveData.diplomacy.autoPinLeviathans = true;
     }
-  },
+  }
 
-  load: function (saveData) {
+  load(saveData) {
     if (saveData.diplomacy) {
       this.game.bld.loadMetadata(this.races, saveData.diplomacy.races, "races");
       this.get("leviathans").autoPinned =
@@ -702,55 +723,55 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     this.nonRandomTrades = 0; //Don't preserve this in the save-state (has very little meaningful gameplay value)
     this.nonRandomResetDays = 0;
     this.cachedAmbassadorEffects = {};
-  },
+  }
 
-  hasUnlockedRaces: function () {
-    for (var i = 0; i < this.races.length; i++) {
+  hasUnlockedRaces() {
+    for (let i = 0; i < this.races.length; i++) {
       if (this.races[i].unlocked) {
         return true;
       }
     }
     return false;
-  },
+  }
 
   /**
    * Counts the TOTAL number of embassies built across all races in the current run.
    * @return A nonnegative integer
    */
-  getSumEmbassyLevels: function () {
-    var retVal = 0;
+  getSumEmbassyLevels() {
+    let retVal = 0;
     this.races.forEach(function (race) {
       retVal += race.embassyLevel;
     });
     return retVal;
-  },
+  }
 
   /**
    * Returns true if particular resource can be traded to you by a race
    */
-  isValidTrade: function (sell, race) {
-    var resName = sell.name;
-    var hasHighEnoughEmbassyLevel =
+  isValidTrade(sell, race) {
+    const resName = sell.name;
+    const hasHighEnoughEmbassyLevel =
       !sell.minLevel || race.embassyLevel >= sell.minLevel;
-    var isResourceTradeable =
+    const isResourceTradeable =
       this.game.resPool.get(resName).unlocked ||
       resName === "coal" ||
       resName === "uranium" ||
       race.name === "leviathans";
-    var positiveChance =
+    const positiveChance =
       sell.chance + this.getAmbassadorEffect("tradeNormalResChance") > 0;
     return hasHighEnoughEmbassyLevel && isResourceTradeable && positiveChance;
-  },
+  }
 
-  getAmbassadorEffect: function (effectName) {
+  getAmbassadorEffect(effectName) {
     return this.cachedAmbassadorEffects[effectName] || 0; //+ this.game.getEffect("zebra" + effectName);
-  },
+  }
 
-  unlockRandomRace: function () {
-    var unmetRaces = [];
-    var hasLockedHiddenRaces = false;
+  unlockRandomRace() {
+    const unmetRaces = [];
+    let hasLockedHiddenRaces = false;
 
-    for (var i = 0; i < this.races.length; i++) {
+    for (let i = 0; i < this.races.length; i++) {
       if (!this.races[i].unlocked) {
         if (!this.races[i].hidden) {
           unmetRaces.push(this.races[i]);
@@ -765,13 +786,13 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     }
 
     //nagas like highly cultural kittens :3
-    var nagas = this.get("nagas");
+    const nagas = this.get("nagas");
     if (!nagas.unlocked && this.game.resPool.get("culture").value >= 1500) {
       nagas.unlocked = true;
       return nagas;
     }
 
-    var zebras = this.get("zebras");
+    const zebras = this.get("zebras");
     if (!zebras.unlocked && this.game.resPool.get("ship").value >= 1) {
       zebras.unlocked = true;
       this.game.workshop.get("caravanserai").unlocked = true;
@@ -780,7 +801,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       return zebras;
     }
 
-    var spiders = this.get("spiders");
+    const spiders = this.get("spiders");
     if (
       !spiders.unlocked &&
       this.game.resPool.get("ship").value >= 100 &&
@@ -790,7 +811,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       return spiders;
     }
 
-    var dragons = this.get("dragons");
+    const dragons = this.get("dragons");
     if (
       !dragons.unlocked &&
       this.game.science.get("nuclearFission").researched
@@ -799,7 +820,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       return dragons;
     }
 
-    var raceId = Math.floor(Math.random() * unmetRaces.length);
+    const raceId = Math.floor(Math.random() * unmetRaces.length);
 
     if (unmetRaces[raceId]) {
       //someone reported a bug there, to be investigated later
@@ -807,16 +828,16 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       return unmetRaces[raceId];
     }
     return null;
-  },
+  }
 
   //Update chance & amount for certain writing-themed resources based on time elapsed in current run.
-  updateSharkScribes: function () {
-    var hasPolicy = this.game.science.getPolicy(
+  updateSharkScribes() {
+    const hasPolicy = this.game.science.getPolicy(
       "sharkRelationsScribes",
     ).researched;
-    var sellParchmentParams = this.get("sharks").sells[1]; //I don't like hard-coding these things.  Can we change this eventually?
-    var sellManuscriptParams = this.get("sharks").sells[2];
-    var buyIronParams = this.get("sharks").buys[0];
+    const sellParchmentParams = this.get("sharks").sells[1]; //I don't like hard-coding these things.  Can we change this eventually?
+    const sellManuscriptParams = this.get("sharks").sells[2];
+    const buyIronParams = this.get("sharks").buys[0];
     if (!hasPolicy) {
       //Set things back to their original values.
       sellParchmentParams.value = 5;
@@ -828,8 +849,8 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     }
     //Else, Shark Relations Scribes is researched, so we scale trade amounts based on time elapsed.
     //Note: calendar.year is always an integer, calendar.trueYear counts fractional years
-    var calendar = this.game.calendar;
-    var timeElapsed = calendar.year + calendar.trueYear();
+    const calendar = this.game.calendar;
+    let timeElapsed = calendar.year + calendar.trueYear();
     if (!this.game.startedWithoutChronospheres) {
       //Having Chronosphere'd your way into this run counts as having existed for 2000 more years.  Number subject to balancing.
       //Exists because by now, the trades need to be more lucrative in order to be worth doing at all.
@@ -845,13 +866,13 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     sellManuscriptParams.value = 3.3 + timeElapsed / 545;
 
     //Scale with Black Libraries so we can be more generous to lategame players:
-    var libraryRatio = 1 + 0.03 * this.game.religion.getTU("blackLibrary").on;
+    const libraryRatio = 1 + 0.03 * this.game.religion.getTU("blackLibrary").on;
     sellParchmentParams.value *= libraryRatio;
     sellManuscriptParams.value *= libraryRatio;
 
     //Iron cost should increase over time to keep cost efficiency balanced.
     //But we also want it to always be a round number.
-    var rawValue =
+    let rawValue =
       timeElapsed / 8; /*I think 8 is good here, but it's subject to balancing*/
     if (rawValue < 301) {
       //<minimum>, 150, 200, 250, 300
@@ -872,11 +893,11 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       rawValue = 11111; //Maximum iron cost of 11k
     }
     buyIronParams.val = Math.max(125, rawValue); //Minimum iron cost of 125
-  },
+  }
 
-  update: function () {
+  update() {
     if (!this.hasUnlockedRaces()) {
-      var unlockYear =
+      const unlockYear =
         this.game.prestige.getPerk("navigationDiplomacy").researched &&
         this.game.resPool.get("ship").value > 0
           ? 0
@@ -890,7 +911,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
         return;
       }
 
-      var race = this.unlockRandomRace();
+      const race = this.unlockRandomRace();
 
       this.game.diplomacyTab.visible = true;
       this.game.render();
@@ -901,8 +922,8 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
 
     if (this.game.ironWill && this.game.challenges.isActive("blackSky")) {
       // BSK+IW emissaries
-      var sharks = this.get("sharks");
-      var griffins = this.get("griffins");
+      const sharks = this.get("sharks");
+      const griffins = this.get("griffins");
       if (this.hasUnlockedRaces()) {
         if (!sharks.unlocked) {
           this.game.msg($I("trade.msg.emissary", [sharks.title]), "notice");
@@ -927,15 +948,15 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       }
 
       // BSK+IW discount!
-      for (var i = 0; i < griffins.buys.length; i++) {
+      for (let i = 0; i < griffins.buys.length; i++) {
         if (griffins.buys[i].name == "wood") {
           griffins.buys[i].val = 400;
         }
       }
 
       // sharks got science!
-      for (var i = 0; i < sharks.sells.length; i++) {
-        var sellResource = sharks.sells[i];
+      for (let i = 0; i < sharks.sells.length; i++) {
+        const sellResource = sharks.sells[i];
         if (sellResource["name"] == "catnip") {
           sellResource.name = "science";
           sellResource.value = 80;
@@ -948,15 +969,15 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
         }
       }
     }
-  },
+  }
 
   /**
    * Evaluates the unlock condition for whether or not the player can queue embassies.
    * Calls the unlockQueueSource function if the player has met the requirements.
    * Has no return value.
    */
-  checkQueueEmbassyUnlockCondition: function () {
-    var queueManager = this.game.time.queue;
+  checkQueueEmbassyUnlockCondition() {
+    const queueManager = this.game.time.queue;
     if (queueManager.queueSources["embassies"] === true) {
       //Queuing embassies is already unlocked!
       return;
@@ -970,7 +991,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       this.game.science.getPolicy("bigStickPolicy").researched
     ) {
       //One of these two items is required in order to queue embassies.
-      var unlockedEmbassies = 0;
+      let unlockedEmbassies = 0;
       this.races.forEach(function (race) {
         if (race.unlocked && race.embassyPrices) {
           unlockedEmbassies += 1;
@@ -980,20 +1001,20 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
         queueManager.unlockQueueSource("embassies");
       }
     }
-  },
+  }
 
-  onLeavingIW: function () {
-    var sharks = this.get("sharks");
-    var griffins = this.get("griffins");
-    for (var i = 0; i < griffins.buys.length; i++) {
+  onLeavingIW() {
+    const sharks = this.get("sharks");
+    const griffins = this.get("griffins");
+    for (let i = 0; i < griffins.buys.length; i++) {
       if (griffins.buys[i].name == "wood") {
         griffins.buys[i].val = 500;
       }
     }
     this.baseGoldCost = this.defaultGoldCost;
     this.baseManpowerCost = this.defaultManpowerCost;
-    for (var i = 0; i < sharks.sells.length; i++) {
-      var sellResource = sharks.sells[i];
+    for (let i = 0; i < sharks.sells.length; i++) {
+      const sellResource = sharks.sells[i];
       if (sellResource["name"] == "science") {
         sellResource.name = "catnip";
         sellResource.value = 35000;
@@ -1005,10 +1026,10 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
         };
       }
     }
-  },
+  }
   //------------ IDK, silly gimmickish stuff -----------
-  unlockElders: function () {
-    var elders = this.get("leviathans");
+  unlockElders() {
+    const elders = this.get("leviathans");
     if (elders.duration || !this.hasUnlockedRaces()) {
       //elder visits do not stack, and elders do not like being first
       return;
@@ -1026,9 +1047,9 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     }
 
     this.game.msg($I("trade.msg.elders"), "urgent", "elders");
-  },
+  }
 
-  onNewDay: function () {
+  onNewDay() {
     //nonRandomTrades is an anti-exploit mechanism
     //But if enough time elapses, it's safe to assume the player is not trying to exploit it.
     if (this.nonRandomResetDays > 0) {
@@ -1039,7 +1060,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
 
     this.updateSharkScribes();
 
-    var elders = this.get("leviathans");
+    const elders = this.get("leviathans");
     if (elders.duration <= 0 && elders.unlocked) {
       elders.unlocked = false;
       elders.pinned = false;
@@ -1052,17 +1073,18 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     if (elders.duration > 0) {
       elders.duration--;
     }
-  },
+  }
 
-  undo: function (data) {
+  /** @param {DiplomacyUndoData} data */
+  undo(data) {
     if (data.action == "buildEmbassy") {
-      var props = {
+      const props = {
         race: data.race,
       };
       props.controller = new classes.diplomacy.ui.EmbassyButtonController(
         this.game,
       );
-      var model = props.controller.fetchModel(props);
+      const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
         model,
@@ -1074,10 +1096,10 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     } else if (data.action == "trade") {
       //The player can only undo the trade if they haven't spent any of the resources gained this way.
       //If they cannot return the merchandise, they cannot get a refund.
-      var canUndo = true;
-      for (var resName in data.resGained) {
-        var required = data.resGained[resName];
-        var have = this.game.resPool.get(resName).value;
+      let canUndo = true;
+      for (const resName in data.resGained) {
+        const required = data.resGained[resName];
+        const have = this.game.resPool.get(resName).value;
         if (have < required) {
           this.game.msg(
             $I("trade.undo.missing", [this.game.resPool.get(resName).title]),
@@ -1092,23 +1114,29 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
         return;
       }
       //Else, we have determined that it is valid to undo this trade.
-      for (var resName in data.resGained) {
+      for (const resName in data.resGained) {
         //Un-gain trade resources
-        this.game.resPool.addResEvent(resName, -data.resGained[resName]);
+        this.game.resPool.addResEvent(
+          /** @type {ResourceName} */ (resName),
+          -data.resGained[resName],
+        );
       }
-      for (var resName in data.resSpent) {
+      for (const resName in data.resSpent) {
         //Un-spend the requirements
-        this.game.resPool.addResEvent(resName, data.resSpent[resName]);
+        this.game.resPool.addResEvent(
+          /** @type {ResourceName} */ (resName),
+          data.resSpent[resName],
+        );
       }
       this.nonRandomTrades += data.val; //Prevent exploiting RNG
       this.nonRandomResetDays = 45; //After some real-life time (45 game-days = 90 IRL-sec) has passed, reset the anti-exploit mechanism
     }
-  },
+  }
 
   //Some unlocks require embassies.
   //Some upgrades care about the number of embassies there are.
   //Call this function to recalculate this, as needed:
-  triggerOnEmbassyCountChanged: function () {
+  triggerOnEmbassyCountChanged() {
     this.game.upgrade({
       jobs: ["ambassador"],
       policies: [
@@ -1119,7 +1147,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     });
     this.game.science.unlockRelations();
     this.game.ui.render();
-  },
+  }
 
   /**
    * Call this function when performing a trade (one or multiple).
@@ -1137,8 +1165,8 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
    *                        	These ones ignore randomness & always pick the worst option when given a choice.
    * @return an object with 3 numeric fields: failed, normal, bonus
    */
-  calculateFailedNormalBonusTrades: function (standing, numTrades, nonRandom) {
-    var tradeResults = { failed: 0, normal: 0, bonus: 0 };
+  calculateFailedNormalBonusTrades(standing, numTrades, nonRandom) {
+    const tradeResults = { failed: 0, normal: 0, bonus: 0 };
     //Validate inputs
     if (
       typeof standing !== "number" ||
@@ -1161,7 +1189,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     if (standing < 0) {
       //We have a chance to fail some trades!
       tradeResults.failed = Math.min(nonRandom, numTrades); //The first nonRandom are guaranteed to fail
-      var randomEligible = Math.max(numTrades - nonRandom, 0); //Use randomness for the remaining
+      const randomEligible = Math.max(numTrades - nonRandom, 0); //Use randomness for the remaining
       tradeResults.failed += this.game.math.binominalRandomInteger(
         randomEligible,
         -standing,
@@ -1174,7 +1202,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
         tradeResults.bonus = numTrades;
       } else {
         //Use randomness
-        var randomEligible = Math.max(numTrades - nonRandom, 0); //Randomness is for non-nonRandom trades only
+        const randomEligible = Math.max(numTrades - nonRandom, 0); //Randomness is for non-nonRandom trades only
         tradeResults.bonus = this.game.math.binominalRandomInteger(
           randomEligible,
           standing,
@@ -1196,9 +1224,9 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       );
     }
     return tradeResults;
-  },
+  }
 
-  tradeImpl: function (race, totalTradeAmount) {
+  tradeImpl(race, totalTradeAmount) {
     // BSK early unlocks!
     if (this.game.ironWill && this.game.challenges.isActive("blackSky")) {
       if (race.name == "griffins") {
@@ -1212,10 +1240,10 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     if (race.unlocks) {
       this.game.unlock(race.unlocks);
     }
-    var printMessages = totalTradeAmount == 1;
+    const printMessages = totalTradeAmount == 1;
 
     //Decide how many of these trades fail (because they hate us) or give bonus resources (because we're adorable)
-    var tradeResults = this.calculateFailedNormalBonusTrades(
+    const tradeResults = this.calculateFailedNormalBonusTrades(
       this.getFinalStanding(race),
       totalTradeAmount,
       this.nonRandomTrades,
@@ -1225,9 +1253,9 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       this.nonRandomTrades - tradeResults.failed,
       0,
     );
-    var normalTradeAmount = tradeResults.normal;
-    var bonusTradeAmount = tradeResults.bonus;
-    var successfullTradeAmount = normalTradeAmount + bonusTradeAmount;
+    const normalTradeAmount = tradeResults.normal;
+    const bonusTradeAmount = tradeResults.bonus;
+    const successfullTradeAmount = normalTradeAmount + bonusTradeAmount;
 
     if (successfullTradeAmount == 0) {
       if (printMessages) {
@@ -1257,9 +1285,10 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       }
     }
 
-    var boughtResources = {};
-    var tradeVolume = this.getTradeVolume();
-    var tradeRatio =
+    /** @type {ResourceAmounts} */
+    const boughtResources = {};
+    const tradeVolume = this.getTradeVolume();
+    const tradeRatio =
       1 +
       this.game.diplomacy.getTradeRatio() +
       this.game.diplomacy.calculateTradeBonusFromPolicies(
@@ -1267,18 +1296,18 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
         this.game,
       ) +
       this.calculateTradeBonusFromChallenges(this.game);
-    var raceRatio = 1 + race.energy * 0.02;
-    var currentSeason = this.game.calendar.getCurSeason().name;
+    const raceRatio = 1 + race.energy * 0.02;
+    const currentSeason = this.game.calendar.getCurSeason().name;
 
-    for (var i = 0; i < race.sells.length; i++) {
-      var sellResource = race.sells[i];
-      var tradeChance = this.getResourceTradeChance(sellResource, race);
+    for (let i = 0; i < race.sells.length; i++) {
+      const sellResource = race.sells[i];
+      const tradeChance = this.getResourceTradeChance(sellResource, race);
       if (tradeChance == 0) {
         continue;
       }
 
-      var eligibleForResNormal = normalTradeAmount;
-      var eligibleForResBonus = bonusTradeAmount;
+      let eligibleForResNormal = normalTradeAmount;
+      let eligibleForResBonus = bonusTradeAmount;
       //If a trade isn't guaranteed (i.e. if there's randomness), a non-random trade will NEVER get it.
       //Non-random trades should take away from normal trades first, then bonus ones, in that order.
       //Non-random trades will NEVER take away from something that's guaranteed
@@ -1295,12 +1324,12 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       }
 
       //Roll the dice to see how many pass the tradeChance:
-      var resourcePassedNormalTradeAmount =
+      const resourcePassedNormalTradeAmount =
         this.game.math.binominalRandomInteger(
           eligibleForResNormal,
           tradeChance,
         );
-      var resourcePassedBonusTradeAmount =
+      const resourcePassedBonusTradeAmount =
         this.game.math.binominalRandomInteger(eligibleForResBonus, tradeChance);
 
       if (
@@ -1312,15 +1341,15 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
 
       //Theoretically, we could make non-random trades always give the lowest possible amount...
       // ...but I don't care about that enough to program in the logic for that to happen.
-      var fuzzedNormalAmount = this._fuzzGainedAmount(
+      const fuzzedNormalAmount = this._fuzzGainedAmount(
         resourcePassedNormalTradeAmount,
         sellResource.width,
       );
-      var fuzzedBonusAmount = this._fuzzGainedAmount(
+      const fuzzedBonusAmount = this._fuzzGainedAmount(
         resourcePassedBonusTradeAmount,
         sellResource.width,
       );
-      var resourceSeasonTradeRatio =
+      const resourceSeasonTradeRatio =
         1 + (sellResource.seasons ? sellResource.seasons[currentSeason] : 0);
       boughtResources[sellResource.name] =
         (fuzzedNormalAmount + fuzzedBonusAmount * 1.25) *
@@ -1332,8 +1361,8 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     }
 
     //-------------------- 35% chance to get spice + 1% per embassy lvl ------------------
-    var spiceChance = this.getSpiceTradeChance(race);
-    var eligibleForSpice = successfullTradeAmount;
+    const spiceChance = this.getSpiceTradeChance(race);
+    let eligibleForSpice = successfullTradeAmount;
     if (spiceChance < 1 && this.nonRandomTrades) {
       //Non-random trades won't give spice unless it's guaranteed
       eligibleForSpice = Math.max(
@@ -1341,7 +1370,7 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
         0,
       );
     }
-    var spiceTradeAmount = this.game.math.binominalRandomInteger(
+    const spiceTradeAmount = this.game.math.binominalRandomInteger(
       eligibleForSpice,
       spiceChance,
     );
@@ -1354,8 +1383,8 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     }
 
     //-------------- 10% chance to get blueprint ---------------
-    var blueprintTradeChance = this.getBlueprintTradeChance(race);
-    var eligibleForBlueprint = successfullTradeAmount;
+    const blueprintTradeChance = this.getBlueprintTradeChance(race);
+    let eligibleForBlueprint = successfullTradeAmount;
     if (blueprintTradeChance < 1 && this.nonRandomTrades) {
       //Non-random trades won't give blueprints unless it's guaranteed
       eligibleForBlueprint = Math.max(
@@ -1372,12 +1401,12 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
 
     //-------------- 15% + 0.35% chance per ship to get titanium ---------------
     if (race.name == "zebras") {
-      var shipAmount = this.game.resPool.get("ship").value;
-      var zebraRelationModifierTitanium =
+      const shipAmount = this.game.resPool.get("ship").value;
+      const zebraRelationModifierTitanium =
         this.game.getEffect("zebraRelationModifier") *
         this.game.bld.getBuildingExt("tradepost").meta.effects["tradeRatio"];
-      var titaniumTradeChance = 0.15 + shipAmount * 0.0035;
-      var eligibleForTitanium = successfullTradeAmount;
+      const titaniumTradeChance = 0.15 + shipAmount * 0.0035;
+      let eligibleForTitanium = successfullTradeAmount;
       if (titaniumTradeChance < 1 && this.nonRandomTrades) {
         //Non-random trades won't give titanium unless it's guaranteed
         eligibleForTitanium = Math.max(
@@ -1408,8 +1437,9 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       0,
     );
 
-    var undo = this.game.registerUndoChange();
-    var resSpent = {
+    const undo = this.game.registerUndoChange();
+    /** @type {ResourceAmounts} */
+    const resSpent = {
       manpower: this.getManpowerCost() * totalTradeAmount,
       gold: this.getGoldCost() * totalTradeAmount,
     };
@@ -1430,55 +1460,55 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     );
 
     return boughtResources;
-  },
+  }
 
-  _fuzzGainedAmount: function (amount, width) {
+  _fuzzGainedAmount(amount, width) {
     return (
       amount + width * (this.game.math.irwinHallRandom(amount) - amount / 2)
     );
-  },
+  }
 
-  getManpowerCost: function () {
-    var manpowerCost =
+  getManpowerCost() {
+    let manpowerCost =
       this.baseManpowerCost - this.game.getEffect("tradeCatpowerDiscount");
     if (this.game.challenges.isActive("postApocalypse")) {
       manpowerCost *= 1 + this.game.bld.getPollutionLevel();
     }
     return manpowerCost < 0 ? 0 : manpowerCost;
-  },
+  }
 
-  getGoldCost: function () {
-    var goldCost = this.baseGoldCost - this.game.getEffect("tradeGoldDiscount");
+  getGoldCost() {
+    let goldCost = this.baseGoldCost - this.game.getEffect("tradeGoldDiscount");
     if (this.game.challenges.isActive("postApocalypse")) {
       goldCost *= 1 + this.game.bld.getPollutionLevel();
     }
     return goldCost < 0 ? 0 : goldCost;
-  },
+  }
 
   //Trade volume is a multiplier to the race.buys & race.sells arrays.
   //It also affects titanium gained from trading with Zebras.
   //Does not affect special rare resources gained (blueprint, spice).
   //Note that this function returns 1 by default (with no modifiers active), unlike other ratio calculations that return 0 by default.
-  getTradeVolume: function () {
+  getTradeVolume() {
     return (
       (1 + this.game.getEffect("tradeVolume")) *
       (1 + this.getAmbassadorEffect("tradeVolume"))
     );
-  },
+  }
 
-  trade: function (race) {
+  trade(race) {
     this.gainTradeRes(this.tradeImpl(race, 1), 1);
-  },
+  }
 
-  tradeMultiple: function (race, amt) {
+  tradeMultiple(race, amt) {
     //------------ safety measure ----------------
     if (!this.hasMultipleResources(race, amt)) {
       return;
     }
 
     //-------------- pay prices ------------------
-    var manpowerCost = this.getManpowerCost();
-    var goldCost = this.getGoldCost();
+    const manpowerCost = this.getManpowerCost();
+    const goldCost = this.getGoldCost();
     this.game.resPool.addResEvent("manpower", -manpowerCost * amt);
     this.game.resPool.addResEvent("gold", -goldCost * amt);
     this.game.resPool.addResEvent(
@@ -1488,37 +1518,41 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
 
     //---------- calculate yield -----------------
     this.gainTradeRes(this.tradeImpl(race, amt), amt);
-  },
+  }
 
-  hasMultipleResources: function (race, amt) {
+  hasMultipleResources(race, amt) {
     return (
       this.game.resPool.get("gold").value >= this.getGoldCost() * amt &&
       this.game.resPool.get("manpower").value >= this.getManpowerCost() * amt &&
       this.game.resPool.get(race.buys[0].name).value >=
         race.buys[0].val * amt * this.getTradeVolume()
     );
-  },
+  }
 
-  tradeAll: function (race) {
+  tradeAll(race) {
     this.tradeMultiple(race, this.getMaxTradeAmt(race));
-  },
+  }
 
   /**
    * Prints a formatted output of a trade results based on a resource map
+   * @param {ResourceAmounts} yieldResTotal
    */
-  gainTradeRes: function (yieldResTotal, amtTrade) {
+  gainTradeRes(yieldResTotal, amtTrade) {
     if (yieldResTotal) {
-      var output = false;
-      for (var res in yieldResTotal) {
-        var amt = this.game.resPool.addResEvent(res, yieldResTotal[res]);
+      let output = false;
+      for (const res in yieldResTotal) {
+        const amt = this.game.resPool.addResEvent(
+          /** @type {ResourceName} */ (res),
+          yieldResTotal[res],
+        );
         if (amt > 0) {
-          var resPool = this.game.resPool.get(res);
-          var name = resPool.title || res;
-          var msg = $I("trade.msg.resources", [
+          const resPool = this.game.resPool.get(res);
+          const name = resPool.title || res;
+          let msg = $I("trade.msg.resources", [
             this.game.getDisplayValueExt(amt),
             name,
           ]);
-          var type = null;
+          let type = null;
           if (res == "titanium" || res == "blueprint" || res == "relic") {
             msg += "!";
             type = "notice";
@@ -1537,13 +1571,13 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
         "trade",
       );
     }
-  },
+  }
 
-  getMaxTradeAmt: function (race) {
-    var manpowerCost = this.getManpowerCost();
-    var goldCost = this.getGoldCost();
+  getMaxTradeAmt(race) {
+    const manpowerCost = this.getManpowerCost();
+    const goldCost = this.getGoldCost();
 
-    var amt = [
+    const amt = [
       Math.floor(this.game.resPool.get("gold").value / Math.max(goldCost, 1)),
       Math.floor(
         this.game.resPool.get("manpower").value / Math.max(manpowerCost, 1),
@@ -1557,8 +1591,8 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     amt[0] += goldCost > 0 ? 0 : Number.MAX_VALUE;
     amt[1] += manpowerCost > 0 ? 0 : Number.MAX_VALUE;
 
-    var min = Number.MAX_VALUE;
-    for (var i = 0; i < amt.length; i++) {
+    let min = Number.MAX_VALUE;
+    for (let i = 0; i < amt.length; i++) {
       if (min > amt[i]) {
         min = amt[i];
       }
@@ -1568,11 +1602,11 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       return;
     }
     return min;
-  },
+  }
   //Returns a number representing that race's attitude towards the player,
   // taking into account all policies, effects, etc.
-  getFinalStanding: function (race) {
-    var bonusStanding =
+  getFinalStanding(race) {
+    let bonusStanding =
       this.game.getEffect("standingRatio") +
       this.calculateStandingFromPolicies(race.name, this.game);
     if (race.standing < 0) {
@@ -1591,31 +1625,31 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       //For friendly races, bonuses are only half as effective
       return race.standing + bonusStanding / 2;
     }
-  },
-  getBlueprintTradeChance: function (race) {
-    var retVal = 0.1 + this.getAmbassadorEffect("tradeBlueprintChance");
+  }
+  getBlueprintTradeChance(race) {
+    let retVal = 0.1 + this.getAmbassadorEffect("tradeBlueprintChance");
     if (race.name == "nagas") {
       retVal += this.game.getEffect("nagaBlueprintTradeChance");
     }
     return retVal;
-  },
+  }
   //Spice is a unique resource in that if the chance exceeds 100%, it'll act as a multiplier to spice gain amounts.
   //No other resource acts in this way.
-  getSpiceTradeChance: function (race) {
-    var embassyEffect = this.game.ironWill ? 0.0025 : 0.01;
-    var baseChance = 0.35 + this.getAmbassadorEffect("tradeSpiceChance");
+  getSpiceTradeChance(race) {
+    const embassyEffect = this.game.ironWill ? 0.0025 : 0.01;
+    const baseChance = 0.35 + this.getAmbassadorEffect("tradeSpiceChance");
     return (
       baseChance *
       (1 + (race.embassyPrices ? race.embassyLevel * embassyEffect : 0))
     );
-  },
-  getResourceTradeChance: function (sellResourceOpts, race) {
-    var embassyEffect = this.game.ironWill ? 0.0025 : 0.01;
+  }
+  getResourceTradeChance(sellResourceOpts, race) {
+    const embassyEffect = this.game.ironWill ? 0.0025 : 0.01;
     //you must be this tall to trade this rare resource
     if (!this.game.diplomacy.isValidTrade(sellResourceOpts, race)) {
       return 0;
     }
-    var baseChance =
+    const baseChance =
       sellResourceOpts.chance +
       this.getAmbassadorEffect("tradeNormalResChance");
     if (baseChance <= 0) {
@@ -1633,31 +1667,31 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
             )
           : 0))
     );
-  },
-  getMarkerCap: function () {
+  }
+  getMarkerCap() {
     return Math.floor(
       (this.game.religion.getZU("marker").getEffectiveValue(this.game) * 5 +
         5) *
         (1 + this.game.getEffect("leviathansEnergyModifier")),
     );
-  },
-  feedElders: function (amtRequested) {
-    var ncorns = this.game.resPool.get("necrocorn");
-    var elders = this.game.diplomacy.get("leviathans");
-    var cleanRequest = Math.max(amtRequested, 1) || 1;
-    var amt = Math.floor(Math.min(cleanRequest, ncorns.value));
+  }
+  feedElders(amtRequested) {
+    const ncorns = this.game.resPool.get("necrocorn");
+    const elders = this.game.diplomacy.get("leviathans");
+    const cleanRequest = Math.max(amtRequested, 1) || 1;
+    const amt = Math.floor(Math.min(cleanRequest, ncorns.value));
     if (amt > 0) {
-      var efficiency = 1 + this.game.getEffect("feedEldersEfficiencyRatio");
+      const efficiency = 1 + this.game.getEffect("feedEldersEfficiencyRatio");
       elders.energy += amt * efficiency;
 
-      var markerCap = this.game.diplomacy.getMarkerCap();
+      const markerCap = this.game.diplomacy.getMarkerCap();
 
       if (elders.energy > markerCap) {
         elders.energy = markerCap;
       }
 
       if (this.game.getFeatureFlag("UNICORN_TEARS_CHALLENGE")) {
-        var chall = this.game.challenges.getChallenge("unicornTears");
+        const chall = this.game.challenges.getChallenge("unicornTears");
         if (elders.energy >= chall.leviEnergyToUnlock) {
           chall.unlocked = true;
         }
@@ -1670,10 +1704,10 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       this.game.msg($I("trade.msg.elders.displeased"), "notice");
       elders.duration = 0;
     }
-  },
+  }
 
-  buyBcoin: function () {
-    var amt =
+  buyBcoin() {
+    let amt =
       this.game.resPool.get("relic").value /
       this.game.calendar.getCryptoPrice();
     amt = this.game.resPool.addResEvent("blackcoin", amt);
@@ -1683,32 +1717,31 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       "",
       "blackcoin",
     );
-  },
+  }
 
   //isHodl settles the sale at the pre-switch price, see getCryptoPrice
-  /** @this {DiplomacyManager} */
-  sellBcoin: function (isHodl) {
-    var amt =
+  sellBcoin(isHodl) {
+    const bcoinValue =
       this.game.resPool.get("blackcoin").value *
       this.game.calendar.getCryptoPrice(isHodl);
-    var amt = this.game.resPool.addResEvent("relic", amt);
+    const amt = this.game.resPool.addResEvent("relic", bcoinValue);
     this.game.resPool.get("blackcoin").value = 0;
-    (this.game.msg(
+    this.game.msg(
       $I("trade.bcoin.sell.msg", [this.game.getDisplayValueExt(amt)]),
-    ),
       "",
-      "blackcoin");
-  },
+      "blackcoin",
+    );
+  }
 
-  unlockAll: function () {
-    for (var i in this.races) {
+  unlockAll() {
+    for (const i in this.races) {
       this.races[i].unlocked = true;
     }
     this.get("leviathans").duration = 10000;
     this.game.msg("All trade partners are unlocked");
-  },
-  calculatePhantomTradeposts: function (raceName, game) {
-    var phantomTradeposts = 0;
+  }
+  calculatePhantomTradeposts(raceName, game) {
+    let phantomTradeposts = 0;
     phantomTradeposts += game.getEffect("globalRelationsBonus");
     if (raceName == "zebras") {
       phantomTradeposts += game.getEffect("zebraRelationModifier");
@@ -1716,47 +1749,49 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
       phantomTradeposts += game.getEffect("nonZebraRelationModifier");
     }
     return phantomTradeposts;
-  },
-  calculateStandingFromPolicies: function (raceName, game) {
-    var tradepostStandingRatio =
+  }
+  calculateStandingFromPolicies(raceName, game) {
+    const tradepostStandingRatio =
       game.bld.getBuildingExt("tradepost").meta.effects["standingRatio"];
-    var phantomTradeposts = game.diplomacy.calculatePhantomTradeposts(
+    const phantomTradeposts = game.diplomacy.calculatePhantomTradeposts(
       raceName,
       game,
     );
     return phantomTradeposts * tradepostStandingRatio;
-  },
-  calculateTradeBonusFromPolicies: function (raceName, game) {
-    var tradepostsTradeRatio =
+  }
+  calculateTradeBonusFromPolicies(raceName, game) {
+    const tradepostsTradeRatio =
       game.bld.getBuildingExt("tradepost").meta.effects["tradeRatio"];
-    var phantomTradeposts = game.diplomacy.calculatePhantomTradeposts(
+    const phantomTradeposts = game.diplomacy.calculatePhantomTradeposts(
       raceName,
       game,
     );
 
     // Apply effects from sharkRelationsMerchants policy.
-    var trades = game.stats.getStatCurrent("totalTrades").val;
-    var merchantBonus = Math.min(
+    const trades = game.stats.getStatCurrent("totalTrades").val;
+    const merchantBonus = Math.min(
       Math.round((Math.log10(Math.max(trades, 100)) - 1) * 3) / 100,
       0.3,
     );
-    var merchantPolicy = game.science.getPolicy("sharkRelationsMerchants");
+    const merchantPolicy = game.science.getPolicy("sharkRelationsMerchants");
     merchantPolicy.lastCalculatedBonus = merchantBonus;
-    var sharkRelationsMerchantsBonus = merchantPolicy.researched
+    const sharkRelationsMerchantsBonus = merchantPolicy.researched
       ? merchantBonus
       : 0;
 
     return (
       sharkRelationsMerchantsBonus + phantomTradeposts * tradepostsTradeRatio
     );
-  },
-  calculateTradeBonusFromChallenges: function (game) {
-    var pacifism = game.challenges.getChallenge("pacifism");
+  }
+  calculateTradeBonusFromChallenges(game) {
+    const pacifism = game.challenges.getChallenge("pacifism");
     return pacifism.getTradeBonusEffect
       ? pacifism.getTradeBonusEffect(game)
       : 0;
-  },
-});
+  }
+}
+
+registerClass("classes.managers.DiplomacyManager", DiplomacyManager);
 
 //==================================================================================
 //									DIPLOMACY

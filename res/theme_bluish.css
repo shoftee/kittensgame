@@ -47,11 +47,11 @@ body.scheme_bluish {
 .scheme_bluish .btn.modern.disabled:hover {
   box-shadow: 0 0 0 1px #283463;
 }
-.scheme_bluish .btn.modern.disabled span.btnTitle {
+.scheme_bluish .btn.modern.disabled div.btnTitle {
   /* to change only the properties of the button name for buttons disabled */
   color: #4b5373;
 }
-.scheme_bluish .btn.modern.disabled.limited span.btnTitle {
+.scheme_bluish .btn.modern.disabled.limited div.btnTitle {
   /* to change only the properties of the button name for buttons limited */
   color: #da667b;
 }
@@ -63,7 +63,7 @@ body.scheme_bluish {
   background: #27325c;
   box-shadow: 0 0 0 1px #283463;
 }
-.scheme_bluish .btn.modern:not(.disabled) span.btnTitle {
+.scheme_bluish .btn.modern:not(.disabled) div.btnTitle {
   /* to change only the properties of the button name for buttons enabled */
   color: #bbc4ee;
 }
@@ -737,7 +737,7 @@ body.scheme_bluish {
   border-radius: 0 0 11px 11px;
 }
 /* Apply the right border radius of the button to the rightmost link */
-.scheme_bluish .btn.modern span.btnTitle + a,
+.scheme_bluish .btn.modern div.btnTitle + a,
 .scheme_bluish .btn.modern:not(.hasSellLink) a.off1Link, /* link minus on buildings buttons */
 .scheme_bluish .btn.modern:not(.hasSellLink) a.unassignLink {
   /* link minus on kittens jobs buttons */
@@ -1034,7 +1034,7 @@ body.scheme_bluish {
 .scheme_bluish .btn.modern:not(.disabled):hover a.fugit-off {
   color: #da667b;
 }
-.scheme_bluish .btn.modern.craftOn span.btnTitle {
+.scheme_bluish .btn.modern.craftOn div.btnTitle {
   /* all buttons with engineer(s) in workshop tab */
   color: #77da66;
 }

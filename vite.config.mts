@@ -1,6 +1,9 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  optimizeDeps: {
+    include: ["react", "react-dom", "react-dom/client", "clsx"],
+  },
   server: {
     // e2e relies on exactly this port; a stray server on 5173 must fail the
     // run loudly instead of silently falling back to a new port.

@@ -1,4 +1,5 @@
 import hoglasave from "@/test/res/save.js";
+import { renderLabel } from "@/test/helpers/render-label";
 import { ButtonController } from "@/src/components/ButtonController";
 import { ShatterTCBtnController } from "@/src/components/time/ShatterTCBtnController";
 
@@ -443,7 +444,7 @@ describe("game", () => {
       [7e153 / price, 7e153, 7e153 * price],
       [1e308 / price, 1e308, Number.MAX_VALUE],
     ];
-    game.workshop.unlock("fluxCondensator");
+    game.workshop.unlock(game.workshop.get("fluxCondensator"));
     for (const [low, tv, high] of chronoVector) {
       game.resPool.get("relic").value = tv;
       game.resPool.get("blackcoin").value = 0;
@@ -1220,7 +1221,7 @@ describe("game", () => {
       const { itemBought, reason } = controller.buyItem(model, null);
       expect(itemBought).toBe(true);
       expect(reason).toBe("item-is-free");
-      expect(handlerResult).toBe(
+      expect(renderLabel(handlerResult)).toBe(
         '<div class="label"><span class="label-content">A</span></div>',
       );
     }

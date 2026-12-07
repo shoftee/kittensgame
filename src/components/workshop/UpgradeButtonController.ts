@@ -89,7 +89,7 @@ export class UpgradeButtonController extends NotStackableBtnController<
 
   updateVisible(model: UpgradeBtnModel): void {
     const upgrade = model.metadata;
-    model.visible = upgrade.unlocked as boolean;
+    model.visible = upgrade.unlocked;
 
     if (upgrade.researched && this.game.workshop.hideResearched) {
       model.visible = false;

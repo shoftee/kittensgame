@@ -132,6 +132,7 @@ interface GameResource {
     withConversion: boolean,
   ): number;
   isRefundable(game: GamePage): boolean;
+  isNotRefundable?: boolean;
 }
 
 interface GamePopTrait {
@@ -168,6 +169,9 @@ interface GamePop {
   variety?: number;
   fakeColor?: number;
   fakeVariety?: number;
+  /** Display stand-in while the fractured pact hides the kittens (village name span). */
+  fakeName?: string;
+  randTimer?: number;
   combatExp?: number;
   save(compress: boolean, jobNames: string[]): unknown;
 }
@@ -243,7 +247,7 @@ type SpaceBuildingName =
 
 /**
  * The common fields of one js/buildings.js buildingsData row, verified
- * against the table and its writers; the js/buildings.js:374 schema comment
+ * against the table and its writers; the schema comment above buildingsData
  * documents these plus the per-row one-off hooks (see below).
  */
 interface Building {
@@ -251,18 +255,19 @@ interface Building {
   label?: string;
   description?: string;
   flavor?: string;
-  /** Player-visible toggle state (huts, minary...). */
-  on: number;
-  /** Mirrors `on` for buildings without a fixed price ratio. */
-  val: number;
-  prices: ResourcePrice[];
+  /** Player-visible toggle state (huts, minary...). Absent on table rows until resetState. */
+  on?: number;
+  /** Mirrors `on` for buildings without a fixed price ratio. Absent on table rows until resetState. */
+  val?: number;
+  prices?: ResourcePrice[];
   priceRatio?: number;
-  effects: Record<string, number>;
-  /** Summed effect row the base controller recomputes per tick (core.js:190). */
+  effects?: Record<string, number>;
+  /** Summed effect row the base controller recomputes per tick. */
   totalEffectsCached?: Record<string, number>;
-  unlocked: boolean;
-  /** Tab unlock chain flag; distinct from `unlocked` (game.js:6563 TODO). */
+  unlocked?: boolean;
+  /** Tab unlock chain flag; distinct from `unlocked`. */
   unlockable?: boolean;
+  effectsCalculated?: Record<string, number>;
   defaultUnlockable?: boolean;
   /** Fraction of prices kept in stock before auto-revealing the button. */
   unlockRatio?: number;
@@ -281,38 +286,55 @@ interface Building {
   fewZebrasPrices?: ResourcePrice[];
   /** Per-tick hook for self-modifying buildings (magnetos, factories). */
   action?(self: Building, game: GamePage): void;
+  /** Separated effect refresh (aiCore, timeBoilers, hydroponics). */
+  updateEffects?(self: Building, game: GamePage): void;
   /** Upgrades/prices recompute for tears/zebras/etc. */
   calculateEffects?(self: Building, game: GamePage): void;
-  /** Tech names gating the building's availability (js/space.js:1208). */
-  requiredTech?: string[];
-  /** Feed GamePage.unlock at each construction (game.js:6525). */
+  calculateEnergyProduction?(game: GamePage, season: number): number;
+  basicProductionCalculation?(self: Building, game: GamePage): void;
+  steelProductionCalculation?(
+    self: Building,
+    game: GamePage,
+    calledByAction?: boolean,
+  ): number;
+  canSell?(self: Building, game: GamePage): boolean;
+  /** Tech names gating the building's availability; false means never auto-unlock. */
+  requiredTech?: string[] | false;
+  /** Feed GamePage.unlock at each construction. */
   unlocks?: Record<string, string[]>;
-  /** Feed GamePage.upgrade at each construction (core.js:2369). */
+  /** Feed GamePage.upgrade at each construction. */
   upgrades?: Record<string, string[]>;
   /** Automatic: player may set `on` anywhere between 0 and val. */
   togglable?: boolean;
   /** Automatic: player may toggle `on` between exactly 0 and val. */
   togglableOnOff?: boolean;
-  /** UI flag for conversion action buildings (js/buildings.js:3194). */
+  /** UI flag for conversion action buildings. */
   lackResConvert?: boolean;
-  /** First construction ends the Iron Will run (js/religion.js:3163). */
+  /** First construction ends the Iron Will run. */
   breakIronWill?: boolean;
-  /** Research-button behavior instead of stackable (core.js:2224). */
+  /** Research-button behavior instead of stackable. */
   noStackable?: boolean;
-  /** scheme/threshold pair feeding ui.unlockScheme (game.js:6614). */
+  /** scheme/threshold pair feeding ui.unlockScheme. */
   unlockScheme?: { name: string; threshold: number };
 }
 
-/** One entry of a staged building's stages table (js/buildings.js:378). */
+/** One entry of a staged building's stages table. */
 interface BuildingStage {
   label: string;
   description?: string;
+  flavor?: string;
   prices?: ResourcePrice[];
   priceRatio?: number;
   effects?: Record<string, number>;
   stageUnlocked?: boolean;
+  unlockRatio?: number;
+  unlockScheme?: { name: string; threshold: number };
+  priceRules?: boolean;
+  isAutomationEnabled?: boolean | null;
+  togglable?: boolean;
+  calculateEnergyProduction?(game: GamePage, season: number): number;
   /** Replaces the building's calculateEffects for this stage. */
-  calculateEffects?(self: Building, game: GamePage): void;
+  calculateEffects?(self: BuildingStage, game: GamePage): void;
 }
 
 type StagedBuildingName =
@@ -334,7 +356,7 @@ interface BuildingExt {
   meta: Building;
   /** BuildingMeta wrapper lookup (js/buildings.js classes.Metadata#getMeta). */
   getMeta(): Building;
-  get(attr: string): unknown;
+  get(attr: string): any;
   set(attr: string, value: unknown): void;
 }
 
@@ -356,10 +378,15 @@ interface Planet {
   name: PlanetName;
   label: string;
   routeDays: number;
-  /** True once the planet has been sent a mission. */
-  reached: boolean;
-  unlocked: boolean;
+  /** Route days restored by resetState; captured at construction. */
+  routeDaysDefault?: number;
+  /** True once the planet has been sent a mission. Set by resetState. */
+  reached?: boolean;
+  /** Set by resetState. */
+  unlocked?: boolean;
   buildings?: SpaceBuilding[];
+  /** One-off hook fired while the planet table is walked (cath). */
+  calculateEffects?(self: Planet, game: GamePage): void;
 }
 
 interface Season {
@@ -681,7 +708,7 @@ interface CraftRecipe {
   name: CraftName;
   label?: string;
   description?: string;
-  unlocked: boolean;
+  unlocked?: boolean;
   /** Engineers assigned to this craft. */
   value?: number;
   /** Auto-craft progress, 0..1 (workshop.fastforward). */
@@ -692,12 +719,19 @@ interface CraftRecipe {
   /** Cached storage-limit flags maintained by craftByEngineers. */
   isLimited?: boolean;
   isLimitedAmt?: boolean;
+  prices?: ResourcePrice[];
+  ignoreBonuses?: boolean;
+  upgrades?: Record<string, string[]>;
 }
 
 interface ResourcePrice {
   name: ResourceName;
   val: number;
+  multPriceRatio?: number;
 }
+
+/** A sparse per-resource amount map, as a trade yield or its undo record. */
+type ResourceAmounts = Partial<Record<ResourceName, number>>;
 
 /** Per-job production modifiers, e.g. { wood: 0.018 } for woodcutters. */
 type JobModifiers = Record<string, number>;
@@ -733,6 +767,12 @@ interface TabManager {
     keys: string[],
     replacer?: MetadataReplacer,
   ): FilteredMetadata[];
+  /** Copies the saved fields back onto the live metadata rows. */
+  loadMetadata(
+    metadata: object[],
+    savedMetadata: object[],
+    metaId?: string,
+  ): void;
   /** Collapse-state mirror, keyed by panel title; written by registerPanel's onToggle hook. */
   panelData: Record<string, Panel>;
   /**
@@ -758,19 +798,30 @@ interface Job {
   evaluateLocks?(game: GamePage): boolean;
 }
 
+/** Metadata-row signal fed to GamePage.unlock / GamePage.upgrade; "stages" rows are {bld, stage} pairs. */
+type MetaSignal = string | { bld: StagedBuildingName; stage: number };
+
 /** science.get(id): tech metadata; researched gates unlocks. */
 interface Tech {
   name: TechId;
   label: string;
+  description: string;
+  effectDesc: string;
+  flavor?: string;
   researched: boolean;
   unlocked?: boolean;
   prices?: ResourcePrice[];
   effects?: Record<string, number>;
+  unlocks?: Record<string, MetaSignal[]>;
+  upgrades?: Record<string, string[]>;
+  /** Fires on research and again on load while researched. */
+  handler?(game: GamePage): void;
 }
 
 interface Policy {
   name: PolicyId;
   label: string;
+  description: string;
   researched: boolean;
   unlocked?: boolean;
   blocked: boolean;
@@ -780,10 +831,14 @@ interface Policy {
   onResearch?(game: GamePage): void;
   /** Policies re-describe themselves from the live game state. */
   calculateEffects?(self: Policy, game: GamePage): void;
+  evaluateLocks?(game: GamePage): boolean;
   /** Relation policies recompute this on each description render. */
   lastCalculatedBonus?: number;
   /** Absent on the policies whose effects live elsewhere (e.g. the scribes). */
   effects?: Record<string, number>;
+  unlocks?: Record<string, MetaSignal[]>;
+  upgrades?: Record<string, string[]>;
+  isRelation?: boolean;
 }
 
 interface ScienceManager extends TabManager {
@@ -800,6 +855,8 @@ interface ScienceManager extends TabManager {
   getPolicy(policyId: PolicyId): Policy;
   getPolicy(policyId: string): Policy | undefined;
   getPrices(tech: Tech): ResourcePrice[];
+  /** Unlocks every Relations policy, gated on the diplomacy perk. */
+  unlockRelations(): void;
 }
 
 interface ChallengesManager extends TabManager {
@@ -1084,6 +1141,7 @@ interface UpgradeMetadata {
   name: string;
   val?: number;
   on?: number;
+  effects?: Record<string, number>;
   noStackable?: boolean;
   researched?: boolean;
   unlocked?: boolean;
@@ -1098,11 +1156,12 @@ interface UpgradeMetadata {
   description?: string;
   /** Perk/challenge chains: type-keyed name lists fed to GamePage.unlock. */
   unlocks?: Record<string, string[]>;
-  upgrades?: Record<string, string[]>;
+  upgrades?: Record<string, MetaSignal[]>;
   /** RU reprice and TU unlock rules recomputed from the live game state. */
   calculateEffects?(self: UpgradeMetadata, game: GamePage): void;
   /** Tier gates (mausoleum, darkParacosm) rechecked on transcend/load. */
   evaluateLocks?(game: GamePage): boolean;
+  handler?(game: GamePage): void;
   [key: string]: unknown;
 }
 
@@ -1305,6 +1364,8 @@ interface TranscendenceUpgradeMetadata extends UpgradeMetadata {
   name: TranscendenceUpgradeName;
   label: string;
   tier: number;
+  priceRules?: boolean;
+  togglable?: boolean;
 }
 
 type SpaceUpgradeName =
@@ -1341,9 +1402,11 @@ type ChronoforgeUpgradeName =
 interface ChronoforgeUpgradeMetadata extends UpgradeMetadata {
   name: ChronoforgeUpgradeName;
   label: string;
-  limitBuild: number;
+  limitBuild?: number;
   delayTicks?: number;
   tooltipNameMobile?: boolean;
+  action?(self: ChronoforgeUpgradeMetadata, game: GamePage): void;
+  updateEffects?(self: ChronoforgeUpgradeMetadata, game: GamePage): void;
 }
 
 type VoidSpaceUpgradeName =
@@ -1358,6 +1421,8 @@ interface VoidSpaceUpgradeMetadata extends UpgradeMetadata {
   name: VoidSpaceUpgradeName;
   label: string;
   fixPrices?: ResourcePrice[];
+  limitBuild?: number;
+  calculateEffects?(self: VoidSpaceUpgradeMetadata, game: GamePage): void;
 }
 
 interface ZebraUpgradeMetadata extends UpgradeMetadata {
@@ -1381,12 +1446,15 @@ type ZigguratUpgradeName =
 interface ZigguratUpgradeMetadata extends UpgradeMetadata {
   name: ZigguratUpgradeName;
   label: string;
-  limitBuild: boolean;
   prices: ResourcePrice[];
   priceRatio: number;
-  effectsPreDeficit: unknown[];
-  getEffectiveValue(game: GamePage): number;
-  updateEffects(self: ZigguratUpgradeMetadata, game: GamePage): void;
+  effectsPreDeficit?: Record<string, number>;
+  cashPreDeficitEffects?(game: GamePage): void;
+  getEffectiveValue?(game: GamePage): number;
+  updateEffects?(self: ZigguratUpgradeMetadata, game: GamePage): void;
+  simpleEffectNames?: string[];
+  prefixEffectNames?: string[];
+  jammed?: boolean;
 }
 
 /**
@@ -1442,10 +1510,11 @@ interface Achievement {
   name: string;
   title: string;
   description: string;
-  unlocked: boolean;
+  unlocked?: boolean;
+  condition?: (this: AchievementsManager) => boolean;
   unethical?: boolean;
   hidden?: boolean;
-  starCondition?: () => boolean;
+  starCondition?: (this: AchievementsManager) => boolean;
   starUnlocked?: boolean;
   starDescription?: string;
 }
@@ -1454,7 +1523,9 @@ interface Badge {
   name: string;
   title: string;
   description: string;
-  unlocked: boolean;
+  unlocked?: boolean;
+  condition?: (this: AchievementsManager) => boolean;
+  difficulty?: string;
   fullyHidden?: boolean;
 }
 
@@ -1559,6 +1630,20 @@ interface DiplomacyManager extends TabManager {
   triggerOnEmbassyCountChanged(): void;
 }
 
+/**
+ * The undo payloads js/diplomacy.js records: the embassy build it forwards to
+ * the embassy controller, and the trade it took resources and money for.
+ * Both resource maps are keyed by real resource names.
+ */
+type DiplomacyUndoData =
+  | { action: "buildEmbassy"; race: Race; val: number }
+  | {
+      action: "trade";
+      val: number;
+      resSpent: ResourceAmounts;
+      resGained: ResourceAmounts;
+    };
+
 interface VillageManager extends TabManager {
   jobNames: string[];
   /** Population trait table feeding the census trait filter. */
@@ -1629,7 +1714,6 @@ interface VillageManager extends TabManager {
   getBiome(biomeId: string): Biome | undefined;
   /** Null when the village has no leader (village.js keeps leader: null). */
   leader: GamePop | null;
-  getStyledName(kitten: GamePop, isLeaderPanel?: boolean): string;
   /** Metadata lookup; undefined when the job name is unknown. */
   getJob(jobName: JobName): Job;
   getJob(jobName: string): Job | undefined;
@@ -1848,8 +1932,10 @@ interface ResourceManager extends TabManager {
   createResource(name: string): GameResource;
 }
 
-interface BuildingManager extends TabManager {
+interface BuildingsManager extends TabManager {
   buildingsData: Building[];
+  /** Raw group table (name/title/buildings); getBuildingGroups filters it. */
+  buildingGroups: BuildingGroup[];
   cathPollution: number;
   pollutionEffects: Record<string, number>;
   effectsBase: Record<string, number>;
@@ -1865,23 +1951,24 @@ interface BuildingManager extends TabManager {
   };
   getBuildingExt(name: BuildingName): BuildingExt;
   getBuildingExt(name: string): BuildingExt | undefined;
+  getPrices(bldName: string, additionalBought?: number): ResourcePrice[];
   getPricesWithAccessor(
     bld: BuildingExt,
     additionalBought?: number,
   ): ResourcePrice[];
   update(): void;
   cacheCathPollutionPerTick(): void;
-  /** Grouped view of buildingsData, runtime-modified (js/buildings.js:2748). */
+  /** Grouped view of buildingsData, runtime-modified. */
   getBuildingGroups(includeNonGroupFilters: boolean): BuildingGroup[];
   /** Flattens groups to unique building names, sorted by buildingsOrder. */
   unrollBuildingGroups(groups: BuildingGroup[]): string[];
-  /** Degrades catnip into wood (js/buildings.js:3454). */
+  /** Degrades catnip into wood. */
   refineCatnip(): void;
   gatherCatnip(): void;
   getDetailedPollutionInfo(): string;
 }
 
-/** One entry of the getBuildingGroups result (js/buildings.js:2748). */
+/** One entry of the getBuildingGroups result. */
 interface BuildingGroup {
   name: string;
   title: string;
@@ -1922,7 +2009,7 @@ interface TabView {
 interface SpaceManager extends TabManager {
   hideResearched?: boolean;
   programs: SpaceUpgradeMetadata[];
-  /** Flat name list across all planets, rebuilt on update (js/space.js:1082). */
+  /** Flat name list across all planets, rebuilt on update. */
   spaceBuildingsMap: SpaceBuildingName[];
   planets: Planet[];
   getBuilding(name: SpaceBuildingName): SpaceBuilding;
@@ -1993,6 +2080,7 @@ interface QueueManager {
   getQueueElementModel(item: QueueItem): QueueItemModel;
   getQueueOptions(typeIdState: string): QueueOptions[];
   queueLength(): number;
+  getFirstItemEtaDay(): [number, boolean];
   /** Drops a queued build of `building` after its stage changes (js/buildings.js). */
   onDeltagrade(building: BuildingName): void;
   setAlphabeticalSort(value: boolean): void;
@@ -2172,6 +2260,8 @@ interface GamePage {
     chanceColor?: number | null,
     chanceVariety?: number | null,
   ): [number, number];
+  /** Random gibberish name; `lenConst` fixes the length, `charPool` the alphabet. */
+  createRandomName(lenConst?: number, charPool?: string): string;
   gatherClicks: number;
   gatherTimeoutHandler: ReturnType<typeof setTimeout> | undefined;
   /** Whether the science tab's pollution readout is shown. */
@@ -2179,9 +2269,9 @@ interface GamePage {
   discardParagon(): void;
   /** Seeded PRNG (0..maxExclusive). */
   rand(maxExclusive: number): number;
-  upgrade(list: Record<string, string[]> | undefined): void;
+  upgrade(list: Record<string, MetaSignal[]> | undefined): void;
   /** Unlocks buildings/techs/etc by type-keyed name lists; mutates metadata. */
-  unlock(list: Record<string, string[]>): void;
+  unlock(list: Record<string, MetaSignal[]>): void;
   religion: ReligionManager;
   winterCatnipPerTick: number;
   /** Send all kittens without a job hunting; consumes catpower. */
@@ -2204,7 +2294,7 @@ interface GamePage {
   tabs: TabView[];
   ui: UIManager;
   resPool: ResourceManager;
-  bld: BuildingManager;
+  bld: BuildingsManager;
   space: SpaceManager;
   time: TimeManager;
   stats: StatsManager;

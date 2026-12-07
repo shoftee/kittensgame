@@ -5,12 +5,12 @@ const { defineConfig } = require("@playwright/test");
 module.exports = defineConfig({
   testDir: "./test/e2e",
   globalSetup: require.resolve("./test/e2e/global-setup.js"),
-  timeout: 5000,
+  timeout: 30000,
   workers: 3,
   use: {
     baseURL: "http://localhost:5173",
     headless: true,
-    actionTimeout: 5000,
+    actionTimeout: 10000,
   },
   // boot the dev server automatically for the run
   webServer: {

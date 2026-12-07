@@ -15,17 +15,10 @@ export class VoidSpaceBtnController extends BuildingStackableBtnController<
     return "voidSpace";
   }
 
-  getName(model: VoidSpaceBtnModel): string {
+  getName(model: VoidSpaceBtnModel): React.ReactNode {
     const meta = model.metadata;
     if (meta.name == "cryochambers" && meta.on != meta.val) {
-      return (
-        meta.label +
-        " (" +
-        (meta.on as number) +
-        "/" +
-        (meta.val as number) +
-        ")"
-      );
+      return `${meta.label} (${meta.on as number}/${meta.val as number})`;
     } else {
       return super.getName(model);
     }

@@ -55,18 +55,18 @@ body.scheme_computer {
 .scheme_computer .btn.modern.disabled:hover a {
   color: #686868;
 }
-.scheme_computer .btn.modern.disabled span.btnTitle {
+.scheme_computer .btn.modern.disabled div.btnTitle {
   /* to change only the properties of the button name for buttons disabled */
   color: #707070;
 }
-.scheme_computer .btn.modern.disabled:hover span.btnTitle {
+.scheme_computer .btn.modern.disabled:hover div.btnTitle {
   color: #686868;
 }
-.scheme_computer .btn.modern.disabled.limited span.btnTitle {
+.scheme_computer .btn.modern.disabled.limited div.btnTitle {
   /* to change only the properties of the button name for buttons limited */
   color: #f05858;
 }
-.scheme_computer .btn.modern.disabled.limited:hover span.btnTitle {
+.scheme_computer .btn.modern.disabled.limited:hover div.btnTitle {
   color: #ec3131;
 }
 .scheme_computer .btn.modern:not(.disabled) {
@@ -84,12 +84,12 @@ body.scheme_computer {
   color: #b8b8b8;
 }
 .scheme_computer .census-block > .links-container > span.btn.modern,
-.scheme_computer .btn.modern:not(.disabled) span.btnTitle {
+.scheme_computer .btn.modern:not(.disabled) div.btnTitle {
   /* to change only the properties of the button name for buttons enabled */
   color: #fcffff;
 }
 .scheme_computer .census-block > .links-container > span.btn.modern:hover,
-.scheme_computer .btn.modern:not(.disabled):hover span.btnTitle {
+.scheme_computer .btn.modern:not(.disabled):hover div.btnTitle {
   color: #e8e8e8;
 }
 .scheme_computer .btn.modern:not(.disabled):hover a {
@@ -650,7 +650,7 @@ body.scheme_computer {
   border-radius: 0 0 5px 5px;
 }
 /* Apply the right border radius of the button to the rightmost link */
-.scheme_computer .btn.modern span.btnTitle + a,
+.scheme_computer .btn.modern div.btnTitle + a,
 .scheme_computer .btn.modern:not(.hasSellLink) a.off1Link, /* link minus on buildings buttons */
 .scheme_computer .btn.modern:not(.hasSellLink) a.unassignLink {
   /* link minus on kittens jobs buttons */
@@ -969,11 +969,11 @@ body.scheme_computer {
 .scheme_computer .btn.modern:not(.disabled) a.fugit-off:hover {
   color: #e01414;
 }
-.scheme_computer .btn.modern.craftOn span.btnTitle {
+.scheme_computer .btn.modern.craftOn div.btnTitle {
   /* all buttons with engineer(s) in workshop tab */
   color: #19ea28;
 }
-.scheme_computer .btn.modern.craftOn:hover span.btnTitle {
+.scheme_computer .btn.modern.craftOn:hover div.btnTitle {
   color: #13da22;
 }
 .scheme_computer td.craftStuffPanel > span {

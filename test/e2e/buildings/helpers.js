@@ -53,7 +53,7 @@ function automationLink(page) {
     });
 }
 
-// unlockable must be set: BuildingManager.update() reverts unlocked each tick
+// unlockable must be set: BuildingsManager.update() reverts unlocked each tick
 // otherwise.
 async function setWarehouse(page, apply, args = {}) {
   await page.evaluate(

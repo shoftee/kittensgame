@@ -294,12 +294,11 @@
   "challendge.btn.confirmation.msg": "你确定要重置当前游戏并开始此挑战吗?",
   "challendge.btn.desc": "<br />奖励: {0}<br /><br />为开启此挑战，当前游戏将被重置。 {1}",
   "challendge.btn.log.message.on.complete": "恭喜你!你完成了挑战: {0}.",
-  "challendge.btn.name.complete": "{0} (已完成)",
-  "challendge.btn.name.current": "{0} (进行中)",
+  "challendge.btn.complete": "已完成",
+  "challendge.btn.active": "进行中",
 
   "common.collapse.all": "全部收起",
   "common.expand.all": "全部展开",
-  "common.warning": " <span class='genericWarning'>(!)</span>",
 
   "cycle.effects.title": "周期效果",
   "cycle.effects.festival.title": "周期节日效果:",
@@ -1202,8 +1201,8 @@
 
   "space.ground.control.label": "地面控制",
   "space.newplanet.log.msg": "你到达了一颗新的星球!",
-  "space.mission.name.inprogress": "{0} (进行中)",
-  "space.mission.name.complete": "{0} (已完成)",
+  "space.mission.inprogress": "进行中",
+  "space.mission.complete": "已完成",
   "space.tab.hide.complete.missions": "隐藏已完成的探索计划",
   "space.centaurusSystemMission.label": "探索半人马座星系",
   "space.centaurusSystemMission.desc": "半人马座星系是一个温暖而遥远的星系",

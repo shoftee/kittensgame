@@ -1,5 +1,6 @@
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { PayDebtBtnController } from "@/src/components/religion/PayDebtBtnController";
+import { renderLabel } from "@/test/helpers/render-label";
 
 describe("PayDebtBtnController", () => {
   let game;
@@ -41,7 +42,9 @@ describe("PayDebtBtnController", () => {
 
   describe("presentation", () => {
     it("labels the button", () => {
-      expect(controller.getName({})).toContain("$religion.pact.payDebt.label$");
+      expect(renderLabel(controller.getName({}))).toContain(
+        "$religion.pact.payDebt.label$",
+      );
     });
 
     it("describes settling the deficit", () => {

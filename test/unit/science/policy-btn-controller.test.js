@@ -4,6 +4,7 @@
 import { expectRegistered, stubDojoDeferred } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { PolicyBtnController } from "@/src/components/science/PolicyBtnController";
+import { renderLabel } from "@/test/helpers/render-label";
 
 function policyModel(overrides = {}) {
   return {
@@ -83,15 +84,19 @@ describe("classes.ui.PolicyBtnController", () => {
     it("labels a blocked policy with the blocked marker", () => {
       const model = policyModel({ blocked: true, label: "Test Policy" });
 
-      expect(controller.getName(model)).toContain("Test Policy");
-      expect(controller.getName(model)).toContain("$btn.blocked.capital$");
+      expect(renderLabel(controller.getName(model))).toContain("Test Policy");
+      expect(renderLabel(controller.getName(model))).toContain(
+        "$btn.blocked.capital$",
+      );
     });
 
     it("uses the inherited label for an unblocked policy", () => {
       const model = policyModel({ label: "Test Policy" });
 
-      expect(controller.getName(model)).toContain("Test Policy");
-      expect(controller.getName(model)).not.toContain("$btn.blocked.capital$");
+      expect(renderLabel(controller.getName(model))).toContain("Test Policy");
+      expect(renderLabel(controller.getName(model))).not.toContain(
+        "$btn.blocked.capital$",
+      );
     });
   });
 

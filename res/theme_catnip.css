@@ -56,11 +56,11 @@ body.scheme_catnip {
 .scheme_catnip .btn.modern.disabled:hover {
   background-color: rgba(158, 173, 105, 0.75);
 }
-.scheme_catnip .btn.modern.disabled span.btnTitle {
+.scheme_catnip .btn.modern.disabled div.btnTitle {
   /* to change only the properties of the button name for buttons disabled */
   color: #3c4128;
 }
-.scheme_catnip .btn.modern.disabled.limited span.btnTitle {
+.scheme_catnip .btn.modern.disabled.limited div.btnTitle {
   /* to change only the properties of the button name for buttons limited */
   color: #9f0800;
 }
@@ -71,7 +71,7 @@ body.scheme_catnip {
 .scheme_catnip .btn.modern:not(.disabled):hover {
   background-color: rgba(113, 148, 64, 0.98);
 }
-.scheme_catnip .btn.modern:not(.disabled) span.btnTitle {
+.scheme_catnip .btn.modern:not(.disabled) div.btnTitle {
   /* to change only the properties of the button name for buttons enabled */
   color: #fafbf9;
 }
@@ -738,7 +738,7 @@ body.scheme_catnip {
   border-radius: 0 0 5px 5px;
 }
 /* Apply the right border radius of the button to the rightmost link */
-.scheme_catnip .btn.modern span.btnTitle + a,
+.scheme_catnip .btn.modern div.btnTitle + a,
 .scheme_catnip .btn.modern:not(.hasSellLink) a.off1Link, /* link minus on buildings buttons */
 .scheme_catnip .btn.modern:not(.hasSellLink) a.unassignLink {
   /* link minus on kittens jobs buttons */
@@ -1021,11 +1021,11 @@ body.scheme_catnip {
 .scheme_catnip .btn.modern a.fugit-on {
   color: #005f05;
 }
-.scheme_catnip .btn.modern.disabled.craftOn span.btnTitle {
+.scheme_catnip .btn.modern.disabled.craftOn div.btnTitle {
   /* all buttons with engineer(s) in workshop tab */
   color: #005f05;
 }
-.scheme_catnip .btn.modern:not(.disabled).craftOn span.btnTitle {
+.scheme_catnip .btn.modern:not(.disabled).craftOn div.btnTitle {
   color: #005f05;
 }
 .scheme_catnip td.craftStuffPanel > span {

@@ -1,3 +1,5 @@
+import * as React from "react";
+
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
 
 /**
@@ -22,7 +24,7 @@ export class ChronoforgeBtnController extends BuildingStackableBtnController<
     return "chronoforge";
   }
 
-  getName(model: ChronoforgeBtnModel): string {
+  getName(model: ChronoforgeBtnModel): React.ReactNode {
     const meta = model.metadata;
     const game = this.game;
     const label = super.getName(model);
@@ -39,15 +41,21 @@ export class ChronoforgeBtnController extends BuildingStackableBtnController<
             false /*usePerTickHack*/,
             1 /*precision*/,
           ) + $I("unit.s");
-      return timeStr + " " + label;
+      return (
+        <>
+          {timeStr} {label}
+        </>
+      );
     }
 
     if (meta.heat) {
       return (
-        label +
-        '<div class="progress">[' +
-        game.getDisplayValueExt(meta.heat) +
-        "%]</div>"
+        <>
+          {label}
+          <div className="progress">
+            [{game.getDisplayValueExt(meta.heat)}%]
+          </div>
+        </>
       );
     }
     return label;

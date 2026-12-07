@@ -1,4 +1,7 @@
+import * as React from "react";
+
 import { ButtonController } from "../ButtonController";
+import WButtonLabel from "../WButtonLabel";
 
 export class PayDebtBtnController extends ButtonController {
   defaults(): ButtonModel {
@@ -10,12 +13,8 @@ export class PayDebtBtnController extends ButtonController {
     return result;
   }
 
-  getName(_model: ButtonModel): string {
-    return (
-      '<div class="label"><span class="label-content">' +
-      $I("religion.pact.payDebt.label") +
-      "</span></div>"
-    );
+  getName(_model: ButtonModel): React.ReactNode {
+    return <WButtonLabel text={$I("religion.pact.payDebt.label")} />;
   }
 
   getDescription(_model: ButtonModel): string {

@@ -55,11 +55,11 @@ body.scheme_unicorn.with_background_image {
     inset 2px 2px 5px #111922,
     0 1px 0 #d7dbe0;
 }
-.scheme_unicorn .btn.modern.disabled span.btnTitle {
+.scheme_unicorn .btn.modern.disabled div.btnTitle {
   /* to change only the properties of the button name for buttons disabled */
   color: #6f7f90;
 }
-.scheme_unicorn .btn.modern.disabled.limited span.btnTitle {
+.scheme_unicorn .btn.modern.disabled.limited div.btnTitle {
   /* to change only the properties of the button name for buttons limited */
   color: #e43011;
 }
@@ -74,7 +74,7 @@ body.scheme_unicorn.with_background_image {
   border: outset 1px #ebedf0;
   box-shadow: 3px 3px 5px #111922;
 }
-.scheme_unicorn .btn.modern:not(.disabled) span.btnTitle {
+.scheme_unicorn .btn.modern:not(.disabled) div.btnTitle {
   color: #191c20;
 }
 .scheme_unicorn a {
@@ -626,7 +626,7 @@ body.scheme_unicorn.with_background_image {
   border-radius: 0 0 3px 3px;
 }
 /* Apply the right border radius of the button to the rightmost link */
-.scheme_unicorn .btn.modern span.btnTitle + a,
+.scheme_unicorn .btn.modern div.btnTitle + a,
 .scheme_unicorn .btn.modern:not(.hasSellLink) a.off1Link, /* link minus on buildings buttons */
 .scheme_unicorn .btn.modern:not(.hasSellLink) a.unassignLink {
   /* link minus on kittens jobs buttons */
@@ -852,7 +852,7 @@ body.scheme_unicorn.with_background_image {
 .scheme_unicorn .btn.modern:hover a.fugit-off {
   color: #e43011;
 }
-.scheme_unicorn .btn.modern.craftOn span.btnTitle {
+.scheme_unicorn .btn.modern.craftOn div.btnTitle {
   /* all buttons with engineer(s) in workshop tab */
   color: #63872d;
 }

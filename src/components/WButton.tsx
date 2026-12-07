@@ -38,6 +38,10 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
     onAction(event);
   };
 
+  const hasDropdown = (segments ?? []).some(
+    (entry) => Array.isArray(entry) && entry.length > 0,
+  );
+
   return (
     <div
       ref={domNodeRef}
@@ -45,18 +49,15 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
       aria-description={model.description}
       className={clsx(
         "btn",
-        "nosel",
         "modern",
         !model.enabled && "disabled",
         model.resourceIsLimited && "limited",
         model.twoRow && "twoRow",
         clicked && "clicked",
+        !model.visible && "hidden",
+        hasDropdown && "hasDropdown",
         className,
       )}
-      style={{
-        position: "relative",
-        display: model.visible ? "block" : "none",
-      }}
       onAnimationEnd={onAnimateEnd}
       onClick={(event) => activate(event.nativeEvent)}
       onKeyDown={(event) => {
@@ -76,10 +77,7 @@ const WButton = <O extends ButtonOptions = ButtonOptions>({
       }}
     >
       <div className="btnContent" title="">
-        <span
-          className="btnTitle"
-          dangerouslySetInnerHTML={{ __html: model.name ?? "" }}
-        />
+        <div className="btnTitle">{model.name}</div>
         {(segments ?? []).map((entry, i) =>
           Array.isArray(entry) ? (
             <WDropdownSegment key={i} segments={entry} />

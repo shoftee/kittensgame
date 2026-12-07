@@ -57,11 +57,11 @@ body.scheme_oil,
   border: solid 1px #393939;
   cursor: inherit;
 }
-.scheme_oil .btn.modern.disabled span.btnTitle {
+.scheme_oil .btn.modern.disabled div.btnTitle {
   /* to change only the properties of the button name for buttons disabled */
   color: #595959;
 }
-.scheme_oil .btn.modern.disabled.limited span.btnTitle {
+.scheme_oil .btn.modern.disabled.limited div.btnTitle {
   /* to change only the properties of the button name for buttons limited */
   color: #a90909;
 }
@@ -75,11 +75,11 @@ body.scheme_oil,
   cursor: pointer;
   border: solid 1px #ffc900;
 }
-.scheme_oil .btn.modern:not(.disabled) span.btnTitle {
+.scheme_oil .btn.modern:not(.disabled) div.btnTitle {
   /* to change only the properties of the button name for buttons enabled */
   color: #999999;
 }
-.scheme_oil .btn.modern:not(.disabled):hover span.btnTitle {
+.scheme_oil .btn.modern:not(.disabled):hover div.btnTitle {
   color: #ffffff;
   text-shadow: 1px 1px 2px #090909;
 }
@@ -566,7 +566,7 @@ body.scheme_oil,
   border-radius: 0 0 9px 9px;
 }
 /* Apply the right border radius of the button to the rightmost link */
-.scheme_oil .btn.modern span.btnTitle + a,
+.scheme_oil .btn.modern div.btnTitle + a,
 .scheme_oil .btn.modern:not(.hasSellLink) a.off1Link, /* link minus on buildings buttons */
 .scheme_oil .btn.modern:not(.hasSellLink) a.unassignLink, /* link minus on kittens jobs buttons */
 .scheme_oil .btn.modern .btnContent a.rightestLink {
@@ -796,12 +796,12 @@ body.scheme_oil,
 .scheme_oil .btn.modern a.auto-off {
   background-image: url("img/theme_oil_gear_off.png"); /* source of images for graphic design : https://pngtree.com/freepng/set-of-engineering-tools-icons-in-simple-glyph-style_5316639.html Volkeyrn: permanent premium member */
 }
-.scheme_oil .btn.modern.craftOn span.btnTitle {
+.scheme_oil .btn.modern.craftOn div.btnTitle {
   /* all buttons with engineer(s) in workshop tab */
   color: #ffc900;
   opacity: 0.7;
 }
-.scheme_oil .btn.modern.craftOn:hover span.btnTitle {
+.scheme_oil .btn.modern.craftOn:hover div.btnTitle {
   color: #ffc900;
   opacity: 1;
   text-shadow: 1px 1px 2px #090909;

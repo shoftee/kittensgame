@@ -1,3 +1,5 @@
+import * as React from "react";
+
 import { ButtonController } from "../ButtonController";
 
 export class JobButtonController extends ButtonController<
@@ -31,9 +33,12 @@ export class JobButtonController extends ButtonController<
     }
   }
 
-  getName(model: JobBtnModel): string {
-    const name = super.getName(model);
-    return name + " (" + model.job.value + ")";
+  getName(model: JobBtnModel): React.ReactNode {
+    return (
+      <>
+        {super.getName(model)} ({model.job.value})
+      </>
+    );
   }
 
   getDescription(model: JobBtnModel): string {

@@ -41,11 +41,11 @@ body.scheme_gold {
   border: solid 1px rgba(160, 160, 160, 0.4); /* color #A0A0A0 */
   cursor: inherit;
 }
-.scheme_gold .btn.modern.disabled span.btnTitle {
+.scheme_gold .btn.modern.disabled div.btnTitle {
   /* to change only the properties of the button name for buttons disabled */
   color: #919084;
 }
-.scheme_gold .btn.modern.disabled.limited span.btnTitle {
+.scheme_gold .btn.modern.disabled.limited div.btnTitle {
   /* to change only the properties of the button name for buttons limited */
   color: #c83b00;
 }
@@ -60,11 +60,11 @@ body.scheme_gold {
   cursor: pointer;
   text-shadow: 0 1px 1px #000000;
 }
-.scheme_gold .btn.modern:not(.disabled) span.btnTitle {
+.scheme_gold .btn.modern:not(.disabled) div.btnTitle {
   /* to change only the properties of the button name for buttons enabled */
   color: #dcdcdc;
 }
-.scheme_gold .btn.modern:not(.disabled):hover span.btnTitle {
+.scheme_gold .btn.modern:not(.disabled):hover div.btnTitle {
   color: #fcfcfc;
 }
 .scheme_gold .btn.modern:not(.disabled):hover a {
@@ -618,7 +618,7 @@ body.scheme_gold {
   border-radius: 0 0 5px 5px;
 }
 /* Apply the right border radius of the button to the rightmost link */
-.scheme_gold .btn.modern span.btnTitle + a,
+.scheme_gold .btn.modern div.btnTitle + a,
 .scheme_gold .btn.modern:not(.hasSellLink) a.off1Link, /* link minus on buildings buttons */
 .scheme_gold .btn.modern:not(.hasSellLink) a.unassignLink {
   /* link minus on kittens jobs buttons */
@@ -827,11 +827,11 @@ body.scheme_gold {
 .scheme_gold .btn.modern a.fugit-off:hover {
   color: #e7af4f;
 }
-.scheme_gold .btn.modern.craftOn span.btnTitle {
+.scheme_gold .btn.modern.craftOn div.btnTitle {
   /* all buttons with engineer(s) in workshop tab */
   color: #7cb342;
 }
-.scheme_gold .btn.modern.craftOn:hover span.btnTitle {
+.scheme_gold .btn.modern.craftOn:hover div.btnTitle {
   color: #7deb0a;
   text-shadow: 0 1px 1px #000000;
 }

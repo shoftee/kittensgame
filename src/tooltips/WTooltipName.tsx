@@ -1,15 +1,10 @@
 import * as React from "react";
 
 interface WTooltipNameProps {
-  name?: string;
+  name?: React.ReactNode;
 }
 
 const WTooltipName: React.FC<WTooltipNameProps> = ({ name }) =>
-  name ? (
-    <div
-      className="tooltip-divider"
-      dangerouslySetInnerHTML={{ __html: name }}
-    />
-  ) : null;
+  name ? <div className="tooltip-divider">{name}</div> : null;
 
 export default WTooltipName;

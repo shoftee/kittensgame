@@ -3,6 +3,7 @@ import { stubDojoDeferred } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { BuildingBtnController } from "@/src/components/BuildingBtnController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
+import { renderLabel } from "@/test/helpers/render-label";
 
 // Build a controller model for a building. Used by both controller suites.
 function modelFor(metadata, metaAccessor) {
@@ -604,7 +605,7 @@ describe("BuildingStackableBtnController", () => {
   describe("getName", () => {
     it("renders a bare label when the building count is zero", () => {
       const meta = { name: "mine", val: 0, label: "Mine" };
-      const name = controller.getName(modelFor(meta));
+      const name = renderLabel(controller.getName(modelFor(meta)));
       expect(name).toContain("Mine");
       expect(name).not.toContain("amt");
     });
@@ -617,7 +618,7 @@ describe("BuildingStackableBtnController", () => {
         label: "Mine",
         togglable: true,
       };
-      const name = controller.getName(modelFor(meta));
+      const name = renderLabel(controller.getName(modelFor(meta)));
       expect(name).toContain("2/5");
     });
 
@@ -628,7 +629,7 @@ describe("BuildingStackableBtnController", () => {
         label: "Moon Program",
         noStackable: true,
       };
-      const name = controller.getName(modelFor(meta));
+      const name = renderLabel(controller.getName(modelFor(meta)));
       expect(name).toContain("$btn.complete$");
     });
 
@@ -640,7 +641,7 @@ describe("BuildingStackableBtnController", () => {
         label: "Steamworks",
         togglableOnOff: true,
       };
-      const name = controller.getName(modelFor(meta));
+      const name = renderLabel(controller.getName(modelFor(meta)));
       expect(name).toContain("(4)");
     });
 
@@ -652,7 +653,7 @@ describe("BuildingStackableBtnController", () => {
         label: "Mine",
         togglable: true,
       };
-      const name = controller.getName(modelFor(meta));
+      const name = renderLabel(controller.getName(modelFor(meta)));
       expect(name).toContain('class="amt small"');
     });
 
@@ -664,7 +665,7 @@ describe("BuildingStackableBtnController", () => {
         label: "Mine",
         togglable: true,
       };
-      const name = controller.getName(modelFor(meta));
+      const name = renderLabel(controller.getName(modelFor(meta)));
       expect(name).toContain("(5)");
       expect(name).not.toContain("5/5");
     });
@@ -676,7 +677,7 @@ describe("BuildingStackableBtnController", () => {
         label: "Moon Program",
         noStackable: true,
       };
-      const name = controller.getName(modelFor(meta));
+      const name = renderLabel(controller.getName(modelFor(meta)));
       expect(name).toContain("Moon Program");
       expect(name).not.toContain("$btn.complete$");
     });

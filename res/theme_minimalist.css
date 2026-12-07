@@ -74,11 +74,11 @@ body.scheme_minimalist.with_background_image,
     /* color #C8C8C8 */ -1px 0 2px #8c8c8c;
   text-shadow: 1px 1px 1px rgba(12, 13, 16, 0.9); /* color #0C0D10 */
 }
-.scheme_minimalist .btn.modern.disabled span.btnTitle {
+.scheme_minimalist .btn.modern.disabled div.btnTitle {
   /* to change only the properties of the button name for buttons disabled */
   color: #838493;
 }
-.scheme_minimalist .btn.modern.disabled.limited span.btnTitle {
+.scheme_minimalist .btn.modern.disabled.limited div.btnTitle {
   /* to change only the properties of the button name for buttons limited */
   color: #be4151;
 }
@@ -99,11 +99,11 @@ body.scheme_minimalist.with_background_image,
     -1px 0 2px #dd836c;
   text-shadow: 1px 1px 1px rgba(12, 13, 16, 0.8); /* color #0C0D10 */
 }
-.scheme_minimalist .btn.modern:not(.disabled) span.btnTitle {
+.scheme_minimalist .btn.modern:not(.disabled) div.btnTitle {
   /* to change only the properties of the button name for buttons enabled */
   color: #a6a4b0;
 }
-.scheme_minimalist .btn.modern:not(.disabled):hover span.btnTitle {
+.scheme_minimalist .btn.modern:not(.disabled):hover div.btnTitle {
   color: #c8d4e4;
 }
 .scheme_minimalist a {
@@ -748,7 +748,7 @@ body.scheme_minimalist.with_background_image,
   border-radius: 0 0 5px 5px;
 }
 /* Apply the right border radius of the button to the rightmost link */
-.scheme_minimalist .btn.modern span.btnTitle + a,
+.scheme_minimalist .btn.modern div.btnTitle + a,
 .scheme_minimalist .btn.modern:not(.hasSellLink) a.off1Link, /* link minus on buildings buttons */
 .scheme_minimalist .btn.modern:not(.hasSellLink) a.unassignLink {
   /* link minus on kittens jobs buttons */
@@ -759,7 +759,7 @@ body.scheme_minimalist.with_background_image,
   /* for Combust TC button in Time tab and Hold Festival in Settlement tab */
   border-radius: 0 7px 7px 0;
 }
-.scheme_minimalist .btn.modern.hasSellLink span.btnTitle + a {
+.scheme_minimalist .btn.modern.hasSellLink div.btnTitle + a {
   /* font larger for sell link */
   font-size: 0.9em; /* default font-size: 0.7em; */
   /* default line-height: 16px; */
@@ -1010,11 +1010,11 @@ body.scheme_minimalist.with_background_image,
 .scheme_minimalist .btn.modern:hover a.fugit-off {
   color: #d0172a;
 }
-.scheme_minimalist .btn.modern.craftOn span.btnTitle {
+.scheme_minimalist .btn.modern.craftOn div.btnTitle {
   /* all buttons with engineer(s) in workshop tab */
   color: #749148;
 }
-.scheme_minimalist .btn.modern.craftOn:hover span.btnTitle {
+.scheme_minimalist .btn.modern.craftOn:hover div.btnTitle {
   color: #90b23e;
   text-shadow: 1px 1px 1px #181920;
 }

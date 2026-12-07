@@ -9,7 +9,7 @@ const {
 } = require("@/src/components/ForceUpdateContext.tsx");
 const {
   PolicyBtnController,
-} = require("@/src/components/science/PolicyBtnController.ts");
+} = require("@/src/components/science/PolicyBtnController.tsx");
 const { createFakeGame } = require("@/test/helpers/fake-game");
 const { stubDojoDeferred } = require("@/test/helpers/dojo");
 

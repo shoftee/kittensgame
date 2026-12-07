@@ -5,7 +5,7 @@ const { tooltipInner, tooltipPriceLines } = require("../helpers");
 
 async function hoverCraftButton(page, label) {
   const button = page
-    .locator(".btn.nosel.modern")
+    .locator(".btn.modern")
     .filter({ hasText: new RegExp("^" + label + "$") })
     .first();
   await expect(button).toBeVisible();

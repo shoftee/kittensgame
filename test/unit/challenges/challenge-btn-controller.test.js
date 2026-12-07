@@ -1,6 +1,7 @@
 // Unit tests for ChallengeBtnController.
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { installDojoStubs } from "@/test/helpers/dojo";
+import { renderLabel } from "@/test/helpers/render-label";
 import { MetadataBtnController } from "@/src/components/MetadataBtnController";
 import { ChallengeBtnController } from "@/src/components/challenges/ChallengeBtnController";
 
@@ -109,70 +110,62 @@ describe("ChallengeBtnController", () => {
   });
 
   describe("getName", () => {
-    it("returns current label when challenge is active", () => {
+    function labelFor(overrides) {
       const model = {
         metadata: {
           name: "testChallenge",
           label: "Test Challenge",
-          active: true,
+          active: false,
           researched: false,
           pending: false,
           on: 0,
+          ...overrides,
         },
       };
 
-      const name = controller.getName(model);
+      return renderLabel(controller.getName(model));
+    }
 
-      expect(name).toContain("$challendge.btn.name.current$");
+    it("returns current label when challenge is active", () => {
+      const name = labelFor({ active: true });
+
+      expect(name).toContain("($challendge.btn.active$)");
     });
 
     it("returns complete label when challenge is researched", () => {
-      const model = {
-        metadata: {
-          name: "testChallenge",
-          label: "Test Challenge",
-          active: false,
-          researched: true,
-          pending: false,
-          on: 0,
-        },
-      };
+      const name = labelFor({ researched: true });
 
-      const name = controller.getName(model);
+      expect(name).toContain("($challendge.btn.complete$)");
+    });
 
-      expect(name).toContain("$challendge.btn.name.complete$");
+    it("renders a bare label when the challenge is neither active nor researched", () => {
+      const name = labelFor({});
+
+      expect(name).toBe("Test Challenge");
+      expect(name).not.toContain("label-content");
+    });
+
+    it("wraps the label once the challenge carries a state marker", () => {
+      const name = labelFor({ researched: true });
+
+      expect(name).toContain('class="label-content"');
+    });
+
+    it("prefers current over complete when the challenge is both active and researched", () => {
+      const name = labelFor({ active: true, researched: true });
+
+      expect(name).toContain("($challendge.btn.active$)");
+      expect(name).not.toContain("$challendge.btn.complete$");
     });
 
     it("includes pending indicator when challenge is pending", () => {
-      const model = {
-        metadata: {
-          name: "testChallenge",
-          label: "Test Challenge",
-          active: false,
-          researched: false,
-          pending: true,
-          on: 0,
-        },
-      };
+      const name = labelFor({ pending: true });
 
-      const name = controller.getName(model);
-
-      expect(name).toContain("$challendge.pending$");
+      expect(name).toContain("($challendge.pending$)");
     });
 
     it("includes on count when challenge has completions", () => {
-      const model = {
-        metadata: {
-          name: "testChallenge",
-          label: "Test Challenge",
-          active: false,
-          researched: false,
-          pending: false,
-          on: 3,
-        },
-      };
-
-      const name = controller.getName(model);
+      const name = labelFor({ on: 3 });
 
       expect(name).toContain("(3)");
     });

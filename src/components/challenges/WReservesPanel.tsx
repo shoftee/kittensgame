@@ -2,6 +2,7 @@ import * as React from "react";
 
 import WActionButton from "../WActionButton";
 import WPanel from "../WPanel";
+import WKittenName from "../village/WKittenName";
 
 interface ReserveKittenRow {
   kitten: GamePop;
@@ -131,11 +132,9 @@ function buildReservedKittens(kittenRows: ReserveKittenRow[]) {
                 }
                 return (
                   <tr key={i}>
-                    <td
-                      dangerouslySetInnerHTML={{
-                        __html: game.village.getStyledName(kitten, false),
-                      }}
-                    />
+                    <td>
+                      <WKittenName kitten={kitten} />
+                    </td>
                     <td>{traitLabel}</td>
                     <td>
                       {rank == 0

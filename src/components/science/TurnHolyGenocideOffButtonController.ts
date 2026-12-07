@@ -16,7 +16,7 @@ export class TurnHolyGenocideOffButtonController extends ButtonController {
   updateVisible(model: ButtonModel): void {
     model.visible =
       this.game.religion.activeHolyGenocide > 0 ||
-      Number(this.game.religion.getTU("holyGenocide")?.on) > 0;
+      Number(this.game.religion.getTU("holyGenocide").on) > 0;
   }
 
   getLinks(

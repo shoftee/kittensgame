@@ -2,6 +2,7 @@
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ButtonController } from "@/src/components/ButtonController";
 import { CraftButtonController } from "@/src/components/workshop/CraftButtonController";
+import { renderLabel } from "@/test/helpers/render-label";
 
 describe("CraftButtonController", () => {
   let game;
@@ -123,7 +124,7 @@ describe("CraftButtonController", () => {
       game.science.get.mockReturnValue({ researched: true });
       game.toDisplayPercentage.mockReturnValue("75");
       const craft = craftFor({ value: 4, progress: 0.75 });
-      const name = controller.getName(modelFor(craft));
+      const name = renderLabel(controller.getName(modelFor(craft)));
       expect(name).toContain("Wooden Beam");
       expect(name).toContain("(4)");
       expect(name).toContain("[75%]");
@@ -133,7 +134,7 @@ describe("CraftButtonController", () => {
       game.science.get.mockReturnValue({ researched: true });
       game.toDisplayPercentage.mockReturnValue("104");
       const craft = craftFor({ value: 1, progress: 1.1 });
-      const name = controller.getName(modelFor(craft));
+      const name = renderLabel(controller.getName(modelFor(craft)));
       expect(name).toContain("[99%]");
     });
 
@@ -141,14 +142,14 @@ describe("CraftButtonController", () => {
       game.science.get.mockReturnValue({ researched: true });
       game.toDisplayPercentage.mockReturnValue("7");
       const craft = craftFor({ value: 1, progress: 0.07 });
-      const name = controller.getName(modelFor(craft));
+      const name = renderLabel(controller.getName(modelFor(craft)));
       expect(name).toContain("[07%]");
     });
 
     it("returns the craft label without mechanization", () => {
       game.science.get.mockReturnValue({ researched: false });
       const craft = craftFor();
-      const name = controller.getName(modelFor(craft));
+      const name = renderLabel(controller.getName(modelFor(craft)));
       expect(name).toBe("Wooden Beam");
     });
   });

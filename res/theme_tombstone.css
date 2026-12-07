@@ -48,11 +48,11 @@
 .scheme_tombstone .btn.modern.disabled:hover {
   background-color: #1c1d20;
 }
-.scheme_tombstone .btn.modern.disabled span.btnTitle {
+.scheme_tombstone .btn.modern.disabled div.btnTitle {
   /* to change only the properties of the button name for buttons disabled */
   color: #6c6c6c;
 }
-.scheme_tombstone .btn.modern.disabled.limited span.btnTitle {
+.scheme_tombstone .btn.modern.disabled.limited div.btnTitle {
   /* to change only the properties of the button name for buttons limited */
   color: #bb686e;
 }
@@ -64,11 +64,11 @@
   background-color: #323337;
   border-color: #5b5b5e;
 }
-.scheme_tombstone .btn.modern:not(.disabled) span.btnTitle {
+.scheme_tombstone .btn.modern:not(.disabled) div.btnTitle {
   /* to change only the properties of the button name for buttons enabled */
   color: #b7b8b9;
 }
-.scheme_tombstone .btn.modern:not(.disabled):hover span.btnTitle {
+.scheme_tombstone .btn.modern:not(.disabled):hover div.btnTitle {
   color: #fdfeff;
 }
 .scheme_tombstone a {
@@ -706,7 +706,7 @@
   border-radius: 0 0 5px 5px;
 }
 /* Apply the right border radius of the button to the rightmost link */
-.scheme_tombstone .btn.modern span.btnTitle + a,
+.scheme_tombstone .btn.modern div.btnTitle + a,
 .scheme_tombstone .btn.modern:not(.hasSellLink) a.off1Link, /* link minus on buildings buttons */
 .scheme_tombstone .btn.modern:not(.hasSellLink) a.unassignLink {
   /* link minus on kittens jobs buttons */
@@ -1003,11 +1003,11 @@
 .scheme_tombstone .btn.modern a.fugit-on {
   color: #97bb68;
 }
-.scheme_tombstone .btn.modern.disabled.craftOn span.btnTitle {
+.scheme_tombstone .btn.modern.disabled.craftOn div.btnTitle {
   /* all buttons with engineer(s) in workshop tab */
   color: #97bb68;
 }
-.scheme_tombstone .btn.modern:not(.disabled).craftOn span.btnTitle {
+.scheme_tombstone .btn.modern:not(.disabled).craftOn div.btnTitle {
   color: #97bb68;
 }
 .scheme_tombstone td.craftStuffPanel > span {

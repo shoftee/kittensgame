@@ -1,4 +1,7 @@
+import * as React from "react";
+
 import { NotStackableBtnController } from "../NotStackableBtnController";
+import WButtonLabel from "../WButtonLabel";
 
 type PolicyBuyEvent = Event & { boughtByQueue?: boolean };
 
@@ -22,14 +25,15 @@ export class PolicyBtnController extends NotStackableBtnController<
     return model.metaCached;
   }
 
-  getName(model: PolicyBtnModel): string {
+  getName(model: PolicyBtnModel): React.ReactNode {
     const meta = model.metadata;
     if (meta.blocked) {
-      const label =
-        '<div class="label"><span class="label-content">' +
-        meta.label +
-        "</span></div>";
-      return label + "<div>" + $I("btn.blocked.capital") + "</div>";
+      return (
+        <>
+          <WButtonLabel text={meta.label} />
+          <div>{$I("btn.blocked.capital")}</div>
+        </>
+      );
     }
 
     return super.getName(model);
@@ -50,7 +54,7 @@ export class PolicyBtnController extends NotStackableBtnController<
 
   updateVisible(model: PolicyBtnModel): void {
     const meta = model.metadata;
-    model.visible = meta.unlocked as boolean;
+    model.visible = meta.unlocked;
     if (meta.researched && this.game.science.policyToggleResearched) {
       model.visible = false;
     }
@@ -111,9 +115,8 @@ export class PolicyBtnController extends NotStackableBtnController<
       return { reason: "blocked" };
     } else if (
       model.metadata.name == "transkittenism" &&
-      (this.game.bld.getBuildingExt("aiCore") as BuildingExt).meta.effects[
-        "aiLevel"
-      ] >= 15
+      (this.game.bld.getBuildingExt("aiCore").meta.effects?.["aiLevel"] ?? 0) >=
+        15
     ) {
       this.game.msg($I("msg.policy.aiNotMerges"), "alert", "ai");
       return { reason: "blocked" };

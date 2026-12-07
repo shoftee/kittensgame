@@ -66,10 +66,10 @@ interface AutoPinnedBtnModel extends ButtonModel<ButtonOptions> {
 
 /** The data model a controller builds from options and refreshes every tick. */
 interface ButtonModel<O extends ButtonOptions = ButtonOptions> {
-  name?: string;
+  name?: React.ReactNode;
   description?: string;
   type?: string;
-  visible: boolean;
+  visible?: boolean;
   enabled: boolean;
   options: O;
   handler?: (model: ButtonModel, event: Event) => void;
@@ -302,8 +302,8 @@ interface UpgradeBtnMetadata {
   prices?: ResourcePrice[];
   effects?: Record<string, number>;
   totalEffectsCached?: Record<string, number>;
-  unlocks?: Record<string, string[]>;
-  upgrades?: Record<string, string[]>;
+  unlocks?: Record<string, MetaSignal[]>;
+  upgrades?: Record<string, MetaSignal[]>;
   handler?: (game: GamePage, meta: UpgradeBtnMetadata) => void;
   updateEffects?: (self: UpgradeBtnMetadata, game: GamePage) => void;
 }
@@ -507,7 +507,7 @@ interface BuyItemResult {
 
 /** The minimal callback surface the view layer wires through controllerOpts. */
 interface ButtonControllerOpts {
-  getName?: (model: ButtonModel) => string;
+  getName?: (model: ButtonModel) => React.ReactNode;
   updateVisible?: (model: ButtonModel) => void;
   updateEnabled?: (model: ButtonModel) => void;
 }
@@ -517,6 +517,7 @@ interface ResourcePrice {
   name: ResourceName;
   val: number;
   isTemporary?: boolean;
+  priceRatio?: number;
 }
 
 declare namespace com.nuclearunicorn.game.ui {

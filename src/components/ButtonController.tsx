@@ -1,3 +1,6 @@
+import * as React from "react";
+import WButtonLabel from "./WButtonLabel";
+
 type PriceSource = ResourcePrice & { baseVal?: number };
 
 export class ButtonController<
@@ -121,15 +124,11 @@ export class ButtonController<
     return model.options.prices || [];
   }
 
-  getName(model: M): string {
+  getName(model: M): React.ReactNode {
     if (this.controllerOpts.getName) {
       return this.controllerOpts.getName.apply(this, [model]);
     }
-    return (
-      '<div class="label"><span class="label-content">' +
-      (model.options.name ?? "") +
-      "</span></div>"
-    );
+    return <WButtonLabel text={model.options.name} />;
   }
 
   getDescription(model: M): string {

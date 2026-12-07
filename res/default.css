@@ -224,15 +224,6 @@ select > option {
   padding: 4px 10px;
 }
 
-.nosel {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  -khtml-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-}
-
 .btn {
   border: 1px solid black;
   padding: 5px;
@@ -241,11 +232,21 @@ select > option {
   text-align: center;
   margin-bottom: 10px;
   color: var(--text-color);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
 }
 
 .btn.twoRow {
   margin-left: auto;
   margin-right: auto;
+}
+
+.btn.hasDropdown {
+  position: relative;
 }
 
 .btn:hover {

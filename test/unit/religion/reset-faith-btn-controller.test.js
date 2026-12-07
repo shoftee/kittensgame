@@ -1,5 +1,6 @@
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ResetFaithBtnController } from "@/src/components/religion/ResetFaithBtnController";
+import { renderLabel } from "@/test/helpers/render-label";
 
 describe("ResetFaithBtnController", () => {
   let game;
@@ -26,7 +27,7 @@ describe("ResetFaithBtnController", () => {
       name,
       on: name === "apocripha",
     }));
-    const name = controller.getName({ options: {} });
+    const name = renderLabel(controller.getName({ options: {} }));
     expect(name).toContain("$religion.adoreBtn.label$");
     expect(name).not.toContain("×16");
   });
@@ -36,7 +37,7 @@ describe("ResetFaithBtnController", () => {
       name,
       on: true,
     }));
-    const name = controller.getName({ options: {} });
+    const name = renderLabel(controller.getName({ options: {} }));
     expect(name).toContain("×16"); // (3+1)^2
   });
 

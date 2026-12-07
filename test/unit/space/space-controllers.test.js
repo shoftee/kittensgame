@@ -3,6 +3,7 @@
 import { classes, com } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { renderLabel } from "@/test/helpers/render-label";
 import { PlanetBuildingBtnController } from "@/src/components/space/PlanetBuildingBtnController";
 import { SpaceProgramBtnController } from "@/src/components/space/SpaceProgramBtnController";
 
@@ -140,18 +141,21 @@ describe("SpaceProgramBtnController", () => {
   });
 
   it("labels a running mission as in progress", () => {
-    const name = controller.getName({
-      metadata: { label: "Moon Program", val: 1, on: 0 },
-    });
-    expect(name).toContain("Moon Program");
-    expect(name).not.toBe("Moon Program");
+    const name = renderLabel(
+      controller.getName({
+        metadata: { label: "Moon Program", val: 1, on: 0 },
+      }),
+    );
+    expect(name).toBe("Moon Program ($space.mission.inprogress$)");
   });
 
   it("labels a finished mission as complete", () => {
-    const name = controller.getName({
-      metadata: { label: "Moon Program", val: 1, on: 1 },
-    });
-    expect(name).toContain("Moon Program");
+    const name = renderLabel(
+      controller.getName({
+        metadata: { label: "Moon Program", val: 1, on: 1 },
+      }),
+    );
+    expect(name).toBe("Moon Program ($space.mission.complete$)");
   });
 
   it("refuses to buy an already-running program", () => {

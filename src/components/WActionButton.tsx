@@ -31,8 +31,12 @@ const WActionButton: React.FC<{
       ref={domNodeRef}
       tabIndex={0}
       aria-description={description}
-      className={clsx("btn", "nosel", "modern", clicked && "clicked")}
-      style={{ position: "relative", display: visible ? "block" : "none" }}
+      className={clsx(
+        "btn",
+        "modern",
+        clicked && "clicked",
+        !visible && "hidden",
+      )}
       onAnimationEnd={() => setClicked(false)}
       onClick={onAction}
       onKeyDown={(event) => {
@@ -42,7 +46,7 @@ const WActionButton: React.FC<{
       }}
     >
       <div className="btnContent" title="">
-        <span className="btnTitle" dangerouslySetInnerHTML={{ __html: name }} />
+        <div className="btnTitle" dangerouslySetInnerHTML={{ __html: name }} />
       </div>
       <WTooltipContent target={domNodeRef} left={300}>
         <div className="tooltip-inner">

@@ -71,7 +71,7 @@ async function openReligionTabWithRefineBtn(
   return religionTab;
 }
 
-// The "Refine Tears" button: a modern button (`btn nosel modern`) in the
+// The "Refine Tears" button: a modern button (`btn modern`) in the
 // ziggurat panel, scoped by its title. `hasText` matches the title prefix
 // (the button's textContent also carries its x5/x25/x100 link labels).
 function refineTearsButton(page) {

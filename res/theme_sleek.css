@@ -35,7 +35,7 @@
 }
 
 .scheme_sleek .limited,
-.scheme_sleek .btn.modern.disabled.limited span.btnTitle {
+.scheme_sleek .btn.modern.disabled.limited div.btnTitle {
   color: #b32222;
 }
 
@@ -466,7 +466,6 @@ body.scheme_sleek {
 
 .scheme_sleek .btn.modern {
   box-sizing: inherit !important;
-  -webkit-user-select: none !important;
   -webkit-tap-highlight-color: transparent !important;
   vertical-align: middle !important;
   text-decoration: none !important;

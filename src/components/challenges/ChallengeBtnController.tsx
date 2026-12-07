@@ -1,4 +1,7 @@
+import * as React from "react";
+
 import { MetadataBtnController } from "../MetadataBtnController";
+import WButtonLabel from "../WButtonLabel";
 
 export class ChallengeBtnController extends MetadataBtnController<
   ChallengeBtnOptions,
@@ -38,27 +41,29 @@ export class ChallengeBtnController extends MetadataBtnController<
     );
   }
 
-  getName(model: ChallengeBtnModel): string {
+  getName(model: ChallengeBtnModel): React.ReactNode {
     const meta = model.metadata;
-    let name = meta.label;
 
-    const label =
-      '<div class="label"><span class="label-content">' +
-      meta.label +
-      "</span></div>";
+    const state = meta.active
+      ? $I("challendge.btn.active")
+      : meta.researched
+        ? $I("challendge.btn.complete")
+        : "";
 
-    if (meta.active) {
-      name = $I("challendge.btn.name.current", [label]);
-    } else if (meta.researched) {
-      name = $I("challendge.btn.name.complete", [label]);
-    }
-    if (meta.pending) {
-      name += "<div>(" + $I("challendge.pending") + ")</div>";
-    }
-    if (meta.on) {
-      name += "<div>(" + meta.on + ")</div>";
-    }
-    return name;
+    return (
+      <>
+        {state ? (
+          <>
+            <WButtonLabel text={meta.label} />
+            <div>({state})</div>
+          </>
+        ) : (
+          meta.label
+        )}
+        {meta.pending ? <div>({$I("challendge.pending")})</div> : null}
+        {meta.on ? <div>({meta.on})</div> : null}
+      </>
+    );
   }
 
   getPrices(_model: ChallengeBtnModel): ResourcePrice[] {
@@ -83,7 +88,7 @@ export class ChallengeBtnController extends MetadataBtnController<
   }
 
   updateVisible(model: ChallengeBtnModel): void {
-    model.visible = model.metadata.unlocked as boolean;
+    model.visible = model.metadata.unlocked;
   }
 
   updateEnabled(model: ChallengeBtnModel): void {

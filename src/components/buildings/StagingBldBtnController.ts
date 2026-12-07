@@ -19,7 +19,7 @@ export class StagingBldBtnController extends BuildingBtnModernController {
         tooltip: isEnabled ? $I("btn.aon.tooltip") : $I("btn.aoff.tooltip"),
         //reserved for mobile
         //if you remove it one more time I will find where you live
-        enabled: model.metadata.val > 0,
+        enabled: (model.metadata.val as number) > 0,
         cssClass: isEnabled ? "auto-on" : "auto-off",
         handler: () => {
           this.handleToggleAutomationLinkClick(model);
@@ -40,7 +40,7 @@ export class StagingBldBtnController extends BuildingBtnModernController {
 
   getEffects(
     model: StagingBldBtnModel<StagingBldButtonOptions>,
-  ): Record<string, number> {
+  ): Record<string, number> | undefined {
     let effects = model.metadata.effects;
     const stages = model.metadata.stages;
     const currentStage = stages[model.metadata.stage];
@@ -161,7 +161,7 @@ export class StagingBldBtnController extends BuildingBtnModernController {
         : $I("ui.undo.bld.downgrade", [labelBefore, labelAfter]),
     );
 
-    if (metadataRaw.val > 0) {
+    if ((metadataRaw.val as number) > 0) {
       //Sell until 0 are left (to refund to the player)
       undo.addEvent(
         this.game.bld.id,

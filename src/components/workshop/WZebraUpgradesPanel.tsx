@@ -9,7 +9,7 @@ const WZebraUpgradesPanel: React.FC = () => {
   const controller = usePerMount(() => new ZebraUpgradeButtonController(game));
 
   const zebraWorkshopVal =
-    game.bld.getBuildingExt("zebraWorkshop")?.meta.val ?? 0;
+    game.bld.getBuildingExt("zebraWorkshop").meta.val ?? 0;
   if (zebraWorkshopVal <= 0) {
     return null;
   }

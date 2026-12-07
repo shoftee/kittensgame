@@ -94,18 +94,18 @@
     local repeat top left url("img/theme_cyber_texture_03.png"),
     #0b0b0b;
 }
-.scheme_cyber .btn.modern.disabled span.btnTitle {
+.scheme_cyber .btn.modern.disabled div.btnTitle {
   /* to change only the properties of the button name for buttons disabled */
   color: #606060;
 }
-.scheme_cyber .btn.modern.disabled:hover span.btnTitle {
+.scheme_cyber .btn.modern.disabled:hover div.btnTitle {
   color: #909090;
 }
-.scheme_cyber .btn.modern.disabled.limited span.btnTitle {
+.scheme_cyber .btn.modern.disabled.limited div.btnTitle {
   /* to change only the properties of the button name for buttons limited */
   color: #ba2922;
 }
-.scheme_cyber .btn.modern.disabled.limited:hover span.btnTitle {
+.scheme_cyber .btn.modern.disabled.limited:hover div.btnTitle {
   color: #da3a32;
 }
 .scheme_cyber .btn.modern:not(.disabled) {
@@ -160,12 +160,12 @@
     #0b0b0b;
 }
 .scheme_cyber .census-block .links-container span,
-.scheme_cyber .btn.modern:not(.disabled) span.btnTitle {
+.scheme_cyber .btn.modern:not(.disabled) div.btnTitle {
   /* to change only the properties of the button name for buttons enabled */
   color: #b6bec0;
 }
 .scheme_cyber .census-block .links-container span:hover,
-.scheme_cyber .btn.modern:not(.disabled):hover span.btnTitle {
+.scheme_cyber .btn.modern:not(.disabled):hover div.btnTitle {
   color: #79d9ff;
 }
 .scheme_cyber a {
@@ -1051,7 +1051,7 @@
 /* border-radius: 0 0 5px 5px; */
 /* } */
 /* Apply the right border radius of the button to the rightmost link */
-/* .scheme_cyber .btn.modern span.btnTitle + a, */
+/* .scheme_cyber .btn.modern div.btnTitle + a, */
 /* .scheme_cyber .btn.modern:not(.hasSellLink) a.off1Link, /* link minus on buildings buttons */
 /* .scheme_cyber .btn.modern:not(.hasSellLink) a.unassignLink { /* link minus on kittens jobs buttons */
 /* buttons border-radius: 0px; */
@@ -1349,11 +1349,11 @@
 .scheme_cyber .btn.modern a.fugit-off:hover {
   color: #ff4143;
 }
-.scheme_cyber .btn.modern.craftOn span.btnTitle {
+.scheme_cyber .btn.modern.craftOn div.btnTitle {
   /* all buttons with engineer(s) in workshop tab */
   color: #00e26e;
 }
-.scheme_cyber .btn.modern.craftOn:hover span.btnTitle {
+.scheme_cyber .btn.modern.craftOn:hover div.btnTitle {
   color: #00e26e;
 }
 .scheme_cyber td.craftStuffPanel > span {

@@ -5,6 +5,7 @@ import { createFakeGame } from "@/test/helpers/fake-game";
 import { BuildingBtnModernController } from "@/src/components/buildings/BuildingBtnModernController";
 import { BuildingBtnController } from "@/src/components/BuildingBtnController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
+import { renderLabel } from "@/test/helpers/render-label";
 
 describe("BuildingBtnModernController", () => {
   let game;
@@ -126,7 +127,7 @@ describe("BuildingBtnModernController", () => {
         getPhantomMagnetos: () => 2,
       });
 
-      const name = controller.getName({ metadata: meta });
+      const name = renderLabel(controller.getName({ metadata: meta }));
 
       expect(name).toBe("Magneto (3+2/5)");
     });
@@ -145,7 +146,7 @@ describe("BuildingBtnModernController", () => {
         getPhantomMagnetos: () => 0,
       });
 
-      const name = controller.getName({ metadata: meta });
+      const name = renderLabel(controller.getName({ metadata: meta }));
 
       expect(name).toBe("base-name");
       expect(inherited).toHaveBeenCalled();
@@ -155,7 +156,7 @@ describe("BuildingBtnModernController", () => {
       game.village.sim = { nextKittenProgress: 0.5, maxKittens: 5 };
       const meta = rawMeta({ name: "hut", label: "Hut", val: 1, on: 1 });
 
-      const name = controller.getName({ metadata: meta });
+      const name = renderLabel(controller.getName({ metadata: meta }));
 
       expect(name).toContain("Hut");
       expect(name).toContain("[50%]");
@@ -164,7 +165,7 @@ describe("BuildingBtnModernController", () => {
     it("wraps the name in asterisks when almost limited", () => {
       const meta = rawMeta({ almostLimited: true });
 
-      const name = controller.getName({ metadata: meta });
+      const name = renderLabel(controller.getName({ metadata: meta }));
 
       expect(name).toMatch(/^\* .+ \*$/);
     });

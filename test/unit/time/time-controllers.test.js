@@ -4,6 +4,7 @@ import { classes } from "@/test/helpers/namespaces";
 import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
+import { renderLabel } from "@/test/helpers/render-label";
 import { AccelerateTimeBtnController } from "@/src/components/time/AccelerateTimeBtnController";
 import { FixCryochamberBtnController } from "@/src/components/time/FixCryochamberBtnController";
 import { ShatterTCBtnController } from "@/src/components/time/ShatterTCBtnController";
@@ -307,7 +308,10 @@ describe("ShatterTCBtnController", () => {
     game.time.heat = 150;
     const model = controller.fetchModel({});
 
-    expect(model.name).toBe("$time.shatter.tc$$common.warning$");
+    const name = renderLabel(model.name);
+    expect(name).toContain("$time.shatter.tc$");
+    expect(name).toContain('class="genericWarning"');
+    expect(name).toContain("(!)");
   });
 
   it("owns the base one-time-crystal shatter price", () => {
@@ -451,7 +455,7 @@ describe("VoidSpaceBtnController", () => {
       options: { id: "cryochambers" },
       metadata: vsu("cryochambers", { label: "Cryochambers", val: 5, on: 3 }),
     };
-    expect(controller.getName(model)).toBe("Cryochambers (3/5)");
+    expect(renderLabel(controller.getName(model))).toBe("Cryochambers (3/5)");
   });
 
   it("falls back to the inherited name when cryochambers are fully on", () => {
@@ -459,8 +463,9 @@ describe("VoidSpaceBtnController", () => {
       options: { id: "cryochambers" },
       metadata: vsu("cryochambers", { label: "Cryochambers", val: 5, on: 5 }),
     };
-    expect(controller.getName(model)).toContain("Cryochambers");
-    expect(controller.getName(model)).not.toContain("(5/5)");
+    const name = renderLabel(controller.getName(model));
+    expect(name).toContain("Cryochambers");
+    expect(name).not.toContain("(5/5)");
   });
 
   it("discounts karma prices by the burned paragon ratio", () => {
