@@ -1378,6 +1378,18 @@ class AccelerateTimeBtnController
     return model;
   }
 
+  getLinks(model) {
+    return [model.toggle];
+  }
+
+  getName(_model) {
+    return $I("time.AccelerateTimeBtn.label");
+  }
+
+  getDescription(_model) {
+    return $I("time.AccelerateTimeBtn.desc");
+  }
+
   buyItem(_model, _event) {
     const self = this;
     if (self.game.resPool.get("temporalFlux").value <= 0) {
@@ -1429,6 +1441,18 @@ class ShatterTCBtnController
     return model;
   }
 
+  getLinks(model) {
+    const links = [
+      model.tenErasLink,
+      model.previousCycleLink,
+      model.nextCycleLink,
+    ];
+    if (model.customLink) {
+      links.push(model.customLink);
+    }
+    return links;
+  }
+
   _newLink(model, shatteredQuantity) {
     // TODO(shoftee): the controller builds fully-formed link models with
     // click handlers (a view concern) inside fetchModel; split link-model
@@ -1453,12 +1477,16 @@ class ShatterTCBtnController
     };
   }
 
-  getName(model) {
-    let name = super.getName(model);
+  getName(_model) {
+    let name = $I("time.shatter.tc");
     if (this.game.time.heat > this.game.getEffect("heatMax")) {
       name += $I("common.warning");
     }
     return name;
+  }
+
+  getDescription(_model) {
+    return $I("time.shatter.tc.desc");
   }
 
   /**
@@ -1483,15 +1511,15 @@ class ShatterTCBtnController
    * Updated function that doesn't lag for high values of amt.
    * @return An object with 2 keys: void & timeCrystal, which contain the prices of shattering amt times.
    */
-  getPricesMultiple(model, amt) {
+  getPricesMultiple(_model, amt) {
     const pricesTotal = {
       void: 0,
       timeCrystal: 0,
     };
-    const prices_cloned = $.extend(true, [], model.options.prices);
+    const prices = [{ name: "timeCrystal", val: 1 }];
     if (this.game.getEffect("shatterVoidCost")) {
       const shatterVoidCost = this.game.getEffect("shatterVoidCost");
-      prices_cloned.push({
+      prices.push({
         name: "void",
         val: shatterVoidCost,
       });
@@ -1614,8 +1642,8 @@ class ShatterTCBtnController
 
     // After all that math we did above, we take the base price
     // times the area of our discrete integral:
-    for (const i in prices_cloned) {
-      const price = prices_cloned[i];
+    for (const i in prices) {
+      const price = prices[i];
       pricesTotal[price.name] = price.val * resultTotal;
       // Previously, void costs didn't increase in Dark Future.
       // I changed it so now both void & TC costs are affected by Dark Future,
@@ -1746,6 +1774,22 @@ class UseHeatBtnController extends com.nuclearunicorn.game.ui.ButtonController {
       model.customLink = this._newLink(model, shatterYearBoost); //Creates additional custom shatter link based on the effect
     }
     return model;
+  }
+
+  getLinks(model) {
+    const links = [model.useAllLink];
+    if (model.customLink) {
+      links.push(model.customLink);
+    }
+    return links;
+  }
+
+  getName(_model) {
+    return $I("time.use.heat");
+  }
+
+  getDescription(_model) {
+    return $I("time.use.heat.desc");
   }
 
   _newLink(model, shatteredQuantity) {
@@ -2070,7 +2114,7 @@ class FixCryochamberBtnController
     }
   }
 
-  doFixCryochamber(model) {
+  doFixCryochamber(_model) {
     const cry = this.game.time.getVSU("cryochambers");
     const usedCry = this.game.time.getVSU("usedCryochambers");
     if (this.game.workshop.get("chronoforge").researched && usedCry.val) {
@@ -2108,8 +2152,11 @@ class FixCryochamberBtnController
       this.game.time.getVSU("usedCryochambers").val != 0;
   }
 
-  //This is a bit of a hack to get the correct description to appear in the queue tooltips...
-  getDescription(model) {
+  getName(_model) {
+    return $I("time.fixCryochambers.label");
+  }
+
+  getDescription(_model) {
     return $I("time.fixCryochambers.desc");
   }
 
@@ -2893,7 +2940,6 @@ class QueueManager {
       case "embassies": {
         props = {
           race: itemMetaRaw,
-          prices: itemMetaRaw.embassyPrices,
           isInQueue: true,
           recalculateCheapestRace: el.name === "cheapest",
         };

@@ -220,77 +220,28 @@ const WDropdownSegment: React.FC<WDropdownSegmentProps> = ({ segments }) => {
   );
 };
 
-interface TogglableButtonController {
-  off(model: BuildingBtnModel, amt?: number): void;
-  on(model: BuildingBtnModel, amt?: number): void;
-  offAll(model: BuildingBtnModel): void;
-  onAll(model: BuildingBtnModel): void;
-}
-
-function buildTogglableSegmentLists(
-  model: BuildingBtnModel,
-  controller: TogglableButtonController,
+function withFeedbackAll(
+  segments: Array<ButtonSegmentModel | ButtonSegmentModel[]>,
   forceUpdate: () => void,
 ): Array<ButtonSegmentModel | ButtonSegmentModel[]> {
-  if (!model.togglable) {
-    return [];
-  }
-  const meta = model.metadata;
-  const act =
-    (action: () => void) =>
-    (_event: Event): void => {
-      action();
-      forceUpdate();
+  function withFeedback(segment: ButtonSegmentModel): ButtonSegmentModel {
+    return {
+      ...segment,
+      handler: (event) => {
+        segment.handler(event);
+        forceUpdate();
+      },
     };
-  return [
-    [
-      { id: "off1", title: "-", handler: act(() => controller.off(model)) },
-      {
-        id: "off25",
-        title: "-25",
-        handler: act(() => controller.off(model, 25)),
-      },
-      {
-        id: "offAll",
-        title: "-" + $I("btn.all.minor"),
-        handler: act(() => controller.offAll(model)),
-      },
-    ],
-    [
-      {
-        id: "add1",
-        title: "+",
-        cssClass: meta.on < meta.val ? "enabled" : undefined,
-        handler: act(() => controller.on(model)),
-      },
-      {
-        id: "add25",
-        title: "+25",
-        handler: act(() => controller.on(model, 25)),
-      },
-      {
-        id: "add",
-        title: "+" + $I("btn.all.minor"),
-        handler: act(() => controller.onAll(model)),
-      },
-    ],
-  ];
-}
+  }
 
-function withFeedback(
-  segment: ButtonSegmentModel,
-  forceUpdate: () => void,
-): ButtonSegmentModel {
-  return {
-    ...segment,
-    handler: (event) => {
-      segment.handler(event);
-      forceUpdate();
-    },
-  };
+  return segments.map((entry) =>
+    Array.isArray(entry)
+      ? entry.map((segment) => withFeedback(segment))
+      : withFeedback(entry),
+  );
 }
 
 window.WButton = WButton;
 
-export { buildTogglableSegmentLists, withFeedback };
+export { withFeedbackAll };
 export default WButton;

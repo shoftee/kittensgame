@@ -8,7 +8,7 @@ import WTooltipName from "./WTooltipName";
 class ButtonModernHelper {
   static getSellTooltip(
     game: GamePage,
-    model: ButtonTooltipModel,
+    model: SellTooltipModel,
   ): React.ReactElement {
     return (
       <div className="tooltip-inner">

@@ -149,6 +149,7 @@ div#gameLog {
 
 .tab {
   text-decoration: none;
+  padding: 0;
 }
 
 .bldTopContainer {
@@ -161,6 +162,19 @@ div#gameLog {
 .bldTopContainer > span {
   color: #666666;
   text-decoration: none;
+  padding: 0;
+}
+
+.bldTopContainer > a {
+  white-space: nowrap;
+}
+
+.bldGroupContainer > table {
+  width: 100%;
+}
+
+.bldGroupContainer > table td {
+  vertical-align: top;
 }
 
 .scheme_default .tabsContainer a.tab {
@@ -646,6 +660,31 @@ table.craftTable tr:hover td {
 
 .craftTable {
   padding-bottom: 50px;
+}
+
+.craftPanel {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.craftPanel td {
+  vertical-align: top;
+}
+
+.craftPanel td.craftButtons {
+  width: 266px;
+}
+
+.craftPanel td tr.craftStuff:not(:first-child) > td {
+  padding-top: 20px;
+}
+
+.craftPanel td.craftStuffPanel {
+  padding-left: 20px;
+}
+
+.craftPanel td.craftStuffPanel > table {
+  width: 100%;
 }
 
 #devPanel div {
@@ -2863,6 +2902,24 @@ p.m0 {
   display: flex;
   align-items: flex-start;
   gap: 16px;
+}
+
+.reservesText {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.reservesTable > tbody > tr > td:first-child {
+  width: 40%;
+}
+
+.reservesKittens > tbody > tr > td:first-child {
+  padding-right: 8px;
+}
+
+.reservesKittens > tbody > tr > td:nth-child(n + 2) {
+  white-space: nowrap;
+  overflow: clip;
 }
 
 .apply-challenges {

@@ -658,6 +658,10 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     );
   },
 
+  getDisplayTradeValue: function (value) {
+    return this.game.getDisplayValueExt(value, false, false, 0);
+  },
+
   resetState: function () {
     for (var i = 0; i < this.races.length; i++) {
       var race = this.races[i];
@@ -1055,7 +1059,6 @@ dojo.declare("classes.managers.DiplomacyManager", null, {
     if (data.action == "buildEmbassy") {
       var props = {
         race: data.race,
-        prices: data.race.embassyPrices,
       };
       props.controller = new classes.diplomacy.ui.EmbassyButtonController(
         this.game,
@@ -1768,6 +1771,14 @@ class CrashBcoinButtonController
     return result;
   }
 
+  getName(_model) {
+    return $I("trade.bcoin.crash");
+  }
+
+  getDescription(_model) {
+    return $I("trade.bcoin.crash.desc");
+  }
+
   updateEnabled(model) {
     super.updateEnabled(model);
     model.enabled &&= this.game.calendar.getCryptoPrice() > 550;
@@ -1829,6 +1840,32 @@ class CrashBcoinButtonController
     const tcPrice = Math.pow(2, Math.ceil(Math.log(tcBasePrice) * Math.LOG2E));
     return [{ name: "timeCrystal", val: tcPrice }];
   }
+
+  clickHandler(model, _event) {
+    const numBcoins = this.game.resPool.get("blackcoin").value;
+    let confirmMsg =
+      numBcoins > 0
+        ? $I("trade.bcoin.crash.confirmation.msg", [
+            this.game.getDisplayValueExt(numBcoins),
+          ])
+        : $I("trade.bcoin.crash.confirmation.msg.alt");
+    const tcPrice = model.prices[0].val;
+    if (tcPrice >= 0.01 * this.game.resPool.get("timeCrystal").value) {
+      confirmMsg += "\n" + $I("trade.bcoin.crash.confirmation.tcCost");
+    }
+    const crash = () => {
+      this.game.calendar.correctCryptoPrice();
+    };
+    if (this.game.opts.noConfirm) {
+      crash();
+      return;
+    }
+    this.game.ui.confirm(
+      $I("trade.bcoin.crash.confirmation.title"),
+      confirmMsg,
+      crash,
+    );
+  }
 }
 
 registerClass(
@@ -1837,8 +1874,37 @@ registerClass(
 );
 
 /** -------------------------------------
+ * 			Bcoin Trade Button
+ ----------------------------------------- */
+
+class BcoinTradeButtonController
+  extends com.nuclearunicorn.game.ui.ButtonController
+{
+  getName(model) {
+    return $I("trade.bcoin." + model.options.trade);
+  }
+
+  getDescription(model) {
+    return $I("trade.bcoin." + model.options.trade + ".desc");
+  }
+
+  clickHandler(model, _event) {
+    if (model.options.trade == "sell") {
+      this.game.diplomacy.sellBcoin();
+      return;
+    }
+    this.game.diplomacy.buyBcoin();
+  }
+}
+
+registerClass(
+  "classes.diplomacy.ui.BcoinTradeButtonController",
+  BcoinTradeButtonController,
+);
+
+/** -------------------------------------
  * 			Trade Button
------------------------------------------ */
+ ----------------------------------------- */
 
 class TradeButtonController
   extends com.nuclearunicorn.game.ui.ButtonController
@@ -1848,6 +1914,76 @@ class TradeButtonController
     result.hasResourceHover = true;
     result.simplePrices = false;
     return result;
+  }
+
+  getName(_model) {
+    return $I("trade.send.caravan");
+  }
+
+  getDescription(_model) {
+    return $I("trade.send.caravan.desc");
+  }
+
+  getPrices(model) {
+    const race = model.options.race;
+    const tradeVolume = this.game.diplomacy.getTradeVolume();
+    return [
+      { name: "manpower", val: this.game.diplomacy.getManpowerCost() },
+      { name: "gold", val: this.game.diplomacy.getGoldCost() },
+      ...race.buys.map((b) => ({
+        name: b.name,
+        val: b.val * tradeVolume,
+      })),
+    ];
+  }
+
+  clickHandler(model, _event) {
+    this.game.diplomacy.trade(model.options.race);
+  }
+
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.allLink = this._newLink(model, 1, 1);
+    model.halfLink = this._newLink(model, 2, 50);
+    model.fifthLink = this._newLink(model, 5, 25);
+    return model;
+  }
+
+  getLinks(model) {
+    return [model.allLink, model.halfLink, model.fifthLink];
+  }
+
+  _newLink(model, divider, visibleAmt) {
+    const race = model.options.race;
+    const tradeMax = this.game.diplomacy.getMaxTradeAmt(race);
+    const amt = tradeMax === undefined ? NaN : Math.floor(tradeMax / divider);
+    const usePercentage =
+      this.game.opts.usePercentageConsumptionValues === true;
+    const showNonApplicable = this.game.opts.showNonApplicableButtons === true;
+    const self = this;
+    return {
+      visible:
+        divider == 1 ||
+        showNonApplicable ||
+        this.game.diplomacy.hasMultipleResources(race, visibleAmt),
+      title:
+        divider == 1
+          ? $I("btn.all.minor")
+          : usePercentage
+            ? 100 / divider + "%"
+            : "x" + this.game.diplomacy.getDisplayTradeValue(amt),
+      tooltip:
+        divider == 1 || usePercentage
+          ? "x" + this.game.diplomacy.getDisplayTradeValue(amt)
+          : 100 / divider + "%",
+      handler: function () {
+        if (divider == 1) {
+          self.game.diplomacy.tradeAll(race);
+          return;
+        }
+        self.game.diplomacy.tradeMultiple(race, amt);
+      },
+    };
   }
 }
 
@@ -1927,7 +2063,7 @@ class EmbassyButtonController
   }
 
   getPrices(model) {
-    const prices = dojo.clone(model.options.prices);
+    const prices = dojo.clone(model.options.race.embassyPrices);
     const priceCoeficient = 1 - this.game.getEffect("embassyCostReduction");
     for (let i = 0; i < prices.length; i++) {
       prices[i].val *=
@@ -1939,6 +2075,32 @@ class EmbassyButtonController
         );
     }
     return prices;
+  }
+
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.pinLink = this._newLink(model);
+    return model;
+  }
+
+  getLinks(model) {
+    return [model.pinLink];
+  }
+
+  _newLink(model) {
+    const race = model.options.race;
+    return {
+      title: race.pinned ? "[v]" : "[ ]",
+      tooltip: race.pinned
+        ? $I("trade.embassy.pinned")
+        : $I("trade.embassy.unpinned"),
+      handler: function () {
+        if (!race.embassyLevel) {
+          return;
+        }
+        race.pinned = !race.pinned;
+      },
+    };
   }
 
   incrementValue(model) {
@@ -2026,14 +2188,46 @@ class AutoPinnedButtonController
     return result;
   }
 
-  getName(model) {
-    const isAutoPinned = model.options.race.autoPinned;
+  getName(_model) {
+    const isAutoPinned = this.game.diplomacy.get("leviathans").autoPinned;
     return isAutoPinned
       ? $I("trade.autopinned.labelOn")
       : $I("trade.autopinned.labelOff");
   }
 
-  hasSellLink(model) {
+  getDescription(_model) {
+    return $I("trade.autopinned.desc");
+  }
+
+  clickHandler(_model, _event) {
+    const race = this.game.diplomacy.get("leviathans");
+    race.autoPinned = !race.autoPinned;
+  }
+
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.pinLink = this._newLink();
+    return model;
+  }
+
+  getLinks(model) {
+    return [model.pinLink];
+  }
+
+  _newLink() {
+    const race = this.game.diplomacy.get("leviathans");
+    return {
+      title: race.pinned ? "[v]" : "[ ]",
+      tooltip: race.pinned
+        ? $I("trade.embassy.pinned")
+        : $I("trade.embassy.unpinned"),
+      handler: function () {
+        race.pinned = !race.pinned;
+      },
+    };
+  }
+
+  hasSellLink(_model) {
     return false;
   }
 
@@ -2048,8 +2242,38 @@ registerClass(
 );
 
 /** -------------------------------------
+ * 			Feed Elders Button
+ ----------------------------------------- */
+
+class FeedEldersButtonController
+  extends com.nuclearunicorn.game.ui.ButtonController
+{
+  getName(_model) {
+    return $I("trade.msg.elders.feed");
+  }
+
+  getDescription(_model) {
+    return $I("trade.msg.elders.feed.desc");
+  }
+
+  clickHandler(_model, event) {
+    const batchSize = event.shiftKey
+      ? 10000
+      : event.ctrlKey || event.metaKey
+        ? (this.game.opts.batchSize ?? 1)
+        : 1;
+    this.game.diplomacy.feedElders(batchSize);
+  }
+}
+
+registerClass(
+  "classes.diplomacy.ui.FeedEldersButtonController",
+  FeedEldersButtonController,
+);
+
+/** -------------------------------------
  * 			Explore Button
------------------------------------------ */
+ ----------------------------------------- */
 
 class SendExplorersButtonController
   extends com.nuclearunicorn.game.ui.ButtonController
@@ -2059,6 +2283,18 @@ class SendExplorersButtonController
     result.hasResourceHover = true;
     result.simplePrices = false;
     return result;
+  }
+
+  getName(_model) {
+    return $I("trade.send.explorers");
+  }
+
+  getDescription(_model) {
+    return $I("trade.send.explorers.desc");
+  }
+
+  getPrices(_model) {
+    return [{ name: "manpower", val: 1000 }];
   }
 
   clickHandler(_model, _event) {

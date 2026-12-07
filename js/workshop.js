@@ -3275,7 +3275,11 @@ class CraftButtonController
   }
 
   getCraft(model) {
-    return this.game.workshop.getCraft(model.options.craft);
+    return this.game.workshop.getCraft(model.options.recipe);
+  }
+
+  getPrices(model) {
+    return this.game.workshop.getCraftPrice(model.craft);
   }
 
   updateVisible(model) {
@@ -3308,7 +3312,7 @@ class CraftButtonController
         "%]</div>"
       );
     } else {
-      return super.getName(model);
+      return model.craft.label;
     }
   }
 
@@ -3478,6 +3482,10 @@ class CraftButtonController
       model.unassignCraftLinks = [];
     }
     return model;
+  }
+
+  getLinks(model) {
+    return [model.unassignCraftLinks, model.assignCraftLinks];
   }
 
   buyItem(model, event) {

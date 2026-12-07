@@ -31,6 +31,9 @@ const useHeatButton = (page) =>
     .filter({ hasText: USE_HEAT_BTN })
     .first();
 
+const heatReadout = (page) =>
+  panel(page, "Time").locator("p", { hasText: "Heat" });
+
 test.beforeEach(async ({ page }) => {
   await loadGame(page);
 });
@@ -96,9 +99,7 @@ for (const [id, label] of Object.entries(CFU_LABELS)) {
     const btn = upgradeButton(page, "Chronoforge", label);
     await expect(btn).toBeVisible();
     await btn.click();
-    await expect
-      .poll(() => page.evaluate((id) => game.time.getCFU(id).val, id))
-      .toBe(1);
+    await expect(btn.locator(".btnTitle .amt")).toHaveText("(1)");
   });
 }
 
@@ -190,27 +191,33 @@ test("combusting a time crystal feeds the heat readout", async ({ page }) => {
 
   // One shatter adds 10 heat (no 1000 Years challenge), against the
   // base 100 cap; paused ticks keep the stock from dissipating.
-  const heatReadout = panel(page, "Time").locator("p", { hasText: "Heat" });
-  await expect(heatReadout.locator(".name")).toHaveText("Heat");
-  await expect(heatReadout.locator(".abs .currentValue")).toHaveText("10");
-  await expect(heatReadout.locator(".abs .maximumValue")).toHaveText("100");
+  await expect(heatReadout(page).locator(".name")).toHaveText("Heat");
+  await expect(heatReadout(page).locator(".abs .currentValue")).toHaveText(
+    "10",
+  );
+  await expect(heatReadout(page).locator(".abs .maximumValue")).toHaveText(
+    "100",
+  );
   // The shatter debited the seeded time crystal:
-  await expect
-    .poll(() => page.evaluate(() => game.resPool.get("timeCrystal").value))
-    .toBe(0);
+  await expect(
+    page.locator(".res-row.resource_timeCrystal .resAmount"),
+  ).toHaveText("0");
 });
 
-test("renders a use-all link sized to the stored heat", async ({ page }) => {
+test("renders the use-all link at x5 for 500 stored heat", async ({ page }) => {
   await setupChronoforge(page);
 
   await expect(useHeatButton(page)).toBeVisible();
   // 500 heat / 100 per shatter = 5:
   await expect(
-    useHeatButton(page).locator("a.rightestLink").filter({ hasText: /x5/ }),
+    useHeatButton(page)
+      .locator(".btnContent a")
+      .first()
+      .filter({ hasText: /x5/ }),
   ).toBeVisible();
 });
 
-test("clicking use-all shatters the stored heat and empties it", async ({
+test("clicking the x5 use-all link shatters the stored heat and empties it", async ({
   page,
 }) => {
   await setupChronoforge(page);
@@ -218,18 +225,17 @@ test("clicking use-all shatters the stored heat and empties it", async ({
   const yearBefore = await page.evaluate(() => game.calendar.year);
 
   await useHeatButton(page)
-    .locator("a.rightestLink")
+    .locator(".btnContent a")
+    .first()
     .filter({ hasText: /x5/ })
     .click();
 
   // 5 shatters = 5 years pass:
-  await expect
-    .poll(() => page.evaluate(() => game.calendar.year))
-    .toBe(yearBefore + 5);
-  // All the stored heat was spent:
-  expect(await page.evaluate(() => game.time.getCFU("blastFurnace").heat)).toBe(
-    0,
+  await expect(page.locator("#calendarDiv")).toContainText(
+    "Year " + (yearBefore + 5),
   );
+  // All the stored heat was spent:
+  await expect(heatReadout(page).locator(".abs .currentValue")).toHaveText("0");
 });
 
 test("no use-all link renders without stored heat", async ({ page }) => {
@@ -239,7 +245,8 @@ test("no use-all link renders without stored heat", async ({ page }) => {
   // The link element still renders but is styled hidden when the furnace
   // can't afford it:
   const allLink = useHeatButton(page)
-    .locator("a.rightestLink")
+    .locator(".btnContent a")
+    .first()
     .filter({ hasText: /x\d+/ });
   await expect(allLink).toBeHidden();
 });

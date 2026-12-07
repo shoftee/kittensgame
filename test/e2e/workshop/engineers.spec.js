@@ -13,7 +13,7 @@ const mainLink = (page, kind) => beamButton(page).locator(`a.${kind}Link`);
 
 const freeEngineersHeader = (page) =>
   page
-    .locator(".tabInner.Workshop td[colspan='2']")
+    .locator(".tabInner.Workshop .craftEngineersHeader")
     .filter({ hasText: /^Free engineers/ });
 
 const consumptionPanel = (page) =>

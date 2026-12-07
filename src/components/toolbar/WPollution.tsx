@@ -1,0 +1,165 @@
+import clsx from "clsx";
+import * as React from "react";
+
+import WIconContainer from "./WIconContainer";
+
+const WPollution: React.FC = () => {
+  // The signature comparison runs in the render body, so setHighlighted here
+  // is the documented derive-state-from-props pattern — safe because it is
+  // conditional and terminating.
+  const [highlighted, setHighlighted] = React.useState(false);
+  const messageSignatureRef = React.useRef("");
+
+  if (game.opts.disablePollution) {
+    return null;
+  }
+
+  const getPollutionMod = () => {
+    return (
+      game.getDisplayValueExt(
+        (game.bld.cathPollution / game.bld.getPollutionLevelBase()) * 100,
+      ) + "ppm"
+    );
+  };
+
+  // Branch outcomes the tooltip message is built from. The highlight fires
+  // on changes to these; the live CO₂ row stays out because the ppm value
+  // drifts every tick and would fire the diff on every render.
+  const getMessageSignature = () => {
+    const eqPol = game.bld.getEquilibriumPollution();
+    const eqPolLvl = game.bld.getPollutionLevel(eqPol);
+    const pollution = game.bld.cathPollution;
+    const polLvl = game.bld.getPollutionLevel();
+    const polLvlShow = game.bld.getPollutionLevel(pollution * 2);
+    const warnLvl = game.bld.getPollutionLevel(pollution * 4);
+    return [
+      polLvl >= 4
+        ? "level4+"
+        : polLvlShow == 3 || polLvl == 3
+          ? "level3"
+          : polLvlShow == 2
+            ? "level2"
+            : polLvlShow == 1
+              ? "level1"
+              : "level0",
+      warnLvl >= 1 &&
+      warnLvl <= 4 &&
+      warnLvl > polLvlShow &&
+      warnLvl <= eqPolLvl
+        ? "warn" + warnLvl
+        : "no-warning",
+      pollution * 1.5 < eqPol || eqPolLvl > polLvl
+        ? "increasing"
+        : pollution >= 0 &&
+            game.bld.cathPollutionPerTick <= 0 &&
+            eqPolLvl < polLvl
+          ? "cleaning"
+          : eqPolLvl == polLvl && eqPol > 0
+            ? "equilibrium"
+            : "pristine",
+    ].join("|");
+  };
+
+  // Display path (hover) only, live CO₂ row included.
+  const buildTooltipContent = (): React.ReactNode => {
+    const segments: React.ReactNode[] = [];
+    const eqPol = game.bld.getEquilibriumPollution();
+    const eqPolLvl = game.bld.getPollutionLevel(eqPol);
+    const pollution = game.bld.cathPollution;
+    const polLvl = game.bld.getPollutionLevel();
+    const polLvlShow = game.bld.getPollutionLevel(pollution * 2);
+    if (polLvl >= 4) {
+      segments.push(
+        $I("pollution.level1"),
+        <br key="1" />,
+        $I("pollution.level2"),
+        <br key="2" />,
+        $I("pollution.level3", [game.villageTab.getVillageTitle()]),
+        <br key="3" />,
+        $I("pollution.level4"),
+      );
+    } else if (polLvlShow == 3 || polLvl == 3) {
+      segments.push(
+        $I("pollution.level1"),
+        <br key="1" />,
+        $I("pollution.level2"),
+        <br key="2" />,
+        $I("pollution.level3", [game.villageTab.getVillageTitle()]),
+      );
+    } else if (polLvlShow == 2) {
+      segments.push(
+        $I("pollution.level1"),
+        <br key="1" />,
+        $I("pollution.level2"),
+      );
+    } else if (polLvlShow == 1) {
+      segments.push($I("pollution.level1"));
+    } else {
+      segments.push($I("pollution.level0"));
+    }
+
+    const warnLvl = game.bld.getPollutionLevel(pollution * 4);
+    if (
+      warnLvl >= 1 &&
+      warnLvl <= 4 &&
+      warnLvl > polLvlShow &&
+      warnLvl <= eqPolLvl
+    ) {
+      segments.push(
+        <br key="warn" />,
+        $I("pollution.level" + warnLvl + ".warning"),
+      );
+    }
+    if (pollution * 1.5 < eqPol || eqPolLvl > polLvl) {
+      segments.push(<br key="trend" />, $I("pollution.increasing"));
+    } else if (
+      pollution >= 0 &&
+      game.bld.cathPollutionPerTick <= 0 &&
+      eqPolLvl < polLvl
+    ) {
+      segments.push(<br key="trend" />, $I("pollution.cleaning"));
+    } else if (eqPolLvl == polLvl && eqPol > 0) {
+      segments.push(<br key="trend" />, $I("pollution.equilibrium"));
+    } else {
+      segments.push(<br key="trend" />, $I("pollution.pristine"));
+    }
+    segments.push(
+      <br key="co2" />,
+      "CO₂: " +
+        (game.science.get("ecology")?.researched
+          ? getPollutionMod()
+          : $I("pollution.unspecified")),
+    );
+    return segments;
+  };
+
+  // An empty previous signature means first sight, which does not highlight.
+  const messageSignature = getMessageSignature();
+  if (messageSignatureRef.current != messageSignature) {
+    setHighlighted(messageSignatureRef.current != "");
+    messageSignatureRef.current = messageSignature;
+  }
+
+  if (
+    game.bld.cathPollution > 100000 ||
+    game.science.get("ecology")?.researched
+  ) {
+    const viewedTooltip = () => {
+      setHighlighted(false);
+      return buildTooltipContent();
+    };
+    return (
+      <WIconContainer
+        getTooltip={viewedTooltip}
+        className={clsx("pollutionIcon", highlighted && ["energy", "warning"])}
+      >
+        <div className="pollutionText">
+          {game.science.get("ecology")?.researched ? getPollutionMod() : "\xa0"}
+        </div>
+      </WIconContainer>
+    );
+  }
+  return null;
+};
+
+export default WPollution;

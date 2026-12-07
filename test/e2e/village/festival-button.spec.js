@@ -2,8 +2,8 @@
 // (classes.village.ui.FestivalButton). Gated on the drama tech; clicking
 // starts a one-year festival and spends its resources.
 const { test, expect } = require("../fixtures");
-const { loadGame } = require("../helpers");
-const { addKittens, openVillageTab } = require("./helpers");
+const { loadGame, tick } = require("../helpers");
+const { addKittens, openVillageTab, villagePanel } = require("./helpers");
 
 const FESTIVAL_BTN = "Hold Festival";
 
@@ -12,13 +12,22 @@ const festivalButton = (page) =>
     .locator(".tabInner.Village .btn.modern")
     .filter({ hasText: FESTIVAL_BTN });
 
+const managementPanel = (page) => villagePanel(page, "Management");
+
+const resourceAmount = (page, name) =>
+  page.locator(".res-row.resource_" + name + " .resAmount");
+
 async function setupFestival(page, resources) {
   await page.evaluate((seed) => {
     game.science.get("drama").researched = true;
     for (const [name, value] of Object.entries(seed)) {
-      game.resPool.get(name).value = value;
+      const res = game.resPool.get(name);
+      res.value = value;
+      res.unlocked = true;
+      res.visible = true;
     }
   }, resources);
+  await page.evaluate(tick);
   await addKittens(page, 5);
   await openVillageTab(page);
 }
@@ -47,17 +56,9 @@ test.describe("Festival button e2e", () => {
 
     await festivalButton(page).click();
 
-    await expect
-      .poll(() => page.evaluate(() => game.calendar.festivalDays))
-      .toBe(400);
-    expect(await page.evaluate(() => game.resPool.get("manpower").value)).toBe(
-      500,
-    );
-    expect(await page.evaluate(() => game.resPool.get("culture").value)).toBe(
-      1000,
-    );
-    expect(await page.evaluate(() => game.resPool.get("parchment").value)).toBe(
-      1000,
-    );
+    await expect(managementPanel(page)).toContainText("Festival duration 1y");
+    await expect(resourceAmount(page, "manpower")).toHaveText("500");
+    await expect(resourceAmount(page, "culture")).toHaveText("1000");
+    await expect(resourceAmount(page, "parchment")).toHaveText("1000");
   });
 });

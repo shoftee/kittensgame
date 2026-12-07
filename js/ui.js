@@ -500,17 +500,7 @@ class DesktopUI extends UISystem {
         continue;
       }
 
-      var tabContainer = this.tabContainers[tab.tabId];
-      if (!tabContainer) {
-        tabContainer = dojo.create(
-          "div",
-          {
-            className: "tabInner " + tab.tabId,
-          },
-          container,
-        );
-        this.tabContainers[tab.tabId] = tabContainer;
-      }
+      var tabContainer = this.getTabContainer(tab);
 
       dojo.style(
         tabContainer,
@@ -608,12 +598,27 @@ class DesktopUI extends UISystem {
       }
     }
 
-    var tabContainer = this.tabContainers[tab.tabId];
+    var tabContainer = this.getTabContainer(tab);
     if (this.tabDirty[tab.tabId] || !tabContainer.hasChildNodes()) {
       this.rebuildTabContent(tab);
     }
 
     this.update();
+  }
+
+  getTabContainer(tab) {
+    var tabContainer = this.tabContainers[tab.tabId];
+    if (!tabContainer) {
+      tabContainer = dojo.create(
+        "div",
+        {
+          className: "tabInner " + tab.tabId,
+        },
+        dojo.byId(this.containerId),
+      );
+      this.tabContainers[tab.tabId] = tabContainer;
+    }
+    return tabContainer;
   }
 
   /**

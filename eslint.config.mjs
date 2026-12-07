@@ -5,6 +5,20 @@
 import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import importPlugin from "eslint-plugin-import";
+
+// The `@/` root alias (jest.config.json moduleNameMapper, tsconfig paths).
+// eslint-plugin-import needs the same map or import/no-unresolved flags every
+// aliased import as missing.
+const importResolver = {
+  "import/extensions": [".js", ".ts", ".tsx", ".jsx", ".jsx.js", ".json"],
+  "import/resolver": {
+    alias: {
+      map: [["@", "./"]],
+      extensions: [".js", ".ts", ".tsx", ".jsx", ".jsx.js", ".json"],
+    },
+  },
+};
 
 const testRules = {
   quotes: ["error", "double", { avoidEscape: true }],
@@ -25,6 +39,8 @@ const testRules = {
   "no-var": "error",
   "prefer-const": "error",
   curly: "error",
+  "import/no-unresolved": "error",
+  "import/no-duplicates": "error",
 };
 
 export default tseslint.config(
@@ -42,6 +58,8 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     files: ["**/*.js", "**/*.ts", "**/*.tsx"],
+    plugins: { import: importPlugin },
+    settings: importResolver,
     languageOptions: {
       ecmaVersion: 2020,
       sourceType: "commonjs",

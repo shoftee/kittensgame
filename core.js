@@ -715,6 +715,10 @@ class ButtonController {
     };
   }
 
+  getLinks(_model) {
+    return [];
+  }
+
   getFlavor(_model) {
     return undefined;
   }
@@ -1176,11 +1180,24 @@ class BuildingBtnController extends ButtonController {
   }
 
   fetchModel(options) {
+    const self = this;
     const model = super.fetchModel(options);
+
     model.hasSellLink = this.hasSellLink(model);
     model.showSellLink =
       model.metadata && model.metadata.val && model.hasSellLink;
-    const self = this;
+    if (model.showSellLink) {
+      model.sellLink = {
+        title: $I("btn.sell.minor"),
+        handler: function (event) {
+          return self.sell(event, model);
+        },
+        tooltipPayload: function () {
+          return ButtonModernHelper.getSellTooltip(self.game, model);
+        },
+      };
+    }
+
     if (typeof model.metadata.togglableOnOff != "undefined") {
       model.togglableOnOffLink = {
         title: model.metadata.on ? $I("btn.on.minor") : $I("btn.off.minor"),
@@ -1223,6 +1240,23 @@ class BuildingBtnController extends ButtonController {
     }
     model.hasResourceHover = true;
     return model;
+  }
+
+  getLinks(model) {
+    const segments = [];
+    if (model.sellLink) {
+      segments.push(model.sellLink);
+    }
+    if (model.togglable && model.offLinks && model.addLinks) {
+      segments.push(model.offLinks, model.addLinks);
+    }
+    if (model.togglableOnOffLink) {
+      segments.push(model.togglableOnOffLink);
+    }
+    if (model.toggleAutomationLink) {
+      segments.push(model.toggleAutomationLink);
+    }
+    return segments;
   }
 
   getMetadata(model) {
@@ -1465,6 +1499,46 @@ class BuildingStackableBtnController extends BuildingBtnController {
     result.simplePrices = false;
     result.multiplyEffects = true;
     return result;
+  }
+
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    if (!model.togglable) {
+      return model;
+    }
+    model.offLinks = [
+      { id: "off1", title: "-", handler: () => this.off(model) },
+      {
+        id: "off25",
+        title: "-25",
+        handler: () => this.off(model, 25),
+      },
+      {
+        id: "offAll",
+        title: "-" + $I("btn.all.minor"),
+        handler: () => this.offAll(model),
+      },
+    ];
+    model.addLinks = [
+      {
+        id: "add1",
+        title: "+",
+        cssClass:
+          model.metadata.on < model.metadata.val ? "enabled" : undefined,
+        handler: () => this.on(model),
+      },
+      {
+        id: "add25",
+        title: "+25",
+        handler: () => this.on(model, 25),
+      },
+      {
+        id: "add",
+        title: "+" + $I("btn.all.minor"),
+        handler: () => this.onAll(model),
+      },
+    ];
+    return model;
   }
 
   getName(model) {

@@ -19,7 +19,7 @@ interface ButtonOptions {
   twoRow?: boolean;
   isInQueue?: boolean;
   /** CraftButtonController: the craft recipe name (js/workshop.js). */
-  craft?: string;
+  recipe?: string;
   /** JobButtonController: the job name (js/village.js). */
   job?: string;
   /** LoadoutButtonController: the loadout (js/village.js). */
@@ -32,6 +32,20 @@ interface ButtonOptions {
 interface EmbassyTooltipOptions extends ButtonOptions {
   recalculateCheapestRace?: boolean;
   race: Race;
+}
+
+interface BcoinTradeOptions extends ButtonOptions {
+  trade: "buy" | "sell";
+}
+
+/** The embassy button's model with its pin toggle link. */
+interface EmbassyBtnModel extends ButtonModel<EmbassyTooltipOptions> {
+  pinLink: ButtonSegmentModel;
+}
+
+/** The auto-pin button's model with its pin toggle link. */
+interface AutoPinnedBtnModel extends ButtonModel<ButtonOptions> {
+  pinLink: ButtonSegmentModel;
 }
 
 /** The data model a controller builds from options and refreshes every tick. */
@@ -84,6 +98,11 @@ interface BuildingBtnModel extends ButtonModel<ButtonOptions> {
   toggleAutomationLink?: ButtonSegmentModel;
   showSellLink?: boolean;
   hasSellLink?: boolean;
+  /** The sell link segment, built by fetchModel while showSellLink is set. */
+  sellLink?: ButtonSegmentModel;
+  /** Toggling [–]/[+]/[–25]/[+25]/[–all]/[+all] links for togglable buildings (js/core.js). */
+  offLinks?: ButtonSegmentModel[];
+  addLinks?: ButtonSegmentModel[];
   /** Staged-building stage switch links (js/buildings.js). */
   stageLinks?: ButtonSegmentModel[];
 }
@@ -107,13 +126,6 @@ interface TransformBtnModel extends ButtonModel<ButtonOptions> {
   fifthLink: ButtonSegmentModel;
   halfLink: ButtonSegmentModel;
   allLink: ButtonSegmentModel;
-}
-
-/** The quantity link data RefineTearsBtnController emits; the view owns the handler. */
-interface RefineTearsSegmentModel {
-  title: string;
-  visible: boolean;
-  count: number;
 }
 
 /** The village job button's live job plus assign/unassign link lists. */
@@ -143,15 +155,17 @@ interface FestivalBtnModel extends ButtonModel<ButtonOptions> {
 
 /** The biome button's live biome plus its togglable flag. */
 interface BiomeBtnModel extends ButtonModel<ButtonOptions> {
-  biome: Biome;
   metadata: Biome;
   togglable: boolean;
+  offLinks: ButtonSegmentModel[];
+  addLinks: ButtonSegmentModel[];
 }
 
+/** The refine-tears button's quantity links, wired by the controller. */
 interface RefineTearsBtnModel extends ButtonModel<ButtonOptions> {
-  fiveLink: RefineTearsSegmentModel;
-  twentyFiveLink: RefineTearsSegmentModel;
-  hundredLink: RefineTearsSegmentModel;
+  fiveLink: ButtonSegmentModel;
+  twentyFiveLink: ButtonSegmentModel;
+  hundredLink: ButtonSegmentModel;
 }
 
 /** One rendered price line; children are unrolled sub-components. */
@@ -187,6 +201,12 @@ interface ButtonTooltipModel<
   priceModels?: PriceLineModel[];
   effectModels?: EffectModel[];
   flavor?: string;
+}
+
+/** What the sell-link tooltip reads off the model. */
+interface SellTooltipModel {
+  refundPercentage: number;
+  prices: ResourcePrice[];
 }
 
 /** A small in-button link (toggle, use-all, shatter amount) built by fetchModel. */
@@ -245,6 +265,10 @@ declare namespace com.nuclearunicorn.game.ui {
     fetchExtendedModel(model: ButtonModel): void;
     getDescription(model: ButtonModel): string;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
+    /** The link segments this button renders; flat entries inline, nested arrays as dropdown lists. */
+    getLinks(
+      model: ButtonModel,
+    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
   }
 
   /** Missions on the Space tab's Ground Control panel (js/space.js). */
@@ -336,6 +360,9 @@ declare namespace com.nuclearunicorn.game.ui {
 interface TransformBtnControllerLike
   extends com.nuclearunicorn.game.ui.ButtonController {
   fetchModel(options: ButtonOptions): TransformBtnModel;
+  getLinks(
+    model: ButtonModel,
+  ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
   hasResources(model: ButtonModel, prices?: ResourcePrice[]): boolean;
   getCanAfford(model: ButtonModel): number;
   transform(
@@ -356,6 +383,9 @@ interface TransformBtnControllerLike
 interface RefineTearsBtnControllerLike
   extends com.nuclearunicorn.game.ui.ButtonController {
   fetchModel(options: ButtonOptions): RefineTearsBtnModel;
+  getLinks(
+    model: ButtonModel,
+  ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
   buyItem(
     model: ButtonModel,
     event?: Event | null,

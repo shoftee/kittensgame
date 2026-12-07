@@ -146,7 +146,7 @@ test("heat readout pins exact dissipation times while paused", async ({
   );
 });
 
-test("over-limit heat renders in a red span", async ({ page }) => {
+test("heat above the cap renders the overheat class", async ({ page }) => {
   await setupPausedHeat(page, 150);
 
   await expectReadout(

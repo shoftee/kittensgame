@@ -2,6 +2,13 @@
   "rootDir": "./",
   "setupFiles": ["<rootDir>/test/setup.js"],
   "moduleFileExtensions": ["js", "ts", "tsx", "jsx.js", "jsx", "json", "node"],
+  "testMatch": [
+    "<rootDir>/test/unit/**/*.test.js",
+    "<rootDir>/test/integration/**/*.test.js"
+  ],
+  "moduleNameMapper": {
+    "^@/(.*)$": "<rootDir>/$1"
+  },
   "testPathIgnorePatterns": ["/test/e2e/"],
   "verbose": true,
   "testEnvironment": "jsdom",

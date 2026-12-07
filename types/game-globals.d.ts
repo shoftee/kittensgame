@@ -565,7 +565,7 @@ interface ReligionManager extends TabManager {
   transcend(): void;
   _getTranscendNextPrice(): number;
   /** Ziggurat panel's long-lived sacrifice controller (js/religion.js ctor). */
-  unicornSacController: TransformBtnControllerLike;
+  unicornSacController: classes.ui.religion.SacrificeUnicornBtnController;
   /** Zodiac/Transcendence/Unicorn/RU upgrade lookups over the religion tables. */
   getTU(id: string): UpgradeMetadata | undefined;
   getRU(id: string): UpgradeMetadata | undefined;
@@ -800,6 +800,7 @@ interface DiplomacyManager {
   getSpiceTradeChance(race: Race): number;
   /** Tradepost/merchant-leader trade ratio (without the +1 base). */
   getTradeRatio(): number;
+  getDisplayTradeValue(value: number): string;
   getTradeVolume(): number;
   getManpowerCost(): number;
   getGoldCost(): number;
@@ -1376,8 +1377,6 @@ interface GamePage {
   prestige: PrestigeManager;
   /** True while the iron-will challenge is running (no kittens, no housing). */
   ironWill: boolean;
-  /** Whether the per-challenge effects panels are shown. */
-  detailedChallengeInfo?: boolean;
   /** Whether the science tab's pollution readout is shown. */
   detailedPollutionInfo?: boolean;
   discardParagon(): void;

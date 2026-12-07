@@ -1,6 +1,6 @@
 // E2E tests for Achievements & Badges panels.
 // These exercise the REAL DOM rendering paths: AchievementsPanel, BadgesPanel, and AchTab.
-// Pure game-state logic tests belong in test/achievements.test.js (unit tests).
+// Pure game-state logic tests belong in test/integration/achievements.test.js.
 const { test, expect } = require("../fixtures");
 const { loadGame } = require("../helpers");
 

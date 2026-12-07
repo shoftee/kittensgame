@@ -3230,7 +3230,6 @@ class UpgradeHQController
     if (!model.metaCached) {
       model.metaCached = {
         label: $I("village.btn.upgradeHQ"),
-        description: $I("village.btn.upgradeHQ.desc"),
         val: map.hqLevel,
         on: map.hqLevel,
       };
@@ -3238,8 +3237,12 @@ class UpgradeHQController
     return model.metaCached;
   }
 
-  getPrices(model) {
-    const prices = dojo.clone(model.options.prices);
+  getDescription(_model) {
+    return $I("village.btn.upgradeHQ.desc");
+  }
+
+  getPrices(_model) {
+    const prices = [{ name: "manpower", val: 250 }];
     for (let i = 0; i < prices.length; i++) {
       prices[i].val *= Math.pow(1.25, this.game.village.map.hqLevel);
     }
@@ -3271,17 +3274,52 @@ registerClass(
 );
 
 class BiomeBtnController extends com.nuclearunicorn.game.ui.ButtonController {
-  fetchModel(options) {
-    if (!this.biome) {
-      this.biome = this.game.village.getBiome(options.id);
+  _getBiome(id) {
+    if (!this._biomeCache) {
+      this._biomeCache = {};
     }
+    if (!this._biomeCache[id]) {
+      this._biomeCache[id] = this.game.village.getBiome(id);
+    }
+    return this._biomeCache[id];
+  }
+
+  fetchModel(options) {
+    const biome = this._getBiome(options.id);
 
     const model = super.fetchModel(options);
-    model.biome = this.biome;
-    model.metadata = this.biome;
+    model.metadata = biome;
     model.togglable = true;
+    model.offLinks = [
+      { id: "off1", title: "-", handler: () => this.off(model) },
+      {
+        id: "offAll",
+        title: "-" + $I("btn.all.minor"),
+        handler: () => this.offAll(model),
+      },
+    ];
+    model.addLinks = [
+      {
+        id: "add1",
+        title: "+",
+        cssClass:
+          biome.val !== undefined && (biome.on || 0) < biome.val
+            ? "enabled"
+            : undefined,
+        handler: () => this.on(model),
+      },
+      {
+        id: "addAll",
+        title: "+" + $I("btn.all.minor"),
+        handler: () => this.onAll(model),
+      },
+    ];
 
     return model;
+  }
+
+  getLinks(model) {
+    return [model.offLinks, model.addLinks];
   }
 
   clickHandler(model, _event) {
@@ -3291,7 +3329,7 @@ class BiomeBtnController extends com.nuclearunicorn.game.ui.ButtonController {
       return;
     }
 
-    const biome = model.biome;
+    const biome = model.metadata;
     console.log("CURRENT BIOME:", biome);
 
     map.currentBiome = biome.name;
@@ -3300,8 +3338,8 @@ class BiomeBtnController extends com.nuclearunicorn.game.ui.ButtonController {
 
   getName(model) {
     const map = this.game.village.map;
-    const biome = this.biome;
-    let name = model.options.name;
+    const biome = this._getBiome(model.options.id);
+    let name = biome.title;
 
     if (biome.val !== undefined && biome.val > 0) {
       name += ", lv." + biome.on;
@@ -3321,13 +3359,13 @@ class BiomeBtnController extends com.nuclearunicorn.game.ui.ButtonController {
     return name;
   }
 
-  // does not recalc, use proper attachTooltip and override this
-  /*getDescription: function(model){
-		var desc = this.biome.desc;
-
-		var toLevel = this.game.village.map.toLevel(this.biome);
-		return desc + ", cp: " + this.biome.cp.toFixed(2) + " / " + toLevel.toFixed(2);
-	},*/
+  getDescription(model) {
+    // does not recalc, use proper attachTooltip and override this
+    // const biome = this._getBiome(model.options.id);
+    // const toLevel = this.game.village.map.toLevel(biome);
+    // return biome.desc + ", cp: " + biome.cp.toFixed(2) + " / " + toLevel.toFixed(2);
+    return this._getBiome(model.options.id).desc;
+  }
 
   metadataHasChanged(_model) {
     this.game.village.map.updateEffectCached();
@@ -3387,7 +3425,7 @@ class BiomeBtnController extends com.nuclearunicorn.game.ui.ButtonController {
   }
 
   updateVisible(model) {
-    model.visible = this.biome.unlocked;
+    model.visible = this._getBiome(model.options.id).unlocked;
   }
 
   updateEnabled(model) {
@@ -4929,6 +4967,50 @@ class LoadoutButtonController
     const loadouts = this.game.village.loadoutController.loadouts;
     loadouts[loadouts.indexOf(loadout)].renameLoadout();
   }
+
+  getLinks(model) {
+    const loadout = model.options.loadout;
+    return [
+      [
+        {
+          id: "save",
+          title: $I("village.btn.loadout.save"),
+          handler: () => {
+            this.saveLoadout(loadout);
+          },
+        },
+        {
+          id: "rename",
+          title: $I("village.btn.loadout.rename"),
+          handler: () => {
+            this.renameLoadout(loadout);
+          },
+        },
+        {
+          id: "delete",
+          title: $I("village.btn.loadout.delete"),
+          handler: () => {
+            const doDelete = () => this.deleteLoadout(loadout);
+            if (this.game.opts.noConfirm) {
+              doDelete();
+              return;
+            }
+            this.game.ui.confirm(
+              "",
+              $I("village.btn.loadout.delete.confirm", [loadout.title]),
+              doDelete,
+            );
+          },
+        },
+      ],
+      {
+        title: loadout.pinned ? "[v]" : "[ ]",
+        handler: () => {
+          loadout.pinned = !loadout.pinned;
+        },
+      },
+    ];
+  }
 }
 
 registerClass(
@@ -5106,6 +5188,10 @@ class JobButtonController extends com.nuclearunicorn.game.ui.ButtonController {
     return model;
   }
 
+  getLinks(model) {
+    return [model.unassignLinks, model.assignLinks];
+  }
+
   getEffects(model) {
     const job = model.job;
     return job.modifiers;
@@ -5140,6 +5226,23 @@ registerClass(
 
 //Blatant copy of MultiLinkBtn logic from religion.js
 class HuntButtonController extends VillageButtonController {
+  getName(_model) {
+    return $I("village.btn.hunters");
+  }
+
+  getDescription(_model) {
+    return $I("village.btn.hunters.desc");
+  }
+
+  getPrices(_model) {
+    return [
+      {
+        name: "manpower",
+        val: 100 - this.game.getEffect("huntCatpowerDiscount"),
+      },
+    ];
+  }
+
   fetchModel(options) {
     const model = super.fetchModel(options);
     const village = this.game.village;
@@ -5151,7 +5254,11 @@ class HuntButtonController extends VillageButtonController {
     return model;
   }
 
-  _newLink(model, divider, handlerFunc) {
+  getLinks(model) {
+    return [model.allLink, model.halfLink, model.fifthLink];
+  }
+
+  _newLink(_model, divider, handlerFunc) {
     const squadsToSend = Math.floor(
       this.game.village.getMaxHuntAmt() / divider,
     );
@@ -5226,12 +5333,33 @@ registerClass("classes.village.ui.HuntButtonController", HuntButtonController);
 class FestivalButtonController extends VillageButtonController {
   fetchModel(options) {
     const model = super.fetchModel(options);
-    model.x10Link = this._newLink(10);
-    model.x100Link = this._newLink(100);
+    model.x10Link = this._newLink(model, 10);
+    model.x100Link = this._newLink(model, 100);
+    model.handler = () => this.game.village.holdFestival(1);
     return model;
   }
 
-  _newLink(holdQuantity) {
+  getLinks(model) {
+    return [model.x100Link, model.x10Link];
+  }
+
+  getName(_model) {
+    return $I("village.btn.festival");
+  }
+
+  getDescription(_model) {
+    return $I("village.btn.festival.desc");
+  }
+
+  getPrices(_model) {
+    return [
+      { name: "manpower", val: 1500 },
+      { name: "culture", val: 5000 },
+      { name: "parchment", val: 2500 },
+    ];
+  }
+
+  _newLink(model, holdQuantity) {
     const self = this;
     return {
       title: "x" + holdQuantity,
@@ -5245,9 +5373,9 @@ class FestivalButtonController extends VillageButtonController {
           return;
         }
         self.game.village.holdFestival(holdQuantity);
-        self.game.resPool.addResEvent("manpower", -1500 * holdQuantity);
-        self.game.resPool.addResEvent("culture", -5000 * holdQuantity);
-        self.game.resPool.addResEvent("parchment", -2500 * holdQuantity);
+        self.getPrices(model).forEach((price) => {
+          self.game.resPool.addResEvent(price.name, -price.val * holdQuantity);
+        });
         callback(true);
       },
     };
@@ -5258,10 +5386,8 @@ class FestivalButtonController extends VillageButtonController {
   }
 
   hasMultipleResources(amt) {
-    return (
-      this.game.resPool.get("manpower").value >= 1500 * amt &&
-      this.game.resPool.get("culture").value >= 5000 * amt &&
-      this.game.resPool.get("parchment").value >= 2500 * amt
+    return this.getPrices({}).every(
+      (price) => this.game.resPool.get(price.name).value >= price.val * amt,
     );
   }
 }

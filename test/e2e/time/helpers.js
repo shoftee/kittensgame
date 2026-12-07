@@ -20,7 +20,7 @@ const upgradeButton = (page, panelTitle, label) =>
   panel(page, panelTitle)
     .locator(".btn.modern")
     .filter({
-      has: page.locator(".btnTitle", { hasText: new RegExp(`^${label}$`) }),
+      has: page.locator(".btnTitle", { hasText: new RegExp(`^${label}`) }),
     });
 
 const resetBreakdown = (page) =>

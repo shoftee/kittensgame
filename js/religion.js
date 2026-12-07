@@ -68,18 +68,7 @@ dojo.declare(
       //Other game systems will want to interact with unicorn sacrifice, so let's ensure that
       // there is always a controller initialized for other systems to borrow when needed.
       this.unicornSacController =
-        new classes.ui.religion.TransformBtnController(game, {
-          gainMultiplier: function () {
-            return this.game.bld.get("ziggurat").on;
-          },
-          gainedResource: "tears",
-          applyAtGain: function (priceCount) {
-            this.game.stats.getStat("unicornsSacrificed").val += priceCount;
-          },
-          overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
-          logTextID: "religion.sacrificeBtn.sacrifice.msg",
-          logfilterID: "unicornSacrifice",
-        });
+        new classes.ui.religion.SacrificeUnicornBtnController(game);
     },
 
     resetState: function () {
@@ -2446,7 +2435,7 @@ registerClass(
 );
 
 class PraiseBtnController extends com.nuclearunicorn.game.ui.ButtonController {
-  getName(model) {
+  getName(_model) {
     if (this.game.religion.faithRatio > 0) {
       const progressDisplayed = this.game.getDisplayValueExt(
         this.game.religion.getApocryphaBonus() * 100,
@@ -2456,14 +2445,22 @@ class PraiseBtnController extends com.nuclearunicorn.game.ui.ButtonController {
       );
       return (
         '<div class="label"><span class="label-content">' +
-        model.options.name +
+        $I("religion.praiseBtn.label") +
         '</span></div><div class="progress">[' +
         progressDisplayed +
         "%]</div>"
       );
     } else {
-      return model.options.name;
+      return $I("religion.praiseBtn.label");
     }
+  }
+
+  getDescription(_model) {
+    return $I("religion.praiseBtn.desc");
+  }
+
+  clickHandler(_model, _event) {
+    this.game.religion.praise();
   }
 }
 
@@ -2475,16 +2472,24 @@ registerClass(
 class ResetFaithBtnController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
-  getName(model) {
+  getName(_model) {
     const ttPlus1 = this.game.religion.transcendenceTier + 1;
     return (
       '<div class="label"><span class="label-content">' +
-      model.options.name +
+      $I("religion.adoreBtn.label") +
       "</span></div>" +
       (this.game.religion.getRU("transcendence").on
         ? "<div>[×" + ttPlus1 * ttPlus1 + "]</div>"
         : "")
     );
+  }
+
+  getDescription(_model) {
+    return $I("religion.adoreBtn.desc");
+  }
+
+  clickHandler(_model, _event) {
+    this.game.religion.resetFaith(1.01, true);
   }
 
   updateVisible(model) {
@@ -2500,13 +2505,28 @@ registerClass(
 class TranscendBtnController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
-  getName(model) {
+  getName(_model) {
     return (
-      model.options.name +
+      $I("religion.transcendBtn.label") +
       (this.game.religion.transcendenceTier > 0
         ? " [" + this.game.religion.transcendenceTier + "]"
         : "")
     );
+  }
+
+  getDescription(_model) {
+    return $I("religion.transcendBtn.desc");
+  }
+
+  clickHandler(_model, _event) {
+    this.game.religion.transcend();
+    const transcendenceLevel = this.game.religion.transcendenceTier;
+    for (const upgrade of this.game.religion.transcendenceUpgrades) {
+      const check = !upgrade.evaluateLocks || upgrade.evaluateLocks(this.game);
+      if (check && transcendenceLevel >= upgrade.tier) {
+        upgrade.unlocked = true;
+      }
+    }
   }
 
   updateEnabled(model) {
@@ -2528,6 +2548,10 @@ registerClass(
 class TransformBtnController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
+  constructor(game, controllerOpts) {
+    super(game, controllerOpts);
+  }
+
   defaults() {
     const result = super.defaults(...arguments);
     result.hasResourceHover = true;
@@ -2541,6 +2565,10 @@ class TransformBtnController
     model.halfLink = this._newLink(model, 2);
     model.allLink = this._newLink(model, 1);
     return model;
+  }
+
+  getLinks(model) {
+    return [model.allLink, model.halfLink, model.fifthLink];
   }
 
   _newLink(model, divider) {
@@ -2780,6 +2808,122 @@ registerClass(
   TransformBtnController,
 );
 
+class SacrificeUnicornBtnController extends TransformBtnController {
+  constructor(game) {
+    super(game, {
+      gainMultiplier() {
+        return this.game.bld.get("ziggurat").on;
+      },
+      gainedResource: "tears",
+      applyAtGain(priceCount) {
+        this.game.stats.getStat("unicornsSacrificed").val += priceCount;
+      },
+      overcapMsgID: "religion.sacrificeBtn.sacrifice.msg.overcap",
+      logTextID: "religion.sacrificeBtn.sacrifice.msg",
+      logfilterID: "unicornSacrifice",
+    });
+  }
+
+  getPrices(_model) {
+    return [{ name: "unicorns", val: 2500 }];
+  }
+
+  getName(_model) {
+    return $I("religion.sacrificeBtn.label");
+  }
+
+  getDescription(_model) {
+    return $I("religion.sacrificeBtn.desc");
+  }
+}
+
+registerClass(
+  "classes.ui.religion.SacrificeUnicornBtnController",
+  SacrificeUnicornBtnController,
+);
+
+class SacrificeAlicornsBtnController extends TransformBtnController {
+  constructor(game) {
+    super(game, {
+      gainMultiplier() {
+        return 1 + this.game.getEffect("tcRefineRatio");
+      },
+      gainedResource: "timeCrystal",
+      applyAtGain() {
+        this.game.upgrade({
+          zigguratUpgrades: ["skyPalace", "unicornUtopia", "sunspire"],
+        });
+      },
+      logTextID: "religion.sacrificeAlicornsBtn.sacrifice.msg",
+      logfilterID: "alicornSacrifice",
+    });
+  }
+
+  getPrices(_model) {
+    return [{ name: "alicorn", val: 25 }];
+  }
+
+  getName(_model) {
+    return $I("religion.sacrificeAlicornsBtn.label");
+  }
+
+  getDescription(_model) {
+    return $I("religion.sacrificeAlicornsBtn.desc");
+  }
+
+  updateVisible(model) {
+    model.visible =
+      this.hasResources(model) ||
+      (this.game.resPool.get("alicorn").value > 0 &&
+        this.game.resPool.get("timeCrystal").unlocked);
+  }
+}
+
+registerClass(
+  "classes.ui.religion.SacrificeAlicornsBtnController",
+  SacrificeAlicornsBtnController,
+);
+
+class RefineTCBtnController extends TransformBtnController {
+  constructor(game) {
+    super(game, {
+      gainMultiplier() {
+        return (
+          1 +
+          this.game.getEffect("relicRefineRatio") *
+            this.game.religion
+              .getZU("blackPyramid")
+              .getEffectiveValue(this.game)
+        );
+      },
+      gainedResource: "relic",
+      logTextID: "religion.refineTCsBtn.refine.msg",
+      logfilterID: "tcRefine",
+    });
+  }
+
+  getPrices(_model) {
+    return [{ name: "timeCrystal", val: 25 }];
+  }
+
+  getName(_model) {
+    return $I("religion.refineTCsBtn.label");
+  }
+
+  getDescription(_model) {
+    return $I("religion.refineTCsBtn.desc");
+  }
+
+  updateVisible(model) {
+    model.visible = this.hasResources(model);
+  }
+}
+
+registerClass(
+  "classes.ui.religion.RefineTCBtnController",
+  RefineTCBtnController,
+);
+
 class RefineTearsBtnController
   extends com.nuclearunicorn.game.ui.ButtonController
 {
@@ -2790,6 +2934,22 @@ class RefineTearsBtnController
     return result;
   }
 
+  getPrices(_model) {
+    return [{ name: "tears", val: 10000 }];
+  }
+
+  getName(_model) {
+    return $I("religion.refineTearsBtn.label");
+  }
+
+  getDescription(_model) {
+    return $I("religion.refineTearsBtn.desc");
+  }
+
+  updateVisible(model) {
+    model.visible = this.game.religion.getZU("blackPyramid").unlocked;
+  }
+
   fetchModel(options) {
     const model = super.fetchModel(options);
     model.fiveLink = this._newLink(model, 5);
@@ -2798,7 +2958,12 @@ class RefineTearsBtnController
     return model;
   }
 
+  getLinks(model) {
+    return [model.hundredLink, model.twentyFiveLink, model.fiveLink];
+  }
+
   _newLink(model, count) {
+    const self = this;
     return {
       visible:
         this.game.opts.showNonApplicableButtons ||
@@ -2806,7 +2971,9 @@ class RefineTearsBtnController
           this.game.resPool.get("sorrow").maxValue - count &&
           this.getCanAfford(model, count) >= count),
       title: "x" + count,
-      count: count,
+      handler: function (event) {
+        self.buyItem(model, event, count);
+      },
     };
   }
 
