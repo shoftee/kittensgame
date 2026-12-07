@@ -260,7 +260,6 @@ test.describe("Diplomacy trade button e2e", () => {
       await page.evaluate(() => {
         game.opts.usePercentageConsumptionValues = true;
         game.render();
-        game.ui.render();
       });
 
       await expect(links.nth(1)).toContainText("50%");

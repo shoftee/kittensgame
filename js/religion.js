@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Behold the bringer of light!
  */
@@ -145,35 +146,43 @@ dojo.declare(
         return;
       }
 
-      var _data = saveData.religion;
+      var religionData = saveData.religion;
 
-      this.faith = _data.faith || 0;
-      this.corruption = _data.corruption || 0;
-      this.corruptionCached = null; //Recalculate it later.
-      this.faithRatio = _data.faithRatio || 0;
-      this.transcendenceTier = _data.transcendenceTier || 0;
-      this.activeHolyGenocide = _data.activeHolyGenocide || 0;
+      this.faith = religionData.faith || 0;
+      this.corruption = religionData.corruption || 0;
+      this.corruptionCached = null; // Recalculate it later.
+      this.faithRatio = religionData.faithRatio || 0;
+      this.transcendenceTier = religionData.transcendenceTier || 0;
+      this.activeHolyGenocide = religionData.activeHolyGenocide || 0;
       this.pactsManager.necrocornDeficit =
         saveData.religion.necrocornDeficit || 0;
 
       // Read old save
-      if (this.transcendenceTier == 0 && _data.tcratio > 0) {
+      if (this.transcendenceTier == 0 && religionData.tcratio > 0) {
         this.transcendenceTier = Math.max(
           0,
           Math.round(
-            Math.log(10 * this.game.getUnlimitedDR(_data.tcratio, 0.1)),
+            Math.log(10 * this.game.getUnlimitedDR(religionData.tcratio, 0.1)),
           ),
         );
       }
 
-      this.loadMetadata(this.zigguratUpgrades, _data.zu, "zigguratUpgrades");
-      this.loadMetadata(this.religionUpgrades, _data.ru, "religionUpgrades");
+      this.loadMetadata(
+        this.zigguratUpgrades,
+        religionData.zu,
+        "zigguratUpgrades",
+      );
+      this.loadMetadata(
+        this.religionUpgrades,
+        religionData.ru,
+        "religionUpgrades",
+      );
       this.loadMetadata(
         this.transcendenceUpgrades,
-        _data.tu,
+        religionData.tu,
         "transcendenceUpgrades",
       );
-      this.loadMetadata(this.pactsManager.pacts, _data.pact, "pacts");
+      this.loadMetadata(this.pactsManager.pacts, religionData.pact, "pacts");
     },
     /**
      * This function is meant to be called while loading a savefile, AFTER everything has been initialized.
@@ -269,7 +278,8 @@ dojo.declare(
           ? this.game.resPool.get("necrocorn").value >
             this.getExistNecrocornThreshold()
           : pretendExistNecrocorn;
-      var effectsList = [];
+      /** @type {any} */
+      const effectsList = [];
       effectsList.finalCorruptionPerTick = 0;
       effectsList.corruptionProdPerTick = 0;
       effectsList.deficitPerTick = 0;
@@ -433,7 +443,8 @@ dojo.declare(
         var daysBetweenParadox =
           daysInParadox + 100 * Math.max(1, 1 / temporalParadoxChance);
         var percentTimeInParadox = daysInParadox / daysBetweenParadox;
-        var daysInParadox = Math.floor(daysOffset * percentTimeInParadox);
+
+        daysInParadox = Math.floor(daysOffset * percentTimeInParadox);
         daysOffset -= daysInParadox;
       }
 
@@ -627,7 +638,7 @@ dojo.declare(
      * TODO: Write a test suite to ensure it works
      */
     _necrocornsNaiveFastForward_withoutSiphoning: function (daysOffset, times) {
-      var corruptionBefore = this.corruption;
+      var _corruptionBefore = this.corruption;
       var threshold = this.getExistNecrocornThreshold();
       //Number of necrocorns we had at the start:
       var necrocornsBefore = this.game.resPool.get("necrocorn").value;
@@ -1899,7 +1910,7 @@ dojo.declare(
       } else {
         this._resetFaithInternal(bonusRatio);
       }
-      var worshipAfter = this.faith;
+      var _worshipAfter = this.faith;
       var epiphanyAfter = this.faithRatio;
 
       //Here we go, trying to make more game actions reversible
@@ -2816,14 +2827,14 @@ class RefineTearsBtnController
       // controller has no update(). The controller should emit the link
       // *data* ({title, visible, count}); the RefineBtn view should own the
       // click handler (buyItem + its own update).
-      handler: function (event) {
+      handler: function (_event) {
         controller.buyItem(model, null, count);
         this.update();
       },
     };
   }
 
-  getCanAfford(model, count) {
+  getCanAfford(model, _count) {
     return Math.floor(
       this.game.resPool.get(model.prices[0].name).value / model.prices[0].val,
     );
@@ -4000,7 +4011,7 @@ dojo.declare(
             controller: new com.nuclearunicorn.game.ui.ResetFaithBtnController(
               game,
             ),
-            handler: function (btn) {
+            handler: function (_btn) {
               game.religion.resetFaith(1.01, true);
             },
           },
@@ -4014,7 +4025,7 @@ dojo.declare(
             controller: new com.nuclearunicorn.game.ui.TranscendBtnController(
               game,
             ),
-            handler: function (btn) {
+            handler: function (_btn) {
               game.religion.transcend();
               var transcendenceLevel = game.religion.transcendenceTier;
               for (
@@ -4135,7 +4146,7 @@ dojo.declare(
             ")";
         }
 
-        this.rUpgradeButtons.forEach(function (e, i) {
+        this.rUpgradeButtons.forEach(function (e) {
           e.update();
         });
       }
@@ -4144,7 +4155,7 @@ dojo.declare(
         this.game.religion.transcendenceTier > 0;
       this.ctPanel.setVisible(hasCT);
 
-      this.zgUpgradeButtons.forEach(function (e, i) {
+      this.zgUpgradeButtons.forEach(function (e) {
         e.update();
       });
       var canSeePacts =

@@ -22,7 +22,6 @@ async function setupTimeTab(page) {
     flux.unlocked = true;
     flux.value = 1000;
     game.render();
-    game.ui.render();
   });
   await page.locator("a.tab.Time").click();
   await expect(page.locator(".tabInner.Time")).toBeVisible();

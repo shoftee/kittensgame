@@ -28,7 +28,6 @@ test.describe("Building sell button e2e", () => {
       game.resPool.get("wood").value = 30;
       game.resPool.get("kittens").unlocked = true;
       game.render();
-      game.ui.render();
     });
   });
 
@@ -49,7 +48,6 @@ test.describe("Building sell button e2e", () => {
     await page.evaluate(() => {
       game.opts.hideSell = true;
       game.render();
-      game.ui.render();
     });
     await page.locator("a.tab.Bonfire").click();
     await expect(page.locator(".tabInner.Bonfire")).toBeVisible();
@@ -116,8 +114,7 @@ test.describe("Building sell button e2e", () => {
       for (const name of ["oil", "titanium", "steel", "blueprint"]) {
         game.resPool.get(name).unlocked = true;
       }
-      gamePage.render();
-      game.ui.render();
+      game.render();
     });
     const calcinerSellLink = page
       .locator(".bldGroupContainer .btn")

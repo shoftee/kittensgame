@@ -34,7 +34,6 @@ async function setupCryochambers(page, { used = 3 } = {}) {
     vsu.unlocked = true;
 
     game.render();
-    game.ui.render();
   }, used);
   // Open the Time tab.
   await page.locator("a.tab.Time").click();
@@ -69,7 +68,6 @@ test.describe("Fix Cryochamber button", () => {
       vsu.val = 3;
       vsu.unlocked = true;
       game.render();
-      game.ui.render();
     });
     await page.locator("a.tab.Time").click();
     await expect(page.locator(".tabInner.Time")).toBeVisible();

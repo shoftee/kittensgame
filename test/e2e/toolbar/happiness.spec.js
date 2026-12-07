@@ -15,7 +15,6 @@ async function grantKittens(page, n) {
     }
     game.village.happiness = 0.62;
     game.render();
-    game.ui.render();
   }, n);
 }
 
@@ -47,7 +46,6 @@ test("happiness tooltip lists karma when karma is positive", async ({
   await page.evaluate(() => {
     game.village.getHappinessFromKarma = () => 25;
     game.render();
-    game.ui.render();
   });
   await expect(icon(page)).toBeVisible({ timeout: 15000 });
   await icon(page).hover();
@@ -62,7 +60,6 @@ test("happiness tooltip lists festival days during a festival", async ({
   await page.evaluate(() => {
     game.calendar.festivalDays = 3;
     game.render();
-    game.ui.render();
   });
   await expect(icon(page)).toBeVisible({ timeout: 15000 });
   await icon(page).hover();
@@ -77,7 +74,6 @@ test("happiness tooltip lists rare resources once one is held", async ({
   await page.evaluate(() => {
     game.resPool.get("titanium").value = 5;
     game.render();
-    game.ui.render();
   });
   await expect(icon(page)).toBeVisible({ timeout: 15000 });
   await icon(page).hover();
@@ -90,7 +86,6 @@ test("happiness tooltip accounts for overpopulation", async ({ page }) => {
   await page.evaluate(() => {
     game.village.getOverpopulation = () => 2;
     game.render();
-    game.ui.render();
   });
   await expect(icon(page)).toBeVisible({ timeout: 15000 });
   await icon(page).hover();

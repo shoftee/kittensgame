@@ -214,9 +214,10 @@ test.describe("index.html loading screen", () => {
 
     await page.goto("/");
     // Modules load only after the stylesheet step resolves; with it blocked,
-    // gamePage never appears and the loading screen stays up.
+    // initGame never runs, so the #game container stays hidden and the
+    // loading screen stays up.
     await page.waitForTimeout(3000);
-    expect(await page.evaluate(() => !!window.gamePage)).toBe(false);
+    await expect(page.locator("#game")).toBeHidden();
     await expect(page.locator("#loadingContainer")).toBeVisible();
     expect(failed.length).toBeGreaterThan(0);
   });
@@ -232,7 +233,7 @@ test.describe("index.html loading screen", () => {
 
     await page.goto("/");
     await page.waitForTimeout(3000);
-    expect(await page.evaluate(() => !!window.gamePage)).toBe(false);
+    await expect(page.locator("#game")).toBeHidden();
     await expect(page.locator("#loadingContainer")).toBeVisible();
     await expect(page.locator("#loadingProgressInfo")).toContainText(
       "Loading failed",

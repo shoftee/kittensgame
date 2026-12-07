@@ -13,11 +13,10 @@ const {
 
 async function openBadgesPanel(page) {
   await page.evaluate(() => {
-    window.gamePage.resPool.get("unicorns").value = 1;
-    window.gamePage.achievements.update();
-    window.gamePage.updateModel();
-    window.gamePage.render();
-    window.gamePage.ui.render();
+    game.resPool.get("unicorns").value = 1;
+    game.achievements.update();
+    game.updateModel();
+    game.render();
   });
   await page.waitForFunction(
     () => document.querySelector("a.tab.Achievements") !== null,
@@ -73,11 +72,10 @@ test.describe("Badges panel e2e", () => {
     await openBadgesPanel(page);
 
     await page.evaluate(() => {
-      window.gamePage.stats.getStat("totalResets").val = 50;
-      window.gamePage.achievements.update();
-      window.gamePage.updateModel();
-      window.gamePage.render();
-      window.gamePage.ui.render();
+      game.stats.getStat("totalResets").val = 50;
+      game.achievements.update();
+      game.updateModel();
+      game.render();
     });
 
     const header = page.locator(".badges-container .achievement-header");
@@ -88,11 +86,10 @@ test.describe("Badges panel e2e", () => {
     await openBadgesPanel(page);
 
     await page.evaluate(() => {
-      window.gamePage.stats.getStat("totalResets").val = 50;
-      window.gamePage.achievements.update();
-      window.gamePage.updateModel();
-      window.gamePage.render();
-      window.gamePage.ui.render();
+      game.stats.getStat("totalResets").val = 50;
+      game.achievements.update();
+      game.updateModel();
+      game.render();
     });
 
     const lotus = await page.evaluate(() => {
@@ -113,7 +110,7 @@ test.describe("Badges panel e2e", () => {
     await openBadgesPanel(page);
 
     await page.evaluate(() => {
-      window.gamePage.village.leader = {
+      game.village.leader = {
         name: "Testy",
         surname: "McTestface",
         color: 1,
@@ -121,10 +118,9 @@ test.describe("Badges panel e2e", () => {
         rank: 1,
         trait: { name: "engineer" },
       };
-      window.gamePage.achievements.unlockBadge("fantasticFurColor");
-      window.gamePage.updateModel();
-      window.gamePage.render();
-      window.gamePage.ui.render();
+      game.achievements.unlockBadge("fantasticFurColor");
+      game.updateModel();
+      game.render();
     });
 
     const furClass = await page.evaluate(() => {

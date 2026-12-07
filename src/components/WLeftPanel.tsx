@@ -1,27 +1,18 @@
 import * as React from "react";
+
+import { useUiUpdate } from "./hooks";
 import WResourceTable from "./WResourceTable";
 import WPins from "./WPins";
 import WCraftTable from "./WCraftTable";
 
-interface WLeftPanelProps {
-  game: GamePage;
-}
-
 declare global {
   interface Window {
-    WLeftPanel: React.FC<WLeftPanelProps>;
+    WLeftPanel: React.FC;
   }
 }
 
-const WLeftPanel: React.FC<WLeftPanelProps> = ({ game }) => {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+const WLeftPanel: React.FC = () => {
+  useUiUpdate();
 
   const getResources = (): GameResource[] => {
     const resPool: GameResource[] = [];

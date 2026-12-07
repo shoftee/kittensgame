@@ -50,6 +50,7 @@ export default tseslint.config(
         afterEach: "readonly",
         beforeAll: "readonly",
         afterAll: "readonly",
+
         // dojo / vendored / game-platform globals
         dojo: "readonly",
         React: "readonly",
@@ -65,9 +66,10 @@ export default tseslint.config(
         $r: "readonly",
         i18nLang: "writable",
 
+        renderSync: "readonly",
+        TooltipPosition: "readonly",
         ButtonModernHelper: "readonly",
         EmbassyButtonHelper: "readonly",
-        TooltipPosition: "readonly",
 
         // Ported React components exposed on window by src/components/*
         WLeftPanel: "readonly",
@@ -79,6 +81,8 @@ export default tseslint.config(
         WAchievementsTab: "readonly",
         WChallengesTab: "readonly",
         WButton: "readonly",
+        WTabBar: "readonly",
+        WApp: "readonly",
 
         config: "readonly",
         newrelic: "readonly",
@@ -86,12 +90,12 @@ export default tseslint.config(
         com: "readonly",
         classes: "readonly",
         mixin: "readonly",
+        registerClass: "readonly",
 
         mitt: "writable",
         subscribe: "writable",
         unsubscribe: "writable",
         publish: "writable",
-        registerClass: "readonly",
       },
     },
     rules: {

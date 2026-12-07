@@ -10,7 +10,6 @@ async function openStatsTab(page) {
     game.unlock({ tabs: ["stats"] });
     game.updateModel();
     game.render();
-    game.ui.render();
   });
 
   await page.locator("a.tab.Stats").click();
@@ -30,7 +29,6 @@ test.describe("Stats tab", () => {
       game.science.get("math").researched = true;
       game.unlock({ tabs: ["stats"] });
       game.render();
-      game.ui.render();
     });
     await expect(page.locator("a.tab.Stats")).toBeVisible();
   });

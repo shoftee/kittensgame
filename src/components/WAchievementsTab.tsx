@@ -1,5 +1,8 @@
-import * as React from "react";
 import clsx from "clsx";
+import * as React from "react";
+
+import { useUiUpdate } from "./hooks";
+import WPanel from "./WPanel";
 
 interface FurColorAndVariety {
   color?: string;
@@ -15,24 +18,20 @@ interface BadgeRowView {
   furColor?: FurColorAndVariety;
 }
 
-interface WAchievementsTabProps {
-  game: GamePage;
-}
-
-const WAchievementsTab: React.FC<WAchievementsTabProps> = ({ game }) => {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+const WAchievementsTab: React.FC = () => {
+  useUiUpdate(() => game.ui.activeTabId === "Achievements");
 
   return (
     <>
-      {buildAchievementsBlock(game)}
-      {buildBadgesBlock(game)}
+      <WPanel
+        manager={game.achievements}
+        title={$I("achievements.panel.label")}
+      >
+        {buildAchievementsBlock(game)}
+      </WPanel>
+      <WPanel manager={game.achievements} title={$I("badges.panel.label")}>
+        {buildBadgesBlock(game)}
+      </WPanel>
     </>
   );
 };

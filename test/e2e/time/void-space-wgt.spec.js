@@ -17,7 +17,6 @@ async function openTimeTab(page) {
     game.science.get("calendar").researched = true;
     game.unlock({ tabs: ["time"] });
     game.render();
-    game.ui.render();
   });
   await page.locator("a.tab.Time").click();
 }
@@ -45,7 +44,6 @@ test.describe("Void space widget e2e", () => {
       // The Fix button's visibility gate: usedCryochambers != 0.
       game.time.getVSU("usedCryochambers").val = 1;
       game.render();
-      game.ui.render();
     });
     await openTimeTab(page);
 
@@ -67,7 +65,6 @@ test.describe("Void space widget e2e", () => {
       const vsu = game.time.getVSU("cryochambers");
       vsu.val = 1;
       game.render();
-      game.ui.render();
     });
     await page.locator("a.tab.Time").click();
 

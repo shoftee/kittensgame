@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * We need a better options system for KG because the one we have currently is very difficult to extend.
  * Ideally, adding a new option will be as simple as adding just a few lines of code & an associated i18n string.

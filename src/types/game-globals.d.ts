@@ -17,6 +17,7 @@ interface GameResource {
   name: string;
   craftable?: boolean;
   isHiddenFromCrafting: boolean;
+  aiCanDestroy: boolean;
   /**
    * Craft-leader tag; getCraftRatio feeds it to getEffectLeader, which
    * matches it against the leader's trait name.
@@ -35,9 +36,19 @@ interface GameResource {
   isRefundable(game: GamePage): boolean;
 }
 
+interface GamePopTrait {
+  name: string;
+  title: string;
+}
+
 interface GamePop {
+  exp: number;
+  trait: GamePopTrait;
+  rand(length: number): number;
+  isLeader: boolean;
   /** Job name; null while the kitten is jobless (village.js unassigns). */
   job: string | null;
+  skills: number[];
   /** Promotion tier; 0 is unranked (village.js initializes rank = 0). */
   rank?: number;
   /** Craft this engineer specialises in (workshop.js). */
@@ -47,6 +58,7 @@ interface GamePop {
   variety?: number;
   fakeColor?: number;
   fakeVariety?: number;
+  combatExp?: number;
 }
 
 /**
@@ -141,14 +153,31 @@ interface Season {
   modifiers: Record<string, number>;
 }
 
+interface Fauna {
+  hp: number;
+  maxHp: number;
+  prevHp?: number;
+  title: string;
+  level: string;
+  atk: number;
+  def: number;
+  agi: number;
+  str: number;
+  spd: number;
+}
+
 /** Result of getBiome: a named map region. */
 interface Biome {
+  cp: number;
+  fauna: Fauna[];
   title: string;
 }
 
 /** The expedition squad readout (js/village.js Map.squad). */
 interface Squad {
+  level: number;
   hp: number;
+  prevHp?: number;
   efficiency?: number;
   atk?: number;
   def?: number;
@@ -195,10 +224,12 @@ interface SellOptions {
 }
 
 interface Race {
-  pinned: boolean;
+  name: string;
   title: string;
+  pinned: boolean;
   buys: GameResource[];
   sells: SellOptions[];
+  unlocked: boolean;
   embassyPrices?: ResourcePrice[];
   energy?: number;
 }
@@ -251,6 +282,12 @@ interface TabManager {
     keys: string[],
     replacer?: MetadataReplacer,
   ): FilteredMetadata[];
+  /** Collapse-state mirror, keyed by panel title; written by registerPanel's onToggle hook. */
+  panelData: Record<string, Panel>;
+  /**
+   * Registers a panel with the manager. When panels are toggled, panel.onToggle will be called.
+   */
+  registerPanel(id: string, panel: Panel): void;
 }
 
 interface Job {
@@ -261,6 +298,7 @@ interface Job {
 /** science.get(id): tech metadata; researched gates unlocks. */
 interface Tech {
   name: string;
+  label: string;
   researched: boolean;
   unlocked?: boolean;
   prices?: ResourcePrice[];
@@ -268,9 +306,13 @@ interface Tech {
   calculateEffects?(self: Tech, game: GamePage): void;
 }
 
+interface Policy extends Tech {
+  blocked: boolean;
+}
+
 interface ScienceManager extends TabManager {
   techs: Tech[];
-  policies: Tech[];
+  policies: Policy[];
   /** Panel filter flags (panel checkbox state). */
   hideResearched?: boolean;
   policyToggleResearched?: boolean;
@@ -278,13 +320,12 @@ interface ScienceManager extends TabManager {
   /** Metadata lookup. Call sites only pass defined ids; unknown ids are a bug. */
   get(researchId: string): Tech;
   /** Metadata lookup over policies; undefined when the id is unknown. */
-  getPolicy(policyId: string): Tech | undefined;
+  getPolicy(policyId: string): Policy | undefined;
 }
 
 interface ChallengesManager extends TabManager {
   isActive(challengeId: string): boolean;
   challenges: Challenge[];
-  panelData: Record<string, PanelState>;
   reserves: ReservesManager;
   getChallenge(challengeId: string): Challenge;
   anyChallengeActive(): boolean;
@@ -309,8 +350,9 @@ interface Challenge {
   totalEffectsCached?: Record<string, number>;
 }
 
-interface PanelState {
+interface Panel {
   collapsed: boolean;
+  onToggle(collapsed: boolean): void;
 }
 
 interface ReserveKitten extends GamePop {
@@ -335,8 +377,44 @@ interface EffectDisplayParams {
   displayEffectValue: string;
 }
 
+interface PactEffects {
+  pactsAvailable: number;
+  necrocornPerDay?: number;
+  umbraBoostRatio?: number;
+  pyramidGlobalResourceRatio?: number;
+  pyramidGlobalProductionRatio?: number;
+  pyramidFaithRatio?: number;
+  pactcraftRatio?: number; // TODO: fix capitalization
+  pacttimeRatio?: number; // TODO: fix capitalization
+  pactFaithRatio?: number;
+  pactPerYearRatio?: number;
+  pactUniversalKnowHow?: number;
+  pactDeficitRecoveryRatio?: number;
+  pactBlackLibraryBoost?: number;
+  pactGlobalResourceRatio?: number;
+  pactGlobalProductionRatio?: number;
+  pactSpaceCompendiumRatio?: number;
+  //"cathPollutionPerTickCon" : number;
+}
+
 interface Pact {
-  val: number;
+  name: string;
+  label: string;
+  description: string;
+  unlocked: boolean;
+  prices: ResourcePrice[];
+  effects: PactEffects;
+  calculateEffects(): void;
+  unlocks?: unknown; // looks unused.
+  val?: number;
+  on?: number;
+  limitBuild?: number;
+  notAddDeficit?: boolean;
+  priceRatio?: number;
+  onNewDay?(game: GamePage): unknown;
+  evaluateLocks?(game: GamePage): boolean;
+  special?: unknown;
+  upgrades?: unknown;
 }
 
 /** The pact-table holder on ReligionManager (js/religion.js PactsManager). */
@@ -372,10 +450,10 @@ interface ReligionManager extends TabManager {
   pactsManager: PactsManager;
   corruption: number;
   transcendenceTier: number;
-  transcendenceUpgrades: UpgradeMetadata[];
-  zigguratUpgrades: UpgradeMetadata[];
-  religionUpgrades: UpgradeMetadata[];
-  getZU(id: string): UpgradeMetadata | undefined;
+  transcendenceUpgrades: ReligionUpgradeMetadata[];
+  zigguratUpgrades: ZigguratUpgradeMetadata[];
+  religionUpgrades: ReligionUpgradeMetadata[];
+  getZU(id: string): ZigguratUpgradeMetadata | undefined;
   getCorruptionPerTick(pretendExistNecrocorn?: boolean): number;
   corruptionCached: CorruptionCache | null;
 }
@@ -414,6 +492,40 @@ interface UpgradeMetadata {
   /** RUs reprice themselves from the live game state. */
   calculateEffects?(self: UpgradeMetadata, game: GamePage): void;
   [key: string]: unknown;
+}
+
+interface WorkshopUpgradeMetadata extends UpgradeMetadata {
+  label: string;
+}
+
+interface ReligionUpgradeMetadata extends UpgradeMetadata {
+  label: string;
+  faith: number;
+}
+
+interface SpaceUpgradeMetadata extends UpgradeMetadata {
+  label: string;
+}
+
+interface ChronoforgeUpgradeMetadata extends UpgradeMetadata {
+  label: string;
+  limitBuild: number;
+}
+
+interface VoidspaceUpgradeMetadata extends UpgradeMetadata {
+  label: string;
+}
+
+interface ZebraUpgradeMetadata extends UpgradeMetadata {
+  label: string;
+}
+
+interface ZigguratUpgradeMetadata extends UpgradeMetadata {
+  label: string;
+  limitBuild: boolean;
+  effectsPreDeficit: unknown[];
+  getEffectiveValue(game: GamePage): number;
+  updateEffects(self: ZigguratUpgradeMetadata, game: GamePage);
 }
 
 /**
@@ -508,15 +620,16 @@ interface GameOptions {
 
 interface WorkshopManager extends TabManager {
   crafts: CraftRecipe[];
-  upgrades: UpgradeMetadata[];
+  upgrades: WorkshopUpgradeMetadata[];
+  zebraUpgrades: ZebraUpgradeMetadata[];
   /** Engineers assigned to this craft. */
   getEffectEngineer(resName: string, afterCraft?: boolean): number;
   getCraftPrice(recipe: CraftRecipe): ResourcePrice[];
   getCraftAllCount(craftName: string): number;
   getCraft(craftName: string): CraftRecipe;
   /** Workshop upgrade metadata lookup. */
-  get(id: string): UpgradeMetadata;
-  getZebraUpgrade(name: string): UpgradeMetadata | undefined;
+  get(id: string): WorkshopUpgradeMetadata;
+  getZebraUpgrade(name: string): ZebraUpgradeMetadata | undefined;
   getConsumptionEngineers(craft?: CraftRecipe): Record<string, number>;
   hideResearched?: boolean;
   craft(
@@ -531,9 +644,12 @@ interface WorkshopManager extends TabManager {
 }
 
 interface DiplomacyManager {
+  game: GamePage;
   races: Race[];
+  onNewDay(): void;
   tradeAll(race: Race): void;
   hasUnlockedRaces(): boolean;
+  unlockElders(): void;
   update(): void;
   getAmbassadorEffect(effectName: string): number;
   get(name: string): Race | undefined;
@@ -545,6 +661,8 @@ interface DiplomacyManager {
 }
 
 interface VillageManager extends TabManager {
+  getCombatExpProgress(combatExp: number): { current: number; total: number };
+  getCombatLevel(combatExp: number): unknown;
   getKittens(): number;
   updateResourceProduction(): void;
   resetState(): void;
@@ -557,6 +675,7 @@ interface VillageManager extends TabManager {
   maxKittens: number;
   calculateKittensPerTick(): number;
   getFreeKittens(): number;
+  getFreeEngineers(): number;
   /** Leader bonus for `trait` (a Trait name); computed from the live leader, ignoring defaultObject. */
   getEffectLeader(trait: string, defaultObject?: number): number;
   huntAll(event?: Event): void;
@@ -606,6 +725,7 @@ interface CalendarManager {
   getWeatherMod(res: GameResource): number;
   cycleEffectsBasics(effects: object, buildingName: string): void;
   cycleEffectsFestival(effects: object): void;
+  getCryptoPrice(isHodl: boolean): number;
   resetState(): void;
   update(): void;
   tick(): void;
@@ -618,10 +738,20 @@ interface CalendarManager {
   year: number;
 }
 
+interface ResetBonusBreakdown {
+  happiness: number;
+  storage: number;
+  production: number;
+}
+
 interface PrestigeManager extends TabManager {
   perks: UpgradeMetadata[];
   getPerk(perkId: string): UpgradeMetadata;
   getParagonProductionRatio(): number;
+  getResetBonusBreakdown(
+    paragonPoints: number,
+    karmaPoints: number,
+  ): ResetBonusBreakdown;
 }
 
 /**
@@ -632,6 +762,10 @@ interface PrestigeManager extends TabManager {
 type TooltipPayload = string | React.ReactNode;
 
 interface UIManager {
+  /** The id of the currently displayed tab. */
+  activeTabId: string;
+  /** Fast-path tab activation used by the tab bar links. */
+  switchTab(tab: TabView): void;
   /** Per-tick refresh hook for the shared #tooltip, set by attachTooltip. */
   tooltipUpdateFunc: (() => void) | null;
   /** The node the shared #tooltip is currently attached to. */
@@ -644,6 +778,10 @@ interface UIManager {
   ): void;
   hideTooltip(): void;
   render(): void;
+
+  observeCallback(handler: () => unknown): void;
+  observeClear(): void;
+
   isEffectMultiplierEnabled(): boolean;
   checkForUpdates(): void;
   defaultSchemes: string[];
@@ -684,7 +822,14 @@ interface ResourceManager extends TabManager {
   setResourceIsHidden(resName: string, hide: boolean): void;
   isStorageLimited(prices: ResourcePrice[]): boolean;
   payPrices(prices: ResourcePrice[]): void;
-  addResEvent(resName: string, amount: number): void;
+  addRes(
+    res: GameResource,
+    amount: number,
+    allowDuringParadoxes: boolean,
+    preventLimitCheck?: boolean,
+  ): number;
+  addResPerTick(resName: string, amount: number, deprecated?: boolean): number;
+  addResEvent(resName: string, amount: number): number;
   addResMaxRatios(res: GameResource, effectValue: number): number;
   /** Scales *Max effects by barn/warehouse ratios; returns a new record. */
   addBarnWarehouseRatio(
@@ -697,6 +842,8 @@ interface ResourceManager extends TabManager {
   updateMaxValueAll(): void;
   resConsHackForResTable(): void;
   getEnergyProductionRatio(): number;
+  getVoidQuantity(): number;
+  getVoidQuantityStatistically(): number;
   getEnergyConsumptionRatio(): number;
   createResource(name: string): GameResource;
 }
@@ -778,13 +925,13 @@ interface BuildingsTab extends TabView {
 
 interface SpaceManager extends TabManager {
   hideResearched?: boolean;
-  programs: UpgradeMetadata[];
+  programs: SpaceUpgradeMetadata[];
   /** Flat name list across all planets, rebuilt on update (js/space.js:1082). */
   spaceBuildingsMap: string[];
   planets: Planet[];
   getBuilding(name: string): Building;
   getPlanet(name: string): Planet;
-  getProgram(name: string): UpgradeMetadata | undefined;
+  getProgram(name: string): SpaceUpgradeMetadata | undefined;
   update(): void;
 }
 
@@ -843,7 +990,7 @@ interface QueueManager {
   queueLength(): number;
   cap: number;
   queueSourcesArr: QueueOptions[];
-  toggleAlphabeticalSort(): void;
+  setAlphabeticalSort(value: boolean): void;
   queueItems: QueueItem[];
   addToQueue(
     name: string,
@@ -858,6 +1005,7 @@ interface TimeManager extends TabManager {
   queue: QueueManager;
   isAccelerated: boolean;
   heat: number;
+  flux: number;
   /** Which shatter path to simulate (0 = direct, 1 = group cycles). */
   testShatter: number;
   updateQueue(): void;
@@ -866,9 +1014,9 @@ interface TimeManager extends TabManager {
   /** Void-space upgrade lookup; undefined when the id is unknown. */
   getVSU(id: string): UpgradeMetadata | undefined;
   /** Chronoforge upgrade lookup; undefined when the id is unknown. */
-  getCFU(id: string): UpgradeMetadata | undefined;
-  chronoforgeUpgrades: UpgradeMetadata[];
-  voidspaceUpgrades: UpgradeMetadata[];
+  getCFU(id: string): ChronoforgeUpgradeMetadata | undefined;
+  chronoforgeUpgrades: ChronoforgeUpgradeMetadata[];
+  voidspaceUpgrades: VoidspaceUpgradeMetadata[];
 }
 
 interface VillageTab {
@@ -1005,6 +1153,7 @@ interface GamePage {
   diplomacy: DiplomacyManager;
   village: VillageManager;
   calendar: CalendarManager;
+  tabs: TabView[];
   ui: UIManager;
   resPool: ResourceManager;
   bld: BuildingManager;

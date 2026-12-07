@@ -1,7 +1,4 @@
-/* global
-    WChallengesTab
-*/
-
+// @ts-check
 dojo.declare(
   "classes.managers.ChallengesManager",
   com.nuclearunicorn.core.TabManager,
@@ -757,7 +754,7 @@ dojo.declare(
     /**
      * Apply challenges marked by player as pending
      *
-     * @isIronWillPending true if we try to apply pending ironWill challenge
+     * @param {boolean} isIronWillPending `true` if we try to apply pending ironWill challenge
      */
     applyPending: function (isIronWillPending) {
       var game = this.game;
@@ -809,12 +806,18 @@ class ReservesManager {
     this.reserveResources = null;
     this.reserveKittens = null;
     this.reserveCryochambers = 0;
+    /** @type {boolean | undefined} */
+    this.ironWillClaim = undefined;
   }
+
   resetState() {
     this.reserveResources = {};
     this.reserveKittens = [];
     this.reserveCryochambers = 0;
+    /** @type {boolean | undefined} */
+    this.ironWillClaim = undefined;
   }
+
   calculateReserveResources() {
     const saveRatio =
       this.game.bld.get("chronosphere").val > 0
@@ -858,6 +861,7 @@ class ReservesManager {
     }
     this.game.challenges.reserves.reserveResources = reserveResources;
   }
+
   calculateReserveKittens() {
     // Kittens won't be put into reserve in post apocalypcis!
     let reserveKittens = [];
@@ -876,9 +880,9 @@ class ReservesManager {
       this.game.challenges.reserves.reserveKittens.concat(reserveKittens);
   }
 
-  /*
-\t\t@isIronWillPending - true if we try to apply ironWill challenge
-\t*/
+  /**
+   * @param {boolean} isIronWillPending - true if we try to apply ironWill challenge
+   */
   calculateReserves(isIronWillPending) {
     this.game.challenges.reserves.calculateReserveResources();
     if (
@@ -889,6 +893,7 @@ class ReservesManager {
       this.reserveCryochambers += this.game.time.getVSU("cryochambers").on;
     }
   }
+
   addReserves() {
     for (const i in this.reserveResources) {
       if (i == "timeCrystal") {
@@ -941,6 +946,7 @@ class ReservesManager {
       reserveCryochambers: this.reserveCryochambers,
     };
   }
+
   reservesExist() {
     return (
       Object.keys(this.reserveResources).length || this.reserveKittens.length
@@ -1044,25 +1050,19 @@ registerClass("classes.ui.ChallengeBtnController", ChallengeBtnController);
 
 class ChallengesTab extends com.nuclearunicorn.game.ui.tab {
   render(container) {
-    // The React panels key their collapse state in challenges.panelData by
-    // the i18n'd titles used in WChallengesTab; the entries must exist by
-    // render time, so the classic renderer seeds them here.
-    // TODO: key panelData by stable ids instead of i18n'd display strings —
-    // a label change orphans the collapse state and desyncs the seeder.
-    const panelData = this.game.challenges.panelData;
-    const panelIds = [
-      $I("challendge.panel.label"),
-      $I("challendge.reserves.panel.label"),
-    ];
-    for (const challenge of this.game.challenges.challenges) {
-      panelIds.push($I("challendge.effects.panel.label", [challenge.label]));
+    // The tab's content div persists across renders, so the root is created
+    // once and reused; unmounting happens through release() on rebuilds.
+    if (!this.reactRoot) {
+      this.reactRoot = createRoot(container);
     }
-    for (const panelId of panelIds) {
-      if (!panelData[panelId]) {
-        panelData[panelId] = { collapsed: false };
-      }
+    renderSync(this.reactRoot, $r(WChallengesTab));
+  }
+
+  release() {
+    if (this.reactRoot) {
+      this.reactRoot.unmount();
+      this.reactRoot = null;
     }
-    createRoot(container).render($r(WChallengesTab, { game: this.game }));
   }
 }
 

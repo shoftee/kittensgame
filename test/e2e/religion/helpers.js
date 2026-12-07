@@ -45,7 +45,6 @@ async function openReligionTabWithRefineBtn(
       game.resPool.get("tears").value = 1000000;
       game.opts.noConfirm = true;
       game.render();
-      game.ui.render();
     },
     { sorrowValue },
   );
@@ -87,7 +86,6 @@ async function setStores(page, { sorrowValue, sorrowMax, tearsValue }) {
       sorrow.value = Math.min(sorrowValue, sorrow.maxValue);
       game.resPool.get("tears").value = tearsValue;
       game.render();
-      game.ui.render();
     },
     { sorrowValue, tearsValue },
   );

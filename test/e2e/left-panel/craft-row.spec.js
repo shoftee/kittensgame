@@ -8,32 +8,32 @@ const { loadGame, round3 } = require("../helpers");
 // steel craft row is visible and its shortcuts affordable.
 async function setupSteel(page) {
   await page.evaluate(() => {
-    const ws = window.gamePage.bld.get("workshop");
+    const ws = game.bld.get("workshop");
     if (ws) {
       ws.on = 1;
     }
-    const steel = window.gamePage.resPool.get("steel");
+    const steel = game.resPool.get("steel");
     if (steel) {
       steel.unlocked = true;
       steel.visible = true;
       steel.value = 0;
     }
-    const c = window.gamePage.workshop.getCraft("steel");
+    const c = game.workshop.getCraft("steel");
     if (c) {
       c.unlocked = true;
     }
-    const coal = window.gamePage.resPool.get("coal");
+    const coal = game.resPool.get("coal");
     if (coal) {
       coal.unlocked = true;
       coal.value = 100000;
     }
-    const iron = window.gamePage.resPool.get("iron");
+    const iron = game.resPool.get("iron");
     if (iron) {
       iron.unlocked = true;
       iron.value = 100000;
     }
     window.game.calculateAllEffects();
-    window.gamePage.render();
+    game.render();
   });
 }
 

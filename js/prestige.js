@@ -1,3 +1,4 @@
+// @ts-check
 dojo.declare(
   "classes.managers.PrestigeManager",
   com.nuclearunicorn.core.TabManager,

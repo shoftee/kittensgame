@@ -155,6 +155,7 @@ declare var dojo: {
     callback: (item: T, idx: number, arr: ArrayLike<T>) => void,
     thisObject?: any,
   ): void;
+  attr(label: HTMLElement, attributeName: string, value: unknown): unknown;
   style(node: any, style?: string | object, value?: string | number): any;
   addClass(node: any, classStr: string): void;
   removeClass(node: any, classStr?: string): void;

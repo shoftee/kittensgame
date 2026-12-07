@@ -7,9 +7,9 @@ const { loadGame, interceptCoinGecko, observeErrors } = require("../helpers");
 // Unlock an achievement to make the Achievements tab visible.
 async function unlockAchievement(page) {
   await page.evaluate(() => {
-    window.gamePage.resPool.get("unicorns").value = 1;
-    window.gamePage.achievements.update();
-    window.gamePage.ui.render();
+    game.resPool.get("unicorns").value = 1;
+    game.achievements.update();
+    game.ui.render();
   });
 }
 
@@ -28,7 +28,7 @@ async function activateAchievementsTab(page) {
   await expect(achTabBtn).toBeVisible();
   await achTabBtn.click();
   await expect(achTabBtn).toHaveClass(/activeTab/);
-  const activeTabId = await page.evaluate(() => window.gamePage.ui.activeTabId);
+  const activeTabId = await page.evaluate(() => game.ui.activeTabId);
   expect(activeTabId).toBe("Achievements");
   return achTabBtn;
 }
@@ -43,10 +43,10 @@ async function setupAchievementsTab(page) {
 // Unlock a badge (lotus requires 50 total resets) and the achievement tab.
 async function unlockBadgeAndTab(page) {
   await page.evaluate(() => {
-    window.gamePage.resPool.get("unicorns").value = 1;
-    window.gamePage.stats.getStat("totalResets").val = 50;
-    window.gamePage.achievements.update();
-    window.gamePage.ui.render();
+    game.resPool.get("unicorns").value = 1;
+    game.stats.getStat("totalResets").val = 50;
+    game.achievements.update();
+    game.ui.render();
   });
   await waitForAchievementsTab(page);
   return activateAchievementsTab(page);

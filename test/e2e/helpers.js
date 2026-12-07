@@ -4,10 +4,10 @@
 // Build a workshop so the craft table renders (its gate).
 async function buildWorkshop(page) {
   await page.evaluate(() => {
-    const ws = window.gamePage.bld.get("workshop");
+    const ws = game.bld.get("workshop");
     if (ws) {
       ws.on = 1;
-      window.gamePage.render();
+      game.render();
     }
   });
 }
@@ -15,17 +15,17 @@ async function buildWorkshop(page) {
 // Unlock a craftable resource + its recipe so a craft row renders.
 async function unlockCraft(page, resName) {
   await page.evaluate((r) => {
-    const res = window.gamePage.resPool.get(r);
+    const res = game.resPool.get(r);
     if (res) {
       res.unlocked = true;
       res.visible = true;
       res.value = 0;
     }
-    const c = window.gamePage.workshop.getCraft(r);
+    const c = game.workshop.getCraft(r);
     if (c) {
       c.unlocked = true;
     }
-    window.gamePage.render();
+    game.render();
   }, resName);
 }
 
@@ -80,12 +80,20 @@ async function loadGame(page) {
   await waitForGame(page);
 }
 
+// Load the game in the given page with a specific save blob seeded into
+// localStorage before any page script runs (so game.load() picks it up at
+// boot). Pass a fixture from test/res/, e.g. loadSavedGame(page, save2).
+async function loadSavedGame(page, saveBlob) {
+  await page.addInitScript((blob) => {
+    window.localStorage.setItem("com.nuclearunicorn.kittengame.savedata", blob);
+  }, saveBlob);
+  await page.goto("/");
+  await waitForGame(page);
+}
+
 async function waitForGame(page) {
   await page.waitForFunction(
-    () =>
-      window.gamePage &&
-      window.gamePage.calendar &&
-      typeof window.gamePage.calendar.day === "number",
+    () => game && game.calendar && typeof game.calendar.day === "number",
     null,
     {
       timeout: 30000,
@@ -115,7 +123,6 @@ const BENIGN_ERRORS = [
   "google.com",
   "CoinGecko",
   "ERR_CONNECTION_REFUSED",
-  "Warning:",
   "KGNet request failed: GET /user/ status: 0 error",
 ];
 
@@ -141,6 +148,29 @@ function expectConfirmDialog(page, expectedMessage, { accept = true } = {}) {
     } else {
       await dialog.dismiss();
     }
+  });
+}
+
+// Unlock arbitrary tabs by tabId (case-insensitive, see GamePage.getTab) and
+// repaint. Any state the tabs gate on (research, resources) must be set up
+// in a separate evaluate BEFORE calling this.
+async function unlockTab(page, tabIds) {
+  await page.evaluate((ids) => {
+    game.unlock({ tabs: ids });
+    game.render();
+  }, tabIds);
+}
+
+// Unlock the Village tab with its job panel. The tab's evaluateLocks
+// (village.js) needs an unlock signal — unlocking the kittens resource is
+// the cheapest; fresh games boot iron-willed and the job panel is hidden in
+// iron-will games, so ironWill is cleared too.
+async function unlockVillageTab(page) {
+  await page.evaluate(() => {
+    game.resPool.get("kittens").unlocked = true;
+    game.ironWill = false;
+    game.unlock({ tabs: ["village"] });
+    game.render();
   });
 }
 
@@ -176,6 +206,7 @@ function collectModuleUrls(page) {
 module.exports = {
   observeErrors,
   loadGame,
+  loadSavedGame,
   waitForGame,
   interceptCoinGecko,
   collectModuleUrls,
@@ -188,5 +219,7 @@ module.exports = {
   unlockCraft,
   setupCraft,
   unlockCatnip,
+  unlockTab,
+  unlockVillageTab,
   overrideGameEffects,
 };

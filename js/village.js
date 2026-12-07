@@ -1,3 +1,4 @@
+// @ts-check
 dojo.declare(
   "classes.managers.VillageManager",
   com.nuclearunicorn.core.TabManager,
@@ -1067,7 +1068,7 @@ dojo.declare(
         var loadouts = saveData.village.loadouts;
         this.loadoutController.loadouts = [];
 
-        for (var i in loadouts) {
+        for (const i in loadouts) {
           var loadout = loadouts[i];
 
           var newLoadout = new com.nuclearunicorn.game.village.Loadout(
@@ -1423,7 +1424,7 @@ dojo.declare(
         }
         // Optimisation share between each jobs by assigning 1 kitten per job until all jobs are reassigned
         while (Object.getOwnPropertyNames(situationJobs).length !== 0) {
-          for (var job in situationJobs) {
+          for (const job in situationJobs) {
             this.assignJob(this.getJob(job), 1);
             if (situationJobs[job] == 1) {
               delete situationJobs[job];
@@ -1685,6 +1686,7 @@ dojo.declare(
 
 /**
  * Kitten container
+ * @type {GamePop}
  */
 class Kitten {
   static SAVE_PACKET_OFFSET = 100;
@@ -1766,6 +1768,7 @@ class Kitten {
     "Rabbit",
   ];
 
+  /** @type {GamePopTrait[]} */
   static traits = [
     {
       name: "scientist",
@@ -1847,6 +1850,7 @@ class Kitten {
   surname = "Undefined";
 
   job = null;
+  /** @type {GamePopTrait} */
   trait = null;
 
   age = 0;
@@ -2020,9 +2024,17 @@ class Kitten {
     if (precision) {
       // Shift with exponential notation to avoid floating-point issues.
       let pair = (number.toString() + "e").split("e");
-      const value = Math.round(pair[0] + "e" + (Number(pair[1]) + precision));
+      const shiftedNumber = Number(
+        pair[0] + "e" + (Number(pair[1]) + precision),
+      );
+      const value = Math.round(shiftedNumber);
+
       pair = (value.toString() + "e").split("e");
-      return Number(pair[0] + "e" + (Number(pair[1]) - precision));
+      const unshiftedNumber = Number(
+        pair[0] + "e" + (Number(pair[1]) - precision),
+      );
+
+      return unshiftedNumber;
     }
 
     return Math.round(number);
@@ -2114,6 +2126,7 @@ class Kitten {
   }
 
   saveCompressed(jobNames) {
+    /** @type {number[] | number} */
     let skills = [];
     let minSkill = Number.MAX_VALUE;
     let maxSkill = -minSkill;
@@ -2202,7 +2215,9 @@ class VillageMap {
   exploredLevel = 0;
 
   // point on map currently being explored
+  /** @type {BiomeName | null} */
   currentBiome = null;
+  /** @type {BiomeName | null} */
   lastBiome = null;
 
   //current map id
@@ -2215,6 +2230,7 @@ class VillageMap {
   hqLevel = 0;
 
   //current explorer squad
+  /** @type {Squad} */
   squad = {
     level: 1,
     hp: 50,
@@ -3153,14 +3169,6 @@ class VillageMap {
     return resources;
   }
 
-  getExplorationPrice(x, y) {
-    const data = this.getTile(x, y),
-      explorePower = 1 * (1 + this.getExploreRatio()),
-      price = explorePower * Math.pow(1.01, data.level);
-
-    return price;
-  }
-
   getExploreRatio() {
     return (this.villageLevel - 1) * 0.1;
   }
@@ -3693,7 +3701,7 @@ class WMapOverview extends mixin.IChildrenAware {
       { style: { display: "flex", width: "100%" } },
       containerDiv,
     );
-    const explorerMaxHp = map.getMaxHP().toFixed(0);
+    const explorerMaxHp = Math.round(map.getMaxHP());
     const explorerHpRatio = map.squad.hp / map.getMaxHP();
     this.explorerLeftDiv = dojo.create(
       "div",
@@ -3938,6 +3946,7 @@ registerClass("classes.village.ui.WMapOverview", WMapOverview);
  * Detailed kitten simulation
  */
 class KittenSim {
+  /** @type {GamePop[]} */
   kittens = null;
 
   game = null;
@@ -4263,7 +4272,7 @@ class KittenSim {
     if (optimizeJobs) {
       // sort leader before other kittens with the same skill level so it gets assigned before them
       freeKittens.sort(function (a, b) {
-        return b.val - a.val || b.leader - a.leader;
+        return b.val - a.val || Number(!!b.leader) - Number(!!a.leader);
       });
     }
 
@@ -4306,7 +4315,7 @@ class KittenSim {
       // sort leader after other kittens with the same skill level so it gets unassigned after them
       // probably a bad idea to sort 50K kittens
       jobKittens.sort(function (a, b) {
-        return a.val - b.val || a.leader - b.leader;
+        return a.val - b.val || Number(!!a.leader) - Number(!!b.leader);
       });
     }
 
@@ -6325,24 +6334,25 @@ class Census {
           this.game.getEffect("masterSkillMultiplier"),
           this.game.getEffect("skillMultiplier"),
         );
-        bonus =
+
+        let skillBonus =
           mod > 0 && kitten.isLeader
             ? this.game.village.getLeaderBonus(kitten.rank) * (mod + 1) - 1
             : mod;
 
         // TODO: move me to getFromLeaderBonus
-        bonus =
-          bonus > 0 && !kitten.isLeader && this.game.village.leader
+        skillBonus =
+          skillBonus > 0 && !kitten.isLeader && this.game.village.leader
             ? (this.game.village.getLeaderBonus(
                 (this.game.village.leader || 0).rank,
               ) *
                 this.game.getEffect("boostFromLeader") +
                 1) *
-                (bonus + 1) -
+                (skillBonus + 1) -
               1
-            : bonus;
-        bonus = bonus * 100;
-        bonus = bonus > 0 ? " +" + bonus.toFixed(0) + "%" : "";
+            : skillBonus;
+        skillBonus = skillBonus * 100;
+        bonus = skillBonus > 0 ? " +" + skillBonus.toFixed(0) + "%" : "";
       }
       if (kitten.job == "engineer" && j == 0) {
         craftInfo = $I("village.census.crafting") + " ";
@@ -7001,7 +7011,7 @@ dojo.declare(
     promoteKittensBtn: null,
     redeemGiftBtn: null,
 
-    constructor: function (tabName, game) {
+    constructor: function (_opts, game) {
       this.game = game;
 
       this.advModeButtons = [];
@@ -7505,18 +7515,6 @@ dojo.declare(
     },
 
     updateTab: function () {
-      this.tabName = this.getVillageTitle();
-      var freeKittens = this.game.village.getFreeKittens();
-      if (freeKittens > 0) {
-        this.tabName +=
-          " <span class='genericWarning'>(" +
-          this.game.getDisplayValueExt(freeKittens, false, false, 0) +
-          ")</span>";
-      }
-      if (this.domNode) {
-        this.domNode.innerHTML = this.tabName;
-      }
-      //consider broadcasting wildcard ui/update
       publish("ui/refreshTabNames", [this.game]);
     },
 

@@ -1,8 +1,9 @@
 import * as React from "react";
 
+import { useButtonController, useUiUpdate } from "./hooks";
 import WButton from "./WButton";
 import WPanel from "./WPanel";
-import WTooltipContent from "./WTooltipContent";
+import WActionButton from "./WActionButton";
 
 interface ChallengeEffectRow {
   displayEffectName: string;
@@ -15,78 +16,14 @@ interface ReserveKittenRow {
   rank: number;
 }
 
-interface WChallengesTabProps {
-  game: GamePage;
-}
-
 const MAX_KITTENS_TO_DISPLAY = 30;
 
-/**
- * Plain action button: a label, a static description tooltip, visibility
- * and a click handler. The classic ButtonController/WButton path is only
- * worth its keep for buttons that reuse shared machinery (prices, effect
- * tooltips); these carry none of it.
- */
-const WActionButton: React.FC<{
-  game: GamePage;
-  name: string;
-  description: string;
-  visible: boolean;
-  onClick: () => void;
-}> = ({ game, name, description, visible, onClick }) => {
-  const domNodeRef = React.useRef<HTMLDivElement>(null);
-
-  const onAction = () => {
-    if (game.isReadOnly()) {
-      return;
-    }
-    if (domNodeRef.current) {
-      const btnNode = jQuery(domNodeRef.current);
-      btnNode.animate({ opacity: 0.5 }, 70, () => {
-        btnNode.animate({ opacity: 1.0 }, 70);
-      });
-    }
-    onClick();
-  };
-
-  return (
-    <div
-      ref={domNodeRef}
-      tabIndex={0}
-      aria-description={description}
-      className="btn nosel modern"
-      style={{ position: "relative", display: visible ? "block" : "none" }}
-      onClick={onAction}
-      onKeyDown={(event) => {
-        if (event.key === "Enter") {
-          onAction();
-        }
-      }}
-    >
-      <div className="btnContent" title="">
-        <span className="btnTitle" dangerouslySetInnerHTML={{ __html: name }} />
-      </div>
-      <WTooltipContent target={domNodeRef} left={300}>
-        <div className="tooltip-inner">
-          <div
-            className="desc"
-            dangerouslySetInnerHTML={{ __html: description }}
-          />
-        </div>
-      </WTooltipContent>
-    </div>
+const WChallengesPanel: React.FC<{ forceUpdate: () => void }> = ({
+  forceUpdate,
+}) => {
+  const controller = useButtonController(
+    () => new classes.ui.ChallengeBtnController(game),
   );
-};
-
-function togglePanel(panel: PanelState, forceUpdate: () => void) {
-  return () => {
-    panel.collapsed = !panel.collapsed;
-    forceUpdate();
-  };
-}
-
-function buildChallengesPanel(game: GamePage, forceUpdate: () => void) {
-  const controller = new classes.ui.ChallengeBtnController(game);
   const numPending = game.challenges.getCountPending();
 
   let message = $I("challendge.panel.pending", [numPending]);
@@ -94,15 +31,8 @@ function buildChallengesPanel(game: GamePage, forceUpdate: () => void) {
     message += $I("challendge.btn.chronosphere.desc");
   }
 
-  const title = $I("challendge.panel.label");
-  const panel = game.challenges.panelData[title];
-
   return (
-    <WPanel
-      title={title}
-      collapsed={panel.collapsed}
-      onToggle={togglePanel(panel, forceUpdate)}
-    >
+    <WPanel manager={game.challenges} title={$I("challendge.panel.label")}>
       <span
         style={{
           display: numPending > 0 ? "inline-block" : "none",
@@ -114,7 +44,6 @@ function buildChallengesPanel(game: GamePage, forceUpdate: () => void) {
       {game.challenges.challenges.map((challenge) => (
         <WButton
           key={challenge.name}
-          game={game}
           options={{ id: challenge.name }}
           controller={controller}
           forceUpdate={forceUpdate}
@@ -122,14 +51,13 @@ function buildChallengesPanel(game: GamePage, forceUpdate: () => void) {
       ))}
     </WPanel>
   );
-}
+};
 
-function buildApplyPendingButton(game: GamePage, forceUpdate: () => void) {
+function buildApplyPendingButton(forceUpdate: () => void) {
   const numPending = game.challenges.getCountPending();
 
   return (
     <WActionButton
-      game={game}
       name={$I("challendge.applyPending.label", [numPending])}
       description={$I("challendge.applyPending.desc")}
       visible={numPending > 0}
@@ -286,10 +214,7 @@ function buildReservedKittens(game: GamePage, kittenRows: ReserveKittenRow[]) {
   );
 }
 
-const WReservesPanel: React.FC<{
-  game: GamePage;
-  forceUpdate: () => void;
-}> = ({ game, forceUpdate }) => {
+const WReservesPanel: React.FC = () => {
   const reserves = game.challenges.reserves;
   const kittenRows = React.useMemo<ReserveKittenRow[]>(() => {
     const fractured =
@@ -316,21 +241,16 @@ const WReservesPanel: React.FC<{
   const showReclaimInstructions =
     hasReserves && (game.challenges.anyChallengeActive() || game.ironWill);
 
-  const title = $I("challendge.reserves.panel.label");
-  const panel = game.challenges.panelData[title];
-
   return (
     <WPanel
-      title={title}
+      manager={game.challenges}
+      title={$I("challendge.reserves.panel.label")}
       visible={visible}
-      collapsed={panel.collapsed}
-      onToggle={togglePanel(panel, forceUpdate)}
     >
       <span style={{ display: "inline-block", marginBottom: "16px" }}>
         {$I("challendge.reserves.panel.summary")}
       </span>
       <WActionButton
-        game={game}
         name={$I("challendge.reclaimReserves.label")}
         description={$I("challendge.reclaimReserves.desc")}
         visible={
@@ -392,10 +312,9 @@ function getChallengeEffectRows(
   return rows;
 }
 
-function buildShowEffectsButton(game: GamePage, forceUpdate: () => void) {
+function buildShowEffectsButton(forceUpdate: () => void) {
   return (
     <WActionButton
-      game={game}
       name={
         game.detailedChallengeInfo
           ? $I("challendge.effects.hide.label")
@@ -413,18 +332,17 @@ function buildShowEffectsButton(game: GamePage, forceUpdate: () => void) {
   );
 }
 
-function buildEffectPanels(game: GamePage, forceUpdate: () => void) {
+function buildEffectPanels() {
+  const displayEffects = !!game.detailedChallengeInfo;
+
   return game.challenges.challenges.map((challenge) => {
     const rows = getChallengeEffectRows(game, challenge);
-    const title = $I("challendge.effects.panel.label", [challenge.label]);
-    const panel = game.challenges.panelData[title];
     return (
       <WPanel
         key={challenge.name}
-        title={title}
-        visible={!!game.detailedChallengeInfo && rows.length > 0}
-        collapsed={panel.collapsed}
-        onToggle={togglePanel(panel, forceUpdate)}
+        manager={game.challenges}
+        title={$I("challendge.effects.panel.label", [challenge.label])}
+        visible={displayEffects && rows.length > 0}
       >
         <ul style={{ marginTop: "0px", marginBottom: "0px" }}>
           {rows.map((row) => (
@@ -438,25 +356,18 @@ function buildEffectPanels(game: GamePage, forceUpdate: () => void) {
   });
 }
 
-const WChallengesTab: React.FC<WChallengesTabProps> = ({ game }) => {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+const WChallengesTab: React.FC = () => {
+  const forceUpdate = useUiUpdate(() => game.ui.activeTabId === "Challenges");
 
   return (
     <>
-      {buildChallengesPanel(game, forceUpdate)}
+      <WChallengesPanel forceUpdate={forceUpdate} />
       <div style={{ marginBottom: "15px" }} />
-      {buildApplyPendingButton(game, forceUpdate)}
-      <WReservesPanel game={game} forceUpdate={forceUpdate} />
+      {buildApplyPendingButton(forceUpdate)}
+      <WReservesPanel />
       <div style={{ marginBottom: "15px" }} />
-      {buildShowEffectsButton(game, forceUpdate)}
-      {buildEffectPanels(game, forceUpdate)}
+      {buildShowEffectsButton(forceUpdate)}
+      {buildEffectPanels()}
     </>
   );
 };

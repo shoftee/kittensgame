@@ -1,3 +1,4 @@
+// @ts-check
 class VoidManager extends com.nuclearunicorn.core.TabManager {
   constructor(game) {
     super();

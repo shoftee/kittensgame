@@ -1,8 +1,6 @@
 import * as React from "react";
 
-interface WStatsTabProps {
-  game: GamePage;
-}
+import { useUiUpdate } from "./hooks";
 
 interface Row {
   name: string;
@@ -15,15 +13,8 @@ interface Group {
   stats: Row[];
 }
 
-const WStatsTab: React.FC<WStatsTabProps> = ({ game }) => {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+const WStatsTab: React.FC = () => {
+  useUiUpdate(() => game.ui.activeTabId === "Stats");
 
   const groups: Group[] = game.stats.statGroups.map((statGroup) => ({
     title: statGroup.title,

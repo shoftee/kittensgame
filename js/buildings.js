@@ -3901,7 +3901,7 @@ class BuildingBtnModernController
     return prices;
   }
 
-  hasSellLink(model) {
+  hasSellLink(_model) {
     return !this.game.opts.hideSell;
   }
 
@@ -4182,7 +4182,7 @@ dojo.declare(
     //Filters pulling their buildings from every group instead of just their own, see getBuildingGroups
     aggregateGroups: ["all", "available", "allEnabled", "togglable", "iw"],
 
-    constructor: function (tabName) {
+    constructor: function (_opts) {
       this.bldGroups = [];
     },
 
@@ -4375,7 +4375,7 @@ dojo.declare(
       }
     },
 
-    addCoreBtns: function (container) {
+    addCoreBtns: function (_container) {
       var btn = new com.nuclearunicorn.game.ui.ButtonModern(
         {
           name: $I("buildings.gatherCatnip.label"),
@@ -4397,7 +4397,7 @@ dojo.declare(
           controller: new classes.game.ui.RefineCatnipButtonController(
             this.game,
           ),
-          handler: function (btn) {
+          handler: function (_btn) {
             self.game.bld.refineCatnip();
           },
           description: $I("buildings.refineCatnip.desc"),

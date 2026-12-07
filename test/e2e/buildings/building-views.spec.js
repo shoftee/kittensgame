@@ -16,7 +16,6 @@ async function setupBonfire(page) {
     game.resPool.get("wood").value = 500;
     game.resPool.get("kittens").unlocked = true;
     game.render();
-    game.ui.render();
   });
 }
 
@@ -63,7 +62,6 @@ test.describe("Building button views e2e", () => {
       game.science.getPolicy("liberty").unlocked = true;
       game.unlock({ tabs: ["science"] });
       game.render();
-      game.ui.render();
     });
 
     await page.locator("a.tab.Science").click();

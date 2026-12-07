@@ -1,4 +1,7 @@
 import * as React from "react";
+
+import { useUiUpdate } from "./hooks";
+import WLogin from "./WLogin";
 import {
   WToolbarHappiness,
   WToolbarEnergy,
@@ -6,21 +9,9 @@ import {
   WToolbarFPS,
   WBLS,
 } from "./WToolbarIcons";
-import WLogin from "./WLogin";
 
-interface WToolbarProps {
-  game: GamePage;
-}
-
-const WToolbar: React.FC<WToolbarProps> = ({ game }) => {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+const WToolbar: React.FC = () => {
+  useUiUpdate();
 
   const icons = [
     <WToolbarFPS game={game} key="fps" />,
@@ -38,7 +29,7 @@ const WToolbar: React.FC<WToolbarProps> = ({ game }) => {
 
 declare global {
   interface Window {
-    WToolbar: React.FC<WToolbarProps>;
+    WToolbar: React.FC;
   }
 }
 

@@ -7,6 +7,7 @@ const {
   observeErrors,
   interceptCoinGecko,
   expectNoRealErrors,
+  unlockVillageTab,
 } = require("../helpers");
 
 const MAP_PANEL = "Map";
@@ -18,16 +19,12 @@ const mapPanel = (page) =>
     .filter({ has: page.locator(".title", { hasText: MAP_PANEL }) });
 
 async function openVillageTabWithMap(page) {
+  await unlockVillageTab(page);
   await page.evaluate(() => {
-    // The Village tab's evaluateLocks requires a kitten signal:
-    game.resPool.get("kittens").unlocked = true;
-    game.ironWill = false;
-    game.science.get("archery").researched = true;
     // The map selector only renders once a map aggregation is unlocked:
     game.village.map.getMap("cath").unlocked = true;
-    game.unlock({ tabs: ["village"] });
+    game.science.get("archery").researched = true;
     game.render();
-    game.ui.render();
   });
   await page.locator("a.tab.Village").click();
 }
@@ -46,13 +43,7 @@ test.describe("Map overview panel e2e", () => {
   });
 
   test("hidden on a fresh game (no archery)", async ({ page }) => {
-    await page.evaluate(() => {
-      game.resPool.get("kittens").unlocked = true;
-      game.ironWill = false;
-      game.unlock({ tabs: ["village"] });
-      game.render();
-      game.ui.render();
-    });
+    await unlockVillageTab(page);
     await page.locator("a.tab.Village").click();
 
     await expect(mapPanel(page)).toBeHidden();

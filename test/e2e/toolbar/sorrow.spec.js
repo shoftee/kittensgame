@@ -12,7 +12,6 @@ async function setSorrow(page, { value, cap }) {
   await page.evaluate((v) => {
     game.resPool.get("sorrow").value = v;
     game.render();
-    game.ui.render();
   }, value);
 }
 

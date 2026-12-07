@@ -15,7 +15,6 @@ async function unlockField(page) {
     const b = game.bld.get("field");
     b.unlocked = true;
     game.render();
-    game.ui.render();
   });
 }
 
@@ -27,7 +26,6 @@ async function unlockTechSource(page) {
     tech.unlocked = true;
     tech.researched = false;
     game.render();
-    game.ui.render();
   });
 }
 

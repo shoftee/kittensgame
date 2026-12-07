@@ -89,7 +89,6 @@ async function setWarehouse(page, apply, args = {}) {
       const fn = eval(apply);
       fn(bld, args);
       game.render();
-      game.ui.render();
     },
     { apply: apply.toString(), args },
   );

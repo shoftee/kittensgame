@@ -42,7 +42,6 @@ test.describe("Workshop craft button", () => {
     await page.evaluate(() => {
       game.science.get("mechanization").researched = true;
       game.render();
-      game.ui.render();
     });
 
     const links = craftButton(page).locator("a[href='#']");

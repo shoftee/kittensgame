@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * FOR FULL I18N!
  */
@@ -50,10 +51,12 @@ class Lang {
 
   init(timestamp) {
     var self = this;
-    if (navigator.globalization !== undefined) {
+    // @ts-expect-error globalization is not a proper browser thing, but we don't only run this in a browser.
+    var globalization = navigator.globalization;
+    if (globalization !== undefined) {
       var def = $.Deferred();
 
-      navigator.globalization.getPreferredLanguage(
+      globalization.getPreferredLanguage(
         function (language) {
           //console.log("platform locale:", language);
           self.platformLocale = language.value;
@@ -83,8 +86,7 @@ class Lang {
 
     if (!lang || !this.isAvailable(lang)) {
       //console.log("navigator:", navigator, "platform:", this.platformLocale);
-      var defaultLocale =
-        this.platformLocale || navigator.language || navigator.userLanguage;
+      var defaultLocale = this.platformLocale || navigator.language;
       // find closes match
       var parts = defaultLocale.split(/[-_]/);
       lang = this.fallbackLocale;
@@ -219,6 +221,9 @@ registerClass("com.nuclearunicorn.i18n.Lang", Lang);
 i18nLang = new com.nuclearunicorn.i18n.Lang();
 // i18nLang.init();
 
-$I = function (key, args) {
+/** @returns {string} */
+function $I(key, args) {
   return i18nLang.msg(key, args);
-};
+}
+
+window.$I = $I;

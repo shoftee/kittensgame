@@ -896,20 +896,6 @@ describe("classes.queue.manager", () => {
       ]);
     });
 
-    it("listDrop drops the last item and refreshes the list", () => {
-      const { sut } = queueHarness();
-      sut.resetState();
-      sut.addToQueue("field", "buildings", "N/A");
-      sut.showList = jest.fn();
-      global.publish = jest.fn();
-
-      sut.listDrop({});
-
-      expect(sut.queueItems.length).toBe(0);
-      expect(sut.showList).toHaveBeenCalled();
-      delete global.publish;
-    });
-
     it("getQueueElementModel resolves a model through the controller", () => {
       const { sut } = queueHarness();
       const model = { prices: [] };
@@ -1224,14 +1210,15 @@ describe("classes.queue.manager", () => {
     });
   });
 
-  describe("toggleAlphabeticalSort", () => {
-    it("flips the sort flag", () => {
+  describe("setAlphabeticalSort", () => {
+    it("sets the sort flag to the given value", () => {
       const { sut } = queueHarness();
-      const initial = sut.alphabeticalSort;
 
-      sut.toggleAlphabeticalSort();
+      sut.setAlphabeticalSort(false);
+      expect(sut.alphabeticalSort).toBe(false);
 
-      expect(sut.alphabeticalSort).toBe(!initial);
+      sut.setAlphabeticalSort(true);
+      expect(sut.alphabeticalSort).toBe(true);
     });
   });
 });

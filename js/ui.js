@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * dojo bridge for react components, use this sparringly
  * (TODO: consider using HOC for boilerplate like)
@@ -19,39 +20,6 @@
  */
 
 var $r = React.createElement;
-class IReactAware {
-  constructor(component, game) {
-    this.component = component;
-    this.game = game;
-    this.container = null;
-  }
-
-  render(container) {
-    this.game.ui.dirtyComponents.push(this);
-
-    React.render(
-      $r(this.component, {
-        game: this.game,
-      }),
-      container,
-    );
-
-    this.container = container;
-    return container;
-  }
-
-  update() {}
-
-  //does not seem to be called automatically
-  destroy() {
-    if (!this.container) {
-      throw "Integrity failure, trying to unmount component on an empty container";
-    }
-    React.unmountComponentAtNode(this.container);
-  }
-}
-
-registerClass("mixin.IReactAware", IReactAware);
 
 /**
  * Class that provides an abstraction layer for UI/model communication
@@ -72,17 +40,17 @@ class UISystem {
 
   updateOptions() {}
 
-  unlockScheme(name) {}
+  unlockScheme(_name) {}
 
   relockSchemes() {}
 
-  notifyLogEvent(logmsg) {}
+  notifyLogEvent(_logmsg) {}
 
-  confirm(title, msg, callbackOk, callbackCancel) {}
+  confirm(_title, _msg, _callbackOk, _callbackCancel) {}
 
-  openPopupPage(pageName) {}
+  openPopupPage(_pageName) {}
 
-  pulse(node) {}
+  pulse(_node) {}
 
   displayAutosave() {}
 
@@ -92,7 +60,7 @@ class UISystem {
 
   renderConsoleLog() {}
 
-  saveExport(encodedData) {}
+  saveExport(_encodedData) {}
 
   observeCallback() {}
 
@@ -138,6 +106,7 @@ class DesktopUI extends UISystem {
     this.toolbar = null;
     this.calenderDivTooltip = null;
     this.calendarSignSpanTooltip = null;
+    this.logMessagesToFade = null;
 
     /** Per-tick refresh hook for the shared #tooltip, set by attachTooltip. */
     this.tooltipUpdateFunc = null;
@@ -167,7 +136,13 @@ class DesktopUI extends UISystem {
       new classes.KGConfig().statics.schemes,
     );
 
-    this.dirtyComponents = [];
+    this.appRoot = null;
+
+    // Persistent per-tab DOM: the tab bar is a React root, content divs
+    // stay mounted (hidden tabs freeze instead of being destroyed).
+    this.tabBarRoot = null;
+    this.tabContainers = {};
+    this.tabDirty = {};
 
     dojo.connect($("html")[0], "onclick", this, function () {
       this.game.stats.getStat("totalClicks").val += 1;
@@ -326,7 +301,7 @@ class DesktopUI extends UISystem {
         //left arrow, right arrow
         var visibleTabs = [];
         var activeTabIndex = 0;
-        for (var i = 0; i < this.game.tabs.length; i++) {
+        for (let i = 0; i < this.game.tabs.length; i++) {
           var tab = this.game.tabs[i];
           if (tab.visible) {
             if (tab.tabId == this.game.ui.activeTabId) {
@@ -347,7 +322,7 @@ class DesktopUI extends UISystem {
         keybind.name != this.game.ui.activeTabId
       ) {
         // If a keybound is found and the tab isn't current
-        for (var i = 0; i < this.game.tabs.length; i++) {
+        for (let i = 0; i < this.game.tabs.length; i++) {
           if (
             this.game.tabs[i].tabId === keybind.name &&
             this.game.tabs[i].visible
@@ -477,18 +452,25 @@ class DesktopUI extends UISystem {
 
     var container = dojo.byId(this.containerId);
 
-    //unmount everything that relies on the container
-    for (var i in this.dirtyComponents) {
-      this.dirtyComponents[i].destroy();
+    // The static boot-failure fallback lives in the UI container; the first
+    // successful render proves the game drew, so it goes away. A boot that
+    // fails before this keeps the advice on screen.
+    var bootFallback = dojo.byId("bootFallback");
+    if (bootFallback) {
+      dojo.destroy(bootFallback);
     }
-    this.dirtyComponents = [];
-    dojo.empty(container);
 
-    var tabNavigationDiv = dojo.create(
-      "div",
-      { className: "tabsContainer" },
-      container,
-    );
+    // The tab bar is rendered by WTabBar; each tab's content div is created
+    // once and kept mounted: hidden tabs freeze instead of being destroyed,
+    // so classic panel state and React component state survive tab switches.
+    if (!this.tabBarRoot) {
+      const slot = document.createElement("div");
+      slot.style.display = "contents";
+      container.appendChild(slot);
+      this.tabBarRoot = createRoot(slot);
+      this.tabContainers = {};
+      this.tabDirty = {};
+    }
 
     //TODO: remove hardcoded id?
     //this.toolbar.render(dojo.byId("headerToolbar"));
@@ -497,7 +479,7 @@ class DesktopUI extends UISystem {
 
     var visibleTabs = [];
 
-    for (var i = 0; i < game.tabs.length; i++) {
+    for (let i = 0; i < game.tabs.length; i++) {
       var tab = game.tabs[i];
       tab.domNode = null;
       if (tab.visible) {
@@ -505,60 +487,66 @@ class DesktopUI extends UISystem {
       }
     }
 
-    for (var i = 0; i < visibleTabs.length; i++) {
+    for (let i = 0; i < visibleTabs.length; i++) {
       var tab = visibleTabs[i];
 
       tab.updateTab();
-      var tabLink = dojo.create(
-        "a",
-        {
-          href: "#",
-          innerHTML: tab.tabName,
-          className: "tab " + tab.tabId,
-          style: {
-            whiteSpace: "nowrap",
-          },
-        },
-        tabNavigationDiv,
-      );
-      tab.domNode = tabLink;
-
-      if (this.activeTabId == tab.tabId) {
-        dojo.addClass(tabLink, "activeTab");
-      }
-
-      dojo.connect(
-        tabLink,
-        "onclick",
-        this,
-        dojo.partial(function (tab) {
-          this.activeTabId = tab.tabId;
-          this.render();
-
-          this.game.telemetry.logRouteChange(tab.tabId);
-        }, tab),
-      );
-
-      if (i < visibleTabs.length - 1) {
-        dojo.create("span", { innerHTML: " | " }, tabNavigationDiv);
-      }
     }
 
-    for (var i = 0; i < game.tabs.length; i++) {
+    renderSync(this.tabBarRoot, $r(WTabBar));
+
+    // Ensure every visible tab has its persistent content div, show the
+    // active one and hide the rest. Hidden tabs keep their DOM.
+    for (let i = 0; i < game.tabs.length; i++) {
       var tab = game.tabs[i];
 
-      if (this.activeTabId == tab.tabId) {
-        var divContainer = dojo.create(
+      if (!tab.visible) {
+        continue;
+      }
+
+      var tabContainer = this.tabContainers[tab.tabId];
+      if (!tabContainer) {
+        tabContainer = dojo.create(
           "div",
           {
             className: "tabInner " + tab.tabId,
           },
           container,
         );
+        this.tabContainers[tab.tabId] = tabContainer;
+      }
 
-        tab.render(divContainer);
+      dojo.style(
+        tabContainer,
+        "display",
+        tab.tabId == this.activeTabId ? "" : "none",
+      );
+    }
 
+    // The active tab's content always rebuilds: ui.render() means "state
+    // changed, repaint from scratch" for every caller (unlocks, option
+    // changes, save imports). Hidden tabs were marked dirty instead and
+    // rebuild on their next activation; only switchTab skips the rebuild.
+    for (let i = 0; i < game.tabs.length; i++) {
+      var tab = game.tabs[i];
+
+      if (tab.tabId == this.activeTabId) {
+        var activeContainer = this.tabContainers[tab.tabId];
+        if (tab.release) {
+          tab.release();
+        }
+        dojo.empty(activeContainer);
+        delete this.tabDirty[tab.tabId];
+        tab.render(activeContainer);
         break;
+      }
+    }
+
+    // Everything but the active tab may have missed this structural change
+    // and rebuilds on its next activation.
+    for (var tabId in this.tabContainers) {
+      if (tabId != this.activeTabId) {
+        this.tabDirty[tabId] = true;
       }
     }
 
@@ -581,6 +569,7 @@ class DesktopUI extends UISystem {
               tooltip += "<br>";
             }
 
+            /** @type {any} */
             var trueYear = Math.trunc(this.trueYear());
             if (trueYear > displayThreshold) {
               trueYear = trueYear.toLocaleString();
@@ -768,35 +757,68 @@ class DesktopUI extends UISystem {
         .text($I("console.intro"));
     }
 
-    React.render(
-      $r(WLeftPanel, {
-        game: this.game,
-      }),
-      document.getElementById("leftColumnViewport"),
-    );
+    if (!this.appRoot) {
+      // portals append to their slot rather than replacing its content, so
+      // clear the static placeholders once before the first mount
+      [
+        "headerToolbar",
+        "leftColumnViewport",
+        "midColumnViewport",
+        "queueViewport",
+      ].forEach((id) => {
+        const slot = document.getElementById(id);
+        if (slot) {
+          slot.innerHTML = "";
+        }
+      });
 
-    React.render(
-      $r(WMidPanel, {
-        game: this.game,
-      }),
-      document.getElementById("midColumnViewport"),
-    );
-
-    if (this.game.getFeatureFlag("QUEUE")) {
-      React.render(
-        $r(WQueue, {
-          game: this.game,
-        }),
-        document.getElementById("queueViewport"),
-      );
+      const container = document.createElement("div");
+      container.style.display = "contents";
+      document.body.appendChild(container);
+      this.appRoot = createRoot(container);
     }
 
-    React.render(
-      $r(WToolbar, {
-        game: this.game,
-      }),
-      document.getElementById("headerToolbar"),
-    );
+    renderSync(this.appRoot, $r(WApp, { game: this.game }));
+  }
+
+  /**
+   * Activates a tab without the full render(): the tab's persistent content
+   * div is shown, a dirty or empty one rebuilds, and ui.update() refreshes
+   * it. React component state survives switches between clean tabs.
+   */
+  switchTab(tab) {
+    this.game.telemetry.logRouteChange(tab.tabId);
+
+    if (this.activeTabId == tab.tabId) {
+      return;
+    }
+    this.activeTabId = tab.tabId;
+
+    renderSync(this.tabBarRoot, $r(WTabBar));
+
+    for (var i = 0; i < this.game.tabs.length; i++) {
+      var other = this.game.tabs[i];
+      var otherContainer = this.tabContainers[other.tabId];
+      if (otherContainer) {
+        dojo.style(
+          otherContainer,
+          "display",
+          other.tabId == tab.tabId ? "" : "none",
+        );
+      }
+    }
+
+    var tabContainer = this.tabContainers[tab.tabId];
+    if (this.tabDirty[tab.tabId] || !tabContainer.hasChildNodes()) {
+      if (tab.release) {
+        tab.release();
+      }
+      dojo.empty(tabContainer);
+      delete this.tabDirty[tab.tabId];
+      tab.render(tabContainer);
+    }
+
+    this.update();
   }
 
   //---------------------------------------------------------------
@@ -844,44 +866,6 @@ class DesktopUI extends UISystem {
 
       if (tab.tabId == this.activeTabId) {
         tab.update();
-      }
-    }
-    if (this.game.village.leader) {
-      dojo
-        .query("a.tab.traitLeaderBonus")
-        .removeClass(
-          "traitLeaderBonus engineer metallurgist chemist merchant manager scientist wise",
-        );
-      switch (this.game.village.leader.trait.name) {
-        case "engineer": // Crafting bonuses
-          dojo
-            .query("a.tab.Workshop")
-            .addClass("traitLeaderBonus" + " engineer");
-          break;
-        case "metallurgist":
-          dojo
-            .query("a.tab.Workshop")
-            .addClass("traitLeaderBonus" + " metallurgist");
-          break;
-        case "chemist":
-          dojo
-            .query("a.tab.Workshop")
-            .addClass("traitLeaderBonus" + " chemist");
-          break;
-        case "merchant": // Trading bonus
-          dojo.query("a.tab.Trade").addClass("traitLeaderBonus" + " merchant");
-          break;
-        case "manager": // Hunting bonus
-          dojo.query("a.tab.Village").addClass("traitLeaderBonus" + " manager");
-          break;
-        case "scientist": // Science prices bonus
-          dojo
-            .query("a.tab.Science")
-            .addClass("traitLeaderBonus" + " scientist");
-          break;
-        case "wise": // Religion bonus
-          dojo.query("a.tab.Religion").addClass("traitLeaderBonus" + " wise");
-          break;
       }
     }
   }
@@ -1038,7 +1022,7 @@ class DesktopUI extends UISystem {
     var notationSelect = $("#notationSelector");
     notationSelect.empty();
     var notations = new classes.KGConfig().statics.notations;
-    for (var i in notations) {
+    for (const i in notations) {
       $("<option />")
         .attr("value", notations[i])
         .text($I("opts.notation." + notations[i]))
@@ -1221,6 +1205,7 @@ class DesktopUI extends UISystem {
   _createFilter(filter, fId, filtersDiv) {
     var id = "filter-" + fId;
 
+    /** @type {any} */
     var checkbox = dojo.create(
       "input",
       {
@@ -1439,3 +1424,13 @@ class DesktopUI extends UISystem {
 }
 
 registerClass("classes.ui.DesktopUI", DesktopUI);
+
+// Classic code mounts React components and reads the DOM right after, but
+// React 18 commits root.render() asynchronously. Force a synchronous commit
+// so the classic render contract (DOM is updated when render() returns)
+// holds, the way DesktopUI's tooltip root already renders.
+function renderSync(root, element) {
+  ReactDOM.flushSync(() => {
+    root.render(element);
+  });
+}

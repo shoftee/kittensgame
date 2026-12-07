@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import * as React from "react";
 
+import { useUiUpdate } from "./hooks";
 import WTooltipContent from "./WTooltipContent";
 
 interface WQueueItemProps {
@@ -123,21 +124,10 @@ const WQueueItem: React.FC<WQueueItemProps> = ({
   );
 };
 
-interface WQueueProps {
-  game: GamePage;
-}
-
-const WQueue: React.FC<WQueueProps> = ({ game }) => {
+const WQueue: React.FC = () => {
   const [typeId, setTypeId] = React.useState("buildings");
   const [itemIndex, setItemIndex] = React.useState<number | null>(null);
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
-
-  React.useEffect(() => {
-    const handle = subscribe("ui/update", () => forceUpdate());
-    return () => {
-      unsubscribe(handle);
-    };
-  }, []);
+  const forceUpdate = useUiUpdate();
 
   const typeIdState = typeId;
   const options = game.time.queue.getQueueOptions(typeIdState);
@@ -167,8 +157,8 @@ const WQueue: React.FC<WQueueProps> = ({ game }) => {
     itemOptions.push(<option key="empty">-</option>);
   }
 
-  const toggleAlphabetical = () => {
-    game.time.queue.toggleAlphabeticalSort();
+  const setAlphabeticalSort = (e: React.ChangeEvent<HTMLInputElement>) => {
+    game.time.queue.setAlphabeticalSort(e.target.checked);
     forceUpdate();
   };
 
@@ -233,7 +223,7 @@ const WQueue: React.FC<WQueueProps> = ({ game }) => {
         <input
           type="checkbox"
           checked={game.time.queue.alphabeticalSort}
-          onClick={toggleAlphabetical}
+          onChange={setAlphabeticalSort}
           style={{ display: "inline-block" }}
         />
         {$I("queue.alphabeticalToggle")}
@@ -253,7 +243,7 @@ const WQueue: React.FC<WQueueProps> = ({ game }) => {
 
 declare global {
   interface Window {
-    WQueue: React.FC<WQueueProps>;
+    WQueue: React.FC;
   }
 }
 

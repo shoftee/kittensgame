@@ -24,7 +24,6 @@ async function openTimeTab(page) {
     game.science.get("calendar").researched = true;
     game.unlock({ tabs: ["time"] });
     game.render();
-    game.ui.render();
   });
   await page.locator("a.tab.Time").click();
 }

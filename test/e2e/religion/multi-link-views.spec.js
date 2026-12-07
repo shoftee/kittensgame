@@ -27,7 +27,6 @@ async function setupReligion(page) {
     game.bld.get("ziggurat").on = 1;
     game.unlock({ tabs: ["religion"] });
     game.render();
-    game.ui.render();
   });
   await page.locator("a.tab.Religion").click();
   await expect(page.locator(".tabInner.Religion")).toBeVisible();
@@ -121,7 +120,6 @@ test.describe("Religion multi-link views e2e", () => {
       // the tick's re-check:
       game.resPool.get("tears").value = 2000000;
       game.render();
-      game.ui.render();
     });
 
     await expect(refineButton(page)).toBeVisible();

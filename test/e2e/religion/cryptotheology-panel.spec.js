@@ -29,7 +29,6 @@ async function openReligionTab(page) {
   await page.evaluate(() => {
     game.unlock({ tabs: ["religion"] });
     game.render();
-    game.ui.render();
   });
   await page.locator("a.tab.Religion").click();
   await expect(page.locator(".tabInner.Religion")).toBeVisible();

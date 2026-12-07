@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Weird cat science
  */
@@ -1858,7 +1859,7 @@ dojo.declare(
         blocked: false,
         isRelation: true,
         blocks: ["dragonRelationsPhysicists", "dragonRelationsAstrologers"],
-        calculateEffects: function (self, game) {},
+        calculateEffects: function (_self, _game) {},
         evaluateLocks: function (game) {
           return game.science.checkRelation("dragons", 10);
         },
@@ -2785,6 +2786,7 @@ class PolicyBtnController
 
 registerClass("classes.ui.PolicyBtnController", PolicyBtnController);
 
+/** @extends {Panel} */
 class PolicyPanel extends com.nuclearunicorn.game.ui.Panel {
   toggleResearchedSpan = null;
   toggleBlockedSpan = null;
@@ -2892,11 +2894,7 @@ class PolicyPanel extends com.nuclearunicorn.game.ui.Panel {
     dojo.style(
       this.panelDiv,
       "display",
-      dojo.some(allPolicies, function (policy) {
-        return policy.unlocked;
-      })
-        ? "block"
-        : "none",
+      allPolicies.some((policy) => policy.unlocked) ? "block" : "none",
     );
 
     // Set the "toggle researched policies" checkbox to only be visible
@@ -2904,11 +2902,7 @@ class PolicyPanel extends com.nuclearunicorn.game.ui.Panel {
     dojo.style(
       this.toggleResearchedSpan,
       "display",
-      dojo.some(allPolicies, function (policy) {
-        return policy.researched;
-      })
-        ? "block"
-        : "none",
+      allPolicies.some((policy) => policy.researched) ? "block" : "none",
     );
 
     // Set the "toggle blocked policies" checkbox to only be visible
@@ -2916,11 +2910,7 @@ class PolicyPanel extends com.nuclearunicorn.game.ui.Panel {
     dojo.style(
       this.toggleBlockedSpan,
       "display",
-      dojo.some(allPolicies, function (policy) {
-        return policy.blocked;
-      })
-        ? "block"
-        : "none",
+      allPolicies.some((policy) => policy.blocked) ? "block" : "none",
     );
   }
 }
@@ -3111,7 +3101,7 @@ dojo.declare(
       }
     },
 
-    constructor: function (tabName, game) {
+    constructor: function (_opts, game) {
       this.game = game;
     },
 

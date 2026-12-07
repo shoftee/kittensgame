@@ -387,5 +387,40 @@ describe("com.nuclearunicorn.game.village.Kitten", () => {
       expect(sut.precisionRound(2.4)).toBe(2);
       expect(sut.precisionRound(2.6)).toBe(3);
     });
+
+    it("returns big e-notation numbers unchanged", () => {
+      const sut = new Kitten();
+
+      // Past 2^53 (~9e15) a double has no fractional bits, so rounding any
+      // precision is a no-op: the value must survive the shift/round/unshift
+      // round-trip untouched.
+      expect(sut.precisionRound(1.34e100, 100)).toBe(1.34e100);
+      expect(sut.precisionRound(1.2345678901234e30, 5)).toBe(
+        1.2345678901234e30,
+      );
+    });
+
+    it("preserves the sign of big e-notation numbers", () => {
+      const sut = new Kitten();
+
+      expect(sut.precisionRound(-1.2345e40, 3)).toBe(-1.2345e40);
+    });
+
+    it("rounds the mantissa of a big number that is still representable", () => {
+      const sut = new Kitten();
+
+      // 12345678.56 is under 2^53, so its fractional .56 is real and survives
+      // the shift; rounding to 1 decimal place should bite.
+      expect(sut.precisionRound(12345678.56, 1)).toBe(12345678.6);
+    });
+
+    it("rounds small scientific notation number with a precision argument", () => {
+      const sut = new Kitten();
+
+      // parse from string because prettier removes e0
+      expect(sut.precisionRound(Number("1.35e0"), 1)).toBe(1.4);
+
+      expect(sut.precisionRound(1.345e1, 1)).toBe(13.5);
+    });
   });
 });

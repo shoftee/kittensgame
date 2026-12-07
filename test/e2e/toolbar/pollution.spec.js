@@ -18,7 +18,6 @@ test("pollution icon appears once pollution tops the threshold", async ({
     game.bld.cathPollution = 200000;
     game.bld.cathPollutionPerTick = 5;
     game.render();
-    game.ui.render();
   });
   await expect(icon(page)).toBeVisible({ timeout: 15000 });
 });
@@ -29,7 +28,6 @@ test("pollution tooltip reports the CO₂ ppm", async ({ page }) => {
     game.science.get("ecology").researched = true;
     game.bld.cathPollution = 200000;
     game.render();
-    game.ui.render();
   });
   await expect(icon(page)).toBeVisible({ timeout: 15000 });
   // (200000 / 10000000) * 100 = 2 ppm
@@ -45,7 +43,6 @@ test("higher pollution surfaces a higher CO₂ ppm", async ({ page }) => {
     game.science.get("ecology").researched = true;
     game.bld.cathPollution = 5000000;
     game.render();
-    game.ui.render();
   });
   await expect(icon(page)).toBeVisible({ timeout: 15000 });
   // (5000000 / 10000000) * 100 = 50 ppm
@@ -64,7 +61,7 @@ test("pollution icon highlights on message change and clears on view", async ({
   await page.evaluate(() => {
     game.science.get("ecology").researched = true;
     game.bld.cathPollution = 50000;
-    gamePage.render();
+    game.render();
   });
 
   const icon = page.locator("#headerToolbar .toolbarIcon.pollutionIcon");
@@ -76,7 +73,7 @@ test("pollution icon highlights on message change and clears on view", async ({
   // small bump changes no message text; jump far enough to flip branches.
   await page.evaluate(() => {
     game.bld.cathPollution = 15000000;
-    gamePage.render();
+    game.render();
   });
   await expect(icon).toHaveClass(/energy warning/, { timeout: 15000 });
 
@@ -96,7 +93,7 @@ test("pollution icon highlights on message change and clears on view", async ({
   // come back.
   await page.evaluate(() => {
     game.bld.cathPollution = 50000;
-    gamePage.render();
+    game.render();
   });
   await expect(icon).toHaveClass(/energy warning/, { timeout: 15000 });
 });
