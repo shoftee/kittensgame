@@ -1,41 +1,39 @@
 // Unit tests for classes.ui.ChallengeEffectsPanel.
 import { classes, com } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoClasses,
-  stubDojoDestroy,
-  stubDojoAttr,
-  stubDojoEmpty,
-} from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 describe("classes.ui.ChallengeEffectsPanel", () => {
-  let restoreDojoCreate;
-  let restoreDojoClasses;
-  let restoreDojoDestroy;
-  let restoreDojoAttr;
-  let restoreDojoEmpty;
+  let restoreDojo;
   let game;
   let panel;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoClasses = stubDojoClasses();
-    restoreDojoDestroy = stubDojoDestroy();
-    restoreDojoAttr = stubDojoAttr();
-    restoreDojoEmpty = stubDojoEmpty();
+    restoreDojo = installDojoStubs(
+      "create",
+      "classes",
+      "destroy",
+      "attr",
+      "empty",
+    );
 
-    game = createFakeGame();
+    game = createFakeGame({
+      challenges: {
+        getChallenge: jest.fn(() => ({
+          unlocked: false,
+          effects: {},
+          totalEffectsCached: {},
+        })),
+      },
+      getEffectDisplayParams: jest.fn(() => null),
+      detailedChallengeInfo: false,
+    });
     panel = new classes.ui.ChallengeEffectsPanel();
     panel.game = game;
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoClasses();
-    restoreDojoDestroy();
-    restoreDojoAttr();
-    restoreDojoEmpty();
+    restoreDojo();
   });
 
   test("is registered under its dotted path", () => {
@@ -250,17 +248,3 @@ describe("classes.ui.ChallengeEffectsPanel", () => {
     });
   });
 });
-
-function createFakeGame() {
-  return {
-    challenges: {
-      getChallenge: jest.fn(() => ({
-        unlocked: false,
-        effects: {},
-        totalEffectsCached: {},
-      })),
-    },
-    getEffectDisplayParams: jest.fn(() => null),
-    detailedChallengeInfo: false,
-  };
-}

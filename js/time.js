@@ -1551,6 +1551,9 @@ dojo.declare(
     },
 
     _newLink: function (model, shatteredQuantity) {
+      // TODO(shoftee): the controller builds fully-formed link models with
+      // click handlers (a view concern) inside fetchModel; split link-model
+      // construction out of the controller.
       var self = this;
       var isVisible = true; //Always true if showNonApplicableButtons is true
       if (!this.game.opts.showNonApplicableButtons) {
@@ -1933,6 +1936,9 @@ dojo.declare(
     },
 
     _newLink: function (model, shatteredQuantity) {
+      // TODO(shoftee): the controller builds fully-formed link models with
+      // click handlers (a view concern) inside fetchModel; split link-model
+      // construction out of the controller.
       var self = this;
       if (shatteredQuantity == "all") {
         //"all" means as many as we can afford, minimum of 2

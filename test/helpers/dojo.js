@@ -185,3 +185,29 @@ export function stubDojoConnect() {
     }
   };
 }
+
+// Install a set of dojo stubs (by name: "create", "classes", "style",
+// "partial", "destroy", "attr", "empty", "connect") and return a single
+// restore() to call in afterEach, collapsing the per-stub restore boilerplate.
+export function installDojoStubs(...names) {
+  const STUBS = {
+    create: stubDojoCreate,
+    classes: stubDojoClasses,
+    style: stubDojoStyle,
+    partial: stubDojoPartial,
+    destroy: stubDojoDestroy,
+    attr: stubDojoAttr,
+    empty: stubDojoEmpty,
+    connect: stubDojoConnect,
+  };
+  // Duplicate names are collapsed so a stub is installed only once.
+  const restores = [...new Set(names)].map((name) => {
+    if (!STUBS[name]) {
+      throw new Error(`Unknown dojo stub: "${name}"`);
+    }
+    return STUBS[name]();
+  });
+  return () => {
+    restores.forEach((restore) => restore());
+  };
+}

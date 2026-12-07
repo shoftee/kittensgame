@@ -106,3 +106,103 @@ describe("_fuzzGainedAmount", () => {
     expect(Math.abs(mean - amount)).toBeLessThan(tol);
   });
 });
+
+describe("getGoldCost / getManpowerCost", () => {
+  it("default to 15 gold and 50 manpower with no modifiers", () => {
+    // baseGoldCost/baseManpowerCost are 15/50 and no discount effects are active.
+    expect(dip.getGoldCost()).toBe(15);
+    expect(dip.getManpowerCost()).toBe(50);
+  });
+});
+
+describe("getTradeVolume", () => {
+  it("is 1 with no trade-volume modifiers", () => {
+    jest.spyOn(game, "getEffect").mockReturnValue(0);
+    jest.spyOn(dip, "getAmbassadorEffect").mockReturnValue(0);
+    expect(dip.getTradeVolume()).toBe(1);
+  });
+
+  it("multiplies the spaceport and ambassador contributions", () => {
+    jest.spyOn(game, "getEffect").mockReturnValue(1); // spaceport term
+    jest.spyOn(dip, "getAmbassadorEffect").mockReturnValue(0.35); // ambassador term
+    expect(dip.getTradeVolume()).toBe(2 * 1.35);
+  });
+
+  it("keeps the full term when only one source is active", () => {
+    jest.spyOn(game, "getEffect").mockReturnValue(2);
+    jest.spyOn(dip, "getAmbassadorEffect").mockReturnValue(0); // no ambassadors
+    expect(dip.getTradeVolume()).toBe(3);
+  });
+});
+
+describe("getMaxTradeAmt", () => {
+  it("returns the min of the three resource floors", () => {
+    // lizards.buys[0] = minerals @ 1000 per trade.
+    //   gold floor   = 10000 / 15  = 666
+    //   manpower     = 10000 / 50  = 200
+    //   minerals     = 100000 / 1000 = 100
+    game.resPool.get("gold").value = 10000;
+    game.resPool.get("manpower").value = 10000;
+    game.resPool.get("minerals").value = 100000;
+    expect(dip.getMaxTradeAmt(dip.get("lizards"))).toBe(100);
+  });
+
+  it("returns undefined when any resource is zero", () => {
+    // fresh sim game has all resources at 0.
+    expect(dip.getMaxTradeAmt(dip.get("lizards"))).toBeUndefined();
+  });
+
+  it("a zero-cost resource doesn't limit the trade amount", () => {
+    // Make gold free and give it no stock; only manpower (10000/50) and
+    // minerals (100000/1000) limit the trade amount.
+    dip.baseGoldCost = 0;
+    game.resPool.get("gold").value = 0;
+    game.resPool.get("manpower").value = 10000;
+    game.resPool.get("minerals").value = 100000;
+    expect(dip.getMaxTradeAmt(dip.get("lizards"))).toBe(100);
+  });
+});
+
+describe("hasMultipleResources", () => {
+  const lizards = () => dip.get("lizards"); // buys[0] = minerals @ 1000
+
+  it("is true when all three costs are affordable", () => {
+    game.resPool.get("gold").value = 150;
+    game.resPool.get("manpower").value = 500;
+    game.resPool.get("minerals").value = 10000;
+    expect(dip.hasMultipleResources(lizards(), 10)).toBe(true);
+  });
+
+  it("is false when gold is short", () => {
+    game.resPool.get("gold").value = 149; // < 15 * 10
+    game.resPool.get("manpower").value = 500;
+    game.resPool.get("minerals").value = 10000;
+    expect(dip.hasMultipleResources(lizards(), 10)).toBe(false);
+  });
+
+  it("is false when manpower is short", () => {
+    game.resPool.get("gold").value = 150;
+    game.resPool.get("manpower").value = 499; // < 50 * 10
+    game.resPool.get("minerals").value = 10000;
+    expect(dip.hasMultipleResources(lizards(), 10)).toBe(false);
+  });
+
+  it("is false when the buy resource is short", () => {
+    game.resPool.get("gold").value = 150;
+    game.resPool.get("manpower").value = 500;
+    game.resPool.get("minerals").value = 9999; // < 1000 * 10
+    expect(dip.hasMultipleResources(lizards(), 10)).toBe(false);
+  });
+
+  it("scales the buy-resource requirement by trade volume", () => {
+    // trade volume 2 → minerals needed = 1000 * 10 * 2 = 20000
+    jest.spyOn(dip, "getTradeVolume").mockReturnValue(2);
+    game.resPool.get("gold").value = 150;
+    game.resPool.get("manpower").value = 500;
+    game.resPool.get("minerals").value = 19999;
+    expect(dip.hasMultipleResources(lizards(), 10)).toBe(false);
+
+    game.resPool.get("minerals").value = 20000;
+    expect(dip.hasMultipleResources(lizards(), 10)).toBe(true);
+  });
+});

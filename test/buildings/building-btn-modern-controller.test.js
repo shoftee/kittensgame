@@ -1,0 +1,292 @@
+// Unit tests for classes.ui.btn.BuildingBtnModernController.
+import { classes, com } from "../helpers/namespaces";
+import { expectRegistered } from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
+
+describe("classes.ui.btn.BuildingBtnModernController", () => {
+  let game;
+  let controller;
+
+  beforeEach(() => {
+    game = createFakeGame();
+    controller = new classes.ui.btn.BuildingBtnModernController(game);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("is registered under its dotted path", () => {
+    expectRegistered("classes.ui.btn.BuildingBtnModernController");
+  });
+
+  it("inherits from BuildingStackableBtnController", () => {
+    expect(controller).toBeInstanceOf(
+      com.nuclearunicorn.game.ui.BuildingStackableBtnController,
+    );
+  });
+
+  const rawMeta = (overrides = {}) => ({
+    name: "warehouse",
+    label: "Warehouse",
+    val: 3,
+    on: 3,
+    ...overrides,
+  });
+
+  describe("getMetadata", () => {
+    it("returns the meta with building fields set", () => {
+      const meta = rawMeta();
+      const accessor = { meta, getMeta: () => meta };
+      game.bld.getBuildingExt = jest.fn(() => accessor);
+      game.bld.get = jest.fn(() => ({
+        unlockable: true,
+        unlocked: true,
+        on: 4,
+        val: 4,
+      }));
+
+      const result = controller.getMetadata({
+        options: { building: "warehouse" },
+      });
+
+      expect(result).toBe(meta);
+      expect(meta.unlockable).toBe(true);
+      expect(meta.unlocked).toBe(true);
+      expect(meta.on).toBe(4);
+      expect(meta.val).toBe(4);
+    });
+
+    it("falls back to bld.on when val is missing on the building", () => {
+      const meta = rawMeta();
+      const accessor = { meta, getMeta: () => meta };
+      game.bld.getBuildingExt = jest.fn(() => accessor);
+      game.bld.get = jest.fn(() => ({ on: 7 }));
+
+      const result = controller.getMetadata({
+        options: { building: "warehouse" },
+      });
+
+      expect(result.val).toBe(7);
+    });
+
+    it("returns null when no building metadata accessor exists", () => {
+      game.bld.getBuildingExt = jest.fn(() => null);
+
+      expect(
+        controller.getMetadata({ options: { building: "warehouse" } }),
+      ).toBeNull();
+    });
+  });
+
+  describe("getPrices", () => {
+    it("delegates to game.bld.getPricesWithAccessor", () => {
+      const prices = [{ name: "minerals", val: 50 }];
+      const metaAccessor = { meta: rawMeta() };
+      game.bld.getPricesWithAccessor = jest.fn(() => prices);
+
+      const result = controller.getPrices({ metaAccessor });
+
+      expect(result).toBe(prices);
+      expect(game.bld.getPricesWithAccessor).toHaveBeenCalledWith(metaAccessor);
+    });
+  });
+
+  describe("hasSellLink", () => {
+    it("is true when hideSell is off", () => {
+      game.opts.hideSell = false;
+      expect(controller.hasSellLink({})).toBe(true);
+    });
+
+    it("is false when hideSell is on", () => {
+      game.opts.hideSell = true;
+      expect(controller.hasSellLink({})).toBe(false);
+    });
+  });
+
+  describe("getName", () => {
+    it("renders the magneto count with phantoms", () => {
+      const meta = rawMeta({
+        name: "magneto",
+        label: "Magneto",
+        on: 3,
+        val: 5,
+        getPhantomMagnetos: () => 2,
+      });
+
+      const name = controller.getName({ metadata: meta });
+
+      expect(name).toBe("Magneto (3+2/5)");
+    });
+
+    it("falls through to the inherited name when a magneto has no phantoms", () => {
+      const inherited = jest.spyOn(
+        com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
+        "getName",
+      );
+      inherited.mockReturnValue("base-name");
+      const meta = rawMeta({
+        name: "magneto",
+        label: "Magneto",
+        on: 1,
+        val: 1,
+        getPhantomMagnetos: () => 0,
+      });
+
+      const name = controller.getName({ metadata: meta });
+
+      expect(name).toBe("base-name");
+      expect(inherited).toHaveBeenCalled();
+    });
+
+    it("appends the kitten progress for a hut near the kitten cap", () => {
+      game.village.sim = { nextKittenProgress: 0.5, maxKittens: 5 };
+      const meta = rawMeta({ name: "hut", label: "Hut", val: 1, on: 1 });
+
+      const name = controller.getName({ metadata: meta });
+
+      expect(name).toContain("Hut");
+      expect(name).toContain("[50%]");
+    });
+
+    it("wraps the name in asterisks when almost limited", () => {
+      const meta = rawMeta({ almostLimited: true });
+
+      const name = controller.getName({ metadata: meta });
+
+      expect(name).toMatch(/^\* .+ \*$/);
+    });
+  });
+
+  describe("build", () => {
+    it("records stats, telemetry, and an undo event for built quantity", () => {
+      jest
+        .spyOn(
+          com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
+          "build",
+        )
+        .mockReturnValue(3);
+      game.telemetry = { logEvent: jest.fn() };
+      const undo = { addEvent: jest.fn() };
+      game.registerUndoChange.mockReturnValue(undo);
+      const model = {
+        options: { building: "warehouse" },
+        metadata: rawMeta(),
+      };
+
+      const buildingsConstructed = { val: 0 };
+      game.stats = { getStat: jest.fn(() => buildingsConstructed) };
+
+      controller.build(model, 3);
+
+      expect(buildingsConstructed.val).toBe(3);
+      expect(game.stats.getStat).toHaveBeenCalledWith("buildingsConstructed");
+      expect(game.telemetry.logEvent).toHaveBeenCalledWith("building", {
+        name: "warehouse",
+        val: 3,
+      });
+      expect(undo.addEvent).toHaveBeenCalledWith(
+        game.bld.id,
+        { action: "build", metaId: "warehouse", val: 3 },
+        "$ui.undo.bld.build$[3|Warehouse]",
+      );
+    });
+
+    it("skips stats and undo when nothing was built", () => {
+      const baseBuild = jest.spyOn(
+        com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
+        "build",
+      );
+      baseBuild.mockReturnValue(0);
+      game.stats = { getStat: jest.fn(() => ({ val: 0 })) };
+      game.telemetry = { logEvent: jest.fn() };
+      const model = {
+        options: { building: "warehouse" },
+        metadata: rawMeta(),
+      };
+
+      controller.build(model, 3);
+
+      expect(game.stats.getStat).not.toHaveBeenCalled();
+      expect(game.telemetry.logEvent).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("sell", () => {
+    it("records an undo event for the sold quantity", () => {
+      jest
+        .spyOn(
+          com.nuclearunicorn.game.ui.BuildingBtnController.prototype,
+          "sell",
+        )
+        .mockReturnValue(2);
+      const undo = { addEvent: jest.fn() };
+      game.registerUndoChange.mockReturnValue(undo);
+      const model = {
+        options: { building: "warehouse" },
+        metadata: rawMeta(),
+      };
+
+      controller.sell({}, model);
+
+      expect(undo.addEvent).toHaveBeenCalledWith(
+        game.bld.id,
+        { action: "sell", metaId: "warehouse", val: 2 },
+        "$ui.undo.bld.sell$[2|Warehouse]",
+      );
+    });
+
+    it("records no undo event when nothing was sold", () => {
+      jest
+        .spyOn(
+          com.nuclearunicorn.game.ui.BuildingBtnController.prototype,
+          "sell",
+        )
+        .mockReturnValue(0);
+      const undo = { addEvent: jest.fn() };
+      game.registerUndoChange.mockReturnValue(undo);
+      const model = {
+        options: { building: "warehouse" },
+        metadata: rawMeta(),
+      };
+
+      controller.sell({}, model);
+
+      expect(undo.addEvent).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("decrementValue / incrementValue", () => {
+    it("decrementValue mirrors val and on back onto the meta accessor", () => {
+      jest
+        .spyOn(
+          com.nuclearunicorn.game.ui.BuildingBtnController.prototype,
+          "decrementValue",
+        )
+        .mockImplementation(() => {});
+      const metaAccessor = { set: jest.fn() };
+      const model = { metadata: rawMeta(), metaAccessor };
+
+      controller.decrementValue(model);
+
+      expect(metaAccessor.set).toHaveBeenCalledWith("val", 3);
+      expect(metaAccessor.set).toHaveBeenCalledWith("on", 3);
+    });
+
+    it("incrementValue mirrors val and on back onto the meta accessor", () => {
+      jest
+        .spyOn(
+          com.nuclearunicorn.game.ui.BuildingStackableBtnController.prototype,
+          "incrementValue",
+        )
+        .mockImplementation(() => {});
+      const metaAccessor = { set: jest.fn() };
+      const model = { metadata: rawMeta(), metaAccessor };
+
+      controller.incrementValue(model);
+
+      expect(metaAccessor.set).toHaveBeenCalledWith("val", 3);
+      expect(metaAccessor.set).toHaveBeenCalledWith("on", 3);
+    });
+  });
+});

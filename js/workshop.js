@@ -3251,249 +3251,281 @@ dojo.declare(
     },
   },
 );
+class CraftButtonController
+  extends com.nuclearunicorn.game.ui.ButtonModernController
+{
+  defaults() {
+    const result = super.defaults();
+    result.hasResourceHover = true;
+    result.simplePrices = false;
+    return result;
+  }
 
-dojo.declare(
-  "com.nuclearunicorn.game.ui.CraftButtonController",
-  com.nuclearunicorn.game.ui.ButtonModernController,
-  {
-    defaults: function () {
-      var result = this.inherited("defaults", arguments);
-      result.hasResourceHover = true;
-      result.simplePrices = false;
-      return result;
-    },
+  initModel(options) {
+    const model = super.initModel(options);
+    model.craft = this.getCraft(model);
+    return model;
+  }
 
-    initModel: function (options) {
-      var model = this.inherited("initModel", arguments);
-      model.craft = this.getCraft(model);
-      return model;
-    },
+  getCraft(model) {
+    return this.game.workshop.getCraft(model.options.craft);
+  }
 
-    getCraft: function (model) {
-      return this.game.workshop.getCraft(model.options.craft);
-    },
+  updateVisible(model) {
+    model.visible = model.craft.unlocked;
+  }
 
-    updateVisible: function (model) {
-      model.visible = model.craft.unlocked;
-    },
+  getName(model) {
+    const craft = model.craft;
+    if (this.game.science.get("mechanization").researched && craft.value != 0) {
+      let progressDisplayed = this.game.toDisplayPercentage(
+        craft.progress,
+        0,
+        true,
+      );
+      if (progressDisplayed > 99) {
+        progressDisplayed = 99;
+      }
 
-    getName: function (model) {
-      var craft = model.craft;
-      if (
-        this.game.science.get("mechanization").researched &&
-        craft.value != 0
-      ) {
-        var progressDisplayed = this.game.toDisplayPercentage(
-          craft.progress,
-          0,
+      if (progressDisplayed < 10) {
+        progressDisplayed = "0" + progressDisplayed;
+      }
+
+      return (
+        '<div class="label"><span class="label-content">' +
+        model.craft.label +
+        "</span></div><div>(" +
+        craft.value +
+        ')</div><div class="progress">[' +
+        progressDisplayed +
+        "%]</div>"
+      );
+    } else {
+      return super.getName(model);
+    }
+  }
+
+  getDescription(model) {
+    const craft = model.craft;
+    let desc = craft.description;
+
+    let craftBonus = this.game.getResCraftRatio(craft.name);
+    if (craft.name != "wood") {
+      craftBonus -= this.game.getCraftRatio();
+    }
+
+    if (craftBonus > 0) {
+      desc +=
+        "<br /><br />" +
+        $I("workshop.craftBtn.desc.effectivenessBonus", [
+          this.game.getDisplayValueExt(100 * craftBonus, false, false, 0),
+        ]);
+    }
+
+    if (this.game.science.get("mechanization").researched) {
+      desc +=
+        "<br /><br />" + $I("workshop.craftBtn.desc.tier") + ": " + craft.tier;
+
+      const tierBonus =
+        this.game.getEffect("t" + craft.tier + "CraftRatio") +
+          this.game.getEffect("UniversalKnowHow") || 1;
+      if (tierBonus != 1) {
+        desc +=
+          "<br />" +
+          $I("workshop.craftBtn.desc.craftRatio") +
+          ": " +
+          this.game.getDisplayValueExt(
+            (100 * (tierBonus - 1)).toFixed(),
+            true,
+          ) +
+          "%";
+      }
+
+      if (craft.progressHandicap != 1) {
+        const difficulty = this.game.getDisplayValueExt(
+          (-100 * (1 - 1 / craft.progressHandicap)).toFixed(2),
           true,
         );
-        if (progressDisplayed > 99) {
-          progressDisplayed = 99;
-        }
-
-        if (progressDisplayed < 10) {
-          progressDisplayed = "0" + progressDisplayed;
-        }
-
-        return (
-          '<div class="label"><span class="label-content">' +
-          model.craft.label +
-          "</span></div><div>(" +
-          craft.value +
-          ')</div><div class="progress">[' +
-          progressDisplayed +
-          "%]</div>"
-        );
-      } else {
-        return this.inherited("getName", arguments);
-      }
-    },
-
-    getDescription: function (model) {
-      var craft = model.craft;
-      var desc = craft.description;
-
-      var craftBonus = this.game.getResCraftRatio(craft.name);
-      if (craft.name != "wood") {
-        craftBonus -= this.game.getCraftRatio();
-      }
-
-      if (craftBonus > 0) {
         desc +=
-          "<br /><br />" +
-          $I("workshop.craftBtn.desc.effectivenessBonus", [
-            this.game.getDisplayValueExt(100 * craftBonus, false, false, 0),
-          ]);
-      }
-
-      if (this.game.science.get("mechanization").researched) {
-        desc +=
-          "<br /><br />" +
-          $I("workshop.craftBtn.desc.tier") +
+          "<br />" +
+          $I("workshop.craftBtn.desc.progressHandicap") +
           ": " +
-          craft.tier;
-
-        var tierBonus =
-          this.game.getEffect("t" + craft.tier + "CraftRatio") +
-            this.game.getEffect("UniversalKnowHow") || 1;
-        if (tierBonus != 1) {
-          desc +=
-            "<br />" +
-            $I("workshop.craftBtn.desc.craftRatio") +
-            ": " +
-            this.game.getDisplayValueExt(
-              (100 * (tierBonus - 1)).toFixed(),
-              true,
-            ) +
-            "%";
-        }
-
-        if (craft.progressHandicap != 1) {
-          var difficulty = this.game.getDisplayValueExt(
-            (-100 * (1 - 1 / craft.progressHandicap)).toFixed(2),
-            true,
-          );
-          desc +=
-            "<br />" +
-            $I("workshop.craftBtn.desc.progressHandicap") +
-            ": " +
-            difficulty +
-            "%";
-        }
-
-        if (craft.value != 0) {
-          var craftsPerSecond =
-            this.game.workshop.getEffectEngineer(craft.name, false) *
-            this.game.getTicksPerSecondUI();
-          if (craftsPerSecond <= 0) {
-            desc +=
-              "<br />=> " + $I("workshop.craftBtn.desc.countdown", ["&infin;"]);
-          } else if (craftsPerSecond <= 0.5) {
-            var countdown = (1 / craftsPerSecond).toFixed(0);
-            desc +=
-              "<br />=> " + $I("workshop.craftBtn.desc.countdown", [countdown]);
-          } else {
-            desc +=
-              "<br />=> " +
-              $I("workshop.craftBtn.desc.craftsPerSecond", [
-                this.game.getDisplayValueExt(craftsPerSecond),
-              ]);
-          }
-        }
+          difficulty +
+          "%";
       }
-      return desc;
-    },
 
-    assignCraftJob: function (model, value) {
-      //TODO, assign one kitten, not just a value to manage with exp
-      var craft = model.craft;
-
-      var valueCorrected =
-        this.game.village.getFreeEngineers() > value
-          ? value
-          : this.game.village.getFreeEngineers();
-
-      var valueAdded = 0;
-      for (var i = 0; i < valueCorrected; i++) {
-        var success = this.game.village.sim.assignCraftJob(craft);
-
-        if (success) {
-          valueAdded += 1;
+      if (craft.value != 0) {
+        const craftsPerSecond =
+          this.game.workshop.getEffectEngineer(craft.name, false) *
+          this.game.getTicksPerSecondUI();
+        if (craftsPerSecond <= 0) {
+          desc +=
+            "<br />=> " + $I("workshop.craftBtn.desc.countdown", ["&infin;"]);
+        } else if (craftsPerSecond <= 0.5) {
+          const countdown = (1 / craftsPerSecond).toFixed(0);
+          desc +=
+            "<br />=> " + $I("workshop.craftBtn.desc.countdown", [countdown]);
         } else {
-          break;
+          desc +=
+            "<br />=> " +
+            $I("workshop.craftBtn.desc.craftsPerSecond", [
+              this.game.getDisplayValueExt(craftsPerSecond),
+            ]);
         }
       }
-      craft.value += valueAdded;
-      this.game.workshopTab.updateTab();
-    },
+    }
+    return desc;
+  }
 
-    unassignCraftJob: function (model, value) {
-      //TODO, aunssign one kitten, not just a value to manage with exp
-      var craft = model.craft;
-      var valueCorrected = craft.value > value ? value : craft.value;
+  assignCraftJob(model, value) {
+    //TODO, assign one kitten, not just a value to manage with exp
+    const craft = model.craft;
 
-      craft.value -= valueCorrected;
-      for (var i = 0; i < valueCorrected; i++) {
-        this.game.village.sim.unassignCraftJob(craft);
+    const valueCorrected =
+      this.game.village.getFreeEngineers() > value
+        ? value
+        : this.game.village.getFreeEngineers();
+
+    let valueAdded = 0;
+    for (let i = 0; i < valueCorrected; i++) {
+      const success = this.game.village.sim.assignCraftJob(craft);
+
+      if (success) {
+        valueAdded += 1;
+      } else {
+        break;
       }
-      this.game.workshopTab.updateTab();
-    },
+    }
+    craft.value += valueAdded;
+    this.game.workshopTab.updateTab();
+  }
 
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      var self = this;
-      if (this.game.science.get("mechanization").researched) {
-        //We will generate links for assigning/unassigning this many engineers:
-        var LINK_AMOUNTS = [5, 25, 100];
+  unassignCraftJob(model, value) {
+    //TODO, aunssign one kitten, not just a value to manage with exp
+    const craft = model.craft;
+    const valueCorrected = craft.value > value ? value : craft.value;
 
-        //Links for +/- 1
-        model.unassignCraftLinks = [
-          {
-            id: "unassign",
-            title: "[-]",
-            handler: function () {
-              self.unassignCraftJob(model, 1);
-            },
-            enabled: true,
+    craft.value -= valueCorrected;
+    for (let i = 0; i < valueCorrected; i++) {
+      this.game.village.sim.unassignCraftJob(craft);
+    }
+    this.game.workshopTab.updateTab();
+  }
+
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    if (this.game.science.get("mechanization").researched) {
+      // TODO(shoftee): this conflates controller and view behavior — it derives
+      // whether enough engineers exist for each batch size (a model concern)
+      // while emitting fully-formed craft link models with handlers and enabled
+      // flags (a view concern). Consider splitting the two.
+      //We will generate links for assigning/unassigning this many engineers:
+      const LINK_AMOUNTS = [5, 25, 100];
+
+      //Links for +/- 1
+      model.unassignCraftLinks = [
+        {
+          id: "unassign",
+          title: "[-]",
+          handler: () => {
+            this.unassignCraftJob(model, 1);
           },
-        ];
-        model.assignCraftLinks = [
-          {
-            id: "assign",
-            title: "[+]",
-            handler: function () {
-              self.assignCraftJob(model, 1);
-            },
-            enabled: true,
+          enabled: true,
+        },
+      ];
+      model.assignCraftLinks = [
+        {
+          id: "assign",
+          title: "[+]",
+          handler: () => {
+            this.assignCraftJob(model, 1);
           },
-        ];
-        //Links for +/- amt, where amt is specified in LINK_AMOUNTS
-        //(Generate only if we have at least as many engineers as amt.)
-        LINK_AMOUNTS.forEach(function (amt) {
-          if (this.game.village.getWorkerKittens("engineer") < amt) {
-            return; //Skip generating links for this amt
-          }
-          model.unassignCraftLinks.push({
-            id: "unassign" + amt,
-            title: "[-" + amt + "]",
-            handler: function () {
-              self.unassignCraftJob(model, amt);
-            },
-            enabled: true,
-          });
-          model.assignCraftLinks.push({
-            id: "assign" + amt,
-            title: "[+" + amt + "]",
-            handler: function () {
-              self.assignCraftJob(model, amt);
-            },
-            enabled: true,
-          });
+          enabled: true,
+        },
+      ];
+      //Links for +/- amt, where amt is specified in LINK_AMOUNTS
+      //(Generate only if we have at least as many engineers as amt.)
+      LINK_AMOUNTS.forEach((amt) => {
+        if (this.game.village.getWorkerKittens("engineer") < amt) {
+          return; //Skip generating links for this amt
+        }
+        model.unassignCraftLinks.push({
+          id: "unassign" + amt,
+          title: "[-" + amt + "]",
+          handler: () => {
+            this.unassignCraftJob(model, amt);
+          },
+          enabled: true,
         });
-      } else {
-        model.assignCraftLinks = [];
-        model.unassignCraftLinks = [];
-      }
-      return model;
-    },
+        model.assignCraftLinks.push({
+          id: "assign" + amt,
+          title: "[+" + amt + "]",
+          handler: () => {
+            this.assignCraftJob(model, amt);
+          },
+          enabled: true,
+        });
+      });
+    } else {
+      model.assignCraftLinks = [];
+      model.unassignCraftLinks = [];
+    }
+    return model;
+  }
 
-    buyItem: function (model, event) {
-      var wasCraftSuccessful = this.game.workshop.craft(model.craft.name, 1);
-      if (wasCraftSuccessful) {
-        return {
-          itemBought: true,
-          reason: "paid-for",
-        };
-      } else {
-        return {
-          itemBought: false,
-          reason: "cannot-afford",
-        };
-      }
-    },
-  },
+  buyItem(model, event) {
+    const wasCraftSuccessful = this.game.workshop.craft(model.craft.name, 1);
+    if (wasCraftSuccessful) {
+      return {
+        itemBought: true,
+        reason: "paid-for",
+      };
+    } else {
+      return {
+        itemBought: false,
+        reason: "cannot-afford",
+      };
+    }
+  }
+}
+
+registerClass(
+  "com.nuclearunicorn.game.ui.CraftButtonController",
+  CraftButtonController,
 );
+
+class CraftButton extends com.nuclearunicorn.game.ui.ButtonModern {
+  constructor(opts, game) {
+    super(opts, game);
+    this.craftName = opts.craft;
+  }
+
+  setEnabled(enabled) {
+    super.setEnabled(enabled);
+
+    dojo.removeClass(this.domNode, "bldEnabled");
+    dojo.removeClass(this.domNode, "bldlackResConvert");
+    const craft = this.model.craft;
+    if (craft.value > 0) {
+      if (craft.isLimitedAmt) {
+        dojo.addClass(this.domNode, "bldlackResConvert");
+      } else {
+        dojo.addClass(this.domNode, "bldEnabled");
+      }
+    }
+  }
+
+  renderLinks() {
+    if (this.model.unassignCraftLinks) {
+      this.unassignCraftLinks = this.addLinkList(this.model.unassignCraftLinks);
+    }
+    if (this.model.assignCraftLinks) {
+      this.assignCraftLinks = this.addLinkList(this.model.assignCraftLinks);
+    }
+  }
+}
+
+registerClass("com.nuclearunicorn.game.ui.CraftButton", CraftButton);
 
 dojo.declare(
   "com.nuclearunicorn.game.ui.CraftButton",

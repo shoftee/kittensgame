@@ -1,41 +1,40 @@
 // Unit tests for classes.ui.ReservesPanel.
 import { classes, com } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoClasses,
-  stubDojoPartial,
-  stubDojoStyle,
-  stubDojoDestroy,
-} from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 describe("classes.ui.ReservesPanel", () => {
-  let restoreDojoCreate;
-  let restoreDojoClasses;
-  let restoreDojoPartial;
-  let restoreDojoStyle;
-  let restoreDojoDestroy;
+  let restoreDojo;
   let game;
   let panel;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoClasses = stubDojoClasses();
-    restoreDojoPartial = stubDojoPartial();
-    restoreDojoStyle = stubDojoStyle();
-    restoreDojoDestroy = stubDojoDestroy();
+    restoreDojo = installDojoStubs(
+      "create",
+      "classes",
+      "partial",
+      "style",
+      "destroy",
+    );
 
-    game = createFakeGame();
+    game = createFakeGame({
+      challenges: {
+        reserves: {
+          reserveResources: {},
+          reserveKittens: [],
+          reserveCryochambers: 0,
+          reservesExist: jest.fn(() => false),
+          addReserves: jest.fn(),
+        },
+        anyChallengeActive: jest.fn(() => false),
+      },
+    });
     panel = new classes.ui.ReservesPanel();
     panel.game = game;
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoClasses();
-    restoreDojoPartial();
-    restoreDojoStyle();
-    restoreDojoDestroy();
+    restoreDojo();
   });
 
   test("is registered under its dotted path", () => {
@@ -315,40 +314,3 @@ describe("classes.ui.ReservesPanel", () => {
     });
   });
 });
-
-function createFakeGame() {
-  return {
-    challenges: {
-      reserves: {
-        reserveResources: {},
-        reserveKittens: [],
-        reserveCryochambers: 0,
-        reservesExist: jest.fn(() => false),
-        addReserves: jest.fn(),
-      },
-      anyChallengeActive: jest.fn(() => false),
-    },
-    ironWill: false,
-    prestige: {
-      getPerk: jest.fn(() => ({ researched: false })),
-    },
-    resPool: {
-      resources: [],
-      hasRes: jest.fn(() => true),
-    },
-    getDisplayValueExt: jest.fn((val) => String(val)),
-    religion: {
-      getPact: jest.fn(() => ({ val: false })),
-    },
-    getFeatureFlag: jest.fn(() => false),
-    rand: jest.fn(() => 0),
-    opts: { highlightUnavailable: false },
-    village: {
-      getStyledName: jest.fn((k) => k.name),
-    },
-    ui: {
-      render: jest.fn(),
-    },
-    msg: jest.fn(),
-  };
-}

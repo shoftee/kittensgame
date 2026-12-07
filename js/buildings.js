@@ -3829,376 +3829,330 @@ dojo.declare(
     },
   },
 );
+class BuildingBtnModernController
+  extends com.nuclearunicorn.game.ui.BuildingStackableBtnController
+{
+  getMetadata(model) {
+    model.metaAccessor = this.game.bld.getBuildingExt(model.options.building);
 
-dojo.declare(
-  "classes.ui.btn.BuildingBtnModernController",
-  com.nuclearunicorn.game.ui.BuildingStackableBtnController,
-  {
-    getMetadata: function (model) {
-      model.metaAccessor = this.game.bld.getBuildingExt(model.options.building);
+    if (!model.metaAccessor) {
+      console.warn(
+        "Unable to get building metadata, invalid id or options:",
+        model.options.building,
+      );
+      return null;
+    }
 
-      if (!model.metaAccessor) {
-        console.warn(
-          "Unable to get building metadata, invalid id or options:",
-          model.options.building,
+    //let's not mess with meta accessor, it is a pain to deal with it
+    const meta = model.metaAccessor.getMeta(),
+      bld = this.game.bld.get(model.options.building);
+
+    meta.unlockable = bld.unlockable;
+    meta.unlocked = bld.unlocked;
+
+    meta.on = bld.on;
+    meta.val = bld.val || bld.on;
+
+    //TODO: this becomes problematic
+
+    return meta;
+  }
+
+  getName(model) {
+    const meta = model.metadata;
+    if (meta.name == "magneto") {
+      const phantoms = meta.getPhantomMagnetos(meta, this.game);
+      if (phantoms) {
+        return (
+          meta.label + " (" + meta.on + "+" + phantoms + "/" + meta.val + ")"
         );
-        return null;
       }
+    }
 
-      //let's not mess with meta accessor, it is a pain to deal with it
-      var meta = model.metaAccessor.getMeta(),
-        bld = this.game.bld.get(model.options.building);
+    let name = super.getName(model);
 
-      meta.unlockable = bld.unlockable;
-      meta.unlocked = bld.unlocked;
+    const sim = this.game.village.sim;
+    if (meta.name == "hut" && sim.nextKittenProgress && sim.maxKittens <= 10) {
+      name += " [" + (sim.nextKittenProgress * 100).toFixed() + "%]";
+    }
+    if (meta.almostLimited) {
+      name = "* " + name + " *";
+    }
+    return name;
+  }
 
-      meta.on = bld.on;
-      meta.val = bld.val || bld.on;
+  getPrices(model) {
+    const prices = this.game.bld.getPricesWithAccessor(model.metaAccessor);
+    return prices;
+  }
 
-      //TODO: this becomes problematic
+  hasSellLink(model) {
+    return !this.game.opts.hideSell;
+  }
 
-      return meta;
-    },
+  build(model, opts) {
+    const counter = super.build(model, opts);
+    if (!counter) {
+      return; //Skip stats & undo if nothing was built
+    }
 
-    getName: function (model) {
-      var meta = model.metadata;
-      if (meta.name == "magneto") {
-        var phantoms = meta.getPhantomMagnetos(meta, this.game);
-        if (phantoms) {
-          return (
-            meta.label + " (" + meta.on + "+" + phantoms + "/" + meta.val + ")"
-          );
-        }
-      }
-
-      var name = this.inherited("getName", arguments);
-
-      var sim = this.game.village.sim;
-      if (
-        meta.name == "hut" &&
-        sim.nextKittenProgress &&
-        sim.maxKittens <= 10
-      ) {
-        name += " [" + (sim.nextKittenProgress * 100).toFixed() + "%]";
-      }
-      if (meta.almostLimited) {
-        name = "* " + name + " *";
-      }
-      return name;
-    },
-
-    getPrices: function (model) {
-      var prices = this.game.bld.getPricesWithAccessor(model.metaAccessor);
-      return prices;
-    },
-
-    hasSellLink: function (model) {
-      return !this.game.opts.hideSell;
-    },
-
-    build: function (model, opts) {
-      var counter = this.inherited("build", arguments);
-      if (!counter) {
-        return; //Skip stats & undo if nothing was built
-      }
-
-      //update stats
-      this.game.stats.getStat("buildingsConstructed").val += counter;
-      this.game.telemetry.logEvent("building", {
-        name: model.options.building,
+    //update stats
+    this.game.stats.getStat("buildingsConstructed").val += counter;
+    this.game.telemetry.logEvent("building", {
+      name: model.options.building,
+      val: counter,
+    });
+    const undo = this.game.registerUndoChange();
+    undo.addEvent(
+      this.game.bld.id,
+      {
+        action: "build",
+        metaId: model.options.building,
         val: counter,
-      });
-      var undo = this.game.registerUndoChange();
+      },
+      $I("ui.undo.bld.build", [counter, model.metadata.label]),
+    );
+  }
+
+  sell(event, model) {
+    const amtSold = super.sell(event, model);
+
+    if (amtSold > 0) {
+      const undo = this.game.registerUndoChange();
       undo.addEvent(
         this.game.bld.id,
         {
-          action: "build",
-          metaId: model.options.building,
-          val: counter,
+          action: "sell",
+          metaId: model.metadata.name,
+          val: amtSold,
         },
-        $I("ui.undo.bld.build", [counter, model.metadata.label]),
+        $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
       );
-    },
+    }
+  }
 
-    sell: function (event, model) {
-      var amtSold = this.inherited("sell", arguments);
+  decrementValue(model) {
+    super.decrementValue(model);
+    model.metaAccessor.set("val", model.metadata.val);
+    model.metaAccessor.set("on", model.metadata.on);
+  }
 
-      if (amtSold > 0) {
-        var undo = this.game.registerUndoChange();
-        undo.addEvent(
-          this.game.bld.id,
-          {
-            action: "sell",
-            metaId: model.metadata.name,
-            val: amtSold,
-          },
-          $I("ui.undo.bld.sell", [amtSold, model.metadata.label]),
-        );
-      }
-    },
+  incrementValue(model) {
+    super.incrementValue(model);
+    model.metaAccessor.set("val", model.metadata.val);
+    model.metaAccessor.set("on", model.metadata.on);
+  }
+}
 
-    decrementValue: function (model) {
-      this.inherited(arguments);
-      model.metaAccessor.set("val", model.metadata.val);
-      model.metaAccessor.set("on", model.metadata.on);
-    },
-
-    incrementValue: function (model) {
-      this.inherited(arguments);
-      model.metaAccessor.set("val", model.metadata.val);
-      model.metaAccessor.set("on", model.metadata.on);
-    },
-  },
+registerClass(
+  "classes.ui.btn.BuildingBtnModernController",
+  BuildingBtnModernController,
 );
 
 //-------------------    special stagable bld exclusive button ------------------------------------------------
 
-dojo.declare(
-  "classes.ui.btn.StagingBldBtnController",
-  classes.ui.btn.BuildingBtnModernController,
-  {
-    stageLinks: null,
-
-    constructor: function () {},
-
-    fetchModel: function (options) {
-      var model = this.inherited("fetchModel", arguments);
-      model.stageLinks = this.getStageLinks(model);
-      if (
-        typeof model.metadata.isAutomationEnabled == "boolean" ||
-        (model.metadata.stages &&
-          typeof model.metaAccessor.meta.isAutomationEnabled == "boolean") //stage hack
-      ) {
-        var isEnabled = model.metaAccessor.meta.isAutomationEnabled;
-        var self = this;
-        model.toggleAutomationLink = {
-          title: isEnabled ? "A" : "*",
-          tooltip: isEnabled ? $I("btn.aon.tooltip") : $I("btn.aoff.tooltip"),
-          //reserved for mobile
-          //if you remove it one more time I will find where you live
-          enabled: model.metadata.val > 0,
-          cssClass: isEnabled ? "auto-on" : "auto-off",
-          handler: function (btn) {
-            self.handleToggleAutomationLinkClick(model);
-          },
-        };
-      }
-
-      return model;
-    },
-
-    /**
-     * Checks to see if the next higher stage for this building is unlocked.
-     * If we are at the highest stage already, returns false.
-     */
-    getIsNextStageUnlocked: function (model) {
-      return (
-        model.metadata.stage < model.metadata.stages.length - 1 &&
-        model.metadata.stages[model.metadata.stage + 1].stageUnlocked
-      );
-    },
-
-    getEffects: function (model) {
-      var effects = model.metadata.effects;
-      var currentStage = model.metadata.stages[model.metadata.stage];
-      if (currentStage && currentStage.effects) {
-        effects = currentStage.effects;
-      }
-      return effects;
-    },
-
-    getTotalEffects: function (model) {
-      return this.getMetadataRaw(model).totalEffectsCached;
-    },
-
-    getStageLinks: function (model) {
-      var self = this;
-      var stageLinks = [];
-      var stages = model.metadata.stages;
-      var stage = model.metadata.stage || 0;
-
-      var downgradeHandler = function () {
-        self.downgrade(model);
+class StagingBldBtnController
+  extends classes.ui.btn.BuildingBtnModernController
+{
+  fetchModel(options) {
+    const model = super.fetchModel(options);
+    model.stageLinks = this.getStageLinks(model);
+    if (
+      typeof model.metadata.isAutomationEnabled == "boolean" ||
+      (model.metadata.stages &&
+        typeof model.metaAccessor.meta.isAutomationEnabled == "boolean") //stage hack
+    ) {
+      const isEnabled = model.metaAccessor.meta.isAutomationEnabled;
+      model.toggleAutomationLink = {
+        title: isEnabled ? "A" : "*",
+        tooltip: isEnabled ? $I("btn.aon.tooltip") : $I("btn.aoff.tooltip"),
+        //reserved for mobile
+        //if you remove it one more time I will find where you live
+        enabled: model.metadata.val > 0,
+        cssClass: isEnabled ? "auto-on" : "auto-off",
+        handler: () => {
+          this.handleToggleAutomationLinkClick(model);
+        },
       };
-      var upgradeHandler = function () {
-        self.upgrade(model);
-      };
-      for (var i = 1; i < stages.length; i++) {
-        if (i <= stage) {
-          //downgrade
-          if (!this.game.opts.hideDowngrade) {
-            stageLinks.push({
-              title: "v",
-              handler: downgradeHandler,
-              enabled: true,
-            });
-          }
-        } else {
-          //upgrade
-          if (!stages[i].stageUnlocked) {
-            continue;
-          }
+    }
+
+    return model;
+  }
+
+  getEffects(model) {
+    let effects = model.metadata.effects;
+    const currentStage = model.metadata.stages[model.metadata.stage];
+    if (currentStage && currentStage.effects) {
+      effects = currentStage.effects;
+    }
+    return effects;
+  }
+
+  getTotalEffects(model) {
+    return this.getMetadataRaw(model).totalEffectsCached;
+  }
+
+  getStageLinks(model) {
+    // TODO(shoftee): this conflates controller and view behavior — it derives
+    // which stages are available (a model concern) while simultaneously
+    // emitting the `^`/`v` link models, complete with click handlers and
+    // enabled flags, that the view renders. Consider splitting the
+    // stage-state derivation from the link-model construction.
+    const stageLinks = [];
+    const stages = model.metadata.stages;
+    const stage = model.metadata.stage || 0;
+
+    const downgradeHandler = () => {
+      this.downgrade(model);
+    };
+    const upgradeHandler = () => {
+      this.upgrade(model);
+    };
+    for (let i = 1; i < stages.length; i++) {
+      if (i <= stage) {
+        //downgrade
+        if (!this.game.opts.hideDowngrade) {
           stageLinks.push({
-            title: "^",
-            handler: upgradeHandler,
+            title: "v",
+            handler: downgradeHandler,
             enabled: true,
           });
-        } //if
-      }
-
-      return stageLinks;
-    },
-
-    getName: function (model) {
-      var formattedName = this.inherited(arguments);
-      if (this.getIsNextStageUnlocked(model)) {
-        formattedName = $I("common.upgrade.available") + formattedName;
-      }
-      return formattedName;
-    },
-
-    getDescription: function (model) {
-      var description = model.metadata.stages
-        ? model.metaAccessor.meta.stages[model.metaAccessor.meta.stage]
-            .description
-        : model.metadata.description;
-      if (typeof description === "undefined") {
-        description = "";
-      }
-      if (this.getIsNextStageUnlocked(model)) {
-        var nextStageLabel =
-          model.metadata.stages[model.metadata.stage + 1].label;
-        description =
-          '<div class="upgrade-available">' +
-          $I("buildings.upgrade.desc.available", [nextStageLabel]) +
-          "</div>" +
-          description;
-      }
-      return description;
-    },
-
-    handleToggleAutomationLinkClick: function (model) {
-      var building = model.metadata;
-      building.isAutomationEnabled = !building.isAutomationEnabled;
-      model.metaAccessor.meta.isAutomationEnabled =
-        building.isAutomationEnabled; //stage hack
-      this.game.upgrade({ buildings: [building.name] });
-    },
-
-    downgrade: function (model) {
-      if (model.metaAccessor.meta.val == 0 || this.game.opts.noConfirm) {
-        this.deltagrade(model, -1);
+        }
       } else {
-        var self = this;
-        var confirmMsg =
-          $I("buildings.downgrade.confirmation.msg") +
-          "\n\n" +
-          $I("buildings.deltagrade.refund.msg", [
-            this.game.toDisplayPercentage(model.refundPercentage) + "%",
-          ]);
-        this.game.ui.confirm("", confirmMsg, function () {
-          self.deltagrade.apply(self, [model, -1]);
+        //upgrade
+        if (!stages[i].stageUnlocked) {
+          continue;
+        }
+        stageLinks.push({
+          title: "^",
+          handler: upgradeHandler,
+          enabled: true,
         });
-      }
-    },
+      } //if
+    }
 
-    upgrade: function (model) {
-      if (model.metaAccessor.meta.val == 0 || this.game.opts.noConfirm) {
-        this.deltagrade(model, +1);
-      } else {
-        var self = this;
-        var confirmMsg =
-          $I("buildings.upgrade.confirmation.msg") +
-          "\n\n" +
-          $I("buildings.deltagrade.refund.msg", [
-            this.game.toDisplayPercentage(model.refundPercentage) + "%",
-          ]);
-        this.game.ui.confirm("", confirmMsg, function () {
-          self.deltagrade.apply(self, [model, +1]);
-        });
-      }
-    },
+    return stageLinks;
+  }
 
-    /**
-     * Upgrade or downgrade building
-     * @param {*} model
-     * @param {*} delta
-     */
-    deltagrade: function (model, delta) {
-      var metadataRaw = this.getMetadataRaw(model);
-      var undo = this.game.registerUndoChange();
-      var labelBefore = metadataRaw.stages[metadataRaw.stage].label;
-      var labelAfter =
-        metadataRaw.stages[Math.max(0, metadataRaw.stage + delta)].label;
+  getDescription(model) {
+    if (model.metadata.stages) {
+      const description =
+        model.metaAccessor.meta.stages[model.metaAccessor.meta.stage]
+          .description;
+      return typeof description != "undefined" ? description : "";
+    }
+    const description = model.metadata.description;
+    return typeof description != "undefined" ? description : "";
+  }
+
+  handleToggleAutomationLinkClick(model) {
+    const building = model.metadata;
+    building.isAutomationEnabled = !building.isAutomationEnabled;
+    model.metaAccessor.meta.isAutomationEnabled = building.isAutomationEnabled; //stage hack
+    this.game.upgrade({ buildings: [building.name] });
+  }
+
+  downgrade(model) {
+    if (this.game.opts.noConfirm) {
+      this.deltagrade(model, -1);
+    } else {
+      this.game.ui.confirm("", $I("buildings.downgrade.confirmation.msg"), () =>
+        this.deltagrade(model, -1),
+      );
+    }
+  }
+
+  upgrade(model) {
+    if (this.game.opts.noConfirm) {
+      this.deltagrade(model, +1);
+    } else {
+      this.game.ui.confirm("", $I("buildings.upgrade.confirmation.msg"), () =>
+        this.deltagrade(model, +1),
+      );
+    }
+  }
+
+  /**
+   * Upgrade or downgrade building
+   * @param {*} model
+   * @param {*} delta
+   */
+  deltagrade(model, delta) {
+    const metadataRaw = this.getMetadataRaw(model);
+    const undo = this.game.registerUndoChange();
+    const labelBefore = metadataRaw.stages[metadataRaw.stage].label;
+    const labelAfter =
+      metadataRaw.stages[Math.max(0, metadataRaw.stage + delta)].label;
+    undo.addEvent(
+      this.game.bld.id,
+      {
+        action: "deltagrade",
+        metaId: model.options.building,
+        val: delta,
+      },
+      delta > 0
+        ? $I("ui.undo.bld.upgrade", [labelBefore, labelAfter])
+        : $I("ui.undo.bld.downgrade", [labelBefore, labelAfter]),
+    );
+
+    if (metadataRaw.val > 0) {
+      //Sell until 0 are left (to refund to the player)
       undo.addEvent(
         this.game.bld.id,
         {
-          action: "deltagrade",
+          //The order of these undo events matters A LOT
+          action: "sell",
           metaId: model.options.building,
-          val: delta,
+          val: metadataRaw.val,
         },
-        delta > 0
-          ? $I("ui.undo.bld.upgrade", [labelBefore, labelAfter])
-          : $I("ui.undo.bld.downgrade", [labelBefore, labelAfter]),
+        $I("ui.undo.bld.sell", [metadataRaw.val, labelBefore]),
       );
+      this.sellInternal(model, 0, false /*requireSellLink*/);
+    }
+    if (metadataRaw.stage) {
+      metadataRaw.stage = Math.max(0, metadataRaw.stage + delta);
+    } else {
+      metadataRaw.stage = Math.max(0, delta);
+    }
 
-      if (metadataRaw.val > 0) {
-        //Sell until 0 are left (to refund to the player)
-        undo.addEvent(
-          this.game.bld.id,
-          {
-            //The order of these undo events matters A LOT
-            action: "sell",
-            metaId: model.options.building,
-            val: metadataRaw.val,
-          },
-          $I("ui.undo.bld.sell", [metadataRaw.val, labelBefore]),
-        );
-        this.sellInternal(model, 0, false /*requireSellLink*/);
-      }
-      if (metadataRaw.stage) {
-        metadataRaw.stage = Math.max(0, metadataRaw.stage + delta);
-      } else {
-        metadataRaw.stage = Math.max(0, delta);
-      }
+    metadataRaw.val = 0; //TODO: fix by using separate value flags
+    metadataRaw.on = 0;
+    if (metadataRaw.calculateEffects) {
+      metadataRaw.calculateEffects(metadataRaw, this.game);
+    }
+    this.game.time.queue.onDeltagrade(model.options.building);
 
-      metadataRaw.val = 0; //TODO: fix by using separate value flags
-      metadataRaw.on = 0;
-      if (metadataRaw.calculateEffects) {
-        metadataRaw.calculateEffects(metadataRaw, this.game);
-      }
-      this.game.time.queue.onDeltagrade(model.options.building);
+    this.game.upgrade(metadataRaw.upgrades);
+    this.game.render();
+  }
 
-      this.game.upgrade(metadataRaw.upgrades);
-      this.game.render();
-    },
+  getMetadataRaw(model) {
+    return this.game.bld.get(model.metadata.name);
+  }
+}
 
-    getMetadataRaw: function (model) {
-      return this.game.bld.get(model.metadata.name);
-    },
-  },
+registerClass(
+  "classes.ui.btn.StagingBldBtnController",
+  StagingBldBtnController,
 );
 
-dojo.declare(
-  "classes.ui.btn.StagingBldBtn",
-  com.nuclearunicorn.game.ui.BuildingStackableBtn,
-  {
-    stageLinks: null,
+class StagingBldBtn extends com.nuclearunicorn.game.ui.BuildingStackableBtn {
+  constructor(opts, game) {
+    super(opts, game);
+    this.stageLinks = [];
+  }
 
-    constructor: function () {
-      this.stageLinks = [];
-    },
+  renderLinks() {
+    super.renderLinks();
 
-    renderLinks: function () {
-      this.inherited(arguments);
+    for (let i = 0; i < this.model.stageLinks.length; i++) {
+      const linkModel = this.model.stageLinks[i];
+      this.stageLinks.push(this.addLink(linkModel));
+    }
+  }
+}
 
-      for (var i = 0; i < this.model.stageLinks.length; i++) {
-        var linkModel = this.model.stageLinks[i];
-        this.stageLinks.push(this.addLink(linkModel));
-      }
-    },
-  },
-);
+registerClass("classes.ui.btn.StagingBldBtn", StagingBldBtn);
 
 dojo.declare(
   "com.nuclearunicorn.game.ui.tab.BuildingsModern",

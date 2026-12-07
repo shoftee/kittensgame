@@ -1,49 +1,56 @@
 // Unit tests for classes.ui.ChallengeBtnController.
 import { classes, com } from "../helpers/namespaces";
-import {
-  expectRegistered,
-  stubDojoCreate,
-  stubDojoClasses,
-} from "../helpers/dojo";
+import { createFakeGame } from "../helpers/fake-game";
+import { expectRegistered, installDojoStubs } from "../helpers/dojo";
 
 describe("classes.ui.ChallengeBtnController", () => {
-  let restoreDojoCreate;
-  let restoreDojoClasses;
+  let restoreDojo;
   let game;
   let controller;
 
   beforeEach(() => {
-    restoreDojoCreate = stubDojoCreate();
-    restoreDojoClasses = stubDojoClasses();
+    restoreDojo = installDojoStubs("create", "classes");
 
-    game = createFakeGame();
+    game = createFakeGame({
+      challenges: {
+        getChallenge: jest.fn(() => ({
+          name: "test",
+          label: "Test",
+          effectDesc: "Desc",
+        })),
+        applyPending: jest.fn(),
+        active: null,
+      },
+      bld: { get: jest.fn(() => ({ val: 0 })) },
+      getEffectDisplayParams: jest.fn(),
+      opts: {},
+    });
     controller = new classes.ui.ChallengeBtnController(game);
   });
 
   afterEach(() => {
-    restoreDojoCreate();
-    restoreDojoClasses();
+    restoreDojo();
   });
 
-  test("is registered under its dotted path", () => {
+  it("is registered under its dotted path", () => {
     expectRegistered("classes.ui.ChallengeBtnController");
   });
 
-  test("inherits from BuildingBtnController", () => {
+  it("inherits from BuildingBtnController", () => {
     expect(controller).toBeInstanceOf(
       com.nuclearunicorn.game.ui.BuildingBtnController,
     );
   });
 
   describe("initModel", () => {
-    test("sets multiplyEffects to true", () => {
+    it("sets multiplyEffects to true", () => {
       const model = controller.initModel({});
       expect(model.multiplyEffects).toBe(true);
     });
   });
 
   describe("getMetadata", () => {
-    test("returns challenge metadata from game.challenges.getChallenge", () => {
+    it("returns challenge metadata from game.challenges.getChallenge", () => {
       const challengeMeta = { name: "testChallenge", label: "Test" };
       game.challenges.getChallenge.mockReturnValue(challengeMeta);
 
@@ -56,7 +63,7 @@ describe("classes.ui.ChallengeBtnController", () => {
       );
     });
 
-    test("caches metadata on model.metaCached", () => {
+    it("caches metadata on model.metaCached", () => {
       const challengeMeta = { name: "testChallenge", label: "Test" };
       game.challenges.getChallenge.mockReturnValue(challengeMeta);
 
@@ -71,7 +78,7 @@ describe("classes.ui.ChallengeBtnController", () => {
   });
 
   describe("getDescription", () => {
-    test("returns special ironWill description when challenge is ironWill", () => {
+    it("returns special ironWill description when challenge is ironWill", () => {
       const model = {
         metadata: { name: "ironWill", effectDesc: "Iron Will Effect" },
       };
@@ -82,7 +89,20 @@ describe("classes.ui.ChallengeBtnController", () => {
       expect(desc).toContain("$challendge.btn.desc$");
     });
 
-    test("returns standard description for non-ironWill challenges", () => {
+    it("notes the reset even with a chronosphere in an ironWill game", () => {
+      const model = {
+        metadata: { name: "ironWill", effectDesc: "Iron Will Effect" },
+      };
+      game.bld.get.mockReturnValue({ val: 1 });
+
+      const desc = controller.getDescription(model);
+
+      expect(desc).toContain(
+        "$challendge.btn.chronosphere.with.ironWill.desc$",
+      );
+    });
+
+    it("returns standard description for non-ironWill challenges", () => {
       const model = {
         metadata: { name: "notIronWill", effectDesc: "Normal Effect" },
       };
@@ -94,7 +114,7 @@ describe("classes.ui.ChallengeBtnController", () => {
   });
 
   describe("getName", () => {
-    test("returns current label when challenge is active", () => {
+    it("returns current label when challenge is active", () => {
       const model = {
         metadata: {
           name: "testChallenge",
@@ -111,7 +131,7 @@ describe("classes.ui.ChallengeBtnController", () => {
       expect(name).toContain("$challendge.btn.name.current$");
     });
 
-    test("returns complete label when challenge is researched", () => {
+    it("returns complete label when challenge is researched", () => {
       const model = {
         metadata: {
           name: "testChallenge",
@@ -128,7 +148,7 @@ describe("classes.ui.ChallengeBtnController", () => {
       expect(name).toContain("$challendge.btn.name.complete$");
     });
 
-    test("includes pending indicator when challenge is pending", () => {
+    it("includes pending indicator when challenge is pending", () => {
       const model = {
         metadata: {
           name: "testChallenge",
@@ -145,7 +165,7 @@ describe("classes.ui.ChallengeBtnController", () => {
       expect(name).toContain("$challendge.pending$");
     });
 
-    test("includes on count when challenge has completions", () => {
+    it("includes on count when challenge has completions", () => {
       const model = {
         metadata: {
           name: "testChallenge",
@@ -164,7 +184,7 @@ describe("classes.ui.ChallengeBtnController", () => {
   });
 
   describe("getPrices", () => {
-    test("returns deep copy of challenge prices", () => {
+    it("returns deep copy of challenge prices", () => {
       const model = {
         metadata: {
           prices: [{ name: "catnip", val: 100 }],
@@ -179,7 +199,7 @@ describe("classes.ui.ChallengeBtnController", () => {
   });
 
   describe("buyItem", () => {
-    test("toggles pending and returns success", () => {
+    it("toggles pending and returns success", () => {
       const model = { metadata: { pending: false } };
       const event = {};
 
@@ -192,7 +212,7 @@ describe("classes.ui.ChallengeBtnController", () => {
   });
 
   describe("togglePending", () => {
-    test("applies pending for ironWill", () => {
+    it("applies pending for ironWill", () => {
       const model = { metadata: { name: "ironWill" } };
 
       controller.togglePending(model);
@@ -200,7 +220,7 @@ describe("classes.ui.ChallengeBtnController", () => {
       expect(game.challenges.applyPending).toHaveBeenCalledWith(true);
     });
 
-    test("toggles pending flag for other challenges", () => {
+    it("toggles pending flag for other challenges", () => {
       const model = { metadata: { name: "notIronWill", pending: false } };
 
       controller.togglePending(model);
@@ -214,7 +234,7 @@ describe("classes.ui.ChallengeBtnController", () => {
   });
 
   describe("updateVisible", () => {
-    test("sets visible to true when challenge is unlocked", () => {
+    it("sets visible to true when challenge is unlocked", () => {
       const model = { metadata: { unlocked: true } };
 
       controller.updateVisible(model);
@@ -222,7 +242,7 @@ describe("classes.ui.ChallengeBtnController", () => {
       expect(model.visible).toBe(true);
     });
 
-    test("sets visible to false when challenge is locked", () => {
+    it("sets visible to false when challenge is locked", () => {
       const model = { metadata: { unlocked: false } };
 
       controller.updateVisible(model);
@@ -232,7 +252,7 @@ describe("classes.ui.ChallengeBtnController", () => {
   });
 
   describe("updateEnabled", () => {
-    test("always sets enabled to true", () => {
+    it("always sets enabled to true", () => {
       const model = {};
 
       controller.updateEnabled(model);
@@ -241,25 +261,3 @@ describe("classes.ui.ChallengeBtnController", () => {
     });
   });
 });
-
-function createFakeGame() {
-  return {
-    challenges: {
-      getChallenge: jest.fn(() => ({
-        name: "test",
-        label: "Test",
-        effectDesc: "Desc",
-      })),
-      applyPending: jest.fn(),
-      active: null,
-    },
-    bld: {
-      get: jest.fn(() => ({ val: 0 })),
-    },
-    getEffectDisplayParams: jest.fn(),
-    opts: {},
-    workshop: {
-      get: jest.fn(),
-    },
-  };
-}
