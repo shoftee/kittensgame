@@ -2455,10 +2455,7 @@ class GamePage {
     this.math = new com.nuclearunicorn.game.Math();
 
     this.resPool = new classes.managers.ResourceManager(this);
-    this.calendar = new com.nuclearunicorn.game.Calendar(
-      this,
-      document.getElementById("calendarDiv"),
-    );
+    this.calendar = new com.nuclearunicorn.game.Calendar(this);
 
     this.village = new classes.managers.VillageManager(this);
     this.resPool.setVillage(this.village);

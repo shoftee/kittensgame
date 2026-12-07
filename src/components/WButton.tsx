@@ -3,46 +3,38 @@ import * as React from "react";
 
 import WTooltipContent from "./WTooltipContent";
 
-interface WButtonProps {
-  options: ButtonOptions;
-  controller: com.nuclearunicorn.game.ui.ButtonController;
-  forceUpdate: () => void;
-  /**
-   * In-button links (the classic renderLinks contract): link models derived
-   * from the fetched model, rendered floated right of the title. Clicks run
-   * the link's handler through the same animate/guard flow as the button.
-   */
-  links?: (model: ButtonModel<ButtonOptions>) => ButtonLinkModel[];
+interface WButtonProps<O extends ButtonOptions> {
+  model: ButtonModel<O>;
+  onAction: (event: Event) => void;
+  tooltip?: () => TooltipPayload;
+  links?: ButtonLinkModel[];
+  className?: string;
 }
 
-const WButton: React.FC<WButtonProps> = ({
-  options,
-  controller,
-  forceUpdate,
+const WButton = <O extends ButtonOptions = ButtonOptions>({
+  model,
+  onAction,
+  tooltip,
   links,
-}) => {
+  className,
+}: WButtonProps<O>) => {
   const domNodeRef = React.useRef<HTMLDivElement>(null);
-  const model = controller.fetchModel(options);
+  const [clicked, setClicked] = React.useState(false);
 
   const animate = () => {
-    if (!domNodeRef.current) {
-      return;
-    }
-    const btnNode = jQuery(domNodeRef.current);
-    btnNode.animate({ opacity: 0.5 }, 70, () => {
-      btnNode.animate({ opacity: 1.0 }, 70);
-    });
+    setClicked(true);
   };
 
-  const onClick = (event: Event) => {
-    if (game.isReadOnly()) {
+  const onAnimateEnd = () => {
+    setClicked(false);
+  };
+
+  const activate = (event: Event) => {
+    if (game.isReadOnly() || !model.enabled) {
       return;
     }
     animate();
-    const result = controller.buyItem(model, event);
-    if (result.itemBought) {
-      forceUpdate();
-    }
+    onAction(event);
   };
 
   return (
@@ -56,16 +48,29 @@ const WButton: React.FC<WButtonProps> = ({
         "modern",
         !model.enabled && "disabled",
         model.resourceIsLimited && "limited",
+        clicked && "clicked",
+        className,
       )}
       style={{
         position: "relative",
         display: model.visible ? "block" : "none",
         ...(model.twoRow && { margin: "0 auto" }),
       }}
-      onClick={(event) => onClick(event.nativeEvent)}
+      onAnimationEnd={onAnimateEnd}
+      onClick={(event) => activate(event.nativeEvent)}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
-          onClick(event.nativeEvent);
+          activate(event.nativeEvent);
+        }
+      }}
+      onMouseEnter={() => {
+        if (model.hasResourceHover && domNodeRef.current) {
+          game.setSelectedObject(model, domNodeRef.current);
+        }
+      }}
+      onMouseLeave={() => {
+        if (model.hasResourceHover) {
+          game.clearSelectedObject();
         }
       }}
     >
@@ -74,37 +79,17 @@ const WButton: React.FC<WButtonProps> = ({
           className="btnTitle"
           dangerouslySetInnerHTML={{ __html: model.name }}
         />
-        {(links?.(model) ?? [])
+        {(links ?? [])
           .filter((link) => link.visible !== false)
           .map((link, i) => (
-            <a
-              key={i}
-              href="#"
-              className={clsx(link.title.length > 4 && "small", link.cssClass)}
-              style={{
-                paddingLeft: "2px",
-                float: "right",
-                cursor: "pointer",
-              }}
-              title={link.tooltip}
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                if (game.isReadOnly()) {
-                  return;
-                }
-                animate();
-                link.handler(event.nativeEvent);
-                forceUpdate();
-              }}
-            >
-              {link.title}
-            </a>
+            <WButtonLink key={i} link={link} animate={animate} />
           ))}
       </div>
-      <WTooltipContent target={domNodeRef} left={300}>
-        {() => ButtonModernHelper.getTooltipHTML(controller, model)}
-      </WTooltipContent>
+      {tooltip && (
+        <WTooltipContent target={domNodeRef} left={300}>
+          {() => tooltip()}
+        </WTooltipContent>
+      )}
     </div>
   );
 };
@@ -114,6 +99,37 @@ declare global {
     WButton: typeof WButton;
   }
 }
+
+interface WButtonLinkProps {
+  link: ButtonLinkModel;
+  animate: () => void;
+}
+
+const WButtonLink: React.FC<WButtonLinkProps> = ({ link, animate }) => {
+  return (
+    <a
+      href="#"
+      className={clsx(link.title.length > 4 && "small", link.cssClass)}
+      style={{
+        paddingLeft: "2px",
+        float: "right",
+        cursor: "pointer",
+      }}
+      title={link.tooltip}
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (game.isReadOnly()) {
+          return;
+        }
+        animate();
+        link.handler(event.nativeEvent);
+      }}
+    >
+      {link.title}
+    </a>
+  );
+};
 
 window.WButton = WButton;
 

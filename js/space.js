@@ -1779,7 +1779,7 @@ dojo.declare(
                 cycle.name == planet.name ||
                 (planet.name == "moon" && cycle.name == "redmoon")
               ) {
-                planetTitle += cycle.glyph + " ";
+                planetTitle += cycle.uglyph + " ";
               }
             });
             planetTitle += planet.label;

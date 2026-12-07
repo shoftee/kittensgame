@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import React from "react";
 
 import WTooltipContent from "./WTooltipContent";
@@ -11,21 +12,17 @@ import WTooltipContent from "./WTooltipContent";
 const WActionButton: React.FC<{
   name: string;
   description: string;
-  visible: boolean;
+  visible?: boolean;
   onClick: () => void;
-}> = ({ name, description, visible, onClick }) => {
+}> = ({ name, description, visible = true, onClick }) => {
   const domNodeRef = React.useRef<HTMLDivElement>(null);
+  const [clicked, setClicked] = React.useState(false);
 
   const onAction = () => {
     if (game.isReadOnly()) {
       return;
     }
-    if (domNodeRef.current) {
-      const btnNode = jQuery(domNodeRef.current);
-      btnNode.animate({ opacity: 0.5 }, 70, () => {
-        btnNode.animate({ opacity: 1.0 }, 70);
-      });
-    }
+    setClicked(true);
     onClick();
   };
 
@@ -34,8 +31,9 @@ const WActionButton: React.FC<{
       ref={domNodeRef}
       tabIndex={0}
       aria-description={description}
-      className="btn nosel modern"
+      className={clsx("btn", "nosel", "modern", clicked && "clicked")}
       style={{ position: "relative", display: visible ? "block" : "none" }}
+      onAnimationEnd={() => setClicked(false)}
       onClick={onAction}
       onKeyDown={(event) => {
         if (event.key === "Enter") {

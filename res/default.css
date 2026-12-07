@@ -528,6 +528,20 @@ td.resLimitWarn,
   width: 264px;
 }
 
+.btn.modern.clicked {
+  animation: btn-click-pulse 140ms ease-in-out;
+}
+
+@keyframes btn-click-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
 .btn.modern:hover {
   border-color: #777;
   background: #f9f9f9;
@@ -570,6 +584,31 @@ td.resLimitWarn,
 .button_tooltip .noRes,
 .limited {
   color: #ff3030;
+}
+
+.cycle-title {
+  text-align: center;
+  clear: both;
+}
+
+.cycle-title.with-effects {
+  border-bottom: 1px solid gray;
+  padding-bottom: 4px;
+}
+
+.cycle-effects-title {
+  text-align: center;
+  padding-top: 4px;
+}
+
+.cycle-effect-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+}
+
+.cycle-effect-mod {
+  padding-left: 6px;
 }
 
 .tabInner {
@@ -965,6 +1004,28 @@ h1 {
 
 #calendarDiv {
   white-space: nowrap;
+}
+
+#calendarSign,
+#calendarDiv {
+  cursor: pointer;
+}
+
+/* Cycle sign colors, one per cycle year (WCalendar applies cycle-year-<calendar.cycleYear>). */
+#calendarSign.cycle-year-0 {
+  color: #a00000;
+}
+#calendarSign.cycle-year-1 {
+  color: #dba901;
+}
+#calendarSign.cycle-year-2 {
+  color: #14cd61;
+}
+#calendarSign.cycle-year-3 {
+  color: #01a9db;
+}
+#calendarSign.cycle-year-4 {
+  color: #9a2efe;
 }
 
 .right-tab-header {
@@ -2548,4 +2609,90 @@ body.preview-mode #queueViewport {
 /* sub-buttons are sunk in a hidden node, so titles get their full size back */
 body.preview-mode .btn.small-text span {
   font-size: 100%;
+}
+
+/* Modern after this point */
+p.m0 {
+  margin: 0;
+}
+
+.temporalFluxContainer {
+  .name::after {
+    content: ": ";
+  }
+
+  .heatReadout .overheat {
+    color: red;
+  }
+}
+
+.progressReadout {
+  & .maximumValue::before {
+    content: " / ";
+  }
+
+  &.time {
+    &::before {
+      content: " (";
+    }
+    &::after {
+      content: ")";
+    }
+  }
+}
+
+.resetInstructions {
+  ul {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .resourceReadout {
+    .name::after {
+      content: ": ";
+    }
+
+    .bonus ul.details {
+      color: gray;
+      display: inline;
+
+      &::before {
+        content: " (";
+      }
+
+      &::after {
+        content: ")";
+      }
+
+      > li {
+        display: inline;
+      }
+
+      > li:not(:first-child) {
+        &::before {
+          content: ", ";
+        }
+      }
+    }
+  }
+}
+
+.timeAccelerationContainer {
+  padding-top: 20px;
+}
+
+.challenges-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.apply-challenges {
+  flex: 1;
+
+  > p {
+    margin-top: 0;
+    margin-bottom: 0.5em;
+  }
 }

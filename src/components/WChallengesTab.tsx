@@ -1,6 +1,10 @@
 import * as React from "react";
 
-import { useButtonController, useUiUpdate } from "./hooks";
+import { usePerMount, useForceUpdate, useUiUpdate } from "./hooks";
+import {
+  ForceUpdateProvider,
+  useContextForceUpdate,
+} from "./ForceUpdateContext";
 import WButton from "./WButton";
 import WPanel from "./WPanel";
 import WActionButton from "./WActionButton";
@@ -11,49 +15,75 @@ interface ChallengeEffectRow {
 }
 
 interface ReserveKittenRow {
-  kitten: ReserveKitten;
+  kitten: GamePop;
   traitLabel: string;
   rank: number;
 }
 
 const MAX_KITTENS_TO_DISPLAY = 30;
 
-const WChallengesPanel: React.FC<{ forceUpdate: () => void }> = ({
-  forceUpdate,
-}) => {
-  const controller = useButtonController(
-    () => new classes.ui.ChallengeBtnController(game),
-  );
-  const numPending = game.challenges.getCountPending();
+interface WChallengeButtonProps {
+  challenge: Challenge;
+  controller: classes.ui.ChallengeBtnController;
+}
 
-  let message = $I("challendge.panel.pending", [numPending]);
-  if (game.bld.get("chronosphere").val > 0) {
-    message += $I("challendge.btn.chronosphere.desc");
-  }
+const WChallengeButton: React.FC<WChallengeButtonProps> = ({
+  challenge,
+  controller,
+}) => {
+  const forceUpdate = useContextForceUpdate();
+  const model = controller.fetchModel({ id: challenge.name });
+  controller.fetchExtendedModel(model);
 
   return (
-    <WPanel manager={game.challenges} title={$I("challendge.panel.label")}>
-      <span
-        style={{
-          display: numPending > 0 ? "inline-block" : "none",
-          marginBottom: "16px",
-        }}
-      >
-        {message}
-      </span>
-      {game.challenges.challenges.map((challenge) => (
-        <WButton
-          key={challenge.name}
-          options={{ id: challenge.name }}
-          controller={controller}
-          forceUpdate={forceUpdate}
-        />
-      ))}
-    </WPanel>
+    <WButton
+      model={model}
+      onAction={(event) => {
+        controller.buyItem(model, event);
+        forceUpdate();
+      }}
+      tooltip={() => ButtonModernHelper.getTooltipHTML(controller, model)}
+    />
   );
 };
 
-function buildApplyPendingButton(forceUpdate: () => void) {
+const WChallengesPanel: React.FC = () => {
+  const forceUpdate = useForceUpdate();
+  const controller = usePerMount(
+    () => new classes.ui.ChallengeBtnController(game),
+  );
+
+  const numPending = game.challenges.getCountPending();
+  const hasChronospheres = game.bld.get("chronosphere").val > 0;
+
+  return (
+    <ForceUpdateProvider forceUpdate={forceUpdate}>
+      <WPanel manager={game.challenges} title={$I("challendge.panel.label")}>
+        <div className="challenges-body">
+          <div className="challenges-buttons">
+            {game.challenges.challenges.map((challenge) => (
+              <WChallengeButton
+                key={challenge.name}
+                challenge={challenge}
+                controller={controller}
+              />
+            ))}
+          </div>
+          <div className="apply-challenges" hidden={numPending === 0}>
+            <p>{$I("challendge.panel.pending", [numPending])}</p>
+            {hasChronospheres && (
+              <p>{$I("challendge.btn.chronosphere.desc")}</p>
+            )}
+            <WApplyPendingButton />
+          </div>
+        </div>
+      </WPanel>
+    </ForceUpdateProvider>
+  );
+};
+
+const WApplyPendingButton: React.FC = () => {
+  const forceUpdate = useContextForceUpdate();
   const numPending = game.challenges.getCountPending();
 
   return (
@@ -67,7 +97,7 @@ function buildApplyPendingButton(forceUpdate: () => void) {
       }}
     />
   );
-}
+};
 
 function getReservedResourceStyle(res: GameResource): React.CSSProperties {
   const style: Record<string, string> = {};
@@ -82,9 +112,7 @@ function getReservedResourceStyle(res: GameResource): React.CSSProperties {
     style.color = res.color;
   }
   if (res.style) {
-    for (const styleKey in res.style) {
-      style[styleKey] = res.style[styleKey];
-    }
+    Object.assign(style, res.style);
   }
   return style as React.CSSProperties;
 }
@@ -361,9 +389,7 @@ const WChallengesTab: React.FC = () => {
 
   return (
     <>
-      <WChallengesPanel forceUpdate={forceUpdate} />
-      <div style={{ marginBottom: "15px" }} />
-      {buildApplyPendingButton(forceUpdate)}
+      <WChallengesPanel />
       <WReservesPanel />
       <div style={{ marginBottom: "15px" }} />
       {buildShowEffectsButton(forceUpdate)}

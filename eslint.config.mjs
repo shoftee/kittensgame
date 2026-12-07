@@ -1,6 +1,7 @@
 // ESLint flat config (ESLint 10 + typescript-eslint). Replaces the classic
 // .eslintrc.json + .eslintignore pair: global ignores, per-tree rule tiers
-// (warn in game code, error in tests/e2e), and TS parsing for src/.
+// (warn in classic game code, error in tests/e2e and TS/src), and TS parsing
+// for src/.
 import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
@@ -80,6 +81,8 @@ export default tseslint.config(
         WStatsTab: "readonly",
         WAchievementsTab: "readonly",
         WChallengesTab: "readonly",
+        WTradeTab: "readonly",
+        WTimeTab: "readonly",
         WButton: "readonly",
         WTabBar: "readonly",
         WApp: "readonly",
@@ -124,6 +127,26 @@ export default tseslint.config(
       "@typescript-eslint/no-require-imports": "off",
       "@typescript-eslint/no-this-alias": "off",
       "no-useless-assignment": "off",
+    },
+  },
+  {
+    files: ["**/*.ts", "**/*.tsx"],
+    rules: {
+      quotes: ["error", "double", { avoidEscape: true }],
+      "no-mixed-spaces-and-tabs": ["error", "smart-tabs"],
+      "@typescript-eslint/no-unused-expressions": "error",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          reportUsedIgnorePattern: true,
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+        },
+      ],
+      "no-prototype-builtins": "error",
+      "space-infix-ops": "error",
+      "no-var": "error",
+      "prefer-const": "error",
     },
   },
   {

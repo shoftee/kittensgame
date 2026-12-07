@@ -30,12 +30,23 @@ function challengeBtn(page, name) {
     .filter({ hasText: name });
 }
 
-// The reset message is the span the panel writes the pending count into.
+// The reset message is the paragraph the panel writes the pending count into.
 function resetMessage(page) {
   return page
     .locator(".tabInner.Challenges .panelContainer")
     .filter({ has: page.locator(".title", { hasText: "Challenges" }) })
-    .locator("span", { hasText: "Pending challenges" });
+    .locator("p", { hasText: "Pending challenges" });
+}
+
+// The chronosphere note is a separate paragraph next to the reset message.
+function chronoNote(page) {
+  return page
+    .locator(".tabInner.Challenges .panelContainer")
+    .filter({ has: page.locator(".title", { hasText: "Challenges" }) })
+    .locator("p", {
+      hasText:
+        "You won't gain reset bonus from chronospheres at the start of the next run",
+    });
 }
 
 test.describe("Challenges tab", () => {
@@ -194,7 +205,7 @@ test.describe("Challenges tab", () => {
     );
   });
 
-  test("appends the chronosphere note to the reset message when a chronosphere is built", async ({
+  test("shows the chronosphere note next to the reset message when a chronosphere is built", async ({
     page,
   }) => {
     await openChallengesTab(page);
@@ -204,7 +215,7 @@ test.describe("Challenges tab", () => {
       game.challengesTab.update();
       game.ui.render();
     });
-    await expect(resetMessage(page)).toContainText(
+    await expect(chronoNote(page)).toHaveText(
       "You won't gain reset bonus from chronospheres at the start of the next run. Instead resources will be put into reserves.",
     );
   });
@@ -228,6 +239,22 @@ test.describe("Challenges tab", () => {
       game.ui.render();
     });
     await expect(resetMessage(page)).toBeHidden();
+  });
+
+  test("updates the pending count in place when challenges are marked via their start buttons", async ({
+    page,
+  }) => {
+    await openChallengesTab(page);
+
+    await challengeBtn(page, "Winter Has Come").click();
+    await expect(resetMessage(page)).toHaveText(
+      "Pending challenges: 1. Your game will be reset in order to enable the challenge.",
+    );
+
+    await challengeBtn(page, "Anarchy").click();
+    await expect(resetMessage(page)).toHaveText(
+      "Pending challenges: 2. Your game will be reset in order to enable the challenge.",
+    );
   });
 
   test("shows the pending marker on the per-challenge start button and toggles it off on click", async ({

@@ -7,7 +7,7 @@ class Calendar {
   /**
    * @param {GamePage} game
    */
-  constructor(game, displayElement) {
+  constructor(game) {
     this.seasons = [
       {
         name: "spring",
@@ -47,20 +47,11 @@ class Calendar {
       },
     ];
 
-    this.cycleYearColors = [
-      "#A00000",
-      "#DBA901",
-      "#14CD61",
-      "#01A9DB",
-      "#9A2EFE",
-    ];
-
     // Charon, Umbra (black hole), Yarn (terraformable?), Helios (Sun), Cath, Redmoon (Cath satellite), Dune, Piscine, Terminus (ice giant), Kairo (dwarf planet)
     this.cycles = [
       {
         name: "charon",
         title: $I("space.planet.charon.label"),
-        glyph: "&#9049;",
         uglyph: "⍙",
         effects: {
           "moonOutpost-unobtainiumPerTickSpace": 0.9,
@@ -75,7 +66,6 @@ class Calendar {
       {
         name: "umbra",
         title: $I("space.planet.umbra.label"),
-        glyph: "&#9062;",
         uglyph: "⍦",
         effects: {
           "hydrofracturer-oilPerTickAutoprodSpace": 0.75,
@@ -92,7 +82,6 @@ class Calendar {
       {
         name: "yarn",
         title: $I("space.planet.yarn.label"),
-        glyph: "&#9063;",
         uglyph: "⍧",
         effects: {
           "hydroponics-catnipRatio": 2,
@@ -105,7 +94,6 @@ class Calendar {
       {
         name: "helios",
         title: $I("space.planet.helios.label"),
-        glyph: "&#8978;",
         uglyph: "⌒",
         effects: {
           "cryostation-woodMax": 0.9,
@@ -126,7 +114,6 @@ class Calendar {
       {
         name: "cath",
         title: $I("space.planet.cath.label"),
-        glyph: "&#9022;",
         uglyph: "⌾",
         effects: {
           "spaceStation-scienceRatio": 1.5,
@@ -142,7 +129,6 @@ class Calendar {
       {
         name: "redmoon",
         title: $I("space.planet.moon.label"),
-        glyph: "&#9052;",
         uglyph: "⍜",
         effects: {
           "moonOutpost-unobtainiumPerTickSpace": 1.2,
@@ -155,7 +141,6 @@ class Calendar {
       {
         name: "dune",
         title: $I("space.planet.dune.label"),
-        glyph: "&#9067;",
         uglyph: "⍫",
         effects: {
           "hydrofracturer-oilPerTickAutoprodSpace": 1.5,
@@ -169,7 +154,6 @@ class Calendar {
       {
         name: "piscine",
         title: $I("space.planet.piscine.label"),
-        glyph: "&#9096;",
         uglyph: "⎈",
         effects: {
           "hydroponics-catnipRatio": 0.5,
@@ -182,7 +166,6 @@ class Calendar {
       {
         name: "terminus",
         title: $I("space.planet.terminus.label"),
-        glyph: "&#9053;",
         uglyph: "⍝",
         effects: {
           "cryostation-woodMax": 1.2,
@@ -202,7 +185,6 @@ class Calendar {
       {
         name: "kairo",
         title: $I("space.planet.kairo.label"),
-        glyph: "&#8483;",
         uglyph: "℣",
         effects: {
           "spaceStation-scienceRatio": 0.75,
@@ -244,22 +226,16 @@ class Calendar {
 
     this.cryptoPrice = 1000;
 
-    this.observeBtn = null;
     this.observeRemainingTime = 0;
 
     this.game = game;
-    this.displayElement = displayElement;
 
     this.seasonsPerYear = this.seasons.length;
-    this.yearsPerCycle = this.cycleYearColors.length;
+    this.yearsPerCycle = 5;
     this.cyclesPerEra = this.cycles.length;
   }
 
   observeClear() {
-    if (this.observeBtn && this.observeBtn.remove) {
-      this.observeBtn.remove();
-    }
-    this.observeBtn = null;
     this.observeRemainingTime = 0;
 
     this.game.ui.observeClear();
@@ -342,10 +318,6 @@ class Calendar {
   render() {}
 
   update() {}
-
-  cycleYearColor() {
-    return this.cycleYearColors[this.cycleYear];
-  }
 
   cycleEffectsBasics(effects, building_name) {
     if (this.game.prestige.getPerk("numerology").researched) {
@@ -611,15 +583,6 @@ class Calendar {
         } else {
           this.observeClear();
           this.game.msg($I("calendar.msg.event"), "", "astronomicalEvent");
-          var node = document.getElementById("observeButton");
-          this.observeBtn = document.createElement("input");
-          this.observeBtn.id = "observeBtn";
-          this.observeBtn.type = "button";
-          this.observeBtn.value = $I("navbar.observe");
-          node.appendChild(this.observeBtn);
-
-          dojo.connect(this.observeBtn, "onclick", this, this.observeHandler);
-
           this.observeRemainingTime = this.game.ironWill ? 600 : 300;
 
           this.game.ui.observeCallback(this.observeHandler);

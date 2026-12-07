@@ -8,6 +8,7 @@ const {
   interceptCoinGecko,
   expectNoRealErrors,
 } = require("../helpers");
+const { openSpaceTab } = require("./helpers");
 
 const RORSCHACH_PANEL = "Rorschach";
 
@@ -17,15 +18,6 @@ const rorshachPanel = (page) =>
   page
     .locator(".tabInner.Space .panelContainer")
     .filter({ has: page.locator(".title", { hasText: RORSCHACH_PANEL }) });
-
-async function openSpaceTab(page) {
-  await page.evaluate(() => {
-    game.unlock({ tabs: ["space"] });
-    game.render();
-  });
-  await page.locator("a.tab.Space").click();
-  await expect(page.locator(".tabInner.Space")).toBeVisible();
-}
 
 test.describe("Rorshach panel e2e", () => {
   let consoleErrors;

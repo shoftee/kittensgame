@@ -37,13 +37,22 @@ interface GameResource {
 }
 
 interface GamePopTrait {
-  name: string;
+  name:
+    | "scientist"
+    | "manager"
+    | "engineer"
+    | "merchant"
+    | "wise"
+    | "metallurgist"
+    | "chemist"
+    | "none";
   title: string;
 }
 
 interface GamePop {
-  exp: number;
+  name: string;
   trait: GamePopTrait;
+  exp: number;
   rand(length: number): number;
   isLeader: boolean;
   /** Job name; null while the kitten is jobless (village.js unassigns). */
@@ -227,11 +236,21 @@ interface Race {
   name: string;
   title: string;
   pinned: boolean;
-  buys: GameResource[];
+  /** Price-shaped rows ({name, val}); [0] is the caravan cost resource. */
+  buys: ResourcePrice[];
   sells: SellOptions[];
   unlocked: boolean;
   embassyPrices?: ResourcePrice[];
+  /** Relation value in [-1, 1]; see DiplomacyManager.getFinalStanding. */
+  standing: number;
+  embassyLevel: number;
+  /** Leviathans only: trade charge accumulated by feeding the elders. */
   energy?: number;
+  /** Leviathans only: days until they leave; 0 while absent. */
+  duration: number;
+  /** Leviathans only: pin the elders automatically on arrival. */
+  autoPinned?: boolean;
+  collapsed: boolean;
 }
 
 interface TradePin {
@@ -308,6 +327,8 @@ interface Tech {
 
 interface Policy extends Tech {
   blocked: boolean;
+  /** Relation policies recompute this on each description render. */
+  lastCalculatedBonus?: number;
 }
 
 interface ScienceManager extends TabManager {
@@ -348,16 +369,13 @@ interface Challenge {
   effects: Record<string, number>;
   /** Per-effect values as of the last updateEffectCached pass; empty before the challenge is entered. */
   totalEffectsCached?: Record<string, number>;
+  /** Pacifism only: completed-pacifism trade ratio bonus; 0 while inactive. */
+  getTradeBonusEffect?(game: GamePage): number;
 }
 
 interface Panel {
   collapsed: boolean;
   onToggle(collapsed: boolean): void;
-}
-
-interface ReserveKitten extends GamePop {
-  name: string;
-  trait: Trait;
 }
 
 interface ReservesManager {
@@ -366,7 +384,7 @@ interface ReservesManager {
    * calculateReserveResources, but loaded unvalidated from the save file.
    */
   reserveResources: Record<string, number>;
-  reserveKittens: ReserveKitten[];
+  reserveKittens: GamePop[];
   reserveCryochambers: number;
   reservesExist(): boolean;
   addReserves(): void;
@@ -525,7 +543,7 @@ interface ZigguratUpgradeMetadata extends UpgradeMetadata {
   limitBuild: boolean;
   effectsPreDeficit: unknown[];
   getEffectiveValue(game: GamePage): number;
-  updateEffects(self: ZigguratUpgradeMetadata, game: GamePage);
+  updateEffects(self: ZigguratUpgradeMetadata, game: GamePage): void;
 }
 
 /**
@@ -607,6 +625,7 @@ interface AchievementsManager extends TabManager {
 interface GameOptions {
   highlightUnavailable?: boolean;
   usePercentageConsumptionValues?: boolean;
+  showNonApplicableButtons?: boolean;
   usePerSecondValues?: boolean;
   usePercentageResourceValues?: boolean;
   /** Hides the pollution toolbar icon (setting: "This one is a lie"). */
@@ -615,6 +634,7 @@ interface GameOptions {
   noConfirm?: boolean;
   disableTelemetry?: boolean;
   notation?: string;
+  compressSaveFile?: boolean;
   [key: string]: unknown;
 }
 
@@ -658,6 +678,25 @@ interface DiplomacyManager {
   onLeavingIW(): void;
   getResourceTradeChance(sellOptions: SellOptions, race: Race): number;
   getSpiceTradeChance(race: Race): number;
+  /** Tradepost/merchant-leader trade ratio (without the +1 base). */
+  getTradeRatio(): number;
+  getTradeVolume(): number;
+  getManpowerCost(): number;
+  getGoldCost(): number;
+  /** Largest caravan count the stock affords; undefined when it cannot trade. */
+  getMaxTradeAmt(race: Race): number | undefined;
+  hasMultipleResources(race: Race, amt: number): boolean;
+  isValidTrade(sell: SellOptions, race: Race): boolean;
+  getFinalStanding(race: Race): number;
+  calculateTradeBonusFromPolicies(raceName: string, game: GamePage): number;
+  calculateTradeBonusFromChallenges(game: GamePage): number;
+  trade(race: Race): void;
+  tradeMultiple(race: Race, amt: number): void;
+  feedElders(amtRequested: number): void;
+  buyBcoin(): void;
+  sellBcoin(isHodl?: boolean): void;
+  /** Unlocks one race (deterministic gates first, then random); null on failure. */
+  unlockRandomRace(): Race | null;
 }
 
 interface VillageManager extends TabManager {
@@ -715,17 +754,34 @@ interface KittenSim {
   [key: string]: unknown;
 }
 
+interface Cycle {
+  name: string;
+  title: string;
+  uglyph: string;
+  effects: Record<string, number>;
+  festivalEffects: Record<string, number>;
+}
+
 interface CalendarManager {
   festivalDays: number;
   daysPerSeason: number;
   ticksPerDay: number;
+  season: number;
+  cycle: number;
+  cycleYear: number;
+  cycles: Cycle[];
+  weather: "warm" | "cold" | null;
+  observeRemainingTime: number;
   getCurSeason(): Season;
   getCurSeasonTitle(): string;
   getCurSeasonTitleShorten(): string;
+  trueYear(): number;
+  observeHandler(): void;
   getWeatherMod(res: GameResource): number;
   cycleEffectsBasics(effects: object, buildingName: string): void;
   cycleEffectsFestival(effects: object): void;
-  getCryptoPrice(isHodl: boolean): number;
+  getCryptoPrice(isHodl?: boolean): number;
+  correctCryptoPrice(): void;
   resetState(): void;
   update(): void;
   tick(): void;
@@ -1012,7 +1068,7 @@ interface TimeManager extends TabManager {
   update(): void;
   gainTemporalFlux(timestamp: number): void;
   /** Void-space upgrade lookup; undefined when the id is unknown. */
-  getVSU(id: string): UpgradeMetadata | undefined;
+  getVSU(id: string): VoidspaceUpgradeMetadata | undefined;
   /** Chronoforge upgrade lookup; undefined when the id is unknown. */
   getCFU(id: string): ChronoforgeUpgradeMetadata | undefined;
   chronoforgeUpgrades: ChronoforgeUpgradeMetadata[];
@@ -1099,6 +1155,11 @@ interface FpsDetails {
   avg4: number;
 }
 
+interface ResetPrestige {
+  karmaKittens: number;
+  paragonPoints: number;
+}
+
 interface GamePage {
   devMode: boolean;
   /** Append a message to the game log. */
@@ -1115,11 +1176,22 @@ interface GamePage {
   selectedBuilding: Building | null;
   /** Cached global effect value, 0 when absent. */
   getEffect(effectName: string): number;
+  getEffectMeta(effectName: string): EffectMeta;
   getEffectDisplayParams(
     effectName: string,
     effectValue: number | undefined,
     showIfZero: boolean,
   ): EffectDisplayParams | null;
+
+  reset(): void;
+  getResetPrestige(): ResetPrestige;
+  /** Tracks the hovered price-having object for left-panel highlighting. */
+  setSelectedObject(object: unknown, domNode?: HTMLElement): void;
+  clearSelectedObject(): void;
+  karmaKittens: number;
+  getUnlimitedDR(karmaKittens: number, stripe: number): number;
+  _getBonusZebras(): number;
+
   /** True while a read-only save preview is on screen. */
   isReadOnly(): boolean;
   getFeatureFlag(flagId: string): boolean;
@@ -1166,6 +1238,7 @@ interface GamePage {
   attachResourceTooltip(container: HTMLElement, resRef: GameResource): void;
   getResourcePerTick(resName: string, withConversion: boolean): number;
   getTicksPerSecondUI(): number;
+  ticksPerSecond: number;
   getResourcePerTickConvertion(resName: string): number;
   getDisplayValueExt(
     value: number,
@@ -1181,6 +1254,8 @@ interface GamePage {
     precision?: number,
     precisionFixed?: boolean,
   ): string;
+  toDisplaySeconds(seconds: number): string;
+  toDisplayDays(daysRaw: number): string;
 }
 
 /** The booted game (implicit global from index.html's initGame). */

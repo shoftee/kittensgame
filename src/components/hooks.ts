@@ -20,7 +20,7 @@ function useUiUpdate(
   isVisible?: () => boolean,
   ...extraTopics: string[]
 ): () => void {
-  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
+  const forceUpdate = useForceUpdate();
 
   const isVisibleRef = React.useRef(isVisible);
   isVisibleRef.current = isVisible;
@@ -54,6 +54,17 @@ function useUiUpdate(
 }
 
 /**
+ * Re-render the calling component on demand, with no event subscriptions.
+ * For leaf components whose only refresh needs are their own click handlers:
+ * the tick-driven re-render comes from the subscribing tab-level ancestor,
+ * and this returns the immediate-feedback handle for the action path.
+ */
+function useForceUpdate(): () => void {
+  const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
+  return forceUpdate;
+}
+
+/**
  * Creates a value once per component mount and returns the same instance on
  * every re-render. The factory runs lazily on the first render — never at
  * import time — so per-mount singletons (button controllers, registered
@@ -62,18 +73,6 @@ function useUiUpdate(
 function usePerMount<T>(create: () => T): T {
   const [value] = React.useState(create);
   return value;
-}
-
-/**
- * usePerMount for button controllers: accepts any ButtonController subtype
- * and returns that subtype. Controllers must be per-mount singletons (the
- * classic view owns one for its lifetime) while models stay per-render —
- * WButton re-fetches them on every render.
- */
-function useButtonController<
-  T extends com.nuclearunicorn.game.ui.ButtonController,
->(create: () => T): T {
-  return usePerMount(create);
 }
 
 /**
@@ -99,4 +98,4 @@ function useRegisteredPanel(manager: TabManager, title: string): Panel {
   });
 }
 
-export { useButtonController, usePerMount, useRegisteredPanel, useUiUpdate };
+export { useForceUpdate, usePerMount, useRegisteredPanel, useUiUpdate };

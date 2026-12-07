@@ -50,8 +50,9 @@ interface JQueryGlobal {
   (selector: string, context?: JQueryNode): JQueryNode;
   Deferred(): any;
   ajax<T = any>(settings: JQueryAjaxSettings): JqXhrLike<T>;
-  extend(bool, any, any);
-  getJSON(url: string);
+  extend<T>(target: T, source: S): T & S;
+  extend<T, S>(deep: true, target: T, source: S): T & S;
+  getJSON<T = any>(url: string): JqXhrLike<T>;
 }
 
 interface JQueryNode {
@@ -88,18 +89,12 @@ interface JQueryNode {
   unbind(): JQueryNode;
   select(): JQueryNode;
 
-  toggle(boolean);
-  offset();
-  scrollTop();
-  height(): number;
-  outerHeight(): number;
-  scrollLeft();
-  width(): number;
-  outerWidth(): number;
+  toggle(): JQueryNode;
+  toggle(display: boolean): JQueryNode;
 }
 
 /** i18n */
-declare function $I(key: string, args?: any[]): string;
+declare function $I(key: string, args?: unknown[]): string;
 declare var i18nLang: any;
 
 /** localStorage wrapper (may be a stub object on old IE) */
@@ -120,21 +115,17 @@ declare var mixin: any;
 
 declare var registerClass: (className: string, cls: any) => void;
 
-/** game entry points / misc globals referenced across files */
-declare var game: any;
-declare var gamePage: any;
-
 /** Ported React components exposed on window by src/components/* (see eslint globals) */
 declare var unsafeWindow: any;
-declare var React: typeof import("react");
 declare var $r: typeof React.createElement;
-declare var ReactDOM: typeof import("react-dom");
 declare var createRoot: typeof import("react-dom/client").createRoot;
 
 /** Components already migrated to React.FC */
 declare var WApp: any;
 declare var WTabBar: any;
 declare var WChallengesTab: any;
+declare var WTradeTab: any;
+declare var WTimeTab: any;
 declare var WAchievementsTab: any;
 declare var WStatsTab: any;
 
@@ -146,6 +137,13 @@ declare var mitt: <T = any>(
   off(type: string, handler?: (event: T) => void): void;
   emit(type: string, event?: T): void;
 };
+
+declare const md5: (s: string) => string;
+declare const subscribe: (
+  topic: string,
+  fn: (game: unknown) => void,
+) => unknown;
+declare const unsubscribe: (handle: unknown) => void;
 
 interface Window {
   /** New Relic browser agent; absent unless the page was served with it */

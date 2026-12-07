@@ -87,6 +87,25 @@ interface DojoDeclare {
   ) => MixinInstances<B> & P & DojoInheritable<MixinInstances<B>>;
 }
 
+/**
+ * Return value of `dojo.connect`. dojo 1.6's connect returns a 4-element
+ * array (NOT an object with `.remove()` — that is the 1.7+ API):
+ *
+ *   [0] obj            target object / event source
+ *   [1] event          event or method name (string)
+ *   [2] listener       the listener handle registered on the listener module
+ *   [3] listenerModule the dojo listener module (dojo._listener)
+ *
+ * Tear it down with `dojo.disconnect(handle)`, which nulls element [0] to
+ * mark the handle consumed (a second disconnect is then a no-op).
+ */
+type DojoConnectHandle = [
+  obj: any,
+  event: string,
+  listener: any,
+  listenerModule: any,
+];
+
 declare var dojo: {
   declare: DojoDeclare;
 
@@ -108,8 +127,8 @@ declare var dojo: {
       | ((this: T, ...args: any[]) => any)[]
       | string,
     dontFix?: boolean,
-  ): any;
-  disconnect(handle: any): void;
+  ): DojoConnectHandle;
+  disconnect(handle: DojoConnectHandle): void;
   /**
    * Declaring `this: T` on the callback is what lets the checker see `this`
    * inside an inline `dojo.hitch(this, function(){ ... })` — without it the
