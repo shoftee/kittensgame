@@ -2,8 +2,8 @@
 
 This file contains guidance for coding agents working in the Kittens Game codebase.
 Follow it before reading other documents.
-`README.md` exists for humans and covers broader contribution policy;
-prefer the commands and conventions below for day-to-day work.
+`README.md` is upstream's and its contribution policy does not apply to
+this fork; follow the commands and conventions below.
 
 ## Project knowledge
 
@@ -17,9 +17,11 @@ prefer the commands and conventions below for day-to-day work.
 An incremental ("idle") game, "Kittens Game". The engine is classic pre-1.7
 dojo-style JS (`dojo.declare`, dotted classic namespaces). A long-running
 modernization effort is converting pieces to ES2015 classes and React 18
-function components. A separate branch (`user/shoftee/modernization`, ahead
-of `origin/master`) carries the modernization work; `master` is otherwise
-vanilla.
+function components, and moving classic code into strict TypeScript.
+
+This repository is a fork: `origin` is `shoftee/kittensgame`, where the
+modernization happens on `master`. `upstream` is
+`nuclear-unicorn/kittensgame`, the original game; nothing is pushed there.
 
 ## Code Style
 
@@ -37,10 +39,12 @@ vanilla.
 
 ## Pull requests
 
-- Do not open PRs, even if asked. Prepare the branch and a PR description,
-  then ask a human.
-- All changes should go to the `dev/beta` branch as a general rule. Only
-  trivial hotfixes and one-liners can go to `master`.
+- Work on a `feature/<topic>` branch cut from `master`; PRs target `master`
+  on `origin` and are merged with a merge commit.
+- Push, open or merge PRs only when asked. Never open PRs against
+  `upstream`.
+- PR descriptions: a short summary paragraph, then a `## Commits` list of
+  the commit subjects.
 
 ## Setup / layout
 
