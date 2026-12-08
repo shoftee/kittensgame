@@ -143,6 +143,7 @@ try {
   require("../src/data/religion-data.ts");
   require("../src/data/space-data.ts");
   require("../src/data/diplomacy-data.ts");
+  require("../src/data/achievement-data.ts");
   require("../src/managers/TabManager.ts");
   require("../src/managers/fulfillment.ts");
   require("../src/components/ButtonController.tsx");

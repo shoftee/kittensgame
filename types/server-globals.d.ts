@@ -57,6 +57,7 @@ interface Server {
   sendCommand(command: string): void;
   /** Last chiral client response, rendered by the terminal UI. */
   chiral?: string;
+  motdContent: string | null;
 }
 
 interface Telemetry {

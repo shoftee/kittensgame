@@ -103,6 +103,7 @@ export default tseslint.config(
         ReligionData: "readonly",
         SpaceData: "readonly",
         DiplomacyData: "readonly",
+        AchievementData: "readonly",
 
         // Ported React components exposed on window by src/components/*
         WLeftPanel: "readonly",
