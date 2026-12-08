@@ -452,6 +452,7 @@ type BiomeName =
 
 /** The expedition map state (js/village.js Map). */
 interface VillageMap {
+  villageLevel: number;
   /** Last explored biome; null before the first expedition. */
   lastBiome: BiomeName | null;
   /** Biome under exploration; null unless an expedition is underway. */
@@ -1924,6 +1925,10 @@ interface UIManager {
 }
 
 interface ResourceManager extends TabManager {
+  getAmtDependsOnStock(
+    from: { res: ResourceName; amt: number }[],
+    amt: number,
+  ): number;
   energyProd: number;
   energyCons: number;
   energyWinterProd: number;
@@ -1972,6 +1977,7 @@ interface ResourceManager extends TabManager {
 }
 
 interface BuildingsManager extends TabManager {
+  getAutoProductionRatio(): number;
   buildingsData: Building[];
   cathPollution: number;
   pollutionEffects: Record<string, number>;
@@ -2230,9 +2236,15 @@ interface GamePage {
   /** Set when a run began with no chronospheres; gates two achievements. */
   startedWithoutChronospheres: boolean;
   /** Append a message to the game log. */
-  msg(message: string, type?: string, tag?: string, noBullet?: boolean): void;
+  msg(
+    message: string,
+    type?: string | null,
+    tag?: string,
+    noBullet?: boolean,
+  ): void;
   server: Server;
   telemetry: Telemetry;
+  systemShockMode: boolean;
   console: import("../src/console").Console;
   lastBackup: number;
   villageTab: VillageTab;

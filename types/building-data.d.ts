@@ -29,4 +29,5 @@ declare var BuildingData: {
   getGroups(game: GamePage): BuildingGroup[];
   buildingsOrder: BuildingName[];
   getFilterTitle(name: BuildingFilterName): string;
+  createBuildings(): Building[];
 };
