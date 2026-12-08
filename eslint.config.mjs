@@ -106,6 +106,7 @@ export default tseslint.config(
         AchievementData: "readonly",
         PrestigeData: "readonly",
         ChallengeData: "readonly",
+        TimeData: "readonly",
 
         // Ported React components exposed on window by src/components/*
         WLeftPanel: "readonly",
