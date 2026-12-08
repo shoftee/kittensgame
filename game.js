@@ -2814,12 +2814,12 @@ class GamePage {
   }
 
   /**
-   * Display a message in the console. Returns a <span> node of a text container
+   * Display a message in the console. Returns the logged message, or undefined when it is filtered out
    * @param {string} message
    * @param {string} [type] - log filter class, e.g. "important" or "notice"
    * @param {string} [tag] - filter id, lets the player mute this kind of message
    * @param {boolean} [noBullet]
-   * @returns {HTMLElement}
+   * @returns {ConsoleMessage | undefined}
    */
   msg(message, type, tag, noBullet) {
     return this.console.msg(message, type, tag, noBullet);

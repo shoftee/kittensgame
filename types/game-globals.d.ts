@@ -1140,7 +1140,7 @@ interface UpgradeMetadata {
   /** RU reprice and TU unlock rules recomputed from the live game state. */
   calculateEffects?(self: UpgradeMetadata, game: GamePage): void;
   /** Tier gates (mausoleum, darkParacosm) rechecked on transcend/load. */
-  evaluateLocks?(game: GamePage): boolean;
+  evaluateLocks?(game: GamePage): boolean | undefined;
   handler?(game: GamePage): void;
   [key: string]: unknown;
 }
@@ -2088,6 +2088,7 @@ interface QueueManager {
   cap: number;
   alphabeticalSort: boolean | undefined;
 
+  unlockQueueSource(source: QueueItemType): void;
   remove(index: number, amount: number): boolean;
   pushBack(index: number): void;
   pushFront(index: number): void;
@@ -2232,6 +2233,7 @@ interface GamePage {
   msg(message: string, type?: string, tag?: string, noBullet?: boolean): void;
   server: Server;
   telemetry: Telemetry;
+  console: import("../src/console").Console;
   lastBackup: number;
   villageTab: VillageTab;
   workshopTab: TabView;

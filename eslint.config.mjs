@@ -99,6 +99,7 @@ export default tseslint.config(
         BuildingData: "readonly",
         TechData: "readonly",
         PolicyData: "readonly",
+        WorkshopData: "readonly",
 
         // Ported React components exposed on window by src/components/*
         WLeftPanel: "readonly",
