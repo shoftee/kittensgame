@@ -147,6 +147,7 @@ try {
   require("../src/data/prestige-data.ts");
   require("../src/data/challenge-data.ts");
   require("../src/data/time-data.ts");
+  require("../src/data/village-data.ts");
   require("../src/managers/TabManager.ts");
   require("../src/managers/fulfillment.ts");
   require("../src/components/ButtonController.tsx");
