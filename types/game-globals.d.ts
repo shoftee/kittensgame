@@ -976,6 +976,7 @@ interface Pact extends MetadataSource {
 
 /** The pact-table holder on ReligionManager (js/religion.js PactsManager). */
 interface PactsManager {
+  getDebtPenaltyRatio(): number;
   pacts: Pact[];
   necrocornDeficit: number;
   fractureNecrocornDeficit: number;
