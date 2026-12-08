@@ -1,3 +1,4 @@
+import type { RowState } from "./row-state";
 import { resolveText, type TextEntry } from "./text";
 
 interface BuildingTextEntry extends TextEntry {
@@ -440,35 +441,19 @@ function currentText(
   return entry;
 }
 
-type BuildingState = Building &
-  Required<
-    Pick<
-      Building,
-      | "on"
-      | "val"
-      | "effects"
-      | "effectsCalculated"
-      | "stages"
-      | "stage"
-      | "calculateEnergyProduction"
-      | "basicProductionCalculation"
-      | "steelProductionCalculation"
-      | "getMaxPhantoms"
-      | "updateEffects"
-    >
-  >;
-
-interface BuildingDef extends Omit<
+type BuildingState = RowState<
   Building,
-  | "action"
-  | "updateEffects"
-  | "calculateEffects"
+  | "effectsCalculated"
+  | "stages"
+  | "stage"
+  | "calculateEnergyProduction"
   | "basicProductionCalculation"
   | "steelProductionCalculation"
-  | "canSell"
   | "getMaxPhantoms"
-  | "getPhantomMagnetos"
-> {
+  | "updateEffects"
+>;
+
+interface BuildingDef extends Building {
   action?(self: BuildingState, game: GamePage): void;
   updateEffects?(self: BuildingState, game: GamePage): void;
   calculateEffects?(self: BuildingState, game: GamePage): void;
