@@ -881,7 +881,7 @@ interface Challenge {
   reserveDelay?: boolean;
   leviEnergyToUnlock?: number;
   calculateEffects?(self: Challenge, game: GamePage): void;
-  checkCompletionCondition?(game: GamePage): boolean;
+  checkCompletionCondition?(game: GamePage): boolean | undefined;
   checkCompletionConditionOnReset?(game: GamePage): boolean;
   actionOnCompletion?(game: GamePage): void;
   updateTradeKnowledgeRatio?(self: Challenge, game: GamePage): void;

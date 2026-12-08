@@ -145,6 +145,7 @@ try {
   require("../src/data/diplomacy-data.ts");
   require("../src/data/achievement-data.ts");
   require("../src/data/prestige-data.ts");
+  require("../src/data/challenge-data.ts");
   require("../src/managers/TabManager.ts");
   require("../src/managers/fulfillment.ts");
   require("../src/components/ButtonController.tsx");
