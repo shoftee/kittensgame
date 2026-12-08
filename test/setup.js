@@ -140,6 +140,7 @@ try {
   require("../src/data/tech-data.ts");
   require("../src/data/policy-data.ts");
   require("../src/data/workshop-data.ts");
+  require("../src/data/religion-data.ts");
   require("../src/managers/TabManager.ts");
   require("../src/managers/fulfillment.ts");
   require("../src/components/ButtonController.tsx");
