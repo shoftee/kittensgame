@@ -104,6 +104,7 @@ export default tseslint.config(
         SpaceData: "readonly",
         DiplomacyData: "readonly",
         AchievementData: "readonly",
+        PrestigeData: "readonly",
 
         // Ported React components exposed on window by src/components/*
         WLeftPanel: "readonly",
