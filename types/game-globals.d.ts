@@ -2203,10 +2203,7 @@ interface UndoEvent {
   description: string;
 }
 
-interface UndoChange {
-  events: UndoEvent[];
-  addEvent(managerId: string, data: unknown, description: string): void;
-}
+type UndoChange = import("../src/game/UndoChange").UndoChange;
 
 /**
  * A recurring callback registered with Timer#addEvent. `phase` counts down

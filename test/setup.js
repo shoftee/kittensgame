@@ -191,6 +191,7 @@ try {
   require("../src/math.ts");
   require("../src/tooltip-position.ts");
   require("../src/game/Timer.ts");
+  require("../src/game/UndoChange.ts");
   require("../game");
   require("../js/ui");
 
