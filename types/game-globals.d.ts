@@ -708,13 +708,13 @@ interface CraftRecipe {
   value?: number;
   /** Auto-craft progress, 0..1 (workshop.fastforward). */
   progress?: number;
-  progressHandicap?: number;
+  progressHandicap: number;
   /** Craft tier; drives the tX craft-ratio bonuses shown under mechanization. */
-  tier?: number;
+  tier: number;
   /** Cached storage-limit flags maintained by craftByEngineers. */
   isLimited?: boolean;
   isLimitedAmt?: boolean;
-  prices?: ResourcePrice[];
+  prices: ResourcePrice[];
   ignoreBonuses?: boolean;
   upgrades?: Record<string, string[]>;
 }
@@ -1031,7 +1031,9 @@ interface ReligionManager extends TabManager {
   religionUpgrades: ReligionUpgradeMetadata[];
   getZU(id: ZigguratUpgradeName): ZigguratUpgradeMetadata;
   getZU(id: string): ZigguratUpgradeMetadata | undefined;
-  getTU(id: TranscendenceUpgradeName): TranscendenceUpgradeMetadata;
+  getTU(
+    id: TranscendenceUpgradeName,
+  ): import("../src/data/row-state").RowState<TranscendenceUpgradeMetadata>;
   getTU(id: string): TranscendenceUpgradeMetadata | undefined;
   getCorruptionPerTick(pretendExistNecrocorn?: boolean): number;
   corruptionCached: CorruptionCache | null;
@@ -1532,36 +1534,8 @@ interface GameOptions {
   [key: string]: unknown;
 }
 
-interface WorkshopManager extends TabManager {
-  crafts: CraftRecipe[];
-  upgrades: WorkshopUpgradeMetadata[];
-  zebraUpgrades: ZebraUpgradeMetadata[];
-  /** Engineers assigned to this craft. */
-  getEffectEngineer(
-    resName: ResourceName | PseudoResourceName,
-    afterCraft?: boolean,
-  ): number;
-  getCraftPrice(recipe: CraftRecipe): ResourcePrice[];
-  getCraftAllCount(craftName: CraftName): number;
-  getCraft(craftName: CraftName): CraftRecipe;
-  getCraft(craftName: string): CraftRecipe | undefined;
-  /** Workshop upgrade metadata lookup. */
-  get(id: WorkshopUpgradeName): WorkshopUpgradeMetadata;
-  get(id: string): WorkshopUpgradeMetadata | undefined;
-  getZebraUpgrade(name: ZebraUpgradeName): ZebraUpgradeMetadata;
-  getZebraUpgrade(name: string): ZebraUpgradeMetadata | undefined;
-  getConsumptionEngineers(craft?: CraftRecipe): Record<string, number>;
-  hideResearched?: boolean;
-  craft(
-    resName: CraftName,
-    amount: number,
-    suppressUndo?: boolean,
-    forceAll?: boolean,
-    bypassResourceCheck?: boolean,
-  ): boolean;
-  craftAll(craftName: CraftName): void;
-  update(): void;
-}
+type WorkshopManager =
+  import("../src/managers/WorkshopManager").WorkshopManager;
 
 interface DiplomacyManager extends TabManager {
   races: Race[];
@@ -1732,6 +1706,7 @@ interface KittenSim {
   removeJob(jobName: string, amt: number): void;
   assignCraftJob(craft: CraftRecipe): boolean;
   unassignCraftJob(craft: CraftRecipe): void;
+  clearCraftJobs(): void;
   [key: string]: unknown;
 }
 
@@ -1921,6 +1896,7 @@ interface ResourceManager extends TabManager {
 }
 
 interface BuildingsManager extends TabManager {
+  getEffect(effectName: string): number;
   getAutoProductionRatio(): number;
   buildingsData: Building[];
   cathPollution: number;
@@ -2212,6 +2188,7 @@ interface GamePage {
   clearSelectedObject(): void;
   karmaKittens: number;
   getUnlimitedDR(karmaKittens: number, stripe: number): number;
+  getInverseUnlimitedDR(value: number, stripe: number): number;
   _getBonusZebras(): number;
 
   /** True while a read-only save preview is on screen. */

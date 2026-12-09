@@ -174,7 +174,7 @@ try {
   require("../js/buildings");
   require("../js/village");
   require("../js/science");
-  require("../js/workshop");
+  require("../src/managers/WorkshopManager.ts");
   require("../js/diplomacy");
   require("../js/religion");
   require("../src/managers/AchievementsManager.ts");
