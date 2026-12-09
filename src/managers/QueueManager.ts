@@ -1,3 +1,4 @@
+import type { ButtonController } from "../components/ButtonController";
 import { clone } from "../clone";
 import { PolicyBtnController } from "../components/science/PolicyBtnController";
 import { TechButtonController } from "../components/science/TechButtonController";
@@ -70,10 +71,7 @@ export class QueueManager {
     "spaceMission",
   ];
 
-  controllerFactories: Record<
-    string,
-    (game: GamePage) => com.nuclearunicorn.game.ui.ButtonController
-  > = {
+  controllerFactories: Record<string, (game: GamePage) => ButtonController> = {
     policies: (game) => new PolicyBtnController(game),
     tech: (game) => new TechButtonController(game),
     spaceMission: (game) => new SpaceProgramBtnController(game),

@@ -1,7 +1,6 @@
 import type { RowState } from "../data/row-state";
 import type { Kitten } from "../village/Kitten";
 
-import type { VoidManager } from "../managers/VoidManager";
 import { Console } from "../console";
 import { Telemetry } from "./Telemetry";
 import { Server } from "./Server";
@@ -28,6 +27,19 @@ import { Timer } from "./Timer";
 import { EffectsManager } from "./EffectsManager";
 import { KGConfig } from "../config";
 import { UndoChange } from "./UndoChange";
+import { ChallengesManager } from "../managers/ChallengesManager";
+import { WorkshopManager } from "../managers/WorkshopManager";
+import { DiplomacyManager } from "../managers/DiplomacyManager";
+import { BuildingsManager } from "../managers/BuildingsManager";
+import { ScienceManager } from "../managers/ScienceManager";
+import { AchievementsManager } from "../managers/AchievementsManager";
+import { ReligionManager } from "../managers/ReligionManager";
+import { SpaceManager } from "../managers/SpaceManager";
+import { TimeManager } from "../managers/TimeManager";
+import { PrestigeManager } from "../managers/PrestigeManager";
+import { StatsManager } from "../managers/StatsManager";
+import { VoidManager } from "../managers/VoidManager";
+import { SettingsManager } from "../managers/SettingsManager";
 
 interface UnlockTarget {
   name: string;
@@ -295,31 +307,25 @@ export class GamePage {
     this.resPool.setVillage(this.village);
 
     const managers = [
-      { id: "challenges", class: "ChallengesManager" }, //challenges must be *before* space for a certain policy to work.
-      { id: "workshop", class: "WorkshopManager" },
-      { id: "diplomacy", class: "DiplomacyManager" },
-      { id: "bld", class: "BuildingsManager" },
-      { id: "science", class: "ScienceManager" },
-      { id: "achievements", class: "AchievementsManager" },
-      { id: "religion", class: "ReligionManager" },
-      { id: "space", class: "SpaceManager" },
-      { id: "time", class: "TimeManager" },
-      { id: "prestige", class: "PrestigeManager" },
-      { id: "stats", class: "StatsManager" },
-      { id: "void", class: "VoidManager" },
-      { id: "settings", class: "SettingsManager" },
+      { id: "challenges", class: ChallengesManager }, //challenges must be *before* space for a certain policy to work.
+      { id: "workshop", class: WorkshopManager },
+      { id: "diplomacy", class: DiplomacyManager },
+      { id: "bld", class: BuildingsManager },
+      { id: "science", class: ScienceManager },
+      { id: "achievements", class: AchievementsManager },
+      { id: "religion", class: ReligionManager },
+      { id: "space", class: SpaceManager },
+      { id: "time", class: TimeManager },
+      { id: "prestige", class: PrestigeManager },
+      { id: "stats", class: StatsManager },
+      { id: "void", class: VoidManager },
+      { id: "settings", class: SettingsManager },
     ];
 
     for (const i in managers) {
       const manager = managers[i];
-      if (!window["classes"]["managers"][manager.class]) {
-        throw "Unable to load tab manager '" + manager.class + "'";
-      }
-
       const slots = this as unknown as Record<string, TabManager>;
-      slots[manager.id] = new window["classes"]["managers"][manager.class](
-        this,
-      );
+      slots[manager.id] = new manager.class(this);
       const managerRef = slots[manager.id];
       managerRef.id = manager.id;
       this.managers.push(managerRef);
