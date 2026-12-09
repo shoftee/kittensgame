@@ -1,4 +1,21 @@
 import { clone } from "../clone";
+import { PolicyBtnController } from "../components/science/PolicyBtnController";
+import { TechButtonController } from "../components/science/TechButtonController";
+import { SpaceProgramBtnController } from "../components/space/SpaceProgramBtnController";
+import { PlanetBuildingBtnController } from "../components/space/PlanetBuildingBtnController";
+import { ChronoforgeBtnController } from "../components/time/ChronoforgeBtnController";
+import { VoidSpaceBtnController } from "../components/time/VoidSpaceBtnController";
+import { ZigguratBtnController } from "../components/religion/ZigguratBtnController";
+import { OrderOfTheSunBtnController } from "../components/religion/OrderOfTheSunBtnController";
+import { TranscendenceBtnController } from "../components/religion/TranscendenceBtnController";
+import { PactsBtnController } from "../components/religion/PactsBtnController";
+import { UpgradeButtonController } from "../components/workshop/UpgradeButtonController";
+import { ZebraUpgradeButtonController } from "../components/workshop/ZebraUpgradeButtonController";
+import { BuildingMeta } from "./BuildingsManager";
+import { StagingBldBtnController } from "../components/buildings/StagingBldBtnController";
+import { BuildingBtnModernController } from "../components/buildings/BuildingBtnModernController";
+import { EmbassyButtonController } from "../components/trade/EmbassyButtonController";
+import { FixCryochamberBtnController } from "../components/time/FixCryochamberBtnController";
 
 export class QueueManager {
   game: GamePage;
@@ -57,25 +74,18 @@ export class QueueManager {
     string,
     (game: GamePage) => com.nuclearunicorn.game.ui.ButtonController
   > = {
-    policies: (game) => new classes.ui.PolicyBtnController(game),
-    tech: (game) => new com.nuclearunicorn.game.ui.TechButtonController(game),
-    spaceMission: (game) =>
-      new com.nuclearunicorn.game.ui.SpaceProgramBtnController(game),
-    spaceBuilding: (game) =>
-      new classes.ui.space.PlanetBuildingBtnController(game),
-    chronoforge: (game) => new classes.ui.time.ChronoforgeBtnController(game),
-    voidSpace: (game) => new classes.ui.time.VoidSpaceBtnController(game),
-    zigguratUpgrades: (game) =>
-      new com.nuclearunicorn.game.ui.ZigguratBtnController(game),
-    religion: (game) =>
-      new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(game),
-    transcendenceUpgrades: (game) =>
-      new classes.ui.TranscendenceBtnController(game),
-    pacts: (game) => new com.nuclearunicorn.game.ui.PactsBtnController(game),
-    upgrades: (game) =>
-      new com.nuclearunicorn.game.ui.UpgradeButtonController(game),
-    zebraUpgrades: (game) =>
-      new com.nuclearunicorn.game.ui.ZebraUpgradeButtonController(game),
+    policies: (game) => new PolicyBtnController(game),
+    tech: (game) => new TechButtonController(game),
+    spaceMission: (game) => new SpaceProgramBtnController(game),
+    spaceBuilding: (game) => new PlanetBuildingBtnController(game),
+    chronoforge: (game) => new ChronoforgeBtnController(game),
+    voidSpace: (game) => new VoidSpaceBtnController(game),
+    zigguratUpgrades: (game) => new ZigguratBtnController(game),
+    religion: (game) => new OrderOfTheSunBtnController(game),
+    transcendenceUpgrades: (game) => new TranscendenceBtnController(game),
+    pacts: (game) => new PactsBtnController(game),
+    upgrades: (game) => new UpgradeButtonController(game),
+    zebraUpgrades: (game) => new ZebraUpgradeButtonController(game),
   };
 
   constructor(game: GamePage) {
@@ -637,7 +647,7 @@ export class QueueManager {
     let controller;
     switch (el.type) {
       case "buildings": {
-        const bld = new classes.BuildingMeta(itemMetaRaw).getMeta();
+        const bld = new BuildingMeta(itemMetaRaw as Building).getMeta();
         props = {
           key: bld.name,
           building: bld.name,
@@ -645,8 +655,8 @@ export class QueueManager {
         };
         controller =
           typeof bld.stages == "object"
-            ? new classes.ui.btn.StagingBldBtnController(this.game)
-            : new classes.ui.btn.BuildingBtnModernController(this.game);
+            ? new StagingBldBtnController(this.game)
+            : new BuildingBtnModernController(this.game);
         break;
       }
 
@@ -656,9 +666,7 @@ export class QueueManager {
           isInQueue: true,
           recalculateCheapestRace: el.name === "cheapest",
         };
-        controller = new classes.diplomacy.ui.EmbassyButtonController(
-          this.game,
-        );
+        controller = new EmbassyButtonController(this.game);
         break;
       }
 
@@ -680,7 +688,7 @@ export class QueueManager {
       // The item is keyed as the VSU id `usedCryochambers`, but that VSU is
       // unbuildable. The action we want here is 'Fix Cryochamber', hence this
       // switch-up here.
-      controller = new classes.ui.time.FixCryochamberBtnController(this.game);
+      controller = new FixCryochamberBtnController(this.game);
       model = controller.fetchModel({ isInQueue: true });
     } else {
       model = controller.fetchModel(props);

@@ -1,13 +1,33 @@
-import type { Console } from "../console";
 import type { RowState } from "../data/row-state";
 import type { Kitten } from "../village/Kitten";
 
 import type { VoidManager } from "../managers/VoidManager";
-import type { FulfillmentManager } from "../managers/fulfillment";
-import type { GameMath } from "../math";
-import type { EffectsManager } from "./EffectsManager";
-import type { Preview } from "./Preview";
-import type { Timer } from "./Timer";
+import { Console } from "../console";
+import { Telemetry } from "./Telemetry";
+import { Server } from "./Server";
+import { Preview } from "./Preview";
+import { GameMath } from "../math";
+import { FulfillmentManager } from "../managers/fulfillment";
+import { ResourceManager } from "../managers/ResourceManager";
+import { Calendar } from "../managers/CalendarManager";
+import { VillageManager } from "../managers/VillageManager";
+import { BuildingsTab } from "../tabs/BuildingsTab";
+import { VillageTab } from "../tabs/VillageTab";
+import { ScienceTab } from "../tabs/ScienceTab";
+import { WorkshopTab } from "../tabs/WorkshopTab";
+import { DiplomacyTab } from "../tabs/DiplomacyTab";
+import { ReligionTab } from "../tabs/ReligionTab";
+import { SpaceTab } from "../tabs/SpaceTab";
+import { TimeTab } from "../tabs/TimeTab";
+import { ChallengesTab } from "../tabs/ChallengesTab";
+import { AchTab } from "../tabs/AchTab";
+import { StatsTab } from "../tabs/StatsTab";
+import { QueueTab } from "../tabs/QueueTab";
+import { SettingsTab } from "../tabs/SettingsTab";
+import { Timer } from "./Timer";
+import { EffectsManager } from "./EffectsManager";
+import { KGConfig } from "../config";
+import { UndoChange } from "./UndoChange";
 
 interface UnlockTarget {
   name: string;
@@ -261,17 +281,17 @@ export class GamePage {
   constructor(containerId: string) {
     this.id = containerId;
 
-    this.console = new com.nuclearunicorn.game.log.Console(this);
-    this.telemetry = new classes.game.Telemetry(this);
-    this.server = new classes.game.Server(this);
-    this.preview = new classes.game.Preview(this);
-    this.math = new com.nuclearunicorn.game.Math();
-    this.fulfillment = new com.nuclearunicorn.game.FulfillmentManager(this);
+    this.console = new Console(this);
+    this.telemetry = new Telemetry(this);
+    this.server = new Server(this);
+    this.preview = new Preview(this);
+    this.math = new GameMath();
+    this.fulfillment = new FulfillmentManager(this);
 
-    this.resPool = new classes.managers.ResourceManager(this);
-    this.calendar = new com.nuclearunicorn.game.Calendar(this);
+    this.resPool = new ResourceManager(this);
+    this.calendar = new Calendar(this);
 
-    this.village = new classes.managers.VillageManager(this);
+    this.village = new VillageManager(this);
     this.resPool.setVillage(this.village);
 
     const managers = [
@@ -309,67 +329,67 @@ export class GamePage {
 
     const tabRegistry = [
       {
-        class: com.nuclearunicorn.game.ui.tab.Buildings,
+        class: BuildingsTab,
         name: "buildings.tabName",
         id: "Bonfire",
         prop: "bldTab",
       },
       {
-        class: com.nuclearunicorn.game.ui.tab.Village,
+        class: VillageTab,
         name: "village.tab.title.smallvillage",
         id: "Village",
         prop: "villageTab",
       },
       {
-        class: com.nuclearunicorn.game.ui.tab.Science,
+        class: ScienceTab,
         name: "tab.name.science",
         id: "Science",
         prop: "scienceTab",
       },
       {
-        class: com.nuclearunicorn.game.ui.tab.Workshop,
+        class: WorkshopTab,
         name: "tab.name.workshop",
         id: "Workshop",
         prop: "workshopTab",
       },
       {
-        class: com.nuclearunicorn.game.ui.tab.Diplomacy,
+        class: DiplomacyTab,
         name: "tab.name.trade",
         id: "Trade",
         prop: "diplomacyTab",
       },
       {
-        class: com.nuclearunicorn.game.ui.tab.ReligionTab,
+        class: ReligionTab,
         name: "tab.name.religion",
         id: "Religion",
         prop: "religionTab",
       },
       {
-        class: com.nuclearunicorn.game.ui.tab.SpaceTab,
+        class: SpaceTab,
         name: "tab.name.space",
         id: "Space",
         prop: "spaceTab",
       },
       {
-        class: classes.tab.TimeTab,
+        class: TimeTab,
         name: "tab.name.time",
         id: "Time",
         prop: "timeTab",
       },
       {
-        class: classes.tab.ChallengesTab,
+        class: ChallengesTab,
         name: "tab.name.challenges",
         id: "Challenges",
         prop: "challengesTab",
       },
       {
-        class: com.nuclearunicorn.game.ui.tab.AchTab,
+        class: AchTab,
         name: "tab.name.achievements",
         id: "Achievements",
         prop: "achievementTab",
       },
       {
-        class: classes.tab.StatsTab,
+        class: StatsTab,
         name: "tab.name.stats",
         id: "Stats",
         prop: "statsTab",
@@ -378,7 +398,7 @@ export class GamePage {
 
     if (this.isMobile()) {
       tabRegistry.push({
-        class: classes.tab.QueueTab,
+        class: QueueTab,
         name: "tab.name.queue",
         id: "Queue",
         prop: "queueTab",
@@ -402,7 +422,7 @@ export class GamePage {
     });
 
     //SettingsTab goes in a separate spot in the UI from normal tabs like Bonfire, Village, Science, etc.
-    game.settingsTab = new com.nuclearunicorn.game.ui.tab.SettingsTab(
+    game.settingsTab = new SettingsTab(
       {
         name: $I("menu.options"),
         id: "Settings",
@@ -412,7 +432,7 @@ export class GamePage {
 
     //vvvv do not forget to toggle tab visibility below (see load method)
 
-    this.timer = new classes.game.Timer();
+    this.timer = new Timer();
 
     //Update village resource production.
     //Since this method is CPU heavy and rarely used, we will call with some frequency, but not on every tick
@@ -456,7 +476,7 @@ export class GamePage {
       this.time.updateQueue();
     }, 10);
 
-    this.effectsMgr = new com.nuclearunicorn.game.EffectsManager(this);
+    this.effectsMgr = new EffectsManager(this);
   }
 
   /**
@@ -3387,7 +3407,7 @@ export class GamePage {
   }
 
   isWebWorkerSupported(): boolean {
-    const config = new classes.KGConfig();
+    const config = new KGConfig();
     if (config.statics.disableWebWorkers) {
       return false;
     }
@@ -4425,7 +4445,7 @@ export class GamePage {
    * @returns the caller is expected to addEvent onto it
    */
   registerUndoChange(): UndoChange {
-    const undoChange = new classes.game.UndoChange();
+    const undoChange = new UndoChange();
     undoChange.ttl = undoChange._static.DEFAULT_TTL * this.ticksPerSecond;
 
     this.undoChange = undoChange;

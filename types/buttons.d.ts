@@ -20,7 +20,13 @@ interface ButtonOptions {
   isInQueue?: boolean;
   job?: string;
   loadout?: Loadout;
-  building?: BuildingName | PactName;
+  building?:
+    | BuildingName
+    | PactName
+    | ZigguratUpgradeName
+    | ReligionUpgradeName
+    | ChronoforgeUpgradeName
+    | VoidSpaceUpgradeName;
 }
 
 interface CraftButtonOptions extends ButtonOptions {
@@ -533,7 +539,7 @@ declare namespace com.nuclearunicorn.game.ui {
     game: GamePage;
     controllerOpts: ButtonControllerOpts;
     fetchModel(options: ButtonOptions): ButtonModel;
-    getDescription(model: ButtonModel): string;
+    getDescription(model: ButtonModel): string | undefined;
     buyItem(model: ButtonModel, event?: Event): BuyItemResult;
     /** The link segments this button renders; flat entries inline, nested arrays as dropdown lists. */
     getLinks(

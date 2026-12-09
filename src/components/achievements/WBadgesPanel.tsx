@@ -2,6 +2,7 @@ import clsx from "clsx";
 import * as React from "react";
 
 import WPanel from "../WPanel";
+import { Kitten } from "../../village/Kitten";
 
 interface FurColorAndVariety {
   color?: string;
@@ -75,7 +76,6 @@ function getFurColorAndVariety(
   colorIndex?: number,
   varietyIndex?: number,
 ): FurColorAndVariety {
-  const Kitten = com.nuclearunicorn.game.village.Kitten;
   const colors = Kitten.colors;
   const varieties = Kitten.varieties;
   return {
