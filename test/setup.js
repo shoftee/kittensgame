@@ -199,7 +199,7 @@ try {
   require("../src/game/Telemetry.ts");
   require("../src/game/Server.ts");
   require("../src/game/EffectsManager.ts");
-  require("../game");
+  require("../src/game/GamePage.ts");
   require("../src/game/DesktopUI.ts");
 
   jest.spyOn(global.console, "log").mockImplementation(() => jest.fn());

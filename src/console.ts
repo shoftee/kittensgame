@@ -139,8 +139,9 @@ export class Console {
    */
   msg(
     message: string,
-    type?: string,
+    type?: string | null,
     tag?: string | null,
+
     noBullet?: boolean,
   ): ConsoleMessage | undefined {
     if (tag && this.filters[tag]) {

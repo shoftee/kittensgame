@@ -13,7 +13,6 @@
   "verbose": true,
   "testEnvironment": "jsdom",
   "collectCoverageFrom": [
-    "game.js",
     "core.js",
     "**/*.{ts,tsx}",
     "!**/*.d.ts",

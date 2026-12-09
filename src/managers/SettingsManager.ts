@@ -11,7 +11,7 @@ import { TabManager } from "./TabManager";
  * If it's a simple checkbox-type option, you're in luck!  All you need to do is add a few lines of code to this file, & it'll work!
  * If it's anything more complicated, such as a dropdown menu or a slider, that's rough, buddy.
  * You'll need to edit index.html & ui.js for the UI stuff,
- * & you'll need to edit game.js to make it preserve through the save-state & set up default values.
+ * & you'll need to edit GamePage.ts to make it preserve through the save-state & set up default values.
  *
  * How to use:
  * If you want to GET or SET the value of a setting, just directly read/modify game.opts[optionName].
@@ -263,7 +263,7 @@ export class SettingsManager extends TabManager {
   }
 
   /**
-   * Doesn't actually do anything currently--existing code in game.js already handles this functionality.
+   * Doesn't actually do anything currently--existing code in GamePage.ts already handles this functionality.
    * @param _saveData - Object which is used by the game's save/load system to store data.
    */
   save(_saveData: SaveData): void {}
@@ -272,7 +272,7 @@ export class SettingsManager extends TabManager {
    * At the moment, all this function does is handle situations when a particular option is stored
    * in one part of saveData in an old version of the game, but in newer versions of the game it's
    * expected to be in a different part of saveData.
-   * Existing code in game.js already handles the main functionality of changing the game-state
+   * Existing code in GamePage.ts already handles the main functionality of changing the game-state
    * based on what is stored in the saveData object.
    * @param saveData - Object which is used by the game's save/load system to store data.
    */

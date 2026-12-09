@@ -1,5 +1,5 @@
-/** A KGNet user profile as returned by the server (game.js server module).
- *  game.js documents it as {uid, id} plus pass-through server fields. */
+/** A KGNet user profile as returned by the server (src/game/Server.ts).
+ *  Server.ts documents it as {uid, id} plus pass-through server fields. */
 interface UserProfile {
   id: string;
   uid?: string;

@@ -403,7 +403,8 @@ const WLogin: React.FC = () => {
   };
 
   const lastBackup =
-    (new Date().getTime() - game.lastBackup) / (1000 * 60 * 60 * 24);
+    (new Date().getTime() - (game.lastBackup as number)) /
+    (1000 * 60 * 60 * 24);
 
   const classes = clsx(
     "kgnet-login-link",
