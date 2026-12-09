@@ -384,6 +384,8 @@ interface Planet {
 
 interface Season {
   name: "spring" | "summer" | "autumn" | "winter";
+  title: string;
+  shortTitle: string;
   modifiers: Record<string, number>;
 }
 
@@ -966,6 +968,9 @@ interface PactsManager {
   getPactsTextSum(): string;
   getPactsTextDeficit(): string;
   getPactsTextKarmaPunishment(): string;
+  necrocornConsumptionDays(days: number): void;
+  necrocornDeficitPunishment(): void;
+  pactsMilleniumKarmaKittens(millenia: number): void;
 }
 
 /**
@@ -1030,7 +1035,7 @@ interface ReligionManager extends TabManager {
   zigguratUpgrades: ZigguratUpgradeMetadata[];
   religionUpgrades: ReligionUpgradeMetadata[];
   getZU(
-    id: "marker",
+    id: "marker" | "blackPyramid",
   ): ZigguratUpgradeMetadata & { getEffectiveValue(game: GamePage): number };
   getZU(id: ZigguratUpgradeName): ZigguratUpgradeMetadata;
   getZU(id: string): ZigguratUpgradeMetadata | undefined;
@@ -1682,51 +1687,7 @@ interface Cycle {
   festivalEffects: Record<string, number>;
 }
 
-interface CalendarManager {
-  fastForward(daysOffset: number): number;
-  onNewYear(updateUI: boolean): void;
-  onNewYears(
-    updateUI: boolean,
-    years: number,
-    milleniumChangeCalculated: boolean,
-  ): void;
-  getMilleniaChanged(startYear: number, endYear: number): number;
-  calculateMilleniumProduction(milleniums: number): void;
-  festivalDays: number;
-  yearsPerCycle: number;
-  cyclesPerEra: number;
-  daysPerSeason: number;
-  ticksPerDay: number;
-  season: number;
-  cycle: number;
-  cycleYear: number;
-  /** Years since the dark-future beginning; negative before it starts. */
-  darkFutureBeginning: number;
-  darkFutureYears(withImpedance?: boolean): number;
-  cycles: Cycle[];
-  weather: "warm" | "cold" | null;
-  observeRemainingTime: number;
-  getCurSeason(): Season;
-  getCurSeasonTitle(): string;
-  getCurSeasonTitleShorten(): string;
-  trueYear(): number;
-  observeHandler(): void;
-  getWeatherMod(res: GameResource | PseudoResource): number;
-  cycleEffectsBasics(effects: object, buildingName: string): void;
-  cycleEffectsFestival(effects: object): void;
-  getCryptoPrice(isHodl?: boolean): number;
-  correctCryptoPrice(): void;
-  resetState(): void;
-  update(): void;
-  tick(): void;
-  /** Plain class, not a TabManager subclass: owns its own blob accessors. */
-  save(saveData: SaveData): void;
-  load(saveData: SaveData): void;
-  cryptoPrice: number;
-  seasonsPerYear: number;
-  day: number;
-  year: number;
-}
+type CalendarManager = import("../src/managers/CalendarManager").Calendar;
 
 interface ResetBonusBreakdown {
   happiness: number;
@@ -2102,6 +2063,7 @@ interface GamePage {
   diplomacy: DiplomacyManager;
   village: VillageManager;
   calendar: CalendarManager;
+  timeAccelerationRatio(): number;
   tabs: TabView[];
   ui: UIManager;
   resPool: ResourceManager;
