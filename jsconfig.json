@@ -21,6 +21,6 @@
       "@/*": ["./*"]
     }
   },
-  "include": ["types/**/*.d.ts", "shims.js"],
+  "include": ["types/**/*.d.ts"],
   "exclude": ["node_modules", "lib", "types-dist"]
 }

@@ -107,7 +107,7 @@ try {
   require("../lib/system.js");
 
   global.mitt = require("../lib/mitt.js");
-  require("../shims");
+  require("../src/shims.ts");
   require("../src/config.ts");
   require("../src/i18n.ts");
 
