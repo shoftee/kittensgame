@@ -181,7 +181,7 @@ try {
   require("../js/settings");
 
   require("../js/space");
-  require("../js/prestige");
+  require("../src/managers/PrestigeManager.ts");
   require("../js/time");
   require("../js/queue");
   require("../js/stats");

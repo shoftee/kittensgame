@@ -1824,20 +1824,8 @@ interface ResetBonusBreakdown {
   production: number;
 }
 
-interface PrestigeManager extends TabManager {
-  perks: UpgradeMetadata[];
-  getPerk(perkId: PerkName): UpgradeMetadata;
-  getPerk(perkId: string): UpgradeMetadata | undefined;
-  /** Metaphysics panel filter flag (panel checkbox state). */
-  hideResearched?: boolean;
-  getParagonProductionRatio(): number;
-  /** Burned-paragon ratio, uncapped (js/prestige.js getBurnedParagonRatio). */
-  getBurnedParagonRatio(): number;
-  getResetBonusBreakdown(
-    paragonPoints: number,
-    karmaPoints: number,
-  ): ResetBonusBreakdown;
-}
+type PrestigeManager =
+  import("../src/managers/PrestigeManager").PrestigeManager;
 
 /**
  * What a tooltip provider hands to the shared #tooltip. DesktopUI renders

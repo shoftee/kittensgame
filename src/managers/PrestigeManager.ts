@@ -1,19 +1,19 @@
-// @ts-check
-class PrestigeManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
+import { TabManager } from "./TabManager";
+
+export class PrestigeManager extends TabManager {
+  hideResearched = false;
+  perks: UpgradeMetadata[] = PrestigeData.createPerks();
+
+  constructor(game: GamePage) {
     super();
 
-    /** @type {GamePage} */
     this.game = game;
-    this.hideResearched = false;
-
-    this.perks = PrestigeData.createPerks();
 
     this.registerMeta("research", this.perks, null);
     this.setEffectsCachedExisting();
   }
 
-  resetState() {
+  resetState(): void {
     for (let i = 0; i < this.perks.length; i++) {
       const perk = this.perks[i];
       perk.unlocked = perk.defaultUnlocked || false;
@@ -22,7 +22,7 @@ class PrestigeManager extends com.nuclearunicorn.core.TabManager {
     this.hideResearched = false;
   }
 
-  save(saveData) {
+  save(saveData: SaveData): void {
     saveData.prestige = {
       perks: this.filterMetadata(this.perks, [
         "name",
@@ -33,7 +33,7 @@ class PrestigeManager extends com.nuclearunicorn.core.TabManager {
     };
   }
 
-  load(saveData) {
+  load(saveData: SaveData): void {
     if (!saveData.prestige) {
       return;
     }
@@ -43,20 +43,22 @@ class PrestigeManager extends com.nuclearunicorn.core.TabManager {
     for (let i = 0; i < this.perks.length; i++) {
       const perk = this.perks[i];
       if (perk.researched) {
-        this.game.unlock(perk.unlocks);
+        this.game.unlock(perk.unlocks as Record<string, string[]>);
       }
     }
 
     this.hideResearched = saveData.prestige.hideResearched || false;
   }
 
-  update() {}
+  update(): void {}
 
-  getPerk(name) {
+  getPerk(perkId: PerkName): UpgradeMetadata;
+  getPerk(perkId: string): UpgradeMetadata | undefined;
+  getPerk(name: string): UpgradeMetadata | undefined {
     return this.getMeta(name, this.perks);
   }
 
-  getSpentParagon() {
+  getSpentParagon(): number {
     let paragon = 0;
     for (let i = 0; i < this.perks.length; i++) {
       const perk = this.perks[i];
@@ -67,18 +69,18 @@ class PrestigeManager extends com.nuclearunicorn.core.TabManager {
     return paragon;
   }
 
-  getParagonRatio() {
+  getParagonRatio(): number {
     return 1.0 + this.game.getEffect("paragonRatio");
   }
 
-  getBurnedParagonRatio() {
+  getBurnedParagonRatio(): number {
     return this.game.getUnlimitedDR(
       this.game.resPool.get("burnedParagon").value,
       500,
     );
   }
 
-  getParagonProductionRatio() {
+  getParagonProductionRatio(): number {
     const paragonRatio = this.getParagonRatio();
 
     let productionRatioParagon =
@@ -99,7 +101,7 @@ class PrestigeManager extends com.nuclearunicorn.core.TabManager {
     return productionRatioParagon + productionRatioBurnedParagon;
   }
 
-  getParagonStorageRatio() {
+  getParagonStorageRatio(): number {
     const paragonRatio = this.getParagonRatio();
     let storageRatio =
       (this.game.resPool.get("paragon").value / 1000) * paragonRatio; //every 100 paragon will give a 10% bonus to the storage capacity
@@ -117,7 +119,10 @@ class PrestigeManager extends com.nuclearunicorn.core.TabManager {
    * Marginal bonuses (as fractions, e.g. 0.1 == +10%) that a reset's prestige points would add on top of the current totals.
    * Storage scales linearly with paragon, but production is diminishing, so the gain must be the delta of the curve.
    */
-  getResetBonusBreakdown(extraParagon, extraKarma) {
+  getResetBonusBreakdown(
+    extraParagon: number,
+    extraKarma: number,
+  ): ResetBonusBreakdown {
     const paragonRatio = this.getParagonRatio();
     const paragon = this.game.resPool.get("paragon").value;
 
@@ -137,7 +142,7 @@ class PrestigeManager extends com.nuclearunicorn.core.TabManager {
     };
   }
 
-  unlockAll() {
+  unlockAll(): void {
     for (const i in this.perks) {
       this.perks[i].unlocked = true;
     }
