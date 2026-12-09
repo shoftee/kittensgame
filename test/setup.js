@@ -186,7 +186,7 @@ try {
   require("../js/queue");
   require("../js/stats");
   require("../js/challenges");
-  require("../js/void");
+  require("../src/managers/VoidManager.ts");
   require("../js/preview");
   require("../src/math.ts");
   require("../src/tooltip-position.ts");
