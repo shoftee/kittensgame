@@ -1707,7 +1707,7 @@ class VillageMap {
     {
       name: "rainForest",
       title: "Rain Forest",
-      description: "TBD",
+      desc: "TBD",
       terrainPenalty: 1.4,
       mobLevel: 15,
       faunaNames: ["poison frog", "razor leech", "jaguar", "giant centipede"],
@@ -1718,7 +1718,7 @@ class VillageMap {
     {
       name: "mountain",
       title: "Mountain",
-      description: "Improves mineral generation by 1% per level",
+      desc: "Improves mineral generation by 1% per level",
       mobLevel: 35,
       terrainPenalty: 1.2,
       faunaNames: ["mountain goat", "rock worm", "yeti cub"],
@@ -1742,7 +1742,7 @@ class VillageMap {
     {
       name: "volcano",
       title: "Volcano",
-      description: "TBD",
+      desc: "TBD",
       terrainPenalty: 3.5,
       faunaNames: ["magma slug", "lava beetle"],
       unlocked: false,
@@ -1757,7 +1757,7 @@ class VillageMap {
     {
       name: "desert",
       title: "Desert",
-      description: "Improves solar panel effectiveness by 1% per level",
+      desc: "Improves solar panel effectiveness by 1% per level",
       terrainPenalty: 1.5,
       mobLevel: 7,
       faunaNames: ["sand viper", "scorpion", "dune beetle", "sand raptor"],
@@ -1775,7 +1775,7 @@ class VillageMap {
     {
       name: "bloodDesert",
       title: "Crimson Desert",
-      description: "",
+      desc: "",
       mobLevel: 75,
       terrainPenalty: 1.5,
       faunaNames: ["blood scarab", "crimson basilisk"],
@@ -1790,8 +1790,7 @@ class VillageMap {
       name: "swamp",
       title: "Swamp",
       mobLevel: 25,
-      description:
-        "Everything that is edible is poisonous and so are the trees and the grass and the air is also poisonous slightly",
+      desc: "Everything that is edible is poisonous and so are the trees and the grass and the air is also poisonous slightly",
       terrainPenalty: 1.95,
       faunaNames: ["bog toad", "swamp serpent", "poison spore"],
       lore: {
@@ -1805,7 +1804,7 @@ class VillageMap {
     {
       name: "cath",
       title: "Cath",
-      description: "Little pale green dot",
+      desc: "Little pale green dot",
       terrainPenalty: 10,
       lore: {},
       unlocked: true,
@@ -1813,7 +1812,7 @@ class VillageMap {
     {
       name: "redmoon",
       title: "Redmoon",
-      description: "Red moon description",
+      desc: "Red moon description",
       terrainPenalty: 20,
       lore: {
         5: "You know why this moon is red",
