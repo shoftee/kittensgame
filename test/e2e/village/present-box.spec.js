@@ -66,7 +66,7 @@ test.describe("Present box e2e", () => {
     expectConfirmDialog(page, UNWRAP_CONFIRM);
     await unwrapButton(page).click();
 
-    await expect(resAmount(page, "elderBox")).toHaveText("0");
+    await expect(page.locator(".res-row.resource_elderBox")).toBeHidden();
     await expect(resAmount(page, "wrappingPaper")).toHaveText("1");
   });
 });
