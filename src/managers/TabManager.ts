@@ -41,9 +41,11 @@ export class TabManager {
       };
     }
     panel.collapsed = this.panelData[id].collapsed;
-    dojo.connect(panel, "onToggle", this, function (collapsed) {
+    const onToggle = panel.onToggle;
+    panel.onToggle = (collapsed) => {
+      onToggle.call(panel, collapsed);
       this.panelData[id].collapsed = collapsed;
-    });
+    };
   }
 
   /**
