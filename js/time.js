@@ -1025,8 +1025,8 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
   }
 
   unlockAll() {
-    for (const i in this.cfu) {
-      this.cfu[i].unlocked = true;
+    for (const i in this.chronoforgeUpgrades) {
+      this.chronoforgeUpgrades[i].unlocked = true;
     }
     this.game.msg("All time upgrades are unlocked");
   }
