@@ -50,13 +50,16 @@ export class TabManager {
    * @param meta	- metadata set (e.g. buildings list, upgrades list, etc)
    * @param provider - any object having getEffect(metaElem, effectName) method
    */
-  registerMeta(
+  registerMeta<T extends { name: string }>(
     type: "research" | "stackable" | false,
-    meta: TabManagerMetaRow[],
-    provider: TabManagerMeta["provider"],
+    meta: T[],
+    provider: { getEffect(item: T, effectName: string): number } | null,
   ): void {
     if (!type) {
-      this.meta.push({ meta: meta, provider: provider });
+      this.meta.push({
+        meta: meta,
+        provider: provider as TabManagerMeta["provider"],
+      });
     } else if (type == "research") {
       this.meta.push({
         meta: meta,
@@ -356,7 +359,8 @@ export class TabManager {
   /**
    * TODO: this logic is very confusing. Ideally the only place devs need to change should be building metadata.
    */
-  resetStateStackable(bld: TabManagerMetaRow): void {
+  resetStateStackable(row: { name: string }): void {
+    const bld = row as TabManagerMetaRow;
     bld.val = 0;
     bld.on = 0;
     if (bld.noStackable == "undefined") {
