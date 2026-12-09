@@ -11,7 +11,6 @@ const {
   PolicyBtnController,
 } = require("@/src/components/science/PolicyBtnController.tsx");
 const { createFakeGame, setStock } = require("@/test/helpers/fake-game");
-const { stubDojoDeferred } = require("@/test/helpers/dojo");
 
 function policyMetadata(overrides = {}) {
   return {
@@ -49,7 +48,6 @@ describe("WPolicyButton", () => {
   let container;
   let root;
   let forceUpdate;
-  let restoreDeferred;
   let metadata;
 
   function mount(game, controller) {
@@ -81,13 +79,11 @@ describe("WPolicyButton", () => {
   beforeEach(() => {
     metadata = policyMetadata();
     global.game = makeGame(metadata);
-    restoreDeferred = stubDojoDeferred();
   });
 
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
-    restoreDeferred();
     delete global.game;
   });
 

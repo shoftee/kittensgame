@@ -1,5 +1,4 @@
 // Unit tests for BuildingBtnController.
-import { stubDojoDeferred } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { BuildingBtnController } from "@/src/components/BuildingBtnController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
@@ -323,7 +322,6 @@ describe("BuildingStackableBtnController", () => {
 
   beforeEach(() => {
     game = createFakeGame();
-    stubDojoDeferred();
     controller = new TestBuildingStackableBtnController(game);
   });
 

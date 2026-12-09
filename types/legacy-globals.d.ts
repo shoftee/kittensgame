@@ -41,6 +41,13 @@ interface JqXhrLike<T = any> {
   then(onFulfilled: (value: T) => void): JqXhrLike<T>;
 }
 
+interface JQueryDeferred<T = any> extends JqXhrLike<T> {
+  resolve(value?: T): JQueryDeferred<T>;
+  reject(): JQueryDeferred<T>;
+  promise(): JqXhrLike<T>;
+  state(): "pending" | "resolved" | "rejected";
+}
+
 /** jQuery 3.6 (lib/jQuery.js), typed at the call sites the port uses. */
 declare var $: JQueryGlobal;
 declare var jQuery: JQueryGlobal;
@@ -48,7 +55,7 @@ declare var jQuery: JQueryGlobal;
 interface JQueryGlobal {
   (el: Window | HTMLDocument | HTMLElement): JQueryNode;
   (selector: string, context?: JQueryNode): JQueryNode;
-  Deferred(): any;
+  Deferred<T = any>(): JQueryDeferred<T>;
   ajax<T = any>(settings: JQueryAjaxSettings): JqXhrLike<T>;
   extend<T>(target: T, source: S): T & S;
   extend<T, S>(deep: true, target: T, source: S): T & S;

@@ -1,7 +1,7 @@
 // Unit tests for classes.ui.PolicyBtnController — the controller behind
 // policy buttons in the science tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { expectRegistered, stubDojoDeferred } from "@/test/helpers/dojo";
+import { expectRegistered } from "@/test/helpers/dojo";
 import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { PolicyBtnController } from "@/src/components/science/PolicyBtnController";
 import { renderLabel } from "@/test/helpers/render-label";
@@ -46,7 +46,6 @@ describe("classes.ui.PolicyBtnController", () => {
     };
     game.religion = { pactsManager: { countActivePacts: jest.fn(() => 0) } };
     setStock(game, 1e6);
-    stubDojoDeferred();
     controller = new PolicyBtnController(game);
   });
 
@@ -348,8 +347,7 @@ describe("classes.ui.PolicyBtnController", () => {
       const onDeny = game.ui.confirm.mock.calls[0][3];
       onDeny();
 
-      const outcome = result.def.callback; // deferred resolved; outcome checked below
-      expect(outcome).toBeDefined();
+      expect(result.def.state()).toBe("resolved");
       expect(game.resPool.payPrices).not.toHaveBeenCalled();
     });
 
