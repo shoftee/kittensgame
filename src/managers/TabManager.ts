@@ -12,7 +12,7 @@ interface TabManagerMeta {
 
 interface TabManagerMetaRow {
   name: string;
-  effects: Record<string, number>;
+  effects?: Record<string, number>;
   stages?: { effects?: Record<string, number> }[];
   stage?: number;
   totalEffectsCached?: Record<string, number>;
@@ -244,10 +244,10 @@ export class TabManager {
     return totalEffect || 0;
   }
 
-  getMeta(
+  getMeta<T extends TabManagerMetaRow>(
     name: string,
-    metadata: TabManagerMetaRow[],
-  ): TabManagerMetaRow | undefined {
+    metadata: T[],
+  ): T | undefined {
     for (let i = 0; i < metadata.length; i++) {
       const meta = metadata[i];
 
