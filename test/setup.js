@@ -180,7 +180,7 @@ try {
   require("../src/managers/AchievementsManager.ts");
   require("../src/managers/SettingsManager.ts");
 
-  require("../js/space");
+  require("../src/managers/SpaceManager.ts");
   require("../src/managers/PrestigeManager.ts");
   require("../js/time");
   require("../js/queue");

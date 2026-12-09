@@ -380,7 +380,7 @@ interface Planet {
   reached?: boolean;
   /** Set by resetState. */
   unlocked?: boolean;
-  buildings?: SpaceBuilding[];
+  buildings: SpaceBuilding[];
   /** One-off hook fired while the planet table is walked (cath). */
   calculateEffects?(self: Planet, game: GamePage): void;
 }
@@ -1976,20 +1976,7 @@ interface TabView {
   updateTab(): void;
 }
 
-interface SpaceManager extends TabManager {
-  hideResearched?: boolean;
-  programs: SpaceUpgradeMetadata[];
-  /** Flat name list across all planets, rebuilt on update. */
-  spaceBuildingsMap: SpaceBuildingName[];
-  planets: Planet[];
-  getBuilding(name: SpaceBuildingName): SpaceBuilding;
-  getBuilding(name: string): SpaceBuilding | undefined;
-  getPlanet(name: PlanetName): Planet;
-  getPlanet(name: string): Planet | undefined;
-  getProgram(name: SpaceUpgradeName): SpaceUpgradeMetadata;
-  getProgram(name: string): SpaceUpgradeMetadata | undefined;
-  update(): void;
-}
+type SpaceManager = import("../src/managers/SpaceManager").SpaceManager;
 
 /** A named option row in a queue dropdown (also the queue-source shape). */
 interface QueueOptions {
