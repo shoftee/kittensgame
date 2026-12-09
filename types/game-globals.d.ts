@@ -812,7 +812,10 @@ interface Policy {
   unlocked?: boolean;
   blocked: boolean;
   requiredLeaderJob?: string;
-  calculateEffects?(self: Policy, game: GamePage): void;
+  calculateEffects?(
+    self: import("../src/data/row-state").RowState<Policy>,
+    game: GamePage,
+  ): void;
   evaluateLocks?(game: GamePage): boolean;
   /** Relation policies recompute this on each description render. */
   lastCalculatedBonus?: number;
@@ -821,23 +824,7 @@ interface Policy {
   isRelation?: boolean;
 }
 
-interface ScienceManager extends TabManager {
-  techs: Tech[];
-  policies: Policy[];
-  /** Panel filter flags (panel checkbox state). */
-  hideResearched?: boolean;
-  policyToggleResearched?: boolean;
-  policyToggleBlocked?: boolean;
-  /** Metadata lookup. Call sites only pass defined ids; unknown ids are a bug. */
-  get(researchId: TechId): Tech;
-  get(researchId: string): Tech | undefined;
-  /** Metadata lookup over policies; undefined when the id is unknown. */
-  getPolicy(policyId: PolicyId): Policy;
-  getPolicy(policyId: string): Policy | undefined;
-  getPrices(tech: Tech): ResourcePrice[];
-  /** Unlocks every Relations policy, gated on the diplomacy perk. */
-  unlockRelations(): void;
-}
+type ScienceManager = import("../src/managers/ScienceManager").ScienceManager;
 
 type ChallengesManager =
   import("../src/managers/ChallengesManager").ChallengesManager;
@@ -2042,7 +2029,7 @@ interface GamePage {
   rand(maxExclusive: number): number;
   upgrade(list: Record<string, MetaSignal[]> | undefined): void;
   /** Unlocks buildings/techs/etc by type-keyed name lists; mutates metadata. */
-  unlock(list: Record<string, MetaSignal[]>): void;
+  unlock(list: Record<string, MetaSignal[]> | undefined): void;
   religion: ReligionManager;
   winterCatnipPerTick: number;
   /** Send all kittens without a job hunting; consumes catpower. */

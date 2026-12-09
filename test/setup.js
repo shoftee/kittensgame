@@ -173,7 +173,7 @@ try {
   require("../src/managers/CalendarManager.ts");
   require("../src/managers/BuildingsManager.ts");
   require("../js/village");
-  require("../js/science");
+  require("../src/managers/ScienceManager.ts");
   require("../src/managers/WorkshopManager.ts");
   require("../src/managers/DiplomacyManager.ts");
   require("../js/religion");

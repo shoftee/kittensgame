@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import PolicyData from "../../data/policy-data";
+import type { RowState } from "../../data/row-state";
 import { NotStackableBtnController } from "../NotStackableBtnController";
 import { ButtonTooltipController } from "../../tooltips/ButtonTooltipController";
 import { MetadataTooltipController } from "../../tooltips/MetadataTooltipController";
@@ -25,7 +26,7 @@ export class PolicyBtnController extends NotStackableBtnController<
     return `policy:${model.metadata.name}`;
   }
 
-  getMetadata(model: PolicyBtnModel): Policy {
+  getMetadata(model: PolicyBtnModel): RowState<Policy> {
     return this.game.science.getPolicy(model.options.id);
   }
 
