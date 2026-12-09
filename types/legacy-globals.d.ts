@@ -148,9 +148,9 @@ declare var mitt: <T = any>(
 };
 
 declare const md5: (s: string) => string;
-declare const subscribe: (
+declare const subscribe: <T = unknown>(
   topic: string,
-  fn: (game: unknown) => void,
+  fn: (arg: T) => void,
 ) => unknown;
 declare const unsubscribe: (handle: unknown) => void;
 declare const publish: (topic: string, arg?: any) => void;

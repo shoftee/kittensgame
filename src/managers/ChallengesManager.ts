@@ -1,17 +1,22 @@
-// @ts-check
-const buildingSensitiveChallenges = {
+import { TabManager } from "./TabManager";
+import type { RowState } from "../data/row-state";
+
+const buildingSensitiveChallenges: Record<string, string[]> = {
   tradepost: ["pacifism"],
 };
 
-const spaceBuildingSensitiveChallenges = {
+const spaceBuildingSensitiveChallenges: Record<string, string[]> = {
   sattelite: ["blackSky"],
 };
 
-class ChallengesManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
+export class ChallengesManager extends TabManager {
+  challenges: Challenge[];
+  reserves: ReservesManager;
+  currentChallenge: string | null;
+
+  constructor(game: GamePage) {
     super();
 
-    /** @type {GamePage} */
     this.game = game;
 
     //Challenges have an optional property named "stackOptions".
@@ -31,13 +36,13 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
         }
         //Get the base amount for the effect:
         let amt = challenge.effects[effectName] || 0;
-        const stackOptions = (challenge.stackOptions || {})[effectName] || {}; //Get the stack options for this effect.  If it doesn't exist, get an empty object instead.
+        const stackOptions = challenge.stackOptions?.[effectName] || {}; //Get the stack options for this effect.  If it doesn't exist, get an empty object instead.
         if (stackOptions.noStack) {
           //This effect doesn't stack; use value directly from the Challenge data.
           return amt;
         }
         //Else, the effect stacks with Challenge completions.
-        amt *= challenge.on;
+        amt *= challenge.on as number;
         if (stackOptions.LDRLimit) {
           amt = game.getLimitedDR(amt, stackOptions.LDRLimit);
         }
@@ -53,14 +58,14 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
       },
     });
     this.setEffectsCachedExisting();
-    this.reserves = new classes.ReservesManager(game);
+    this.reserves = new ReservesManager(game);
     this.currentChallenge = null;
 
     subscribe("buildings/buildingChanged", this.onBuildingChanged.bind(this));
     subscribe("space/buildingChanged", this.onSpaceBuildingChanged.bind(this));
   }
 
-  onBuildingChanged(name) {
+  onBuildingChanged(name: string): void {
     const challenges = buildingSensitiveChallenges[name];
     if (!challenges) {
       return;
@@ -68,12 +73,12 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const challengeName of challenges) {
       const challenge = this.getChallenge(challengeName);
-      challenge.calculateEffects(challenge, this.game);
+      challenge.calculateEffects?.(challenge, this.game);
     }
     this.game.updateCaches();
   }
 
-  onSpaceBuildingChanged(name) {
+  onSpaceBuildingChanged(name: string): void {
     const challenges = spaceBuildingSensitiveChallenges[name];
     if (!challenges) {
       return;
@@ -81,12 +86,12 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const challengeName of challenges) {
       const challenge = this.getChallenge(challengeName);
-      challenge.calculateEffects(challenge, this.game);
+      challenge.calculateEffects?.(challenge, this.game);
     }
     this.game.updateCaches();
   }
 
-  resetState() {
+  resetState(): void {
     for (let i = 0; i < this.challenges.length; i++) {
       this.resetStateStackable(this.challenges[i]);
     }
@@ -101,7 +106,7 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
    * @param challenge The Challenge whose state will be reset to default values.
    * @return Nothing
    */
-  resetStateStackable(challenge) {
+  resetStateStackable(challenge: Challenge): void {
     challenge.unlocked = Boolean(challenge.defaultUnlocked);
     challenge.pending = false;
     challenge.active = false;
@@ -109,7 +114,7 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
     challenge.on = 0;
   }
 
-  save(saveData) {
+  save(saveData: SaveData): void {
     saveData.challenges = {
       challenges: this.filterMetadata(this.challenges, [
         "name",
@@ -119,10 +124,10 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
         "active", //if currently active or not
       ]),
     };
-    const kittens = [];
+    const kittens: unknown[] = [];
     for (const i in this.game.challenges.reserves.reserveKittens) {
       const kitten = this.game.challenges.reserves.reserveKittens[i].save(
-        this.game.opts.compressSaveFile,
+        this.game.opts.compressSaveFile as boolean,
         this.game.village.jobNames,
       );
       kittens.push(kitten);
@@ -130,7 +135,7 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
     saveData.challenges.reserves = this.reserves.getSaveData();
   }
 
-  load(saveData) {
+  load(saveData: SaveData): void {
     if (!saveData.challenges) {
       return;
     }
@@ -156,7 +161,9 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
         this.challenges[i].on &&
         !this.challenges[i].active
       ) {
-        this.game.unlock(this.challenges[i].unlocks);
+        this.game.unlock(
+          this.challenges[i].unlocks as Record<string, string[]>,
+        );
       }
     }
     if (saveData.challenges.reserves) {
@@ -179,7 +186,7 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  update() {
+  update(): void {
     //Disable challenge if the feature flag for it is disabled
     if (!this.game.getFeatureFlag("UNICORN_TEARS_CHALLENGE")) {
       const chall = this.getChallenge("unicornTears");
@@ -206,17 +213,19 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
       if (
         this.challenges[i].active &&
         this.challenges[i].checkCompletionCondition &&
-        this.challenges[i].checkCompletionCondition(this.game)
+        this.challenges[i].checkCompletionCondition?.(this.game)
       ) {
         this.researchChallenge(this.challenges[i].name);
       }
     }
   }
 
-  getChallenge(name) {
-    return this.getMeta(name, this.challenges);
+  getChallenge(name: "unicornTears"): UnicornTearsChallenge;
+  getChallenge(name: string): RowState<Challenge>;
+  getChallenge(name: string): Challenge {
+    return this.getMeta(name, this.challenges) as RowState<Challenge>;
   }
-  anyChallengeActive() {
+  anyChallengeActive(): boolean {
     let challengeActive = false;
     for (const i in this.challenges) {
       if (this.isActive(this.challenges[i].name)) {
@@ -228,13 +237,13 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
   /*
 		returns true if challenge currently in progress
 	*/
-  isActive(name) {
+  isActive(name: string): boolean {
     return !!this.getChallenge(name).active;
   }
   /**
    * Returns the number of Challenges currently marked as pending.
    */
-  getCountPending() {
+  getCountPending(): number {
     let count = 0;
     this.challenges.forEach(function (challenge) {
       count += challenge.pending ? 1 : 0;
@@ -244,17 +253,17 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
   /**
    * Returns the total number of Challenge completions.
    */
-  getCountCompletions() {
+  getCountCompletions(): number {
     let total = 0;
     for (let i = 0; i < this.challenges.length; i += 1) {
-      total += this.challenges[i].on;
+      total += this.challenges[i].on as number;
     }
     return total;
   }
   /**
    * Returns the number of different Challenges completed.
    */
-  getCountUniqueCompletions() {
+  getCountUniqueCompletions(): number {
     let total = 0;
     for (let i = 0; i < this.challenges.length; i += 1) {
       total += Number(this.challenges[i].researched);
@@ -262,7 +271,7 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
     return total;
   }
 
-  researchChallenge(challenge) {
+  researchChallenge(challenge: string): void {
     if (this.isActive(challenge)) {
       this.getChallenge(challenge).researched = true;
       this.getChallenge(challenge).on += 1;
@@ -273,23 +282,25 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
         ]),
       );
       if (this.getChallenge(challenge).actionOnCompletion) {
-        this.getChallenge(challenge).actionOnCompletion(this.game);
+        this.getChallenge(challenge).actionOnCompletion?.(this.game);
       }
       /*if(!this.anyChallengeActive() && !this.game.ironWill && !this.getChallenge(challenge).reserveDelay){
 				this.reserves.addReserves();
 			}*/
       if (this.getChallenge(challenge).unlocks) {
-        this.game.unlock(this.getChallenge(challenge).unlocks);
+        this.game.unlock(
+          this.getChallenge(challenge).unlocks as Record<string, string[]>,
+        );
       }
       this.game.calculateAllEffects();
     }
   }
-  onRunReset() {
+  onRunReset(): void {
     for (let i = 0; i < this.challenges.length; i++) {
       if (
         this.challenges[i].active &&
         this.challenges[i].checkCompletionConditionOnReset &&
-        this.challenges[i].checkCompletionConditionOnReset(this.game)
+        this.challenges[i].checkCompletionConditionOnReset?.(this.game)
       ) {
         this.researchChallenge(this.challenges[i].name);
       }
@@ -298,9 +309,9 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
   /**
    * Apply challenges marked by player as pending
    *
-   * @param {boolean} isIronWillPending `true` if we try to apply pending ironWill challenge
+   * @param isIronWillPending `true` if we try to apply pending ironWill challenge
    */
-  applyPending(isIronWillPending) {
+  applyPending(isIronWillPending?: boolean): void {
     const game = this.game;
     const winterAndPA =
       game.challenges.getChallenge("postApocalypse").pending &&
@@ -315,7 +326,7 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
       winterAndPA
         ? $I("challendge.btn.confirmation.msg") + WPA_warning
         : $I("challendge.btn.confirmation.msg"),
-      function () {
+      function (this: { game: GamePage }) {
         // Reset with any benefit of chronosphere (resources, kittens, etc...)
         // Should put resources and kittens to reserve HERE!
         // Kittens won't be put into reserve in post apocalypcis!
@@ -345,27 +356,31 @@ class ChallengesManager extends com.nuclearunicorn.core.TabManager {
 
 registerClass("classes.managers.ChallengesManager", ChallengesManager);
 
-class ReservesManager {
-  constructor(game) {
+export class ReservesManager {
+  game: GamePage;
+  reserveResources: Record<string, number>;
+  reserveKittens: GamePop[];
+  reserveCryochambers: number;
+  ironWillClaim: boolean | undefined;
+
+  constructor(game: GamePage) {
     this.game = game;
-    this.reserveResources = null;
-    this.reserveKittens = null;
+    this.reserveResources = null as unknown as Record<string, number>;
+    this.reserveKittens = null as unknown as GamePop[];
     this.reserveCryochambers = 0;
-    /** @type {boolean | undefined} */
     this.ironWillClaim = undefined;
   }
 
-  resetState() {
+  resetState(): void {
     this.reserveResources = {};
     this.reserveKittens = [];
     this.reserveCryochambers = 0;
-    /** @type {boolean | undefined} */
     this.ironWillClaim = undefined;
   }
 
-  calculateReserveResources() {
+  calculateReserveResources(): void {
     const saveRatio =
-      this.game.bld.get("chronosphere").val > 0
+      (this.game.bld.get("chronosphere").val as number) > 0
         ? this.game.getEffect("resStasisRatio")
         : 0;
     if (!saveRatio) {
@@ -407,17 +422,17 @@ class ReservesManager {
     this.game.challenges.reserves.reserveResources = reserveResources;
   }
 
-  calculateReserveKittens() {
+  calculateReserveKittens(): void {
     // Kittens won't be put into reserve in post apocalypcis!
-    let reserveKittens = [];
+    let reserveKittens: GamePop[] = [];
     const cryochambers = this.game.time.getVSU("cryochambers").on;
 
     if (cryochambers > 0) {
       this.game.village.sim.sortKittensByExp();
       reserveKittens = this.game.village.sim.kittens.slice(-cryochambers);
       for (const i in reserveKittens) {
-        delete reserveKittens[i].job;
-        delete reserveKittens[i].isLeader; //two leaders at the same time would break things probably
+        delete (reserveKittens[i] as Partial<GamePop>).job;
+        delete (reserveKittens[i] as Partial<GamePop>).isLeader; //two leaders at the same time would break things probably
         delete reserveKittens[i].engineerSpeciality;
       }
     }
@@ -426,9 +441,9 @@ class ReservesManager {
   }
 
   /**
-   * @param {boolean} isIronWillPending - true if we try to apply ironWill challenge
+   * @param isIronWillPending - true if we try to apply ironWill challenge
    */
-  calculateReserves(isIronWillPending) {
+  calculateReserves(isIronWillPending?: boolean): void {
     this.game.challenges.reserves.calculateReserveResources();
     if (
       !this.game.challenges.getChallenge("postApocalypse").pending ||
@@ -439,21 +454,22 @@ class ReservesManager {
     }
   }
 
-  addReserves() {
+  addReserves(): void {
     for (const i in this.reserveResources) {
       if (i == "timeCrystal") {
         delete this.reserveResources[i];
         continue;
       }
-      const resCap = this.game.resPool.get(i).maxValue;
+      const resCap = this.game.resPool.get(i as ResourceName).maxValue;
       if (!resCap) {
-        this.game.resPool.get(i).value = Math.min(
-          this.game.resPool.get(i).value + this.reserveResources[i],
+        this.game.resPool.get(i as ResourceName).value = Math.min(
+          this.game.resPool.get(i as ResourceName).value +
+            this.reserveResources[i],
           Number.MAX_VALUE,
         );
       } else {
-        this.game.resPool.get(i).value = Math.max(
-          this.game.resPool.get(i).value,
+        this.game.resPool.get(i as ResourceName).value = Math.max(
+          this.game.resPool.get(i as ResourceName).value,
           this.reserveResources[i],
         );
       }
@@ -476,10 +492,10 @@ class ReservesManager {
   }
 
   getSaveData() {
-    const kittens = [];
+    const kittens: unknown[] = [];
     for (const i in this.game.challenges.reserves.reserveKittens) {
       const kitten = this.game.challenges.reserves.reserveKittens[i].save(
-        this.game.opts.compressSaveFile,
+        this.game.opts.compressSaveFile as boolean,
         this.game.village.jobNames,
       );
       kittens.push(kitten);
@@ -492,9 +508,9 @@ class ReservesManager {
     };
   }
 
-  reservesExist() {
-    return (
-      Object.keys(this.reserveResources).length || this.reserveKittens.length
+  reservesExist(): boolean {
+    return Boolean(
+      Object.keys(this.reserveResources).length || this.reserveKittens.length,
     );
   }
 }

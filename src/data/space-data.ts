@@ -9,7 +9,7 @@ interface SpaceBuildingDef extends SpaceBuilding {
 }
 
 interface PlanetDef extends Planet {
-  buildings?: SpaceBuildingDef[];
+  buildings: SpaceBuildingDef[];
 }
 
 interface SpaceUpgradeDef extends SpaceUpgradeMetadata {

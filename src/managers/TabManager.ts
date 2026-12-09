@@ -12,7 +12,7 @@ interface TabManagerMeta {
 
 interface TabManagerMetaRow {
   name: string;
-  effects: Record<string, number>;
+  effects?: Record<string, number>;
   stages?: { effects?: Record<string, number> }[];
   stage?: number;
   totalEffectsCached?: Record<string, number>;
@@ -31,6 +31,7 @@ export class TabManager {
   //Declared by subclasses; listed here so the base methods that rely on
   //them (updateEffectCached, etc.) are part of the checked contract.
   declare game: GamePage;
+  declare id: string;
   declare effectsBase: Record<string, number>;
 
   registerPanel(id: string, panel: Panel): void {
@@ -49,13 +50,16 @@ export class TabManager {
    * @param meta	- metadata set (e.g. buildings list, upgrades list, etc)
    * @param provider - any object having getEffect(metaElem, effectName) method
    */
-  registerMeta(
+  registerMeta<T extends { name: string }>(
     type: "research" | "stackable" | false,
-    meta: TabManagerMetaRow[],
-    provider: TabManagerMeta["provider"],
+    meta: T[],
+    provider: { getEffect(item: T, effectName: string): number } | null,
   ): void {
     if (!type) {
-      this.meta.push({ meta: meta, provider: provider });
+      this.meta.push({
+        meta: meta,
+        provider: provider as TabManagerMeta["provider"],
+      });
     } else if (type == "research") {
       this.meta.push({
         meta: meta,
@@ -244,10 +248,10 @@ export class TabManager {
     return totalEffect || 0;
   }
 
-  getMeta(
+  getMeta<T extends { name: string }>(
     name: string,
-    metadata: TabManagerMetaRow[],
-  ): TabManagerMetaRow | undefined {
+    metadata: T[],
+  ): T | undefined {
     for (let i = 0; i < metadata.length; i++) {
       const meta = metadata[i];
 
@@ -263,11 +267,7 @@ export class TabManager {
    * 				Optional parameter displayed only in error logging messages.
    * 				Exists for developer convenience purposes.
    */
-  loadMetadata(
-    meta: TabManagerMetaRow[],
-    saveMeta: TabManagerMetaRow[],
-    metaId?: string,
-  ): void {
+  loadMetadata(meta: object[], saveMeta: object[], metaId?: string): void {
     if (!saveMeta) {
       console.trace();
       console.warn(
@@ -277,10 +277,13 @@ export class TabManager {
     }
 
     for (let i = 0; i < saveMeta.length; i++) {
-      const savedMetaElem = saveMeta[i];
+      const savedMetaElem = (saveMeta as TabManagerMetaRow[])[i];
 
       if (savedMetaElem != null) {
-        const elem = this.getMeta(savedMetaElem.name, meta);
+        const elem = this.getMeta(
+          savedMetaElem.name,
+          meta as TabManagerMetaRow[],
+        );
 
         if (!elem) {
           continue;
@@ -321,7 +324,7 @@ export class TabManager {
    * @returns
    */
   filterMetadata(
-    meta: TabManagerMetaRow[],
+    meta: object[],
     fields: string[],
     replacer?: MetadataReplacer,
   ): FilteredMetadata[] {
@@ -335,11 +338,11 @@ export class TabManager {
 					console.warn("Can't find elem." + fld + " in", meta[i]);
 				}*/
 
-        let value = meta[i][fld];
+        let value = (meta[i] as TabManagerMetaRow)[fld];
         if (replacer) {
-          value = replacer(fld, meta[i][fld]);
+          value = replacer(fld, (meta[i] as TabManagerMetaRow)[fld]);
         } else {
-          value = meta[i][fld];
+          value = (meta[i] as TabManagerMetaRow)[fld];
         }
 
         if (value !== undefined) {
@@ -356,7 +359,8 @@ export class TabManager {
   /**
    * TODO: this logic is very confusing. Ideally the only place devs need to change should be building metadata.
    */
-  resetStateStackable(bld: TabManagerMetaRow): void {
+  resetStateStackable(row: { name: string }): void {
+    const bld = row as TabManagerMetaRow;
     bld.val = 0;
     bld.on = 0;
     if (bld.noStackable == "undefined") {

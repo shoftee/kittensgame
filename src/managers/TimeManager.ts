@@ -1,27 +1,51 @@
-// @ts-check
-const buildingSensitiveVoidUpgrades = {
+import { TabManager } from "./TabManager";
+import { QueueManager } from "./QueueManager";
+import type { RowState } from "../data/row-state";
+
+const buildingSensitiveVoidUpgrades: Record<string, VoidSpaceUpgradeName[]> = {
   chronosphere: ["cryochambers"],
 };
 
-const transcendenceUpgradeSensitiveChronoforgeUpgrades = {
+const transcendenceUpgradeSensitiveChronoforgeUpgrades: Record<
+  string,
+  ChronoforgeUpgradeName[]
+> = {
   blazar: ["temporalImpedance", "temporalPress"],
 };
 
-const zigguratUpgradeSensitiveChronoforgeUpgrades = {
+const zigguratUpgradeSensitiveChronoforgeUpgrades: Record<
+  string,
+  ChronoforgeUpgradeName[]
+> = {
   blackPyramid: ["temporalImpedance"],
 };
 
-const chronoforgeUpgradeSensitiveChronoforgeUpgrades = {
+const chronoforgeUpgradeSensitiveChronoforgeUpgrades: Record<
+  string,
+  ChronoforgeUpgradeName[]
+> = {
   timeBoiler: ["blastFurnace"],
   temporalAccelerator: ["temporalImpedance"],
 };
 
-const challengeSensitiveChronoforgeUpgrades = {
+const challengeSensitiveChronoforgeUpgrades: Record<
+  string,
+  ChronoforgeUpgradeName[]
+> = {
   "1000Years": ["temporalPress"],
 };
 
-class TimeManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
+export class TimeManager extends TabManager {
+  testShatter: number;
+  flux: number;
+  heat: number;
+  isAccelerated: boolean;
+  timestamp: number | null;
+  chronoforgeUpgrades: ChronoforgeUpgradeMetadata[];
+  voidspaceUpgrades: VoidSpaceUpgradeMetadata[];
+  queue: QueueManager;
+
+  constructor(game: GamePage) {
     super();
 
     this.game = game;
@@ -74,15 +98,15 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
         if (!game.workshop.get("chronoforge").researched) {
           return 0;
         }
-        return cfu.effects ? cfu.effects[effectName] * cfu.on : 0;
+        return cfu.effects ? cfu.effects[effectName] * (cfu.on as number) : 0;
       },
     });
     this.registerMeta("stackable", this.voidspaceUpgrades, null);
     this.setEffectsCachedExisting();
-    this.queue = new classes.queue.manager(game);
+    this.queue = new QueueManager(game);
   }
 
-  onPolicyResearched(name) {
+  onPolicyResearched(name: string): void {
     if (name !== "cryochamberExtraction") {
       return;
     }
@@ -92,7 +116,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     usedCryochambers.on += 1;
   }
 
-  onBuildingChanged(name) {
+  onBuildingChanged(name: string): void {
     const voidUpgrades = buildingSensitiveVoidUpgrades[name];
     if (!voidUpgrades) {
       return;
@@ -100,12 +124,12 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const upgradeName of voidUpgrades) {
       const upgrade = this.getVSU(upgradeName);
-      upgrade.calculateEffects(upgrade, this.game);
+      upgrade.calculateEffects?.(upgrade, this.game);
     }
     this.game.updateCaches();
   }
 
-  onTranscendenceUpgradeChanged(name) {
+  onTranscendenceUpgradeChanged(name: string): void {
     const chronoUpgrades =
       transcendenceUpgradeSensitiveChronoforgeUpgrades[name];
     if (!chronoUpgrades) {
@@ -114,12 +138,12 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const upgradeName of chronoUpgrades) {
       const upgrade = this.getCFU(upgradeName);
-      upgrade.calculateEffects(upgrade, this.game);
+      upgrade.calculateEffects?.(upgrade, this.game);
     }
     this.game.updateCaches();
   }
 
-  onZigguratUpgradeChanged(name) {
+  onZigguratUpgradeChanged(name: string): void {
     const chronoUpgrades = zigguratUpgradeSensitiveChronoforgeUpgrades[name];
     if (!chronoUpgrades) {
       return;
@@ -127,12 +151,12 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const upgradeName of chronoUpgrades) {
       const upgrade = this.getCFU(upgradeName);
-      upgrade.calculateEffects(upgrade, this.game);
+      upgrade.calculateEffects?.(upgrade, this.game);
     }
     this.game.updateCaches();
   }
 
-  onChronoforgeUpgradeChanged(name) {
+  onChronoforgeUpgradeChanged(name: string): void {
     const chronoUpgrades = chronoforgeUpgradeSensitiveChronoforgeUpgrades[name];
     if (!chronoUpgrades) {
       return;
@@ -140,12 +164,12 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const upgradeName of chronoUpgrades) {
       const upgrade = this.getCFU(upgradeName);
-      upgrade.calculateEffects(upgrade, this.game);
+      upgrade.calculateEffects?.(upgrade, this.game);
     }
     this.game.updateCaches();
   }
 
-  onChallengeChanged(name) {
+  onChallengeChanged(name: string): void {
     const chronoUpgrades = challengeSensitiveChronoforgeUpgrades[name];
     if (!chronoUpgrades) {
       return;
@@ -153,12 +177,12 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const upgradeName of chronoUpgrades) {
       const upgrade = this.getCFU(upgradeName);
-      upgrade.calculateEffects(upgrade, this.game);
+      upgrade.calculateEffects?.(upgrade, this.game);
     }
     this.game.updateCaches();
   }
 
-  save(saveData) {
+  save(saveData: SaveData): void {
     saveData.time = {
       timestamp: this.game.pauseTimestamp || Date.now(),
       flux: this.flux,
@@ -181,7 +205,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this._forceChronoFurnaceStop(saveData.time.cfu);
   }
 
-  _forceChronoFurnaceStop(cfuSave) {
+  _forceChronoFurnaceStop(cfuSave: FilteredMetadata[]): void {
     for (let i = 0; i < cfuSave.length; i++) {
       const upgrade = cfuSave[i];
       if (upgrade.name == "blastFurnace") {
@@ -191,7 +215,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  load(saveData) {
+  load(saveData: SaveData): void {
     if (!saveData["time"]) {
       return;
     }
@@ -255,7 +279,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
         }*/
   }
 
-  gainTemporalFlux(timestamp) {
+  gainTemporalFlux(timestamp: number): void {
     if (!this.game.science.get("calendar").researched) {
       return;
     }
@@ -290,7 +314,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  resetState() {
+  resetState(): void {
     this.isAccelerated = false;
 
     this.timestamp = Date.now();
@@ -309,7 +333,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.queue.resetState();
   }
 
-  update() {
+  update(): void {
     if (this.isAccelerated && this.game.resPool.get("temporalFlux").value > 0) {
       this.game.resPool.addResEvent("temporalFlux", -1);
     }
@@ -337,18 +361,18 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     this.calculateRedshift();
   }
 
-  updateQueue() {
+  updateQueue(): void {
     if (this.game.getFeatureFlag("QUEUE")) {
       this.queue.update();
 
       //TODO: use dedicated flag for queue tab
       if (this.game.isMobile()) {
-        this.game.queueTab.update();
+        this.game.queueTab?.update();
       }
     }
   }
 
-  applyRedshift(daysOffset, ignoreCalendar) {
+  applyRedshift(daysOffset: number, ignoreCalendar?: boolean): number {
     //populate cached per tickValues
     this.game.resPool.update();
     this.game.space.update(); // Need to recalc effects based on proper max antimatter
@@ -401,13 +425,15 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     return numberEvents;
   }
 
-  calculateRedshift() {
+  calculateRedshift(): void {
     const isRedshiftEnabled = this.game.isMobile()
       ? true
       : this.game.opts.enableRedshift;
 
     const currentTimestamp = Date.now();
-    const delta = isRedshiftEnabled ? currentTimestamp - this.timestamp : 0;
+    const delta = isRedshiftEnabled
+      ? currentTimestamp - (this.timestamp as number)
+      : 0;
     //console.log("redshift delta:", delta, "old ts:", this.timestamp, "new timestamp:", currentTimestamp);
 
     this.timestamp = currentTimestamp;
@@ -501,15 +527,20 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     );
   }
 
-  getCFU(id) {
+  getCFU(id: "blastFurnace"): RowState<ChronoforgeUpgradeMetadata, "heat">;
+  getCFU(id: ChronoforgeUpgradeName): RowState<ChronoforgeUpgradeMetadata>;
+  getCFU(id: string): ChronoforgeUpgradeMetadata | undefined;
+  getCFU(id: string): ChronoforgeUpgradeMetadata | undefined {
     return this.getMeta(id, this.chronoforgeUpgrades);
   }
 
-  getVSU(id) {
+  getVSU(id: VoidSpaceUpgradeName): RowState<VoidSpaceUpgradeMetadata>;
+  getVSU(id: string): VoidSpaceUpgradeMetadata | undefined;
+  getVSU(id: string): VoidSpaceUpgradeMetadata | undefined {
     return this.getMeta(id, this.voidspaceUpgrades);
   }
 
-  shatter(amt) {
+  shatter(amt: number): void {
     amt = amt || 1;
 
     const game = this.game;
@@ -546,7 +577,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       // ShatterTC gain
       if (shatterTCGain > 0) {
         // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
-        const limits = {};
+        const limits: Record<string, number> = {};
         for (let j = 0; j < game.resPool.resources.length; j++) {
           const res = game.resPool.resources[j];
           limits[res.name] = Math.max(
@@ -618,7 +649,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     likely to be deprecated after shatterInGroupCycles is finished
        Note from another dev: it's deprecated already, so does that mean shatterInGroupCycles is finished now?
     */
-  shatterInCycles(amt) {
+  shatterInCycles(amt: number): void {
     amt = amt || 1;
     let maxYearsShattered = amt;
 
@@ -663,7 +694,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       // ShatterTC gain
       if (shatterTCGain > 0) {
         // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
-        const limits = {};
+        const limits: Record<string, number> = {};
         for (let j = 0; j < game.resPool.resources.length; j++) {
           const res = game.resPool.resources[j];
           limits[res.name] = Math.max(
@@ -738,7 +769,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     4)calculates Millenium production
     5)calculates flux
     */
-  shatterInGroupCycles(amt) {
+  shatterInGroupCycles(amt: number): void {
     amt = amt || 1;
     if (amt == 1) {
       this.shatter(1);
@@ -762,7 +793,9 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     const remainingDaysInFirstYearSaved = remainingDaysInFirstYear;
     cal.day = 0;
     cal.season = 0;
-    const aiLevel = this.game.bld.get("aiCore").effects["aiLevel"];
+    const aiLevel = (
+      this.game.bld.get("aiCore").effects as Record<string, number>
+    )["aiLevel"];
     let aiApocalypseLevel = 0;
     if (
       aiLevel > 14 &&
@@ -830,9 +863,9 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
           aiApocalypseLevel = 0;
         }
         // XXX Partially duplicates resources#fastforward and #enforceLimits, some nice factorization is probably possible
-        const limits = {};
-        const delta = {};
-        let resLimit;
+        const limits: Record<string, number> = {};
+        const delta: Record<string, number> = {};
+        let resLimit = 0;
         for (let j = 0; j < game.resPool.resources.length; j++) {
           const res = game.resPool.resources[j];
           resLimit = Math.max(
@@ -871,7 +904,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
             const oldVal = res.value - delta[res.name];
             delta[res.name] /= yearsInCurrentCycle || 1;
             if (
-              resLimit == res.MaxValue &&
+              resLimit == res.maxValue &&
               oldVal +
                 delta[res.name] -
                 (oldVal + delta[res.name]) * aiDestructionMod >=
@@ -955,12 +988,12 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
   }
 
   compareShatterTime(
-    shatters,
-    times,
-    ignoreOldFunction,
-    ignoreShatterInCycles,
-    ignoreGroupCycles,
-  ) {
+    shatters: number,
+    times: number,
+    ignoreOldFunction?: boolean,
+    ignoreShatterInCycles?: boolean,
+    ignoreGroupCycles?: boolean,
+  ): void {
     let oldShatterD1 = new Date();
     let oldShatterD2 = new Date();
     let newShatterD1 = new Date();
@@ -1024,25 +1057,23 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  unlockAll() {
-    for (const i in this.cfu) {
-      this.cfu[i].unlocked = true;
+  unlockAll(): void {
+    for (const i in this.chronoforgeUpgrades) {
+      this.chronoforgeUpgrades[i].unlocked = true;
     }
     this.game.msg("All time upgrades are unlocked");
   }
 
-  undo(data) {
+  undo(data: { action: string; metaId: string; val: number }): void {
     if (data.action === "buildCFU") {
-      const bld = this.getCFU(data.metaId);
+      const bld = this.getCFU(data.metaId as ChronoforgeUpgradeName);
       const props = {
         id: bld.name,
         name: bld.label,
         description: bld.description,
         building: bld.name,
+        controller: new classes.ui.time.ChronoforgeBtnController(this.game),
       };
-      props.controller = new classes.ui.time.ChronoforgeBtnController(
-        this.game,
-      );
       const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
@@ -1051,14 +1082,14 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
         false /*requireSellLink*/,
       );
     } else if (data.action === "buildVSU") {
-      const bld = this.getVSU(data.metaId);
+      const bld = this.getVSU(data.metaId as VoidSpaceUpgradeName);
       const props = {
         id: bld.name,
         name: bld.label,
         description: bld.description,
         building: bld.name,
+        controller: new classes.ui.time.VoidSpaceBtnController(this.game),
       };
-      props.controller = new classes.ui.time.VoidSpaceBtnController(this.game);
       const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
@@ -1076,7 +1107,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       //Update resource amounts (full refund):
       const prices = controller.getPrices({} /*model*/); //Due to how it's implemented, we can get away with using an empty object as our model
       const resPool = this.game.resPool;
-      prices.forEach(function (priceLine) {
+      prices.forEach((priceLine: ResourcePrice) => {
         //priceLine has the form {name: string, val: number}
         const refundVal = resPool.addResEvent(
           priceLine.name,

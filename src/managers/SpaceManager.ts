@@ -1,41 +1,61 @@
-// @ts-check
+import { TabManager } from "./TabManager";
+import type { RowState } from "../data/row-state";
+
 /**
  * Behold the bringer of light!
  */
-const policySensitiveSpaceBuildings = {
+const policySensitiveSpaceBuildings: Record<string, SpaceBuildingName[]> = {
   transkittenism: ["moonBase"],
   militarizeSpace: ["sattelite"],
 };
 
-const buildingSensitiveSpaceBuildings = {
+const buildingSensitiveSpaceBuildings: Record<string, SpaceBuildingName[]> = {
   warehouse: ["moonBase", "planetCracker", "cryostation"],
   aiCore: ["moonBase"],
 };
 
-const transcendenceUpgradeSensitiveSpaceBuildings = {
+const transcendenceUpgradeSensitiveSpaceBuildings: Record<
+  string,
+  SpaceBuildingName[]
+> = {
   blackNexus: ["spaceBeacon"],
 };
 
-const zigguratUpgradeSensitiveSpaceBuildings = {
+const zigguratUpgradeSensitiveSpaceBuildings: Record<
+  string,
+  SpaceBuildingName[]
+> = {
   blackPyramid: ["spaceBeacon"],
 };
 
-const pactSensitiveSpaceBuildings = {
+const pactSensitiveSpaceBuildings: Record<string, SpaceBuildingName[]> = {
   pactOfChronicler: ["hrHarvester"],
 };
 
-const voidSpaceUpgradeSensitiveSpaceBuildings = {
+const voidSpaceUpgradeSensitiveSpaceBuildings: Record<
+  string,
+  SpaceBuildingName[]
+> = {
   voidRift: ["hrHarvester"],
 };
 
-const spaceBuildingSensitiveSpaceBuildings = {
+const spaceBuildingSensitiveSpaceBuildings: Record<
+  string,
+  SpaceBuildingName[]
+> = {
   heatsink: ["containmentChamber"],
   hydroponics: ["terraformingStation"],
   moltenCore: ["tectonic"],
 };
 
-class SpaceManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
+export class SpaceManager extends TabManager {
+  hideResearched: boolean;
+  spaceBuildingsMap: SpaceBuildingName[];
+  programs: SpaceUpgradeMetadata[];
+  planets: Planet[];
+  metaCache: Record<string, SpaceUpgradeMetadata | SpaceBuilding>;
+
+  constructor(game: GamePage) {
     super();
 
     this.game = game;
@@ -96,7 +116,11 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
               game.resPool.energyCons > game.resPool.energyProd
                 ? game.resPool.getEnergyDelta()
                 : 1;
-            return building.effects[effectName] * building.on * spaceRatio;
+            return (
+              building.effects[effectName] *
+              (building.on as number) *
+              spaceRatio
+            );
           }
         },
       });
@@ -118,7 +142,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  onPolicyResearched(name) {
+  onPolicyResearched(name: string): void {
     const buildings = policySensitiveSpaceBuildings[name];
     if (!buildings) {
       return;
@@ -126,13 +150,13 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const bldName of buildings) {
       const bld = this.getBuilding(bldName);
-      bld.calculateEffects(bld, this.game);
+      bld.calculateEffects?.(bld, this.game);
       this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
     }
     this.game.updateCaches();
   }
 
-  onBuildingChanged(name) {
+  onBuildingChanged(name: string): void {
     const buildings = buildingSensitiveSpaceBuildings[name];
     if (!buildings) {
       return;
@@ -144,7 +168,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
         if (bld.calculateEffects) {
           bld.calculateEffects(bld, this.game);
         } else {
-          bld.updateEffects(bld, this.game);
+          bld.updateEffects?.(bld, this.game);
         }
         this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
       }
@@ -155,7 +179,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
   }
 
-  onTranscendenceUpgradeChanged(name) {
+  onTranscendenceUpgradeChanged(name: string): void {
     const buildings = transcendenceUpgradeSensitiveSpaceBuildings[name];
     if (!buildings) {
       return;
@@ -167,7 +191,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
         if (bld.calculateEffects) {
           bld.calculateEffects(bld, this.game);
         } else {
-          bld.updateEffects(bld, this.game);
+          bld.updateEffects?.(bld, this.game);
         }
         this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
       }
@@ -178,7 +202,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
   }
 
-  onZigguratUpgradeChanged(name) {
+  onZigguratUpgradeChanged(name: string): void {
     const buildings = zigguratUpgradeSensitiveSpaceBuildings[name];
     if (!buildings) {
       return;
@@ -190,7 +214,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
         if (bld.calculateEffects) {
           bld.calculateEffects(bld, this.game);
         } else {
-          bld.updateEffects(bld, this.game);
+          bld.updateEffects?.(bld, this.game);
         }
         this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
       }
@@ -201,7 +225,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
   }
 
-  onPactChanged(name) {
+  onPactChanged(name: string): void {
     const buildings = pactSensitiveSpaceBuildings[name];
     if (!buildings) {
       return;
@@ -213,7 +237,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
         if (bld.calculateEffects) {
           bld.calculateEffects(bld, this.game);
         } else {
-          bld.updateEffects(bld, this.game);
+          bld.updateEffects?.(bld, this.game);
         }
         this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
       }
@@ -224,7 +248,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
   }
 
-  onVoidSpaceUpgradeChanged(name) {
+  onVoidSpaceUpgradeChanged(name: string): void {
     const buildings = voidSpaceUpgradeSensitiveSpaceBuildings[name];
     if (!buildings) {
       return;
@@ -236,7 +260,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
         if (bld.calculateEffects) {
           bld.calculateEffects(bld, this.game);
         } else {
-          bld.updateEffects(bld, this.game);
+          bld.updateEffects?.(bld, this.game);
         }
         this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
       }
@@ -247,7 +271,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
   }
 
-  onSpaceBuildingChanged(name) {
+  onSpaceBuildingChanged(name: string): void {
     const buildings = spaceBuildingSensitiveSpaceBuildings[name];
     if (!buildings) {
       return;
@@ -259,7 +283,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
         if (bld.calculateEffects) {
           bld.calculateEffects(bld, this.game);
         } else {
-          bld.updateEffects(bld, this.game);
+          bld.updateEffects?.(bld, this.game);
         }
         this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
       }
@@ -270,7 +294,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
   }
 
-  resetState() {
+  resetState(): void {
     for (let i = 0; i < this.programs.length; i++) {
       const program = this.programs[i];
 
@@ -284,7 +308,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
       const planet = this.planets[i];
       planet.unlocked = false;
       planet.reached = false;
-      planet.routeDays = planet.routeDaysDefault;
+      planet.routeDays = planet.routeDaysDefault as number;
 
       if (planet.buildings) {
         for (let j = 0; j < planet.buildings.length; j++) {
@@ -299,7 +323,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.hideResearched = false;
   }
 
-  save(saveData) {
+  save(saveData: SaveData): void {
     const planets = this.filterMetadata(this.planets, [
       "name",
       "buildings",
@@ -312,7 +336,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
       const planet = planets[i];
       if (planet.buildings) {
         planet.buildings = this.filterMetadata(
-          /** @type {SpaceBuilding[]} */ (planet.buildings),
+          planet.buildings as SpaceBuilding[],
           ["name", "val", "on", "unlocked"],
         );
       }
@@ -330,7 +354,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     };
   }
 
-  load(saveData) {
+  load(saveData: SaveData): void {
     if (!saveData.space) {
       return;
     }
@@ -360,7 +384,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  update() {
+  update(): void {
     for (const i in this.planets) {
       const planet = this.planets[i];
 
@@ -388,7 +412,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
           } else if (bld.requiredTech) {
             let isUnlocked = true;
             for (let i = bld.requiredTech.length - 1; i >= 0; i--) {
-              const tech = this.game.science.get(bld.requiredTech[i]);
+              const tech = this.game.science.get(bld.requiredTech[i] as TechId);
               if (!tech.researched) {
                 isUnlocked = false;
               }
@@ -397,13 +421,19 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
           }
         }
 
-        if (bld.action && (bld.val > 0 || bld.name == "entangler")) {
+        if (
+          bld.action &&
+          ((bld.val as number) > 0 || bld.name == "entangler")
+        ) {
           //Entanglers need to update hashrate level if we import a save that has 0 of them
           const amt = bld.action(bld, this.game);
           if (typeof amt != "undefined") {
             bld.lackResConvert = amt != 1 && bld.on != 0;
           }
-          this.game.calendar.cycleEffectsBasics(bld.effects, bld.name);
+          this.game.calendar.cycleEffectsBasics(
+            bld.effects as Record<string, number>,
+            bld.name,
+          );
         }
       }
     }
@@ -411,7 +441,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     for (let i = 0; i < this.programs.length; i++) {
       const program = this.programs[i];
 
-      if (program.val > 0 && !program.on) {
+      if ((program.val as number) > 0 && !program.on) {
         if (program.unlocks && program.unlocks.planet) {
           const planet = this.getPlanet(program.unlocks.planet[0]);
           if (planet && planet.reached) {
@@ -424,7 +454,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  fastforward(daysOffset) {
+  fastforward(daysOffset: number): void {
     const times = daysOffset * this.game.calendar.ticksPerDay;
     for (const i in this.planets) {
       const planet = this.planets[i];
@@ -456,9 +486,11 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     this.game.resPool.addResEvent("hashrates", gflopsConsume);
   }
 
-  getProgram(name) {
+  getProgram(name: SpaceUpgradeName): SpaceUpgradeMetadata;
+  getProgram(name: string): SpaceUpgradeMetadata | undefined;
+  getProgram(name: string): SpaceUpgradeMetadata | undefined {
     if (this.metaCache[name]) {
-      return this.metaCache[name];
+      return this.metaCache[name] as SpaceUpgradeMetadata;
     }
 
     for (let i = this.programs.length - 1; i >= 0; i--) {
@@ -470,9 +502,11 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  getBuilding(name) {
+  getBuilding(name: SpaceBuildingName): RowState<SpaceBuilding>;
+  getBuilding(name: string): SpaceBuilding | undefined;
+  getBuilding(name: string): SpaceBuilding | undefined {
     if (this.metaCache[name]) {
-      return this.metaCache[name];
+      return this.metaCache[name] as SpaceBuilding;
     }
 
     for (let i = this.planets.length - 1; i >= 0; i--) {
@@ -489,31 +523,36 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  /** @returns {Planet | undefined} */
-  getPlanet(name) {
+  getPlanet(name: PlanetName): Planet;
+  getPlanet(name: string): Planet | undefined;
+  getPlanet(name: string): Planet | undefined {
     return this.getMeta(name, this.planets);
   }
 
   /**
    * This method is probably slow as hell, revisit it
    */
-  getAutoProductionRatio(useTransferBonus) {
+  getAutoProductionRatio(useTransferBonus?: boolean): number {
     let ratio = 1 + this.game.getEffect("spaceRatio");
     if (useTransferBonus) {
       ratio *=
         1 +
-        (this.game.bld.getAutoProductionRatio(false, 0.05) - 1) *
+        (this.game.bld.getAutoProductionRatio() - 1) *
           this.game.getEffect("prodTransferBonus");
     }
 
     if (this.game.workshop.get("spaceManufacturing").researched) {
       const factory = this.game.bld.get("factory");
-      ratio *= 1 + factory.on * factory.effects["craftRatio"] * 0.75;
+      ratio *=
+        1 +
+        (factory.on as number) *
+          (factory.effects as Record<string, number>)["craftRatio"] *
+          0.75;
     }
     return ratio;
   }
 
-  unlockAll() {
+  unlockAll(): void {
     for (const i in this.planets) {
       this.planets[i].unlocked = true;
     }
@@ -523,7 +562,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     }
     this.game.msg("All space upgrades are unlocked");
   }
-  getEffect(effectName) {
+  getEffect(effectName: string): number {
     let effect = 0;
     for (let i = 0; i < this.meta.length; i++) {
       const effectMeta = this.getMetaEffect(effectName, this.meta[i]);
@@ -532,7 +571,7 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
     return effect;
   }
 
-  undo(data) {
+  undo(data: { action: string; metaId: SpaceBuildingName; val: number }): void {
     if (data.action === "build") {
       const bld = this.getBuilding(data.metaId);
       const props = {
@@ -540,10 +579,8 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
         name: bld.label,
         description: bld.description,
         building: bld.name,
+        controller: new classes.ui.space.PlanetBuildingBtnController(this.game),
       };
-      props.controller = new classes.ui.space.PlanetBuildingBtnController(
-        this.game,
-      );
       const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
@@ -558,10 +595,8 @@ class SpaceManager extends com.nuclearunicorn.core.TabManager {
         name: bld.label,
         description: bld.description,
         building: bld.name,
+        controller: new classes.ui.space.PlanetBuildingBtnController(this.game),
       };
-      props.controller = new classes.ui.space.PlanetBuildingBtnController(
-        this.game,
-      );
       const model = props.controller.fetchModel(props);
 
       //The meat of the function: un-sell the buildings.

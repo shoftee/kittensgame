@@ -1754,8 +1754,7 @@ class GamePage {
 
     //CYCLE FESTIVAL EFFECTS
 
-    const effects = {};
-    effects[resName] = perTick;
+    const effects = { [resName]: perTick };
     this.calendar.cycleEffectsFestival(effects);
     perTick = effects[resName];
 
@@ -2192,8 +2191,7 @@ class GamePage {
     // Can't be displayed because it's space building improvements.
 
     //CYCLE FESTIVAL EFFECTS
-    const effects = {};
-    effects[res.name] = 1;
+    const effects = { [res.name]: 1 };
     this.calendar.cycleEffectsFestival(effects);
     const cycleEffect = effects[resName] - 1;
 
@@ -2343,7 +2341,7 @@ class GamePage {
         name: $I("res.stack.corruptionPerDay"),
         type: "perDay",
         value:
-          (corruptionModifiers.finalCorruptionPerTick || 0) *
+          (this.religion.corruptionCached?.finalCorruptionPerTick || 0) *
           this.calendar.ticksPerDay,
       };
       /** @type {ResStack} */

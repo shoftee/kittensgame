@@ -1,24 +1,34 @@
-// @ts-check
+import { TabManager } from "./TabManager";
+import type { RowState } from "../data/row-state";
+
 /**
  * Weird cat science
  */
-const policySensitivePolicies = {
+const policySensitivePolicies: Record<string, PolicyId[]> = {
   scientificCommunism: ["socialism"],
   radicalXenophobia: ["feedingFrenzy"],
 };
 
-const buildingSensitivePolicies = {
+const buildingSensitivePolicies: Record<string, PolicyId[]> = {
   hut: ["authocracy"],
   logHouse: ["authocracy"],
   mansion: ["authocracy"],
 };
 
-const transcendenceUpgradeSensitivePolicies = {
+const transcendenceUpgradeSensitivePolicies: Record<string, PolicyId[]> = {
   mausoleum: ["feedingFrenzy"],
 };
 
-class ScienceManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
+export class ScienceManager extends TabManager {
+  game: GamePage;
+  hideResearched: boolean;
+  policyToggleBlocked: boolean;
+  policyToggleResearched: boolean;
+  techs: Tech[];
+  policies: RowState<Policy>[];
+  metaCache: Record<string, Tech>;
+
+  constructor(game: GamePage) {
     super();
 
     this.hideResearched = false;
@@ -26,7 +36,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     this.policyToggleResearched = false;
 
     //list of technologies
-    this.techs = /** @type {Tech[]} */ ([
+    this.techs = [
       {
         name: "calendar",
         unlocks: {
@@ -566,13 +576,13 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           voidSpace: ["chronocontrol", "voidResonator"],
         },
       },
-    ]);
+    ] as Tech[];
 
     /**
      * If policy is blocked, it means some conflicting policy was researched first
      * Once policy is blocked, there is no way to unlock it other than reset
      */
-    this.policies = /** @type {Policy[]} */ ([
+    this.policies = [
       {
         name: "liberty",
         effects: {
@@ -615,10 +625,10 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
           let uncappedHousing = 0;
           const populationGroup = BuildingData.getGroups(game).find(
             (group) => group.name == "population",
-          );
+          ) as BuildingGroup;
           for (let k = 0; k < populationGroup.buildings.length; k++) {
             const building = game.bld.getBuildingExt(
-              populationGroup.buildings[k],
+              populationGroup.buildings[k] as BuildingName,
             );
             if (
               !game.resPool.isStorageLimited(
@@ -646,8 +656,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         blocked: false,
         effects: {}, //Empty on purpose; this is a meme policy!
         calculateEffects: function (self, game) {
-          /** @type {Record<string, number>} */
-          const effects = {};
+          const effects: Record<string, number> = {};
           if (game.science.getPolicy("scientificCommunism").researched) {
             const SCIENTIFIC_COMMUNISM_RATIO = 1.25;
             for (const key in effects) {
@@ -1484,7 +1493,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
         unlocked: false,
         blocked: false,
       },
-    ]);
+    ] as RowState<Policy>[];
 
     this.effectsBase = {
       environmentHappinessBonusModifier: 1,
@@ -1497,8 +1506,9 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     if (game.getFeatureFlag("SPACE_EXPL")) {
       for (let i = this.techs.length - 1; i >= 0; i--) {
         if (this.techs[i].name == "dimensionalPhysics") {
-          if (!this.techs[i].unlocks.tech) {
-            this.techs[i].unlocks.tech = ["artificialGravity"];
+          const unlocks = this.techs[i].unlocks as Record<string, MetaSignal[]>;
+          if (!unlocks.tech) {
+            unlocks.tech = ["artificialGravity"];
           }
           break;
         }
@@ -1507,24 +1517,8 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
 
     this.game = game;
     this.metaCache = {};
-    this.registerMeta("research", this.techs, {
-      getEffect: function (meta, name) {
-        let effect = 0;
-        if (meta.effect) {
-          effect = meta.effects[name] || 0;
-        }
-        return effect;
-      },
-    });
-    this.registerMeta("research", this.policies, {
-      getEffect: function (meta, name) {
-        let effect = 0;
-        if (meta.effect) {
-          effect = meta.effects[name] || 0;
-        }
-        return effect;
-      },
-    });
+    this.registerMeta("research", this.techs, null);
+    this.registerMeta("research", this.policies, null);
     this.setEffectsCachedExisting();
 
     subscribe("science/policyResearched", this.onPolicyResearched.bind(this));
@@ -1535,7 +1529,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     );
   }
 
-  onPolicyResearched(name) {
+  onPolicyResearched(name: string) {
     const policies = policySensitivePolicies[name];
     if (!policies) {
       return;
@@ -1543,12 +1537,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const policyName of policies) {
       const policy = this.getPolicy(policyName);
-      policy.calculateEffects(policy, this.game);
+      policy.calculateEffects?.(policy, this.game);
     }
     this.game.updateCaches();
   }
 
-  onBuildingChanged(name) {
+  onBuildingChanged(name: string) {
     const policies = buildingSensitivePolicies[name];
     if (!policies) {
       return;
@@ -1556,12 +1550,12 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const policyName of policies) {
       const policy = this.getPolicy(policyName);
-      policy.calculateEffects(policy, this.game);
+      policy.calculateEffects?.(policy, this.game);
     }
     this.game.updateCaches();
   }
 
-  onTranscendenceUpgradeChanged(name) {
+  onTranscendenceUpgradeChanged(name: string) {
     const policies = transcendenceUpgradeSensitivePolicies[name];
     if (!policies) {
       return;
@@ -1569,12 +1563,14 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const policyName of policies) {
       const policy = this.getPolicy(policyName);
-      policy.calculateEffects(policy, this.game);
+      policy.calculateEffects?.(policy, this.game);
     }
     this.game.updateCaches();
   }
 
-  get(techName) {
+  get(techName: TechId): Tech;
+  get(techName: string): Tech | undefined;
+  get(techName: string) {
     const tech = this.metaCache[techName];
     if (tech) {
       return tech;
@@ -1589,11 +1585,13 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     console.error("Failed to get tech for tech name '" + techName + "'");
   }
 
-  getPolicy(name) {
+  getPolicy(name: PolicyId): RowState<Policy>;
+  getPolicy(name: string): RowState<Policy> | undefined;
+  getPolicy(name: string) {
     return this.getMeta(name, this.policies);
   }
 
-  checkRelation(race, embassyNeeded) {
+  checkRelation(race: DiplomacyRaceId, embassyNeeded: number) {
     const raceObj = this.game.diplomacy.get(race);
     return raceObj.embassyLevel >= embassyNeeded;
   }
@@ -1609,10 +1607,10 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  getPrices(tech) {
+  getPrices(tech: Tech) {
     const prices = TechData.getPrices(tech.name);
 
-    let prices_result = $.extend(true, [], prices); // Create a new array to keep original values
+    let prices_result: ResourcePrice[] = $.extend(true, [], prices); // Create a new array to keep original values
     prices_result = this.game.village.getEffectLeader(
       "scientist",
       prices_result,
@@ -1685,7 +1683,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     this.policyToggleResearched = false;
   }
 
-  save(saveData) {
+  save(saveData: SaveData) {
     saveData.science = {
       hideResearched: this.hideResearched,
       policyToggleResearched: this.policyToggleResearched,
@@ -1704,7 +1702,7 @@ class ScienceManager extends com.nuclearunicorn.core.TabManager {
     };
   }
 
-  load(saveData) {
+  load(saveData: SaveData) {
     if (saveData.science) {
       this.hideResearched = saveData.science.hideResearched;
       this.policyToggleResearched = saveData.science.policyToggleResearched;

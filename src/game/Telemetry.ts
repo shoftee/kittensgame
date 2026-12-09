@@ -90,7 +90,7 @@ export class Telemetry extends IDataStorageAware {
   /**
    * @param payload - decorated with build/uid by the browser agent
    */
-  logEvent(eventType: string, payload?: Record<string, unknown>): void {
+  logEvent(eventType: string, payload?: unknown): void {
     payload = payload || {};
 
     if (this.game.isReadOnly()) {

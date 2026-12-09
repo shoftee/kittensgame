@@ -1,10 +1,17 @@
-// @ts-check
-const challengeSensitiveUpgrades = {
+import { TabManager } from "./TabManager";
+
+const challengeSensitiveUpgrades: Record<string, WorkshopUpgradeName[]> = {
   pacifism: ["compositeBow", "crossbow", "railgun"],
 };
 
-class WorkshopManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
+export class WorkshopManager extends TabManager {
+  hideResearched: boolean;
+  upgrades: WorkshopUpgradeMetadata[];
+  crafts: CraftRecipe[];
+  zebraUpgrades: ZebraUpgradeMetadata[];
+  metaCache: Record<string, WorkshopUpgradeMetadata | ZebraUpgradeMetadata>;
+
+  constructor(game: GamePage) {
     super();
 
     this.game = game;
@@ -33,7 +40,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     this.setEffectsCachedExisting();
   }
 
-  onChallengeChanged(name) {
+  onChallengeChanged(name: string): void {
     const upgrades = challengeSensitiveUpgrades[name];
     if (!upgrades) {
       return;
@@ -41,13 +48,15 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const upgradeName of upgrades) {
       const upgrade = this.get(upgradeName);
-      upgrade.calculateEffects(upgrade, this.game);
+      upgrade.calculateEffects?.(upgrade, this.game);
     }
     this.game.updateCaches();
   }
 
-  get(upgradeName) {
-    const upgrade = this.metaCache[upgradeName];
+  get(upgradeName: WorkshopUpgradeName): WorkshopUpgradeMetadata;
+  get(upgradeName: string): WorkshopUpgradeMetadata | undefined;
+  get(upgradeName: string): WorkshopUpgradeMetadata | undefined {
+    const upgrade = this.metaCache[upgradeName] as WorkshopUpgradeMetadata;
     if (upgrade) {
       return upgrade;
     }
@@ -61,7 +70,9 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     console.error("Failed to get upgrade for id '" + upgradeName + "'");
   }
 
-  getCraft(craftName) {
+  getCraft(craftName: CraftName): CraftRecipe;
+  getCraft(craftName: string): CraftRecipe | undefined;
+  getCraft(craftName: string): CraftRecipe | undefined {
     for (let i = this.crafts.length - 1; i >= 0; i--) {
       if (this.crafts[i].name === craftName) {
         return this.crafts[i];
@@ -69,8 +80,12 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  getZebraUpgrade(zebraUpgradeName) {
-    const zebraUpgrade = this.metaCache[zebraUpgradeName];
+  getZebraUpgrade(zebraUpgradeName: ZebraUpgradeName): ZebraUpgradeMetadata;
+  getZebraUpgrade(zebraUpgradeName: string): ZebraUpgradeMetadata | undefined;
+  getZebraUpgrade(zebraUpgradeName: string): ZebraUpgradeMetadata | undefined {
+    const zebraUpgrade = this.metaCache[
+      zebraUpgradeName
+    ] as ZebraUpgradeMetadata;
     if (zebraUpgrade) {
       return zebraUpgrade;
     }
@@ -83,7 +98,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     console.error("Failed to get upgrade for id '" + zebraUpgradeName + "'");
   }
 
-  resetState() {
+  resetState(): void {
     for (let i = 0; i < this.upgrades.length; i++) {
       const upgrade = this.upgrades[i];
       if (
@@ -135,7 +150,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     this.hideResearched = false;
   }
 
-  save(saveData) {
+  save(saveData: SaveData): void {
     saveData.workshop = {
       hideResearched: this.hideResearched,
       upgrades: this.filterMetadata(this.upgrades, [
@@ -157,7 +172,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     };
   }
 
-  load(saveData) {
+  load(saveData: SaveData): void {
     if (!saveData["workshop"]) {
       return;
     }
@@ -195,7 +210,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  getCraftPrice(craft) {
+  getCraftPrice(craft: CraftRecipe): ResourcePrice[] {
     if (craft.name != "ship" && craft.name != "manuscript") {
       return craft.prices;
     }
@@ -227,7 +242,13 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     return prices;
   }
 
-  craft(res, amt, suppressUndo, forceAll, bypassResourceCheck) {
+  craft(
+    res: CraftName,
+    amt: number,
+    suppressUndo?: boolean,
+    forceAll?: boolean,
+    bypassResourceCheck?: boolean,
+  ): boolean {
     const craft = this.getCraft(res);
     const craftRatio = this.game.getResCraftRatio(res);
     amt = Math.ceil(amt);
@@ -251,7 +272,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
         this.game.upgrade(craft.upgrades);
       }
 
-      this.game.stats.getStat("totalCrafts").val++;
+      (this.game.stats.getStat("totalCrafts") as Stat).val++;
       this.game.stats.getStatCurrent("totalCrafts").val++;
 
       if (!suppressUndo) {
@@ -282,8 +303,8 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     }
   }
   //might need a refractor here.
-  getConsumptionEngineers() {
-    const result = {};
+  getConsumptionEngineers(): Record<string, number> {
+    const result: Record<string, number> = {};
     let kittenResProductionModifier = this.game.workshop.get("neuralNetworks")
       .researched
       ? 2
@@ -319,7 +340,10 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     }
     return result;
   }
-  getEffectEngineer(resName, afterCraft) {
+  getEffectEngineer(
+    resName: ResourceName | PseudoResourceName,
+    afterCraft?: boolean,
+  ): number {
     const craft = this.getCraft(resName);
     if (craft == null) {
       return 0;
@@ -361,7 +385,11 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
    * 		resSpent: array of objects, names & amounts of resources spent as a part of the craft
    * 			Objects have the structure { name: <string>, val: <number> }
    */
-  undo(data) {
+  undo(data: {
+    metaId: ResourceName;
+    resGainedAmt: number;
+    resSpent: ResourcePrice[];
+  }): void {
     const resPool = this.game.resPool;
     //Fail the un-craft if we cannot get the player a full refund:
     if (resPool.get(data.metaId).value < data.resGainedAmt) {
@@ -393,13 +421,16 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
   }
 
   //returns a total number of resoruces possible to craft for this recipe
-  getCraftAllCount(craftName) {
+  getCraftAllCount(craftName: CraftName): number {
     const recipe = this.getCraft(craftName);
     const prices = this.getCraftPrice(recipe);
     return Math.floor(this._getCraftAllCountInternal(recipe, prices));
   }
 
-  _getCraftAllCountInternal(recipe, prices) {
+  _getCraftAllCountInternal(
+    recipe: CraftRecipe,
+    prices: ResourcePrice[],
+  ): number {
     let minAmt = Number.MAX_VALUE;
     for (let j = prices.length - 1; j >= 0; j--) {
       const totalRes = this.game.resPool.get(prices[j].name).value;
@@ -412,7 +443,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
   }
 
   //Crafts maximum possible amount for given recipe name
-  craftAll(craftName) {
+  craftAll(craftName: CraftName): void {
     const minAmt = this.getCraftAllCount(craftName);
     if (0 < minAmt && minAmt < Number.MAX_VALUE) {
       const craftRatio = this.game.getResCraftRatio(craftName);
@@ -438,18 +469,18 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  clearEngineers() {
+  clearEngineers(): void {
     for (let i = this.crafts.length - 1; i >= 0; i--) {
       this.crafts[i].value = 0;
     }
     this.game.village.sim.clearCraftJobs();
   }
 
-  update() {
+  update(): void {
     this.fastforward(1 / this.game.calendar.ticksPerDay);
   }
 
-  fastforward(daysOffset) {
+  fastforward(daysOffset: number): void {
     const times = daysOffset * this.game.calendar.ticksPerDay;
 
     //-------------	 this is a poor place for this kind of functionality ------------
@@ -536,7 +567,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     this.craftByEngineers(times);
   }
 
-  craftByEngineers(times) {
+  craftByEngineers(times: number): void {
     for (let i = 0; i < this.crafts.length; i++) {
       const craft = this.crafts[i];
 
@@ -550,7 +581,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
       }
 
       let currentProgress =
-        Math.max(craft.progress, 0) +
+        Math.max(craft.progress as number, 0) +
         times * this.getEffectEngineer(craft.name, false);
       if (currentProgress >= 1) {
         currentProgress = Math.min(
@@ -570,7 +601,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  unlock(upgrade) {
+  unlock(upgrade: WorkshopUpgradeMetadata | ZebraUpgradeMetadata): void {
     upgrade.researched = true;
 
     if (upgrade.handler) {
@@ -587,7 +618,7 @@ class WorkshopManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  unlockAll() {
+  unlockAll(): void {
     for (const upgradeName in this.upgrades) {
       this.unlock(this.upgrades[upgradeName]);
     }

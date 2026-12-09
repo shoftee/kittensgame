@@ -1,13 +1,29 @@
-// @ts-check
 /**
  * Calendar class. Manages time, seasons and random events of the game
  */
-/** @type {CalendarManager} */
-class Calendar {
-  /**
-   * @param {GamePage} game
-   */
-  constructor(game) {
+export class Calendar {
+  game: GamePage;
+  seasons: Season[];
+  cycles: Cycle[];
+  ticksPerDay: number;
+  daysPerSeason: number;
+  seasonsPerYear: number;
+  yearsPerCycle: number;
+  cyclesPerEra: number;
+  darkFutureBeginning: number;
+  season: number;
+  cycle: number;
+  cycleYear: number;
+  day: number;
+  year: number;
+  eventChance: number;
+  weather: "warm" | "cold" | null;
+  festivalDays: number;
+  futureSeasonTemporalParadox: number;
+  cryptoPrice: number;
+  observeRemainingTime: number;
+
+  constructor(game: GamePage) {
     this.seasons = [
       {
         name: "spring",
@@ -199,12 +215,9 @@ class Calendar {
       },
     ];
 
-    // Conversion constants (null values are calculated in the constructor)
+    // Conversion constants
     this.ticksPerDay = 10;
     this.daysPerSeason = 100;
-    this.seasonsPerYear = null;
-    this.yearsPerCycle = null;
-    this.cyclesPerEra = null;
     this.darkFutureBeginning = 40000;
 
     this.season = 0;
@@ -243,7 +256,7 @@ class Calendar {
 
   observeHandler() {
     this.observeClear();
-    this.game.stats.getStat("eventsObserved").val++;
+    (this.game.stats.getStat("eventsObserved") as Stat).val++;
 
     const celestialBonus = this.game.workshop.get("celestialMechanics")
       .researched
@@ -320,7 +333,7 @@ class Calendar {
 
   update() {}
 
-  cycleEffectsBasics(effects, building_name) {
+  cycleEffectsBasics(effects: Record<string, number>, building_name: string) {
     if (this.game.prestige.getPerk("numerology").researched) {
       const list_effects_cycle = this.cycles[this.cycle].effects;
 
@@ -339,7 +352,7 @@ class Calendar {
     return effects;
   }
 
-  cycleEffectsFestival(effects) {
+  cycleEffectsFestival(effects: Record<string, number>) {
     if (
       this.game.prestige.getPerk("numeromancy").researched &&
       this.game.calendar.festivalDays
@@ -398,7 +411,7 @@ class Calendar {
    * @param numTwoYears how many increments of 2 years have passed.
    * @param message whether to show a log message for unicorn arrivals.
    */
-  giveAlicornmancyYearlyUnicorns(numTwoYears, message) {
+  giveAlicornmancyYearlyUnicorns(numTwoYears: number, message: boolean) {
     const hasAlicornmancy =
       this.game.prestige.getPerk("alicornmancy").researched;
     const hasPacifism = this.game.challenges.isActive("pacifism");
@@ -421,7 +434,7 @@ class Calendar {
     );
   }
 
-  darkFutureYears(withImpedance) {
+  darkFutureYears(withImpedance?: boolean) {
     const darkFutureActualBeginning =
       this.darkFutureBeginning +
       (withImpedance ? this.game.getEffect("timeImpedance") : 0);
@@ -549,7 +562,7 @@ class Calendar {
     this.game.religion.pactsManager.necrocornConsumptionDays(1);
     this.game.religion
       .getZU("blackPyramid")
-      .updateEffects(this.game.religion.getZU("blackPyramid"), this.game);
+      .updateEffects?.(this.game.religion.getZU("blackPyramid"), this.game);
 
     //-------------------------  consequenses of accumulating too much necrocorn deficit -------------------------
     if (
@@ -827,7 +840,7 @@ class Calendar {
     this.game.upgrade({ policies: ["authocracy"] }); // policy hack
   }
 
-  fastForward(daysOffset) {
+  fastForward(daysOffset: number) {
     const timeRatioBonus = 1 + this.game.getEffect("timeRatio") * 0.25;
     const chanceRatio =
       (this.game.prestige.getPerk("chronomancy").researched ? 1.1 : 1) *
@@ -994,7 +1007,7 @@ class Calendar {
     }
 
     const beacons = this.game.space.getBuilding("spaceBeacon");
-    beacons.action(beacons, this.game);
+    beacons.action?.(beacons, this.game);
     this.game.updateCaches();
     this.game.resPool.addResPerTick(
       "relic",
@@ -1029,7 +1042,7 @@ class Calendar {
         1.4427062504448777e-10,
         this.game.math.log1p(-1 / 40000),
         this.game.math.log1p(1 / 40000),
-        function () {
+        () => {
           const y = Math.random();
           return y < 0.3
             ? this.game.math.log1p((y - 0.3) / (0.3 * 40000))
@@ -1057,12 +1070,12 @@ class Calendar {
       Math.floor(this.year / 1000);
     if (paragon > 0) {
       resPool.addResEvent("paragon", paragon);
-      this.game.stats.getStat("totalParagon").val += paragon;
+      (this.game.stats.getStat("totalParagon") as Stat).val += paragon;
     }
     this.game.religion.pactsManager.pactsMilleniumKarmaKittens(paragon);
     const oldYear = this.year;
     this.year += yearsOffset;
-    this.game.stats.getStat("totalYears").val += yearsOffset;
+    (this.game.stats.getStat("totalYears") as Stat).val += yearsOffset;
 
     // how many times did we cross a 2-year boundary?
     const numTwoYears = Math.floor(this.year / 2) - Math.floor(oldYear / 2);
@@ -1120,7 +1133,7 @@ class Calendar {
     });
   }
 
-  getMilleniaChanged(startYear, endYear) {
+  getMilleniaChanged(startYear: number, endYear: number) {
     return Math.max(
       0,
       (Math.floor(endYear / 1000) * 1000 -
@@ -1129,17 +1142,22 @@ class Calendar {
     );
   }
 
-  calculateMilleniumProduction(milleniums) {
+  calculateMilleniumProduction(milleniums: number) {
     const paragonRatio = this.game.getFeatureFlag("DARK_PARACOSM")
       ? 1 + this.game.getEffect("milleninumParagon")
       : 1;
     this.game.resPool.addResEvent("paragon", milleniums * paragonRatio);
-    this.game.stats.getStat("totalParagon").val += milleniums * paragonRatio;
+    (this.game.stats.getStat("totalParagon") as Stat).val +=
+      milleniums * paragonRatio;
     this.game.religion.pactsManager.pactsMilleniumKarmaKittens(milleniums);
   }
 
-  onNewYears(updateUI, years, milleniumChangeCalculated) {
-    const ty = this.game.stats.getStat("totalYears");
+  onNewYears(
+    updateUI: boolean,
+    years: number,
+    milleniumChangeCalculated: boolean,
+  ) {
+    const ty = this.game.stats.getStat("totalYears") as Stat;
     ty.val += years;
 
     if (ty.val < this.year) {
@@ -1246,8 +1264,8 @@ class Calendar {
     }
   }
 
-  onNewYear(updateUI) {
-    const ty = this.game.stats.getStat("totalYears");
+  onNewYear(updateUI: boolean) {
+    const ty = this.game.stats.getStat("totalYears") as Stat;
     ty.val++;
 
     if (ty.val < this.year) {
@@ -1264,7 +1282,7 @@ class Calendar {
 
     if (this.year % 1000 === 0) {
       this.game.resPool.addResEvent("paragon", 1);
-      this.game.stats.getStat("totalParagon").val++;
+      (this.game.stats.getStat("totalParagon") as Stat).val++;
       const _kittens = this.game.resPool.get("kittens").value;
 
       // holy genocide karma effect
@@ -1354,7 +1372,7 @@ class Calendar {
    * Gets a simulated ramndom-walk or a real life crypto price
    * isHodl defaults to the active mode, pass it to price against the one we just left
    */
-  getCryptoPrice(isHodl) {
+  getCryptoPrice(isHodl?: boolean) {
     const hodl = isHodl === undefined ? this.game.opts.hodl : isHodl;
     return hodl ? this.game.server.bcoinPrice : this.cryptoPrice;
   }
@@ -1379,7 +1397,7 @@ class Calendar {
     }
   }
 
-  getWeatherMod(res) {
+  getWeatherMod(res: { name: string }) {
     let mod = this.getCurSeason().modifiers[res.name]
       ? this.getCurSeason().modifiers[res.name]
       : 1;
@@ -1465,7 +1483,7 @@ class Calendar {
     this.observeClear();
   }
 
-  save(saveData) {
+  save(saveData: SaveData) {
     saveData.calendar = {
       year: this.year,
       day: this.day,
@@ -1480,7 +1498,7 @@ class Calendar {
   }
 
   // TODO Use loadMetadata
-  load(saveData) {
+  load(saveData: SaveData) {
     if (saveData.calendar) {
       this.year = saveData.calendar.year || 0;
       this.day = saveData.calendar.day || 0;

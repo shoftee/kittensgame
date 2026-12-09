@@ -298,7 +298,7 @@ interface PolicyButtonOptions extends ButtonOptions {
 }
 
 interface PolicyBtnModel extends ButtonModel<PolicyButtonOptions> {
-  metadata: Policy;
+  metadata: import("../src/data/row-state").RowState<Policy>;
 }
 
 /** The craft-button model's engineer-assignment link lists (src/components/workshop/CraftButtonController.ts). */
