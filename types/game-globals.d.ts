@@ -840,20 +840,8 @@ interface ScienceManager extends TabManager {
   unlockRelations(): void;
 }
 
-interface ChallengesManager extends TabManager {
-  isActive(challengeId: string): boolean;
-  challenges: Challenge[];
-  reserves: ReservesManager;
-  getChallenge(challengeId: "unicornTears"): UnicornTearsChallenge;
-  getChallenge(challengeId: string): Challenge;
-  anyChallengeActive(): boolean;
-  getCountPending(): number;
-  getCountCompletions(): number;
-  getCountUniqueCompletions(): number;
-  applyPending(isIronWillPending?: boolean): void;
-  update(): void;
-  onRunReset(): void;
-}
+type ChallengesManager =
+  import("../src/managers/ChallengesManager").ChallengesManager;
 
 interface Challenge {
   name: string;
@@ -903,17 +891,8 @@ interface Panel {
   onToggle(collapsed: boolean): void;
 }
 
-interface ReservesManager {
-  /**
-   * Amount per reserved resource; number-typed because the only writer is
-   * calculateReserveResources, but loaded unvalidated from the save file.
-   */
-  reserveResources: Record<string, number>;
-  reserveKittens: GamePop[];
-  reserveCryochambers: number;
-  reservesExist(): boolean;
-  addReserves(): void;
-}
+type ReservesManager =
+  import("../src/managers/ChallengesManager").ReservesManager;
 
 interface EffectDisplayParams {
   displayEffectName: string;
@@ -2094,7 +2073,9 @@ interface TimeManager extends TabManager {
   shatterInGroupCycles(amt: number): void;
   gainTemporalFlux(timestamp: number): void;
   /** Void-space upgrade lookup; undefined when the id is unknown. */
-  getVSU(id: VoidSpaceUpgradeName): VoidSpaceUpgradeMetadata;
+  getVSU(
+    id: VoidSpaceUpgradeName,
+  ): import("../src/data/row-state").RowState<VoidSpaceUpgradeMetadata>;
   getVSU(id: string): VoidSpaceUpgradeMetadata | undefined;
   /** Chronoforge upgrade lookup; undefined when the id is unknown. */
   getCFU(id: ChronoforgeUpgradeName): ChronoforgeUpgradeMetadata;
@@ -2258,6 +2239,8 @@ interface GamePage {
   /** Per-tick cache of every effect contributed by every tab manager. */
   globalEffectsCached: Record<string, number>;
   updateCaches(): void;
+  calculateAllEffects(): void;
+  resetAutomatic(): void;
   /** True while the iron-will challenge is running (no kittens, no housing). */
   ironWill: boolean;
   cheatMode: boolean;

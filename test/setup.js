@@ -185,7 +185,7 @@ try {
   require("../js/time");
   require("../js/queue");
   require("../src/managers/StatsManager.ts");
-  require("../js/challenges");
+  require("../src/managers/ChallengesManager.ts");
   require("../src/managers/VoidManager.ts");
   require("../src/game/Preview.ts");
   require("../src/math.ts");
