@@ -1451,6 +1451,8 @@ interface VillageManager extends TabManager {
   traits: Trait[];
   getCombatExpProgress(combatExp: number): { current: number; total: number };
   getCombatLevel(combatExp: number): number;
+  removeLeader(): void;
+  updateTraits(): void;
   getKittens(): number;
   /** Kittens that can work (housing minus overpopulation). */
   getDiligentKittens(): number;
@@ -1524,36 +1526,7 @@ interface VillageManager extends TabManager {
 
 type LoadoutController = import("../src/village/Loadout").LoadoutController;
 
-/**
- * The kitten simulation on VillageManager (js/village.js KittenSim). The
- * index signature is deliberate: kitten logic reads many ad-hoc fields.
- */
-interface KittenSim {
-  kittens: GamePop[];
-  maxKittens: number;
-  nextKittenProgress: number;
-  sortKittensByExp(): void;
-  sortKittensByFavorite(): void;
-  sortKittensByColor(): void;
-  sortKittensByVariety(): void;
-  /** Promotes the kitten one rank (or to `rank`), spending gold. */
-  promote(kitten: GamePop, rank?: number): void;
-  /** True when the kitten has the exp and the village has the gold. */
-  canPromote(kitten: GamePop): boolean;
-  /** Skills as [{name, val}] sorted by exp, descending. */
-  getSkillsSorted(
-    skills: Record<string, number>,
-  ): { name: string; val: number }[];
-  getSkillsSortedWithJob(
-    skills: Record<string, number>,
-    job: string,
-  ): { name: string; val: number }[];
-  removeJob(jobName: string, amt: number): void;
-  assignCraftJob(craft: CraftRecipe): boolean;
-  unassignCraftJob(craft: CraftRecipe): void;
-  clearCraftJobs(): void;
-  [key: string]: unknown;
-}
+type KittenSim = import("../src/village/KittenSim").KittenSim;
 
 interface Cycle {
   name: string;
@@ -1941,6 +1914,8 @@ interface GamePage {
   village: VillageManager;
   calendar: CalendarManager;
   timeAccelerationRatio(): number;
+  ticks: number;
+  kongregate?: { stats: { submit(name: string, value: number): void } };
   calcResourcePerTick(resName: ResourceName): number;
   _getKarmaKittens(kittens: number): number;
   tabs: TabView[];

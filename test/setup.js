@@ -174,6 +174,7 @@ try {
   require("../src/managers/BuildingsManager.ts");
   require("../src/village/Kitten.ts");
   require("../src/village/Loadout.ts");
+  require("../src/village/KittenSim.ts");
   require("../js/village");
   require("../src/managers/ScienceManager.ts");
   require("../src/managers/WorkshopManager.ts");
