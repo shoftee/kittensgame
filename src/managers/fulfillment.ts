@@ -477,10 +477,4 @@ export class FulfillmentManager {
   }
 }
 
-declare global {
-  interface GamePage {
-    fulfillment: FulfillmentManager;
-  }
-}
-
 registerClass("com.nuclearunicorn.game.FulfillmentManager", FulfillmentManager);

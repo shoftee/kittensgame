@@ -1,36 +1,18 @@
-// @ts-check
-/**
- * dojo bridge for react components, use this sparringly
- * (TODO: consider using HOC for boilerplate like)
- * 
- *  getInitialState: function(){
-        return {game: this.props.game};
-    },
-    
-    componentDidMount: function(){
-        var self = this;
-        this.onUpdateHandler = subscribe("ui/update", function(game){
-            self.setState({game: game});
-        });
-    },
-
-    componentWillUnmount(){
-        unsubscribe(this.onUpdateHandler);
-    },
- */
-
-var $r = React.createElement;
+import { KGConfig } from "../config";
+import { flushSync } from "react-dom";
+import { renderSync } from "../react";
+import TooltipPosition from "../tooltip-position";
+import WApp from "../components/app/WApp";
+import WTabBar from "../components/app/WTabBar";
 
 /**
  * Class that provides an abstraction layer for UI/model communication
  * Extended in web version and in mobile version, so change signatures below only if you can change them in mobile too!
  */
-class UISystem {
-  constructor() {
-    this.game = null;
-  }
+export class UISystem {
+  declare game: GamePage;
 
-  setGame(game) {
+  setGame(game: GamePage) {
     this.game = game;
   }
 
@@ -40,17 +22,22 @@ class UISystem {
 
   updateOptions() {}
 
-  unlockScheme(_name) {}
+  unlockScheme(_name: string) {}
 
   relockSchemes() {}
 
-  notifyLogEvent(_logmsg) {}
+  notifyLogEvent(_logmsg: ConsoleMessage) {}
 
-  confirm(_title, _msg, _callbackOk, _callbackCancel) {}
+  confirm(
+    _title: string,
+    _msg: string,
+    _callbackOk: () => void,
+    _callbackCancel?: () => void,
+  ) {}
 
-  openPopupPage(_pageName) {}
+  openPopupPage(_pageName: string) {}
 
-  pulse(_node) {}
+  pulse(_node: HTMLElement) {}
 
   displayAutosave() {}
 
@@ -60,9 +47,9 @@ class UISystem {
 
   renderConsoleLog() {}
 
-  saveExport(_encodedData) {}
+  saveExport(_encodedData: string, _rawData?: SaveData) {}
 
-  observeCallback() {}
+  observeCallback(_handler: () => unknown) {}
 
   observeClear() {}
 
@@ -83,7 +70,7 @@ class UISystem {
    * The legacy tooltip is a flat text blob, so the value is floated to the right
    * and rows are separated by line breaks.
    */
-  formatStackRow(label, value) {
+  formatStackRow(label: string, value: string) {
     return label + '&nbsp;<div style="float: right;">' + value + "</div><br>";
   }
 
@@ -94,59 +81,75 @@ class UISystem {
 
 registerClass("classes.ui.UISystem", UISystem);
 
+interface Keybind {
+  name: string;
+  key: string;
+  shift: boolean;
+  alt: boolean;
+  control: boolean;
+  action?: () => void;
+}
+
+interface LogFilter {
+  title: string;
+  enabled: boolean;
+  unlocked: boolean;
+}
+
 /**
  * Legacy UI renderer
  */
-class DesktopUI extends UISystem {
-  constructor(containerId) {
+export class DesktopUI extends UISystem {
+  containerId: string;
+  logMessagesToFade: number | null = null;
+
+  /** Per-tick refresh hook for the shared #tooltip, set by attachTooltip. */
+  tooltipUpdateFunc: (() => TooltipPayload) | null = null;
+  /** The node the shared #tooltip is currently attached to. */
+  tooltipOwnerDomNode: HTMLElement | null = null;
+  /** React root rendering the shared #tooltip's payload. */
+  tooltipRoot: ReturnType<typeof createRoot> | null = null;
+
+  fontSize: number | null = null;
+
+  //current selected game tab
+  activeTabId = "Bonfire";
+
+  keyStates = {
+    shiftKey: false,
+    ctrlKey: false,
+    altKey: false,
+  };
+
+  isCenter = false;
+
+  defaultSchemes: string[];
+  allSchemes: string[];
+
+  appRoot: ReturnType<typeof createRoot> | null = null;
+
+  // Persistent per-tab DOM: the tab bar is a React root, content divs
+  // stay mounted (hidden tabs freeze instead of being destroyed).
+  tabBarRoot: ReturnType<typeof createRoot> | null = null;
+  tabContainers: Record<string, HTMLElement> = {};
+  tabDirty: Record<string, boolean> = {};
+
+  constructor(containerId: string) {
     super();
     this.containerId = containerId;
-    this.toolbar = null;
-    this.logMessagesToFade = null;
-
-    /** Per-tick refresh hook for the shared #tooltip, set by attachTooltip. */
-    this.tooltipUpdateFunc = null;
-    /** The node the shared #tooltip is currently attached to. */
-    this.tooltipOwnerDomNode = null;
-    /** React root rendering the shared #tooltip's payload. */
-    this.tooltipRoot = null;
-
-    this.fontSize = null;
-
-    //current selected game tab
-    this.activeTabId = "Bonfire";
-
-    this.keyStates = {
-      shiftKey: false,
-      ctrlKey: false,
-      altKey: false,
-    };
-
-    this.isDisplayOver = false;
-    this.isCenter = false;
 
     this.defaultSchemes = ["default"].concat(
-      new classes.KGConfig().statics.defaultSchemes,
+      new KGConfig().statics.defaultSchemes,
     );
-    this.allSchemes = ["default"].concat(
-      new classes.KGConfig().statics.schemes,
-    );
+    this.allSchemes = ["default"].concat(new KGConfig().statics.schemes);
 
-    this.appRoot = null;
-
-    // Persistent per-tab DOM: the tab bar is a React root, content divs
-    // stay mounted (hidden tabs freeze instead of being destroyed).
-    this.tabBarRoot = null;
-    this.tabContainers = {};
-    this.tabDirty = {};
-
-    dojo.connect($("html")[0], "onclick", this, function () {
-      this.game.stats.getStat("totalClicks").val += 1;
+    document.documentElement.addEventListener("click", () => {
+      (this.game.stats.getStat("totalClicks") as Stat).val += 1;
     });
 
-    dojo.connect($("html")[0], "onkeyup", this, function (event) {
+    document.documentElement.addEventListener("keyup", (event) => {
       // Allow user extensibility to keybindings in core events
-      var keybinds = [
+      const keybinds: Keybind[] = [
         {
           name: "Bonfire",
           key: "B",
@@ -247,9 +250,9 @@ class DesktopUI extends UISystem {
                 x.alt == event.altKey &&
                 x.control == event.ctrlKey; });*/
 
-      var keybind = null;
-      for (var i in keybinds) {
-        var k = keybinds[i];
+      let keybind: Keybind | null = null;
+      for (const i in keybinds) {
+        const k = keybinds[i];
         if (
           k.key === event.key &&
           k.shift == event.shiftKey &&
@@ -261,15 +264,16 @@ class DesktopUI extends UISystem {
         }
       }
 
-      var targetType = event.target.type;
-      var isInputElement =
-        event.target.tagName === "TEXTAREA" ||
-        (event.target.tagName === "INPUT" &&
+      const target = event.target as HTMLInputElement;
+      const targetType = target.type;
+      const isInputElement =
+        target.tagName === "TEXTAREA" ||
+        (target.tagName === "INPUT" &&
           (targetType === "text" ||
             targetType === "number" ||
             targetType === "password" ||
             targetType === "email"));
-      var isTabNumber =
+      const isTabNumber =
         (event.keyCode >= 48 && event.keyCode <= 57) ||
         (event.keyCode >= 96 && event.keyCode <= 105);
       //console.log(isTabNumber, event.keyCode);
@@ -278,7 +282,7 @@ class DesktopUI extends UISystem {
         // If a keybind is found and has a specific action
         keybind.action();
       } else if (!isInputElement && isTabNumber) {
-        var tabIndex = 9;
+        let tabIndex = 9;
         if (event.keyCode >= 97) {
           //numpad
           tabIndex = event.keyCode - 97;
@@ -287,7 +291,7 @@ class DesktopUI extends UISystem {
           tabIndex = event.keyCode - 49;
         }
         if (this.game.tabs[tabIndex].visible) {
-          this.game.ui.activeTabId = this.game.tabs[tabIndex].tabId;
+          this.game.ui.activeTabId = this.game.tabs[tabIndex].tabId as string;
           this.game.ui.render();
         }
       } else if (
@@ -295,10 +299,10 @@ class DesktopUI extends UISystem {
         (event.keyCode == 37 || event.keyCode == 39)
       ) {
         //left arrow, right arrow
-        var visibleTabs = [];
-        var activeTabIndex = 0;
+        const visibleTabs: TabView[] = [];
+        let activeTabIndex = 0;
         for (let i = 0; i < this.game.tabs.length; i++) {
-          var tab = this.game.tabs[i];
+          const tab = this.game.tabs[i];
           if (tab.visible) {
             if (tab.tabId == this.game.ui.activeTabId) {
               activeTabIndex = visibleTabs.length;
@@ -306,10 +310,10 @@ class DesktopUI extends UISystem {
             visibleTabs.push(tab);
           }
         }
-        var jump = event.keyCode == 37 ? -1 : 1;
-        var switchTab = visibleTabs[activeTabIndex + jump];
+        const jump = event.keyCode == 37 ? -1 : 1;
+        const switchTab = visibleTabs[activeTabIndex + jump];
         if (switchTab) {
-          this.game.ui.activeTabId = switchTab.tabId;
+          this.game.ui.activeTabId = switchTab.tabId as string;
           this.game.ui.render();
         }
       } else if (
@@ -335,12 +339,15 @@ class DesktopUI extends UISystem {
   /**
    * Attaches onMouseOver/onMouseOut events to a given DOM node in order to display tooltip.
    * All tooltips will reuse the same container.
-   *
-   * @param {HTMLElement} container
    */
-  attachTooltip(container, topPosition, leftPosition, contentProvider) {
-    const gameNode = dojo.byId("game");
-    const tooltip = dojo.byId("tooltip");
+  attachTooltip(
+    container: HTMLElement,
+    topPosition: number,
+    leftPosition: number,
+    contentProvider: () => TooltipPayload,
+  ) {
+    const gameNode = document.getElementById("game") as HTMLElement;
+    const tooltip = document.getElementById("tooltip") as HTMLElement;
 
     const setTooltipContent = () => {
       const payload = contentProvider();
@@ -351,13 +358,14 @@ class DesktopUI extends UISystem {
       if (!this.tooltipRoot) {
         this.tooltipRoot = createRoot(tooltip);
       }
-      ReactDOM.flushSync(() => {
-        this.tooltipRoot.render(element);
+      const root = this.tooltipRoot;
+      flushSync(() => {
+        root.render(element);
       });
       return payload;
     };
 
-    const showTooltip = (e) => {
+    const showTooltip = (e: Event) => {
       e.stopPropagation();
       this.tooltipUpdateFunc = setTooltipContent;
       const payload = setTooltipContent();
@@ -365,7 +373,7 @@ class DesktopUI extends UISystem {
       this.tooltipOwnerDomNode = container;
 
       if (payload) {
-        dojo.style(tooltip, "display", "");
+        tooltip.style.display = "";
       }
 
       const pageX = window.pageXOffset;
@@ -387,17 +395,17 @@ class DesktopUI extends UISystem {
         },
       });
 
-      dojo.style(tooltip, "top", pos.top + "px");
-      dojo.style(tooltip, "left", pos.left + "px");
+      tooltip.style.top = pos.top + "px";
+      tooltip.style.left = pos.left + "px";
     };
 
-    dojo.connect(container, "onmouseover", this, showTooltip);
+    container.addEventListener("mouseover", showTooltip);
 
-    dojo.connect(container, "onmouseout", this, () => {
+    container.addEventListener("mouseout", () => {
       this.hideTooltip();
     });
 
-    dojo.connect(container, "onkeydown", this, (e) => {
+    container.addEventListener("keydown", (e) => {
       if (e.code == "Space") {
         e.stopPropagation();
         e.preventDefault();
@@ -413,10 +421,10 @@ class DesktopUI extends UISystem {
   hideTooltip() {
     this.tooltipUpdateFunc = null;
     this.tooltipOwnerDomNode = null;
-    dojo.style(dojo.byId("tooltip"), "display", "none");
+    (document.getElementById("tooltip") as HTMLElement).style.display = "none";
   }
 
-  setGame(game) {
+  setGame(game: GamePage) {
     this.game = game;
 
     //This tooltip needs to be created EXACTLY ONCE.
@@ -425,7 +433,7 @@ class DesktopUI extends UISystem {
     // simultaneously.  Un-attaching event listeners is hard because we're implementing them using anonymous functions.)
     //It needs to be created AFTER the game is created, so it can't happen in the DesktopUI#constructor.
     game.ui.attachTooltip($("#undoBtn")[0], -30, -30, function () {
-      var undoState = game.undoChange;
+      const undoState = game.undoChange;
       if (undoState) {
         return undoState.getEventDescription(undoState.events[0]);
       }
@@ -441,19 +449,19 @@ class DesktopUI extends UISystem {
   }
 
   render() {
-    var game = this.game;
+    const game = this.game;
 
-    var midColumn = dojo.byId("midColumn");
-    var scrollPosition = midColumn.scrollTop;
+    const midColumn = document.getElementById("midColumn") as HTMLElement;
+    const scrollPosition = midColumn.scrollTop;
 
-    var container = dojo.byId(this.containerId);
+    const container = document.getElementById(this.containerId) as HTMLElement;
 
     // The static boot-failure fallback lives in the UI container; the first
     // successful render proves the game drew, so it goes away. A boot that
     // fails before this keeps the advice on screen.
-    var bootFallback = dojo.byId("bootFallback");
+    const bootFallback = document.getElementById("bootFallback");
     if (bootFallback) {
-      dojo.destroy(bootFallback);
+      bootFallback.remove();
     }
 
     // The tab bar is rendered by WTabBar; each tab's content div is created
@@ -473,10 +481,10 @@ class DesktopUI extends UISystem {
 
     game.calendar.render();
 
-    var visibleTabs = [];
+    const visibleTabs: TabView[] = [];
 
     for (let i = 0; i < game.tabs.length; i++) {
-      var tab = game.tabs[i];
+      const tab = game.tabs[i];
       tab.domNode = null;
       if (tab.visible) {
         visibleTabs.push(tab);
@@ -484,9 +492,7 @@ class DesktopUI extends UISystem {
     }
 
     for (let i = 0; i < visibleTabs.length; i++) {
-      var tab = visibleTabs[i];
-
-      tab.updateTab();
+      visibleTabs[i].updateTab();
     }
 
     renderSync(this.tabBarRoot, $r(WTabBar));
@@ -494,19 +500,15 @@ class DesktopUI extends UISystem {
     // Ensure every visible tab has its persistent content div, show the
     // active one and hide the rest. Hidden tabs keep their DOM.
     for (let i = 0; i < game.tabs.length; i++) {
-      var tab = game.tabs[i];
+      const tab = game.tabs[i];
 
       if (!tab.visible) {
         continue;
       }
 
-      var tabContainer = this.getTabContainer(tab);
+      const tabContainer = this.getTabContainer(tab);
 
-      dojo.style(
-        tabContainer,
-        "display",
-        tab.tabId == this.activeTabId ? "" : "none",
-      );
+      tabContainer.style.display = tab.tabId == this.activeTabId ? "" : "none";
     }
 
     // The active tab re-renders on every ui.render(); legacy tabs rebuild
@@ -514,7 +516,7 @@ class DesktopUI extends UISystem {
     // marked dirty instead and re-render on their next activation; only
     // switchTab skips the re-render.
     for (let i = 0; i < game.tabs.length; i++) {
-      var tab = game.tabs[i];
+      const tab = game.tabs[i];
 
       if (tab.tabId == this.activeTabId) {
         this.rebuildTabContent(tab);
@@ -524,7 +526,7 @@ class DesktopUI extends UISystem {
 
     // Everything but the active tab may have missed this structural change
     // and rebuilds on its next activation.
-    for (var tabId in this.tabContainers) {
+    for (const tabId in this.tabContainers) {
       if (tabId != this.activeTabId) {
         this.tabDirty[tabId] = true;
       }
@@ -534,7 +536,7 @@ class DesktopUI extends UISystem {
     this.update();
 
     //-------------------------
-    var now = new Date();
+    const now = new Date();
     if (now.getDate() == 1 && now.getMonth() == 3) {
       $(".console-intro")
         .css("font-size", "300%")
@@ -576,47 +578,41 @@ class DesktopUI extends UISystem {
    * div is shown, a dirty or empty one rebuilds, and ui.update() refreshes
    * it. React component state survives switches between clean tabs.
    */
-  switchTab(tab) {
+  switchTab(tab: TabView) {
     this.game.telemetry.logRouteChange(tab.tabId);
 
     if (this.activeTabId == tab.tabId) {
       return;
     }
-    this.activeTabId = tab.tabId;
+    this.activeTabId = tab.tabId as string;
 
-    renderSync(this.tabBarRoot, $r(WTabBar));
+    renderSync(this.tabBarRoot as ReturnType<typeof createRoot>, $r(WTabBar));
 
-    for (var i = 0; i < this.game.tabs.length; i++) {
-      var other = this.game.tabs[i];
-      var otherContainer = this.tabContainers[other.tabId];
+    for (let i = 0; i < this.game.tabs.length; i++) {
+      const other = this.game.tabs[i];
+      const otherContainer = this.tabContainers[other.tabId as string];
       if (otherContainer) {
-        dojo.style(
-          otherContainer,
-          "display",
-          other.tabId == tab.tabId ? "" : "none",
-        );
+        otherContainer.style.display = other.tabId == tab.tabId ? "" : "none";
       }
     }
 
-    var tabContainer = this.getTabContainer(tab);
-    if (this.tabDirty[tab.tabId] || !tabContainer.hasChildNodes()) {
+    const tabContainer = this.getTabContainer(tab);
+    if (this.tabDirty[tab.tabId as string] || !tabContainer.hasChildNodes()) {
       this.rebuildTabContent(tab);
     }
 
     this.update();
   }
 
-  getTabContainer(tab) {
-    var tabContainer = this.tabContainers[tab.tabId];
+  getTabContainer(tab: TabView) {
+    let tabContainer = this.tabContainers[tab.tabId as string];
     if (!tabContainer) {
-      tabContainer = dojo.create(
-        "div",
-        {
-          className: "tabInner " + tab.tabId,
-        },
-        dojo.byId(this.containerId),
+      tabContainer = document.createElement("div");
+      tabContainer.className = "tabInner " + tab.tabId;
+      (document.getElementById(this.containerId) as HTMLElement).appendChild(
+        tabContainer,
       );
-      this.tabContainers[tab.tabId] = tabContainer;
+      this.tabContainers[tab.tabId as string] = tabContainer;
     }
     return tabContainer;
   }
@@ -626,15 +622,12 @@ class DesktopUI extends UISystem {
    * scratch; React-rendered tabs reconcile in place through their cached
    * root.
    */
-  rebuildTabContent(tab) {
-    var tabContainer = this.tabContainers[tab.tabId];
+  rebuildTabContent(tab: TabView) {
+    const tabContainer = this.tabContainers[tab.tabId as string];
     if (!tab.reactRoot) {
-      if (tab.release) {
-        tab.release();
-      }
-      dojo.empty(tabContainer);
+      tabContainer.replaceChildren();
     }
-    delete this.tabDirty[tab.tabId];
+    delete this.tabDirty[tab.tabId as string];
     tab.render(tabContainer);
   }
 
@@ -643,7 +636,6 @@ class DesktopUI extends UISystem {
     //TODO: use ui managers?
     this.updateTabs();
     this.updateUndoButton();
-    this.updateAdvisors();
 
     //this.toolbar.update();
 
@@ -674,9 +666,9 @@ class DesktopUI extends UISystem {
   }
 
   updateTabs() {
-    var tabs = this.game.tabs;
-    for (var i = 0; i < tabs.length; i++) {
-      var tab = tabs[i];
+    const tabs = this.game.tabs;
+    for (let i = 0; i < tabs.length; i++) {
+      const tab = tabs[i];
 
       if (tab.tabId == this.activeTabId) {
         tab.update();
@@ -685,8 +677,8 @@ class DesktopUI extends UISystem {
   }
 
   updateUndoButton() {
-    var undoState = this.game.undoChange;
-    var isVisible = undoState !== null;
+    const undoState = this.game.undoChange;
+    const isVisible = undoState !== null;
     $("#undoBtn").toggle(isVisible);
 
     if (isVisible) {
@@ -696,31 +688,29 @@ class DesktopUI extends UISystem {
     }
   }
 
-  updateAdvisors() {}
-
   updateLanguage() {
-    var languageSelector = $("#languageSelector");
+    const languageSelector = $("#languageSelector");
     $("#languageApplyLink").toggle(
       languageSelector.val() != i18nLang.getLanguage(),
     );
   }
 
   applyLanguage() {
-    var languageSelector = $("#languageSelector");
+    const languageSelector = $("#languageSelector");
     i18nLang.updateLanguage(languageSelector.val());
     this.game.updateOptionsUI();
     window.location.reload();
   }
 
   updateNotation() {
-    var notationSelector = $("#notationSelector");
+    const notationSelector = $("#notationSelector");
     this.game.opts.notation = notationSelector.val();
   }
 
   updateOptions() {
-    var game = this.game;
+    const game = this.game;
 
-    if (game.unlockedSchemes.indexOf(game.colorScheme) < 0) {
+    if (game.unlockedSchemes.indexOf(game.colorScheme as string) < 0) {
       game.colorScheme = "default";
     }
     $("body").removeClass();
@@ -744,15 +734,16 @@ class DesktopUI extends UISystem {
     game.settingsTab.render($("#optionsDiv")[0]);
 
     //The settingsTab above only handles boolean options; we must still handle non-booleans ourselves.
-    /** @type {HTMLInputElement} */ ($("#batchSize")[0]).value =
-      game.opts.batchSize;
+    ($("#batchSize")[0] as HTMLInputElement).value = String(
+      game.opts.batchSize,
+    );
 
-    var selectedLang = i18nLang.getLanguage();
-    var locales = i18nLang.getAvailableLocales();
-    var labels = i18nLang.getAvailableLocaleLabels();
-    var langSelector = $("#languageSelector");
+    const selectedLang = i18nLang.getLanguage();
+    const locales = i18nLang.getAvailableLocales();
+    const labels = i18nLang.getAvailableLocaleLabels();
+    const langSelector = $("#languageSelector");
     langSelector.empty();
-    for (var i = 0; i < locales.length; i++) {
+    for (let i = 0; i < locales.length; i++) {
       $("<option />")
         .attr("value", locales[i])
         .text(labels[locales[i]])
@@ -760,10 +751,10 @@ class DesktopUI extends UISystem {
     }
     langSelector.val(selectedLang);
 
-    var selectedNotation = game.opts.notation;
-    var notationSelect = $("#notationSelector");
+    const selectedNotation = game.opts.notation;
+    const notationSelect = $("#notationSelector");
     notationSelect.empty();
-    var notations = new classes.KGConfig().statics.notations;
+    const notations = new KGConfig().statics.notations;
     for (const i in notations) {
       $("<option />")
         .attr("value", notations[i])
@@ -772,11 +763,11 @@ class DesktopUI extends UISystem {
     }
     notationSelect.val(selectedNotation);
 
-    var schemeSelect = $("#schemeToggle");
+    const schemeSelect = $("#schemeToggle");
     schemeSelect.empty();
-    for (var i = 0; i < this.allSchemes.length; ++i) {
-      var scheme = this.allSchemes[i];
-      var option = $("<option />")
+    for (let i = 0; i < this.allSchemes.length; ++i) {
+      const scheme = this.allSchemes[i];
+      const option = $("<option />")
         .attr("value", scheme)
         .text($I("opts.theme." + scheme));
       if (game.unlockedSchemes.indexOf(scheme) < 0) {
@@ -793,7 +784,7 @@ class DesktopUI extends UISystem {
     schemeSelect.val(game.colorScheme);
   }
 
-  unlockScheme(name) {
+  unlockScheme(name: string) {
     if (this.game.unlockedSchemes.indexOf(name) < 0) {
       $("#schemeToggle > option[value=" + name + "]").removeAttr("disabled");
       this.game.msg(
@@ -810,22 +801,15 @@ class DesktopUI extends UISystem {
   }
 
   displayAutosave() {
-    dojo.style(dojo.byId("autosaveTooltip"), "opacity", "1");
-    dojo
-      .animateProperty({
-        node: "autosaveTooltip",
-        properties: {
-          opacity: 0,
-        },
-        duration: 1200,
-      })
-      .play();
+    $("#autosaveTooltip").css("opacity", "1").animate({ opacity: 0 }, 1200);
   }
 
   getFontSize() {
     //account for themes like sleek that set the default font size to something other than 16
     if (this.fontSize == null) {
-      var computedStyle = getComputedStyle(dojo.byId("leftColumn")).fontSize;
+      const computedStyle = getComputedStyle(
+        document.getElementById("leftColumn") as HTMLElement,
+      ).fontSize;
       this.fontSize = parseInt(computedStyle, 10) || 16;
     }
     return this.fontSize;
@@ -864,15 +848,15 @@ class DesktopUI extends UISystem {
   }
 
   renderFilters() {
-    var console = this.game.console,
-      filtersDiv = dojo.byId("logFilters");
+    const console = this.game.console,
+      filtersDiv = document.getElementById("logFilters") as HTMLElement;
 
-    dojo.empty(filtersDiv);
-    var show = false;
+    filtersDiv.replaceChildren();
+    let show = false;
 
-    var filtersSorted = Object.keys(console.filters).sort();
-    for (var filterIndex in filtersSorted) {
-      var fId = filtersSorted[filterIndex];
+    const filtersSorted = Object.keys(console.filters).sort();
+    for (const filterIndex in filtersSorted) {
+      const fId = filtersSorted[filterIndex];
       if (console.filters[fId].unlocked) {
         this._createFilter(console.filters[fId], fId, filtersDiv);
         show = true;
@@ -882,14 +866,13 @@ class DesktopUI extends UISystem {
   }
 
   onLoad() {
-    var self = this;
-    $(document).on("keyup keydown keypress", function (e) {
+    $(document).on("keyup keydown keypress", (e) => {
       /*if (e.altKey){    //firefox shenenigans
                 e.preventDefault();
                 e.stopPropagation();
             }*/
 
-      self.keyStates = {
+      this.keyStates = {
         shiftKey: e.shiftKey,
         ctrlKey: e.ctrlKey,
         altKey: e.altKey,
@@ -944,63 +927,53 @@ class DesktopUI extends UISystem {
     $("#appIOS").text($I("ui.option.app.ios"));
   }
 
-  _createFilter(filter, fId, filtersDiv) {
-    var id = "filter-" + fId;
+  _createFilter(filter: LogFilter, fId: string, filtersDiv: HTMLElement) {
+    const id = "filter-" + fId;
 
-    /** @type {any} */
-    var checkbox = dojo.create(
-      "input",
-      {
-        id: id,
-        type: "checkbox",
-        checked: filter.enabled,
-      },
-      filtersDiv,
-    );
-    dojo.connect(checkbox, "onclick", this, function () {
+    const checkbox = document.createElement("input");
+    checkbox.id = id;
+    checkbox.type = "checkbox";
+    checkbox.checked = filter.enabled;
+    filtersDiv.appendChild(checkbox);
+    checkbox.addEventListener("click", function () {
       filter.enabled = checkbox.checked;
     });
 
-    dojo.create(
-      "label",
-      {
-        for: id,
-        innerHTML: filter.title,
-      },
-      filtersDiv,
-    );
-    dojo.create("br", null, filtersDiv);
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.innerHTML = filter.title;
+    filtersDiv.appendChild(label);
+    filtersDiv.appendChild(document.createElement("br"));
   }
 
   renderConsoleLog() {
-    var _console = this.game.console,
-      messages = _console.messages;
+    const gameConsole = this.game.console,
+      messages = gameConsole.messages;
 
-    var gameLog = dojo.byId("gameLog");
+    const gameLog = document.getElementById("gameLog") as HTMLElement;
     if (messages.length === 0) {
       return;
     }
 
-    var messageLatest = messages[messages.length - 1];
-    var messagePrevious =
+    const messageLatest = messages[messages.length - 1];
+    const messagePrevious =
       1 < messages.length ? messages[messages.length - 2] : null;
-    var insertDateHeader =
+    const insertDateHeader =
       !messagePrevious ||
       messageLatest.year !== messagePrevious.year ||
       messageLatest.seasonTitle !== messagePrevious.seasonTitle;
 
     if (!messageLatest.span) {
-      var span = dojo.create(
-        "span",
-        { className: "msg", innerHTML: messageLatest.text },
-        gameLog,
-      );
+      const span = document.createElement("span");
+      span.className = "msg";
+      span.innerHTML = messageLatest.text;
+      gameLog.appendChild(span);
 
       if (messageLatest.type) {
-        dojo.addClass(span, "type_" + messageLatest.type);
+        span.classList.add("type_" + messageLatest.type);
       }
       if (messageLatest.noBullet) {
-        dojo.addClass(span, "noBullet");
+        span.classList.add("noBullet");
       }
       messageLatest.span = span;
     }
@@ -1023,7 +996,7 @@ class DesktopUI extends UISystem {
     }
 
     if (messageLatest.type === "date") {
-      dojo.place(messageLatest.span, gameLog, "first");
+      gameLog.prepend(messageLatest.span);
       //Skip the housekeeping logic because the function-call stack contains
       // another instance of renderConsoleLog that will take care of it for us.
       //At the moment, the last message in the log is the one we wanted to create--
@@ -1033,30 +1006,35 @@ class DesktopUI extends UISystem {
     //------------ else: non-date, non-header messages ------------
 
     //Place current message immediately below the date header.
-    dojo.place(messageLatest.span, gameLog, 1);
+    const children = gameLog.childNodes;
+    if (children.length <= 1) {
+      gameLog.appendChild(messageLatest.span);
+    } else {
+      gameLog.insertBefore(messageLatest.span, children[1]);
+    }
 
     //Destroy child nodes if there are too many.
-    while (gameLog.childNodes.length > _console.maxMessages) {
-      dojo.destroy(gameLog.lastChild);
+    while (gameLog.childNodes.length > gameConsole.maxMessages) {
+      (gameLog.lastChild as ChildNode).remove();
     }
 
     //fade message spans as they get closer to being removed and replaced
-    var spans = dojo.query("span", gameLog);
-    var fadeCount = this.logMessagesToFade + 1; //add one so the last line is still barely visible
-    var fadeStart = _console.maxMessages - fadeCount;
-    var fadeInterval = 1 / fadeCount;
+    const spans = gameLog.querySelectorAll("span");
+    const fadeCount = (this.logMessagesToFade as number) + 1; //add one so the last line is still barely visible
+    const fadeStart = gameConsole.maxMessages - fadeCount;
+    const fadeInterval = 1 / fadeCount;
 
-    for (var i = fadeStart + 1; i < spans.length; i++) {
-      dojo.style(spans[i], "opacity", 1 - (i - fadeStart) * fadeInterval);
+    for (let i = fadeStart + 1; i < spans.length; i++) {
+      spans[i].style.opacity = String(1 - (i - fadeStart) * fadeInterval);
     }
   }
 
-  notifyLogEvent(logmsg) {
+  notifyLogEvent(_logmsg: ConsoleMessage) {
     // do nothing
   }
 
-  saveExport(encodedData, rawData) {
-    var is_chrome = /*window.chrome*/ true;
+  saveExport(encodedData: string, _rawData?: SaveData) {
+    const is_chrome = /*window.chrome*/ true;
     if (is_chrome) {
       $("#exportDiv").show();
       $("#exportData").val(encodedData);
@@ -1066,7 +1044,12 @@ class DesktopUI extends UISystem {
     }
   }
 
-  confirm(title, msg, callbackOk, callbackCancel) {
+  confirm(
+    title: string,
+    msg: string,
+    callbackOk: () => void,
+    callbackCancel?: () => void,
+  ) {
     if (window.confirm(msg)) {
       callbackOk.apply(window);
     } else if (callbackCancel != undefined) {
@@ -1074,14 +1057,18 @@ class DesktopUI extends UISystem {
     }
   }
 
-  prompt(title, defaultValue, callbackOk) {
-    var result = window.prompt(title, defaultValue);
-    callbackOk.call(window, result);
+  prompt(
+    title: string,
+    defaultValue: string,
+    callbackOk: (value: string) => void,
+  ) {
+    const result = window.prompt(title, defaultValue);
+    callbackOk.call(window, result as string);
   }
 
   //TODO: add dialog and close/bind events
-  showDialog(id) {
-    var container = $("#" + id);
+  showDialog(id: string) {
+    const container = $("#" + id);
     container.show();
 
     $(".close", container).click(function () {
@@ -1096,24 +1083,24 @@ class DesktopUI extends UISystem {
 
   load() {
     // swap to bonfire if the current tab is not visible
-    var tabs = this.game.tabs;
-    for (var i = 0; i < tabs.length; i++) {
-      var tab = tabs[i];
+    const tabs = this.game.tabs;
+    for (let i = 0; i < tabs.length; i++) {
+      const tab = tabs[i];
       if (this.activeTabId == tab.tabId) {
         if (!tab.visible) {
-          this.activeTabId = tabs[0].tabId;
+          this.activeTabId = tabs[0].tabId as string;
         }
         break;
       }
     }
     this.game.telemetry.logRouteChange(this.activeTabId);
 
-    var uiData = LCstorage["com.nuclearunicorn.kittengame.ui"];
+    const uiData = LCstorage["com.nuclearunicorn.kittengame.ui"];
     try {
-      uiData = uiData ? JSON.parse(uiData) : {};
+      const parsed = uiData ? JSON.parse(uiData) : {};
 
-      this.fontSize = uiData.fontSize || 16;
-      this.isCenter = uiData.isCenter || false;
+      this.fontSize = parsed.fontSize || 16;
+      this.isCenter = parsed.isCenter || false;
     } catch (ex) {
       console.error("unable to load ui data", ex);
     }
@@ -1152,27 +1139,18 @@ class DesktopUI extends UISystem {
   }
 
   checkForUpdates() {
-    var self = this;
-    var now = Date.now();
+    const now = Date.now();
 
-    $.getJSON("build.version.json?=" + now).then(function (json) {
-      var buildRevision = json.buildRevision;
+    $.getJSON<{ buildRevision: number }>("build.version.json?=" + now).then(
+      (json) => {
+        const buildRevision = json.buildRevision;
 
-      if (buildRevision > self.game.telemetry.buildRevision) {
-        $("#newVersion").toggle(true);
-      }
-    });
+        if (buildRevision > Number(this.game.telemetry.buildRevision)) {
+          $("#newVersion").toggle(true);
+        }
+      },
+    );
   }
 }
 
 registerClass("classes.ui.DesktopUI", DesktopUI);
-
-// Classic code mounts React components and reads the DOM right after, but
-// React 18 commits root.render() asynchronously. Force a synchronous commit
-// so the classic render contract (DOM is updated when render() returns)
-// holds, the way DesktopUI's tooltip root already renders.
-function renderSync(root, element) {
-  ReactDOM.flushSync(() => {
-    root.render(element);
-  });
-}

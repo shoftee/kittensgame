@@ -34,7 +34,7 @@ function makeGame() {
   game.ui.attachTooltip = jest.fn();
   game.ui.hideTooltip = jest.fn();
   jest.spyOn(Date, "now").mockReturnValue(FIXED_NOW);
-  // the same bootstrap the no-save load path does (game.js:2185)
+  // the same bootstrap the no-save load path does (GamePage.load)
   game.resetState();
   game.calculateAllEffects();
   game.updateOptionsUI();

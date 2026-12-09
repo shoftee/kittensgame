@@ -212,9 +212,9 @@ test.describe("index.html loading screen", () => {
     "a failed module load surfaces the error on the loading screen",
     { tag: "@allow-console-errors" },
     async ({ page }) => {
-      // Block i18n.js: the chain must stop there and report the failure
+      // Block i18n.ts: the chain must stop there and report the failure
       // through the unified catch instead of hanging silently.
-      await page.route("/i18n.js*", (route) => route.abort());
+      await page.route("/src/i18n.ts*", (route) => route.abort());
 
       await page.goto("/");
       await page.waitForTimeout(3000);

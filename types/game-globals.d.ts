@@ -691,8 +691,12 @@ interface TabManager {
   game: GamePage;
   id: string;
   updateEffectCached(): void;
+  resetState(): void;
   save(saveData: SaveData): void;
   load(saveData: SaveData): void;
+  afterLoad?(): void;
+  undo?(data: unknown): void;
+
   /** Copies only the listed keys out of metadata rows before saving. */
   filterMetadata(
     metadata: object[],
@@ -1467,17 +1471,19 @@ type TooltipPayload = string | React.ReactNode;
  */
 interface ConsoleMessage {
   text: string;
-  type?: string;
-  tag?: string;
+  type?: string | null;
+  tag?: string | null;
   noBullet?: boolean;
   id: string;
   hasCalendarTech: boolean;
   year: string | null;
   seasonTitle: string | null;
   seasonTitleShorten: string | null;
+  span?: HTMLElement;
 }
 
 interface UIManager {
+  setGame(game: GamePage): void;
   /** The id of the currently displayed tab. */
   activeTabId: string;
   /** Fast-path tab activation used by the tab bar links. */
@@ -1545,23 +1551,7 @@ interface BuildingGroup {
   buildings: string[];
 }
 
-/**
- * The core.js Tab view chain: com.nuclearunicorn.game.ui.tab. The `this` type
- * for any tab view class (js/<x>.js
- * classes ending in ...Modern / tab); checked files annotate callbacks with
- * `@this {XxxTab}` where the checker cannot infer it (jsconfig runs without
- * noImplicitThis).
- */
-interface TabView {
-  game: GamePage;
-  tabId: string | null;
-  tabName: string | null;
-  domNode: HTMLElement | null;
-  visible: boolean;
-  render(tabContainer: HTMLElement): void;
-  update(): void;
-  updateTab(): void;
-}
+type TabView = import("../src/components/Tab").Tab;
 
 type SpaceManager = import("../src/managers/SpaceManager").SpaceManager;
 
@@ -1619,7 +1609,7 @@ interface VillageTab {
   skillToText(exp: number): string;
 }
 
-/** One line of a resource breakdown tooltip (game.js). */
+/** One line of a resource breakdown tooltip (GamePage.ts). */
 interface ResStackEntry {
   name: string;
   type: string;
@@ -1629,7 +1619,7 @@ interface ResStackEntry {
 }
 
 /**
- * A resource breakdown, as consumed by game.js's processResourcePerTickStack.
+ * A resource breakdown, as consumed by GamePage's processResourcePerTickStack.
  * Entries nest: an element that is itself an array is rendered as an
  * indented sub-stack.
  */
@@ -1659,7 +1649,7 @@ interface EffectMeta {
 /**
  * A parsed save blob. Every manager owns a top level key and is free to put
  * whatever it likes under it; the values are the save file's own JSON, so
- * they index as any. `saveVersion` is the only field game.js itself reads.
+ * they index as any. `saveVersion` is the only field GamePage itself reads.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type SaveData = { saveVersion?: number } & Record<string, any>;
@@ -1683,7 +1673,7 @@ interface TimerEvent {
   phase: number;
 }
 
-/** Per-frame render timing counters, also declared by game.js's load path. */
+/** Per-frame render timing counters, also declared by GamePage's load path. */
 interface FpsDetails {
   ms: number;
   avg: number;
@@ -1699,179 +1689,7 @@ interface ResetPrestige {
   paragonPoints: number;
 }
 
-interface GamePage {
-  pauseTimestamp: number;
-  queueTab: { update(): void } | null;
-  colorScheme: string | null;
-  karmaZebras: number;
-  getCMBRBonus(): number;
-  math: import("../src/math").GameMath;
-  updateResources(): void;
-  devMode: boolean;
-  /** Set when a run began with no chronospheres; gates two achievements. */
-  startedWithoutChronospheres: boolean;
-  /** Append a message to the game log. */
-  msg(
-    message: string,
-    type?: string | null,
-    tag?: string,
-    noBullet?: boolean,
-  ): void;
-  server: Server;
-  telemetry: Telemetry;
-  systemShockMode: boolean;
-  deadKittens: number;
-  save(): SaveData;
-  load(): boolean;
-  compressLZData(json: string, useUTF16?: boolean): string;
-  JSONreplacer(key: string, value: unknown): unknown;
-  console: import("../src/console").Console;
-  lastBackup: number;
-  villageTab: VillageTab;
-  workshopTab: TabView;
-  scienceTab: TabView;
-  diplomacyTab: TabView;
-  religionTab: TabView;
-  achievementTab: TabView;
-  isLocalhost: boolean;
-  /** Touch/mobile layout flag (game.js user-agent check). */
-  isMobile(): boolean;
-  /** Per-frame render timing. */
-  fps: FpsDetails;
-  /** Names of the prices of the currently selected building. */
-  getRequiredResources(selectedBuilding: Building | null): string[];
-  selectedBuilding: Building | null;
-  /** Cached global effect value, 0 when absent. */
-  getEffect(effectName: string): number;
-  /** Applies diminishing returns, approaching ±limit asymptotically. */
-  getLimitedDR(effect: number, limit: number): number;
-  getEffectMeta(effectName: string): EffectMeta;
-  getEffectDisplayParams(
-    effectName: string,
-    effectValue: number | undefined,
-    showIfZero: boolean,
-  ): EffectDisplayParams | null;
-
-  reset(): void;
-  getResetPrestige(): ResetPrestige;
-  /** Tracks the hovered price-having object for left-panel highlighting. */
-  setSelectedObject(object: unknown, domNode?: HTMLElement): void;
-  clearSelectedObject(): void;
-  karmaKittens: number;
-  getUnlimitedDR(karmaKittens: number, stripe: number): number;
-  getInverseUnlimitedDR(value: number, stripe: number): number;
-  getUnlockByName(
-    unlockId: unknown,
-    type: string,
-  ): { name: string } | undefined;
-  _getBonusZebras(): number;
-
-  /** True while a read-only save preview is on screen. */
-  isReadOnly(): boolean;
-  previewMode: boolean;
-  updateKarma(): void;
-  start(): void;
-  getFeatureFlag(flagId: string): boolean;
-  science: ScienceManager;
-  challenges: ChallengesManager;
-  prestige: PrestigeManager;
-  /** Per-tick cache of every effect contributed by every tab manager. */
-  globalEffectsCached: Record<string, number>;
-  updateCaches(): void;
-  calculateAllEffects(): void;
-  resetAutomatic(): void;
-  /** True while the iron-will challenge is running (no kittens, no housing). */
-  ironWill: boolean;
-  cheatMode: boolean;
-  createRandomVarietyAndColor(
-    chanceColor?: number | null,
-    chanceVariety?: number | null,
-  ): [number, number];
-  /** Random gibberish name; `lenConst` fixes the length, `charPool` the alphabet. */
-  createRandomName(lenConst?: number, charPool?: string): string;
-  gatherClicks: number;
-  gatherTimeoutHandler: ReturnType<typeof setTimeout> | undefined;
-  /** Whether the science tab's pollution readout is shown. */
-  detailedPollutionInfo?: boolean;
-  discardParagon(): void;
-  /** Seeded PRNG (0..maxExclusive). */
-  rand(maxExclusive: number): number;
-  upgrade(list: Record<string, MetaSignal[]> | undefined): void;
-  /** Unlocks buildings/techs/etc by type-keyed name lists; mutates metadata. */
-  unlock(list: Record<string, MetaSignal[]> | undefined): void;
-  religion: ReligionManager;
-  winterCatnipPerTick: number;
-  /** Send all kittens without a job hunting; consumes catpower. */
-  huntAll(event: Event): void;
-  /** Move praised faith into the worship pool. */
-  praise(event: Event): void;
-  getResCraftRatio(name: string): number;
-  getCraftRatio(tag?: string): number;
-  /** Craft `value` batches of the resource, paying prices. */
-  craft(resName: CraftName, value: number): void;
-  /** Craft as many batches as the stock affords. */
-  craftAll(resName: CraftName): void;
-  opts: GameOptions;
-  settings: SettingsManager;
-  registerUndoChange(): UndoChange;
-
-  workshop: WorkshopManager;
-  diplomacy: DiplomacyManager;
-  village: VillageManager;
-  calendar: CalendarManager;
-  timeAccelerationRatio(): number;
-  ticks: number;
-  kongregate?: { stats: { submit(name: string, value: number): void } };
-  calcResourcePerTick(resName: ResourceName): number;
-  _getKarmaKittens(kittens: number): number;
-  tabs: TabView[];
-  ui: UIManager;
-  resPool: ResourceManager;
-  bld: BuildingsManager;
-  space: SpaceManager;
-  time: TimeManager;
-  stats: StatsManager;
-  achievements: AchievementsManager;
-
-  /** Attach the shared per-tick resource tooltip to a rendered row cell. */
-  attachResourceTooltip(
-    container: HTMLElement,
-    resRef: GameResource | PseudoResource,
-  ): void;
-  getResourcePerTick(
-    resName: ResourceName | PseudoResourceName,
-    withConversion: boolean,
-  ): number;
-  getTicksPerSecondUI(): number;
-  ticksPerSecond: number;
-  getResourcePerTickConvertion(
-    resName: ResourceName | PseudoResourceName,
-  ): number;
-  getDisplayValueExt(
-    value: number | string,
-    prefix?: boolean | string | null,
-    usePerTickHack?: boolean,
-    precision?: number,
-    postfix?: string,
-  ): string;
-  getResourcePerDay(resName: ResourceName | PseudoResourceName): number;
-  getResourceOnYearProduction(
-    resName: ResourceName | PseudoResourceName,
-  ): number;
-  toDisplayPercentage(
-    percentage: number,
-    precision?: number,
-    precisionFixed?: boolean,
-  ): string;
-  toDisplaySeconds(seconds: number | string): string;
-  toDisplayDays(daysRaw: number): string;
-  /** True during the December gift season (game.js holiday check). */
-  isEldermass(): boolean;
-  /** Consumes the elderBox resource for wrapping paper. */
-  redeemGift(): void;
-  /** Full UI repaint (ui.render + resource/log updates). */
-  render(): void;
-}
+type GamePage = import("../src/game/GamePage").GamePage;
 
 /** The booted game (implicit global from index.html's initGame). */
 declare const game: GamePage;

@@ -1,273 +1,270 @@
-// @ts-check
-/**
- * A class for a game page container
- *
- * See core.js for the conventions used here. In short: every dojo.declare result
- * is captured in a plain global var so the checker can infer the class shape from
- * the object literal, while dojo.declare still registers the dotted path
- * (classes.game.Timer, com.nuclearunicorn.game.ui.GamePage, ...) exactly as before.
- * `new classes.game.X(...)` call sites are deliberately left alone so mods that
- * swap out a class on the global namespace keep working; the captured var is used
- * only in superclass position and in type annotations.
- */
+import type { Console } from "../console";
+import type { RowState } from "../data/row-state";
+import type { Kitten } from "../village/Kitten";
 
-/**
- * dojo.declare hands back a constructor *value*, not a TypeScript class, so the
- * bare name cannot be used in a type position. These aliases give each captured
- * class an instance type under the same name - the type and the var live in
- * separate declaration spaces, so `Timer` means the constructor in an expression
- * and the instance everywhere a type is expected.
- *
- * These are inferred from the object literals, so a component that types its
- * `game` back-reference as `GamePage` may NOT be referenced back from GamePage's
- * own props by type: the two inferences would chase each other and TS bails with
- * "circularly references itself". The back-reference is the side worth keeping -
- * it is what every manager in js/ wants (see the TODO on TabManager#game in
- * core.js) - so GamePage's handles to those components stay loose instead.
- *
- */
+import type { VoidManager } from "../managers/VoidManager";
+import type { FulfillmentManager } from "../managers/fulfillment";
+import type { GameMath } from "../math";
+import type { EffectsManager } from "./EffectsManager";
+import type { Preview } from "./Preview";
+import type { Timer } from "./Timer";
+
+interface UnlockTarget {
+  name: string;
+  val?: number;
+  visible?: boolean;
+  unlockable?: boolean;
+  unlocked?: boolean;
+  stages?: { stageUnlocked?: boolean }[];
+  effects?: Record<string, number>;
+  unlockScheme?: { name: string; threshold: number };
+  evaluateLocks?(game: GamePage): boolean | undefined;
+  calculateEffects?(self: UnlockTarget, game: GamePage): void;
+  updateEffects?(self: UnlockTarget, game: GamePage): void;
+}
 
 /**
  * Main game class, can be accessed globally as a 'gamePage' variable
  */
 
-class GamePage {
-  /** @param {string} containerId - id of the DOM node the game renders into */
-  constructor(containerId) {
-    //components:
-    //Managers and tabs live in js/*.js, which are not checked yet, so they stay
-    //`any` for now. Give one a real type as soon as its file is opted in.
+export class GamePage {
+  //components:
+  declare bld: BuildingsManager;
+  declare science: ScienceManager;
+  declare workshop: WorkshopManager;
+  declare diplomacy: DiplomacyManager;
+  declare achievements: AchievementsManager;
 
-    this.bld = null;
-    this.science = null;
-    this.workshop = null;
-    this.diplomacy = null;
-    this.achievements = null;
+  //the rest of the managers, installed by the `managers` loop in the constructor
+  declare challenges: ChallengesManager;
+  declare religion: ReligionManager;
+  declare space: SpaceManager;
+  declare time: TimeManager;
+  declare prestige: PrestigeManager;
+  declare stats: StatsManager;
+  declare void: VoidManager;
+  declare settings: SettingsManager;
 
-    //the rest of the managers, installed by the `managers` loop in the constructor
-    this.challenges = null;
-    this.religion = null;
-    this.space = null;
-    this.time = null;
-    this.prestige = null;
-    this.stats = null;
-    this.void = null;
-    this.settings = null;
+  //tab handles, installed by the `tabRegistry` loop in the constructor
+  declare bldTab: TabView;
+  declare villageTab: VillageTab;
+  declare scienceTab: TabView;
+  declare workshopTab: TabView;
+  declare diplomacyTab: TabView;
+  declare religionTab: TabView;
+  declare spaceTab: TabView;
+  declare timeTab: TabView;
+  declare challengesTab: TabView;
+  declare achievementTab: TabView;
+  declare statsTab: TabView;
+  queueTab: TabView | null = null;
+  declare settingsTab: TabView;
 
-    //tab handles, installed by the `tabRegistry` loop in the constructor
-    this.bldTab = null;
-    this.villageTab = null;
-    this.scienceTab = null;
-    this.workshopTab = null;
-    this.diplomacyTab = null;
-    this.religionTab = null;
-    this.spaceTab = null;
-    this.timeTab = null;
-    this.challengesTab = null;
-    this.achievementTab = null;
-    this.statsTab = null;
-    this.queueTab = null;
-    this.settingsTab = null;
+  declare kongregate?: {
+    stats: { submit(name: string, value: number): void };
+  };
+  declare detailedPollutionInfo?: boolean;
 
-    /**
-     * True while we are displaying somebody else's KGNet save (?saveId=...).
-     * Set by classes.game.Preview before the save is even fetched. Nothing that mutates
-     * game state, storage or the cloud may run while this is up - see isReadOnly().
-     */
-    this.previewMode = false;
+  /**
+   * True while we are displaying somebody else's KGNet save (?saveId=...).
+   * Set by classes.game.Preview before the save is even fetched. Nothing that mutates
+   * game state, storage or the cloud may run while this is up - see isReadOnly().
+   */
+  previewMode = false;
 
-    /** @type {Worker} */
-    this.worker = null; //web worker driving the update loop off the main thread
-    /** @type {number} */
-    this._lastFrameTimestamp = null;
-    /** @type {number} */
-    this.lastBackup = null; // timestamp of the last KGNet save upload
-    this.isKSDetected = false; //true if the Kitten Scientists mod is present
+  worker: Worker | null = null; //web worker driving the update loop off the main thread
+  _lastFrameTimestamp: number | null = null;
+  lastBackup: number | null = null; // timestamp of the last KGNet save upload
+  isKSDetected = false; //true if the Kitten Scientists mod is present
 
-    //global cache
-    /** @type {Record<string, number>} */
-    this.globalEffectsCached = {};
+  //global cache
+  globalEffectsCached: Record<string, number> = {};
 
-    //how much ticks are performed per second (5 ticks per second, 200 ms per tick)
-    this.ticksPerSecond = 5;
+  //how much ticks are performed per second (5 ticks per second, 200 ms per tick)
+  ticksPerSecond = 5;
 
-    //I wonder why someone may need this
-    this.isPaused = false;
+  //I wonder why someone may need this
+  isPaused = false;
 
-    this.isCMBREnabled = false;
+  isCMBREnabled = false;
 
-    this.ticksBeforeSave = 400; //80 seconds ~
+  ticksBeforeSave = 400; //80 seconds ~
 
-    //in ticks
-    this.autosaveFrequency = 400;
+  //in ticks
+  autosaveFrequency = 400;
 
-    //current building selected in the Building tab by a mouse cursor, should affect resource table rendering
-    //TODO: move me to UI
-    /** @type {any} */
-    this.selectedBuilding = null;
-    /** @type {HTMLElement} */
-    this.selectedBuildingDomNode = null;
+  //current building selected in the Building tab by a mouse cursor, should affect resource table rendering
+  //TODO: move me to UI
+  selectedBuilding: Building | null = null;
+  selectedBuildingDomNode: HTMLElement | null = null;
 
-    //=============================
-    //		option settings
-    //=============================
-    this.colorScheme = "";
-    this.unlockedSchemes = null; // {string}
+  //=============================
+  //		option settings
+  //=============================
+  colorScheme: string | null = "";
+  unlockedSchemes: string[] = null as unknown as string[]; // {string}
 
-    this._mainTimer = null; //main timer loop
+  _mainTimer: ReturnType<typeof setInterval> | null = null; //main timer loop
 
-    //===========================================
-    //game-related flags that will go to the save
-    //===========================================
+  //===========================================
+  //game-related flags that will go to the save
+  //===========================================
 
-    //on a side note, I hate those flags. Could we use gamePage.opts = []/{}; ?
-    this.karmaKittens = 0; //counter for karmic reincarnation
-    this.karmaZebras = 0;
-    this.deadKittens = 0;
-    this.ironWill = true; //true if player has no kittens or housing buildings
+  //on a side note, I hate those flags. Could we use gamePage.opts = []/{}; ?
+  karmaKittens = 0; //counter for karmic reincarnation
+  karmaZebras = 0;
+  deadKittens = 0;
+  ironWill = true; //true if player has no kittens or housing buildings
 
-    this.saveVersion = 16;
+  saveVersion = 16;
 
-    //FINALLY
+  //FINALLY
 
-    /** @type {number} */
-    this.gatherTimeoutHandler = null; //timeout till resetting gather counter, see below
-    this.gatherClicks = 0; //how many clicks in a row was performed on a gather button
-    this.cheatMode = false; //flag triggering Super Unethical Climax achievement
-    this.systemShockMode = false; //flag triggering System Shock achievement
-    this.startedWithoutChronospheres = true; //Flag for achievements
+  gatherTimeoutHandler: ReturnType<typeof setTimeout> | undefined =
+    null as unknown as undefined; //timeout till resetting gather counter, see below
+  gatherClicks = 0; //how many clicks in a row was performed on a gather button
+  cheatMode = false; //flag triggering Super Unethical Climax achievement
+  systemShockMode = false; //flag triggering System Shock achievement
+  startedWithoutChronospheres = true; //Flag for achievements
 
-    this.ticks = 0; //how many ticks passed since the start of the game
-    this.totalUpdateTime = [0, 0, 0, 0, 0]; //total time spent on update cycle in milliseconds, useful for debug/fps counter. 1 ticks per second have more calculations
-    this.totalUpdateTimeTicks = 5;
-    this.totalUpdateTimeCurrent = 0;
+  ticks = 0; //how many ticks passed since the start of the game
+  totalUpdateTime = [0, 0, 0, 0, 0]; //total time spent on update cycle in milliseconds, useful for debug/fps counter. 1 ticks per second have more calculations
+  totalUpdateTimeTicks = 5;
+  totalUpdateTimeCurrent = 0;
 
-    this.pauseTimestamp = 0; //time of last pause
+  pauseTimestamp = 0; //time of last pause
 
-    /** @type {string} */
-    this.lastDateMessage = null; //Stores the most recent date message to prevent header spam
+  lastDateMessage: string | null = null; //Stores the most recent date message to prevent header spam
 
-    /** @type {any} EffectsManager - loose to break the back-reference cycle, see the typedefs above */
-    this.effectsMgr = null;
+  effectsMgr: EffectsManager;
 
-    /** @type {any[]} every TabManager instantiated by the `managers` loop, in order */
-    this.managers = null;
+  managers: TabManager[] = [];
 
-    //TODO: this can potentially be an array
-    /** @type {UndoChange} */
-    this.undoChange = null;
+  //TODO: this can potentially be an array
+  undoChange: UndoChange | null = null;
 
-    //ui communication layer
-    /** @type {any} see js/ui.js */
-    this.ui = null;
+  //ui communication layer
+  ui: UIManager = null as unknown as UIManager;
 
-    /* Whether the game is in developer mode or no */
-    this.isLocalhost = false;
-    this.devMode = false;
-    this.mobileSaveOnPause = true;
+  /* Whether the game is in developer mode or no */
+  isLocalhost = false;
+  devMode = false;
+  mobileSaveOnPause = true;
 
-    // whether loading the save from localstorage failed.
-    // used to prevent overwriting the potentially-broken save data in
-    // localstorage with definitely-broken data from a partial save load.
-    this.currentSaveIsBroken = false;
+  // whether loading the save from localstorage failed.
+  // used to prevent overwriting the potentially-broken save data in
+  // localstorage with definitely-broken data from a partial save load.
+  currentSaveIsBroken = false;
 
-    //should this go to the res pool?
-    this.winterCatnipPerTick = 0;
+  //should this go to the res pool?
+  winterCatnipPerTick = 0;
 
-    //====== Feature Flags =======
+  //====== Feature Flags =======
 
-    //a quick way of disabling particular feature on mainline/beta without maintaining boolean flags in the code
-    //there is still no simple way to figure out on WHICH branch we are, especially on local, but we can parse URL
+  //a quick way of disabling particular feature on mainline/beta without maintaining boolean flags in the code
+  //there is still no simple way to figure out on WHICH branch we are, especially on local, but we can parse URL
 
-    /** @type {Record<string, {beta: boolean, main: boolean, mobile: boolean}>} */
-    this.featureFlags = {
-      VILLAGE_MAP: {
-        beta: true,
-        main: false,
-        mobile: false,
-      },
-      SPACE_EXPL: {
-        beta: false,
-        main: false,
-        mobile: false,
-      },
-      MAUSOLEUM_PACTS: {
-        beta: true,
-        main: true,
-        mobile: true,
-      },
-      QUEUE: {
-        beta: true,
-        main: true,
-        mobile: true,
-      },
-      QUEUE_REDSHIFT: {
-        beta: true,
-        main: true,
-        mobile: true,
-      },
-      UNICORN_TEARS_CHALLENGE: {
-        beta: true,
-        main: true,
-        mobile: true,
-      },
-      DARK_PARACOSM: {
-        beta: true,
-        main: true,
-        mobile: true,
-      },
-    };
+  featureFlags: Record<
+    string,
+    { beta: boolean; main: boolean; mobile: boolean }
+  > = {
+    VILLAGE_MAP: {
+      beta: true,
+      main: false,
+      mobile: false,
+    },
+    SPACE_EXPL: {
+      beta: false,
+      main: false,
+      mobile: false,
+    },
+    MAUSOLEUM_PACTS: {
+      beta: true,
+      main: true,
+      mobile: true,
+    },
+    QUEUE: {
+      beta: true,
+      main: true,
+      mobile: true,
+    },
+    QUEUE_REDSHIFT: {
+      beta: true,
+      main: true,
+      mobile: true,
+    },
+    UNICORN_TEARS_CHALLENGE: {
+      beta: true,
+      main: true,
+      mobile: true,
+    },
+    DARK_PARACOSM: {
+      beta: true,
+      main: true,
+      mobile: true,
+    },
+  };
 
-    //shamelessly copied from Sandcastle Builder code
-    //Ordered largest first - getDisplayValueExt takes the first limit it clears.
-    /** @type {{limit: number, divisor: number, postfix: [string, string]}[]} */
-    this.postfixes = [
-      { limit: 1e210, divisor: 1e210, postfix: ["Q", " Quita"] },
-      { limit: 1e42, divisor: 1e42, postfix: ["W", " Wololo"] },
-      { limit: 1e39, divisor: 1e39, postfix: ["L", " Lotta"] },
-      { limit: 1e36, divisor: 1e36, postfix: ["F", " Ferro"] },
-      { limit: 1e33, divisor: 1e33, postfix: ["H", " Helo"] }, //or Ballard
-      { limit: 1e30, divisor: 1e30, postfix: ["S", " Squilli"] },
-      { limit: 1e27, divisor: 1e27, postfix: ["U", " Umpty"] },
+  //shamelessly copied from Sandcastle Builder code
+  //Ordered largest first - getDisplayValueExt takes the first limit it clears.
+  postfixes: { limit: number; divisor: number; postfix: [string, string] }[] = [
+    { limit: 1e210, divisor: 1e210, postfix: ["Q", " Quita"] },
+    { limit: 1e42, divisor: 1e42, postfix: ["W", " Wololo"] },
+    { limit: 1e39, divisor: 1e39, postfix: ["L", " Lotta"] },
+    { limit: 1e36, divisor: 1e36, postfix: ["F", " Ferro"] },
+    { limit: 1e33, divisor: 1e33, postfix: ["H", " Helo"] }, //or Ballard
+    { limit: 1e30, divisor: 1e30, postfix: ["S", " Squilli"] },
+    { limit: 1e27, divisor: 1e27, postfix: ["U", " Umpty"] },
 
-      { limit: 1e24, divisor: 1e24, postfix: ["Y", " Yotta"] },
-      { limit: 1e21, divisor: 1e21, postfix: ["Z", " Zeta"] },
-      { limit: 1e18, divisor: 1e18, postfix: ["E", " Exa"] },
-      { limit: 1e15, divisor: 1e15, postfix: ["P", " Peta"] },
-      { limit: 1e12, divisor: 1e12, postfix: ["T", " Tera"] },
-      { limit: 1e9, divisor: 1e9, postfix: ["G", " Giga"] },
-      { limit: 1e6, divisor: 1e6, postfix: ["M", " Mega"] },
-      { limit: 9e3, divisor: 1e3, postfix: ["K", " Kilo"] }, //WHAT
-    ];
+    { limit: 1e24, divisor: 1e24, postfix: ["Y", " Yotta"] },
+    { limit: 1e21, divisor: 1e21, postfix: ["Z", " Zeta"] },
+    { limit: 1e18, divisor: 1e18, postfix: ["E", " Exa"] },
+    { limit: 1e15, divisor: 1e15, postfix: ["P", " Peta"] },
+    { limit: 1e12, divisor: 1e12, postfix: ["T", " Tera"] },
+    { limit: 1e9, divisor: 1e9, postfix: ["G", " Giga"] },
+    { limit: 1e6, divisor: 1e6, postfix: ["M", " Mega"] },
+    { limit: 9e3, divisor: 1e3, postfix: ["K", " Kilo"] }, //WHAT
+  ];
 
-    /** @type {string} */
+  id: string;
+
+  // fps breakdows of a render cycle
+  fps: FpsDetails = {
+    ms: 0,
+    avg: 0,
+    avg0: 0,
+    avg1: 0,
+    avg2: 0,
+    avg3: 0,
+    avg4: 0,
+  };
+  tabs: TabView[] = [];
+
+  //Booleans default in settings.js, so anything may be missing here; keep it open.
+  opts: GameOptions = {
+    //All default values for booleans are now handled in settings.js.
+    notation: "si",
+    batchSize: 10,
+  };
+
+  console: Console;
+  telemetry: Telemetry;
+  server: Server;
+  preview: Preview;
+  math: GameMath;
+  fulfillment: FulfillmentManager;
+  resPool: ResourceManager;
+  calendar: CalendarManager;
+  village: VillageManager;
+  timer: Timer;
+
+  constructor(containerId: string) {
     this.id = containerId;
 
-    // fps breakdows of a render cycle
-    /** @type {FpsDetails} */
-    this.fps = { ms: 0, avg: 0, avg0: 0, avg1: 0, avg2: 0, avg3: 0, avg4: 0 };
-    /** @type {any[]} */
-    this.tabs = [];
-    /** @type {any[]} */
-    this.managers = [];
-
-    //Booleans default in settings.js, so anything may be missing here; keep it open.
-    /** @type {{notation: string, batchSize: number} & Record<string, any>} */
-    this.opts = {
-      //All default values for booleans are now handled in settings.js.
-      notation: "si",
-      batchSize: 10,
-    };
-
-    /** @type {any} com.nuclearunicorn.game.log.Console, see core.js */
     this.console = new com.nuclearunicorn.game.log.Console(this);
-    /** @type {any} Telemetry - loose to break the back-reference cycle, see the typedefs above */
     this.telemetry = new classes.game.Telemetry(this);
-    /** @type {any} Server - loose to break the back-reference cycle, see the typedefs above */
     this.server = new classes.game.Server(this);
-    /** @type {any} Preview - owns read-only KGNet save previews, see js/preview.js */
     this.preview = new classes.game.Preview(this);
-    /** @type {any} com.nuclearunicorn.game.Math, see js/math.js */
     this.math = new com.nuclearunicorn.game.Math();
     this.fulfillment = new com.nuclearunicorn.game.FulfillmentManager(this);
 
@@ -299,8 +296,11 @@ class GamePage {
         throw "Unable to load tab manager '" + manager.class + "'";
       }
 
-      this[manager.id] = new window["classes"]["managers"][manager.class](this);
-      const managerRef = this[manager.id];
+      const slots = this as unknown as Record<string, TabManager>;
+      slots[manager.id] = new window["classes"]["managers"][manager.class](
+        this,
+      );
+      const managerRef = slots[manager.id];
       managerRef.id = manager.id;
       this.managers.push(managerRef);
     }
@@ -395,7 +395,7 @@ class GamePage {
         game,
       );
       tabProp.visible = true;
-      game[tab.prop] = tabProp;
+      (game as unknown as Record<string, TabView>)[tab.prop] = tabProp;
       //TODO: please don't rely on game.xxxTab, it's a candidate for removal
 
       game.addTab(tabProp);
@@ -416,81 +416,55 @@ class GamePage {
 
     //Update village resource production.
     //Since this method is CPU heavy and rarely used, we will call with some frequency, but not on every tick
-    this.timer.addEvent(
-      dojo.hitch(this, function () {
-        this.village.updateResourceProduction();
-      }),
-      10,
-    ); //every 2 seconds
+    this.timer.addEvent(() => {
+      this.village.updateResourceProduction();
+    }, 10); //every 2 seconds
 
     //Re-evaluate state-dependent policy hooks where it's a pain to call game.upgrade every time something changes.
-    this.timer.addEvent(
-      dojo.hitch(this, function () {
-        const policies = ["upfrontPayment"];
-        for (let i = 0; i < policies.length; i++) {
-          const thePolicy = game.science.getPolicy(policies[i]);
-          thePolicy.calculateEffects(thePolicy, this);
-        }
-      }),
-      25,
-    ); //every 5 seconds
+    this.timer.addEvent(() => {
+      const policies = ["upfrontPayment"];
+      for (let i = 0; i < policies.length; i++) {
+        const thePolicy = game.science.getPolicy(
+          policies[i],
+        ) as RowState<Policy>;
+        thePolicy.calculateEffects?.(thePolicy, this);
+      }
+    }, 25); //every 5 seconds
 
     const ONE_MIN = this.ticksPerSecond * 60;
-    this.timer.addEvent(
-      dojo.hitch(this, function () {
-        this.achievements.update();
-      }),
-      50,
-    ); //once per 50 ticks, we hardly need this
-    this.timer.addEvent(
-      dojo.hitch(this, function () {
-        this.server.refresh();
-      }),
-      ONE_MIN * 10,
-    ); //reload MOTD and server info every 10 minutes
-    this.timer.addEvent(
-      dojo.hitch(this, function () {
-        if (this.opts.hodl) {
-          this.server.fetchBcoinPrice();
-        }
-      }),
-      ONE_MIN * 5,
-    ); //refresh real-world b-coin price every 5 min
-    this.timer.addEvent(
-      dojo.hitch(this, function () {
-        this.heartbeat();
-      }),
-      ONE_MIN * 10,
-    ); //send heartbeat every 10 min	//TODO: 30 min eventually
-    this.timer.addEvent(
-      dojo.hitch(this, function () {
-        this.updateWinterCatnip();
-      }),
-      25,
-    ); //same as achievements, albeit a bit more frequient
-    this.timer.addEvent(
-      dojo.hitch(this, function () {
-        this.ui.checkForUpdates();
-      }),
-      ONE_MIN * 5,
-    ); //check new version every 5 min
-    this.timer.addEvent(
-      dojo.hitch(this, function () {
-        this.time.updateQueue();
-      }),
-      10,
-    );
+    this.timer.addEvent(() => {
+      this.achievements.update();
+    }, 50); //once per 50 ticks, we hardly need this
+    this.timer.addEvent(() => {
+      this.server.refresh();
+    }, ONE_MIN * 10); //reload MOTD and server info every 10 minutes
+    this.timer.addEvent(() => {
+      if (this.opts.hodl) {
+        this.server.fetchBcoinPrice();
+      }
+    }, ONE_MIN * 5); //refresh real-world b-coin price every 5 min
+    this.timer.addEvent(() => {
+      this.heartbeat();
+    }, ONE_MIN * 10); //send heartbeat every 10 min	//TODO: 30 min eventually
+    this.timer.addEvent(() => {
+      this.updateWinterCatnip();
+    }, 25); //same as achievements, albeit a bit more frequient
+    this.timer.addEvent(() => {
+      this.ui.checkForUpdates();
+    }, ONE_MIN * 5); //check new version every 5 min
+    this.timer.addEvent(() => {
+      this.time.updateQueue();
+    }, 10);
 
     this.effectsMgr = new com.nuclearunicorn.game.EffectsManager(this);
   }
 
   /**
-   * @param {any} object - building metadata, or null to clear the selection
-   * @param {HTMLElement} [domNode]
+   * @param object - building metadata, or null to clear the selection
    */
-  setSelectedObject(object, domNode) {
-    this.selectedBuilding = object;
-    this.selectedBuildingDomNode = domNode;
+  setSelectedObject(object: unknown, domNode?: HTMLElement) {
+    this.selectedBuilding = object as Building | null;
+    this.selectedBuildingDomNode = domNode as HTMLElement;
     publish("ui/update", this);
   }
 
@@ -503,22 +477,20 @@ class GamePage {
   /**
    * Build platform, from version.json: "web" | "mobile" | "steam".
    * Single source of truth - never fork this per platform, ship a different version.json instead.
-   * @returns {"web" | "mobile" | "steam"}
    */
-  getPlatform() {
+  getPlatform(): "web" | "mobile" | "steam" {
     return (window.KGVersion && window.KGVersion.platform) || "web";
   }
 
-  /** @returns {boolean} */
-  isMobile() {
+  isMobile(): boolean {
     return this.getPlatform() == "mobile";
   }
 
   /**
-   * @param {string} flagId - key into `featureFlags`
-   * @returns {boolean} always true on localhost, so devs see everything
+   * @param flagId - key into `featureFlags`
+   * @returns always true on localhost, so devs see everything
    */
-  getFeatureFlag(flagId) {
+  getFeatureFlag(flagId: string): boolean {
     if (this.isMobile()) {
       return this.featureFlags[flagId]["mobile"];
     }
@@ -554,10 +526,9 @@ class GamePage {
 
   /**
    * Management of effects
-   * @param {string} effectName
-   * @returns {EffectMeta} never null - unknown effects fall back to `{title: effectName}`
+   * @returns never null - unknown effects fall back to `{title: effectName}`
    */
-  getEffectMeta(effectName) {
+  getEffectMeta(effectName: string): EffectMeta {
     // Try to create Meta automatically, if it fails, check statics, if it fails, by default
     const effectMetaDynamic = this.effectsMgr.effectMeta(effectName);
     if (effectMetaDynamic != 0) {
@@ -572,10 +543,9 @@ class GamePage {
     }
   }
   /**
-   * @param {string} effectName
-   * @returns {number} 0 for effects nothing contributes to
+   * @returns 0 for effects nothing contributes to
    */
-  getEffect(effectName) {
+  getEffect(effectName: string): number {
     return this.globalEffectsCached[effectName] || 0;
   }
 
@@ -600,11 +570,10 @@ class GamePage {
   // Limited Diminishing Return
   //getHyperbolicEffect
   /**
-   * @param {number} effect
-   * @param {number} limit - the value the result asymptotically approaches
-   * @returns {number} same sign as `effect`
+   * @param limit - the value the result asymptotically approaches
+   * @returns same sign as `effect`
    */
-  getLimitedDR(effect, limit) {
+  getLimitedDR(effect: number, limit: number): number {
     const absEffect = Math.abs(effect);
 
     const maxUndiminished = 0.75 * limit; //first 75% is free from diminishing returns
@@ -628,18 +597,20 @@ class GamePage {
 
   /**
    * Display a message in the console. Returns the logged message, or undefined when it is filtered out
-   * @param {string} message
-   * @param {string} [type] - log filter class, e.g. "important" or "notice"
-   * @param {string} [tag] - filter id, lets the player mute this kind of message
-   * @param {boolean} [noBullet]
-   * @returns {ConsoleMessage | undefined}
+   * @param type - log filter class, e.g. "important" or "notice"
+   * @param tag - filter id, lets the player mute this kind of message
    */
-  msg(message, type, tag, noBullet) {
+  msg(
+    message: string,
+    type?: string | null,
+    tag?: string | null,
+    noBullet?: boolean,
+  ): ConsoleMessage | undefined {
     return this.console.msg(message, type, tag, noBullet);
   }
 
   clearLog() {
-    document.getElementById("gameLog").innerHTML = "";
+    (document.getElementById("gameLog") as HTMLElement).innerHTML = "";
     this.console.clear();
     this.lastDateMessage = null;
   }
@@ -650,16 +621,7 @@ class GamePage {
     }
     this.save();
 
-    document.getElementById("saveTooltip").style.opacity = "1";
-    dojo
-      .animateProperty({
-        node: "saveTooltip",
-        properties: {
-          opacity: 0,
-        },
-        duration: 1200,
-      })
-      .play();
+    $("#saveTooltip").css("opacity", "1").animate({ opacity: 0 }, 1200);
   }
 
   resetState() {
@@ -708,17 +670,12 @@ class GamePage {
   }
 
   /**
-   * dojo 1.6 wants the args wrapped in an array, later versions don't.
-   * @param {string} topic
-   * @param {any} [arg]
-   */
-  /**
    * Gate for every mutating entry point: save, load, reset, wipe, cloud sync, buttons.
    * Callers short-circuit silently - a preview refusing to do things is the
    * advertised behaviour, not something worth logging about.
-   * @returns {boolean} true while a read-only save preview is on screen
+   * @returns true while a read-only save preview is on screen
    */
-  isReadOnly() {
+  isReadOnly(): boolean {
     return this.previewMode;
   }
 
@@ -732,20 +689,16 @@ class GamePage {
 
   /**
    * Do not serialize properties with undefined values even if they exist on the metadata
-   * @param {string} key
-   * @param {any} value
-   * @returns {any}
    */
-  JSONreplacer(key, value) {
+  JSONreplacer(key: string, value: unknown): unknown {
     return value == undefined ? undefined : value;
   }
 
   /**
    * Collect every manager's state, write it to localStorage, and hand the
    * un-stringified blob back - callers (export, KGNet upload) expect the object.
-   * @returns {SaveData}
    */
-  save() {
+  save(): SaveData {
     if (this.previewMode) {
       // read-only preview: hand back what we are showing, serialize nothing, store nothing
       return this._parseLSSaveData();
@@ -761,7 +714,7 @@ class GamePage {
 
     this.ticksBeforeSave = this.autosaveFrequency;
 
-    const saveData = {
+    const saveData: SaveData = {
       saveVersion: this.saveVersion,
     };
 
@@ -808,10 +761,9 @@ class GamePage {
   }
 
   /**
-   * @param {SaveData} saveData
-   * @returns {SaveData} the same object - external `game/beforesave` listeners may have mutated it
+   * @returns the same object - external `game/beforesave` listeners may have mutated it
    */
-  _prepareSaveData(saveData) {
+  _prepareSaveData(saveData: SaveData): SaveData {
     // Allow external scripts to consume the `game/beforesave` event to manipulate
     // this save data state.
     // This event is currently entirely for external consumers.
@@ -821,10 +773,9 @@ class GamePage {
   }
 
   /**
-   * @param {SaveData} saveData
-   * @returns {string} raw JSON, or an LZ blob once it outgrows the 5mb localStorage limit
+   * @returns raw JSON, or an LZ blob once it outgrows the 5mb localStorage limit
    */
-  _saveDataToString(saveData) {
+  _saveDataToString(saveData: SaveData): string {
     let saveDataString = JSON.stringify(saveData, this.JSONreplacer);
     //5mb limit workaround
     if (saveDataString.length > 5000000 || this.opts.forceLZ) {
@@ -835,14 +786,12 @@ class GamePage {
   }
 
   _wipe() {
-    this.timer.scheduleEvent(
-      dojo.hitch(this, function () {
-        this.mobileSaveOnPause = false;
-        delete LCstorage["com.nuclearunicorn.kittengame.savedata"];
-        delete LCstorage["com.nuclearunicorn.kittengame.language"]; // it is the only way to clear it up
-        window.location.reload();
-      }),
-    );
+    this.timer.scheduleEvent(() => {
+      this.mobileSaveOnPause = false;
+      delete LCstorage["com.nuclearunicorn.kittengame.savedata"];
+      delete LCstorage["com.nuclearunicorn.kittengame.language"]; // it is the only way to clear it up
+      window.location.reload();
+    });
   }
 
   wipe() {
@@ -870,8 +819,7 @@ class GamePage {
     this.render();
   }
 
-  /** @param {string} themeId */
-  toggleScheme(themeId) {
+  toggleScheme(themeId: string) {
     this.colorScheme = themeId;
     this.updateOptionsUI();
   }
@@ -880,7 +828,7 @@ class GamePage {
     if (this.isReadOnly()) {
       return;
     }
-    const pauseBtn = document.getElementById("pauseBtn");
+    const pauseBtn = document.getElementById("pauseBtn") as HTMLElement;
     this.isPaused = !this.isPaused;
     pauseBtn.innerHTML = this.isPaused ? $I("ui.unpause") : $I("ui.pause");
 
@@ -900,10 +848,8 @@ class GamePage {
   /**
    * Returns a save data JSON from a base64 or utf16 compressed lz blob
    * Use this instead of LZString.decompressX
-   * @param {string} lzData
-   * @returns {string}
    */
-  decompressLZData(lzData) {
+  decompressLZData(lzData: string): string {
     const decompressedAsBase64 = LZString.decompressFromBase64(lzData);
     return decompressedAsBase64 && decompressedAsBase64[0] == "{"
       ? decompressedAsBase64
@@ -911,11 +857,9 @@ class GamePage {
   }
 
   /**
-   * @param {string} json
-   * @param {boolean} [useUTF16] - utf16 packs denser, base64 survives copy-paste
-   * @returns {string}
+   * @param useUTF16 - utf16 packs denser, base64 survives copy-paste
    */
-  compressLZData(json, useUTF16) {
+  compressLZData(json: string, useUTF16?: boolean): string {
     //todo check game compatibility flags
     //console.log("base64 length:", LZString.compressToBase64(json).length, "utf-16 length:", LZString.compressToUTF16(json).length);
     return useUTF16
@@ -924,10 +868,9 @@ class GamePage {
   }
 
   /**
-   * @param {string} [lsData] - raw save blob; defaults to the one in localStorage
-   * @returns {SaveData}
+   * @param lsData - raw save blob; defaults to the one in localStorage
    */
-  _parseLSSaveData(lsData) {
+  _parseLSSaveData(lsData?: string): SaveData {
     let data = null;
     const localStorageData =
       lsData !== undefined
@@ -947,10 +890,10 @@ class GamePage {
 
   /**
    * Reset to a pristine state, then replay the localStorage save over it.
-   * @returns {boolean} false if the blob failed to parse - the caller must NOT
+   * @returns false if the blob failed to parse - the caller must NOT
    *   save over localStorage afterwards, or the broken save is made permanent.
    */
-  load() {
+  load(): boolean | undefined {
     const data = LCstorage["com.nuclearunicorn.kittengame.savedata"];
     this.resetState();
     this.currentSaveIsBroken = false;
@@ -1005,11 +948,7 @@ class GamePage {
       }
     } catch (ex) {
       console.error("Unable to load game data: ", ex);
-      if (dojo.version.minor == 6) {
-        console.log(new Error().stack);
-      } else {
-        console.trace();
-      }
+      console.log(new Error().stack);
 
       this.msg(
         "Unable to load save data. Contact the devs and provide the faulty save file.",
@@ -1092,7 +1031,7 @@ class GamePage {
 
     this.challengesTab.visible =
       this.prestige.getPerk("adjustmentBureau").researched ||
-      this.prestige.getPerk("adjustmentBureau").reserve;
+      (this.prestige.getPerk("adjustmentBureau").reserve as boolean);
 
     this.ui.load();
     this.village.updateHappines();
@@ -1122,7 +1061,7 @@ class GamePage {
     this.ui.confirm("", $I("save.import.confirmation.msg"), function () {
       const data = $("#importData").val().replace(/\s/g, "");
       if (data) {
-        game.saveImportText(data, function (_error) {
+        game.saveImportText(data, function () {
           $("#importDiv").hide();
           $("#optionsDiv").hide();
         });
@@ -1130,8 +1069,8 @@ class GamePage {
     });
   }
 
-  /** @param {boolean} [withFullName] - tag the filename with run number and in-game date */
-  saveToFile(withFullName) {
+  /** @param withFullName - tag the filename with run number and in-game date */
+  saveToFile(withFullName?: boolean) {
     if (this.isReadOnly()) {
       return;
     }
@@ -1146,7 +1085,7 @@ class GamePage {
     if (withFullName) {
       filename +=
         " - Run " +
-        (this.stats.getStat("totalResets").val + 1) +
+        ((this.stats.getStat("totalResets") as Stat).val + 1) +
         " - " +
         $I("calendar.year.full", [
           this.calendar.year,
@@ -1156,21 +1095,15 @@ class GamePage {
     }
     $link.attr("download", filename + ".txt");
 
-    $link.get(0).dispatchEvent(new MouseEvent("click"));
+    ($link.get(0) as HTMLElement).dispatchEvent(new MouseEvent("click"));
   }
 
-  saveImportText(lzdata, callback) {
-    this.timer.scheduleEvent(
-      dojo.hitch(this, this._loadSaveJson, lzdata, callback),
-    );
+  saveImportText(lzdata: string, callback: (error?: unknown) => void) {
+    this.timer.scheduleEvent(() => this._loadSaveJson(lzdata, callback));
   }
 
   //TODO: add some additional checks and stuff?
-  /**
-   * @param {string} lzdata
-   * @param {(error?: any) => void} callback
-   */
-  _loadSaveJson(lzdata, callback) {
+  _loadSaveJson(lzdata: string, callback: (error?: unknown) => void) {
     if (this.isReadOnly()) {
       callback("read-only preview");
       return;
@@ -1190,7 +1123,7 @@ class GamePage {
 
       callback();
     } catch (e) {
-      console.log("Couldn't import the save of the game:", e.stack);
+      console.log("Couldn't import the save of the game:", (e as Error).stack);
       callback(e);
     }
   }
@@ -1205,11 +1138,10 @@ class GamePage {
    * Whenever possible, we should resolve to the code being backward compatible. Every time we bump a save version,
    * god kills a kitten somewhere.
    *
-   * @param {SaveData} save - mutated in place, one saveVersion step at a time
-   * @returns {SaveData} the same object, now at the current saveVersion
+   * @param save - mutated in place, one saveVersion step at a time
+   * @returns the same object, now at the current saveVersion
    */
-
-  migrateSave(save) {
+  migrateSave(save: SaveData): SaveData {
     if (save.saveVersion === undefined) {
       save.saveVersion = 1;
     }
@@ -1516,7 +1448,9 @@ class GamePage {
       // Drop the payDebt row from the pacts table: paying the debt is a side
       // behavior now, not a pact metadata entry
       if (save.religion && save.religion.pact) {
-        save.religion.pact = save.religion.pact.filter(function (pact) {
+        save.religion.pact = save.religion.pact.filter(function (
+          pact: { name: string } | null,
+        ) {
           return pact == null || pact.name != "payDebt";
         });
       }
@@ -1527,8 +1461,8 @@ class GamePage {
     return save;
   }
 
-  /** @param {any} ui - see js/ui.js; the web and mobile builds pass different ones */
-  setUI(ui) {
+  /** @param ui - see src/game/DesktopUI.ts; the web and mobile builds pass different ones */
+  setUI(ui: UIManager) {
     this.ui = ui;
     ui.setGame(this);
     this.console.ui = ui;
@@ -1597,11 +1531,10 @@ class GamePage {
    * The authoritative per-tick number for a resource. `getResourcePerTickStack`
    * below recomputes the same thing as a displayable breakdown - the two must be
    * kept in step by hand.
-   * @param {ResourceName|PseudoResourceName} resName
-   * @returns {number} 0 rather than NaN when the maths degenerates
+   * @returns 0 rather than NaN when the maths degenerates
    */
-  calcResourcePerTick(resName) {
-    const res = this.resPool.get(resName);
+  calcResourcePerTick(resName: ResourceName | PseudoResourceName): number {
+    const res = this.resPool.get(resName) as GameResource;
 
     // BUILDING PerTickBase
     let perTick = this.getEffect(res.name + "PerTickBase");
@@ -1765,7 +1698,8 @@ class GamePage {
 
     // -EARTH CONSUMPTION
     const resMapConsumption = this.village.getResConsumption();
-    let resConsumption = resMapConsumption[res.name] || 0;
+    let resConsumption =
+      (resMapConsumption as Record<string, number>)[res.name] || 0;
     resConsumption *= 1 + this.getEffect(res.name + "DemandRatio");
     if (
       res.name == "catnip" &&
@@ -1821,11 +1755,13 @@ class GamePage {
   /**
    * Appends the modifiers that apply to every sub-stack (necrocracy, policy,
    * destruction) so each nested group totals up the same way the flat maths does.
-   * @param {ResStack} array - mutated in place
-   * @param {ResourceName|PseudoResourceName} resName
-   * @returns {ResStack} the same array
+   * @param array - mutated in place
+   * @returns the same array
    */
-  addGlobalModToStack(array, resName) {
+  addGlobalModToStack(
+    array: ResStack,
+    resName: ResourceName | PseudoResourceName,
+  ): ResStack {
     const game = this;
     if (game.science.getPolicy("necrocracy").researched) {
       array.push({
@@ -1850,12 +1786,12 @@ class GamePage {
   }
   /**
    * Generates a stack of resource modifiers. (TODO: use it with resource per tick calculation logic)
-   * @param {ResourceName|PseudoResourceName} resName
-   * @returns {ResStack} undefined for an unknown resource
+   * @returns undefined for an unknown resource
    */
-  getResourcePerTickStack(resName) {
-    /** @type {ResStack} */
-    const stack = [];
+  getResourcePerTickStack(
+    resName: ResourceName | PseudoResourceName,
+  ): ResStack | undefined {
+    const stack: ResStack = [];
 
     let res = null;
     for (const i in this.resPool.resources) {
@@ -2244,7 +2180,8 @@ class GamePage {
     });
     // -EARTH CONSUMPTION && -SPACE CONSUMPTION
     const resMapConsumption = this.village.getResConsumption();
-    let resConsumption = resMapConsumption[res.name] || 0;
+    let resConsumption =
+      (resMapConsumption as Record<string, number>)[res.name] || 0;
     resConsumption *= 1 + this.getEffect(res.name + "DemandRatio");
     if (
       res.name == "catnip" &&
@@ -2299,12 +2236,12 @@ class GamePage {
   }
 
   /**
-   * @param {ResourceName|PseudoResourceName} resName
-   * @returns {ResStack} undefined for an unknown resource
+   * @returns undefined for an unknown resource
    */
-  getResourcePerDayStack(resName) {
-    /** @type {ResStack} */
-    const stack = [];
+  getResourcePerDayStack(
+    resName: ResourceName | PseudoResourceName,
+  ): ResStack | undefined {
+    const stack: ResStack = [];
     let res = null;
     for (const resId in this.resPool.resources) {
       const resource = this.resPool.resources[resId];
@@ -2336,16 +2273,14 @@ class GamePage {
     if (resName == "necrocorn") {
       //ReligionManager keeps data on all corruption-related effects
       const corruptionModifiers = this.religion.corruptionCached || [];
-      /** @type {ResStackEntry} */
-      const corruptionTotal = {
+      const corruptionTotal: ResStackEntry = {
         name: $I("res.stack.corruptionPerDay"),
         type: "perDay",
         value:
           (this.religion.corruptionCached?.finalCorruptionPerTick || 0) *
           this.calendar.ticksPerDay,
       };
-      /** @type {ResStack} */
-      const corruptionStack = [];
+      const corruptionStack: ResStack = [];
       corruptionStack.push(corruptionTotal);
       for (let i = 0; i < corruptionModifiers.length; i += 1) {
         const modifier = corruptionModifiers[i];
@@ -2379,12 +2314,12 @@ class GamePage {
   }
 
   /**
-   * @param {ResourceName|PseudoResourceName} resName
-   * @returns {ResStack} undefined for an unknown resource
+   * @returns undefined for an unknown resource
    */
-  getResourceOnYearStack(resName) {
-    /** @type {ResStack} */
-    const stack = [];
+  getResourceOnYearStack(
+    resName: ResourceName | PseudoResourceName,
+  ): ResStack | undefined {
+    const stack: ResStack = [];
     let res = null;
     for (const i in this.resPool.resources) {
       const resource = this.resPool.resources[i];
@@ -2426,28 +2361,22 @@ class GamePage {
     });
     return stack;
   }
-  /** @returns {number} */
-  getCMBRBonus() {
+  getCMBRBonus(): number {
     return this.isCMBREnabled ? 0.2 : 0;
   }
 
   /**
-   * @param {string} tag - craft category, e.g. "metal"; leaders boost their own
-   * @returns {number}
+   * @param tag - craft category, e.g. "metal"; leaders boost their own
    */
-  getCraftRatio(tag) {
+  getCraftRatio(tag?: string): number {
     return (
       this.getEffect("craftRatio") +
       this.village.getEffectLeader("engineer", 0) +
-      this.village.getEffectLeader(tag, 0)
+      this.village.getEffectLeader(tag as string, 0)
     );
   }
 
-  /**
-   * @param {string} craftedResName
-   * @returns {number}
-   */
-  getResCraftRatio(craftedResName) {
+  getResCraftRatio(craftedResName: string): number {
     if (craftedResName == "wood") {
       const policyRefineRatio = this.getEffect("refinePolicyRatio");
       const refineRatio =
@@ -2462,7 +2391,9 @@ class GamePage {
         : refineRatio;
     }
 
-    let ratio = this.getCraftRatio(this.resPool.get(craftedResName).tag);
+    let ratio = this.getCraftRatio(
+      (this.resPool.get(craftedResName) as GameResource).tag,
+    );
 
     if (craftedResName == "blueprint") {
       const bpRatio = this.getEffect("cadBlueprintCraftRatio");
@@ -2518,13 +2449,12 @@ class GamePage {
     this.timer.afterUpdate();
   }
 
-  /** @returns {number} the effective tick rate, so countdowns respect time acceleration */
-  getTicksPerSecondUI() {
+  /** @returns the effective tick rate, so countdowns respect time acceleration */
+  getTicksPerSecondUI(): number {
     return this.ticksPerSecond * (1 + this.timeAccelerationRatio());
   }
 
-  /** @returns {number} */
-  timeAccelerationRatio() {
+  timeAccelerationRatio(): number {
     return this.time.isAccelerated ? 0.5 : 0;
   }
 
@@ -2584,14 +2514,12 @@ class GamePage {
     this.timer.update();
   }
 
-  /** @param {Event} event */
-  huntAll(event) {
+  huntAll(event: Event) {
     event.preventDefault();
     this.village.huntAll();
   }
 
-  /** @param {Event} event */
-  praise(event) {
+  praise(event: Event) {
     event.preventDefault();
     this.religion.praise();
   }
@@ -2615,26 +2543,24 @@ class GamePage {
 
   /**
    * Reads the value cached by `updateResources`, so this is cheap to call per frame.
-   * @param {ResourceName|PseudoResourceName} resName
-   * @param {boolean} [withConversion] - fold in what converters (smelters, ...) consume
-   * @returns {number}
+   * @param withConversion - fold in what converters (smelters, ...) consume
    */
-  getResourcePerTick(resName, withConversion) {
+  getResourcePerTick(
+    resName: ResourceName | PseudoResourceName,
+    withConversion?: boolean,
+  ): number {
     const res = this.resPool.get(resName);
     if (res && res.calculatePerTick) {
       return withConversion
-        ? res.perTickCached + this.getResourcePerTickConvertion(res.name)
-        : res.perTickCached;
+        ? (res.perTickCached as number) +
+            this.getResourcePerTickConvertion(res.name)
+        : (res.perTickCached as number);
     } else {
       return 0;
     }
   }
 
-  /**
-   * @param {ResourceName|PseudoResourceName} resName
-   * @returns {number}
-   */
-  getResourcePerDay(resName) {
+  getResourcePerDay(resName: ResourceName | PseudoResourceName): number {
     if (resName == "necrocorn") {
       return (
         this.religion.pactsManager.getNecrocornDeficitConsumptionModifier() *
@@ -2644,11 +2570,9 @@ class GamePage {
     }
     return this.getEffect(resName + "PerDay");
   }
-  /**
-   * @param {ResourceName|PseudoResourceName} resName
-   * @returns {number}
-   */
-  getResourceOnYearProduction(resName) {
+  getResourceOnYearProduction(
+    resName: ResourceName | PseudoResourceName,
+  ): number {
     if (resName == "antimatter") {
       if (this.resPool.energyProd < this.resPool.energyCons) {
         return 0;
@@ -2661,11 +2585,9 @@ class GamePage {
     );
   }
   //Returns a negative value if something consumes the resource each tick (such as a Smelter)
-  /**
-   * @param {ResourceName|PseudoResourceName} resName
-   * @returns {number}
-   */
-  getResourcePerTickConvertion(resName) {
+  getResourcePerTickConvertion(
+    resName: ResourceName | PseudoResourceName,
+  ): number {
     return this.fixFloatPointNumber(
       this.getEffect(resName + "PerTickCon") -
         /*use subtraction because getAmbassadorEffect returns positive value*/
@@ -2674,16 +2596,14 @@ class GamePage {
   }
 
   /**
-   * @param {CraftName} resName
-   * @param {number} value - how many batches to craft
+   * @param value - how many batches to craft
    */
-  craft(resName, value) {
+  craft(resName: CraftName, value: number) {
     this.workshop.craft(resName, value);
     this.updateResources();
   }
 
-  /** @param {CraftName} resName */
-  craftAll(resName) {
+  craftAll(resName: CraftName) {
     if (resName == "wood") {
       const game = this;
       // some way to protect people from refining all catnip during the winter
@@ -2721,10 +2641,10 @@ class GamePage {
   }
 
   /**
-   * @param {any} bld - any metadata with a `prices` array
-   * @returns {string[]} the names of the resources it costs
+   * @param bld - any metadata with a `prices` array
+   * @returns the names of the resources it costs
    */
-  getRequiredResources(bld) {
+  getRequiredResources(bld: { prices?: ResourcePrice[] } | null): string[] {
     const res = [];
     if (bld && bld.prices) {
       for (let i = 0; i < bld.prices.length; i++) {
@@ -2738,10 +2658,12 @@ class GamePage {
    * Attaches onMouseOver/onMouseOut events to a given DOM node in order to display tooltip.
    * All tooltips will reuse the same container.
    *
-   * @param {HTMLElement} container
-   * @param {any} resRef - the resource this node stands for
+   * @param resRef - the resource this node stands for
    */
-  attachResourceTooltip(container, resRef) {
+  attachResourceTooltip(
+    container: HTMLElement,
+    resRef: GameResource | PseudoResource,
+  ) {
     this.ui.attachTooltip(container, 0, 100, () => {
       if (
         this.getResourcePerTick(resRef.name, false) != 0 ||
@@ -2760,24 +2682,28 @@ class GamePage {
       return "";
     });
 
-    dojo.connect(container, "onmouseover", this, function () {
-      dojo.style(container, "fontWeight", "bold");
+    container.addEventListener("mouseover", function () {
+      container.style.fontWeight = "bold";
     });
 
-    dojo.connect(container, "onmouseout", this, function () {
-      dojo.style(container, "fontWeight", "normal");
+    container.addEventListener("mouseout", function () {
+      container.style.fontWeight = "normal";
     });
   }
 
   /**
    * Returns a flat map of resource production
-   * @param {any} res
-   * @returns {string} the rendered tooltip body
+   * @returns the rendered tooltip body
    */
-  getDetailedResMap(res) {
+  getDetailedResMap(res: GameResource | PseudoResource): string {
     if (res.calculatePerDay) {
       const resStack = this.getResourcePerDayStack(res.name);
-      let resString = this.processResourcePerTickStack(resStack, res, 0, false); //processResourcePerTickStack can work with perDay stack
+      let resString = this.processResourcePerTickStack(
+        resStack as ResStack,
+        res,
+        0,
+        false,
+      ); //processResourcePerTickStack can work with perDay stack
       const resPerDay = this.getResourcePerDay(res.name);
       if (this.opts.usePercentageResourceValues) {
         resString +=
@@ -2830,7 +2756,12 @@ class GamePage {
       return resString;
     } else if (res.calculateOnYear) {
       const resStack = this.getResourceOnYearStack(res.name);
-      let resString = this.processResourcePerTickStack(resStack, res, 0, false); //processResourcePerTickStack can work with perDay stack
+      let resString = this.processResourcePerTickStack(
+        resStack as ResStack,
+        res,
+        0,
+        false,
+      ); //processResourcePerTickStack can work with perDay stack
       const resPerYear = this.getResourceOnYearProduction(res.name);
       if (this.opts.usePercentageResourceValues) {
         resString +=
@@ -2863,7 +2794,12 @@ class GamePage {
       return resString;
     }
     const resStack = this.getResourcePerTickStack(res.name);
-    let resString = this.processResourcePerTickStack(resStack, res, 0, false);
+    let resString = this.processResourcePerTickStack(
+      resStack as ResStack,
+      res,
+      0,
+      false,
+    );
     const resPerTick = this.getResourcePerTick(res.name, true);
 
     if (this.opts.usePercentageResourceValues) {
@@ -2901,13 +2837,15 @@ class GamePage {
   /**
    * Walks the (nested) stack and renders the rows worth showing. Ratio rows are
    * suppressed until a fixed row has been emitted, otherwise they modify nothing.
-   * @param {ResStack} resStack
-   * @param {any} res
-   * @param {number} depth - nesting level, drives indentation
-   * @param {boolean} [hasFixed] - whether a fixed row was already emitted above
-   * @returns {string}
+   * @param depth - nesting level, drives indentation
+   * @param hasFixed - whether a fixed row was already emitted above
    */
-  processResourcePerTickStack(resStack, res, depth, hasFixed) {
+  processResourcePerTickStack(
+    resStack: ResStack,
+    res: GameResource | PseudoResource,
+    depth: number,
+    hasFixed?: boolean,
+  ): string {
     let resString = "";
     if (depth < 2) {
       hasFixed = false;
@@ -2965,12 +2903,13 @@ class GamePage {
   /**
    * A single row of the resource breakdown. The cells are formatted here, but laying them
    * out is up to the UI: the web tooltip is a flat text blob, mobile builds real rows.
-   * @param {ResStackEntry} stackElem
-   * @param {any} res
-   * @param {number} indent nesting depth of the stack element, 0 or less for a top level row
-   * @returns {string}
+   * @param indent - nesting depth of the stack element, 0 or less for a top level row
    */
-  getStackElemString(stackElem, res, indent) {
+  getStackElemString(
+    stackElem: ResStackEntry,
+    res: GameResource | PseudoResource,
+    indent: number,
+  ): string {
     return this.ui.formatStackRow(
       this.formatStackLabel(stackElem, indent),
       this.formatStackValue(stackElem),
@@ -2979,11 +2918,8 @@ class GamePage {
 
   /**
    * Label cell: the tree indentation prefix, then the name of the effect.
-   * @param {ResStackEntry} stackElem
-   * @param {number} indent
-   * @returns {string}
    */
-  formatStackLabel(stackElem, indent) {
+  formatStackLabel(stackElem: ResStackEntry, indent: number): string {
     let label = "";
 
     for (let j = 0; j < indent - 1; j++) {
@@ -3001,29 +2937,21 @@ class GamePage {
 
   /**
    * Value cell, formatted according to the stack element type.
-   * @param {ResStackEntry} stackElem
-   * @returns {string} empty for a type with no display form
+   * @returns empty for a type with no display form
    */
-  formatStackValue(stackElem) {
+  formatStackValue(stackElem: ResStackEntry): string {
     if (stackElem.type == "fixed") {
       return this.getDisplayValueExt(stackElem.value, true, true);
     } else if (stackElem.type == "ratio" || stackElem.type == "ratioIndent") {
       //Percentages are rounded here and handed over as a string on purpose:
       //getDisplayValue passes a non-number straight through rather than
-      //re-rounding it. Keep the cast until that pass-through is retired.
+      //re-rounding it.
       return (
-        this.getDisplayValueExt(
-          /** @type {any} */ ((stackElem.value * 100).toFixed()),
-          true,
-        ) + "%"
+        this.getDisplayValueExt((stackElem.value * 100).toFixed(), true) + "%"
       );
     } else if (stackElem.type == "multiplier") {
       return (
-        "×" +
-        this.getDisplayValueExt(
-          /** @type {any} */ ((stackElem.value * 100).toFixed()),
-        ) +
-        "%"
+        "×" + this.getDisplayValueExt((stackElem.value * 100).toFixed()) + "%"
       );
     } else if (stackElem.type == "perDay") {
       return (
@@ -3046,10 +2974,10 @@ class GamePage {
 
   /**
    * Outputs a formatted representation of time.  If the input is negative or NaN, treats it as zero instead.
-   * @param {number|string} secondsRaw Either a number or a string representing a number.
-   * @returns {string} For the sake of consistency, all whitespace is trimmed from beginning & end.
+   * @param secondsRaw - Either a number or a string representing a number.
+   * @returns For the sake of consistency, all whitespace is trimmed from beginning & end.
    */
-  toDisplaySeconds(secondsRaw) {
+  toDisplaySeconds(secondsRaw: number | string): string {
     if (secondsRaw == Infinity) {
       return "&infin;";
     }
@@ -3110,10 +3038,8 @@ class GamePage {
   /**
    * The same as toDisplaySeconds, but converts ingame days into xYears xDays
    * Just for aestetical pleasness
-   * @param {number|string} daysRaw
-   * @returns {string}
    */
-  toDisplayDays(daysRaw) {
+  toDisplayDays(daysRaw: number | string): string {
     const daysNum = Math.floor(parseFloat(String(daysRaw)));
     if (isNaN(daysNum) || daysNum < 1) {
       return "0" + $I("unit.d");
@@ -3143,16 +3069,20 @@ class GamePage {
   }
 
   /**
-   * @param {number} percentage - a ratio, i.e. 0.5 renders as "50"
-   * @param {number} precision - decimal places; ignored unless precisionFixed
-   * @param {boolean} [precisionFixed] - honour `precision` instead of picking one
-   * @returns {string} no trailing "%" - callers append it
+   * @param percentage - a ratio, i.e. 0.5 renders as "50"
+   * @param precision - decimal places; ignored unless precisionFixed
+   * @param precisionFixed - honour `precision` instead of picking one
+   * @returns no trailing "%" - callers append it
    */
-  toDisplayPercentage(percentage, precision, precisionFixed) {
+  toDisplayPercentage(
+    percentage: number,
+    precision?: number,
+    precisionFixed?: boolean,
+  ): string {
     percentage *= 100;
     if (precisionFixed) {
       // Prevent 100% whereas it's not really reached
-      percentage -= 1 / Math.pow(10, precision);
+      percentage -= 1 / Math.pow(10, precision as number);
       if (percentage < 0) {
         percentage = 0;
       }
@@ -3200,18 +3130,23 @@ class GamePage {
 
   /**
    * Determines the display name & display value (formatting it as per second, or as a percentage, etc.) of a given effect.
-   * @param {string} effectName	The internal name of the effect.
-   * @param {number} effectValue	The value of the effect.
-   * @param {boolean} [showIfZero]	Determines whether we still show an effect with zero value, or if that effect remains hidden.
+   * @param effectName - The internal name of the effect.
+   * @param effectValue - The value of the effect.
+   * @param showIfZero - Determines whether we still show an effect with zero value, or if that effect remains hidden.
    * 					I added it just in case someone wants to use it in the future.
    * 					If the effect would be hidden for any other reason, then this flag doesn't do anything.
-   * @returns {{displayEffectName: string, displayEffectValue: string}}
    * 			null if the effect shouldn't be displayed (because it's hidden or because it's zero).
    * 			Otherwise, returns a table with the following keys:
    * 			displayEffectName = the localized title;
    * 			displayEffectValue = the value of the effect, formatted & localized properly
    */
-  getEffectDisplayParams(effectName, effectValue, showIfZero) {
+  getEffectDisplayParams(
+    effectName: string,
+    effectValueRaw: number | undefined,
+    showIfZero?: boolean,
+  ): EffectDisplayParams | null {
+    let effectValue = effectValueRaw as number;
+
     const effectMeta = this.getEffectMeta(effectName);
     if (effectMeta.type === "hidden") {
       return null; //Don't display because it's a hidden effect.
@@ -3222,7 +3157,7 @@ class GamePage {
     if (!effectValue && !showIfZero) {
       return null; //Don't display because the size of the value is zero & the flag is set to hide things that are zero.
     }
-    const displayEffectName = effectMeta.title;
+    const displayEffectName = effectMeta.title as string;
     let displayEffectValue = "";
     //This code was copy-pasted from core.js with minor changes.
     //display resMax values with global ratios like Refrigeration and Paragon
@@ -3310,14 +3245,19 @@ class GamePage {
   /**
    * Converts raw resource value (e.g. 12345.67890) to a formatted representation (i.e. 12.34K)
    * If 'prefix' flag is true, positive value will be prefixed with '+', e.g. ("+12.34K")
-   * @param {number} value
-   * @param {boolean} [prefix] - prefix positive values with '+'
-   * @param {boolean} [usePerTickHack] - rescale to per-second and append the unit
-   * @param {number} [precision] - decimal places; defaults from opts.forceHighPrecision
-   * @param {string} [postfix] - carried through the "si" recursion, not for callers
-   * @returns {string}
+   * @param prefix - prefix positive values with '+'
+   * @param usePerTickHack - rescale to per-second and append the unit
+   * @param precision - decimal places; defaults from opts.forceHighPrecision
+   * @param postfix - carried through the "si" recursion, not for callers
    */
-  getDisplayValueExt(value, prefix, usePerTickHack, precision, postfix) {
+  getDisplayValueExt(
+    valueRaw: number | string,
+    prefix?: boolean | string | null,
+    usePerTickHack?: boolean,
+    precision?: number,
+    postfix?: string,
+  ): string {
+    let value = valueRaw as number;
     if (!value) {
       return "0";
     }
@@ -3373,7 +3313,11 @@ class GamePage {
         break;
     }
 
-    const displayedValue = this.getDisplayValue(value, prefix, precision);
+    const displayedValue = this.getDisplayValue(
+      value,
+      prefix as boolean,
+      precision,
+    );
     return (
       displayedValue + postfix + (usePerTickHack ? "/" + $I("unit.sec") : "")
     );
@@ -3381,12 +3325,15 @@ class GamePage {
 
   /**
    * Formats float value to x.xx or x if value is integer
-   * @param {number} floatVal - anything without .toFixed is returned as-is, see formatStackValue
-   * @param {boolean} [plusPrefix] - prefix positive values with '+'
-   * @param {number} [precision] - defaults from opts.forceHighPrecision
-   * @returns {string}
+   * @param floatVal - anything without .toFixed is returned as-is, see formatStackValue
+   * @param plusPrefix - prefix positive values with '+'
+   * @param precision - defaults from opts.forceHighPrecision
    */
-  getDisplayValue(floatVal, plusPrefix, precision) {
+  getDisplayValue(
+    floatVal: number,
+    plusPrefix?: boolean,
+    precision?: number,
+  ): string {
     let plusSign = "+";
     if (floatVal <= 0 || !plusPrefix) {
       plusSign = "";
@@ -3422,10 +3369,9 @@ class GamePage {
   }
 
   /**
-   * @param {number} number
-   * @returns {number} rounded to 7 decimal places, killing float drift
+   * @returns rounded to 7 decimal places, killing float drift
    */
-  fixFloatPointNumber(number) {
+  fixFloatPointNumber(number: number): number {
     // Adjust value because of floating-point error
     let numberAdjusted = Math.floor(number * 10000000) / 10000000;
     if (Math.round((number - numberAdjusted) * 10000000)) {
@@ -3435,24 +3381,22 @@ class GamePage {
     return numberAdjusted;
   }
 
-  /** @param {any} tab */
-  addTab(tab) {
+  addTab(tab: TabView) {
     this.tabs.push(tab);
     tab.game = this;
   }
 
-  /** @returns {boolean} */
-  isWebWorkerSupported() {
+  isWebWorkerSupported(): boolean {
     const config = new classes.KGConfig();
     if (config.statics.disableWebWorkers) {
       return false;
     }
 
-    return !dojo.isIE && !!window.Worker;
+    return !!window.Worker;
   }
 
-  /** @returns {number} monotonic where available, wall clock otherwise */
-  timestamp() {
+  /** @returns monotonic where available, wall clock otherwise */
+  timestamp(): number {
     return window.performance && window.performance.now
       ? window.performance.now()
       : new Date().getTime();
@@ -3477,12 +3421,9 @@ class GamePage {
       const blobURL = window.URL.createObjectURL(blob);
 
       this.worker = new Worker(blobURL);
-      this.worker.addEventListener(
-        "message",
-        dojo.hitch(this, function (_e) {
-          this.tick();
-        }),
-      );
+      this.worker.addEventListener("message", (_e) => {
+        this.tick();
+      });
       this.worker.postMessage("tick");
     } else {
       console.log("starting js timer...");
@@ -3498,9 +3439,9 @@ class GamePage {
       /*
 				Would still work bad during the scroll
 			 */
-      clearInterval(this._mainTimer);
+      clearInterval(this._mainTimer as ReturnType<typeof setInterval>);
       this._mainTimer = setInterval(
-        dojo.hitch(this, this.tick),
+        () => this.tick(),
         1000 / this.ticksPerSecond,
       );
 
@@ -3518,7 +3459,7 @@ class GamePage {
    */
   frame() {
     const now = this.timestamp(),
-      delta = now - this._lastFrameTimestamp;
+      delta = now - (this._lastFrameTimestamp as number);
 
     if (delta > 1000 / this.ticksPerSecond) {
       /*dojo.hitch(this, this.tick)();*/
@@ -3597,7 +3538,7 @@ class GamePage {
     if (this.ticks % (this.ticksPerSecond * 60) == 0 && this.telemetry) {
       let memory = null;
       if (window.performance && window.performance.memory) {
-        memory = performance.memory.usedJSHeapSize;
+        memory = window.performance.memory.usedJSHeapSize;
       }
 
       this.telemetry.logEvent("fps", {
@@ -3659,13 +3600,11 @@ class GamePage {
   }
 
   resetAutomatic() {
-    this.timer.scheduleEvent(
-      dojo.hitch(this, function () {
-        this._resetInternal();
-        this.mobileSaveOnPause = false;
-        window.location.reload();
-      }),
-    );
+    this.timer.scheduleEvent(() => {
+      this._resetInternal();
+      this.mobileSaveOnPause = false;
+      window.location.reload();
+    });
   }
 
   discardParagon() {
@@ -3683,7 +3622,7 @@ class GamePage {
           function () {
             if (
               !game.ironWill ||
-              game.achievements.get("spaceOddity").starUnlocked
+              (game.achievements.get("spaceOddity") as Achievement).starUnlocked
             ) {
               game.doDiscardParagon();
             } else {
@@ -3706,16 +3645,17 @@ class GamePage {
       this.resPool.get("paragon").value;
     this.resPool.get("paragon").value = 0;
     this.ironWill = Boolean(
-      this.ironWill && this.achievements.get("spaceOddity").starUnlocked,
+      this.ironWill &&
+      (this.achievements.get("spaceOddity") as Achievement).starUnlocked,
     );
     //TODO: add some special hidden effect for this mechanics
   }
 
   /**
-   * @param {number} kittens - population at the moment of the reset
-   * @returns {number} karma kittens earned, on a rising scale past 35 kittens
+   * @param kittens - population at the moment of the reset
+   * @returns karma kittens earned, on a rising scale past 35 kittens
    */
-  _getKarmaKittens(kittens) {
+  _getKarmaKittens(kittens: number): number {
     let karmaKittens = 0;
 
     if (this.challenges.getChallenge("anarchy").researched) {
@@ -3749,8 +3689,8 @@ class GamePage {
     return karmaKittens;
   }
 
-  /** @returns {number} bonus karma zebras, scaled off total science spent */
-  _getBonusZebras() {
+  /** @returns bonus karma zebras, scaled off total science spent */
+  _getBonusZebras(): number {
     let totalScience = 0;
     let bonusZebras = 0;
 
@@ -3779,9 +3719,8 @@ class GamePage {
 
   /**
    * What a reset would pay out right now. Read-only - safe to call for the UI.
-   * @returns {{karmaKittens: number, paragonPoints: number}}
    */
-  getResetPrestige() {
+  getResetPrestige(): { karmaKittens: number; paragonPoints: number } {
     const kittens = Math.round(
       this.resPool.get("kittens").value *
         (1 + this.getEffect("simScalingRatio")),
@@ -3807,27 +3746,29 @@ class GamePage {
    * Builds the post-reset save from scratch - what survives a reset is decided
    * here and nowhere else - writes it to localStorage and pauses the game so no
    * autosave can land before the caller reloads the page.
-   * @returns {SaveData}
    */
-  _resetInternal() {
+  _resetInternal(): SaveData {
     const prestige = this.getResetPrestige();
 
     const karmaKittens = prestige.karmaKittens,
       paragonPoints = prestige.paragonPoints;
 
-    const addRes = {
+    const addRes: Record<string, number> = {
       paragon: paragonPoints,
     };
 
     let karmaZebras = parseInt(String(this.karmaZebras)); //hack
     //that's all folks
 
-    const addStats = {
+    const addStats: Record<string, number> = {
       totalParagon: paragonPoints,
       totalResets: 1,
     };
 
-    this.telemetry.logEvent("reset", this.stats.getStat("totalResets").val + 1);
+    this.telemetry.logEvent(
+      "reset",
+      (this.stats.getStat("totalResets") as Stat).val + 1,
+    );
 
     const stats = [];
     for (let i = 0; i < this.stats.stats.length; i++) {
@@ -3885,7 +3826,7 @@ class GamePage {
       };
     }
 
-    dojo.mixin(lsData.game, {
+    Object.assign(lsData.game, {
       karmaKittens: karmaKittens,
       karmaZebras: karmaZebras,
       ironWill:
@@ -3941,7 +3882,7 @@ class GamePage {
       }
     }
 
-    let newKittens = [];
+    let newKittens: Kitten[] = [];
     const cryochambers = this.time.getVSU("cryochambers").on;
 
     let cathPollution = 0;
@@ -3952,8 +3893,8 @@ class GamePage {
       this.village.sim.sortKittensByFavorite();
       newKittens = this.village.sim.kittens.slice(-cryochambers);
       for (const kittenId in newKittens) {
-        delete newKittens[kittenId].job;
-        delete newKittens[kittenId].engineerSpeciality;
+        delete (newKittens[kittenId] as Partial<Kitten>).job;
+        delete (newKittens[kittenId] as Partial<Kitten>).engineerSpeciality;
         newKittens[kittenId].favorite = true;
       }
       usedCryochambers_reset = this.time.filterMetadata(
@@ -3994,12 +3935,12 @@ class GamePage {
     );
     //temporalPress_reset is an ARRAY with 1 element: the metadata for Temporal Presses.
     const temporalPressSaved = Math.min(
-      temporalPress_reset[0].val,
+      temporalPress_reset[0].val as number,
       this.getEffect("temporalPressCap"),
     );
     if (temporalPressSaved > 0) {
       temporalPress_reset[0].on = Math.min(
-        temporalPress_reset[0].on,
+        temporalPress_reset[0].on as number,
         temporalPressSaved,
       );
       temporalPress_reset[0].val = Math.min(temporalPressSaved);
@@ -4038,7 +3979,7 @@ class GamePage {
       loadouts.push(loadout);
     }
 
-    const saveData = {
+    const saveData: SaveData = {
       saveVersion: this.saveVersion,
       game: lsData.game,
       resources: newResources,
@@ -4143,10 +4084,9 @@ class GamePage {
 
   //TO BE USED EXTERNALLY
   /**
-   * @param {number} ratio - exclusive upper bound
-   * @returns {number}
+   * @param ratio - exclusive upper bound
    */
-  rand(ratio) {
+  rand(ratio: number): number {
     return this.math.uniformRandomInteger(0, ratio);
   }
 
@@ -4165,20 +4105,18 @@ class GamePage {
       //Instead, we'll just call calculateEffects & wait for another game system to call updateCaches.
       //Worst-case scenario, that function gets called every 5 ticks anyways.
       const bld = this.bld.get("chapel");
-      bld.calculateEffects(bld, this);
+      bld.calculateEffects?.(bld, this);
       const ru = this.religion.getRU("frescoes");
-      ru.calculateEffects(ru, this);
+      ru.calculateEffects?.(ru, this);
     }
   }
 
   // Unlimited Diminishing Return
   //getTriValue
   /**
-   * @param {number} value
-   * @param {number} stripe - smaller values diminish faster
-   * @returns {number}
+   * @param stripe - smaller values diminish faster
    */
-  getUnlimitedDR(value, stripe) {
+  getUnlimitedDR(value: number, stripe: number): number {
     const result = (Math.sqrt(1 + (value / stripe) * 8) - 1) / 2;
     return result == Infinity
       ? (Math.sqrt(value) / Math.sqrt(stripe)) * Math.SQRT2
@@ -4186,34 +4124,36 @@ class GamePage {
   }
 
   /**
-   * @param {number} value
-   * @param {number} stripe
-   * @returns {number} the input getUnlimitedDR would map back to `value`
+   * @returns the input getUnlimitedDR would map back to `value`
    */
-  getInverseUnlimitedDR(value, stripe) {
+  getInverseUnlimitedDR(value: number, stripe: number): number {
     return (stripe / 2) * value * (value + 1);
   }
 
   /**
-   * @param {string} tabName - lowercase tab id
-   * @returns {any} undefined if no tab matches
+   * @param tabName - lowercase tab id
+   * @returns undefined if no tab matches
    */
-  getTab(tabName) {
+  getTab(tabName: string): TabView | undefined {
     for (const i in this.tabs) {
-      if (this.tabs[i].tabId.toLowerCase() == tabName) {
+      if ((this.tabs[i].tabId as string).toLowerCase() == tabName) {
         return this.tabs[i];
       }
     }
     //Hack because QueueTab is a tab that exists only on mobile
     if (tabName == "queue" && !this.isMobile()) {
       //We have to return *something* so it doesn't throw an error
-      return { tabName: "dummy tab", tabId: "Queue", visible: false };
+      return {
+        tabName: "dummy tab",
+        tabId: "Queue",
+        visible: false,
+      } as unknown as TabView;
     }
   }
 
   calculateAllEffects() {
     // TODO: delegate this to managers? Can't be done in load unfortunately.
-    const getName = function (item) {
+    const getName = function (item: { name: string }) {
       return item.name;
     };
     const metaKeys = {
@@ -4242,21 +4182,24 @@ class GamePage {
 
   /**
    * Resolves an id to the metadata object owning it, dispatching on meta type.
-   * @param {any} unlockId - usually a string; "stages" and "schemes" pass richer values
-   * @param {string} type - one of the cases below
-   * @returns {any} undefined for an unknown type or a race with no embassies
+   * @param unlockId - usually a string; "stages" and "schemes" pass richer values
+   * @param type - one of the cases below
+   * @returns undefined for an unknown type or a race with no embassies
    */
-  getUnlockByName(unlockId, type) {
+  getUnlockByName(signal: MetaSignal, type: string): UnlockTarget | undefined {
+    let unlockId = signal as string;
     switch (type) {
       case "tabs":
-        return this.getTab(unlockId);
+        return this.getTab(unlockId) as unknown as UnlockTarget;
       case "schemes":
-        return unlockId;
+        return signal as unknown as UnlockTarget;
       //--- Bonfire tab
       case "buildings":
-        return this.bld.get(unlockId);
+        return this.bld.get(unlockId) as UnlockTarget;
       case "stages":
-        return this.bld.get(unlockId.bld);
+        return this.bld.get(
+          (signal as { bld: StagedBuildingName }).bld,
+        ) as UnlockTarget;
       //--- Village tab
       case "jobs":
         return this.village.getJob(unlockId);
@@ -4279,9 +4222,9 @@ class GamePage {
       //--- Trade tab
       case "embassies": {
         if (unlockId === "cheapest") {
-          unlockId = this.diplomacy.getCheapestEmbassy();
+          unlockId = this.diplomacy.getCheapestEmbassy() as string;
         }
-        const raceObj = this.diplomacy.get(unlockId);
+        const raceObj = this.diplomacy.get(unlockId) as Race;
         if (raceObj.embassyPrices) {
           return raceObj;
         }
@@ -4323,11 +4266,11 @@ class GamePage {
    * 	space: [...]
    * }
    * See #getUnlockByName for a full list of types
-   * @param {Record<string, any[]>} list - meta type -> ids to unlock
+   * @param list - meta type -> ids to unlock
    *
    * TODO: clarify `unlockable` vs unlocked for buildings vs other stuff
    */
-  unlock(list) {
+  unlock(list: Record<string, MetaSignal[]> | undefined) {
     const game = this;
     for (const type in list) {
       if (list[type].length == 0) {
@@ -4374,8 +4317,8 @@ class GamePage {
         } else if (type == "buildings") {
           newUnlock.unlockable = true;
         } else if (type == "stages") {
-          newUnlock.stages[
-            /** @type {{ stage: number }} */ (unlockId).stage
+          (newUnlock.stages as { stageUnlocked?: boolean }[])[
+            (unlockId as { stage: number }).stage
           ].stageUnlocked = true;
         } else {
           if (!newUnlock) {
@@ -4395,9 +4338,9 @@ class GamePage {
   /**
    * Recalculates effects for a set of metadata elements, same shape as #unlock.
    * Caches are refreshed before and after, so effects that feed each other settle.
-   * @param {Record<string, any[]>} list - meta type -> ids to recalculate
+   * @param list - meta type -> ids to recalculate
    */
-  upgrade(list) {
+  upgrade(list: Record<string, MetaSignal[]> | undefined) {
     this.updateCaches();
     for (const type in list) {
       if (list[type].length == 0) {
@@ -4419,13 +4362,19 @@ class GamePage {
           if (item.calculateEffects) {
             item.calculateEffects(item, this);
           } else {
-            item.updateEffects(item, this);
+            item.updateEffects?.(item, this);
           }
           if (type == "spaceBuilding") {
-            this.calendar.cycleEffectsBasics(item.effects, item.name);
+            this.calendar.cycleEffectsBasics(
+              item.effects as Record<string, number>,
+              item.name,
+            );
           }
         }
-        if (item.unlockScheme && item.val >= item.unlockScheme.threshold) {
+        if (
+          item.unlockScheme &&
+          (item.val as number) >= item.unlockScheme.threshold
+        ) {
           this.ui.unlockScheme(item.unlockScheme.name);
         }
       }
@@ -4444,10 +4393,9 @@ class GamePage {
 
   /**
    * Finds the manager object with the given ID.
-   * @param {string} managerId
-   * @returns {any} The requested manager object, or null if the requested object could not be found.
+   * @returns The requested manager object, or null if the requested object could not be found.
    */
-  getManager(managerId) {
+  getManager(managerId: string): TabManager | null {
     if (typeof managerId !== "string") {
       console.error(
         "Error in game#getManager: managerId must be a string!  (Got a " +
@@ -4474,9 +4422,9 @@ class GamePage {
 
   /**
    * Opens a fresh undo slot, replacing any pending one.
-   * @returns {UndoChange} the caller is expected to addEvent onto it
+   * @returns the caller is expected to addEvent onto it
    */
-  registerUndoChange() {
+  registerUndoChange(): UndoChange {
     const undoChange = new classes.game.UndoChange();
     undoChange.ttl = undoChange._static.DEFAULT_TTL * this.ticksPerSecond;
 
@@ -4565,7 +4513,7 @@ class GamePage {
       this.resPool.get("sorrow").value / this.resPool.get("sorrow").maxValue <
         0.25 &&
       this.prestige.getPerk("megalomania").researched &&
-      this.religion.getZU("blackPyramid").val < 3
+      (this.religion.getZU("blackPyramid").val as number) < 3
     ) {
       gift = "BLS";
     }
@@ -4592,7 +4540,7 @@ class GamePage {
     ) {
       gift = "BurnedParagon";
     }
-    const ucfirst = function (string) {
+    const ucfirst = function (string: string) {
       return string.charAt(0).toUpperCase() + string.slice(1);
     };
 
@@ -4710,11 +4658,14 @@ class GamePage {
         }
         const unicornGraveyard = this.religion.getZU("unicornGraveyard");
         const unicornNecropolis = this.religion.getZU("unicornNecropolis");
-        const getSumOfPrices = function (item, resName) {
+        const getSumOfPrices = function (
+          item: ZigguratUpgradeMetadata,
+          resName: string,
+        ) {
           //this function should return how much of one resource was spent on a stackable
           const priceRatio = item.priceRatio;
           let resPrice = 0;
-          const num = item.val;
+          const num = item.val as number;
           for (const i in item.prices) {
             if (item.prices[i].name == resName) {
               resPrice = item.prices[i].val;
@@ -4757,7 +4708,7 @@ class GamePage {
       }
     }
 
-    this.msg(msg);
+    this.msg(msg as string);
     this.resPool.addResEvent("elderBox", -1);
     this.resPool.addResEvent("wrappingPaper", 1);
   }
@@ -4770,19 +4721,18 @@ class GamePage {
     this.resPool.get("paragon").value = 1;
   }
 
-  /** @returns {boolean} true for the second half of December */
-  isEldermass() {
+  /** @returns true for the second half of December */
+  isEldermass(): boolean {
     const date = new Date();
     return (
       date.getMonth() == 11 && date.getDate() >= 15 && date.getDate() <= 31
     );
   }
   /**
-   * @param {number} [lenConst] - exact length; random 5-10 otherwise
-   * @param {string} [charPool] - alphabet to draw from
-   * @returns {string}
+   * @param lenConst - exact length; random 5-10 otherwise
+   * @param charPool - alphabet to draw from
    */
-  createRandomName(lenConst, charPool) {
+  createRandomName(lenConst?: number, charPool?: string): string {
     if (!charPool) {
       charPool =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■◆◆åœ∑ß≈ç∂´®ƒ√∫©†¥˙˜µ∆¨ˆ˚µ≤¬øπ≥…π“æ÷æ«§¡™£¢∞§¶•ªº≠"; //◆
@@ -4799,18 +4749,21 @@ class GamePage {
   }
 
   /**
-   * @param {number} [ch1] - percent chance of a non-default colour, default 10
-   * @param {number} [ch2] - percent chance of a rare variety once coloured, default 10
-   * @returns {[number, number]} [color, variety], 0 meaning default
+   * @param ch1 - percent chance of a non-default colour, default 10
+   * @param ch2 - percent chance of a rare variety once coloured, default 10
+   * @returns [color, variety], 0 meaning default
    */
-  createRandomVarietyAndColor(ch1, ch2) {
+  createRandomVarietyAndColor(
+    ch1?: number | null,
+    ch2?: number | null,
+  ): [number, number] {
     if (ch1 == null) {
       ch1 = 10;
     }
     if (ch2 == null) {
       ch2 = 10;
     }
-    function rand(ratio) {
+    function rand(ratio: number) {
       return Math.floor(Math.random() * ratio);
     }
     let color = 0;

@@ -107,9 +107,9 @@ try {
   require("../lib/system.js");
 
   global.mitt = require("../lib/mitt.js");
-  require("../shims");
-  require("../config");
-  require("../i18n");
+  require("../src/shims.ts");
+  require("../src/config.ts");
+  require("../src/i18n.ts");
 
   //mock $I — returns "$key$"; with args, "$key$(a|b|...)" so tests can match
   // localized output without depending on any real locale file.
@@ -120,7 +120,6 @@ try {
     return "$" + key + "$[" + args.join("|") + "]";
   };
 
-  require("../core");
   require("../src/components/Tab.ts");
   require("../src/tabs/AchTab.ts");
   require("../src/tabs/BuildingsTab.ts");
@@ -199,8 +198,8 @@ try {
   require("../src/game/Telemetry.ts");
   require("../src/game/Server.ts");
   require("../src/game/EffectsManager.ts");
-  require("../game");
-  require("../js/ui");
+  require("../src/game/GamePage.ts");
+  require("../src/game/DesktopUI.ts");
 
   jest.spyOn(global.console, "log").mockImplementation(() => jest.fn());
   jest.spyOn(global.console, "trace").mockImplementation(() => jest.fn());

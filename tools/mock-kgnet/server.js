@@ -2,7 +2,7 @@
 /*
  * Minimal mock KGNet backend for the "online" menu (cloud saves).
  *
- * The game's classes.game.Server (game.js) points at http://localhost:7780
+ * The game's classes.game.Server (src/game/Server.ts) points at http://localhost:7780
  * whenever it runs on localhost, so just start this and reload the game.
  *
  * Zero dependencies — Node's built-in http only.

@@ -12,16 +12,7 @@
   "testPathIgnorePatterns": ["/test/e2e/"],
   "verbose": true,
   "testEnvironment": "jsdom",
-  "collectCoverageFrom": [
-    "game.js",
-    "core.js",
-    "js/*.js",
-    "**/*.{ts,tsx}",
-    "!**/*.d.ts",
-    "**/*.jsx.js",
-    "config.js",
-    "i18n.js"
-  ],
+  "collectCoverageFrom": ["**/*.{ts,tsx}", "!**/*.d.ts", "**/*.jsx.js"],
   "coverageThreshold": {
     "global": {
       "statements": 39
@@ -35,10 +26,10 @@
       "statements": 68,
       "branches": 65
     },
-    "config.js": {
+    "src/config.ts": {
       "statements": 90
     },
-    "i18n.js": {
+    "src/i18n.ts": {
       "statements": 15
     }
   }
