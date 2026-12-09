@@ -1219,5 +1219,3 @@ export class DiplomacyManager extends TabManager {
       : 0;
   }
 }
-
-registerClass("classes.managers.DiplomacyManager", DiplomacyManager);

@@ -1,11 +1,4 @@
 // Button / ButtonController type hierarchy.
-//
-// The classic tree builds this hierarchy with ES classes and registerClass:
-// ButtonController -> (building/tech/religion/...)
-// subclass controllers, consumed by the React button views. Namespaces here
-// are TYPE-ONLY (interfaces only) so they merge with
-// the loose `declare var com: any` in legacy-globals.d.ts without turning
-// every unchecked com.* member access into an error.
 
 /** Per-button option fields accepted by any button controller. */
 interface ButtonOptions {
@@ -533,20 +526,6 @@ type FulfillmentKey = {
 }[FulfillmentRecipeType];
 
 type CraftFulfillmentKey = Extract<FulfillmentKey, `craft:${string}`>;
-
-declare namespace com.nuclearunicorn.game.ui {
-  export interface ButtonController {
-    game: GamePage;
-    controllerOpts: ButtonControllerOpts;
-    fetchModel(options: ButtonOptions): ButtonModel;
-    getDescription(model: ButtonModel): string | undefined;
-    buyItem(model: ButtonModel, event?: Event): BuyItemResult;
-    /** The link segments this button renders; flat entries inline, nested arrays as dropdown lists. */
-    getLinks(
-      model: ButtonModel,
-    ): Array<ButtonSegmentModel | ButtonSegmentModel[]>;
-  }
-}
 
 /** What TransformBtnController.transform/transformFixed report back. */
 type TransformCallback = (result: BuyItemResult) => void;

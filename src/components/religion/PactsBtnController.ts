@@ -145,8 +145,3 @@ export class PactsBtnController extends BuildingStackableBtnController<
     return counter;
   }
 }
-
-registerClass(
-  "com.nuclearunicorn.game.ui.PactsBtnController",
-  PactsBtnController,
-);

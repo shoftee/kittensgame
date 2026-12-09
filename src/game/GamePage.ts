@@ -100,7 +100,7 @@ export class GamePage {
 
   /**
    * True while we are displaying somebody else's KGNet save (?saveId=...).
-   * Set by classes.game.Preview before the save is even fetched. Nothing that mutates
+   * Set by Preview before the save is even fetched. Nothing that mutates
    * game state, storage or the cloud may run while this is up - see isReadOnly().
    */
   previewMode = false;
@@ -4807,5 +4807,3 @@ export class GamePage {
     return [color, variety];
   }
 }
-
-registerClass("com.nuclearunicorn.game.ui.GamePage", GamePage);

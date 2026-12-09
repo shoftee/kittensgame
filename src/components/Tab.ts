@@ -27,5 +27,3 @@ export class Tab {
 
   updateTab(): void {}
 }
-
-registerClass("com.nuclearunicorn.game.ui.tab", Tab);

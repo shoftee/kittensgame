@@ -14,5 +14,3 @@ export class QueueTab extends Tab {
     publish("ui/refreshTabNames", [this.game]);
   }
 }
-
-registerClass("classes.tab.QueueTab", QueueTab);

@@ -136,5 +136,3 @@ export class AchievementsManager extends TabManager {
     this.game.msg("All achievements are unlocked");
   }
 }
-
-registerClass("classes.managers.AchievementsManager", AchievementsManager);

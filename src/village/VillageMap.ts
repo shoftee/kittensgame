@@ -1029,5 +1029,3 @@ export class VillageMap {
     this.explorersLevel = data.explorersLevel || 0;
   }
 }
-
-registerClass("classes.village.Map", VillageMap);

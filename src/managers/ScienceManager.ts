@@ -1793,5 +1793,3 @@ export class ScienceManager extends TabManager {
   //update: function(){
   //}
 }
-
-registerClass("classes.managers.ScienceManager", ScienceManager);

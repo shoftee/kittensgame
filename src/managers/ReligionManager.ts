@@ -1526,8 +1526,6 @@ export class ReligionManager extends TabManager {
   }
 }
 
-registerClass("classes.managers.ReligionManager", ReligionManager);
-
 export class PactsManager {
   game: GamePage;
   necrocornDeficit: number;
@@ -1895,5 +1893,3 @@ export class PactsManager {
     return sum;
   }
 }
-
-registerClass("classes.religion.PactsManager", PactsManager);

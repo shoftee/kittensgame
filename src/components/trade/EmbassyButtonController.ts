@@ -128,8 +128,3 @@ export class EmbassyButtonController extends BuildingStackableBtnController<
     return counter;
   }
 }
-
-registerClass(
-  "classes.diplomacy.ui.EmbassyButtonController",
-  EmbassyButtonController,
-);

@@ -182,8 +182,3 @@ export class StagingBldBtnController extends BuildingBtnModernController {
     return this.game.bld.get(model.metadata.name);
   }
 }
-
-registerClass(
-  "classes.ui.btn.StagingBldBtnController",
-  StagingBldBtnController,
-);

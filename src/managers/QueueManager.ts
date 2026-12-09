@@ -810,5 +810,3 @@ export class QueueManager {
     });
   }
 }
-
-registerClass("classes.queue.manager", QueueManager);

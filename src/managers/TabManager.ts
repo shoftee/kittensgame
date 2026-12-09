@@ -401,5 +401,3 @@ export class TabManager {
     //TODO
   }
 }
-
-registerClass("com.nuclearunicorn.core.TabManager", TabManager);

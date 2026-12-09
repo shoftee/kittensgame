@@ -657,5 +657,3 @@ export class KittenSim {
     }
   }
 }
-
-registerClass("classes.village.KittenSim", KittenSim);

@@ -1,10 +1,5 @@
 /**
- * Math module for random-distribution helpers.
- *
- * Loaded as an ES module (dual-mode). The methods live on the GameMath class;
- * a legacy global shim reinstates `com.nuclearunicorn.game.Math` so the
- * `game.math.*` call sites and the `new com.nuclearunicorn.game.Math()`
- * sites keep working untouched. Stateless and dependency-free.
+ * Math module for random-distribution helpers. Stateless and dependency-free.
  */
 
 type BaseDistribution = () => number;
@@ -153,5 +148,3 @@ declare global {
     };
   }
 }
-
-registerClass("com.nuclearunicorn.game.Math", GameMath);

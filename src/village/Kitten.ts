@@ -541,5 +541,3 @@ export class Kitten {
     }
   }
 }
-
-registerClass("com.nuclearunicorn.game.village.Kitten", Kitten);

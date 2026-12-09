@@ -611,5 +611,3 @@ export class SpaceManager extends TabManager {
     }
   }
 }
-
-registerClass("classes.managers.SpaceManager", SpaceManager);

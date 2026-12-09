@@ -78,5 +78,3 @@ export class SettingsTab extends Tab {
     });
   }
 }
-
-registerClass("com.nuclearunicorn.game.ui.tab.SettingsTab", SettingsTab);

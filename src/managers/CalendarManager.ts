@@ -1513,4 +1513,3 @@ export class Calendar {
     }
   }
 }
-registerClass("com.nuclearunicorn.game.Calendar", Calendar);

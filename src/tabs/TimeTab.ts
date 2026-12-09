@@ -9,5 +9,3 @@ export class TimeTab extends Tab {
     renderSync(this.reactRoot, $r(WTimeTab));
   }
 }
-
-registerClass("classes.tab.TimeTab", TimeTab);

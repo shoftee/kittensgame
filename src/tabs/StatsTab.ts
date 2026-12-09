@@ -9,5 +9,3 @@ export class StatsTab extends Tab {
     renderSync(this.reactRoot, $r(WStatsTab));
   }
 }
-
-registerClass("classes.tab.StatsTab", StatsTab);

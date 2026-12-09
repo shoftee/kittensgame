@@ -634,5 +634,3 @@ export class WorkshopManager extends TabManager {
     this.game.msg($I("workshop.all.upgrades.unlocked"));
   }
 }
-
-registerClass("classes.managers.WorkshopManager", WorkshopManager);

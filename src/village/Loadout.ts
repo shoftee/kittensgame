@@ -36,8 +36,6 @@ export class LoadoutController {
   }
 }
 
-registerClass("classes.village.LoadoutController", LoadoutController);
-
 export class Loadout {
   game: GamePage;
   title: string | null;
@@ -440,5 +438,3 @@ export class Loadout {
     return engineerJobsSum;
   }
 }
-
-registerClass("com.nuclearunicorn.game.village.Loadout", Loadout);

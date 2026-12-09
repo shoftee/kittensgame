@@ -221,8 +221,6 @@ export class Lang {
   }
 }
 
-registerClass("com.nuclearunicorn.i18n.Lang", Lang);
-
 window.i18nLang = new Lang();
 // i18nLang.init();
 

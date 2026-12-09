@@ -116,21 +116,6 @@ declare var LZString: {
   decompressFromUTF16(input: string): string;
 };
 
-/** Legacy namespace trees populated by registerClass("com...."/"classes....") */
-declare var com: any;
-declare var classes: any;
-declare var mixin: any;
-
-declare namespace mixin {
-  /** Contract for classes that receive the GamePage via setGame(). */
-  export interface IGameAware {
-    game: GamePage;
-    setGame(game: GamePage): void;
-  }
-}
-
-declare var registerClass: (className: string, cls: any) => void;
-
 /** Ported React components exposed on window by src/components/* (see eslint globals) */
 declare var unsafeWindow: any;
 declare var $r: typeof React.createElement;

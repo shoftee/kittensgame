@@ -33,8 +33,6 @@ export class Metadata {
   }
 }
 
-registerClass("classes.Metadata", Metadata);
-
 /**
  * On a second thought, using meta wrappers/adapters does not seems like a such good idea.
  * We probably should have an model class governed by a metadata, not an adapter
@@ -132,8 +130,6 @@ export class BuildingMeta extends Metadata {
     }
   }
 }
-
-registerClass("classes.BuildingMeta", BuildingMeta);
 
 const policySensitiveBuildings: Record<string, BuildingName[]> = {
   monarchy: ["factory"],
@@ -1376,5 +1372,3 @@ export class BuildingsManager extends TabManager {
     this.game.render();
   }
 }
-
-registerClass("classes.managers.BuildingsManager", BuildingsManager);

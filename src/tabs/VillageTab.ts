@@ -98,5 +98,3 @@ export class VillageTab extends Tab {
    */
   requestCensusRefresh(): void {}
 }
-
-registerClass("com.nuclearunicorn.game.ui.tab.Village", VillageTab);

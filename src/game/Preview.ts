@@ -237,5 +237,3 @@ export class Preview {
     console.log("preview: localStorage detached, the local save is safe");
   }
 }
-
-registerClass("classes.game.Preview", Preview);

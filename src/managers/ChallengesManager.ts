@@ -356,8 +356,6 @@ export class ChallengesManager extends TabManager {
   }
 }
 
-registerClass("classes.managers.ChallengesManager", ChallengesManager);
-
 export class ReservesManager {
   game: GamePage;
   reserveResources: Record<string, number>;
@@ -516,5 +514,3 @@ export class ReservesManager {
     );
   }
 }
-
-registerClass("classes.ReservesManager", ReservesManager);

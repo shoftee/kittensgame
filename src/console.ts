@@ -239,5 +239,3 @@ export class Console {
     }
   }
 }
-
-registerClass("com.nuclearunicorn.game.log.Console", Console);

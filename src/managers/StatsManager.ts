@@ -236,5 +236,3 @@ export class StatsManager extends TabManager {
     }
   }
 }
-
-registerClass("classes.managers.StatsManager", StatsManager);

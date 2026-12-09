@@ -132,8 +132,3 @@ export class BuildingBtnModernController extends BuildingStackableBtnController<
     model.metaAccessor.set("on", model.metadata.on);
   }
 }
-
-registerClass(
-  "classes.ui.btn.BuildingBtnModernController",
-  BuildingBtnModernController,
-);

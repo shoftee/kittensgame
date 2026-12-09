@@ -476,5 +476,3 @@ export class FulfillmentManager {
     }
   }
 }
-
-registerClass("com.nuclearunicorn.game.FulfillmentManager", FulfillmentManager);

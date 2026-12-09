@@ -1128,5 +1128,3 @@ export class TimeManager extends TabManager {
     }
   }
 }
-
-registerClass("classes.managers.TimeManager", TimeManager);

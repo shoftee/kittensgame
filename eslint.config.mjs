@@ -121,11 +121,6 @@ export default tseslint.config(
         config: "readonly",
         newrelic: "readonly",
 
-        com: "readonly",
-        classes: "readonly",
-        mixin: "readonly",
-        registerClass: "readonly",
-
         mitt: "writable",
         subscribe: "writable",
         unsubscribe: "writable",
@@ -188,7 +183,6 @@ export default tseslint.config(
       globals: {
         ...globals.node,
         ...globals.browser,
-        registerClass: "readonly",
       },
     },
     rules: testRules,

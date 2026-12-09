@@ -1477,5 +1477,3 @@ export class VillageManager extends TabManager {
     }
   }
 }
-
-registerClass("classes.managers.VillageManager", VillageManager);

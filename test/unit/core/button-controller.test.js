@@ -1,5 +1,4 @@
 // Unit tests for ButtonController.
-import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { renderLabel } from "@/test/helpers/render-label";
 import { ButtonController } from "@/src/components/ButtonController";
@@ -11,11 +10,6 @@ describe("ButtonController", () => {
   beforeEach(() => {
     game = createFakeGame();
     controller = new ButtonController(game);
-  });
-
-  it("has no classic dotted path", () => {
-    expect(typeof ButtonController).toBe("function");
-    expect(com.nuclearunicorn.game.ui.ButtonController).toBeUndefined();
   });
 
   describe("getName", () => {

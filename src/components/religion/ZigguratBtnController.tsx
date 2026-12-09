@@ -77,8 +77,3 @@ export class ZigguratBtnController extends BuildingStackableBtnController<
     return "buildZU";
   }
 }
-
-registerClass(
-  "com.nuclearunicorn.game.ui.ZigguratBtnController",
-  ZigguratBtnController,
-);

@@ -250,5 +250,3 @@ export class PolicyBtnController extends NotStackableBtnController<
     publish("science/policyResearched", meta.name);
   }
 }
-
-registerClass("classes.ui.PolicyBtnController", PolicyBtnController);

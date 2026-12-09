@@ -9,5 +9,3 @@ export class AchTab extends Tab {
     renderSync(this.reactRoot, $r(WAchievementsTab));
   }
 }
-
-registerClass("com.nuclearunicorn.game.ui.tab.AchTab", AchTab);

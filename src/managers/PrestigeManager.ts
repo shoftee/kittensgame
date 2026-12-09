@@ -150,5 +150,3 @@ export class PrestigeManager extends TabManager {
     this.game.msg("All meta upgrades are unlocked!");
   }
 }
-
-registerClass("classes.managers.PrestigeManager", PrestigeManager);

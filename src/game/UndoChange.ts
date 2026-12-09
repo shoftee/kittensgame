@@ -58,5 +58,3 @@ export class UndoChange {
     return event.description;
   }
 }
-
-registerClass("classes.game.UndoChange", UndoChange);

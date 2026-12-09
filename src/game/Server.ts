@@ -383,5 +383,3 @@ export class Server {
     this.chiral = JSON.stringify(data, null, 2);
   }
 }
-
-registerClass("classes.game.Server", Server);

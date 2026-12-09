@@ -365,5 +365,3 @@ export class SettingsManager extends TabManager {
    * The majority of the game's settings are boolean flags anyways, so my focus is on booleans.
    */
 }
-
-registerClass("classes.managers.SettingsManager", SettingsManager);
