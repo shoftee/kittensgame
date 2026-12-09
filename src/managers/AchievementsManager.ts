@@ -1,29 +1,29 @@
-// @ts-check
+import { TabManager } from "./TabManager";
 
-class AchievementsManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
-    super(...arguments);
+export class AchievementsManager extends TabManager {
+  badgesUnlocked = false;
+  achievements: Achievement[] = AchievementData.createAchievements();
+  badges: Badge[] = AchievementData.createBadges();
+
+  constructor(game: GamePage) {
+    super();
     this.game = game;
-    this.badgesUnlocked = false;
-
-    this.achievements = AchievementData.createAchievements();
-    this.badges = AchievementData.createBadges();
   }
 
-  get(name) {
+  get(name: string): Achievement | undefined {
     return this.getMeta(name, this.achievements);
   }
 
-  getBadge(name) {
+  getBadge(name: string): Badge | undefined {
     return this.getMeta(name, this.badges);
   }
 
-  _unlockBadge(badge) {
+  _unlockBadge(badge: Badge): void {
     badge.unlocked = true;
     this.game.achievements.badgesUnlocked = true;
   }
 
-  _unlockAchievement(ach) {
+  _unlockAchievement(ach: Achievement): void {
     if (!ach.unlocked) {
       ach.unlocked = true;
       this.game.msg($I("achievements.msg.unlock", [ach.title]));
@@ -31,7 +31,7 @@ class AchievementsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  _unlockStarAchievement(ach) {
+  _unlockStarAchievement(ach: Achievement): void {
     if (!ach.starUnlocked) {
       ach.starUnlocked = true;
       this.game.msg($I("achievements.msg.starUnlock", [ach.title]));
@@ -39,19 +39,19 @@ class AchievementsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  unlockBadge(name) {
-    this._unlockBadge(this.getBadge(name));
+  unlockBadge(name: string): void {
+    this._unlockBadge(this.getBadge(name) as Badge);
   }
 
-  unlockAchievement(name) {
-    this._unlockAchievement(this.get(name));
+  unlockAchievement(name: string): void {
+    this._unlockAchievement(this.get(name) as Achievement);
   }
 
-  unlockStarAchievement(name) {
-    this._unlockStarAchievement(this.get(name));
+  unlockStarAchievement(name: string): void {
+    this._unlockStarAchievement(this.get(name) as Achievement);
   }
 
-  hasUnlocked() {
+  hasUnlocked(): boolean {
     for (let i = 0; i < this.achievements.length; i++) {
       if (this.achievements[i].unlocked) {
         return true;
@@ -60,7 +60,7 @@ class AchievementsManager extends com.nuclearunicorn.core.TabManager {
     return false;
   }
 
-  update() {
+  update(): void {
     for (const i in this.achievements) {
       const ach = this.achievements[i];
       if (!ach.unlocked && ach.condition && ach.condition.call(this)) {
@@ -85,14 +85,14 @@ class AchievementsManager extends com.nuclearunicorn.core.TabManager {
     //Mess with the player a little bit.
     if (this.game.rand(100) < 10) {
       //10% chance of 5 hourglass symbols
-      this.getBadge("lostDates").title = "\u231b".repeat(5);
+      (this.getBadge("lostDates") as Badge).title = "\u231b".repeat(5);
     } else {
       //90% chance to be normal
-      this.getBadge("lostDates").title = "Lost Dates";
+      (this.getBadge("lostDates") as Badge).title = "Lost Dates";
     }
   }
 
-  resetState() {
+  resetState(): void {
     for (let i = 0; i < this.achievements.length; i++) {
       const ach = this.achievements[i];
       ach.unlocked = false;
@@ -106,7 +106,7 @@ class AchievementsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  save(saveData) {
+  save(saveData: SaveData): void {
     saveData.achievements = this.filterMetadata(this.achievements, [
       "name",
       "unlocked",
@@ -118,7 +118,7 @@ class AchievementsManager extends com.nuclearunicorn.core.TabManager {
     };
   }
 
-  load(saveData) {
+  load(saveData: SaveData): void {
     this.loadMetadata(this.achievements, saveData.achievements, "achievements");
 
     const ach = saveData.ach || {};
@@ -128,7 +128,7 @@ class AchievementsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  unlockAll() {
+  unlockAll(): void {
     for (const i in this.achievements) {
       this.achievements[i].unlocked = true;
     }

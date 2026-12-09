@@ -177,7 +177,7 @@ try {
   require("../js/workshop");
   require("../js/diplomacy");
   require("../js/religion");
-  require("../js/achievements");
+  require("../src/managers/AchievementsManager.ts");
   require("../js/settings");
 
   require("../js/space");

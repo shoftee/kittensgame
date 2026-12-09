@@ -1512,17 +1512,8 @@ interface Badge {
   fullyHidden?: boolean;
 }
 
-interface AchievementsManager extends TabManager {
-  achievements: Achievement[];
-  badges: Badge[];
-  hasUnlocked(): boolean;
-  get(name: string): Achievement | undefined;
-  getBadge(name: string): Badge | undefined;
-  unlockBadge(name: string): void;
-  unlockAchievement(name: string): void;
-  unlockStarAchievement(name: string): void;
-  update(): void;
-}
+type AchievementsManager =
+  import("../src/managers/AchievementsManager").AchievementsManager;
 
 /**
  * One boolean game option's metadata, as registered in SettingsManager#settingsArr.
@@ -2255,6 +2246,7 @@ interface GamePage {
   villageTab: VillageTab;
   workshopTab: TabView;
   scienceTab: TabView;
+  achievementTab: TabView;
   isLocalhost: boolean;
   /** Touch/mobile layout flag (game.js user-agent check). */
   isMobile(): boolean;
