@@ -491,6 +491,17 @@ describe("classes.village.Map", () => {
       expect(stats).toEqual(again);
       expect(stats.atk).toBeGreaterThan(0);
     });
+
+    it("getLeaderCombatStats seeds seedless leaders from the name hash", () => {
+      const { map, game } = fakeGame();
+      game.village.leader = { name: "No", surname: "Seed", combatExp: 0 };
+
+      const stats = map.getLeaderCombatStats(game.village.leader);
+
+      expect(stats).toEqual(
+        map.getCombatStatsAt(map.xmur3("No:Seed")(), 1, false),
+      );
+    });
   });
 
   describe("combat math", () => {

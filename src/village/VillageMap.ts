@@ -843,10 +843,10 @@ export class VillageMap {
     if (!leader) {
       return null;
     }
-    let seed: number | (() => number) | null = leader.seed;
+    let seed = leader.seed;
 
     if (!seed) {
-      seed = this.xmur3(leader.name + ":" + leader.surname);
+      seed = this.xmur3(leader.name + ":" + leader.surname)();
     }
     const lvl = this.game.village.getCombatLevel(leader.combatExp);
     const stats = {} as Record<CombatStat, number>;
@@ -857,7 +857,7 @@ export class VillageMap {
       if (!leader.trait) {
         cfg.bias += 0.05;
       }
-      stats[stat] = this.getStatAtLevel(seed as number, lvl, statID, cfg);
+      stats[stat] = this.getStatAtLevel(seed, lvl, statID, cfg);
 
       if (stats[stat] == 0) {
         stats[stat] = 1;
