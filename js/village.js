@@ -1712,8 +1712,10 @@ class VillageMap {
       mobLevel: 15,
       faunaNames: ["poison frog", "razor leech", "jaguar", "giant centipede"],
       unlocked: false,
-      5: "The trees are so tall you don't see where it ends. When the rain starts it can go for hundreds of years.",
-      10: "In the fog you can see the mountains. The mountains have eyes and sometimes change places.",
+      lore: {
+        5: "The trees are so tall you don't see where it ends. When the rain starts it can go for hundreds of years.",
+        10: "In the fog you can see the mountains. The mountains have eyes and sometimes change places.",
+      },
     },
     {
       name: "mountain",
