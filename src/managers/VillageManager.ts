@@ -1,10 +1,33 @@
-// @ts-check
-const transcendenceUpgradeSensitiveJobs = {
+import { TabManager } from "./TabManager";
+import { Kitten } from "../village/Kitten";
+import { KittenSim } from "../village/KittenSim";
+import { Loadout, LoadoutController } from "../village/Loadout";
+import { VillageMap } from "../village/VillageMap";
+
+const transcendenceUpgradeSensitiveJobs: Record<string, JobName[]> = {
   holyGenocide: ["ambassador"],
 };
 
-class VillageManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
+export class VillageManager extends TabManager {
+  kittens: number;
+  maxKittens: number;
+  kittensPerTickBase: number;
+  catnipPerKitten: number;
+  happiness: number;
+  jobs: Job[];
+  resourceModifiers: Record<string, number>;
+  deathTimeout: number;
+  leader: Kitten | null;
+  game: GamePage;
+  sim: KittenSim;
+  map: VillageMap;
+  jobNames: string[];
+  senators: Kitten[];
+  traits: GamePopTrait[];
+  loadoutController: LoadoutController;
+  declare resourceProduction?: Record<string, number>;
+
+  constructor(game: GamePage) {
     super();
 
     this.kittens = 0;
@@ -31,8 +54,8 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     this.leader = null; //a reference to a leader kitten for fast access, must be restored on load,
 
     this.game = game;
-    this.sim = new classes.village.KittenSim(game);
-    this.map = new classes.village.Map(game);
+    this.sim = new KittenSim(game);
+    this.map = new VillageMap(game);
 
     this.jobNames = [];
     for (let i = 0; i < this.jobs.length; ++i) {
@@ -41,7 +64,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     this.senators = [];
     this.traits = [];
     //this.loadouts = [];
-    this.loadoutController = new classes.village.LoadoutController(game);
+    this.loadoutController = new LoadoutController(game);
 
     subscribe(
       "religion/transcendenceUpgradeChanged",
@@ -49,7 +72,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     );
   }
 
-  onTranscendenceUpgradeChanged(name) {
+  onTranscendenceUpgradeChanged(name: string) {
     const jobs = transcendenceUpgradeSensitiveJobs[name];
     if (!jobs) {
       return;
@@ -57,12 +80,12 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const jobName of jobs) {
       const job = this.getJob(jobName);
-      job.calculateEffects(job, this.game);
+      job.calculateEffects?.(job, this.game);
     }
     this.game.updateCaches();
   }
 
-  getRankExp(rank) {
+  getRankExp(rank: number) {
     return 500 * Math.pow(1.75, rank);
   }
 
@@ -76,7 +99,9 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
   //---------------------------------------------------------
   //please dont pass params by reference or I will murder you
   //---------------------------------------------------------
-  getEffectLeader(trait, defaultObject) {
+  getEffectLeader(trait: string, defaultObject?: number): number;
+  getEffectLeader<T>(trait: string, defaultObject: T): T;
+  getEffectLeader(trait: string, defaultObject?: unknown) {
     let leaderRatio = 1;
     if (this.game.science.getPolicy("monarchy").researched) {
       leaderRatio = 1.95;
@@ -104,34 +129,42 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
             defaultObject = 0.5 * burnedParagonRatio * leaderRatio;
             break;
           case "scientist": // Science prices bonus
-            for (let i = 0; i < defaultObject.length; i++) {
-              if (defaultObject[i].name == "science") {
+            for (
+              let i = 0;
+              i < (defaultObject as ResourcePrice[]).length;
+              i++
+            ) {
+              if ((defaultObject as ResourcePrice[])[i].name == "science") {
                 const amtDiscounted =
-                  defaultObject[i].val *
+                  (defaultObject as ResourcePrice[])[i].val *
                   this.game.getLimitedDR(
                     0.05 * burnedParagonRatio * leaderRatio,
                     1.0,
                   ); //5% before BP
                 if (isFinite(amtDiscounted)) {
-                  defaultObject[i].val -= amtDiscounted;
+                  (defaultObject as ResourcePrice[])[i].val -= amtDiscounted;
                 }
               }
             }
             break;
           case "wise": // Religion bonus
-            for (let i = 0; i < defaultObject.length; i++) {
+            for (
+              let i = 0;
+              i < (defaultObject as ResourcePrice[]).length;
+              i++
+            ) {
               if (
-                defaultObject[i].name == "faith" ||
-                defaultObject[i].name == "gold"
+                (defaultObject as ResourcePrice[])[i].name == "faith" ||
+                (defaultObject as ResourcePrice[])[i].name == "gold"
               ) {
                 const amtDiscounted =
-                  defaultObject[i].val *
+                  (defaultObject as ResourcePrice[])[i].val *
                   this.game.getLimitedDR(
                     (0.09 + 0.01 * burnedParagonRatio) * leaderRatio,
                     1.0,
                   ); //10% before BP
                 if (isFinite(amtDiscounted)) {
-                  defaultObject[i].val -= amtDiscounted;
+                  (defaultObject as ResourcePrice[])[i].val -= amtDiscounted;
                 }
               }
             }
@@ -146,7 +179,9 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     this.map.updateEffectCached();
   }
 
-  getJob(jobName) {
+  getJob(jobName: JobName): Job;
+  getJob(jobName: string): Job | undefined;
+  getJob(jobName: string) {
     /*for (var i = this.jobs.length - 1; i >= 0; i--) {
 			if (this.jobs[i].name == jobName){
 				return this.jobs[i];
@@ -156,17 +191,19 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     return this.getMeta(jobName, this.jobs);
   }
 
-  getBiome(id) {
+  getBiome(id: BiomeName): Biome;
+  getBiome(id: string): Biome | undefined;
+  getBiome(id: string) {
     return this.getMeta(id, this.map.biomes);
   }
 
   //max explored level of a biome, 0 if never explored
-  getBiomeLevel(id) {
+  getBiomeLevel(id: BiomeName) {
     const biome = this.getBiome(id);
     return biome ? biome.val || 0 : 0;
   }
 
-  getJobLimit(jobName) {
+  getJobLimit(jobName: string) {
     if (jobName == "engineer") {
       return this.game.bld.get("factory").val;
     } else if (jobName == "ambassador") {
@@ -179,9 +216,9 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
       this.game.diplomacy.races.forEach(function (race) {
         if (race.name == "leviathans") {
           //Leviathans come & go as they please.  To handle this, we count them as unlocked iff we've fed them.
-          unlockedRaces += race.energy > 0 ? 1 : 0;
+          unlockedRaces += (race.energy as number) > 0 ? 1 : 0;
         } else {
-          unlockedRaces += race.unlocked;
+          unlockedRaces += Number(race.unlocked);
         }
       });
       //Effect of Treaties (Metaphysics upgrade) increases job limit based on embassies:
@@ -203,11 +240,11 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  assignJob(job, amt, optimize) {
+  assignJob(job: Job | { name: string }, amt: number, optimize?: boolean) {
     if (optimize === undefined) {
       optimize = true;
     }
-    const jobRef = this.getJob(job.name); //probably will fix missing ref on loading
+    const jobRef = this.getJob(job.name) as Job; //probably will fix missing ref on loading
     amt = Math.min(
       amt,
       this.getFreeKittens(),
@@ -227,14 +264,14 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  unassignJob(kitten) {
+  unassignJob(kitten: Kitten) {
     const game = this.game,
       job = kitten.job;
 
     if (!job) {
       return;
     }
-    game.village.getJob(job).value--;
+    (game.village.getJob(job) as Job).value--;
     game.village.sim.unassignCraftJobIfEngineer(job, kitten);
 
     kitten.job = null;
@@ -376,7 +413,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
   //Attempt to consume resources with ambassadors.  Call this once per tick, every tick.
   //Scale ambassador effects based on the amount of resource SUCCESSFULY consumed.
   //@param times	number	If set equal to zero, no resources will be consumed & ambassador effects will be set to full strength.
-  actionAmbassadors(times) {
+  actionAmbassadors(times: number) {
     const villageEffectsMap = this.getResProduction();
     const cultureConsPerTick =
       villageEffectsMap["cultureConsumptionAmbassadors"] || 0;
@@ -396,7 +433,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     }
     this.getJob("ambassador").lackResConvert = effectScaling < 1;
 
-    const ambassadorEffects = {};
+    const ambassadorEffects: Record<string, number> = {};
     for (const effectName in this.getJob("ambassador").modifiers) {
       let effectAmt = effectScaling * (villageEffectsMap[effectName] || 0);
       if (
@@ -415,7 +452,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     this.game.diplomacy.setAmbassadorEffects(ambassadorEffects);
   }
 
-  fastforward(daysOffset) {
+  fastforward(daysOffset: number) {
     const times = daysOffset * this.game.calendar.ticksPerDay;
     this.actionAmbassadors(times);
     //calculate kittens
@@ -443,14 +480,14 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     return this.getDiligentKittens() - workingKittens;
   }
 
-  hasFreeKittens(amt) {
+  hasFreeKittens(amt?: number) {
     amt = amt || 1;
 
     const freeKittens = this.getFreeKittens();
     return freeKittens - amt >= 0;
   }
 
-  getWorkerKittens(jobName) {
+  getWorkerKittens(jobName: string) {
     for (let i = this.jobs.length - 1; i >= 0; i--) {
       if (this.jobs[i].name == jobName) {
         return this.jobs[i].value;
@@ -462,13 +499,13 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
   getFreeEngineers() {
     let engineerNoFree = 0;
     for (let i = this.game.workshop.crafts.length - 1; i >= 0; i--) {
-      engineerNoFree += this.game.workshop.crafts[i].value;
+      engineerNoFree += this.game.workshop.crafts[i].value as number;
     }
 
     return this.getWorkerKittens("engineer") - engineerNoFree;
   }
 
-  clearJobs(hard) {
+  clearJobs(hard: boolean) {
     for (let i = this.jobs.length - 1; i >= 0; i--) {
       const job = this.jobs[i];
       if (hard || job.name != "engineer") {
@@ -495,7 +532,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     if (!this.resourceProduction) {
       this.updateResourceProduction(); //lazy synch
     }
-    const res = dojo.clone(this.resourceProduction);
+    const res = dojo.clone(this.resourceProduction as Record<string, number>);
 
     //special hack for iron will mode
     const zebras = this.game.resPool.get("zebras");
@@ -521,7 +558,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
    */
 
   updateResourceProduction() {
-    const res = {};
+    const res: Record<string, number> = {};
 
     const theocracy = this.game.science.getPolicy("theocracy");
     const happiness =
@@ -530,15 +567,15 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
         this.game.getEffect("happinessKittenProductionRatio");
 
     //Calculate effects once per village update loop
-    const effects = {};
+    const effects: Record<string, number> = {};
     effects["boostFromLeader"] = this.game.getEffect("boostFromLeader");
     effects["masterSkillMultiplier"] = this.game.getEffect(
       "masterSkillMultiplier",
     );
     effects["skillMultiplier"] = this.game.getEffect("skillMultiplier");
 
-    const boostPerRankByJob = {}; //<job>BoostPerRank, filled in on demand
-    const automationBonusByCraft = {}; //<craft>AutomationBonus, filled in on demand
+    const boostPerRankByJob: Record<string, number> = {}; //<job>BoostPerRank, filled in on demand
+    const automationBonusByCraft: Record<string, number> = {}; //<craft>AutomationBonus, filled in on demand
 
     for (const i in this.sim.kittens) {
       const kitten = this.sim.kittens[i];
@@ -551,7 +588,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
         kitten.isLeader = false;
         this.game.village.leader = null;
         const jobTitle = this.game.village.getJob(
-          theocracy.requiredLeaderJob,
+          theocracy.requiredLeaderJob as JobName,
         ).title;
         this.game.msg(
           $I("msg.policy.wrongLeaderJobDemoted", [
@@ -661,7 +698,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
    */
 
   updateTraits() {
-    const traits = [];
+    const traits: GamePopTrait[] = [];
     //TODO might be better to save traits count to get rid of this loop
     for (let i = 0; i < this.sim.kittens.length; i++) {
       const trait = this.game.village.sim.kittens[i].trait;
@@ -679,7 +716,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
    * @param kitten Optional.  If it's a kitten object, that kitten becomes the leader.  Otherwise, the leader is removed.
    */
 
-  makeLeader(kitten) {
+  makeLeader(kitten: Kitten | null) {
     const game = this.game;
     if (game.challenges.isActive("anarchy") || !kitten) {
       //Anarchy, or no leader is specified
@@ -695,7 +732,9 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     const theocracy = game.science.getPolicy("theocracy");
     if (theocracy.researched && kitten.job != theocracy.requiredLeaderJob) {
       //can't assign non-priest leaders if orderOfTheStars is researched
-      const jobTitle = this.getJob(theocracy.requiredLeaderJob).title;
+      const jobTitle = this.getJob(
+        theocracy.requiredLeaderJob as JobName,
+      ).title;
       this.game.msg(
         $I("msg.policy.kittenNotMadeLeader", [
           PolicyData.getLabel(theocracy.name),
@@ -723,7 +762,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
   }
 
   //leader production bonus in the assigned job
-  getLeaderBonus(rank) {
+  getLeaderBonus(rank: number) {
     let bonus = rank == 0 ? 1.0 : (rank + 1) / 1.4;
     if (this.game.science.getPolicy("authocracy").researched) {
       bonus *= 2;
@@ -731,11 +770,11 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     return bonus;
   }
 
-  getCombatLevel(combatExp) {
+  getCombatLevel(combatExp: number) {
     return Math.max(1, Math.floor(Math.pow(combatExp, 0.25)));
   }
 
-  getCombatExpProgress(combatExp) {
+  getCombatExpProgress(combatExp: number) {
     const lvl = this.getCombatLevel(combatExp);
     const currentThreshold = lvl <= 1 ? 0 : Math.pow(lvl, 4);
     const nextThreshold = Math.pow(lvl + 1, 4);
@@ -783,7 +822,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  save(saveData) {
+  save(saveData: SaveData) {
     const kittens = [];
     for (const i in this.sim.kittens) {
       const kitten = this.sim.kittens[i].save(
@@ -819,7 +858,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     };
   }
 
-  load(saveData) {
+  load(saveData: SaveData) {
     if (saveData.village) {
       let kittens = saveData.village.kittens;
       //quick legacy hack, remove in future
@@ -833,7 +872,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
       for (let i = kittens.length - 1; i >= 0; i--) {
         const kitten = kittens[i];
 
-        const newKitten = new com.nuclearunicorn.game.village.Kitten();
+        const newKitten = new Kitten();
         newKitten.load(kitten, this.jobNames);
 
         if (this.game.village.traits.indexOf(newKitten.trait) < 0) {
@@ -884,9 +923,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
       for (const i in loadouts) {
         const loadout = loadouts[i];
 
-        const newLoadout = new com.nuclearunicorn.game.village.Loadout(
-          this.game,
-        );
+        const newLoadout = new Loadout(this.game);
         newLoadout.load(loadout);
         this.loadoutController.loadouts.push(newLoadout);
       }
@@ -1018,7 +1055,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
    * @param divisor	number
    */
 
-  huntFraction(divisor) {
+  huntFraction(divisor: number) {
     const manpowerCost = 100 - this.game.getEffect("huntCatpowerDiscount");
     let squads = Math.floor(
       this.game.resPool.get("manpower").value / manpowerCost,
@@ -1037,7 +1074,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
    * @param squads	number	Essentially acts like a multiplier to resources gained.
    */
 
-  gainHuntRes(squads) {
+  gainHuntRes(squads: number) {
     if (
       squads >= 1000 &&
       !this.game.challenges.getChallenge("pacifism").unlocked
@@ -1182,7 +1219,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     return 0.05;
   }
 
-  holdFestival(amt) {
+  holdFestival(amt: number) {
     const festivalWasInProgress = this.game.calendar.festivalDays > 0;
 
     if (this.game.prestige.getPerk("carnivals").researched) {
@@ -1203,7 +1240,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     //TODO: some fun message like Molly Chalk is making a play 'blah blah'
   }
 
-  rand(val) {
+  rand(val: number) {
     return this.game.rand(val);
   }
 
@@ -1212,7 +1249,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
    */
 
   optimizeJobs() {
-    const situationJobs = {};
+    const situationJobs: Record<string, number> = {};
     for (let i = this.game.village.sim.kittens.length - 1; i >= 0; i--) {
       const job = this.game.village.sim.kittens[i].job;
       if (job && job != "engineer") {
@@ -1243,7 +1280,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
       // Optimisation share between each jobs by assigning 1 kitten per job until all jobs are reassigned
       while (Object.getOwnPropertyNames(situationJobs).length !== 0) {
         for (const job in situationJobs) {
-          this.assignJob(this.getJob(job), 1);
+          this.assignJob(this.getJob(job) as Job, 1);
           if (situationJobs[job] == 1) {
             delete situationJobs[job];
           } else {
@@ -1342,7 +1379,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
       let tier = -1;
       if (this.sim.kittens[i].engineerSpeciality != null) {
         tier = this.game.workshop.getCraft(
-          this.sim.kittens[i].engineerSpeciality,
+          this.sim.kittens[i].engineerSpeciality as CraftName,
         ).tier;
         if (this.sim.kittens[i].rank >= tier) {
           //if engineer already have required rank, it go to common pool
@@ -1384,7 +1421,11 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
    * @param skillMultiplier        game.getEffect("skillMultiplier")
    */
 
-  getValueModifierPerSkill(value, masterSkillMultiplier, skillMultiplier) {
+  getValueModifierPerSkill(
+    value: number,
+    masterSkillMultiplier: number,
+    skillMultiplier: number,
+  ) {
     if (this.game.challenges.isActive("anarchy")) {
       return 0;
     }
@@ -1414,7 +1455,7 @@ class VillageManager extends com.nuclearunicorn.core.TabManager {
     return bonus * (1 + skillMultiplier);
   }
 
-  getSkillExpRange(value) {
+  getSkillExpRange(value: number): [number, number] {
     switch (true) {
       case value < 100:
         return [0, 100];
