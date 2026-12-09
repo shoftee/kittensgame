@@ -31,6 +31,7 @@ export class TabManager {
   //Declared by subclasses; listed here so the base methods that rely on
   //them (updateEffectCached, etc.) are part of the checked contract.
   declare game: GamePage;
+  declare id: string;
   declare effectsBase: Record<string, number>;
 
   registerPanel(id: string, panel: Panel): void {
@@ -244,7 +245,7 @@ export class TabManager {
     return totalEffect || 0;
   }
 
-  getMeta<T extends TabManagerMetaRow>(
+  getMeta<T extends { name: string }>(
     name: string,
     metadata: T[],
   ): T | undefined {
@@ -263,11 +264,7 @@ export class TabManager {
    * 				Optional parameter displayed only in error logging messages.
    * 				Exists for developer convenience purposes.
    */
-  loadMetadata(
-    meta: TabManagerMetaRow[],
-    saveMeta: TabManagerMetaRow[],
-    metaId?: string,
-  ): void {
+  loadMetadata(meta: object[], saveMeta: object[], metaId?: string): void {
     if (!saveMeta) {
       console.trace();
       console.warn(
@@ -277,10 +274,13 @@ export class TabManager {
     }
 
     for (let i = 0; i < saveMeta.length; i++) {
-      const savedMetaElem = saveMeta[i];
+      const savedMetaElem = (saveMeta as TabManagerMetaRow[])[i];
 
       if (savedMetaElem != null) {
-        const elem = this.getMeta(savedMetaElem.name, meta);
+        const elem = this.getMeta(
+          savedMetaElem.name,
+          meta as TabManagerMetaRow[],
+        );
 
         if (!elem) {
           continue;
@@ -321,7 +321,7 @@ export class TabManager {
    * @returns
    */
   filterMetadata(
-    meta: TabManagerMetaRow[],
+    meta: object[],
     fields: string[],
     replacer?: MetadataReplacer,
   ): FilteredMetadata[] {
@@ -335,11 +335,11 @@ export class TabManager {
 					console.warn("Can't find elem." + fld + " in", meta[i]);
 				}*/
 
-        let value = meta[i][fld];
+        let value = (meta[i] as TabManagerMetaRow)[fld];
         if (replacer) {
-          value = replacer(fld, meta[i][fld]);
+          value = replacer(fld, (meta[i] as TabManagerMetaRow)[fld]);
         } else {
-          value = meta[i][fld];
+          value = (meta[i] as TabManagerMetaRow)[fld];
         }
 
         if (value !== undefined) {
