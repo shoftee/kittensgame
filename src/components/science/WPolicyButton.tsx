@@ -21,7 +21,7 @@ const WPolicyButton: React.FC<WPolicyButtonProps> = ({ id, controller }) => {
         if (result.itemBought) {
           forceUpdate();
         } else if (result.def) {
-          result.def.then((deferredResult) => {
+          result.def.done((deferredResult) => {
             if (deferredResult.itemBought) {
               forceUpdate();
             }

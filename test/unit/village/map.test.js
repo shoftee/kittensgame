@@ -1,8 +1,7 @@
 // Unit tests for classes.village.Map — the exploration system: biome
 // definitions, map/biome lookups, the explore tick (energy, catpower, combat),
 // squad stats from the leader seed, level-up rewards, and cached effects.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 
 function fakeGame() {
   const village = {

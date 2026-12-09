@@ -1,8 +1,7 @@
 // Unit tests for classes.religion.PactsManager — the manager behind the
 // Mausoleum pacts: the pacts metadata table, necrocorn deficit bookkeeping,
 // debt penalty ratios, and active-pact counting.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 
 function createFakeGame(pactOverrides = {}) {
   return {

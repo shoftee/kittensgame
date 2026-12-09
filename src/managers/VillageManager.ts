@@ -3,6 +3,7 @@ import { Kitten } from "../village/Kitten";
 import { KittenSim } from "../village/KittenSim";
 import { Loadout, LoadoutController } from "../village/Loadout";
 import { VillageMap } from "../village/VillageMap";
+import { clone } from "../clone";
 
 const transcendenceUpgradeSensitiveJobs: Record<string, JobName[]> = {
   holyGenocide: ["ambassador"],
@@ -532,7 +533,7 @@ export class VillageManager extends TabManager {
     if (!this.resourceProduction) {
       this.updateResourceProduction(); //lazy synch
     }
-    const res = dojo.clone(this.resourceProduction as Record<string, number>);
+    const res = clone(this.resourceProduction as Record<string, number>);
 
     //special hack for iron will mode
     const zebras = this.game.resPool.get("zebras");

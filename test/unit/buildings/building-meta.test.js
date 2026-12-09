@@ -1,6 +1,5 @@
 // Unit tests for classes.BuildingMeta.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 
 describe("classes.BuildingMeta", () => {
   // Modeled after the real pasture -> solar farm definition (js/buildings.js)

@@ -1,6 +1,6 @@
 // Unit tests for TranscendenceBtnController — the controller behind the
 // transcendence upgrade buttons in the Religion tab's Cryptotheology panel.
-import { expectRegistered } from "@/test/helpers/dojo";
+import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { TranscendenceBtnController } from "@/src/components/religion/TranscendenceBtnController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";

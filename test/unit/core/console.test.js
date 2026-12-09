@@ -1,8 +1,7 @@
 // Unit tests for com.nuclearunicorn.game.log.Console — the right-side message
 // log: per-tag filter unlock/enable state, the 40-message ring, and the
 // save/load/reset round-trip of the filter state.
-import { com } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { com, expectRegistered } from "@/test/helpers/namespaces";
 
 const Console = com.nuclearunicorn.game.log.Console;
 

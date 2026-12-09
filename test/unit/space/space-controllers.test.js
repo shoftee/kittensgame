@@ -1,7 +1,6 @@
 // Unit tests for the space button controllers: SpaceProgramBtnController
 // and PlanetBuildingBtnController.
-import { classes, com } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { classes, com, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { renderLabel } from "@/test/helpers/render-label";
 import { PlanetBuildingBtnController } from "@/src/components/space/PlanetBuildingBtnController";

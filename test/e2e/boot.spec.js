@@ -1,4 +1,4 @@
-// E2E boot smoke test: loads the game through SystemJS + dojo and asserts
+// E2E boot smoke test: loads the game through SystemJS and asserts
 // the real UI mounts (left/mid/toolbar React roots + key DOM ids).
 const { test, expect } = require("./fixtures");
 const { loadGame, waitForGame } = require("./helpers");

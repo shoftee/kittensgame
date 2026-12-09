@@ -1,6 +1,5 @@
 // Unit tests for classes.ReservesManager.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 
 describe("classes.ReservesManager", () => {
   let game;

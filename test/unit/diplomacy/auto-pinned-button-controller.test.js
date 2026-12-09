@@ -1,26 +1,18 @@
 // Unit tests for AutoPinnedButtonController.
-import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ButtonController } from "@/src/components/ButtonController";
 import { AutoPinnedButtonController } from "@/src/components/trade/AutoPinnedButtonController";
 
 describe("AutoPinnedButtonController", () => {
-  let restoreDojo;
   let game;
   let controller;
   let leviathans;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs("create", "classes");
-
     game = createFakeGame();
     leviathans = { name: "leviathans", pinned: false, autoPinned: false };
     game.diplomacy.get = jest.fn(() => leviathans);
     controller = new AutoPinnedButtonController(game);
-  });
-
-  afterEach(() => {
-    restoreDojo();
   });
 
   it("inherits from ButtonController", () => {

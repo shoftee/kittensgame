@@ -1,18 +1,14 @@
 // Unit tests for ChallengeBtnController.
 import { createFakeGame } from "@/test/helpers/fake-game";
-import { installDojoStubs } from "@/test/helpers/dojo";
 import { renderLabel } from "@/test/helpers/render-label";
 import { MetadataBtnController } from "@/src/components/MetadataBtnController";
 import { ChallengeBtnController } from "@/src/components/challenges/ChallengeBtnController";
 
 describe("ChallengeBtnController", () => {
-  let restoreDojo;
   let game;
   let controller;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs("create", "classes");
-
     game = createFakeGame({
       challenges: {
         getChallenge: jest.fn(() => ({
@@ -28,10 +24,6 @@ describe("ChallengeBtnController", () => {
       opts: {},
     });
     controller = new ChallengeBtnController(game);
-  });
-
-  afterEach(() => {
-    restoreDojo();
   });
 
   it("inherits from MetadataBtnController", () => {

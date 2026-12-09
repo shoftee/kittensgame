@@ -1,5 +1,6 @@
 import type { RowState } from "./row-state";
 import { resolveText, type TextEntry } from "./text";
+import { clone } from "../clone";
 
 interface BuildingTextEntry extends TextEntry {
   stages?: TextEntry[];
@@ -2004,7 +2005,7 @@ class BuildingData {
             festivalArrivalRatio: 0.001,
             manpowerRatio: game.getEffect("breweryPolicyManpowerRatio"),
           };
-          self.effectsCalculated = dojo.clone(self.effects);
+          self.effectsCalculated = clone(self.effects);
         },
         action: function (self, game) {
           const amt = game.resPool.getAmtDependsOnStock(

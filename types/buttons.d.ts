@@ -471,15 +471,10 @@ type BuyItemReason =
   | "not-enabled"
   | "require-confirmation";
 
-interface BuyItemDeferred {
-  callback(result: BuyItemResult): void;
-  then(onFulfilled: (result: BuyItemResult) => void): void;
-}
-
 interface BuyItemResult {
   itemBought: boolean;
   reason: BuyItemReason;
-  def?: BuyItemDeferred;
+  def?: JQueryDeferred<BuyItemResult>;
 }
 
 /** The minimal callback surface the view layer wires through controllerOpts. */

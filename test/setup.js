@@ -1,19 +1,5 @@
 /* global */
 
-/**
- * ======================================
- *  Welcome to the JEST KG bootloader!
- *
- *  dojo is problematic to load in the headless jest context,
- *  given that it is a bunch of AMD modules with a lot of XHR request in the .xd. wrapper we use
- *
- *  Until this problem is fixed (and trust me, it's not straightforward), we will use the mocked dojo
- *
- *  To at least load the game core, we are relying on the portable dojo.declare version and some fuckery with
- *  global namespaces
- * =======================================
- */
-
 try {
   require("../src/react.ts");
 
@@ -31,62 +17,9 @@ try {
   // references the latter directly.
   global.jQuery = global.$;
 
-  //todo: make portable dojo for jest bootloader
-  const createNamespace = require("./declare");
-
-  //---------- inventing creative workarounds since 20XX -------
-  const namespace = { com: {}, classes: {}, mixin: {} };
-  const dojo = createNamespace(namespace);
-  global.com = namespace.com;
-  global.classes = namespace.classes;
-  global.mixin = namespace.mixin;
-
-  //-------------------------------------------------------------
-  //we can't load dojo so let's just mock it (what could possibly go wrong)
-  global.dojo = {
-    version: { minor: 6 },
-    declare: dojo.declare,
-    destroy: function () {},
-    empty: function () {},
-    byId: function () {},
-    forEach: function (array, predicate) {
-      for (const i in array) {
-        predicate(array[i]);
-      }
-    },
-    clone: function (mixin) {
-      // Real dojo.clone deep-copies plain data; a shallow Object.assign made
-      // nested objects shared between the source and the "copy".
-      if (mixin instanceof Array) {
-        // Recursively deep-copying arrays? What could go wrong?
-        return mixin.map(function (elem) {
-          return global.dojo.clone(elem);
-        });
-      }
-      if (mixin === null || typeof mixin !== "object") {
-        return mixin;
-      }
-      const out = {};
-      for (const key in mixin) {
-        if (Object.prototype.hasOwnProperty.call(mixin, key)) {
-          out[key] = global.dojo.clone(mixin[key]);
-        }
-      }
-      return out;
-    },
-    hitch: function (ctx, method) {
-      // Real dojo.hitch appends the trailing arguments to every invocation;
-      // bind the varargs (not the arguments object itself, which is the
-      // [ctx, method, ...] array).
-      return method.bind(ctx, ...Array.prototype.slice.call(arguments, 2));
-    },
-    connect: function () {},
-    publish: function () {},
-    subscribe: function () {},
-    mixin: function (obj, mixin) {
-      return Object.assign(obj, mixin);
-    },
-  };
+  global.com = {};
+  global.classes = {};
+  global.mixin = {};
 
   const xhrMock = {
     done: function () {

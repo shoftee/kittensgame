@@ -1,3 +1,5 @@
+import { clone } from "../clone";
+
 export class QueueManager {
   game: GamePage;
   alphabeticalSort = true;
@@ -84,7 +86,7 @@ export class QueueManager {
     this.cap = this.baseCap;
     this.alphabeticalSort = true;
     this.queueItems = [];
-    this.queueSources = dojo.clone(this.queueSourcesDefault);
+    this.queueSources = clone(this.queueSourcesDefault);
     this.queueSourcesArr = [
       { name: "buildings", label: $I("buildings.tabName") },
     ];

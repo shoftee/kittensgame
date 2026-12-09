@@ -2,26 +2,21 @@
 // The controller sells bcoin by crashing it into time crystals: prices come
 // from the crystal economy math in getPrices, and the button is only enabled
 // when the current bcoin price exceeds the 550 mark.
-import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { installCryptoEconomy } from "@/test/helpers/crypto-economy";
 import { ButtonController } from "@/src/components/ButtonController";
 import { CrashBcoinButtonController } from "@/src/components/trade/CrashBcoinButtonController";
 
 describe("CrashBcoinButtonController", () => {
-  let restoreDojo;
   let game;
   let controller;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs("create", "classes");
-
     game = createFakeGame();
     controller = new CrashBcoinButtonController(game);
   });
 
   afterEach(() => {
-    restoreDojo();
     jest.restoreAllMocks();
   });
 

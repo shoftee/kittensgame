@@ -1,9 +1,8 @@
 // Unit tests for classes.queue.manager — the build-queue state machine:
 // cap math, item stacking, manual add/remove/reorder, queue options per
 // source, the eta estimator, and the automatic purchase pass (update).
-import { classes, com } from "@/test/helpers/namespaces";
+import { classes, com, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
-import { expectRegistered } from "@/test/helpers/dojo";
 import { FulfillmentManager } from "@/src/managers/fulfillment";
 
 // ---- fake game covering the manager's surface -------------------------------

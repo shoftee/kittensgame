@@ -77,8 +77,7 @@ export default tseslint.config(
         beforeAll: "readonly",
         afterAll: "readonly",
 
-        // dojo / vendored / game-platform globals
-        dojo: "readonly",
+        // vendored / game-platform globals
         React: "readonly",
         ReactDOM: "readonly",
         createRoot: "readonly",

@@ -195,17 +195,17 @@ export class PolicyBtnController extends NotStackableBtnController<
     );
 
     if (extendedInfo.reason == "require-confirmation") {
-      const def = new dojo.Deferred();
+      const def = $.Deferred<BuyItemResult>();
       const self = this;
       self.game.ui.confirm(
         $I("policy.confirmation.title"),
         $I("policy.confirmation.title"),
         function () {
           self._buyItem_step2(model);
-          def.callback({ itemBought: true, reason: "paid-for" });
+          def.resolve({ itemBought: true, reason: "paid-for" });
         },
         function () {
-          def.callback({ itemBought: false, reason: "player-denied" });
+          def.resolve({ itemBought: false, reason: "player-denied" });
         },
       );
       return {

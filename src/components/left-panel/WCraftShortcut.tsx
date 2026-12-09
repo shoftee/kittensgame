@@ -84,7 +84,7 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
     return () => {
       const node = linkBlockRef.current;
       if (node) {
-        dojo.destroy(node.firstChild);
+        node.firstChild?.remove();
       }
     };
   }, []);

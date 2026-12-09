@@ -1,6 +1,5 @@
 // Unit tests for classes.Metadata.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 
 describe("classes.Metadata", () => {
   it("is registered under its dotted path", () => {

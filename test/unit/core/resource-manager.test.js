@@ -1,24 +1,17 @@
 // Unit tests for the ResourceManager's price fulfillment rules.
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
-import { classes } from "@/test/helpers/namespaces";
+import { expectRegistered, classes } from "@/test/helpers/namespaces";
 
 describe("ResourceManager", () => {
-  let restoreDojo;
   let game;
   let resources;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs();
     game = {
       workshop: {
         getCraft: jest.fn(() => ({ unlocked: false, isLimited: false })),
       },
     };
     resources = new classes.managers.ResourceManager(game);
-  });
-
-  afterEach(() => {
-    restoreDojo();
   });
 
   it("is registered under its classic path", () => {

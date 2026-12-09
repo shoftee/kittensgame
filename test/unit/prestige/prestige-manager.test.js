@@ -1,9 +1,8 @@
 // Unit tests for classes.managers.PrestigeManager. Runs the real manager
 // against the shared fake game, wiring it in as game.prestige exactly like
 // the booted game does.
-import { classes } from "@/test/helpers/namespaces";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
-import { expectRegistered } from "@/test/helpers/dojo";
 
 describe("classes.managers.PrestigeManager", () => {
   let game;

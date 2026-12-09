@@ -1,4 +1,5 @@
 import { TabManager } from "./TabManager";
+import { clone } from "../clone";
 
 const challengeSensitiveUpgrades: Record<string, WorkshopUpgradeName[]> = {
   pacifism: ["compositeBow", "crossbow", "railgun"],
@@ -226,7 +227,7 @@ export class WorkshopManager extends TabManager {
     }
 
     //special ship hack
-    const prices = dojo.clone(craft.prices);
+    const prices = clone(craft.prices);
     for (let i = prices.length - 1; i >= 0; i--) {
       if (prices[i].name == "starchart") {
         prices[i].val =
@@ -259,7 +260,7 @@ export class WorkshopManager extends TabManager {
       return false;
     }
 
-    const prices = dojo.clone(this.getCraftPrice(craft));
+    const prices = clone(this.getCraftPrice(craft));
 
     for (let i = prices.length - 1; i >= 0; i--) {
       prices[i].val *= amt;

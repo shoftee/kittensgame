@@ -1,24 +1,11 @@
 // Unit tests for classes.game.Preview — the read-only save-preview
 // controller: boots a KGNet-shared save into the detached storage shim,
 // locks the mutating chrome, renders the banner, and validates ?saveId=.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 
-// The jest dojo mock leaves byId undefined; give it a node factory the
-// tests can seed with the ids Preview looks up.
-const byIdNodes = {};
-let restoreDojo;
-
-beforeEach(() => {
-  restoreDojo = installDojoStubs("create", "classes", "style", "empty");
-  for (const key of Object.keys(byIdNodes)) {
-    delete byIdNodes[key];
-  }
-  dojo.byId = (id) => byIdNodes[id] || null;
-});
 afterEach(() => {
-  delete dojo.byId;
-  restoreDojo();
+  document.body.replaceChildren();
+  document.body.className = "";
   jest.restoreAllMocks();
 });
 
@@ -220,7 +207,6 @@ describe("classes.game.Preview", () => {
       parent.appendChild(log);
 
       const preview = new classes.game.Preview(newGame());
-      byIdNodes["save-link"] = save;
 
       preview._lockChrome();
 
@@ -234,7 +220,7 @@ describe("classes.game.Preview", () => {
     it("builds badge, title and exit link into the banner node", () => {
       const banner = document.createElement("div");
       banner.id = "previewBanner";
-      byIdNodes["previewBanner"] = banner;
+      document.body.appendChild(banner);
 
       const preview = new classes.game.Preview(newGame());
       preview.saveId = "token1234";
@@ -253,7 +239,8 @@ describe("classes.game.Preview", () => {
 
     it("falls back to the saveId tail when there is no cloud label", () => {
       const banner = document.createElement("div");
-      byIdNodes["previewBanner"] = banner;
+      banner.id = "previewBanner";
+      document.body.appendChild(banner);
 
       const preview = new classes.game.Preview(newGame());
       preview.saveId = "token1234";

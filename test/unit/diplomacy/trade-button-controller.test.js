@@ -1,11 +1,9 @@
 // Unit tests for TradeButtonController.
-import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ButtonController } from "@/src/components/ButtonController";
 import { TradeButtonController } from "@/src/components/trade/TradeButtonController";
 
 describe("TradeButtonController", () => {
-  let restoreDojo;
   let game;
   let controller;
 
@@ -29,14 +27,8 @@ describe("TradeButtonController", () => {
   }
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs("create", "classes");
-
     game = createFakeGame();
     controller = new TradeButtonController(game);
-  });
-
-  afterEach(() => {
-    restoreDojo();
   });
 
   it("inherits from ButtonController", () => {

@@ -2,7 +2,7 @@
 // religion upgrades (RU) buttons in the Order of the Sun panel. It narrows
 // ReligionBtnController to the worship upgrades, which are a one-time purchase
 // until the Transcendence upgrade makes them repeatable.
-import { expectRegistered } from "@/test/helpers/dojo";
+import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ReligionBtnController } from "@/src/components/religion/ReligionBtnController";
 import { OrderOfTheSunBtnController } from "@/src/components/religion/OrderOfTheSunBtnController";

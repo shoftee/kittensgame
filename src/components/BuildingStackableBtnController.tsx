@@ -225,17 +225,17 @@ export abstract class BuildingStackableBtnController<
       this.game.science.get("archery").researched
     ) {
       //Show a confirmation message if we're building something that would break Iron Will mode.
-      const def = new dojo.Deferred();
+      const def = $.Deferred<BuyItemResult>();
       const self = this;
       this.game.ui.confirm(
         "",
         $I("iron.will.break.confirmation.msg"),
         function () {
           const defResult = self._buyItem_step2(model, event);
-          def.callback(defResult);
+          def.resolve(defResult);
         },
         function () {
-          def.callback({
+          def.resolve({
             itemBought: false,
             reason: "player-denied",
           });
@@ -274,19 +274,19 @@ export abstract class BuildingStackableBtnController<
         };
       } else {
         const self = this;
-        const def = new dojo.Deferred();
+        const def = $.Deferred<BuyItemResult>();
         this.game.ui.confirm(
           $I("construct.all.confirmation.title"),
           $I("construct.all.confirmation.msg"),
           function () {
             self.build(model, maxBld);
-            def.callback({
+            def.resolve({
               itemBought: true,
               reason: resultIfBuySuccessful,
             });
           },
           function () {
-            def.callback({
+            def.resolve({
               itemBought: false,
               reason: "player-denied",
             });

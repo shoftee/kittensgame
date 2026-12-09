@@ -1,6 +1,5 @@
 // Unit tests for classes.tab.QueueTab (mobile-only tab view).
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 
 describe("classes.tab.QueueTab", () => {

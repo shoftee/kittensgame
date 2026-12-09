@@ -1,8 +1,7 @@
 // Unit tests for classes.ui.time.ChronoforgeBtnController — the controller
 // behind chronoforge-upgrade (CFU) buttons.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
 import { ChronoforgeBtnController } from "@/src/components/time/ChronoforgeBtnController";
