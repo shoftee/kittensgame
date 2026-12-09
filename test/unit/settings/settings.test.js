@@ -1,6 +1,6 @@
 // Unit tests for classes.managers.SettingsManager and com.nuclearunicorn.game.ui.tab.SettingsTab.
 import { classes, com } from "@/test/helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+import { expectRegistered } from "@/test/helpers/dojo";
 
 // Mock global $ for jQuery selector
 global.$ = (selector) => {
@@ -14,16 +14,6 @@ global.$ = (selector) => {
 };
 
 describe("classes.managers.SettingsManager", () => {
-  let restoreDojo;
-
-  beforeEach(() => {
-    restoreDojo = installDojoStubs("create");
-  });
-
-  afterEach(() => {
-    restoreDojo();
-  });
-
   const newGame = () => ({
     id: "fake-game",
     devMode: false,
@@ -263,16 +253,6 @@ describe("classes.managers.SettingsManager", () => {
 });
 
 describe("com.nuclearunicorn.game.ui.tab.SettingsTab", () => {
-  let restoreDojo;
-
-  beforeEach(() => {
-    restoreDojo = installDojoStubs("create", "empty", "connect", "attr");
-  });
-
-  afterEach(() => {
-    restoreDojo();
-  });
-
   const newGame = () => ({
     id: "fake-game",
     devMode: false,
@@ -421,18 +401,7 @@ describe("com.nuclearunicorn.game.ui.tab.SettingsTab", () => {
     const checkbox = container.querySelector("input[type=checkbox]");
     expect(checkbox.checked).toBe(true); // default value
 
-    // Simulate click - dojo.connect binds to onclick, so we call the handler directly
-    const clickHandler = dojo.connect.mock.calls.find(
-      (call) => call[1] === "onclick",
-    );
-    if (clickHandler) {
-      checkbox.checked = false; // Update checkbox state before calling handler
-      clickHandler[3].call(clickHandler[2], { target: checkbox });
-    } else {
-      // Fallback: manually trigger the logic
-      checkbox.checked = false;
-      game.settings.set(setting, false);
-    }
+    checkbox.click();
 
     expect(game.opts.useWorkers).toBe(false);
   });
@@ -455,17 +424,7 @@ describe("com.nuclearunicorn.game.ui.tab.SettingsTab", () => {
     tab.renderSetting(container, setting);
 
     const checkbox = container.querySelector("input[type=checkbox]");
-
-    // Simulate click via dojo.connect
-    const clickHandler = dojo.connect.mock.calls.find(
-      (call) => call[1] === "onclick",
-    );
-    if (clickHandler) {
-      clickHandler[3].call(clickHandler[2], { target: checkbox });
-    } else {
-      checkbox.checked = true;
-      game.settings.set(setting, true);
-    }
+    checkbox.click();
 
     expect(game.ui.updateOptions).toHaveBeenCalled();
   });

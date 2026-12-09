@@ -15,8 +15,8 @@ export class SettingsTab extends Tab {
     const divNormal = $("#booleanOptionsNormal")[0];
     const divExtra = $("#booleanOptionsExtra")[0];
 
-    dojo.empty(divNormal);
-    dojo.empty(divExtra);
+    divNormal.replaceChildren();
+    divExtra.replaceChildren();
 
     this.game.settings.forEach(function (setting) {
       //In dev mode, show all options.
@@ -42,49 +42,36 @@ export class SettingsTab extends Tab {
    */
   renderSetting(container: HTMLElement, setting: SettingOption): void {
     const settingsManager = this.game.settings;
-    const checkbox = dojo.create(
-      "input",
-      {
-        id: setting.name + "I", //I for <input>
-        type: "checkbox",
-        checked: settingsManager.get(setting),
-      },
-      container,
-    );
-    const label = dojo.create(
-      "label",
-      {
-        id: setting.name + "L", //L for <label>
-        for: setting.name + "I",
-        innerHTML: setting.label || setting.mobileTitle || setting.name, //Use setting.name if neither label nor mobileTitle are defined
-      },
-      container,
-    );
+    const checkbox = document.createElement("input");
+    checkbox.id = setting.name + "I"; //I for <input>
+    checkbox.type = "checkbox";
+    checkbox.checked = settingsManager.get(setting);
+    container.appendChild(checkbox);
+    const label = document.createElement("label");
+    label.id = setting.name + "L"; //L for <label>
+    label.htmlFor = setting.name + "I";
+    label.innerHTML = setting.label || setting.mobileTitle || setting.name; //Use setting.name if neither label nor mobileTitle are defined
+    container.appendChild(label);
     if (setting.devModeOnly) {
-      dojo.attr(label, "title", $I("ui.option.dev.mode.only"));
+      label.title = $I("ui.option.dev.mode.only");
     }
     //Render a "(?)" hint with a game tooltip next to the label, if the setting defines tooltip HTML.
     if (setting.tooltip) {
-      const hint = dojo.create(
-        "span",
-        {
-          innerHTML: " (?)",
-          style: "cursor: help;",
-        },
-        container,
-      );
+      const hint = document.createElement("span");
+      hint.innerHTML = " (?)";
+      hint.style.cursor = "help";
+      container.appendChild(hint);
       const tooltipHTML = setting.tooltip;
       this.game.ui.attachTooltip(hint, 0, 20, function () {
         return "<div class='option-tooltip'>" + tooltipHTML + "</div>";
       });
     }
-    dojo.create("br", {}, container); //Put each option on a separate line.
+    container.appendChild(document.createElement("br")); //Put each option on a separate line.
 
     //Here is where the magic happens:
-    dojo.connect(checkbox, "onclick", this, function (event) {
-      const theCheckbox = event.target;
-      settingsManager.set(setting, theCheckbox.checked);
-      theCheckbox.checked = settingsManager.get(setting);
+    checkbox.addEventListener("click", () => {
+      settingsManager.set(setting, checkbox.checked);
+      checkbox.checked = settingsManager.get(setting);
       if (setting.triggerUpdateUI) {
         this.game.ui.updateOptions();
       }
