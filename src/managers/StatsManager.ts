@@ -1,9 +1,13 @@
-// @ts-check
-class StatsManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
+import { TabManager } from "./TabManager";
+
+export class StatsManager extends TabManager {
+  stats: Stat[];
+  statsCurrent: Stat[];
+  statGroups: StatGroup[];
+
+  constructor(game: GamePage) {
     super();
 
-    /** @type {GamePage} */
     this.game = game;
 
     this.stats = [
@@ -82,9 +86,9 @@ class StatsManager extends com.nuclearunicorn.core.TabManager {
         title: $I("stats.kittens.avg"),
         val: 0,
         calculate: function (game) {
-          return game.stats.getStat("totalYears").val != 0
-            ? game.stats.getStat("totalKittens").val /
-                Math.ceil(game.stats.getStat("totalYears").val / 100)
+          return (game.stats.getStat("totalYears") as Stat).val != 0
+            ? (game.stats.getStat("totalKittens") as Stat).val /
+                Math.ceil((game.stats.getStat("totalYears") as Stat).val / 100)
             : 0;
         },
         unlocked: false,
@@ -162,7 +166,7 @@ class StatsManager extends com.nuclearunicorn.core.TabManager {
     ];
   }
 
-  resetState() {
+  resetState(): void {
     for (let i = 0; i < this.stats.length; i++) {
       const stat = this.stats[i];
       stat.val = 0;
@@ -176,7 +180,7 @@ class StatsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  save(saveData) {
+  save(saveData: SaveData): void {
     saveData.stats = this.filterMetadata(this.stats, ["name", "val"]);
     saveData.statsCurrent = this.filterMetadata(this.statsCurrent, [
       "name",
@@ -184,37 +188,37 @@ class StatsManager extends com.nuclearunicorn.core.TabManager {
     ]);
   }
 
-  load(saveData) {
+  load(saveData: SaveData): void {
     this.loadMetadata(this.stats, saveData.stats, "stats");
     this.loadMetadata(this.statsCurrent, saveData.statsCurrent, "statsCurrent");
   }
 
-  getStat(name) {
+  getStat(name: string): Stat | undefined {
     return this.getMeta(name, this.stats);
   }
 
-  getStatCurrent(name) {
-    const stat = this.getMeta(name, this.statsCurrent);
+  getStatCurrent(name: string): Stat {
+    const stat = this.getMeta(name, this.statsCurrent) as Stat;
     if (stat.calculate) {
-      stat.val = /** @type {number} */ (stat.calculate(this.game));
+      stat.val = stat.calculate(this.game) as number;
     }
     return stat;
   }
 
-  resetStatsCurrent() {
+  resetStatsCurrent(): void {
     for (const i in this.statsCurrent) {
       this.statsCurrent[i].val = 0;
     }
   }
 
-  update() {
+  update(): void {
     const groups = [this.stats, this.statsCurrent];
     for (let g = 0; g < groups.length; g++) {
       const group = groups[g];
       for (const i in group) {
         const stat = group[i];
         if (stat.calculate) {
-          stat.val = /** @type {number} */ (stat.calculate(this.game));
+          stat.val = stat.calculate(this.game) as number;
         }
         if (stat.val != 0) {
           stat.unlocked = true;
@@ -223,7 +227,7 @@ class StatsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  unlockAll() {
+  unlockAll(): void {
     for (const i in this.statsCurrent) {
       this.statsCurrent[i].unlocked = true;
     }

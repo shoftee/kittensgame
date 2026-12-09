@@ -1480,14 +1480,7 @@ interface StatGroup {
   group: Stat[];
 }
 
-interface StatsManager extends TabManager {
-  stats: Stat[];
-  statsCurrent: Stat[];
-  statGroups: StatGroup[];
-  getStatCurrent(name: string): Stat;
-  getStat(name: string): Stat | undefined;
-  update(): void;
-}
+type StatsManager = import("../src/managers/StatsManager").StatsManager;
 
 interface Achievement {
   name: string;

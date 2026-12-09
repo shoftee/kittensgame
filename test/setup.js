@@ -184,7 +184,7 @@ try {
   require("../src/managers/PrestigeManager.ts");
   require("../js/time");
   require("../js/queue");
-  require("../js/stats");
+  require("../src/managers/StatsManager.ts");
   require("../js/challenges");
   require("../src/managers/VoidManager.ts");
   require("../js/preview");
