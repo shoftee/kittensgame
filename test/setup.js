@@ -190,6 +190,11 @@ try {
   require("../js/preview");
   require("../src/math.ts");
   require("../src/tooltip-position.ts");
+  require("../src/game/Timer.ts");
+  require("../src/game/UndoChange.ts");
+  require("../src/game/Telemetry.ts");
+  require("../src/game/Server.ts");
+  require("../src/game/EffectsManager.ts");
   require("../game");
   require("../js/ui");
 

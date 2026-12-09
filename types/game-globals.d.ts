@@ -2203,10 +2203,7 @@ interface UndoEvent {
   description: string;
 }
 
-interface UndoChange {
-  events: UndoEvent[];
-  addEvent(managerId: string, data: unknown, description: string): void;
-}
+type UndoChange = import("../src/game/UndoChange").UndoChange;
 
 /**
  * A recurring callback registered with Timer#addEvent. `phase` counts down
@@ -2249,6 +2246,10 @@ interface GamePage {
   telemetry: Telemetry;
   systemShockMode: boolean;
   deadKittens: number;
+  save(): SaveData;
+  load(): boolean;
+  compressLZData(json: string, useUTF16?: boolean): string;
+  JSONreplacer(key: string, value: unknown): unknown;
   console: import("../src/console").Console;
   lastBackup: number;
   villageTab: VillageTab;

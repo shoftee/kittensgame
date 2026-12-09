@@ -41,8 +41,7 @@ modernization happens on `master`. `upstream` is
 
 - Work on a `feature/<topic>` branch cut from `master`; PRs target `master`
   on `origin` and are merged with a merge commit.
-- Push, open or merge PRs only when asked. Never open PRs against
-  `upstream`.
+- Never open PRs against `upstream`.
 - PR descriptions: a short summary paragraph, then a `## Commits` list of
   the commit subjects.
 
