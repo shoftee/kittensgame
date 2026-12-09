@@ -677,26 +677,7 @@ interface TradePin {
   handler: () => void;
 }
 
-interface Loadout {
-  title: string;
-  pinned: boolean;
-  lastSelected: boolean | undefined;
-  /** True for the toggleable preset loadouts. */
-  isDefault?: boolean;
-  /** Leader trait snapshot; null while the loadout stores none. */
-  leaderTrait?: GamePopTrait;
-  /** Leader's job name, saved with the loadout. */
-  leaderJob?: JobName | null;
-  /** Job snapshot rows ({name, value}) captured by saveLoadout. */
-  jobs: { name: JobName; value: number }[];
-  /** Engineer craft snapshot rows ({craft, value}); tier is set at assign time. */
-  engineerJobs: { craft: CraftName; value: number; tier?: number }[];
-  setLoadout(setLeader?: boolean): void;
-  saveLoadout(setDefault?: boolean): void;
-  renameLoadout(): void;
-  getLoadoutJobsSum(): number;
-  getLoadoutEngineerJobsSum(): number;
-}
+type Loadout = import("../src/village/Loadout").Loadout;
 
 interface CraftRecipe {
   name: CraftName;
@@ -1567,13 +1548,7 @@ interface VillageManager extends TabManager {
   jobs: Job[];
 }
 
-/** The village loadout list holder (js/village.js LoadoutController). */
-interface LoadoutController {
-  loadouts: Loadout[];
-  /** Preset rows toggled into loadouts; partial Loadout data blobs. */
-  defaultLoadouts: Partial<Loadout>[];
-  toggleDefaultLoadouts(): void;
-}
+type LoadoutController = import("../src/village/Loadout").LoadoutController;
 
 /**
  * The kitten simulation on VillageManager (js/village.js KittenSim). The

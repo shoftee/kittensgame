@@ -43,7 +43,7 @@ const WLoadoutButton: React.FC<{
 }> = ({ loadout, controller }) => {
   const forceUpdate = useContextForceUpdate();
 
-  let btnName = loadout.title;
+  let btnName = loadout.title ?? undefined;
   if (loadout.lastSelected) {
     btnName = "> " + btnName + " <";
   }

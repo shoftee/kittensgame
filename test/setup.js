@@ -172,6 +172,7 @@ try {
   require("../src/managers/ResourceManager.ts");
   require("../src/managers/CalendarManager.ts");
   require("../src/managers/BuildingsManager.ts");
+  require("../src/village/Loadout.ts");
   require("../js/village");
   require("../src/managers/ScienceManager.ts");
   require("../src/managers/WorkshopManager.ts");
