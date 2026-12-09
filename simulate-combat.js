@@ -1,8 +1,7 @@
 /**
  * Standalone combat-balance simulator for classes.village.Map.
  *
- * Loads the REAL combat code from src/village/VillageMap.ts headlessly (via the project's
- * dependency-free portable dojo.declare) and Monte-Carlo simulates player vs
+ * Loads the REAL combat code from src/village/VillageMap.ts headlessly and Monte-Carlo simulates player vs
  * fauna duels reusing the actual game formulas: createFauna, getCombatStatsAt,
  * getStatAtLevel, attack and getHitRate. Tweak the formulas in VillageMap.ts,
  * re-run, and the generated combat-balance.md reflects the new balance.
@@ -49,23 +48,9 @@ function loadMap() {
       }
     },
   });
-  const namespace = { com: {}, classes: {}, mixin: {} };
-  const createNamespace = require(path.join(ROOT, "test/declare.js"));
-  const dojo = createNamespace(namespace);
-
-  global.dojo = {
-    declare: dojo.declare,
-    clone: function (m) {
-      return Array.isArray(m)
-        ? m.map(function (x) {
-            return global.dojo.clone(x);
-          })
-        : Object.assign({}, m);
-    },
-  };
-  global.com = namespace.com;
-  global.classes = namespace.classes;
-  global.mixin = namespace.mixin;
+  global.com = {};
+  global.classes = {};
+  global.mixin = {};
   global.$I = function (key) {
     return "$" + key + "$";
   };

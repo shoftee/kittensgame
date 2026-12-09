@@ -14,10 +14,10 @@ this fork; follow the commands and conventions below.
 
 ## What this project is
 
-An incremental ("idle") game, "Kittens Game". The engine is classic pre-1.7
-dojo-style JS (`dojo.declare`, dotted classic namespaces). A long-running
-modernization effort is converting pieces to ES2015 classes and React 18
-function components, and moving classic code into strict TypeScript.
+An incremental ("idle") game, "Kittens Game". The engine started as classic
+dojo-style JS; it is now TypeScript ES2015 classes and React 18 function
+components, still registered on dotted classic namespaces via `registerClass`
+while the remaining classic wiring is torn down.
 
 This repository is a fork: `origin` is `shoftee/kittensgame`, where the
 modernization happens on `master`. `upstream` is
@@ -48,7 +48,7 @@ modernization happens on `master`. `upstream` is
 ## Setup / layout
 
 - This repository uses `yarn` to run its scripts.
-- Vendored third-party libs live in `lib/` (dojo, jQuery, mitt, lz-string…).
+- Vendored third-party libs live in `lib/` (jQuery, mitt, lz-string…).
   Search these before adding a dependency — this repo deliberately pins almost
   everything in `lib/`.
 - Game code: `src/**/*.ts(x?)`.
@@ -106,12 +106,11 @@ in the foreground.
   read UI state directly, rely only on the `game` scope
   (`game.resPool.get("catnip").value`).
 
-Unit tests run against the **mock dojo** bootstrapped in `test/setup.js` inside a
+Unit tests run against the game modules bootstrapped in `test/setup.js` inside a
 `try/catch` in jsdom. Dotted classes are registered on global namespaces; resolve
-them via `test/helpers/namespaces.js` (`classes`, `com`, `dojo`…) and stub dojo
-DOM helpers via `test/helpers/dojo.js` (`stubDojoCreate`, `stubDojoClasses`,
-`stubDojoPartial`, …). `test/helpers/dojo.js` has a `expectRegistered(path)`
-asserting a class is registered under its dotted path.
+them via `test/helpers/namespaces.js` (`classes`, `com`, `mixin`), which also
+has an `expectRegistered(path)` asserting a class is registered under its
+dotted path.
 
 Integration tests boot a real `GamePage` (via `sim.makeGame()` in
 `test/helpers/sim.js` or `new GamePage()`) and drive real mechanics; they live

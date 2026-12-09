@@ -4,8 +4,7 @@
 /**
  * Loose declarations for KG's shared globals, so checked files don't error on
  * names defined elsewhere. Everything starts as `any` and can be tightened
- * later; classes captured in `var X = dojo.declare(...)` need no entry here —
- * plain-script globals are visible across files automatically.
+ * later.
  */
 
 /** Settings accepted by $.ajax at the call sites the port uses. */
@@ -117,7 +116,7 @@ declare var LZString: {
   decompressFromUTF16(input: string): string;
 };
 
-/** Legacy namespace trees populated by dojo.declare("com...."/"classes....") */
+/** Legacy namespace trees populated by registerClass("com...."/"classes....") */
 declare var com: any;
 declare var classes: any;
 declare var mixin: any;

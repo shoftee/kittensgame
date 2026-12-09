@@ -12,7 +12,7 @@ This wiki lives under `wiki/` at the repository root and is source controlled wi
 
 ## Engine overview
 
-- Classic gameplay managers (`js/*.js`, `game.js`) are ES2015 classes registered on their dotted classic paths via `registerClass` (`shims.js`); `dojo.declare` is no longer used. Modernized code lives in `src/`: React 18 components in `src/components/<feature>/`, tab controllers in `src/tabs/*Tab.ts`, `TabManager` and `FulfillmentManager` in `src/managers/`, and tech/policy/building text plus tech/policy prices in `src/data/*-data.ts`. These ES modules load through the `bootModules` list in `index.html`.
+- Gameplay managers are ES2015 classes registered on their dotted classic paths via `registerClass` (`src/shims.ts`); dojo is no longer loaded. Modernized code lives in `src/`: React 18 components in `src/components/<feature>/`, tab controllers in `src/tabs/*Tab.ts`, `TabManager` and `FulfillmentManager` in `src/managers/`, and tech/policy/building text plus tech/policy prices in `src/data/*-data.ts`. These ES modules load through the `bootModules` list in `index.html`.
 - The game runs a ~200ms tick. `game.update()` → `updateModel()` → `resPool.update()`. Derived state is recomputed every tick via the effect system, so directly assigning a derived field (`res.maxValue`, `res.value`) gets clobbered. (The effect cache `globalEffectsCached` is rebuilt at the end of every `updateModel()` pass; the village job-production table is the one on a slower timer.)
 
 ## Calendar / tick breakdown
