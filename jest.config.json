@@ -12,12 +12,7 @@
   "testPathIgnorePatterns": ["/test/e2e/"],
   "verbose": true,
   "testEnvironment": "jsdom",
-  "collectCoverageFrom": [
-    "core.js",
-    "**/*.{ts,tsx}",
-    "!**/*.d.ts",
-    "**/*.jsx.js"
-  ],
+  "collectCoverageFrom": ["**/*.{ts,tsx}", "!**/*.d.ts", "**/*.jsx.js"],
   "coverageThreshold": {
     "global": {
       "statements": 39

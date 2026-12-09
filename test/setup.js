@@ -120,7 +120,6 @@ try {
     return "$" + key + "$[" + args.join("|") + "]";
   };
 
-  require("../core");
   require("../src/components/Tab.ts");
   require("../src/tabs/AchTab.ts");
   require("../src/tabs/BuildingsTab.ts");

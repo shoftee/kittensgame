@@ -51,7 +51,7 @@ modernization happens on `master`. `upstream` is
 - Vendored third-party libs live in `lib/` (dojo, jQuery, mitt, lz-string…).
   Search these before adding a dependency — this repo deliberately pins almost
   everything in `lib/`.
-- Source root files: `game.js`, `core.js`
+- Source root files: `shims.js`
 - Classic gameplay modules: `js/*.js`
 - Modernized code: `src/**/*.ts(x?)`.
 - CSS: generic rules (layout, structure, anything not colour) go in
