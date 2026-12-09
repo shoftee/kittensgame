@@ -1,14 +1,11 @@
-// @ts-check
-class QueueManager {
-  /** @type {GamePage} */
-  game = null;
+export class QueueManager {
+  game: GamePage;
   alphabeticalSort = true;
-  /** @type {QueueItem[]} */
-  queueItems = [];
+  queueItems: QueueItem[] = [];
   cap = 0;
   baseCap = 3;
 
-  queueLabels = {
+  queueLabels: Record<string, string> = {
     buildings: $I("buildings.tabName"),
     tech: $I("techs.panel.label"),
     upgrades: $I("workshop.upgradePanel.label"),
@@ -24,9 +21,11 @@ class QueueManager {
     voidSpace: $I("science.voidSpace.label"),
   };
 
-  queueSourcesArr = [{ name: "buildings", label: $I("buildings.tabName") }];
+  queueSourcesArr: QueueOptions[] = [
+    { name: "buildings", label: $I("buildings.tabName") },
+  ];
 
-  queueSourcesDefault = {
+  queueSourcesDefault: Record<string, boolean> = {
     buildings: true,
     tech: false,
     upgrades: false,
@@ -42,9 +41,9 @@ class QueueManager {
     voidSpace: false,
   };
 
-  queueSources = {};
+  queueSources: Record<string, boolean> = {};
 
-  queueNonStackable = [
+  queueNonStackable: string[] = [
     "tech",
     "upgrades",
     "policies",
@@ -52,7 +51,10 @@ class QueueManager {
     "spaceMission",
   ];
 
-  controllerFactories = {
+  controllerFactories: Record<
+    string,
+    (game: GamePage) => com.nuclearunicorn.game.ui.ButtonController
+  > = {
     policies: (game) => new classes.ui.PolicyBtnController(game),
     tech: (game) => new com.nuclearunicorn.game.ui.TechButtonController(game),
     spaceMission: (game) =>
@@ -74,11 +76,11 @@ class QueueManager {
       new com.nuclearunicorn.game.ui.ZebraUpgradeButtonController(game),
   };
 
-  constructor(game) {
+  constructor(game: GamePage) {
     this.game = game;
   }
 
-  resetState() {
+  resetState(): void {
     this.cap = this.baseCap;
     this.alphabeticalSort = true;
     this.queueItems = [];
@@ -88,7 +90,7 @@ class QueueManager {
     ];
   }
 
-  setAlphabeticalSort(value) {
+  setAlphabeticalSort(value: boolean): void {
     this.alphabeticalSort = value;
   }
 
@@ -98,8 +100,7 @@ class QueueManager {
    * For now ignores per day and per year production.
    * Corruption is also ignored.
    */
-  /** @returns {[number, boolean]} */
-  getFirstItemEtaDay() {
+  getFirstItemEtaDay(): [number, boolean] {
     if (this.queueItems.length == 0) {
       return [0, false];
     }
@@ -111,7 +112,7 @@ class QueueManager {
     }
     const modelElement = this.getQueueElementModel(element);
     const fulfillment = this.game.fulfillment.computePriceFulfillment(
-      modelElement.prices,
+      (modelElement as ButtonTooltipModel).prices,
     );
     const never = fulfillment.lines.some(
       (line) => line.shortfall > 0 && (line.valOverCap || line.eta === 0),
@@ -127,7 +128,7 @@ class QueueManager {
     return [etaDays, true];
   }
 
-  updateQueueSourcesArr() {
+  updateQueueSourcesArr(): void {
     for (const i in this.queueSources) {
       if (!this.queueSources[i]) {
         continue;
@@ -146,7 +147,7 @@ class QueueManager {
     //self.queueSourcesArr;
   }
 
-  unlockQueueSource(source) {
+  unlockQueueSource(source: QueueItemType): void {
     if (this.queueSources[source] === false) {
       this.queueSources[source] = true;
       this.queueSourcesArr.push({
@@ -159,10 +160,10 @@ class QueueManager {
   /**
    * Get maximum amount of individual (not grouped) items in the queue (see #queueLength)
    */
-  calculateCap() {
+  calculateCap(): number {
     const aiCore = this.game.bld.getBuildingExt("aiCore");
     const capBeforeMultipliers =
-      aiCore.meta.on +
+      (aiCore.meta.on as number) +
       this.game.space.getBuilding("entangler").effects["hashRateLevel"] +
       this.baseCap +
       this.game.getEffect("queueCap");
@@ -180,7 +181,7 @@ class QueueManager {
    *
    * Should return a total length of 3
    * */
-  queueLength() {
+  queueLength(): number {
     let length = 0;
     this.queueItems.forEach(function (item) {
       if (item) {
@@ -191,7 +192,16 @@ class QueueManager {
     return length;
   }
 
-  addToQueue(name, type, label, event /*optional parameter*/) {
+  addToQueue(
+    name: string,
+    type: string,
+    label: string,
+    event?: {
+      shiftKey?: boolean;
+      ctrlKey?: boolean;
+      metaKey?: boolean;
+    } /*optional parameter*/,
+  ): void {
     if (!name || !type) {
       console.error(
         "queueMgr#addToQueue: unable to add item:",
@@ -246,7 +256,7 @@ class QueueManager {
 
     this.queueItems.push({
       name: name,
-      type: type,
+      type: type as QueueItemType,
       label: label,
       value: amtToQueue, //always store size of the queue group, even if it is a single item
     });
@@ -259,7 +269,7 @@ class QueueManager {
    *
    * @returns ture if element was removed and false otherwise
    */
-  remove(index, amt) {
+  remove(index: number, amt: number): boolean {
     if (index < 0 || index >= this.queueItems.length) {
       console.warn("queue#remove - invalid index", index);
       return false;
@@ -280,7 +290,7 @@ class QueueManager {
    *
    * @returns true if element was moved successfully and false otherwise
    */
-  pushBack(index) {
+  pushBack(index: number): boolean {
     if (index < 0 || index >= this.queueItems.length - 1) {
       console.warn("queue#remove - invalid index", index);
       return false;
@@ -299,7 +309,7 @@ class QueueManager {
    *
    * @returns true if element was moved successfully and false otherwise
    */
-  pushFront(index) {
+  pushFront(index: number): boolean {
     if (index < 1 || index >= this.queueItems.length) {
       console.warn("queue#remove - invalid index", index);
       return false;
@@ -323,7 +333,7 @@ class QueueManager {
    * @param {*} type: queue type (buildings, upgrades, etc.). See game.time.queue.queueSources
    * @returns {{name:string, label:string}[]}
    */
-  getQueueOptions(type) {
+  getQueueOptions(type: string): QueueOptions[] {
     if (this.alphabeticalSort) {
       return this.getQueueOptionsAlphabetical(type);
     } else {
@@ -341,7 +351,7 @@ class QueueManager {
    * @param {*} type: queue type (buildings, upgrades, etc.). See game.time.queue.queueSources
    * @returns {{name:string, label:string}[]}
    */
-  getQueueOptionsAlphabetical(type) {
+  getQueueOptionsAlphabetical(type: string): QueueOptions[] {
     return this.getQueueOptionsUnsorted(type).sort(function (a, b) {
       return a.label.localeCompare(b.label);
     });
@@ -357,8 +367,8 @@ class QueueManager {
    * @param {*} type: queue type (buildings, upgrades, etc.). See game.time.queue.queueSources
    * @returns {QueueOptions[]}
    */
-  getQueueOptionsUnsorted(type) {
-    const options = [];
+  getQueueOptionsUnsorted(type: string): QueueOptions[] {
+    const options: QueueOptions[] = [];
     switch (type) {
       case "buildings": {
         const bld = this.game.bld;
@@ -371,7 +381,10 @@ class QueueManager {
 
           options.push({
             name: building.name,
-            label: BuildingData.getLabel(building.name, building.stage),
+            label: BuildingData.getLabel(
+              building.name,
+              building.stage,
+            ) as string,
           });
         }
         return options;
@@ -425,7 +438,10 @@ class QueueManager {
           const building = chronoforgeUpgrades[i];
           if (
             building.unlocked &&
-            !(building.limitBuild && building.val >= building.limitBuild)
+            !(
+              building.limitBuild &&
+              (building.val as number) >= building.limitBuild
+            )
           ) {
             options.push({
               name: building.name,
@@ -586,7 +602,7 @@ class QueueManager {
     }
   }
 
-  dropLastItem() {
+  dropLastItem(): void {
     const item = this.queueItems[0];
     if (item.value && item.value > 1) {
       item.value -= 1;
@@ -596,22 +612,23 @@ class QueueManager {
     }
   }
 
-  getQueueElementModel(el) {
+  getQueueElementModel(el: QueueItem): ButtonTooltipModel | undefined {
     const controllerAndModel = this.getQueueElementControllerAndModel(el);
     if (controllerAndModel) {
       return controllerAndModel.model;
     }
   }
 
-  getQueueElementControllerAndModel(el) {
+  getQueueElementControllerAndModel(
+    el: QueueItem,
+  ): QueueElementControllerAndModel | null {
     const itemMetaRaw = this.game.getUnlockByName(el.name, el.type);
     if (!itemMetaRaw) {
       console.error("invalid queue item:", el);
       return null;
     }
 
-    /** @type {any} */
-    let props = {
+    let props: Record<string, unknown> = {
       id: itemMetaRaw.name,
       isInQueue: true,
     };
@@ -670,7 +687,7 @@ class QueueManager {
     return { controller, model };
   }
 
-  update() {
+  update(): void {
     this.cap = this.calculateCap();
     if (!this.queueItems.length) {
       return;
@@ -733,7 +750,7 @@ class QueueManager {
    * based on the reason WHY we can't buy it.
    * @param reason {string} containing a code passed to the callback function
    * @return {boolean} If true, the item should be removed from the queue. If false, the queue should wait until we are able to purchase the item. */
-  _isReasonToSkipItem(reason) {
+  _isReasonToSkipItem(reason: string): boolean {
     if (
       reason == "paid-for" ||
       reason == "item-is-free" ||
@@ -762,7 +779,7 @@ class QueueManager {
    *
    * @param itemName {string} The ID of whichever building was deltagraded.
    */
-  onDeltagrade(itemName) {
+  onDeltagrade(itemName: string): void {
     const buildingsManager = this.game.bld;
     this.queueItems.forEach(function (item) {
       if (!item || item.name !== itemName) {
@@ -771,8 +788,13 @@ class QueueManager {
 
       // Else, we have here a valid queue item matching the name of what was deltagraded.
       if (item.type === "buildings") {
-        const building = buildingsManager.getBuildingExt(itemName).meta;
-        item.label = BuildingData.getLabel(building.name, building.stage);
+        const building = buildingsManager.getBuildingExt(
+          itemName as BuildingName,
+        ).meta;
+        item.label = BuildingData.getLabel(
+          building.name,
+          building.stage,
+        ) as string;
       }
     });
   }

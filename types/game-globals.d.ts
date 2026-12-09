@@ -1994,34 +1994,7 @@ interface QueueElementControllerAndModel<
   model: ButtonTooltipModel<O>;
 }
 
-interface QueueManager {
-  queueLabels: Record<QueueItemType, string>;
-  queueItems: QueueItem[];
-  queueSourcesArr: QueueOptions[];
-  cap: number;
-  alphabeticalSort: boolean | undefined;
-
-  unlockQueueSource(source: QueueItemType): void;
-  remove(index: number, amount: number): boolean;
-  pushBack(index: number): void;
-  pushFront(index: number): void;
-  getQueueElementControllerAndModel(
-    item: QueueItem,
-  ): QueueElementControllerAndModel | null;
-  getQueueElementModel(item: QueueItem): QueueItemModel;
-  getQueueOptions(typeIdState: string): QueueOptions[];
-  queueLength(): number;
-  getFirstItemEtaDay(): [number, boolean];
-  /** Drops a queued build of `building` after its stage changes (js/buildings.js). */
-  onDeltagrade(building: BuildingName): void;
-  setAlphabeticalSort(value: boolean): void;
-  addToQueue(
-    name: string,
-    typeIdState: string,
-    label: string,
-    e: React.MouseEvent<Element, MouseEvent>,
-  ): void;
-}
+type QueueManager = import("../src/managers/QueueManager").QueueManager;
 
 interface TimeManager extends TabManager {
   queue: QueueManager;
@@ -2189,6 +2162,10 @@ interface GamePage {
   karmaKittens: number;
   getUnlimitedDR(karmaKittens: number, stripe: number): number;
   getInverseUnlimitedDR(value: number, stripe: number): number;
+  getUnlockByName(
+    unlockId: unknown,
+    type: string,
+  ): { name: string } | undefined;
   _getBonusZebras(): number;
 
   /** True while a read-only save preview is on screen. */
