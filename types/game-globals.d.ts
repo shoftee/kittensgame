@@ -996,6 +996,8 @@ interface ResourceConversionLog {
 }
 
 interface ReligionManager extends TabManager {
+  fastforward(daysOffset: number): void;
+  triggerOrderOfTheVoid(numberOfTicks: number): void;
   faith: number;
   faithRatio: number;
   activeHolyGenocide: number;
@@ -1595,6 +1597,7 @@ type DiplomacyUndoData =
     };
 
 interface VillageManager extends TabManager {
+  fastforward(daysOffset: number): void;
   jobNames: string[];
   /** Population trait table feeding the census trait filter. */
   traits: Trait[];
@@ -1719,6 +1722,15 @@ interface Cycle {
 }
 
 interface CalendarManager {
+  fastForward(daysOffset: number): number;
+  onNewYear(updateUI: boolean): void;
+  onNewYears(
+    updateUI: boolean,
+    years: number,
+    milleniumChangeCalculated: boolean,
+  ): void;
+  getMilleniaChanged(startYear: number, endYear: number): number;
+  calculateMilleniumProduction(milleniums: number): void;
   festivalDays: number;
   yearsPerCycle: number;
   cyclesPerEra: number;
@@ -1844,6 +1856,9 @@ interface UIManager {
 }
 
 interface ResourceManager extends TabManager {
+  updateMaxValueByName(resName: ResourceName): void;
+  fastforward(daysOffset: number): Partial<Record<ResourceName, number>>;
+  enforceLimits(limits: Partial<Record<ResourceName, number>>): void;
   getAmtDependsOnStock(
     from: { res: ResourceName; amt: number }[],
     amt: number,
@@ -1896,6 +1911,8 @@ interface ResourceManager extends TabManager {
 }
 
 interface BuildingsManager extends TabManager {
+  fastforward(daysOffset: number): void;
+  cathPollutionFastForward(ticks: number, simplified?: boolean): void;
   getEffect(effectName: string): number;
   getAutoProductionRatio(): number;
   buildingsData: Building[];
@@ -1996,29 +2013,7 @@ interface QueueElementControllerAndModel<
 
 type QueueManager = import("../src/managers/QueueManager").QueueManager;
 
-interface TimeManager extends TabManager {
-  queue: QueueManager;
-  isAccelerated: boolean;
-  heat: number;
-  flux: number;
-  /** Which shatter path to simulate (0 = direct, 1 = group cycles). */
-  testShatter: number;
-  updateQueue(): void;
-  update(): void;
-  shatter(amt: number): void;
-  shatterInGroupCycles(amt: number): void;
-  gainTemporalFlux(timestamp: number): void;
-  /** Void-space upgrade lookup; undefined when the id is unknown. */
-  getVSU(
-    id: VoidSpaceUpgradeName,
-  ): import("../src/data/row-state").RowState<VoidSpaceUpgradeMetadata>;
-  getVSU(id: string): VoidSpaceUpgradeMetadata | undefined;
-  /** Chronoforge upgrade lookup; undefined when the id is unknown. */
-  getCFU(id: ChronoforgeUpgradeName): ChronoforgeUpgradeMetadata;
-  getCFU(id: string): ChronoforgeUpgradeMetadata | undefined;
-  chronoforgeUpgrades: ChronoforgeUpgradeMetadata[];
-  voidspaceUpgrades: VoidSpaceUpgradeMetadata[];
-}
+type TimeManager = import("../src/managers/TimeManager").TimeManager;
 
 interface VillageTab {
   getVillageTitle(): string;
@@ -2111,6 +2106,9 @@ interface ResetPrestige {
 }
 
 interface GamePage {
+  pauseTimestamp: number;
+  queueTab: { update(): void } | null;
+  updateResources(): void;
   devMode: boolean;
   /** Set when a run began with no chronospheres; gates two achievements. */
   startedWithoutChronospheres: boolean;

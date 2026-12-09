@@ -182,7 +182,7 @@ try {
 
   require("../src/managers/SpaceManager.ts");
   require("../src/managers/PrestigeManager.ts");
-  require("../js/time");
+  require("../src/managers/TimeManager.ts");
   require("../src/managers/QueueManager.ts");
   require("../src/managers/StatsManager.ts");
   require("../src/managers/ChallengesManager.ts");
