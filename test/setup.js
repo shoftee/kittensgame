@@ -172,7 +172,11 @@ try {
   require("../src/managers/ResourceManager.ts");
   require("../src/managers/CalendarManager.ts");
   require("../src/managers/BuildingsManager.ts");
-  require("../js/village");
+  require("../src/village/Kitten.ts");
+  require("../src/village/Loadout.ts");
+  require("../src/village/KittenSim.ts");
+  require("../src/village/VillageMap.ts");
+  require("../src/managers/VillageManager.ts");
   require("../src/managers/ScienceManager.ts");
   require("../src/managers/WorkshopManager.ts");
   require("../src/managers/DiplomacyManager.ts");

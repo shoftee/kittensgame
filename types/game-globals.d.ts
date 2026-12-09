@@ -145,33 +145,7 @@ interface GamePopTrait {
   title: string;
 }
 
-interface GamePop {
-  name: string;
-  surname?: string;
-  age?: number;
-  trait: GamePopTrait;
-  exp: number;
-  rand(length: number): number;
-  isLeader: boolean;
-  /** Job name; null while the kitten is jobless (village.js unassigns). */
-  job: string | null;
-  /** Skill exp dict keyed by job name ({woodcutter: 100}). */
-  skills: Record<string, number>;
-  /** Promotion tier; 0 is unranked (village.js initializes rank = 0). */
-  rank: number;
-  /** Craft this engineer specialises in (workshop.js). */
-  engineerSpeciality?: CraftName | null;
-  favorite?: boolean;
-  color?: number;
-  variety?: number;
-  fakeColor?: number;
-  fakeVariety?: number;
-  /** Display stand-in while the fractured pact hides the kittens (village name span). */
-  fakeName?: string;
-  randTimer?: number;
-  combatExp?: number;
-  save(compress: boolean, jobNames: string[]): unknown;
-}
+type GamePop = import("../src/village/Kitten").Kitten;
 
 type BuildingName =
   | "field"
@@ -394,7 +368,9 @@ interface Fauna {
   maxHp: number;
   prevHp?: number;
   title: string;
-  level: string;
+  level: number;
+  exp: number;
+  efficiency?: number;
   atk: number;
   def: number;
   agi: number;
@@ -406,18 +382,34 @@ interface Fauna {
 interface Biome {
   name: BiomeName;
   title: string;
-  desc: string;
+  desc?: string;
   /** Exploration progress points; set once the biome is first explored. */
   cp?: number;
   /** Total biome levels built, 0 while none bought. */
   val?: number;
   /** Levels currently active. */
   on?: number;
+  level?: number;
   unlocked: boolean;
   /** Lore lines keyed by the level that reveals them. */
   lore?: Record<number, string>;
   /** Active fauna spawns; empty until the map tick populates them. */
   fauna?: Fauna[];
+  terrainPenalty: number;
+  biomePenalty?: number;
+  mobLevel?: number;
+  faunaPenalty?: number;
+  faunaNames?: string[];
+  rewards?: {
+    name: ResourceName;
+    value: number;
+    chance: number;
+    width: number;
+    multiplier: number;
+  }[];
+  unlocks?: Record<string, MetaSignal[]>;
+  effects?: Record<string, number>;
+  evaluateLocks?(game: GamePage): boolean;
 }
 
 /** The expedition squad readout (js/village.js Map.squad). */
@@ -449,41 +441,7 @@ type BiomeName =
   | "cath"
   | "redmoon";
 
-/** The expedition map state (js/village.js Map). */
-interface VillageMap {
-  villageLevel: number;
-  /** Last explored biome; null before the first expedition. */
-  lastBiome: BiomeName | null;
-  /** Biome under exploration; null unless an expedition is underway. */
-  currentBiome: BiomeName | null;
-  squad: Squad;
-  /** Map aggregations (js/village.js Map.maps); biome id lists. */
-  maps: {
-    name: string;
-    title: string;
-    description: string;
-    biomes: string[];
-    unlocked?: boolean;
-    /** getBiomes row cache for this aggregation (any[]: evolving inference). */
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    biomeCached?: any[];
-  }[];
-  activeMapId: string;
-  /** Supply depot level; scales the Upgrade HQ price. */
-  hqLevel: number;
-  /** Current expedition stamina. */
-  energy: number;
-  getMap(name: string): VillageMap["maps"][number] | undefined;
-  setMap(mapId: string): void;
-  getBiomes(): Biome[];
-  toLevel(biome: Biome): number;
-  getCPPerTick(biome: Biome): number;
-  getHitRate(src: Squad | Fauna, tgt: Fauna | Squad): number;
-  updateSquadStats(): void;
-  getMaxHP(): number;
-  getMaxEnergy(): number;
-  updateEffectCached(): void;
-}
+type VillageMap = import("../src/village/VillageMap").VillageMap;
 
 /** One sell offer on a race (diplomacy.js race tables). */
 interface SellOptions {
@@ -677,26 +635,7 @@ interface TradePin {
   handler: () => void;
 }
 
-interface Loadout {
-  title: string;
-  pinned: boolean;
-  lastSelected: boolean | undefined;
-  /** True for the toggleable preset loadouts. */
-  isDefault?: boolean;
-  /** Leader trait snapshot; null while the loadout stores none. */
-  leaderTrait?: GamePopTrait;
-  /** Leader's job name, saved with the loadout. */
-  leaderJob?: JobName | null;
-  /** Job snapshot rows ({name, value}) captured by saveLoadout. */
-  jobs: { name: JobName; value: number }[];
-  /** Engineer craft snapshot rows ({craft, value}); tier is set at assign time. */
-  engineerJobs: { craft: CraftName; value: number; tier?: number }[];
-  setLoadout(setLeader?: boolean): void;
-  saveLoadout(setDefault?: boolean): void;
-  renameLoadout(): void;
-  getLoadoutJobsSum(): number;
-  getLoadoutEngineerJobsSum(): number;
-}
+type Loadout = import("../src/village/Loadout").Loadout;
 
 interface CraftRecipe {
   name: CraftName;
@@ -1489,122 +1428,11 @@ type DiplomacyUndoData =
       resGained: ResourceAmounts;
     };
 
-interface VillageManager extends TabManager {
-  fastforward(daysOffset: number): void;
-  jobNames: string[];
-  /** Population trait table feeding the census trait filter. */
-  traits: Trait[];
-  getCombatExpProgress(combatExp: number): { current: number; total: number };
-  getCombatLevel(combatExp: number): number;
-  getKittens(): number;
-  /** Kittens that can work (housing minus overpopulation). */
-  getDiligentKittens(): number;
-  updateResourceProduction(): void;
-  resetState(): void;
-  updateHappines(): void;
-  update(): void;
-  getResProduction(): Record<string, number>;
-  getResConsumption(): Record<string, number>;
-  /** KittenSim instance (js/village.js); owns the kitten array. */
-  sim: KittenSim;
-  maxKittens: number;
-  calculateKittensPerTick(): number;
-  getFreeKittens(): number;
-  getFreeEngineers(): number;
-  getWorkerKittens(jobName: string): number;
-  /** Max kittens employable in the job (factory caps, etc). */
-  getJobLimit(jobName: string): number;
-  /** False while `amt` kittens exceed the free pool. */
-  hasFreeKittens(amt?: number): boolean;
-  assignJob(
-    job: Job | { name: string },
-    amt?: number,
-    optimize?: boolean,
-  ): void;
-  unassignJob(kitten: GamePop): void;
-  clearJobs(hard: boolean): void;
-  /** Leader-driven job redistribution (Manage Jobs button). */
-  optimizeJobs(): void;
-  promoteKittens(): void;
-  promoteKittensRepeatedly(): void;
-  /** Leader trait/rank gates for the Manage/promote buttons. */
-  canHaveLeaderOrPromote(): boolean;
-  getRankExp(rank: number): number;
-  getLeaderBonus(rank: number): number;
-  /** [floor, ceiling] exp bracket around a skill's current exp. */
-  getSkillExpRange(exp: number): [number, number];
-  getValueModifierPerSkill(
-    exp: number,
-    masterSkillMultiplier: number,
-    skillMultiplier: number,
-  ): number;
-  /** Leader bonus for `trait` (a Trait name); computed from the live leader, ignoring defaultObject. */
-  getEffectLeader(trait: string, defaultObject?: number): number;
-  getEffectLeader<T>(trait: string, defaultObject: T): T;
-  huntAll(event?: Event): void;
-  huntFifth(): void;
-  huntHalf(): void;
-  getMaxHuntAmt(): number;
-  gainHuntRes(squads: number): void;
-  sendHunters(): void;
-  holdFestival(amt: number): void;
-  makeLeader(kitten: GamePop | null): void;
-  getHappinessFromKarma(): number;
-  getUnhappiness(): number;
-  getEnvironmentEffect(): number;
-  getOverpopulation(): number;
-  happiness: number;
-  map: VillageMap;
-  /** Metadata lookup; undefined when the id is unknown (getMeta falls through). */
-  getBiome(biomeId: BiomeName): Biome;
-  getBiome(biomeId: string): Biome | undefined;
-  /** Null when the village has no leader (village.js keeps leader: null). */
-  leader: GamePop | null;
-  /** Metadata lookup; undefined when the job name is unknown. */
-  getJob(jobName: JobName): Job;
-  getJob(jobName: string): Job | undefined;
-  loadoutController: LoadoutController;
-  jobs: Job[];
-}
+type VillageManager = import("../src/managers/VillageManager").VillageManager;
 
-/** The village loadout list holder (js/village.js LoadoutController). */
-interface LoadoutController {
-  loadouts: Loadout[];
-  /** Preset rows toggled into loadouts; partial Loadout data blobs. */
-  defaultLoadouts: Partial<Loadout>[];
-  toggleDefaultLoadouts(): void;
-}
+type LoadoutController = import("../src/village/Loadout").LoadoutController;
 
-/**
- * The kitten simulation on VillageManager (js/village.js KittenSim). The
- * index signature is deliberate: kitten logic reads many ad-hoc fields.
- */
-interface KittenSim {
-  kittens: GamePop[];
-  maxKittens: number;
-  nextKittenProgress: number;
-  sortKittensByExp(): void;
-  sortKittensByFavorite(): void;
-  sortKittensByColor(): void;
-  sortKittensByVariety(): void;
-  /** Promotes the kitten one rank (or to `rank`), spending gold. */
-  promote(kitten: GamePop, rank?: number): void;
-  /** True when the kitten has the exp and the village has the gold. */
-  canPromote(kitten: GamePop): boolean;
-  /** Skills as [{name, val}] sorted by exp, descending. */
-  getSkillsSorted(
-    skills: Record<string, number>,
-  ): { name: string; val: number }[];
-  getSkillsSortedWithJob(
-    skills: Record<string, number>,
-    job: string,
-  ): { name: string; val: number }[];
-  removeJob(jobName: string, amt: number): void;
-  assignCraftJob(craft: CraftRecipe): boolean;
-  unassignCraftJob(craft: CraftRecipe): void;
-  clearCraftJobs(): void;
-  [key: string]: unknown;
-}
+type KittenSim = import("../src/village/KittenSim").KittenSim;
 
 interface Cycle {
   name: string;
@@ -1992,6 +1820,8 @@ interface GamePage {
   village: VillageManager;
   calendar: CalendarManager;
   timeAccelerationRatio(): number;
+  ticks: number;
+  kongregate?: { stats: { submit(name: string, value: number): void } };
   calcResourcePerTick(resName: ResourceName): number;
   _getKarmaKittens(kittens: number): number;
   tabs: TabView[];
