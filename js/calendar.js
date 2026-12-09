@@ -1029,7 +1029,7 @@ class Calendar {
         1.4427062504448777e-10,
         this.game.math.log1p(-1 / 40000),
         this.game.math.log1p(1 / 40000),
-        function () {
+        () => {
           const y = Math.random();
           return y < 0.3
             ? this.game.math.log1p((y - 0.3) / (0.3 * 40000))
