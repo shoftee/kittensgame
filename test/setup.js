@@ -171,7 +171,7 @@ try {
 
   require("../src/managers/ResourceManager.ts");
   require("../js/calendar");
-  require("../js/buildings");
+  require("../src/managers/BuildingsManager.ts");
   require("../js/village");
   require("../js/science");
   require("../src/managers/WorkshopManager.ts");

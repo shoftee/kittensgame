@@ -1,26 +1,31 @@
-// @ts-check
+import { TabManager } from "./TabManager";
+import type { RowState } from "../data/row-state";
+
+type MetaRecord = Building & Record<string, unknown>;
+type StageRecord = BuildingStage & Record<string, unknown>;
+
 /**
  * Metadata wrapper, move to the core?
  **/
-class Metadata {
-  meta = null;
+export class Metadata {
+  meta: MetaRecord;
 
-  constructor(meta) {
+  constructor(meta: Building) {
     if (!meta) {
       throw "Building metadata must be provided for classes.Building instance";
     }
-    this.meta = meta;
+    this.meta = meta as MetaRecord;
   }
 
-  getMeta() {
+  getMeta(): Building {
     return this.meta;
   }
 
-  get(attr) {
+  get(attr: string): unknown {
     return this.meta[attr];
   }
 
-  set(attr, val) {
+  set(attr: string, val: unknown): void {
     this.meta[attr] = val;
   }
 }
@@ -31,12 +36,12 @@ registerClass("classes.Metadata", Metadata);
  * On a second thought, using meta wrappers/adapters does not seems like a such good idea.
  * We probably should have an model class governed by a metadata, not an adapter
  */
-class BuildingMeta extends classes.Metadata {
-  _metaCache = null;
-  _metaCacheStage = null;
+export class BuildingMeta extends Metadata {
+  _metaCache: MetaRecord | null = null;
+  _metaCacheStage: number | null | undefined = null;
 
   // We need to avoid to use the function since it is slow, use get method intead which should be faster
-  getMeta() {
+  getMeta(): Building {
     const bld = this.meta;
     if (bld.stage !== this._metaCacheStage) {
       // invalidate cache if the stage has changed
@@ -48,12 +53,12 @@ class BuildingMeta extends classes.Metadata {
 
     if (bld.stages) {
       // some specific hack for stagable buildings
-      if (bld.stage >= bld.stages.length) {
+      if ((bld.stage as number) >= bld.stages.length) {
         bld.stage = bld.stages.length - 1;
       }
-      const currentStage = bld.stages[bld.stage || 0];
+      const currentStage = bld.stages[bld.stage || 0] as StageRecord;
 
-      const copy = {};
+      const copy: Record<string, unknown> = {};
       for (const attr in bld) {
         if (Object.prototype.hasOwnProperty.call(bld, attr)) {
           copy[attr] = bld[attr];
@@ -66,7 +71,7 @@ class BuildingMeta extends classes.Metadata {
         }
       }
 
-      this._metaCache = copy;
+      this._metaCache = copy as MetaRecord;
       this._metaCacheStage = bld.stage;
     } else {
       this._metaCache = bld;
@@ -78,7 +83,7 @@ class BuildingMeta extends classes.Metadata {
   /**
    * Strongly encourage to use this function for faster access
    */
-  get(attr) {
+  get(attr: string): unknown {
     const bld = this.meta;
     if (bld.stage !== this._metaCacheStage) {
       // invalidate cache if the stage has changed
@@ -90,10 +95,10 @@ class BuildingMeta extends classes.Metadata {
 
     if (bld.stages) {
       // some specific hack for stagable buildings
-      if (bld.stage >= bld.stages.length) {
+      if ((bld.stage as number) >= bld.stages.length) {
         bld.stage = bld.stages.length - 1;
       }
-      const currentStage = bld.stages[bld.stage || 0];
+      const currentStage = bld.stages[bld.stage || 0] as StageRecord;
       if (!Object.prototype.hasOwnProperty.call(currentStage, attr)) {
         return bld[attr];
       } else {
@@ -103,10 +108,10 @@ class BuildingMeta extends classes.Metadata {
     return bld[attr];
   }
 
-  set(attr, value) {
+  set(attr: string, value: unknown): void {
     const bld = this.meta;
     if (bld.stages) {
-      const stage = bld.stages[bld.stage || 0];
+      const stage = bld.stages[bld.stage || 0] as StageRecord;
 
       // try to set stage attribute if defined in metadata
       if (stage[attr] != undefined) {
@@ -127,7 +132,7 @@ class BuildingMeta extends classes.Metadata {
 
 registerClass("classes.BuildingMeta", BuildingMeta);
 
-const policySensitiveBuildings = {
+const policySensitiveBuildings: Record<string, BuildingName[]> = {
   monarchy: ["factory"],
   fullIndustrialization: ["factory"],
   transkittenism: ["library"],
@@ -142,7 +147,7 @@ const policySensitiveBuildings = {
   frugality: ["mint"],
 };
 
-const buildingSensitiveBuildings = {
+const buildingSensitiveBuildings: Record<string, BuildingName[]> = {
   aqueduct: ["magneto"],
   library: ["biolab", "observatory"],
   observatory: ["library"],
@@ -158,7 +163,7 @@ const buildingSensitiveBuildings = {
   stasisPod: ["zebraOutpost"],
 };
 
-const religionUpgradeSensitiveBuildings = {
+const religionUpgradeSensitiveBuildings: Record<string, BuildingName[]> = {
   scholasticism: ["temple", "ziggurat"],
   goldenSpire: ["temple", "ziggurat"],
   sunAltar: ["temple", "ziggurat"],
@@ -168,16 +173,24 @@ const religionUpgradeSensitiveBuildings = {
   frescoes: ["chapel"],
 };
 
-const zigguratUpgradeSensitiveBuildings = {
+const zigguratUpgradeSensitiveBuildings: Record<string, BuildingName[]> = {
   unicornGraveyard: ["ziggurat"],
 };
 
-const spaceBuildingSensitiveBuildings = {
+const spaceBuildingSensitiveBuildings: Record<string, BuildingName[]> = {
   sattelite: ["observatory"],
 };
 
-class BuildingsManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
+export class BuildingsManager extends TabManager {
+  metaCache: Record<string, BuildingMeta>;
+  groupBuildings: boolean;
+  twoRows: boolean;
+  cathPollution: number;
+  cathPollutionPerTick: number;
+  buildingsData: RowState<Building>[];
+  pollutionEffects: Record<string, number>;
+
+  constructor(game: GamePage) {
     super();
 
     this.game = game;
@@ -263,7 +276,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
      *
      */
 
-    this.buildingsData = BuildingData.createBuildings();
+    this.buildingsData = BuildingData.createBuildings() as RowState<Building>[];
 
     this.effectsBase = {
       catnipMax: 5000,
@@ -294,14 +307,14 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     };
 
     this.registerMeta(false, this.buildingsData, {
-      getEffect: function (bld, effectName) {
+      getEffect: function (bld: RowState<Building>, effectName: string) {
         let effect = 0;
         //var bldMeta = self.getBuildingExt(bld.name);
         //var effectValue = bldMeta.get("effects")[effectName];
         let effectValue;
         if (bld.stages) {
           //some specific hack for stagable buildings
-          if (bld.stage >= bld.stages.length) {
+          if ((bld.stage as number) >= bld.stages.length) {
             bld.stage = bld.stages.length - 1;
           }
           const currentStage = bld.stages[bld.stage || 0];
@@ -328,7 +341,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         } else {
           effect = effectValue * bld.on;
           if (bld.name == "magneto" && effectName == "magnetoRatio") {
-            effect += effectValue * bld.getPhantomMagnetos(bld, game);
+            effect += effectValue * (bld.getPhantomMagnetos?.(bld, game) ?? 0);
           }
         }
 
@@ -347,7 +360,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.setEffectsCachedExisting();
   }
 
-  onPolicyResearched(name) {
+  onPolicyResearched(name: string): void {
     const buildings = policySensitiveBuildings[name];
     if (!buildings) {
       return;
@@ -355,14 +368,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const bldName of buildings) {
       const bld = this.get(bldName);
-      if (bld.calculateEffects) {
-        bld.calculateEffects(bld, this.game);
-      }
+      bld.calculateEffects?.(bld, this.game);
     }
     this.game.updateCaches();
   }
 
-  onBuildingChanged(name) {
+  onBuildingChanged(name: string): void {
     const buildings = buildingSensitiveBuildings[name];
     if (!buildings) {
       return;
@@ -370,14 +381,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const bldName of buildings) {
       const bld = this.get(bldName);
-      if (bld.calculateEffects) {
-        bld.calculateEffects(bld, this.game);
-      }
+      bld.calculateEffects?.(bld, this.game);
     }
     this.game.updateCaches();
   }
 
-  onReligionUpgradeChanged(name) {
+  onReligionUpgradeChanged(name: string): void {
     const buildings = religionUpgradeSensitiveBuildings[name];
     if (!buildings) {
       return;
@@ -385,14 +394,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const bldName of buildings) {
       const bld = this.get(bldName);
-      if (bld.calculateEffects) {
-        bld.calculateEffects(bld, this.game);
-      }
+      bld.calculateEffects?.(bld, this.game);
     }
     this.game.updateCaches();
   }
 
-  onZigguratUpgradeChanged(name) {
+  onZigguratUpgradeChanged(name: string): void {
     const buildings = zigguratUpgradeSensitiveBuildings[name];
     if (!buildings) {
       return;
@@ -400,14 +407,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const bldName of buildings) {
       const bld = this.get(bldName);
-      if (bld.calculateEffects) {
-        bld.calculateEffects(bld, this.game);
-      }
+      bld.calculateEffects?.(bld, this.game);
     }
     this.game.updateCaches();
   }
 
-  onSpaceBuildingChanged(name) {
+  onSpaceBuildingChanged(name: string): void {
     const buildings = spaceBuildingSensitiveBuildings[name];
     if (!buildings) {
       return;
@@ -415,14 +420,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const bldName of buildings) {
       const bld = this.get(bldName);
-      if (bld.calculateEffects) {
-        bld.calculateEffects(bld, this.game);
-      }
+      bld.calculateEffects?.(bld, this.game);
     }
     this.game.updateCaches();
   }
 
-  setEffectsCachedExisting() {
+  setEffectsCachedExisting(): void {
     super.setEffectsCachedExisting();
     //register effect names on building stages
     for (let i = 0; i < this.buildingsData.length; i++) {
@@ -438,7 +441,10 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
 
   //deprecated, use getBuildingExt
-  get(name) {
+  get(name: StagedBuildingName): RowState<StagedBuilding>;
+  get(name: BuildingName): RowState<Building>;
+  get(name: string): Building | undefined;
+  get(name: string): Building | undefined {
     for (let i = 0; i < this.buildingsData.length; i++) {
       const bld = this.buildingsData[i];
       if (bld.name == name) {
@@ -451,7 +457,14 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   /**
    * Returns a class wrapper around the building metadata
    */
-  getBuildingExt(name) {
+  getBuildingExt(
+    name: StagedBuildingName,
+  ): BuildingExt & { meta: RowState<StagedBuilding> };
+  getBuildingExt(
+    name: BuildingName,
+  ): BuildingExt & { meta: RowState<Building> };
+  getBuildingExt(name: string): BuildingExt | undefined;
+  getBuildingExt(name: string): BuildingExt | undefined {
     let bldExt = this.metaCache[name];
     if (bldExt) {
       return bldExt;
@@ -459,14 +472,14 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     for (let i = 0; i < this.buildingsData.length; i++) {
       const bld = this.buildingsData[i];
       if (bld.name == name) {
-        bldExt = new classes.BuildingMeta(bld);
+        bldExt = new BuildingMeta(bld);
         this.metaCache[name] = bldExt;
         return bldExt;
       }
     }
   }
 
-  getAutoProductionRatio() {
+  getAutoProductionRatio(): number {
     let autoProdRatio = 1;
 
     //	Solar Revolution
@@ -495,12 +508,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
    * Since there are now dynamic effects affecting price ratio, it should be calculated there
    * All direct calls to bld.price ratio should be considered deprecated
    */
-  getPriceRatio(bldName) {
+  getPriceRatio(bldName: BuildingName): number {
     const accessor = this.getBuildingExt(bldName);
     return this.getPriceRatioWithAccessor(accessor);
   }
 
-  getPriceRatioWithAccessor(accessor) {
+  getPriceRatioWithAccessor(accessor: BuildingExt): number {
     const ratio = accessor.get("priceRatio");
     const ratioBase = ratio - 1;
 
@@ -517,19 +530,22 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
    * For fucks sake, finally we have a non-concrete dynamic price calculation algorithm
    * It only took a couple of months. TODO: potential performance impact?
    */
-  getPrices(bldName, additionalBought) {
+  getPrices(bldName: BuildingName, additionalBought?: number): ResourcePrice[] {
     const accessor = this.getBuildingExt(bldName);
     return this.getPricesWithAccessor(accessor, additionalBought);
   }
 
-  getPricesWithAccessor(accessor, additionalBought) {
+  getPricesWithAccessor(
+    accessor: BuildingExt,
+    additionalBought?: number,
+  ): ResourcePrice[] {
     additionalBought = additionalBought || 0;
-    let bldPrices = accessor.get("prices");
-    const bldName = accessor.get("name");
-    const bldVal = accessor.get("val");
+    let bldPrices: ResourcePrice[] = accessor.get("prices");
+    const bldName: BuildingName = accessor.get("name");
+    const bldVal: number = accessor.get("val");
     const ratio = this.getPriceRatioWithAccessor(accessor);
 
-    let prices = [];
+    let prices: ResourcePrice[] = [];
 
     const pricesDiscount = this.game.getLimitedDR(
       this.game.getEffect(bldName + "CostReduction"),
@@ -582,7 +598,10 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
           priceModifier *
           resPriceModifier;
         if (bldPrices[i].multPriceRatio) {
-          cost *= Math.pow(bldPrices[i].multPriceRatio, bldVal + fakeBought);
+          cost *= Math.pow(
+            bldPrices[i].multPriceRatio as number,
+            bldVal + fakeBought,
+          );
         }
         prices.push({
           val: cost,
@@ -673,13 +692,13 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
 
   applyUnicornTearsPrices(
-    accessor,
-    bldName,
-    bldVal,
-    priceModifier,
-    bldPrices,
-    prices,
-  ) {
+    accessor: BuildingExt,
+    bldName: string,
+    bldVal: number,
+    priceModifier: number,
+    bldPrices: ResourcePrice[],
+    prices: ResourcePrice[],
+  ): ResourcePrice[] {
     //In the Unicorn Tears Challenge, we give each Bonfire building a price of unicorns, unicorn tears, or alicorns.
     if (
       bldName == "warehouse" &&
@@ -734,7 +753,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     return prices;
   }
 
-  calculatePollutionEffects() {
+  calculatePollutionEffects(): void {
     const POL_LBASE = this.getPollutionLevelBase();
 
     const pollutionLevel = this.getPollutionLevel();
@@ -806,7 +825,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  update() {
+  update(): void {
     let rerender = false;
     for (let i = 0; i < this.buildingsData.length; i++) {
       const bld = this.buildingsData[i];
@@ -840,7 +859,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  getEffect(effectName) {
+  getEffect(effectName: string): number {
     let effect = 0;
     for (let i = 0; i < this.meta.length; i++) {
       const effectMeta = this.getMetaEffect(effectName, this.meta[i]);
@@ -849,19 +868,20 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     return effect;
   }
 
-  isUnlocked(building) {
+  isUnlocked(building: Building): boolean {
     if (!this.isUnlockable(building)) {
       return false;
     }
 
     let isUnlocked = true;
 
-    const bld = new classes.BuildingMeta(building).getMeta();
+    const bld = new BuildingMeta(building).getMeta();
     const unlockRatio = bld.unlockRatio;
 
-    if (bld.prices.length && typeof unlockRatio == "number") {
-      for (let i = 0; i < bld.prices.length; i++) {
-        const price = bld.prices[i];
+    const prices = bld.prices as ResourcePrice[];
+    if (prices.length && typeof unlockRatio == "number") {
+      for (let i = 0; i < prices.length; i++) {
+        const price = prices[i];
         const res = this.game.resPool.get(price.name);
 
         if (res.value < price.val * unlockRatio) {
@@ -875,11 +895,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     return isUnlocked;
   }
 
-  isUnlockable(building) {
-    return building.defaultUnlockable || building.unlockable;
+  isUnlockable(building: Building): boolean {
+    return Boolean(building.defaultUnlockable || building.unlockable);
   }
 
-  save(saveData) {
+  save(saveData: SaveData): void {
     saveData.buildings = this.filterMetadata(
       this.buildingsData,
       [
@@ -913,7 +933,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     saveData.cathPollution = this.cathPollution;
   }
 
-  load(saveData) {
+  load(saveData: SaveData): void {
     this.groupBuildings = saveData.bldData
       ? saveData.bldData.groupBuildings
       : false;
@@ -923,7 +943,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.calculatePollutionEffects();
   }
 
-  resetState() {
+  resetState(): void {
     for (let i = 0; i < this.buildingsData.length; i++) {
       const bld = this.buildingsData[i];
 
@@ -950,7 +970,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
 
   //pollution functions:
-  getCleanEnergy() {
+  getCleanEnergy(): number {
     const solarFarm = this.getBuildingExt("pasture").meta;
     const hydroPlant = this.getBuildingExt("aqueduct").meta;
     const reactor = this.getBuildingExt("reactor").meta;
@@ -969,7 +989,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     return cleanEnergyProduced;
   }
 
-  getPollutingEnergy() {
+  getPollutingEnergy(): number {
     const magneto = this.getBuildingExt("magneto").meta;
     const steamworks = this.getBuildingExt("steamworks").meta;
     const polutinEnergy =
@@ -978,7 +998,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     return polutinEnergy;
   }
 
-  getCleanEnergyProdRatio() {
+  getCleanEnergyProdRatio(): number {
     if (!(this.getCleanEnergy() + this.getPollutingEnergy())) {
       return 0;
     }
@@ -988,15 +1008,15 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     );
   }
 
-  getPollutionRatio() {
+  getPollutionRatio(): number {
     return 1 - this.getCleanEnergyProdRatio() / 2;
   }
 
-  getPollutionLevelBase() {
+  getPollutionLevelBase(): number {
     return 10000000;
   }
 
-  getPollutionLevel(cathPollution) {
+  getPollutionLevel(cathPollution?: number): number {
     if (cathPollution == undefined) {
       cathPollution = this.cathPollution;
     }
@@ -1011,7 +1031,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     );
   }
 
-  getDetailedPollutionInfo() {
+  getDetailedPollutionInfo(): string {
     let html = "";
 
     const currentCathPollution = this.game.bld.cathPollution;
@@ -1072,7 +1092,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
   }
 
   //============ dev =============
-  devAddStorage() {
+  devAddStorage(): void {
     this.get("warehouse").val += 10;
     this.get("warehouse").on += 10;
     this.get("barn").val += 10;
@@ -1081,11 +1101,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     this.get("harbor").on += 10;
   }
 
-  gatherCatnip() {
+  gatherCatnip(): void {
     this.game.resPool.get("catnip").value++;
   }
 
-  refineCatnip() {
+  refineCatnip(): void {
     const craftRatio = this.game.getResCraftRatio("wood");
     const actualAmtGained = this.game.resPool.addResEvent(
       "wood",
@@ -1110,7 +1130,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     );
   }
 
-  getUndissipatedPollutionPerTick() {
+  getUndissipatedPollutionPerTick(): number {
     return (
       this.game.getEffect("cathPollutionPerTickProd") *
         this.getPollutionRatio() *
@@ -1119,7 +1139,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     );
   }
 
-  cacheCathPollutionPerTick() {
+  cacheCathPollutionPerTick(): void {
     //Avoid NaN errors if cathPollution is infinite by setting dissipation to 0
     const dissipation = isFinite(this.cathPollution)
       ? this.cathPollution * this.pollutionEffects["pollutionDissipationRatio"]
@@ -1128,7 +1148,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       this.getUndissipatedPollutionPerTick() - dissipation;
   }
 
-  getEquilibriumPollution() {
+  getEquilibriumPollution(): number {
     //returns pollution value at which pollutionDissipationRatio will make pollutionPerTick equal to 0, or -1 if such value doesn't exits
     if (this.pollutionEffects["pollutionDissipationRatio"]) {
       return (
@@ -1147,14 +1167,14 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  setEquilibriumPollution() {
+  setEquilibriumPollution(): void {
     const equilibriumPollution = this.getEquilibriumPollution();
     if (equilibriumPollution != -1) {
       this.cathPollution = equilibriumPollution;
     }
   }
 
-  cathPollutionFastForward(ticks, simplified) {
+  cathPollutionFastForward(ticks: number, simplified?: boolean): void {
     if (simplified || !this.pollutionEffects["pollutionDissipationRatio"]) {
       this.cathPollution += this.cathPollutionPerTick * ticks;
     } else {
@@ -1173,7 +1193,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  gflopsFastForward(ticks) {
+  gflopsFastForward(ticks: number): void {
     const game = this.game;
     const aiCore = this.get("aiCore");
     const gflopsProduced =
@@ -1181,7 +1201,7 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     game.resPool.get("gflops").value += gflopsProduced;
   }
 
-  fastforward(daysOffset) {
+  fastforward(daysOffset: number): void {
     const game = this.game;
 
     this.cacheCathPollutionPerTick();
@@ -1225,7 +1245,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       (this.game.workshop.get("advancedAutomation").researched ? 2 : 1);
     const numberOfAutomations = Math.floor(daysOffset / automationDelay);
 
-    function newCrafter(consumedResource, craftedResourceName, isAllowed) {
+    function newCrafter(
+      consumedResource: GameResource,
+      craftedResourceName: CraftName,
+      isAllowed: boolean | undefined,
+    ) {
       let consumableQuantity = consumedResource.value;
       const consumableQuantityThreshold =
         consumedResource.maxValue * (1 - baseAutomationRate);
@@ -1286,12 +1310,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
     beamCrafter.craft();
   }
 
-  undo(data) {
+  undo(data: { action: string; metaId: BuildingName; val: number }): void {
     const metaId = data.metaId,
       amt = data.val;
 
     const bldMetaRaw = this.get(metaId);
-    let bld = new classes.BuildingMeta(bldMetaRaw).getMeta();
+    let bld = new BuildingMeta(bldMetaRaw).getMeta();
 
     //This is probably the most up-to-date and problemless way to manage building models due to the layers and layers
     //and layes	of legacy abstractions. I am not happy with it, but c'est la vie.
@@ -1299,16 +1323,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       const props = {
         key: bld.name,
         building: bld.name,
+        controller:
+          typeof bld.stages == "object"
+            ? new classes.ui.btn.StagingBldBtnController(this.game)
+            : new classes.ui.btn.BuildingBtnModernController(this.game),
       };
-      if (typeof bld.stages == "object") {
-        props.controller = new classes.ui.btn.StagingBldBtnController(
-          this.game,
-        );
-      } else {
-        props.controller = new classes.ui.btn.BuildingBtnModernController(
-          this.game,
-        );
-      }
       const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
 
@@ -1325,17 +1344,12 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
         //We need these props for later when we get the model.
         key: bld.name,
         building: bld.name,
-      };
-      if (typeof bld.stages == "object") {
         //Be sure to get the proper type of controller for the building we're working with
-        props.controller = new classes.ui.btn.StagingBldBtnController(
-          this.game,
-        );
-      } else {
-        props.controller = new classes.ui.btn.BuildingBtnModernController(
-          this.game,
-        );
-      }
+        controller:
+          typeof bld.stages == "object"
+            ? new classes.ui.btn.StagingBldBtnController(this.game)
+            : new classes.ui.btn.BuildingBtnModernController(this.game),
+      };
       const model = props.controller.fetchModel(props); //We need the model to actually change the data of the building
 
       //The meat of the function: un-sell the buildings.
@@ -1347,11 +1361,11 @@ class BuildingsManager extends com.nuclearunicorn.core.TabManager {
       this.game.render();
     } else if (data.action == "deltagrade") {
       //Generic term for upgrading/downgrading
-      bldMetaRaw.stage = Math.max(0, bldMetaRaw.stage - amt);
+      bldMetaRaw.stage = Math.max(0, (bldMetaRaw.stage as number) - amt);
       this.game.time.queue.onDeltagrade(bld.name);
 
       //Update because it changed when we changed stages
-      bld = new classes.BuildingMeta(bldMetaRaw).getMeta();
+      bld = new BuildingMeta(bldMetaRaw).getMeta();
     }
 
     this.game.upgrade({ buildings: [bld.name] });

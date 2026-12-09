@@ -1819,39 +1819,8 @@ interface UIManager {
 type ResourceManager =
   import("../src/managers/ResourceManager").ResourceManager;
 
-interface BuildingsManager extends TabManager {
-  fastforward(daysOffset: number): void;
-  cathPollutionFastForward(ticks: number, simplified?: boolean): void;
-  getEffect(effectName: string): number;
-  getAutoProductionRatio(): number;
-  buildingsData: Building[];
-  cathPollution: number;
-  pollutionEffects: Record<string, number>;
-  effectsBase: Record<string, number>;
-  getPollutionLevelBase(): number;
-  getEquilibriumPollution(): number;
-  getPollutionLevel(basePolution?: number): number;
-  cathPollutionPerTick: number;
-  get(name: StagedBuildingName): StagedBuilding;
-  get(name: BuildingName): Building;
-  get(name: string): Building | undefined;
-  getBuildingExt(name: StagedBuildingName): BuildingExt & {
-    meta: StagedBuilding;
-  };
-  getBuildingExt(name: BuildingName): BuildingExt;
-  getBuildingExt(name: string): BuildingExt | undefined;
-  getPrices(bldName: string, additionalBought?: number): ResourcePrice[];
-  getPricesWithAccessor(
-    accessor: BuildingExt,
-    additionalBought?: number,
-  ): ResourcePrice[];
-  update(): void;
-  cacheCathPollutionPerTick(): void;
-  /** Degrades catnip into wood. */
-  refineCatnip(): void;
-  gatherCatnip(): void;
-  getDetailedPollutionInfo(): string;
-}
+type BuildingsManager =
+  import("../src/managers/BuildingsManager").BuildingsManager;
 
 /** One entry of the building-group listing: a filter tab or a BuildingData group. */
 interface BuildingGroup {
@@ -2172,7 +2141,7 @@ interface GamePage {
     precision?: number,
     precisionFixed?: boolean,
   ): string;
-  toDisplaySeconds(seconds: number): string;
+  toDisplaySeconds(seconds: number | string): string;
   toDisplayDays(daysRaw: number): string;
   /** True during the December gift season (game.js holiday check). */
   isEldermass(): boolean;
