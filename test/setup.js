@@ -200,7 +200,7 @@ try {
   require("../src/game/Server.ts");
   require("../src/game/EffectsManager.ts");
   require("../game");
-  require("../js/ui");
+  require("../src/game/DesktopUI.ts");
 
   jest.spyOn(global.console, "log").mockImplementation(() => jest.fn());
   jest.spyOn(global.console, "trace").mockImplementation(() => jest.fn());

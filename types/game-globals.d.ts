@@ -1468,13 +1468,14 @@ type TooltipPayload = string | React.ReactNode;
 interface ConsoleMessage {
   text: string;
   type?: string;
-  tag?: string;
+  tag?: string | null;
   noBullet?: boolean;
   id: string;
   hasCalendarTech: boolean;
   year: string | null;
   seasonTitle: string | null;
   seasonTitleShorten: string | null;
+  span?: HTMLElement;
 }
 
 interface UIManager {
@@ -1552,16 +1553,7 @@ interface BuildingGroup {
  * `@this {XxxTab}` where the checker cannot infer it (jsconfig runs without
  * noImplicitThis).
  */
-interface TabView {
-  game: GamePage;
-  tabId: string | null;
-  tabName: string | null;
-  domNode: HTMLElement | null;
-  visible: boolean;
-  render(tabContainer: HTMLElement): void;
-  update(): void;
-  updateTab(): void;
-}
+type TabView = import("../src/components/Tab").Tab;
 
 type SpaceManager = import("../src/managers/SpaceManager").SpaceManager;
 
@@ -1825,7 +1817,12 @@ interface GamePage {
   calcResourcePerTick(resName: ResourceName): number;
   _getKarmaKittens(kittens: number): number;
   tabs: TabView[];
+  settingsTab: TabView;
   ui: UIManager;
+  undoChange: import("../src/game/UndoChange").UndoChange | null;
+  selectedBuildingDomNode: HTMLElement | null;
+  unlockedSchemes: string[];
+  updateOptionsUI(): void;
   resPool: ResourceManager;
   bld: BuildingsManager;
   space: SpaceManager;

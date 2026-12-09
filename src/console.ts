@@ -140,7 +140,7 @@ export class Console {
   msg(
     message: string,
     type?: string,
-    tag?: string,
+    tag?: string | null,
     noBullet?: boolean,
   ): ConsoleMessage | undefined {
     if (tag && this.filters[tag]) {

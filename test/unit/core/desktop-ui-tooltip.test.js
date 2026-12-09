@@ -4,25 +4,16 @@
 // tooltipOwnerDomNode).
 import { act } from "react";
 import { classes } from "@/test/helpers/namespaces";
-import { installDojoStubs } from "@/test/helpers/dojo";
-
-let restoreDojo;
-
-beforeEach(() => {
-  restoreDojo = installDojoStubs("style", "connect");
-});
-
 function tooltipHarness() {
-  // The wiring looks the #game and #tooltip nodes up through dojo.byId,
-  // which the base mock returns undefined for; provide real nodes so the
-  // offsets and styles run against jsdom. The shared node starts hidden,
-  // matching the boot's $("#tooltip").hide().
+  // The wiring looks the #game and #tooltip nodes up by id; the shared node
+  // starts hidden, matching the boot's $("#tooltip").hide().
   const tooltipNode = document.createElement("div");
+  tooltipNode.id = "tooltip";
   tooltipNode.style.display = "none";
   document.body.appendChild(tooltipNode);
   const gameNode = document.createElement("div");
+  gameNode.id = "game";
   document.body.appendChild(gameNode);
-  dojo.byId = (id) => (id === "game" ? gameNode : tooltipNode);
 
   const ui = new classes.ui.DesktopUI("game");
   const container = document.createElement("div");
@@ -32,7 +23,6 @@ function tooltipHarness() {
 }
 
 afterEach(() => {
-  restoreDojo();
   document.body.innerHTML = "";
   jest.restoreAllMocks();
 });

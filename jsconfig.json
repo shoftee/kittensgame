@@ -21,12 +21,6 @@
       "@/*": ["./*"]
     }
   },
-  "include": [
-    "types/**/*.d.ts",
-    "shims.js",
-    "core.js",
-    "game.js",
-    "js/**/*.js"
-  ],
+  "include": ["types/**/*.d.ts", "shims.js", "core.js", "game.js"],
   "exclude": ["node_modules", "lib", "types-dist"]
 }

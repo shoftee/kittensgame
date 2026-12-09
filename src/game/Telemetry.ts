@@ -104,7 +104,7 @@ export class Telemetry extends IDataStorageAware {
   }
 
   /** @param name - the tab the player switched to */
-  logRouteChange(name: string): void {
+  logRouteChange(name: string | null): void {
     if (window.newrelic && !this.game.opts.disableTelemetry) {
       // Record the current tab name so the charts look pretty in the NR UI.
       // Normally this is inferred by route changes, but we don't do that, so we
