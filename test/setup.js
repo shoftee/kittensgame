@@ -192,6 +192,7 @@ try {
   require("../src/tooltip-position.ts");
   require("../src/game/Timer.ts");
   require("../src/game/UndoChange.ts");
+  require("../src/game/Telemetry.ts");
   require("../game");
   require("../js/ui");
 

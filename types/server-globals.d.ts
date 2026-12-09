@@ -60,8 +60,4 @@ interface Server {
   motdContent: string | null;
 }
 
-interface Telemetry {
-  /** Persistent client identifier sent with cloud-save uploads. */
-  guid: string;
-  logEvent(eventType: string, payload?: Record<string, unknown>): void;
-}
+type Telemetry = import("../src/game/Telemetry").Telemetry;
