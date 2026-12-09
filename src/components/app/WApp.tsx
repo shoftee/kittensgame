@@ -35,6 +35,4 @@ const WApp: React.FC<WAppProps> = ({ game }) => (
   </>
 );
 
-window.WApp = WApp;
-
 export default WApp;
