@@ -1076,7 +1076,7 @@ class TimeManager extends com.nuclearunicorn.core.TabManager {
       //Update resource amounts (full refund):
       const prices = controller.getPrices({} /*model*/); //Due to how it's implemented, we can get away with using an empty object as our model
       const resPool = this.game.resPool;
-      prices.forEach(function (priceLine) {
+      prices.forEach((priceLine) => {
         //priceLine has the form {name: string, val: number}
         const refundVal = resPool.addResEvent(
           priceLine.name,
