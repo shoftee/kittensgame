@@ -145,33 +145,7 @@ interface GamePopTrait {
   title: string;
 }
 
-interface GamePop {
-  name: string;
-  surname?: string;
-  age?: number;
-  trait: GamePopTrait;
-  exp: number;
-  rand(length: number): number;
-  isLeader: boolean;
-  /** Job name; null while the kitten is jobless (village.js unassigns). */
-  job: string | null;
-  /** Skill exp dict keyed by job name ({woodcutter: 100}). */
-  skills: Record<string, number>;
-  /** Promotion tier; 0 is unranked (village.js initializes rank = 0). */
-  rank: number;
-  /** Craft this engineer specialises in (workshop.js). */
-  engineerSpeciality?: CraftName | null;
-  favorite?: boolean;
-  color?: number;
-  variety?: number;
-  fakeColor?: number;
-  fakeVariety?: number;
-  /** Display stand-in while the fractured pact hides the kittens (village name span). */
-  fakeName?: string;
-  randTimer?: number;
-  combatExp?: number;
-  save(compress: boolean, jobNames: string[]): unknown;
-}
+type GamePop = import("../src/village/Kitten").Kitten;
 
 type BuildingName =
   | "field"
