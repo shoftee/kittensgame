@@ -178,7 +178,7 @@ try {
   require("../js/diplomacy");
   require("../js/religion");
   require("../src/managers/AchievementsManager.ts");
-  require("../js/settings");
+  require("../src/managers/SettingsManager.ts");
 
   require("../js/space");
   require("../src/managers/PrestigeManager.ts");

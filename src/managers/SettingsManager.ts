@@ -1,4 +1,5 @@
-// @ts-check
+import { TabManager } from "./TabManager";
+
 /**
  * We need a better options system for KG because the one we have currently is very difficult to extend.
  * Ideally, adding a new option will be as simple as adding just a few lines of code & an associated i18n string.
@@ -15,14 +16,15 @@
  * How to use:
  * If you want to GET or SET the value of a setting, just directly read/modify game.opts[optionName].
  */
-class SettingsManager extends com.nuclearunicorn.core.TabManager {
+export class SettingsManager extends TabManager {
+  settingsArr: SettingOption[];
+
   //We inherit from TabManager for a few reasons, one of them being that we can just plug this
   // into the existing TabManager system & some features will work with minimal extra code overhead.
 
-  constructor(game) {
+  constructor(game: GamePage) {
     super();
 
-    /** @type {GamePage} */
     this.game = game;
 
     /**
@@ -229,7 +231,7 @@ class SettingsManager extends com.nuclearunicorn.core.TabManager {
    * but it'll continue working on the others.
    * 		i.e. Having one bad setting in there won't break anything else.
    */
-  registerSettings() {
+  registerSettings(): void {
     this.forEach(function (setting) {
       //Enforce that each setting has a name.  We require that it be a valid JS string.
       if (typeof setting.name !== "string") {
@@ -254,7 +256,7 @@ class SettingsManager extends com.nuclearunicorn.core.TabManager {
   /**
    * Reverts ALL game-options to their default values.
    */
-  resetState() {
+  resetState(): void {
     this.forEach(function (setting) {
       this.set(setting, setting.defaultValue);
     }, this);
@@ -262,9 +264,9 @@ class SettingsManager extends com.nuclearunicorn.core.TabManager {
 
   /**
    * Doesn't actually do anything currently--existing code in game.js already handles this functionality.
-   * @param saveData - Object which is used by the game's save/load system to store data.
+   * @param _saveData - Object which is used by the game's save/load system to store data.
    */
-  save(saveData) {}
+  save(_saveData: SaveData): void {}
 
   /**
    * At the moment, all this function does is handle situations when a particular option is stored
@@ -274,7 +276,7 @@ class SettingsManager extends com.nuclearunicorn.core.TabManager {
    * based on what is stored in the saveData object.
    * @param saveData - Object which is used by the game's save/load system to store data.
    */
-  load(saveData) {
+  load(saveData: SaveData): void {
     //Move game.useWorkers -> game.opts.useWorkers
     if (saveData.game && typeof saveData.game.useWorkers !== "undefined") {
       if (!saveData.game.opts) {
@@ -289,7 +291,15 @@ class SettingsManager extends com.nuclearunicorn.core.TabManager {
    * But this is a SettingsManager.  Our forEach executes the callback on all of the game options we know about.
    * For information about the parameters, do an internet search for "JavaScript array forEach" or similar.
    */
-  forEach(callbackFn, thisArg) {
+  forEach<A>(
+    callbackFn: (this: A, setting: SettingOption) => void,
+    thisArg: A,
+  ): void;
+  forEach(callbackFn: (setting: SettingOption) => void): void;
+  forEach(
+    callbackFn: (setting: SettingOption) => void,
+    thisArg?: unknown,
+  ): void {
     this.settingsArr.forEach(callbackFn, thisArg);
   }
 
@@ -299,9 +309,9 @@ class SettingsManager extends com.nuclearunicorn.core.TabManager {
    * 		Can be either a settings metadata object OR a string containing the name of the setting.
    * @return The current value of that setting.  It's supposed to be a boolean.
    */
-  get(setting) {
+  get(setting: SettingOption | string): boolean {
     const settingName = typeof setting === "object" ? setting.name : setting;
-    return this.game.opts[settingName];
+    return this.game.opts[settingName] as boolean;
   }
 
   /**
@@ -310,11 +320,11 @@ class SettingsManager extends com.nuclearunicorn.core.TabManager {
    * 		Can be either a settings metadata object OR a string containing the name of the setting.
    * @param newValue - What we want to change that option to.  It's supposed to be a boolean.
    */
-  set(setting, newValue) {
+  set(setting: SettingOption | string, newValue: boolean): void {
     const settingName = typeof setting === "object" ? setting.name : setting;
     const meta =
       typeof setting === "object" ? setting : this.getSetting(settingName);
-    const oldValue = this.game.opts[settingName];
+    const oldValue = this.game.opts[settingName] as boolean | undefined;
     this.game.opts[settingName] = newValue;
 
     //Only trigger when option changes. Registration & resets assign over an undefined opt, not a change
@@ -334,7 +344,7 @@ class SettingsManager extends com.nuclearunicorn.core.TabManager {
    * @param name - string - The name of the setting
    * @return A reference to a settings object
    */
-  getSetting(name) {
+  getSetting(name: string): SettingOption | undefined {
     return this.getMeta(name, this.settingsArr);
   }
 

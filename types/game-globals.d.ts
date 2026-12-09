@@ -1534,18 +1534,8 @@ interface SettingOption {
 }
 
 /** Owns the boolean game options; reads and writes GamePage#opts by setting name. */
-interface SettingsManager extends TabManager {
-  settingsArr: SettingOption[];
-  /** Array-style iteration over every registered option, with an optional thisArg. */
-  forEach<A>(
-    callbackFn: (this: A, setting: SettingOption) => void,
-    thisArg: A,
-  ): void;
-  forEach(callbackFn: (setting: SettingOption) => void): void;
-  get(setting: SettingOption | string): boolean;
-  set(setting: SettingOption | string, newValue: boolean): void;
-  getSetting(name: string): SettingOption | undefined;
-}
+type SettingsManager =
+  import("../src/managers/SettingsManager").SettingsManager;
 
 interface GameOptions {
   highlightUnavailable?: boolean;
