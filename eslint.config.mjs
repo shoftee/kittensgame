@@ -11,11 +11,11 @@ import importPlugin from "eslint-plugin-import";
 // eslint-plugin-import needs the same map or import/no-unresolved flags every
 // aliased import as missing.
 const importResolver = {
-  "import/extensions": [".js", ".ts", ".tsx", ".jsx", ".jsx.js", ".json"],
+  "import/extensions": [".js", ".ts", ".tsx", ".jsx", ".json"],
   "import/resolver": {
     alias: {
       map: [["@", "./"]],
-      extensions: [".js", ".ts", ".tsx", ".jsx", ".jsx.js", ".json"],
+      extensions: [".js", ".ts", ".tsx", ".jsx", ".json"],
     },
   },
 };
@@ -92,31 +92,6 @@ export default tseslint.config(
         i18nLang: "writable",
 
         renderSync: "readonly",
-        TooltipPosition: "readonly",
-        ButtonModernHelper: "readonly",
-        EmbassyButtonHelper: "readonly",
-        BuildingData: "readonly",
-        TechData: "readonly",
-        PolicyData: "readonly",
-        WorkshopData: "readonly",
-        ReligionData: "readonly",
-        SpaceData: "readonly",
-        DiplomacyData: "readonly",
-        AchievementData: "readonly",
-        PrestigeData: "readonly",
-        ChallengeData: "readonly",
-        TimeData: "readonly",
-        VillageData: "readonly",
-
-        // Ported React components exposed on window by src/components/*
-        WLeftPanel: "readonly",
-        WMidPanel: "readonly",
-        WToolbar: "readonly",
-        WQueue: "readonly",
-        WChiral: "readonly",
-        WButton: "readonly",
-        WTabBar: "readonly",
-        WApp: "readonly",
 
         config: "readonly",
         newrelic: "readonly",
