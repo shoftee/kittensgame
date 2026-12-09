@@ -1,0 +1,527 @@
+class PrestigeData {
+  static createPerks(): UpgradeMetadata[] {
+    return [
+      {
+        name: "engeneering",
+        label: $I("prestige.engeneering.label"),
+        description: $I("prestige.engeneering.desc"),
+        prices: [{ name: "paragon", val: 5 }],
+        unlocked: true,
+        defaultUnlocked: true,
+        researched: false,
+        unlocks: {
+          perks: ["megalomania", "goldenRatio", "codexVox"],
+        },
+        effects: {
+          priceRatio: -0.01,
+        },
+      },
+      {
+        name: "codexVox",
+        label: $I("prestige.codexVox.label"),
+        description: $I("prestige.codexVox.desc"),
+        prices: [{ name: "paragon", val: 25 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {
+          perks: ["codexLogos"],
+        },
+        effects: {
+          manuscriptCraftRatio: 0.25,
+          manuscriptGlobalCraftRatio: 0.05,
+        },
+      },
+      {
+        name: "codexLogos",
+        label: $I("prestige.codexLogos.label"),
+        description: $I("prestige.codexLogos.desc"),
+        prices: [{ name: "paragon", val: 50 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {
+          perks: ["codexAgrum", "codexLeviathanianus"],
+        },
+        effects: {
+          manuscriptGlobalCraftRatio: 0.05,
+          compediumCraftRatio: 0.25,
+          compediumGlobalCraftRatio: 0.05,
+        },
+      },
+      {
+        name: "codexAgrum",
+        label: $I("prestige.codexAgrum.label"),
+        description: $I("prestige.codexAgrum.desc"),
+        prices: [{ name: "paragon", val: 75 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          manuscriptGlobalCraftRatio: 0.05,
+          compediumGlobalCraftRatio: 0.05,
+          blueprintCraftRatio: 0.25,
+          blueprintGlobalCraftRatio: 0.05,
+        },
+      },
+      {
+        name: "megalomania",
+        label: $I("prestige.megalomania.label"),
+        description: $I("prestige.megalomania.desc"),
+        prices: [{ name: "paragon", val: 10 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {
+          perks: ["blackCodex"],
+          zigguratUpgrades: ["marker", "blackPyramid"],
+        },
+      },
+      {
+        name: "blackCodex",
+        label: $I("prestige.blackCodex.label"),
+        description: $I("prestige.blackCodex.desc"),
+        prices: [{ name: "paragon", val: 25 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {
+          zigguratUpgrades: ["unicornGraveyard"],
+        },
+      },
+      {
+        name: "codexLeviathanianus",
+        label: $I("prestige.codexLeviathanianus.label"),
+        description: $I("prestige.codexLeviathanianus.desc"),
+        prices: [{ name: "paragon", val: 75 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {},
+      },
+      {
+        name: "goldenRatio",
+        label: $I("prestige.goldenRatio.label"),
+        description: $I("prestige.goldenRatio.desc"),
+        prices: [{ name: "paragon", val: 50 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {
+          perks: ["divineProportion"],
+        },
+        effects: {
+          priceRatio: -(1 + Math.sqrt(5)) / 200, //Calculates the Golden Ratio
+          queueCap: 1,
+        },
+      },
+      {
+        name: "divineProportion",
+        label: $I("prestige.divineProportion.label"),
+        description: $I("prestige.divineProportion.desc"),
+        prices: [{ name: "paragon", val: 100 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {
+          perks: ["vitruvianFeline"],
+        },
+        effects: {
+          priceRatio: -16 / 900,
+          queueCap: 2,
+        },
+      },
+      {
+        name: "vitruvianFeline",
+        label: $I("prestige.vitruvianFeline.label"),
+        description: $I("prestige.vitruvianFeline.desc"),
+        prices: [{ name: "paragon", val: 250 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {
+          perks: ["renaissance"],
+        },
+        effects: {
+          priceRatio: -0.02,
+        },
+      },
+      {
+        name: "renaissance",
+        label: $I("prestige.renaissance.label"),
+        description: $I("prestige.renaissance.desc"),
+        prices: [{ name: "paragon", val: 750 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          priceRatio: -0.0225,
+          queueCap: 2,
+        },
+      },
+      {
+        name: "diplomacy",
+        label: $I("prestige.diplomacy.label"),
+        description: $I("prestige.diplomacy.desc"),
+        prices: [{ name: "paragon", val: 5 }],
+        unlocked: true,
+        defaultUnlocked: true,
+        researched: false,
+        effects: {
+          standingRatio: 0.1,
+        },
+        handler: function (game) {
+          //Called when this is purchased
+          game.science.unlockRelations();
+        },
+        upgrades: {
+          policies: ["lizardRelationsEcologists"],
+        },
+        unlocks: {
+          perks: ["zebraDiplomacy", "ambassadors"],
+        },
+      },
+      {
+        name: "zebraDiplomacy",
+        label: $I("prestige.zebraDiplomacy.label"),
+        description: $I("prestige.zebraDiplomacy.desc"),
+        prices: [{ name: "paragon", val: 35 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {
+          perks: ["zebraCovenant"],
+        },
+      },
+      {
+        name: "zebraCovenant",
+        label: $I("prestige.zebraCovenant.label"),
+        description: $I("prestige.zebraCovenant.desc"),
+        prices: [{ name: "paragon", val: 75 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {
+          perks: ["navigationDiplomacy"],
+        },
+      },
+      {
+        name: "navigationDiplomacy",
+        label: $I("prestige.navigationDiplomacy.label"),
+        description: $I("prestige.navigationDiplomacy.desc"),
+        prices: [{ name: "paragon", val: 300 }],
+        unlocked: false,
+        researched: false,
+      },
+      {
+        name: "ambassadors",
+        label: $I("prestige.ambassadors.label"),
+        description: $I("prestige.ambassadors.desc"),
+        prices: [{ name: "paragon", val: 100 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {
+          jobs: ["ambassador"],
+          perks: ["treaties"],
+        },
+      },
+      {
+        name: "treaties",
+        label: $I("prestige.treaties.label"),
+        description: "",
+        prices: [{ name: "paragon", val: 500 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          embassiesPerAmbassadorSlot: 30,
+          ambassadorBoostPerRank: 0.1,
+        },
+        calculateEffects: function (self, game) {
+          self.description = $I("prestige.treaties.desc", [
+            game.getDisplayValueExt(
+              (self.effects as Record<string, number>)[
+                "embassiesPerAmbassadorSlot"
+              ],
+            ),
+          ]);
+        },
+        upgrades: {
+          jobs: ["ambassador"],
+        },
+      },
+      {
+        name: "chronomancy",
+        label: $I("prestige.chronomancy.label"),
+        description: $I("prestige.chronomancy.desc"),
+        prices: [{ name: "paragon", val: 25 }],
+        unlocked: true,
+        defaultUnlocked: true,
+        researched: false,
+        unlocks: {
+          perks: ["astromancy", "anachronomancy", "unicornmancy"],
+        },
+      },
+      {
+        name: "astromancy",
+        label: $I("prestige.astromancy.label"),
+        description: $I("prestige.astromancy.desc"),
+        prices: [{ name: "paragon", val: 50 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {},
+      },
+      {
+        name: "unicornmancy",
+        label: $I("prestige.unicornmancy.label"),
+        description: $I("prestige.unicornmancy.desc"),
+        prices: [{ name: "paragon", val: 125 }],
+        unlocked: false,
+        defaultUnlocked: false,
+        researched: false,
+        unlocks: {
+          perks: ["alicornmancy"],
+        },
+      },
+      {
+        name: "alicornmancy", //Exists to reduce reliance on RNG during the Unicorn Tears Challenge
+        label: $I("prestige.alicornmancy.label"),
+        description: $I("prestige.alicornmancy.desc"),
+        prices: [{ name: "paragon", val: 200 }],
+        unlocked: false,
+        researched: false,
+        upgrades: {
+          zigguratUpgrades: ["skyPalace", "unicornUtopia", "sunspire"],
+        },
+      },
+      {
+        name: "anachronomancy",
+        label: $I("prestige.anachronomancy.label"),
+        description: $I("prestige.anachronomancy.desc"),
+        prices: [{ name: "paragon", val: 125 }],
+        unlocked: false,
+        researched: false,
+      },
+      {
+        name: "carnivals",
+        label: $I("prestige.carnivals.label"),
+        description: $I("prestige.carnivals.desc"),
+        prices: [{ name: "paragon", val: 25 }],
+        unlocked: true,
+        defaultUnlocked: true,
+        researched: false,
+        unlocks: {
+          perks: ["numerology"],
+        },
+      },
+      {
+        name: "willenfluff",
+        label: $I("prestige.willenfluff.label"),
+        description: $I("prestige.willenfluff.desc"),
+        prices: [{ name: "paragon", val: 150 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          kittenGrowthRatio: 0.75,
+        },
+        unlocks: {
+          perks: ["pawgan"],
+        },
+      },
+      {
+        name: "pawgan",
+        label: $I("prestige.pawgan.label"),
+        description: $I("prestige.pawgan.desc"),
+        prices: [{ name: "paragon", val: 400 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          kittenGrowthRatio: 1.5,
+        },
+      },
+      {
+        name: "numerology",
+        label: $I("prestige.numerology.label"),
+        description: $I("prestige.numerology.desc"),
+        prices: [{ name: "paragon", val: 50 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {
+          perks: ["numeromancy", "willenfluff", "voidOrder"],
+        },
+      },
+      {
+        name: "numeromancy",
+        label: $I("prestige.numeromancy.label"),
+        description: $I("prestige.numeromancy.desc"),
+        prices: [{ name: "paragon", val: 250 }],
+        unlocked: false,
+        researched: false,
+        unlocks: {
+          perks: ["malkuth"],
+        },
+      },
+      //---------------------------------------------------
+      {
+        name: "malkuth",
+        label: $I("prestige.malkuth.label"),
+        description: $I("prestige.malkuth.desc"),
+        prices: [{ name: "paragon", val: 500 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          paragonRatio: 0.05,
+        },
+        unlocks: {
+          perks: ["yesod"],
+        },
+      },
+      {
+        name: "yesod",
+        label: $I("prestige.yesod.label"),
+        description: $I("prestige.yesod.desc"),
+        prices: [{ name: "paragon", val: 750 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          paragonRatio: 0.05,
+        },
+        unlocks: {
+          perks: ["hod"],
+        },
+      },
+      {
+        name: "hod",
+        label: $I("prestige.hod.label"),
+        description: $I("prestige.hod.desc"),
+        prices: [{ name: "paragon", val: 1250 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          paragonRatio: 0.05,
+        },
+        unlocks: {
+          perks: ["netzach"],
+        },
+      },
+      {
+        name: "netzach",
+        label: $I("prestige.netzach.label"),
+        description: $I("prestige.netzach.desc"),
+        prices: [{ name: "paragon", val: 1750 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          paragonRatio: 0.05,
+        },
+        unlocks: {
+          perks: ["tiferet"],
+        },
+      },
+      {
+        name: "tiferet",
+        label: $I("prestige.tiferet.label"),
+        description: $I("prestige.tiferet.desc"),
+        prices: [{ name: "paragon", val: 2500 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          paragonRatio: 0.05,
+        },
+        unlocks: {
+          perks: ["gevurah"],
+        },
+      },
+      {
+        name: "gevurah",
+        label: $I("prestige.gevurah.label"),
+        description: $I("prestige.gevurah.desc"),
+        prices: [{ name: "paragon", val: 5000 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          paragonRatio: 0.05,
+        },
+        unlocks: {
+          perks: ["chesed"],
+        },
+      },
+      {
+        name: "chesed",
+        label: $I("prestige.chesed.label"),
+        description: $I("prestige.chesed.desc"),
+        prices: [{ name: "paragon", val: 7500 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          paragonRatio: 0.05,
+        },
+        unlocks: {
+          perks: ["binah"],
+        },
+      },
+      {
+        name: "binah",
+        label: $I("prestige.binah.label"),
+        description: $I("prestige.binah.desc"),
+        prices: [{ name: "paragon", val: 15000 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          paragonRatio: 0.05,
+        },
+        unlocks: {
+          perks: ["chokhmah"],
+        },
+      },
+      {
+        name: "chokhmah",
+        label: $I("prestige.chokhmah.label"),
+        description: $I("prestige.chokhmah.desc"),
+        prices: [{ name: "paragon", val: 30000 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          paragonRatio: 0.05,
+        },
+        unlocks: {
+          perks: ["keter"],
+        },
+      },
+      {
+        name: "keter",
+        label: $I("prestige.keter.label"),
+        description: $I("prestige.keter.desc"),
+        prices: [{ name: "paragon", val: 60000 }],
+        unlocked: false,
+        researched: false,
+        effects: {
+          paragonRatio: 0.05,
+        },
+      },
+      //2500, 5000, 7500, 15000
+      //---------------------------------------------------
+      {
+        name: "voidOrder",
+        label: $I("prestige.voidOrder.label"),
+        description: $I("prestige.voidOrder.desc"),
+        prices: [{ name: "paragon", val: 75 }],
+        unlocked: false,
+        researched: false,
+      },
+      {
+        name: "adjustmentBureau",
+        label: $I("prestige.adjustmentBureau.label"),
+        description: $I("prestige.adjustmentBureau.desc"),
+        prices: [{ name: "paragon", val: 5 }],
+        unlocked: true,
+        defaultUnlocked: true,
+        researched: false,
+        unlocks: {
+          perks: ["ascoh"],
+          tabs: ["challenges"],
+        },
+      },
+      {
+        name: "ascoh",
+        label: $I("prestige.ascoh.label"),
+        description: $I("prestige.ascoh.desc"),
+        prices: [{ name: "paragon", val: 5 }],
+        unlocked: false,
+        defaultUnlocked: false,
+        researched: false,
+      },
+    ];
+  }
+}
+
+window.PrestigeData = PrestigeData;
+
+export default PrestigeData;

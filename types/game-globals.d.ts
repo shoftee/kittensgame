@@ -849,6 +849,7 @@ interface ChallengesManager extends TabManager {
   anyChallengeActive(): boolean;
   getCountPending(): number;
   getCountCompletions(): number;
+  getCountUniqueCompletions(): number;
   applyPending(isIronWillPending?: boolean): void;
   update(): void;
   onRunReset(): void;
@@ -880,7 +881,7 @@ interface Challenge {
   reserveDelay?: boolean;
   leviEnergyToUnlock?: number;
   calculateEffects?(self: Challenge, game: GamePage): void;
-  checkCompletionCondition?(game: GamePage): boolean;
+  checkCompletionCondition?(game: GamePage): boolean | undefined;
   checkCompletionConditionOnReset?(game: GamePage): boolean;
   actionOnCompletion?(game: GamePage): void;
   updateTradeKnowledgeRatio?(self: Challenge, game: GamePage): void;
@@ -1493,10 +1494,10 @@ interface Achievement {
   title: string;
   description: string;
   unlocked?: boolean;
-  condition?: (this: AchievementsManager) => boolean;
+  condition?: (this: AchievementsManager) => boolean | number | undefined;
   unethical?: boolean;
   hidden?: boolean;
-  starCondition?: (this: AchievementsManager) => boolean;
+  starCondition?: (this: AchievementsManager) => boolean | number | undefined;
   starUnlocked?: boolean;
   starDescription?: string;
 }
@@ -1506,7 +1507,7 @@ interface Badge {
   title: string;
   description: string;
   unlocked?: boolean;
-  condition?: (this: AchievementsManager) => boolean;
+  condition?: (this: AchievementsManager) => boolean | number | undefined;
   difficulty?: string;
   fullyHidden?: boolean;
 }
@@ -1799,6 +1800,7 @@ interface CalendarManager {
   cycle: number;
   cycleYear: number;
   /** Years since the dark-future beginning; negative before it starts. */
+  darkFutureBeginning: number;
   darkFutureYears(withImpedance?: boolean): number;
   cycles: Cycle[];
   weather: "warm" | "cold" | null;
@@ -2246,6 +2248,7 @@ interface GamePage {
   server: Server;
   telemetry: Telemetry;
   systemShockMode: boolean;
+  deadKittens: number;
   console: import("../src/console").Console;
   lastBackup: number;
   villageTab: VillageTab;

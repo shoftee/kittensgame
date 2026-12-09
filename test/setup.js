@@ -142,6 +142,12 @@ try {
   require("../src/data/workshop-data.ts");
   require("../src/data/religion-data.ts");
   require("../src/data/space-data.ts");
+  require("../src/data/diplomacy-data.ts");
+  require("../src/data/achievement-data.ts");
+  require("../src/data/prestige-data.ts");
+  require("../src/data/challenge-data.ts");
+  require("../src/data/time-data.ts");
+  require("../src/data/village-data.ts");
   require("../src/managers/TabManager.ts");
   require("../src/managers/fulfillment.ts");
   require("../src/components/ButtonController.tsx");
