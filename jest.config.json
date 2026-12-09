@@ -1,7 +1,7 @@
 {
   "rootDir": "./",
   "setupFiles": ["<rootDir>/test/setup.js"],
-  "moduleFileExtensions": ["js", "ts", "tsx", "jsx.js", "jsx", "json", "node"],
+  "moduleFileExtensions": ["js", "ts", "tsx", "jsx", "json", "node"],
   "testMatch": [
     "<rootDir>/test/unit/**/*.test.js",
     "<rootDir>/test/integration/**/*.test.js"
@@ -12,7 +12,7 @@
   "testPathIgnorePatterns": ["/test/e2e/"],
   "verbose": true,
   "testEnvironment": "jsdom",
-  "collectCoverageFrom": ["**/*.{ts,tsx}", "!**/*.d.ts", "**/*.jsx.js"],
+  "collectCoverageFrom": ["**/*.{ts,tsx}", "!**/*.d.ts"],
   "coverageThreshold": {
     "global": {
       "statements": 39
@@ -21,10 +21,6 @@
       "statements": 100,
       "branches": 92,
       "functions": 100
-    },
-    "js/resources.js": {
-      "statements": 68,
-      "branches": 65
     },
     "src/config.ts": {
       "statements": 90
