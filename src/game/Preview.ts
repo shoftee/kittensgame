@@ -73,7 +73,7 @@ export class Preview {
     //this should normally go to game.ui, but no other UI will use browser URL for preview
     $("#loadingContainer").hide();
     $("#game").show();
-    dojo.addClass(document.body, "preview-mode");
+    document.body.classList.add("preview-mode");
     this._lockChrome();
 
     game.updateKarma();
@@ -99,7 +99,7 @@ export class Preview {
     ];
 
     for (let i = 0; i < ids.length; i++) {
-      const node = dojo.byId(ids[i]);
+      const node = document.getElementById(ids[i]);
       if (!node || !node.parentNode) {
         continue;
       }
@@ -130,43 +130,31 @@ export class Preview {
    * "You are looking at readonly preview" banner
    */
   renderBanner(): void {
-    const node = dojo.byId("previewBanner");
+    const node = document.getElementById("previewBanner");
 
     if (!node) {
       return;
     }
     this.bannerNode = node;
-    dojo.empty(node);
+    node.replaceChildren();
 
-    dojo.create(
-      "span",
-      {
-        className: "preview-badge",
-        innerHTML: $I("preview.banner.badge"),
-      },
-      node,
-    );
+    const badge = document.createElement("span");
+    badge.className = "preview-badge";
+    badge.innerHTML = $I("preview.banner.badge");
+    node.appendChild(badge);
 
-    dojo.create(
-      "span",
-      {
-        className: "preview-title",
-        innerHTML: this._saveTitle(),
-      },
-      node,
-    );
+    const title = document.createElement("span");
+    title.className = "preview-title";
+    title.innerHTML = this._saveTitle();
+    node.appendChild(title);
 
-    dojo.create(
-      "a",
-      {
-        className: "preview-exit",
-        href: "./",
-        innerHTML: $I("preview.banner.exit"),
-      },
-      node,
-    );
+    const exit = document.createElement("a");
+    exit.className = "preview-exit";
+    exit.href = "./";
+    exit.innerHTML = $I("preview.banner.exit");
+    node.appendChild(exit);
 
-    dojo.style(node, "display", "flex");
+    node.style.display = "flex";
   }
 
   /** @returns the cloud label, falling back to a short guid */
