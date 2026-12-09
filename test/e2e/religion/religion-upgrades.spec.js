@@ -205,6 +205,7 @@ test.describe("Religion upgrades", () => {
       spire.on = 1;
       game.render();
     });
+    await page.evaluate(tick);
 
     await expect(panelLink(page, orderOfTheSunPanel, SELL_LINK)).toBeVisible();
     await panelLink(page, orderOfTheSunPanel, SELL_LINK).click();
