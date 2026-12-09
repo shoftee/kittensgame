@@ -193,6 +193,7 @@ try {
   require("../src/game/Timer.ts");
   require("../src/game/UndoChange.ts");
   require("../src/game/Telemetry.ts");
+  require("../src/game/Server.ts");
   require("../game");
   require("../js/ui");
 

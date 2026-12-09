@@ -33,31 +33,6 @@ interface SaveMetadata {
   shared?: boolean;
 }
 
-interface Server {
-  /** Null when logged out. */
-  userProfile: UserProfile | null;
-  /** Null until the first syncSaveData() succeeds. */
-  saveData: CloudSave[] | null;
-  /** POST /user/logout/; clears userProfile + saveData. */
-  logout(): JqXhrLike;
-  getServerUrl(): string;
-  setUserProfile(userProfile: UserProfile): void;
-  /**
-   * Update cloud-save metadata; rejected promise in read-only mode.
-   * Metadata keys are optional flags: { label?, archived?, shared? }.
-   */
-  pushSaveMetadata(guid: string, metadata: SaveMetadata): JqXhrLike;
-  /** Public read-only preview URL for a shared save. */
-  getPreviewUrl(shareId: string): string;
-  pushSave(): void;
-  /** Download the save and overwrite the local game with it. */
-  loadSave(guid: string): void;
-  syncSaveData(): JqXhrLike<CloudSave[]>;
-  /** POST /kgnet/chiral/game/command/; no-op in read-only mode. */
-  sendCommand(command: string): void;
-  /** Last chiral client response, rendered by the terminal UI. */
-  chiral?: string;
-  motdContent: string | null;
-}
+type Server = import("../src/game/Server").Server;
 
 type Telemetry = import("../src/game/Telemetry").Telemetry;

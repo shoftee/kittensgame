@@ -2246,6 +2246,10 @@ interface GamePage {
   telemetry: Telemetry;
   systemShockMode: boolean;
   deadKittens: number;
+  save(): SaveData;
+  load(): boolean;
+  compressLZData(json: string, useUTF16?: boolean): string;
+  JSONreplacer(key: string, value: unknown): unknown;
   console: import("../src/console").Console;
   lastBackup: number;
   villageTab: VillageTab;
