@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
+import { clone } from "../../clone";
 
 export class SpaceProgramBtnController extends BuildingStackableBtnController<
   SpaceProgramBtnModel,
@@ -23,7 +24,7 @@ export class SpaceProgramBtnController extends BuildingStackableBtnController<
   }
 
   getPrices(model: SpaceProgramBtnModel): ResourcePrice[] {
-    const prices = dojo.clone(model.metadata.prices);
+    const prices = clone(model.metadata.prices);
 
     for (let i = 0; i < prices.length; i++) {
       if (prices[i].name == "oil") {

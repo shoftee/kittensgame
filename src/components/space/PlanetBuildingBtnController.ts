@@ -1,4 +1,5 @@
 import { BuildingStackableBtnController } from "../BuildingStackableBtnController";
+import { clone } from "../../clone";
 
 export class PlanetBuildingBtnController extends BuildingStackableBtnController<PlanetBuildingBtnModel> {
   protected getRecipeKey(model: PlanetBuildingBtnModel): FulfillmentKey {
@@ -29,7 +30,7 @@ export class PlanetBuildingBtnController extends BuildingStackableBtnController<
     const meta = model.metadata;
     const ratio = meta.priceRatio || 1.15;
 
-    const prices = dojo.clone(meta.prices) as ResourcePrice[];
+    const prices = clone(meta.prices) as ResourcePrice[];
     const pricesDiscount = this.game.getLimitedDR(
       this.game.getEffect(meta.name + "CostReduction"),
       1,

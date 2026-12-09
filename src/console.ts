@@ -1,3 +1,5 @@
+import { clone } from "./clone";
+
 /**
  * Simple class from a right-sided console in the game UI
  *
@@ -131,7 +133,7 @@ export class Console {
 
   constructor(game: GamePage) {
     this.game = game;
-    this.filters = dojo.clone(Console.filters);
+    this.filters = clone(Console.filters);
   }
 
   /**

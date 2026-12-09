@@ -1,4 +1,5 @@
 import type { Kitten } from "./Kitten";
+import { clone } from "../clone";
 
 type CombatStat = "atk" | "def" | "agi" | "str" | "spd" | "hp";
 
@@ -853,7 +854,7 @@ export class VillageMap {
     for (const key in this.leaderStatIds) {
       const stat = key as CombatStat;
       const statID = this.leaderStatIds[stat];
-      const cfg = dojo.clone(this.leaderStatConfigs[stat]);
+      const cfg = clone(this.leaderStatConfigs[stat]);
       if (!leader.trait) {
         cfg.bias += 0.05;
       }
@@ -891,7 +892,7 @@ export class VillageMap {
     for (const key in this.leaderStatIds) {
       const stat = key as CombatStat;
       const statID = this.leaderStatIds[stat];
-      const cfg = dojo.clone(this.leaderStatConfigs[stat]);
+      const cfg = clone(this.leaderStatConfigs[stat]);
       if (!hasTrait) {
         cfg.bias += 0.05;
       }

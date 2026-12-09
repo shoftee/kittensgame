@@ -40,6 +40,15 @@ const LEVELS = [
 // ----------------------------------------------------------------------------
 function loadMap() {
   const ROOT = __dirname;
+  require("module").registerHooks({
+    resolve(specifier, context, nextResolve) {
+      try {
+        return nextResolve(specifier, context);
+      } catch {
+        return nextResolve(specifier + ".ts", context);
+      }
+    },
+  });
   const namespace = { com: {}, classes: {}, mixin: {} };
   const createNamespace = require(path.join(ROOT, "test/declare.js"));
   const dojo = createNamespace(namespace);

@@ -1,4 +1,5 @@
 import { TabManager } from "./TabManager";
+import { clone } from "../clone";
 
 export class ResourceManager extends TabManager {
   village: VillageManager | null;
@@ -617,7 +618,7 @@ export class ResourceManager extends TabManager {
     this.resourceMap = {};
 
     for (let i = 0; i < this.resourceData.length; i++) {
-      const res = dojo.clone(this.resourceData[i]) as GameResource;
+      const res = clone(this.resourceData[i]) as GameResource;
       res.value = 0;
       res.unlocked = false;
       if (!res.isRefundable) {
