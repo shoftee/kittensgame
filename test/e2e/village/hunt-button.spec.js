@@ -1,5 +1,5 @@
 // E2E: the Send hunters button in the Village tab's Management panel
-// (classes.village.ui.HuntBtn). Gated on archery and the pacifism challenge;
+// (HuntBtn). Gated on archery and the pacifism challenge;
 // the button spends 100 catpower per squad and the [all] link sends every
 // affordable squad at once.
 const { test, expect } = require("../fixtures");

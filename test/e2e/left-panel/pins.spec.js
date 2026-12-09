@@ -45,9 +45,10 @@ async function setPinnedRace(page, raceIdx, pinned) {
 
 // Create a named, pinned loadout through the village's own controller.
 async function setPinnedLoadout(page, title) {
-  await page.evaluate((t) => {
+  await page.evaluate(async (t) => {
+    const { Loadout } = await import("/src/village/Loadout.ts");
     const ctrl = game.village.loadoutController;
-    const loadout = new com.nuclearunicorn.game.village.Loadout(game);
+    const loadout = new Loadout(game);
     loadout.title = t;
     loadout.pinned = true;
     ctrl.loadouts.push(loadout);

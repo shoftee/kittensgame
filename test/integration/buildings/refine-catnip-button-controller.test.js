@@ -1,10 +1,12 @@
 import { RefineCatnipButtonController } from "@/src/components/buildings/RefineCatnipButtonController";
+import { GamePage } from "@/src/game/GamePage";
+import { UISystem } from "@/src/game/DesktopUI";
 
 describe("RefineCatnipButtonController", () => {
   let game;
 
   beforeEach(() => {
-    global.gamePage = global.game = new com.nuclearunicorn.game.ui.GamePage();
+    global.gamePage = global.game = new GamePage();
     game = global.game;
     global.newrelic = {
       addPageAction: jest.fn(),
@@ -14,7 +16,7 @@ describe("RefineCatnipButtonController", () => {
     };
 
     //TODO: use special UI system specifically for unit tests
-    game.setUI(new classes.ui.UISystem("gameContainerId"));
+    game.setUI(new UISystem("gameContainerId"));
 
     //TODO: this seems to be mandatory to set up some internal props like build.meta.val/on and stuff
     //We need to make it a part of our default initialization

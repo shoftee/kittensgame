@@ -1,9 +1,25 @@
-// Unit tests for classes.queue.manager — the build-queue state machine:
+// Unit tests for QueueManager — the build-queue state machine:
 // cap math, item stacking, manual add/remove/reorder, queue options per
 // source, the eta estimator, and the automatic purchase pass (update).
-import { classes, com, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { FulfillmentManager } from "@/src/managers/fulfillment";
+import { ZebraUpgradeButtonController } from "@/src/components/workshop/ZebraUpgradeButtonController";
+import { OrderOfTheSunBtnController } from "@/src/components/religion/OrderOfTheSunBtnController";
+import { SpaceProgramBtnController } from "@/src/components/space/SpaceProgramBtnController";
+import { UpgradeButtonController } from "@/src/components/workshop/UpgradeButtonController";
+import { ZigguratBtnController } from "@/src/components/religion/ZigguratBtnController";
+import { TechButtonController } from "@/src/components/science/TechButtonController";
+import { PactsBtnController } from "@/src/components/religion/PactsBtnController";
+import { PlanetBuildingBtnController } from "@/src/components/space/PlanetBuildingBtnController";
+import { EmbassyButtonController } from "@/src/components/trade/EmbassyButtonController";
+import { FixCryochamberBtnController } from "@/src/components/time/FixCryochamberBtnController";
+import { BuildingBtnModernController } from "@/src/components/buildings/BuildingBtnModernController";
+import { ChronoforgeBtnController } from "@/src/components/time/ChronoforgeBtnController";
+import { StagingBldBtnController } from "@/src/components/buildings/StagingBldBtnController";
+import { VoidSpaceBtnController } from "@/src/components/time/VoidSpaceBtnController";
+import { TranscendenceBtnController } from "@/src/components/religion/TranscendenceBtnController";
+import { PolicyBtnController } from "@/src/components/science/PolicyBtnController";
+import { QueueManager } from "@/src/managers/QueueManager";
 
 // ---- fake game covering the manager's surface -------------------------------
 
@@ -43,7 +59,7 @@ function queueHarness() {
     })),
   });
   game.fulfillment = new FulfillmentManager(game);
-  const sut = new classes.queue.manager(game);
+  const sut = new QueueManager(game);
   // The game boots with resetState(); without it cap is 0 and adds no-op.
   sut.resetState();
   return { sut, game };
@@ -59,11 +75,7 @@ function stubControllerAndModel(sut, model, itemBought, reason) {
   return buyItem;
 }
 
-describe("classes.queue.manager", () => {
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.queue.manager");
-  });
-
+describe("QueueManager", () => {
   it("constructor stores the game", () => {
     const { sut, game } = queueHarness();
 
@@ -967,21 +979,21 @@ describe("classes.queue.manager", () => {
     // test only cares WHICH controller gets built, so stub fetchModel on each
     // controller prototype for the duration of a call.
     const CONTROLLER_CLASSES = [
-      () => classes.ui.PolicyBtnController,
-      () => com.nuclearunicorn.game.ui.TechButtonController,
-      () => com.nuclearunicorn.game.ui.SpaceProgramBtnController,
-      () => classes.ui.space.PlanetBuildingBtnController,
-      () => classes.ui.time.VoidSpaceBtnController,
-      () => classes.ui.time.ChronoforgeBtnController,
-      () => com.nuclearunicorn.game.ui.ZigguratBtnController,
-      () => com.nuclearunicorn.game.ui.OrderOfTheSunBtnController,
-      () => classes.ui.TranscendenceBtnController,
-      () => com.nuclearunicorn.game.ui.PactsBtnController,
-      () => com.nuclearunicorn.game.ui.UpgradeButtonController,
-      () => com.nuclearunicorn.game.ui.ZebraUpgradeButtonController,
-      () => classes.diplomacy.ui.EmbassyButtonController,
-      () => classes.ui.btn.StagingBldBtnController,
-      () => classes.ui.btn.BuildingBtnModernController,
+      () => PolicyBtnController,
+      () => TechButtonController,
+      () => SpaceProgramBtnController,
+      () => PlanetBuildingBtnController,
+      () => VoidSpaceBtnController,
+      () => ChronoforgeBtnController,
+      () => ZigguratBtnController,
+      () => OrderOfTheSunBtnController,
+      () => TranscendenceBtnController,
+      () => PactsBtnController,
+      () => UpgradeButtonController,
+      () => ZebraUpgradeButtonController,
+      () => EmbassyButtonController,
+      () => StagingBldBtnController,
+      () => BuildingBtnModernController,
     ];
 
     function stubFetchModels() {
@@ -1140,9 +1152,7 @@ describe("classes.queue.manager", () => {
         type: "voidSpace",
       });
 
-      expect(result.controller).toBeInstanceOf(
-        classes.ui.time.FixCryochamberBtnController,
-      );
+      expect(result.controller).toBeInstanceOf(FixCryochamberBtnController);
       expect(result.model.prices).toEqual([{ name: "timeCrystal", val: 100 }]);
       expect(result.model.isInQueue).toBe(true);
       expect(result.model.name).toBe("$time.fixCryochambers.label$");

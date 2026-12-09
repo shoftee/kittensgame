@@ -1,6 +1,5 @@
 // Unit tests for TranscendenceBtnController — the controller behind the
 // transcendence upgrade buttons in the Religion tab's Cryptotheology panel.
-import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { TranscendenceBtnController } from "@/src/components/religion/TranscendenceBtnController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
@@ -17,10 +16,6 @@ describe("TranscendenceBtnController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.TranscendenceBtnController");
   });
 
   it("inherits from BuildingStackableBtnController", () => {

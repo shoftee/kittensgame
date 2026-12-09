@@ -1,5 +1,5 @@
 // E2E: the Hold Festival button in the Village tab's Management panel
-// (classes.village.ui.FestivalButton). Gated on the drama tech; clicking
+// (FestivalButton). Gated on the drama tech; clicking
 // starts a one-year festival and spends its resources.
 const { test, expect } = require("../fixtures");
 const { loadGame, overrideGameEffects, tick } = require("../helpers");

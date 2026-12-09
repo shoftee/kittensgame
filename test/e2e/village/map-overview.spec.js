@@ -1,4 +1,4 @@
-// E2E: the map overview panel on the Village tab (classes.village.ui.WMapOverview).
+// E2E: the map overview panel on the Village tab (WMapOverview).
 // Gated on the VILLAGE_MAP feature flag and the archery tech; renders the
 // upgrade-HQ button, the map selector, the biome buttons, and the explorer HUD.
 const { test, expect } = require("../fixtures");

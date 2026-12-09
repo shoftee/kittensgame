@@ -1,6 +1,10 @@
-// Unit tests for classes.managers.ChallengesManager. Runs the manager against
+// Unit tests for ChallengesManager. Runs the manager against
 // a fake game: no GamePage boot, no DOM, direct API calls only.
-import { classes, com, expectRegistered } from "@/test/helpers/namespaces";
+import { Kitten } from "@/src/village/Kitten";
+import {
+  ChallengesManager,
+  ReservesManager,
+} from "@/src/managers/ChallengesManager";
 
 const getLimitedDR = (effect, limit) => {
   const absEffect = Math.abs(effect);
@@ -15,7 +19,7 @@ const getLimitedDR = (effect, limit) => {
   return effect < 0 ? -totalEffect : totalEffect;
 };
 
-describe("classes.managers.ChallengesManager", () => {
+describe("ChallengesManager", () => {
   const newGame = () => {
     const vsu = {};
     const policies = {};
@@ -88,7 +92,7 @@ describe("classes.managers.ChallengesManager", () => {
   };
 
   const newManager = (game) => {
-    const sut = new classes.managers.ChallengesManager(game);
+    const sut = new ChallengesManager(game);
     game.challenges = sut;
     sut.resetState();
     return sut;
@@ -96,17 +100,13 @@ describe("classes.managers.ChallengesManager", () => {
 
   const providerOf = (sut) => sut.meta[0].provider;
 
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.managers.ChallengesManager");
-  });
-
   it("constructor registers a custom provider and a reserves manager", () => {
     const game = newGame();
-    const sut = new classes.managers.ChallengesManager(game);
+    const sut = new ChallengesManager(game);
 
     expect(sut.meta.length).toBe(1);
     expect(typeof sut.meta[0].provider.getEffect).toBe("function");
-    expect(sut.reserves).toBeInstanceOf(classes.ReservesManager);
+    expect(sut.reserves).toBeInstanceOf(ReservesManager);
   });
 
   it("provider returns 0 for challenges without effects", () => {
@@ -800,9 +800,7 @@ describe("classes.managers.ChallengesManager", () => {
     expect(sut.reserves.reserveKittens.length).toBe(2);
     expect(sut.reserves.reserveKittens[0].name).toBe("A");
     expect(sut.reserves.reserveKittens[1].name).toBe("B");
-    expect(sut.reserves.reserveKittens[0]).toBeInstanceOf(
-      com.nuclearunicorn.game.village.Kitten,
-    );
+    expect(sut.reserves.reserveKittens[0]).toBeInstanceOf(Kitten);
     expect(sut.reserves.reserveResources).toEqual({ wood: 5 });
     expect(sut.reserves.reserveCryochambers).toBe(2);
   });

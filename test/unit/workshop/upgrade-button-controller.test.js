@@ -1,11 +1,10 @@
-// Unit tests for com.nuclearunicorn.game.ui.UpgradeButtonController — the
+// Unit tests for UpgradeButtonController — the
 // controller behind workshop (regular) upgrade buttons.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { UpgradeButtonController } from "@/src/components/workshop/UpgradeButtonController";
 
-describe("com.nuclearunicorn.game.ui.UpgradeButtonController", () => {
+describe("UpgradeButtonController", () => {
   let game;
   let controller;
 
@@ -23,10 +22,6 @@ describe("com.nuclearunicorn.game.ui.UpgradeButtonController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.UpgradeButtonController");
   });
 
   describe("getType", () => {

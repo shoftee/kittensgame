@@ -1,5 +1,4 @@
 // Unit tests for EmbassyButtonController and EmbassyButton.
-import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents, undoHasLabel } from "@/test/helpers/undo";
 import { EmbassyButtonController } from "@/src/components/trade/EmbassyButtonController";
@@ -17,10 +16,6 @@ describe("EmbassyButtonController", () => {
 
   afterEach(() => {
     delete global.game;
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.diplomacy.ui.EmbassyButtonController");
   });
 
   it("inherits from BuildingStackableBtnController", () => {

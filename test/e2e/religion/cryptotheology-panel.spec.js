@@ -1,5 +1,5 @@
 // E2E: the cryptotheology panel on the Religion tab. The panel hosts the
-// transcendence-upgrades widget (classes.ui.WCryptotheology): one stackable
+// transcendence-upgrades widget (WCryptotheology): one stackable
 // button per registered TU, revealed once the cryptotheology science is
 // researched and at least one transcendence tier has been reached.
 const { test, expect } = require("../fixtures");

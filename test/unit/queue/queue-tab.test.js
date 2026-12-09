@@ -1,23 +1,20 @@
-// Unit tests for classes.tab.QueueTab (mobile-only tab view).
-import { classes, expectRegistered } from "@/test/helpers/namespaces";
+// Unit tests for QueueTab (mobile-only tab view).
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { Tab } from "@/src/components/Tab";
+import { QueueTab } from "@/src/tabs/QueueTab";
 
-describe("classes.tab.QueueTab", () => {
+describe("QueueTab", () => {
   let game;
   let tab;
 
   beforeEach(() => {
     game = createFakeGame();
     game.time = { queue: { queueLength: jest.fn(() => 0) } };
-    tab = new classes.tab.QueueTab({ name: "Queue", id: "Queue" }, game);
+    tab = new QueueTab({ name: "Queue", id: "Queue" }, game);
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.tab.QueueTab");
-  });
-
-  it("inherits from com.nuclearunicorn.game.ui.tab", () => {
-    expect(tab).toBeInstanceOf(com.nuclearunicorn.game.ui.tab);
+  it("inherits from Tab", () => {
+    expect(tab).toBeInstanceOf(Tab);
   });
 
   describe("update", () => {

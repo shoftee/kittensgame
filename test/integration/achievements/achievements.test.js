@@ -1,8 +1,10 @@
+import { GamePage } from "@/src/game/GamePage";
+import { UISystem } from "@/src/game/DesktopUI";
 describe("achievements", () => {
   let game;
 
   beforeEach(() => {
-    global.game = global.gamePage = new com.nuclearunicorn.game.ui.GamePage();
+    global.game = global.gamePage = new GamePage();
     game = global.game;
     global.newrelic = {
       addPageAction: jest.fn(),
@@ -12,7 +14,7 @@ describe("achievements", () => {
     };
 
     //TODO: use special UI system specifically for unit tests
-    game.setUI(new classes.ui.UISystem("gameContainerId"));
+    game.setUI(new UISystem("gameContainerId"));
 
     //TODO: this seems to be mandatory to set up some internal props like build.meta.val/on and stuff
     //We need to make it a part of our default initialization

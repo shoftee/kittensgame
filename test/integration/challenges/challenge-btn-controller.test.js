@@ -1,10 +1,12 @@
 import { ChallengeBtnController } from "@/src/components/challenges/ChallengeBtnController";
+import { GamePage } from "@/src/game/GamePage";
+import { UISystem } from "@/src/game/DesktopUI";
 
 describe("ChallengeBtnController", () => {
   let game;
 
   beforeEach(() => {
-    global.gamePage = global.game = new com.nuclearunicorn.game.ui.GamePage();
+    global.gamePage = global.game = new GamePage();
     game = global.game;
     global.newrelic = {
       addPageAction: jest.fn(),
@@ -13,7 +15,7 @@ describe("ChallengeBtnController", () => {
       setErrorHandler: jest.fn(),
     };
 
-    game.setUI(new classes.ui.UISystem("gameContainerId"));
+    game.setUI(new UISystem("gameContainerId"));
     game.resetState();
   });
 

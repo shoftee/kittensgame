@@ -1,4 +1,7 @@
 const sim = require("@/test/helpers/sim");
+const {
+  BuildingBtnModernController,
+} = require("@/src/components/buildings/BuildingBtnModernController");
 
 function limitedDR(effect, limit) {
   const maxUndiminished = 0.75 * limit;
@@ -64,7 +67,7 @@ test("toggling a chronosphere adjusts the cryochamber support", () => {
   const cryochambers = game.time.getVSU("cryochambers");
   expect(cryochambers.limitBuild).toBe(1);
 
-  const controller = new classes.ui.btn.BuildingBtnModernController(game);
+  const controller = new BuildingBtnModernController(game);
   const model = {
     options: { building: "chronosphere" },
     metaAccessor: game.bld.getBuildingExt("chronosphere"),

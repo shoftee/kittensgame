@@ -1,5 +1,5 @@
 // E2E: the Rorshach panel on the Space tab. The panel hosts the faction
-// dashboard widget (classes.ui.WRorshach) and is revealed by the tab's update
+// dashboard widget (WRorshach) and is revealed by the tab's update
 // once the rorschachMission program is running ("Astronomicon 1").
 const { test, expect } = require("../fixtures");
 const { loadGame } = require("../helpers");

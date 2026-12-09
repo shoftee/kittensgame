@@ -1,8 +1,8 @@
 // Unit tests for StagingBldBtnController.
-import { classes } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents, undoHasExactLabel } from "@/test/helpers/undo";
 import { StagingBldBtnController } from "@/src/components/buildings/StagingBldBtnController";
+import { BuildingBtnModernController } from "@/src/components/buildings/BuildingBtnModernController";
 
 describe("StagingBldBtnController", () => {
   let game;
@@ -22,9 +22,7 @@ describe("StagingBldBtnController", () => {
   });
 
   it("inherits from BuildingBtnModernController", () => {
-    expect(controller).toBeInstanceOf(
-      classes.ui.btn.BuildingBtnModernController,
-    );
+    expect(controller).toBeInstanceOf(BuildingBtnModernController);
   });
 
   describe("getStageLinks", () => {

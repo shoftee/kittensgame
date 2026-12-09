@@ -1,4 +1,4 @@
-// E2E: the Challenges tab (classes.tab.ChallengesTab) — panel composition,
+// E2E: the Challenges tab (ChallengesTab) — panel composition,
 // its apply-pending / show-effects buttons, the per-challenge start buttons,
 // and the shared reset ("pending") message.
 const { test, expect } = require("../fixtures");

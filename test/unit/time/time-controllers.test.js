@@ -1,6 +1,5 @@
 // Unit tests for the time-tab button controllers: AccelerateTime,
 // UseHeat, VoidSpace, and FixCryochamber.
-import { classes, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
 import { renderLabel } from "@/test/helpers/render-label";
@@ -444,20 +443,8 @@ describe("VoidSpaceBtnController", () => {
     jest.restoreAllMocks();
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.time.VoidSpaceBtnController");
-  });
-
-  it("registers the same class the classic tree constructs", () => {
-    expect(classes.ui.time.VoidSpaceBtnController).toBe(VoidSpaceBtnController);
-  });
-
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.time.VoidSpaceBtnController");
   });
 
   it("reports its type as voidSpace", () => {
@@ -591,16 +578,6 @@ describe("FixCryochamberBtnController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.time.FixCryochamberBtnController");
-  });
-
-  it("registers the same class the classic tree constructs", () => {
-    expect(classes.ui.time.FixCryochamberBtnController).toBe(
-      FixCryochamberBtnController,
-    );
   });
 
   it("owns its name and description", () => {

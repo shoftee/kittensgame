@@ -1,10 +1,12 @@
 import { PrestigeBtnController } from "@/src/components/science/PrestigeBtnController";
+import { GamePage } from "@/src/game/GamePage";
+import { UISystem } from "@/src/game/DesktopUI";
 
 describe("PrestigeBtnController", () => {
   let game;
 
   beforeEach(() => {
-    global.gamePage = global.game = new com.nuclearunicorn.game.ui.GamePage();
+    global.gamePage = global.game = new GamePage();
     game = global.game;
 
     global.newrelic = {
@@ -14,7 +16,7 @@ describe("PrestigeBtnController", () => {
       setErrorHandler: jest.fn(),
     };
 
-    game.setUI(new classes.ui.UISystem("gameContainerId"));
+    game.setUI(new UISystem("gameContainerId"));
 
     game.resetState();
   });

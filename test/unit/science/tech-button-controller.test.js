@@ -1,7 +1,6 @@
-// Unit tests for com.nuclearunicorn.game.ui.TechButtonController — the
+// Unit tests for TechButtonController — the
 // controller behind tech buttons in the science tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { TechButtonController } from "@/src/components/science/TechButtonController";
 
@@ -19,7 +18,7 @@ function techModel(overrides = {}) {
   };
 }
 
-describe("com.nuclearunicorn.game.ui.TechButtonController", () => {
+describe("TechButtonController", () => {
   let game;
   let controller;
 
@@ -35,10 +34,6 @@ describe("com.nuclearunicorn.game.ui.TechButtonController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.TechButtonController");
   });
 
   describe("getType", () => {

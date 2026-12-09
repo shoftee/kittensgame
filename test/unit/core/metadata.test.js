@@ -1,36 +1,32 @@
-// Unit tests for classes.Metadata.
-import { classes, expectRegistered } from "@/test/helpers/namespaces";
+// Unit tests for Metadata.
+import { Metadata } from "@/src/managers/BuildingsManager";
 
-describe("classes.Metadata", () => {
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.Metadata");
-  });
-
+describe("Metadata", () => {
   it("constructor throws when no metadata is provided", () => {
-    expect(() => new classes.Metadata()).toThrow(
+    expect(() => new Metadata()).toThrow(
       "Building metadata must be provided for classes.Building instance",
     );
-    expect(() => new classes.Metadata(null)).toThrow();
-    expect(() => new classes.Metadata(undefined)).toThrow();
-    expect(() => new classes.Metadata(0)).toThrow();
+    expect(() => new Metadata(null)).toThrow();
+    expect(() => new Metadata(undefined)).toThrow();
+    expect(() => new Metadata(0)).toThrow();
   });
 
   it("constructor stores the provided metadata", () => {
     const meta = { name: "hut", val: 3 };
-    const wrapper = new classes.Metadata(meta);
+    const wrapper = new Metadata(meta);
 
     expect(wrapper.meta).toBe(meta);
   });
 
   it("getMeta returns the wrapped metadata", () => {
     const meta = { name: "hut" };
-    const wrapper = new classes.Metadata(meta);
+    const wrapper = new Metadata(meta);
 
     expect(wrapper.getMeta()).toBe(meta);
   });
 
   it("get reads attributes from the wrapped metadata", () => {
-    const wrapper = new classes.Metadata({ name: "library", val: 2, on: 1 });
+    const wrapper = new Metadata({ name: "library", val: 2, on: 1 });
 
     expect(wrapper.get("name")).toBe("library");
     expect(wrapper.get("val")).toBe(2);
@@ -38,14 +34,14 @@ describe("classes.Metadata", () => {
   });
 
   it("get returns undefined for missing attributes", () => {
-    const wrapper = new classes.Metadata({});
+    const wrapper = new Metadata({});
 
     expect(wrapper.get("nope")).toBeUndefined();
   });
 
   it("set writes attributes into the wrapped metadata", () => {
     const meta = { val: 0 };
-    const wrapper = new classes.Metadata(meta);
+    const wrapper = new Metadata(meta);
 
     wrapper.set("val", 42);
 
@@ -54,7 +50,7 @@ describe("classes.Metadata", () => {
   });
 
   it("set can introduce new attributes", () => {
-    const wrapper = new classes.Metadata({});
+    const wrapper = new Metadata({});
 
     wrapper.set("unlocked", true);
 

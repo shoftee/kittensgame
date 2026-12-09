@@ -1,4 +1,4 @@
-// E2E: the village job buttons (com.nuclearunicorn.game.ui.JobButton). Each
+// E2E: the village job buttons (JobButton). Each
 // rendered job row carries assign/unassign link lists; clicking [+] assigns a
 // free kitten to the job and the button title's count updates.
 const { test, expect } = require("../fixtures");

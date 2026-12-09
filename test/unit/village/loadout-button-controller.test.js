@@ -1,4 +1,4 @@
-// Unit tests for com.nuclearunicorn.game.ui.LoadoutButtonController — the
+// Unit tests for LoadoutButtonController — the
 // controller behind each loadout button (apply action, tooltip description,
 // the save/rename/delete loadout mutations, and the edit/pin link lists).
 import { com } from "@/test/helpers/namespaces";
@@ -42,7 +42,7 @@ function makeLoadout(overrides = {}) {
   };
 }
 
-describe("com.nuclearunicorn.game.ui.LoadoutButtonController", () => {
+describe("LoadoutButtonController", () => {
   let game;
   let controller;
 

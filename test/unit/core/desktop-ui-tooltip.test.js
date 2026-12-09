@@ -3,7 +3,7 @@
 // hides, Space re-shows) and the UI-side state (tooltipUpdateFunc,
 // tooltipOwnerDomNode).
 import { act } from "react";
-import { classes } from "@/test/helpers/namespaces";
+import { DesktopUI } from "@/src/game/DesktopUI";
 function tooltipHarness() {
   // The wiring looks the #game and #tooltip nodes up by id; the shared node
   // starts hidden, matching the boot's $("#tooltip").hide().
@@ -15,7 +15,7 @@ function tooltipHarness() {
   gameNode.id = "game";
   document.body.appendChild(gameNode);
 
-  const ui = new classes.ui.DesktopUI("game");
+  const ui = new DesktopUI("game");
   const container = document.createElement("div");
   document.body.appendChild(container);
 
@@ -109,7 +109,7 @@ describe("DesktopUI.attachTooltip", () => {
   it("clamps the tooltip position into the window area", () => {
     const { container, tooltipNode } = tooltipHarness();
 
-    const bare = Object.create(classes.ui.DesktopUI.prototype);
+    const bare = Object.create(DesktopUI.prototype);
     bare.tooltipUpdateFunc = null;
     bare.tooltipOwnerDomNode = null;
     bare.attachTooltip(container, 0, 0, () => "html");
@@ -140,7 +140,7 @@ describe("DesktopUI.hideTooltip", () => {
 
 describe("DesktopUI.update", () => {
   it("refreshes an open tooltip on every tick", () => {
-    const ui = Object.create(classes.ui.DesktopUI.prototype);
+    const ui = Object.create(DesktopUI.prototype);
     const refresh = jest.fn();
     ui.game = {
       ticks: 1,

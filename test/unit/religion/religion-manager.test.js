@@ -1,16 +1,16 @@
-// Unit tests for classes.managers.ReligionManager. Runs the real manager
+// Unit tests for ReligionManager. Runs the real manager
 // against the shared fake game, wiring it in as game.religion exactly like
 // the booted game does.
-import { classes } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { ReligionManager } from "@/src/managers/ReligionManager";
 
-describe("classes.managers.ReligionManager", () => {
+describe("ReligionManager", () => {
   let game;
   let sut;
 
   beforeEach(() => {
     game = createFakeGame();
-    sut = new classes.managers.ReligionManager(game);
+    sut = new ReligionManager(game);
     game.religion = sut;
     sut.resetState();
   });

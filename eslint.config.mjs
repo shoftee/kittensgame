@@ -205,6 +205,9 @@ export default tseslint.config(
         gamePage: "readonly",
       },
     },
-    rules: testRules,
+    rules: {
+      ...testRules,
+      "import/no-unresolved": ["error", { ignore: ["^/src/"] }],
+    },
   },
 );

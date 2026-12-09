@@ -1,7 +1,7 @@
-// Unit tests for classes.game.Preview — the read-only save-preview
+// Unit tests for Preview — the read-only save-preview
 // controller: boots a KGNet-shared save into the detached storage shim,
 // locks the mutating chrome, renders the banner, and validates ?saveId=.
-import { classes, expectRegistered } from "@/test/helpers/namespaces";
+import { Preview } from "@/src/game/Preview";
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -37,33 +37,29 @@ function newGame(overrides = {}) {
   };
 }
 
-describe("classes.game.Preview", () => {
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.game.Preview");
-  });
-
+describe("Preview", () => {
   it("constructor stores the game reference", () => {
     const game = newGame();
 
-    expect(new classes.game.Preview(game).game).toBe(game);
+    expect(new Preview(game).game).toBe(game);
   });
 
   describe("statics", () => {
     it("expose the save id pattern and helpers on the constructor", () => {
-      expect(classes.game.Preview.SAVE_ID_PATTERN).toBeInstanceOf(RegExp);
-      expect(typeof classes.game.Preview.getSaveId).toBe("function");
-      expect(typeof classes.game.Preview.detachStorage).toBe("function");
+      expect(Preview.SAVE_ID_PATTERN).toBeInstanceOf(RegExp);
+      expect(typeof Preview.getSaveId).toBe("function");
+      expect(typeof Preview.detachStorage).toBe("function");
     });
 
     it("getSaveId returns null without a saveId in the url", () => {
-      expect(classes.game.Preview.getSaveId()).toBeNull();
+      expect(Preview.getSaveId()).toBeNull();
     });
 
     it("detachStorage points LCstorage at a fresh Storage-like shim", () => {
       const original = window.LCstorage;
       const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
 
-      classes.game.Preview.detachStorage();
+      Preview.detachStorage();
 
       expect(window.LCstorage).toBeDefined();
       expect(window.LCstorage).not.toBe(original);
@@ -82,7 +78,7 @@ describe("classes.game.Preview", () => {
   describe("boot", () => {
     it("enters preview mode and downloads the shared save", () => {
       const game = newGame();
-      const preview = new classes.game.Preview(game);
+      const preview = new Preview(game);
 
       preview.boot("token1234");
 
@@ -93,7 +89,7 @@ describe("classes.game.Preview", () => {
 
     it("applies the downloaded blob through the regular load path", () => {
       const game = newGame();
-      const preview = new classes.game.Preview(game);
+      const preview = new Preview(game);
 
       preview.boot("token1234");
       game.server.downloadPreview.mock.results[0].value._done({
@@ -115,7 +111,7 @@ describe("classes.game.Preview", () => {
 
     it("fails with the empty-response message when the blob is missing", () => {
       const game = newGame();
-      const preview = new classes.game.Preview(game);
+      const preview = new Preview(game);
       const setSpy = jest.spyOn(preview, "_setLoadingMessage");
       const consoleError = jest
         .spyOn(console, "error")
@@ -136,7 +132,7 @@ describe("classes.game.Preview", () => {
 
     it("fails with the not-found message on a 404", () => {
       const game = newGame();
-      const preview = new classes.game.Preview(game);
+      const preview = new Preview(game);
       const failSpy = jest.spyOn(preview, "_fail");
       const consoleError = jest
         .spyOn(console, "error")
@@ -159,7 +155,7 @@ describe("classes.game.Preview", () => {
 
     it("fails with the network message on other errors", () => {
       const game = newGame();
-      const preview = new classes.game.Preview(game);
+      const preview = new Preview(game);
       const failSpy = jest.spyOn(preview, "_fail");
       const consoleError = jest
         .spyOn(console, "error")
@@ -182,7 +178,7 @@ describe("classes.game.Preview", () => {
 
     it("aborts quietly when load() rejects the blob", () => {
       const game = newGame({ load: jest.fn(() => false) });
-      const preview = new classes.game.Preview(game);
+      const preview = new Preview(game);
 
       preview.boot("token1234");
       game.server.downloadPreview.mock.results[0].value._done({
@@ -206,7 +202,7 @@ describe("classes.game.Preview", () => {
       log.id = "log-link";
       parent.appendChild(log);
 
-      const preview = new classes.game.Preview(newGame());
+      const preview = new Preview(newGame());
 
       preview._lockChrome();
 
@@ -222,7 +218,7 @@ describe("classes.game.Preview", () => {
       banner.id = "previewBanner";
       document.body.appendChild(banner);
 
-      const preview = new classes.game.Preview(newGame());
+      const preview = new Preview(newGame());
       preview.saveId = "token1234";
       preview.meta = { label: "cloud label" };
 
@@ -242,7 +238,7 @@ describe("classes.game.Preview", () => {
       banner.id = "previewBanner";
       document.body.appendChild(banner);
 
-      const preview = new classes.game.Preview(newGame());
+      const preview = new Preview(newGame());
       preview.saveId = "token1234";
       preview.meta = null;
 
@@ -252,7 +248,7 @@ describe("classes.game.Preview", () => {
     });
 
     it("does nothing when the page has no banner node", () => {
-      const preview = new classes.game.Preview(newGame());
+      const preview = new Preview(newGame());
 
       preview.renderBanner();
 
@@ -262,7 +258,7 @@ describe("classes.game.Preview", () => {
 
   describe("_saveTitle", () => {
     it("prefers the cloud label", () => {
-      const preview = new classes.game.Preview(newGame());
+      const preview = new Preview(newGame());
       preview.meta = { label: "label wins" };
       preview.saveId = "token1234";
 
@@ -270,7 +266,7 @@ describe("classes.game.Preview", () => {
     });
 
     it("falls back to the last four characters of the save id", () => {
-      const preview = new classes.game.Preview(newGame());
+      const preview = new Preview(newGame());
       preview.meta = null;
       preview.saveId = "token1234";
 
@@ -278,7 +274,7 @@ describe("classes.game.Preview", () => {
     });
 
     it("returns an empty string without a save id", () => {
-      const preview = new classes.game.Preview(newGame());
+      const preview = new Preview(newGame());
       preview.meta = null;
       preview.saveId = null;
 

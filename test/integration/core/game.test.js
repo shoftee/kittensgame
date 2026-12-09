@@ -2,12 +2,22 @@ import hoglasave from "@/test/res/save.js";
 import { renderLabel } from "@/test/helpers/render-label";
 import { ButtonController } from "@/src/components/ButtonController";
 import { ShatterTCBtnController } from "@/src/components/time/ShatterTCBtnController";
+import { TechButtonController } from "@/src/components/science/TechButtonController";
+import { FixCryochamberBtnController } from "@/src/components/time/FixCryochamberBtnController";
+import { BuildingBtnModernController } from "@/src/components/buildings/BuildingBtnModernController";
+import { ChronoforgeBtnController } from "@/src/components/time/ChronoforgeBtnController";
+import { StagingBldBtnController } from "@/src/components/buildings/StagingBldBtnController";
+import { Kitten } from "@/src/village/Kitten";
+import { GamePage } from "@/src/game/GamePage";
+import { PolicyBtnController } from "@/src/components/science/PolicyBtnController";
+import { ReservesManager } from "@/src/managers/ChallengesManager";
+import { UISystem } from "@/src/game/DesktopUI";
 
 describe("game", () => {
   let game;
 
   beforeEach(() => {
-    global.gamePage = global.game = new com.nuclearunicorn.game.ui.GamePage();
+    global.gamePage = global.game = new GamePage();
     game = global.game;
 
     global.newrelic = {
@@ -18,7 +28,7 @@ describe("game", () => {
     };
 
     //TODO: use special UI system specifically for unit tests
-    game.setUI(new classes.ui.UISystem("gameContainerId"));
+    game.setUI(new UISystem("gameContainerId"));
 
     //TODO: this seems to be mandatory to set up some internal props like build.meta.val/on and stuff
     //We need to make it a part of our default initialization
@@ -37,15 +47,13 @@ describe("game", () => {
     game.resetState(); // drop state to avoid messing up future tests
   });
 
-  describe("com.nuclearunicorn.game.village.Kitten statics", () => {
+  describe("Kitten statics", () => {
     test("SAVE_PACKET_OFFSET is 100", () => {
-      expect(com.nuclearunicorn.game.village.Kitten.SAVE_PACKET_OFFSET).toBe(
-        100,
-      );
+      expect(Kitten.SAVE_PACKET_OFFSET).toBe(100);
     });
 
     test("SEED_MAX is 999999", () => {
-      expect(com.nuclearunicorn.game.village.Kitten.SEED_MAX).toBe(999999);
+      expect(Kitten.SEED_MAX).toBe(999999);
     });
   });
 
@@ -58,7 +66,7 @@ describe("game", () => {
    */
   const build = (id, val) => {
     //TODO:  extract controller logic from bld.undo to getController
-    const controller = new classes.ui.btn.BuildingBtnModernController(game);
+    const controller = new BuildingBtnModernController(game);
     const model = controller.fetchModel({
       key: id,
       building: id,
@@ -67,7 +75,7 @@ describe("game", () => {
   };
 
   const get = (id) => {
-    const controller = new classes.ui.btn.StagingBldBtnController(game);
+    const controller = new StagingBldBtnController(game);
     const model = controller.fetchModel({
       key: id,
       building: id,
@@ -106,7 +114,7 @@ describe("game", () => {
     expect(saveData.name).toBeUndefined();
     expect(saveData.surname).toBeUndefined();
 
-    const loadedKitten = new com.nuclearunicorn.game.village.Kitten();
+    const loadedKitten = new Kitten();
     loadedKitten.load(saveData, game.village.jobNames);
 
     expect(loadedKitten.name).toBe(generatedAttributes.name);
@@ -124,12 +132,12 @@ describe("game", () => {
   });
 
   test("Seedless kittens save and load generated attributes directly", () => {
-    const kitten = new com.nuclearunicorn.game.village.Kitten();
+    const kitten = new Kitten();
     kitten.seed = null;
     kitten.name = "Legacy";
     kitten.surname = "Kitten";
     kitten.age = 42;
-    kitten.trait = com.nuclearunicorn.game.village.Kitten.traits[2];
+    kitten.trait = Kitten.traits[2];
     kitten.color = 5;
     kitten.variety = 3;
     kitten.rarity = 2;
@@ -145,7 +153,7 @@ describe("game", () => {
     expect(saveData.variety).toBe(3);
     expect(saveData.rarity).toBe(2);
 
-    const loadedKitten = new com.nuclearunicorn.game.village.Kitten(123456);
+    const loadedKitten = new Kitten(123456);
     loadedKitten.load(saveData, game.village.jobNames);
 
     expect(loadedKitten.seed).toBe(null);
@@ -436,7 +444,7 @@ describe("game", () => {
     }
 
     // -------- buyBcoin / sellBcoin --------
-    const _reserves = new classes.ReservesManager(game);
+    const _reserves = new ReservesManager(game);
     const price = game.calendar.getCryptoPrice();
     const chronoVector = [
       [2e6 / price, 2e6, 2e6 * price],
@@ -812,7 +820,7 @@ describe("game", () => {
     game.science.get("advExogeology").researched = true;
     game.update();
 
-    const controller = new classes.ui.btn.StagingBldBtnController(game);
+    const controller = new StagingBldBtnController(game);
     const model = controller.fetchModel({
       key: "warehouse",
       building: "warehouse",
@@ -846,7 +854,7 @@ describe("game", () => {
   //      buyItem internals
   //--------------------------------
   test("buyItem internals should work properly for Resource Retrieval", () => {
-    const controller = new classes.ui.time.ChronoforgeBtnController(game);
+    const controller = new ChronoforgeBtnController(game);
     const model = controller.fetchModel({ id: "ressourceRetrieval" });
 
     //Before we get started, this test assumes certain things about Resource Retrievals:
@@ -998,9 +1006,7 @@ describe("game", () => {
   });
 
   test("buyItem internals should work properly for Calendar", () => {
-    const controller = new com.nuclearunicorn.game.ui.TechButtonController(
-      game,
-    );
+    const controller = new TechButtonController(game);
     const model = controller.fetchModel({ id: "calendar" });
 
     //Before we get started, this test assumes certain things about Calendar:
@@ -1039,7 +1045,7 @@ describe("game", () => {
   });
 
   test("buyItem internals should work properly for Liberty & Tradition", () => {
-    const controller = new classes.ui.PolicyBtnController(game);
+    const controller = new PolicyBtnController(game);
     let model = controller.fetchModel({ id: "liberty" });
 
     //Before we get started, this test assumes certain things about Liberty:
@@ -1093,7 +1099,7 @@ describe("game", () => {
   });
 
   test("buyItem internals should work properly for Fix Cryochamber", () => {
-    const controller = new classes.ui.time.FixCryochamberBtnController(game);
+    const controller = new FixCryochamberBtnController(game);
     const model = controller.fetchModel({});
 
     const cryochambers = game.time.getVSU("cryochambers");

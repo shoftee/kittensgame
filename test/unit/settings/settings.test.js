@@ -1,5 +1,6 @@
-// Unit tests for classes.managers.SettingsManager and com.nuclearunicorn.game.ui.tab.SettingsTab.
-import { classes, com, expectRegistered } from "@/test/helpers/namespaces";
+// Unit tests for SettingsManager and SettingsTab.
+import { SettingsTab } from "@/src/tabs/SettingsTab";
+import { SettingsManager } from "@/src/managers/SettingsManager";
 
 // Mock global $ for jQuery selector
 global.$ = (selector) => {
@@ -12,7 +13,7 @@ global.$ = (selector) => {
   return [];
 };
 
-describe("classes.managers.SettingsManager", () => {
+describe("SettingsManager", () => {
   const newGame = () => ({
     id: "fake-game",
     devMode: false,
@@ -27,13 +28,9 @@ describe("classes.managers.SettingsManager", () => {
     },
   });
 
-  test("is registered under its dotted path", () => {
-    expectRegistered("classes.managers.SettingsManager");
-  });
-
   test("constructor stores game reference and registers settings", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
 
     expect(manager.game).toBe(game);
     expect(game.opts.useWorkers).toBe(true); // defaultValue
@@ -43,7 +40,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("settingsArr has expected entries with required properties", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
 
     const useWorkers = manager.settingsArr.find((s) => s.name === "useWorkers");
     expect(useWorkers).toBeDefined();
@@ -55,7 +52,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("registerSettings skips invalid settings (non-string name)", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
     const consoleError = jest
       .spyOn(console, "error")
       .mockImplementation(() => {});
@@ -76,7 +73,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("registerSettings skips invalid settings (non-boolean defaultValue)", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
     const consoleError = jest
       .spyOn(console, "error")
       .mockImplementation(() => {});
@@ -99,7 +96,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("resetState resets all settings to default values", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
 
     // Change some settings
     game.opts.useWorkers = false;
@@ -115,7 +112,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("save is a no-op", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
     const saveData = {};
 
     expect(() => manager.save(saveData)).not.toThrow();
@@ -124,7 +121,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("load migrates old useWorkers from saveData.game to saveData.game.opts", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
     const saveData = {
       game: {
         useWorkers: false,
@@ -139,7 +136,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("load throws on null/undefined saveData (current implementation)", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
 
     expect(() => manager.load(null)).toThrow();
     expect(() => manager.load(undefined)).toThrow();
@@ -149,7 +146,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("forEach iterates over all settings", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
     const callback = jest.fn();
 
     manager.forEach(callback);
@@ -164,7 +161,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("get returns current value of setting by name", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
     game.opts.useWorkers = false;
 
     expect(manager.get("useWorkers")).toBe(false);
@@ -172,7 +169,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("get returns current value of setting by object", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
     const setting = manager.getSetting("useWorkers");
     game.opts.useWorkers = false;
 
@@ -181,7 +178,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("set changes value of setting by name", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
 
     manager.set("useWorkers", false);
 
@@ -190,7 +187,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("set changes value of setting by object", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
     const setting = manager.getSetting("useWorkers");
 
     manager.set(setting, false);
@@ -200,7 +197,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("set triggers onChange callback when value changes", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
 
     manager.set("hodl", false); // hodl has onChange
     manager.set("hodl", true); // change from false to true
@@ -210,7 +207,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("set does NOT trigger onChange on initial registration (oldValue is undefined)", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
 
     // Re-register hodl to trigger onChange
     const hodlSetting = manager.getSetting("hodl");
@@ -223,7 +220,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("getSetting returns metadata object by name", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
 
     const setting = manager.getSetting("useWorkers");
 
@@ -233,7 +230,7 @@ describe("classes.managers.SettingsManager", () => {
 
   test("getSetting logs error for unknown setting", () => {
     const game = newGame();
-    const manager = new classes.managers.SettingsManager(game);
+    const manager = new SettingsManager(game);
     const consoleError = jest
       .spyOn(console, "error")
       .mockImplementation(() => {});
@@ -251,7 +248,7 @@ describe("classes.managers.SettingsManager", () => {
   });
 });
 
-describe("com.nuclearunicorn.game.ui.tab.SettingsTab", () => {
+describe("SettingsTab", () => {
   const newGame = () => ({
     id: "fake-game",
     devMode: false,
@@ -314,14 +311,10 @@ describe("com.nuclearunicorn.game.ui.tab.SettingsTab", () => {
     },
   });
 
-  test("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.tab.SettingsTab");
-  });
-
   test("render creates checkboxes for each non-dev, non-KS setting with label", () => {
     const game = newGame();
     game.settings.game = game;
-    const tab = new com.nuclearunicorn.game.ui.tab.SettingsTab("settingsTab");
+    const tab = new SettingsTab("settingsTab");
     tab.game = game;
 
     // Mock the DOM elements that render expects
@@ -346,7 +339,7 @@ describe("com.nuclearunicorn.game.ui.tab.SettingsTab", () => {
     const game = newGame();
     game.devMode = true;
     game.settings.game = game;
-    const tab = new com.nuclearunicorn.game.ui.tab.SettingsTab("settingsTab");
+    const tab = new SettingsTab("settingsTab");
     tab.game = game;
 
     document.body.innerHTML =
@@ -362,7 +355,7 @@ describe("com.nuclearunicorn.game.ui.tab.SettingsTab", () => {
   test("renderSetting creates checkbox, label, and tooltip", () => {
     const game = newGame();
     game.settings.game = game;
-    const tab = new com.nuclearunicorn.game.ui.tab.SettingsTab("settingsTab");
+    const tab = new SettingsTab("settingsTab");
     tab.game = game;
 
     const container = document.createElement("div");
@@ -384,7 +377,7 @@ describe("com.nuclearunicorn.game.ui.tab.SettingsTab", () => {
   test("checkbox onclick triggers settingsManager.set", () => {
     const game = newGame();
     game.settings.game = game;
-    const tab = new com.nuclearunicorn.game.ui.tab.SettingsTab("settingsTab");
+    const tab = new SettingsTab("settingsTab");
     tab.game = game;
 
     const container = document.createElement("div");
@@ -408,7 +401,7 @@ describe("com.nuclearunicorn.game.ui.tab.SettingsTab", () => {
   test("checkbox onclick triggers updateOptions when triggerUpdateUI is true", () => {
     const game = newGame();
     game.settings.game = game;
-    const tab = new com.nuclearunicorn.game.ui.tab.SettingsTab("settingsTab");
+    const tab = new SettingsTab("settingsTab");
     tab.game = game;
 
     const container = document.createElement("div");

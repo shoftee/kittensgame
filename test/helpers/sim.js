@@ -11,6 +11,9 @@
  * build() controller path (charge prices, increment the building count), not
  * a shortcut that bypasses the mechanics.
  */
+import { BuildingBtnModernController } from "@/src/components/buildings/BuildingBtnModernController";
+import { GamePage } from "@/src/game/GamePage";
+import { UISystem } from "@/src/game/DesktopUI";
 
 const FIXED_NOW = 1700000000000;
 
@@ -19,7 +22,7 @@ const {
 } = require("@/src/components/buildings/RefineCatnipButtonController");
 
 function makeGame() {
-  const game = new com.nuclearunicorn.game.ui.GamePage();
+  const game = new GamePage();
   global.gamePage = game;
   global.game = game;
   global.newrelic = {
@@ -28,7 +31,7 @@ function makeGame() {
     setCustomAttribute: jest.fn(),
     setErrorHandler: jest.fn(),
   };
-  game.setUI(new classes.ui.UISystem("gameContainerId"));
+  game.setUI(new UISystem("gameContainerId"));
   // The sim's UI is the bare UISystem base (DesktopUI is the page shell);
   // tooltip wiring is out of scope for sim tests, so stub the two methods.
   game.ui.attachTooltip = jest.fn();
@@ -52,7 +55,7 @@ function gather(game, n) {
  * computed (discounted, ratio-scaled) price list the controller would use.
  */
 function buy(game, name, count) {
-  const controller = new classes.ui.btn.BuildingBtnModernController(game);
+  const controller = new BuildingBtnModernController(game);
   const model = {
     options: { building: name },
     metaAccessor: game.bld.getBuildingExt(name),

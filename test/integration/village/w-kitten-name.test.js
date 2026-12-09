@@ -8,8 +8,7 @@ const WKittenName = require("@/src/components/village/WKittenName.tsx").default;
 const React = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
 const sim = require("@/test/helpers/sim");
-
-const Kitten = com.nuclearunicorn.game.village.Kitten;
+const { Kitten } = require("@/src/village/Kitten");
 
 function renderName(kitten) {
   return renderToStaticMarkup(React.createElement(WKittenName, { kitten }));

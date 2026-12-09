@@ -1,6 +1,6 @@
 // Unit tests for the village loadout system: LoadoutController and Loadout.
-import { classes, com, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { Loadout, LoadoutController } from "@/src/village/Loadout";
 
 function villageStub() {
   return {
@@ -34,7 +34,7 @@ function challengesStub() {
   return { isActive: jest.fn(() => false) };
 }
 
-describe("classes.village.LoadoutController", () => {
+describe("LoadoutController", () => {
   let game;
   let controller;
 
@@ -42,16 +42,12 @@ describe("classes.village.LoadoutController", () => {
     game = createFakeGame();
     game.village = villageStub();
     game.workshop = workshopStub();
-    controller = new classes.village.LoadoutController(game);
+    controller = new LoadoutController(game);
     game.village.loadoutController = controller;
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.village.LoadoutController");
   });
 
   it("starts with an empty loadout list", () => {
@@ -84,7 +80,7 @@ describe("classes.village.LoadoutController", () => {
   });
 });
 
-describe("com.nuclearunicorn.game.village.Loadout", () => {
+describe("Loadout", () => {
   let game;
 
   beforeEach(() => {
@@ -98,10 +94,6 @@ describe("com.nuclearunicorn.game.village.Loadout", () => {
     jest.restoreAllMocks();
   });
 
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.village.Loadout");
-  });
-
   it("captures the current leader and unlocked jobs into itself", () => {
     game.village.leader = {
       trait: { name: "engineer", title: "Engineer" },
@@ -113,7 +105,7 @@ describe("com.nuclearunicorn.game.village.Loadout", () => {
       priest: { name: "priest", value: 1, unlocked: false },
     };
 
-    const loadout = new com.nuclearunicorn.game.village.Loadout(game);
+    const loadout = new Loadout(game);
     loadout.title = null; // let the title derive from the top job
 
     expect(loadout.leaderTrait).toEqual({
@@ -143,7 +135,7 @@ describe("com.nuclearunicorn.game.village.Loadout", () => {
     }));
     game.workshop.crafts = [{ name: "wood", value: 5 }];
 
-    const loadout = new com.nuclearunicorn.game.village.Loadout(game);
+    const loadout = new Loadout(game);
 
     expect(loadout.engineerJobs).toEqual([]);
   });
@@ -167,13 +159,13 @@ describe("com.nuclearunicorn.game.village.Loadout", () => {
       { name: "beam", value: 0 },
     ];
 
-    const loadout = new com.nuclearunicorn.game.village.Loadout(game);
+    const loadout = new Loadout(game);
 
     expect(loadout.engineerJobs).toEqual([{ craft: "wood", value: 5 }]);
   });
 
   it("round-trips through save and load", () => {
-    const loadout = new com.nuclearunicorn.game.village.Loadout(game, true);
+    const loadout = new Loadout(game, true);
     loadout.title = "mine";
     loadout.pinned = true;
     loadout.jobs = [{ name: "farmer", value: 3 }];
@@ -184,7 +176,7 @@ describe("com.nuclearunicorn.game.village.Loadout", () => {
 
     const saved = loadout.save();
 
-    const restored = new com.nuclearunicorn.game.village.Loadout(game, true);
+    const restored = new Loadout(game, true);
     restored.load(saved);
 
     expect(restored.title).toBe("mine");
@@ -198,7 +190,7 @@ describe("com.nuclearunicorn.game.village.Loadout", () => {
   });
 
   it("omits zero-value jobs and engineer crafts from the save", () => {
-    const loadout = new com.nuclearunicorn.game.village.Loadout(game, true);
+    const loadout = new Loadout(game, true);
     loadout.jobs = [
       { name: "farmer", value: 3 },
       { name: "hunter", value: 0 },
@@ -215,7 +207,7 @@ describe("com.nuclearunicorn.game.village.Loadout", () => {
   });
 
   it("sums job and engineer-job values", () => {
-    const loadout = new com.nuclearunicorn.game.village.Loadout(game, true);
+    const loadout = new Loadout(game, true);
     loadout.jobs = [
       { name: "farmer", value: 3 },
       { name: "hunter", value: 2 },
@@ -231,7 +223,7 @@ describe("com.nuclearunicorn.game.village.Loadout", () => {
       game.village.jobs = {
         farmer: { name: "farmer", value: 0, unlocked: true },
       };
-      const loadout = new com.nuclearunicorn.game.village.Loadout(game, true);
+      const loadout = new Loadout(game, true);
       loadout.title = "mine";
       loadout.pinned = true;
       loadout.leaderJob = "farmer";
@@ -260,7 +252,7 @@ describe("com.nuclearunicorn.game.village.Loadout", () => {
           : { researched: false },
       );
       game.village.jobs = {};
-      const loadout = new com.nuclearunicorn.game.village.Loadout(game, true);
+      const loadout = new Loadout(game, true);
       loadout.leaderJob = "farmer";
       loadout.leaderTrait = null;
       loadout.jobs = [];
@@ -279,7 +271,7 @@ describe("com.nuclearunicorn.game.village.Loadout", () => {
 
   describe("assignCraftJob", () => {
     it("assigns up to the requested count of engineers and updates the craft value", () => {
-      const loadout = new com.nuclearunicorn.game.village.Loadout(game, true);
+      const loadout = new Loadout(game, true);
       game.village.getFreeEngineers.mockReturnValue(3);
       game.village.sim = { assignCraftJob: jest.fn(() => true) };
       const craft = { name: "wood", value: 0, tier: 1 };
@@ -291,7 +283,7 @@ describe("com.nuclearunicorn.game.village.Loadout", () => {
     });
 
     it("stops at the number of free engineers", () => {
-      const loadout = new com.nuclearunicorn.game.village.Loadout(game, true);
+      const loadout = new Loadout(game, true);
       game.village.getFreeEngineers.mockReturnValue(1);
       game.village.sim = { assignCraftJob: jest.fn(() => true) };
       const craft = { name: "wood", value: 0, tier: 1 };
@@ -303,7 +295,7 @@ describe("com.nuclearunicorn.game.village.Loadout", () => {
     });
 
     it("stops when the sim refuses the assignment", () => {
-      const loadout = new com.nuclearunicorn.game.village.Loadout(game, true);
+      const loadout = new Loadout(game, true);
       game.village.getFreeEngineers.mockReturnValue(5);
       game.village.sim = { assignCraftJob: jest.fn(() => false) };
       const craft = { name: "wood", value: 0, tier: 1 };
