@@ -1,6 +1,5 @@
 // Unit tests for the space button controllers: SpaceProgramBtnController
 // and PlanetBuildingBtnController.
-import { classes, com, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { renderLabel } from "@/test/helpers/render-label";
 import { PlanetBuildingBtnController } from "@/src/components/space/PlanetBuildingBtnController";
@@ -27,16 +26,6 @@ describe("SpaceProgramBtnController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.SpaceProgramBtnController");
-  });
-
-  it("registers the same class the classic tree constructs", () => {
-    expect(com.nuclearunicorn.game.ui.SpaceProgramBtnController).toBe(
-      SpaceProgramBtnController,
-    );
   });
 
   it("reports its type as spaceMission", () => {
@@ -178,16 +167,6 @@ describe("PlanetBuildingBtnController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.space.PlanetBuildingBtnController");
-  });
-
-  it("registers the same class the classic tree constructs", () => {
-    expect(classes.ui.space.PlanetBuildingBtnController).toBe(
-      PlanetBuildingBtnController,
-    );
   });
 
   it("reports its type as spaceBuilding", () => {

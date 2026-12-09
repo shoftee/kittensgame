@@ -37,6 +37,4 @@ const WFastExplore: React.FC = () => {
   );
 };
 
-window.WFastExplore = WFastExplore;
-
 export default WFastExplore;

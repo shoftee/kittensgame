@@ -13,5 +13,3 @@ export class DiplomacyTab extends Tab {
     publish("ui/refreshTabNames", [this.game]);
   }
 }
-
-registerClass("com.nuclearunicorn.game.ui.tab.Diplomacy", DiplomacyTab);

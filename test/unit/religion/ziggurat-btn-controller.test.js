@@ -1,5 +1,4 @@
 import { renderLabel } from "@/test/helpers/render-label";
-import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ZigguratBtnController } from "@/src/components/religion/ZigguratBtnController";
 
@@ -14,10 +13,6 @@ describe("ZigguratBtnController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.ZigguratBtnController");
   });
 
   it("keys the build queue factory under zigguratUpgrades", () => {

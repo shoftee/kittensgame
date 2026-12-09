@@ -1,7 +1,6 @@
-// Unit tests for com.nuclearunicorn.game.ui.LoadoutButtonController — the
+// Unit tests for LoadoutButtonController — the
 // controller behind each loadout button (apply action, tooltip description,
 // the save/rename/delete loadout mutations, and the edit/pin link lists).
-import { com } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ButtonController } from "@/src/components/ButtonController";
 import { LoadoutButtonController } from "@/src/components/village/LoadoutButtonController";
@@ -42,7 +41,7 @@ function makeLoadout(overrides = {}) {
   };
 }
 
-describe("com.nuclearunicorn.game.ui.LoadoutButtonController", () => {
+describe("LoadoutButtonController", () => {
   let game;
   let controller;
 
@@ -57,11 +56,6 @@ describe("com.nuclearunicorn.game.ui.LoadoutButtonController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("has no classic dotted path", () => {
-    expect(typeof LoadoutButtonController).toBe("function");
-    expect(com.nuclearunicorn.game.ui.LoadoutButtonController).toBeUndefined();
   });
 
   it("inherits from ButtonController", () => {

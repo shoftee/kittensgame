@@ -41,6 +41,4 @@ const WCollapsiblePanel: React.FC<WCollapsiblePanelProps> = ({
   );
 };
 
-window.WCollapsiblePanel = WCollapsiblePanel;
-
 export default WCollapsiblePanel;

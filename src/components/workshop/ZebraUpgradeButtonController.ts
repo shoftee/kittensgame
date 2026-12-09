@@ -41,8 +41,3 @@ export class ZebraUpgradeButtonController extends NotStackableBtnController<
     }
   }
 }
-
-registerClass(
-  "com.nuclearunicorn.game.ui.ZebraUpgradeButtonController",
-  ZebraUpgradeButtonController,
-);

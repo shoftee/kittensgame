@@ -56,6 +56,4 @@ declare global {
   }
 }
 
-window.WCalendar = WCalendar;
-
 export default WCalendar;

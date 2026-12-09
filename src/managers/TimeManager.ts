@@ -1,6 +1,10 @@
 import { TabManager } from "./TabManager";
 import { QueueManager } from "./QueueManager";
 import type { RowState } from "../data/row-state";
+import { ChronoforgeBtnController } from "../components/time/ChronoforgeBtnController";
+import { VoidSpaceBtnController } from "../components/time/VoidSpaceBtnController";
+import { FixCryochamberBtnController } from "../components/time/FixCryochamberBtnController";
+import TimeData from "../data/time-data";
 
 const buildingSensitiveVoidUpgrades: Record<string, VoidSpaceUpgradeName[]> = {
   chronosphere: ["cryochambers"],
@@ -1072,13 +1076,13 @@ export class TimeManager extends TabManager {
         name: bld.label,
         description: bld.description,
         building: bld.name,
-        controller: new classes.ui.time.ChronoforgeBtnController(this.game),
+        controller: new ChronoforgeBtnController(this.game),
       };
       const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
         model,
-        model.metadata.val - data.val,
+        (model.metadata.val as number) - data.val,
         false /*requireSellLink*/,
       );
     } else if (data.action === "buildVSU") {
@@ -1088,24 +1092,22 @@ export class TimeManager extends TabManager {
         name: bld.label,
         description: bld.description,
         building: bld.name,
-        controller: new classes.ui.time.VoidSpaceBtnController(this.game),
+        controller: new VoidSpaceBtnController(this.game),
       };
       const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
         model,
-        model.metadata.val - data.val,
+        (model.metadata.val as number) - data.val,
         false /*requireSellLink*/,
       );
     } else if (data.action === "fixCryochamber") {
       //Update the building metadata:
-      const controller = new classes.ui.time.FixCryochamberBtnController(
-        this.game,
-      );
+      const controller = new FixCryochamberBtnController(this.game);
       const amtFixed = controller.undoFixCryochambers(data.val);
 
       //Update resource amounts (full refund):
-      const prices = controller.getPrices({} /*model*/); //Due to how it's implemented, we can get away with using an empty object as our model
+      const prices = controller.getPrices({} as BuildingBtnModel /*model*/); //Due to how it's implemented, we can get away with using an empty object as our model
       const resPool = this.game.resPool;
       prices.forEach((priceLine: ResourcePrice) => {
         //priceLine has the form {name: string, val: number}
@@ -1126,5 +1128,3 @@ export class TimeManager extends TabManager {
     }
   }
 }
-
-registerClass("classes.managers.TimeManager", TimeManager);

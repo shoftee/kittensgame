@@ -1,7 +1,6 @@
-// Unit tests for com.nuclearunicorn.game.ui.PactsBtnController — the
+// Unit tests for PactsBtnController — the
 // controller behind pact buttons in the religion tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { PactsBtnController } from "@/src/components/religion/PactsBtnController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
@@ -23,7 +22,7 @@ function pactModel(overrides = {}) {
   };
 }
 
-describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
+describe("PactsBtnController", () => {
   let game;
   let controller;
 
@@ -43,10 +42,6 @@ describe("com.nuclearunicorn.game.ui.PactsBtnController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.PactsBtnController");
   });
 
   it("inherits from BuildingStackableBtnController", () => {

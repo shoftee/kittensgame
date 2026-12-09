@@ -76,8 +76,3 @@ export class PlanetBuildingBtnController extends BuildingStackableBtnController<
     return "sell";
   }
 }
-
-registerClass(
-  "classes.ui.space.PlanetBuildingBtnController",
-  PlanetBuildingBtnController,
-);

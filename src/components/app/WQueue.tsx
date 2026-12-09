@@ -234,6 +234,4 @@ declare global {
   }
 }
 
-window.WQueue = WQueue;
-
 export default WQueue;

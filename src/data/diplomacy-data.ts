@@ -614,6 +614,4 @@ class DiplomacyData {
   }
 }
 
-window.DiplomacyData = DiplomacyData;
-
 export default DiplomacyData;

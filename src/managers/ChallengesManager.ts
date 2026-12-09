@@ -1,5 +1,7 @@
 import { TabManager } from "./TabManager";
 import type { RowState } from "../data/row-state";
+import { Kitten } from "../village/Kitten";
+import ChallengeData from "../data/challenge-data";
 
 const buildingSensitiveChallenges: Record<string, string[]> = {
   tradepost: ["pacifism"],
@@ -174,7 +176,7 @@ export class ChallengesManager extends TabManager {
       for (let i = kittens.length - 1; i >= 0; i--) {
         const kitten = kittens[i];
 
-        const newKitten = new com.nuclearunicorn.game.village.Kitten();
+        const newKitten = new Kitten();
         newKitten.load(kitten, this.game.village.jobNames);
         reserveKittens.unshift(newKitten);
       }
@@ -354,8 +356,6 @@ export class ChallengesManager extends TabManager {
   }
 }
 
-registerClass("classes.managers.ChallengesManager", ChallengesManager);
-
 export class ReservesManager {
   game: GamePage;
   reserveResources: Record<string, number>;
@@ -514,5 +514,3 @@ export class ReservesManager {
     );
   }
 }
-
-registerClass("classes.ReservesManager", ReservesManager);

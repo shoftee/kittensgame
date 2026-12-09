@@ -1,5 +1,5 @@
 // Unit tests for the ResourceManager's price fulfillment rules.
-import { expectRegistered, classes } from "@/test/helpers/namespaces";
+import { ResourceManager } from "@/src/managers/ResourceManager";
 
 describe("ResourceManager", () => {
   let game;
@@ -11,11 +11,7 @@ describe("ResourceManager", () => {
         getCraft: jest.fn(() => ({ unlocked: false, isLimited: false })),
       },
     };
-    resources = new classes.managers.ResourceManager(game);
-  });
-
-  it("is registered under its classic path", () => {
-    expectRegistered("classes.managers.ResourceManager");
+    resources = new ResourceManager(game);
   });
 
   function setRes(name, value, maxValue) {

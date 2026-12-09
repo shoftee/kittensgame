@@ -1,21 +1,17 @@
-// Unit tests for classes.ReservesManager.
-import { classes, expectRegistered } from "@/test/helpers/namespaces";
+// Unit tests for ReservesManager.
+import { ReservesManager } from "@/src/managers/ChallengesManager";
 
-describe("classes.ReservesManager", () => {
+describe("ReservesManager", () => {
   let game;
   let reservesManager;
 
   beforeEach(() => {
     game = createFakeGame();
-    reservesManager = new classes.ReservesManager(game);
+    reservesManager = new ReservesManager(game);
     // In the actual game, game.challenges.reserves IS the ReservesManager instance
     game.challenges.reserves = reservesManager;
     // Methods expect reserveResources/reserveKittens to be initialized objects/arrays
     reservesManager.resetState();
-  });
-
-  test("is registered under its dotted path", () => {
-    expectRegistered("classes.ReservesManager");
   });
 
   test("constructor stores the game reference", () => {

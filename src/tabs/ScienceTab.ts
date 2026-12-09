@@ -9,5 +9,3 @@ export class ScienceTab extends Tab {
     renderSync(this.reactRoot, $r(WScienceTab));
   }
 }
-
-registerClass("com.nuclearunicorn.game.ui.tab.Science", ScienceTab);

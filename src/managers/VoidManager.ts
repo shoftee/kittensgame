@@ -47,5 +47,3 @@ export class VoidManager extends TabManager {
     return this.getMeta(name, this.voidUpgrades);
   }
 }
-
-registerClass("classes.managers.VoidManager", VoidManager);

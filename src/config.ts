@@ -65,5 +65,3 @@ export class KGConfig {
     notations: ["si", "e", "sie"],
   };
 }
-
-registerClass("classes.KGConfig", KGConfig);

@@ -9,5 +9,3 @@ export class BuildingsTab extends Tab {
     renderSync(this.reactRoot, $r(WBuildingsTab));
   }
 }
-
-registerClass("com.nuclearunicorn.game.ui.tab.Buildings", BuildingsTab);

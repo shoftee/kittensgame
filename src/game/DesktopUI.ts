@@ -79,8 +79,6 @@ export class UISystem {
   }
 }
 
-registerClass("classes.ui.UISystem", UISystem);
-
 interface Keybind {
   name: string;
   key: string;
@@ -1152,5 +1150,3 @@ export class DesktopUI extends UISystem {
     );
   }
 }
-
-registerClass("classes.ui.DesktopUI", DesktopUI);

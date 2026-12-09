@@ -2567,6 +2567,4 @@ class WorkshopData {
   }
 }
 
-window.WorkshopData = WorkshopData;
-
 export default WorkshopData;

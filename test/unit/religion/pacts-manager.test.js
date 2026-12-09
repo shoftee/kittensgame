@@ -1,7 +1,7 @@
-// Unit tests for classes.religion.PactsManager — the manager behind the
+// Unit tests for PactsManager — the manager behind the
 // Mausoleum pacts: the pacts metadata table, necrocorn deficit bookkeeping,
 // debt penalty ratios, and active-pact counting.
-import { classes, expectRegistered } from "@/test/helpers/namespaces";
+import { PactsManager } from "@/src/managers/ReligionManager";
 
 function createFakeGame(pactOverrides = {}) {
   return {
@@ -42,19 +42,15 @@ function gameWithPact(pactOverrides) {
   return createFakeGame(pactOverrides);
 }
 
-describe("classes.religion.PactsManager", () => {
+describe("PactsManager", () => {
   let game;
   let pactsManager;
 
   beforeEach(() => {
     game = createFakeGame();
-    pactsManager = new classes.religion.PactsManager(game);
+    pactsManager = new PactsManager(game);
     // Several methods read game.religion.pactsManager directly:
     game.religion.pactsManager = pactsManager;
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.religion.PactsManager");
   });
 
   it("constructor stores the game reference", () => {

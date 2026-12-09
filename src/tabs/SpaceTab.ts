@@ -9,5 +9,3 @@ export class SpaceTab extends Tab {
     renderSync(this.reactRoot, $r(WSpaceTab));
   }
 }
-
-registerClass("com.nuclearunicorn.game.ui.tab.SpaceTab", SpaceTab);

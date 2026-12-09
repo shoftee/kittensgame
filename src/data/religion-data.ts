@@ -1111,6 +1111,4 @@ class ReligionData {
   }
 }
 
-window.ReligionData = ReligionData;
-
 export default ReligionData;

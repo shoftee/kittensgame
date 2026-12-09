@@ -1,7 +1,7 @@
-// Unit tests for classes.village.Map — the exploration system: biome
+// Unit tests for VillageMap — the exploration system: biome
 // definitions, map/biome lookups, the explore tick (energy, catpower, combat),
 // squad stats from the leader seed, level-up rewards, and cached effects.
-import { classes, expectRegistered } from "@/test/helpers/namespaces";
+import { VillageMap } from "@/src/village/VillageMap";
 
 function fakeGame() {
   const village = {
@@ -48,7 +48,7 @@ function fakeGame() {
     unlock: jest.fn(),
     rand: jest.fn(() => 0.5),
   };
-  const map = new classes.village.Map(game);
+  const map = new VillageMap(game);
   // Mirrors VillageManager#getBiome: lookup by name in the map's biome list.
   village.getBiome = (id) => {
     for (const biome of map.biomes) {
@@ -66,11 +66,7 @@ function biomeOf(map, name) {
   return map.biomes.find((b) => b.name === name);
 }
 
-describe("classes.village.Map", () => {
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.village.Map");
-  });
-
+describe("VillageMap", () => {
   it("constructor stores the game and resets the map", () => {
     const { map, game } = fakeGame();
 
@@ -558,7 +554,7 @@ describe("classes.village.Map", () => {
       map.explorersLevel = 2;
 
       const save = map.save();
-      const fresh = new classes.village.Map(map.game);
+      const fresh = new VillageMap(map.game);
       fresh.load(save);
 
       expect(fresh.hqLevel).toBe(4);

@@ -50,8 +50,3 @@ export class TechButtonController extends NotStackableBtnController<
     }
   }
 }
-
-registerClass(
-  "com.nuclearunicorn.game.ui.TechButtonController",
-  TechButtonController,
-);

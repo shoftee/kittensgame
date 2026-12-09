@@ -82,8 +82,3 @@ export class ChronoforgeBtnController extends BuildingStackableBtnController<
     return "buildCFU";
   }
 }
-
-registerClass(
-  "classes.ui.time.ChronoforgeBtnController",
-  ChronoforgeBtnController,
-);

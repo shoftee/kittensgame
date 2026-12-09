@@ -59,29 +59,16 @@
         "mew~mew~mew~mew~mew~",
       ];
 
-      function loadModuleScript(module, rev) {
-        updateLoadingProgress(module);
+      function loadModuleScript(src, rev) {
+        updateLoadingProgress(src);
 
         if (invalidateCache) {
           rev += "_" + now;
         }
-        if (typeof module === "object" && module.es) {
-          return import("./" + module.src + "?rev_=" + rev);
-        }
-        return new Promise(function (resolve, reject) {
-          var script = document.createElement("script");
-          script.src = module + ".js?rev_=" + rev;
-          script.onload = resolve;
-          script.onerror = function () {
-            console.error("unable to load module:", module);
-            reject(new Error("module load failed: " + module));
-          };
-          document.head.appendChild(script);
-        });
+        return import("./" + src + "?rev_=" + rev);
       }
 
-      function updateLoadingProgress(module) {
-        var name = typeof module === "object" ? module.src : module;
+      function updateLoadingProgress(name) {
         loadingProgress++;
         console.log("loading module " + name + "...");
         var progress = (loadingProgress / progressMax) * 100;
@@ -111,126 +98,10 @@
         return loadStylesheet("res/theme_" + scheme + ".css?_=" + timestamp);
       }
 
-      const bootModules = [
-        { src: "src/data/building-data.ts", es: true },
-        { src: "src/data/tech-data.ts", es: true },
-        { src: "src/data/policy-data.ts", es: true },
-        { src: "src/data/workshop-data.ts", es: true },
-        { src: "src/data/religion-data.ts", es: true },
-        { src: "src/data/space-data.ts", es: true },
-        { src: "src/data/diplomacy-data.ts", es: true },
-        { src: "src/data/achievement-data.ts", es: true },
-        { src: "src/data/prestige-data.ts", es: true },
-        { src: "src/data/challenge-data.ts", es: true },
-        { src: "src/data/time-data.ts", es: true },
-        { src: "src/data/village-data.ts", es: true },
-
-        { src: "src/tabs/AchTab.ts", es: true },
-        { src: "src/tabs/BuildingsTab.ts", es: true },
-        { src: "src/tabs/ChallengesTab.ts", es: true },
-        { src: "src/tabs/DiplomacyTab.ts", es: true },
-        { src: "src/tabs/QueueTab.ts", es: true },
-        { src: "src/tabs/ReligionTab.ts", es: true },
-        { src: "src/tabs/ScienceTab.ts", es: true },
-        { src: "src/tabs/SettingsTab.ts", es: true },
-        { src: "src/tabs/SpaceTab.ts", es: true },
-        { src: "src/tabs/StatsTab.ts", es: true },
-        { src: "src/tabs/TimeTab.ts", es: true },
-        { src: "src/tabs/VillageTab.ts", es: true },
-        { src: "src/tabs/WorkshopTab.ts", es: true },
-        { src: "src/console.ts", es: true },
-        { src: "src/managers/TabManager.ts", es: true },
-        { src: "src/components/ButtonController.tsx", es: true },
-        { src: "src/components/MetadataBtnController.ts", es: true },
-        {
-          src: "src/components/buildings/BuildingBtnModernController.tsx",
-          es: true,
-        },
-        {
-          src: "src/components/space/PlanetBuildingBtnController.ts",
-          es: true,
-        },
-        {
-          src: "src/components/space/SpaceProgramBtnController.tsx",
-          es: true,
-        },
-        {
-          src: "src/components/time/ChronoforgeBtnController.tsx",
-          es: true,
-        },
-        {
-          src: "src/components/time/VoidSpaceBtnController.tsx",
-          es: true,
-        },
-        {
-          src: "src/components/time/FixCryochamberBtnController.ts",
-          es: true,
-        },
-        { src: "src/components/trade/EmbassyButtonController.ts", es: true },
-        { src: "src/components/religion/ZigguratBtnController.tsx", es: true },
-        {
-          src: "src/components/religion/OrderOfTheSunBtnController.ts",
-          es: true,
-        },
-        { src: "src/components/religion/PactsBtnController.ts", es: true },
-        {
-          src: "src/components/religion/TranscendenceBtnController.ts",
-          es: true,
-        },
-        { src: "src/components/science/TechButtonController.ts", es: true },
-        { src: "src/components/science/PolicyBtnController.tsx", es: true },
-        { src: "src/components/workshop/UpgradeButtonController.ts", es: true },
-        {
-          src: "src/components/workshop/ZebraUpgradeButtonController.ts",
-          es: true,
-        },
-        { src: "src/managers/ResourceManager.ts", es: true },
-        { src: "src/managers/CalendarManager.ts", es: true },
-        { src: "src/managers/BuildingsManager.ts", es: true },
-        { src: "src/village/Kitten.ts", es: true },
-        { src: "src/village/Loadout.ts", es: true },
-        { src: "src/village/KittenSim.ts", es: true },
-        { src: "src/village/VillageMap.ts", es: true },
-        { src: "src/managers/VillageManager.ts", es: true },
-        { src: "src/managers/ScienceManager.ts", es: true },
-        { src: "src/managers/WorkshopManager.ts", es: true },
-        { src: "src/managers/DiplomacyManager.ts", es: true },
-        { src: "src/managers/ReligionManager.ts", es: true },
-        { src: "src/managers/AchievementsManager.ts", es: true },
-        { src: "src/managers/SettingsManager.ts", es: true },
-
-        { src: "src/react.ts", es: true },
-
-        { src: "src/tooltip-position.ts", es: true },
-
-        { src: "src/game/DesktopUI.ts", es: true },
-
-        { src: "src/components/space/WChiral.tsx", es: true },
-        { src: "src/components/app/WTabBar.tsx", es: true },
-        { src: "src/components/app/WApp.tsx", es: true },
-
-        { src: "src/managers/SpaceManager.ts", es: true },
-        { src: "src/managers/PrestigeManager.ts", es: true },
-        { src: "src/managers/TimeManager.ts", es: true },
-        { src: "src/managers/QueueManager.ts", es: true },
-        { src: "src/managers/StatsManager.ts", es: true },
-        { src: "src/managers/ChallengesManager.ts", es: true },
-        { src: "src/managers/VoidManager.ts", es: true },
-        { src: "src/game/Preview.ts", es: true },
-        { src: "src/math.ts", es: true },
-        { src: "src/managers/fulfillment.ts", es: true },
-        { src: "src/game/Timer.ts", es: true },
-        { src: "src/game/UndoChange.ts", es: true },
-        { src: "src/game/Telemetry.ts", es: true },
-        { src: "src/game/Server.ts", es: true },
-        { src: "src/game/EffectsManager.ts", es: true },
-        { src: "src/game/GamePage.ts", es: true },
-      ];
-
       function bootGame() {
         $("#tooltip").hide();
 
-        progressMax = bootModules.length + 3;
+        progressMax = 4;
         console.log("Loading...");
 
         const savedScheme = applySavedScheme();
@@ -243,20 +114,20 @@
             : Promise.resolve(),
         ]);
         const configStep = Promise.all([versionStep, stylesheetStep]).then(() =>
-          loadModuleScript({ src: "src/config.ts", es: true }, buildRevision),
+          loadModuleScript("src/config.ts", buildRevision),
         );
         const localeStep = configStep
-          .then(() =>
-            loadModuleScript({ src: "src/i18n.ts", es: true }, buildRevision),
-          )
+          .then(() => loadModuleScript("src/i18n.ts", buildRevision))
           .then(initLocale);
         const moduleStep = localeStep.then(() =>
-          loadModuleChain(buildRevision),
+          loadModuleScript("src/main.ts", buildRevision),
         );
 
         moduleStep
-          .then(initGame)
-          .then(() => preloadUnselectedSchemes(savedScheme))
+          .then(function (main) {
+            initGame(main);
+            preloadUnselectedSchemes(main.KGConfig, savedScheme);
+          })
           .catch(function (err) {
             console.error(err);
             console.trace();
@@ -307,8 +178,8 @@
         return "";
       }
 
-      function preloadUnselectedSchemes(savedScheme) {
-        const schemes = new classes.KGConfig().statics.schemes;
+      function preloadUnselectedSchemes(KGConfig, savedScheme) {
+        const schemes = new KGConfig().statics.schemes;
         for (const scheme of schemes) {
           if (scheme != savedScheme) {
             loadSchemeStylesheet(scheme, buildRevision);
@@ -340,36 +211,28 @@
         });
       }
 
-      function loadModuleChain(rev) {
-        let chain = Promise.resolve();
-        for (const moduleName of bootModules) {
-          chain = chain.then(() => loadModuleScript(moduleName, rev));
-        }
-        return chain;
-      }
-
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", bootGame);
       } else {
         bootGame();
       }
 
-      function initGame() {
+      function initGame(main) {
         console.log("About to initialize the game");
 
         // ?saveId=<kgnet guid> boots a read-only preview of somebody else's save.
         // Detach storage first so nothing downstream can touch the local save.
-        var previewSaveId = classes.game.Preview.getSaveId();
+        var previewSaveId = main.Preview.getSaveId();
         if (previewSaveId) {
-          classes.game.Preview.detachStorage();
+          main.Preview.detachStorage();
         } else {
           $("#loadingContainer").hide();
           $("#game").show();
         }
 
         try {
-          gamePage = game = new com.nuclearunicorn.game.ui.GamePage();
-          gamePage.setUI(new classes.ui.DesktopUI("gameContainerId"));
+          gamePage = game = new main.GamePage();
+          gamePage.setUI(new main.DesktopUI("gameContainerId"));
 
           gamePage.telemetry.version = version;
           gamePage.telemetry.buildRevision = buildRevision;
@@ -389,7 +252,7 @@
             gamePage.ui.onLoad();
             gamePage.start();
 
-            var config = new classes.KGConfig();
+            var config = new main.KGConfig();
 
             //update eldermass gifts on every game load pass
             //TODO: toggle timer in the background?

@@ -1,5 +1,6 @@
 import { TabManager } from "./TabManager";
 import { clone } from "../clone";
+import WorkshopData from "../data/workshop-data";
 
 const challengeSensitiveUpgrades: Record<string, WorkshopUpgradeName[]> = {
   pacifism: ["compositeBow", "crossbow", "railgun"],
@@ -633,5 +634,3 @@ export class WorkshopManager extends TabManager {
     this.game.msg($I("workshop.all.upgrades.unlocked"));
   }
 }
-
-registerClass("classes.managers.WorkshopManager", WorkshopManager);

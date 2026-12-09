@@ -12,7 +12,7 @@ This wiki lives under `wiki/` at the repository root and is source controlled wi
 
 ## Engine overview
 
-- Gameplay managers are ES2015 classes registered on their dotted classic paths via `registerClass` (`src/shims.ts`); dojo is no longer loaded. Modernized code lives in `src/`: React 18 components in `src/components/<feature>/`, tab controllers in `src/tabs/*Tab.ts`, `TabManager` and `FulfillmentManager` in `src/managers/`, and tech/policy/building text plus tech/policy prices in `src/data/*-data.ts`. These ES modules load through the `bootModules` list in `index.html`.
+- Gameplay managers are ES2015 classes exported from their modules; dojo is no longer loaded. Modernized code lives in `src/`: React 18 components in `src/components/<feature>/`, tab controllers in `src/tabs/*Tab.ts`, `TabManager` and `FulfillmentManager` in `src/managers/`, and tech/policy/building text plus tech/policy prices in `src/data/*-data.ts`. They load as one import graph from `src/main.ts`, which `index.html` imports after the config and locale steps.
 - The game runs a ~200ms tick. `game.update()` → `updateModel()` → `resPool.update()`. Derived state is recomputed every tick via the effect system, so directly assigning a derived field (`res.maxValue`, `res.value`) gets clobbered. (The effect cache `globalEffectsCached` is rebuilt at the end of every `updateModel()` pass; the village job-production table is the one on a slower timer.)
 
 ## Calendar / tick breakdown
@@ -119,6 +119,6 @@ These are deliberate, persisted in saves / i18n keys, or referenced by mods. Do 
 
 ## Modernization conventions
 
-- Classes are ES2015 classes registered via `registerClass` on the dotted path; `super.method(...)` replaces the old `this.inherited(...)`.
+- Classes are ES2015 classes imported by their consumers; `super.method(...)` replaces the old `this.inherited(...)`.
 - Per-instance mutable arrays/objects that were prototype-shared under declare live in the constructor.
 - Coverage checks use `.agents/skills/kittens-game-knowledge/scripts/check-coverage.mjs` (`node check-coverage.mjs <srcfile> <startLine> <endLine>`, reading `coverage/coverage-final.json`).

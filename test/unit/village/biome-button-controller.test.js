@@ -1,4 +1,4 @@
-// Unit tests for classes.ui.village.BiomeBtnController — the controller
+// Unit tests for BiomeBtnController — the controller
 // behind the village map's biome explore buttons.
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ButtonController } from "@/src/components/ButtonController";
@@ -42,7 +42,7 @@ function biomeGame() {
   return game;
 }
 
-describe("classes.ui.village.BiomeBtnController", () => {
+describe("BiomeBtnController", () => {
   let game;
   let controller;
 

@@ -1,9 +1,8 @@
 // Unit tests for the workshop zebra-upgrade button controller.
-import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ZebraUpgradeButtonController } from "@/src/components/workshop/ZebraUpgradeButtonController";
 
-describe("com.nuclearunicorn.game.ui.ZebraUpgradeButtonController", () => {
+describe("ZebraUpgradeButtonController", () => {
   let game;
   let controller;
 
@@ -16,10 +15,6 @@ describe("com.nuclearunicorn.game.ui.ZebraUpgradeButtonController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.ui.ZebraUpgradeButtonController");
   });
 
   it("looks the zebra upgrade up by id", () => {

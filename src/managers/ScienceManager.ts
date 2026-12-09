@@ -1,5 +1,8 @@
 import { TabManager } from "./TabManager";
 import type { RowState } from "../data/row-state";
+import BuildingData from "../data/building-data";
+import PolicyData from "../data/policy-data";
+import TechData from "../data/tech-data";
 
 /**
  * Weird cat science
@@ -1790,5 +1793,3 @@ export class ScienceManager extends TabManager {
   //update: function(){
   //}
 }
-
-registerClass("classes.managers.ScienceManager", ScienceManager);

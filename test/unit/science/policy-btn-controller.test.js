@@ -1,7 +1,6 @@
-// Unit tests for classes.ui.PolicyBtnController — the controller behind
+// Unit tests for PolicyBtnController — the controller behind
 // policy buttons in the science tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { PolicyBtnController } from "@/src/components/science/PolicyBtnController";
 import { renderLabel } from "@/test/helpers/render-label";
@@ -27,7 +26,7 @@ function scienceStub(policies = {}) {
   };
 }
 
-describe("classes.ui.PolicyBtnController", () => {
+describe("PolicyBtnController", () => {
   let game;
   let controller;
 
@@ -51,10 +50,6 @@ describe("classes.ui.PolicyBtnController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.PolicyBtnController");
   });
 
   describe("getMetadata", () => {

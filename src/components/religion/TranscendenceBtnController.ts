@@ -16,8 +16,3 @@ export class TranscendenceBtnController extends BuildingStackableBtnController<
     return this.game.religion.getTU(model.options.id);
   }
 }
-
-registerClass(
-  "classes.ui.TranscendenceBtnController",
-  TranscendenceBtnController,
-);

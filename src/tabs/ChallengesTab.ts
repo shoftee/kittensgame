@@ -9,5 +9,3 @@ export class ChallengesTab extends Tab {
     renderSync(this.reactRoot, $r(WChallengesTab));
   }
 }
-
-registerClass("classes.tab.ChallengesTab", ChallengesTab);

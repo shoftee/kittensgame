@@ -581,6 +581,4 @@ class VillageData {
   }
 }
 
-window.VillageData = VillageData;
-
 export default VillageData;

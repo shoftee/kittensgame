@@ -81,6 +81,4 @@ const WTabLink: React.FC<{ tab: TabView }> = ({ tab }) => {
   );
 };
 
-window.WTabLink = WTabLink;
-
 export default WTabLink;

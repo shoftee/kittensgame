@@ -1,4 +1,5 @@
 import { TabManager } from "./TabManager";
+import PrestigeData from "../data/prestige-data";
 
 export class PrestigeManager extends TabManager {
   hideResearched = false;
@@ -149,5 +150,3 @@ export class PrestigeManager extends TabManager {
     this.game.msg("All meta upgrades are unlocked!");
   }
 }
-
-registerClass("classes.managers.PrestigeManager", PrestigeManager);

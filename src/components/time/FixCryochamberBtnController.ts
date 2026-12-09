@@ -142,8 +142,3 @@ export class FixCryochamberBtnController extends ButtonController<
     return model.prices;
   }
 }
-
-registerClass(
-  "classes.ui.time.FixCryochamberBtnController",
-  FixCryochamberBtnController,
-);

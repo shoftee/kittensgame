@@ -1,4 +1,5 @@
 import { TabManager } from "./TabManager";
+import AchievementData from "../data/achievement-data";
 
 export class AchievementsManager extends TabManager {
   badgesUnlocked = false;
@@ -135,5 +136,3 @@ export class AchievementsManager extends TabManager {
     this.game.msg("All achievements are unlocked");
   }
 }
-
-registerClass("classes.managers.AchievementsManager", AchievementsManager);

@@ -9,5 +9,3 @@ export class ReligionTab extends Tab {
     renderSync(this.reactRoot, $r(WReligionTab));
   }
 }
-
-registerClass("com.nuclearunicorn.game.ui.tab.ReligionTab", ReligionTab);

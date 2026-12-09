@@ -561,6 +561,4 @@ class TechData {
   }
 }
 
-window.TechData = TechData;
-
 export default TechData;

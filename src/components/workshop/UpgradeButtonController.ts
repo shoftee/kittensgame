@@ -112,8 +112,3 @@ export class UpgradeButtonController extends NotStackableBtnController<
     super.onPurchase(model);
   }
 }
-
-registerClass(
-  "com.nuclearunicorn.game.ui.UpgradeButtonController",
-  UpgradeButtonController,
-);

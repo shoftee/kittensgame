@@ -120,5 +120,3 @@ export class Telemetry extends IDataStorageAware {
     }
   }
 }
-
-registerClass("classes.game.Telemetry", Telemetry);

@@ -16,8 +16,7 @@ this fork; follow the commands and conventions below.
 
 An incremental ("idle") game, "Kittens Game". The engine started as classic
 dojo-style JS; it is now TypeScript ES2015 classes and React 18 function
-components, still registered on dotted classic namespaces via `registerClass`
-while the remaining classic wiring is torn down.
+components, loaded as one import graph from `src/main.ts`.
 
 This repository is a fork: `origin` is `shoftee/kittensgame`, where the
 modernization happens on `master`. `upstream` is
@@ -107,10 +106,7 @@ in the foreground.
   (`game.resPool.get("catnip").value`).
 
 Unit tests run against the game modules bootstrapped in `test/setup.js` inside a
-`try/catch` in jsdom. Dotted classes are registered on global namespaces; resolve
-them via `test/helpers/namespaces.js` (`classes`, `com`, `mixin`), which also
-has an `expectRegistered(path)` asserting a class is registered under its
-dotted path.
+`try/catch` in jsdom. Import the classes under test from `@/src/...`.
 
 Integration tests boot a real `GamePage` (via `sim.makeGame()` in
 `test/helpers/sim.js` or `new GamePage()`) and drive real mechanics; they live

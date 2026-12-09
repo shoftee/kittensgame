@@ -67,5 +67,3 @@ export class Timer {
     );
   }
 }
-
-registerClass("classes.game.Timer", Timer);

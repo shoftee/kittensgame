@@ -128,5 +128,3 @@ export class EffectsManager {
     }
   }
 }
-
-registerClass("com.nuclearunicorn.game.EffectsManager", EffectsManager);

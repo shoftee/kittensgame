@@ -84,6 +84,4 @@ const WPins: React.FC = () => {
   );
 };
 
-window.WPins = WPins;
-
 export default WPins;

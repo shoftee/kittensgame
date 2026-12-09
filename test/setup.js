@@ -17,10 +17,6 @@ try {
   // references the latter directly.
   global.jQuery = global.$;
 
-  global.com = {};
-  global.classes = {};
-  global.mixin = {};
-
   const xhrMock = {
     done: function () {
       return this;

@@ -24,6 +24,4 @@ const WTabBar: React.FC = () => {
   );
 };
 
-window.WTabBar = WTabBar;
-
 export default WTabBar;

@@ -36,6 +36,4 @@ declare global {
   }
 }
 
-window.WToolbar = WToolbar;
-
 export default WToolbar;

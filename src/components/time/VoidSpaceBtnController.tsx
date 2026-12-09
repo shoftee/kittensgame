@@ -54,5 +54,3 @@ export class VoidSpaceBtnController extends BuildingStackableBtnController<
     return "buildVSU";
   }
 }
-
-registerClass("classes.ui.time.VoidSpaceBtnController", VoidSpaceBtnController);

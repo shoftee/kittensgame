@@ -1,3 +1,4 @@
+import VillageData from "../data/village-data";
 export class LoadoutController {
   game: GamePage;
   loadouts: Loadout[];
@@ -34,8 +35,6 @@ export class LoadoutController {
     this.game.render();
   }
 }
-
-registerClass("classes.village.LoadoutController", LoadoutController);
 
 export class Loadout {
   game: GamePage;
@@ -439,5 +438,3 @@ export class Loadout {
     return engineerJobsSum;
   }
 }
-
-registerClass("com.nuclearunicorn.game.village.Loadout", Loadout);

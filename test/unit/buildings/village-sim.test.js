@@ -1,13 +1,13 @@
 /*
- * Unit tests for KittenSim (js/village.js, classes.village.KittenSim),
+ * Unit tests for KittenSim (js/village.js, KittenSim),
  * driven directly with a fake game object - no GamePage boot, no field
  * economics, no ticking the whole simulation. The fake game provides the
  * small surface KittenSim.update/addKitten/killKittens actually touch
  * (ticks, workshop.get, getEffect, stats, village traits) so the birth and
  * kill math is what's under test.
  */
-
-import { com } from "@/test/helpers/namespaces";
+import { Kitten } from "@/src/village/Kitten";
+import { KittenSim } from "@/src/village/KittenSim";
 
 function fakeGame() {
   const village = {
@@ -72,7 +72,7 @@ function fakeGame() {
 }
 
 function makeSim(maxKittens) {
-  const s = new classes.village.KittenSim(fakeGame());
+  const s = new KittenSim(fakeGame());
   s.maxKittens = maxKittens;
   s.nextKittenProgress = 0;
   return s;
@@ -152,7 +152,7 @@ describe("KittenSim birth", () => {
 
   it("announces the first kittens in small villages only", () => {
     const game = fakeGame();
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     s.maxKittens = 3;
     const msgSpy = jest.spyOn(game, "msg");
 
@@ -160,7 +160,7 @@ describe("KittenSim birth", () => {
     expect(msgSpy).toHaveBeenCalledWith("$village.msg.kitten.has.joined$");
 
     // a big village stays quiet
-    const big = new classes.village.KittenSim(fakeGame());
+    const big = new KittenSim(fakeGame());
     big.maxKittens = 20;
     const bigMsg = jest.spyOn(big.game, "msg");
     big.update(3, 1);
@@ -187,7 +187,7 @@ describe("KittenSim kill", () => {
 
   it("unassigns dead kittens from their jobs and demotes a dead leader", () => {
     const game = fakeGame();
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     s.maxKittens = 0;
     const worker = plainKitten({ job: "woodcutter" });
     const leader = plainKitten({ job: null, isLeader: true });
@@ -236,7 +236,7 @@ describe("KittenSim update: skill accumulation", () => {
   it("internet scales xp with population once it exceeds the 0.01 floor", () => {
     const game = fakeGame();
     game.workshop.get = (id) => ({ researched: id === "internet" });
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     s.maxKittens = 0;
     // 200 kittens / 10000 = 0.02 base xp, above the 0.01 floor
     for (let i = 0; i < 199; i++) {
@@ -255,7 +255,7 @@ describe("KittenSim update: skill accumulation", () => {
     const game = fakeGame();
     game.workshop.get = (id) => ({ researched: id === "neuralNetworks" });
     game.village.jobs[0].value = 2; // woodcutter has 2 workers
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     s.maxKittens = 0;
     const k = plainKitten({ job: "woodcutter" });
     s.kittens.push(k);
@@ -286,7 +286,7 @@ describe("KittenSim update: skill accumulation", () => {
   it("anarchy freezes all learning", () => {
     const game = fakeGame();
     game.challenges.isActive = () => true;
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     s.maxKittens = 0;
     const k = plainKitten({ job: "woodcutter", skills: { woodcutter: 10 } });
     s.kittens.push(k);
@@ -483,7 +483,7 @@ describe("KittenSim jobs", () => {
   it("assignCraftJob unlocks the evergreen badge for wood", () => {
     const game = fakeGame();
     game.achievements.unlockBadge = jest.fn();
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     s.maxKittens = 0;
     const eng = plainKitten({ job: "engineer" });
     s.kittens.push(eng);
@@ -523,7 +523,7 @@ describe("KittenSim jobs", () => {
     const game = fakeGame();
     const craft = { value: 3 };
     game.workshop.getCraft = () => craft;
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     const k = plainKitten({
       job: "engineer",
       engineerSpeciality: "wood",
@@ -539,7 +539,7 @@ describe("KittenSim jobs", () => {
     const game = fakeGame();
     const getCraft = jest.fn(() => ({ value: 3 }));
     game.workshop.getCraft = getCraft;
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     const k = plainKitten({ job: "woodcutter" });
 
     s.unassignCraftJobIfEngineer("woodcutter", k);
@@ -586,7 +586,7 @@ describe("KittenSim promotion", () => {
   it("refuses when gold is insufficient", () => {
     const game = fakeGame();
     game.resPool.get = () => ({ value: 10 });
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     const k = plainKitten({ rank: 0, exp: 600 });
 
     expect(s.promote(k)).toBe(-1);
@@ -608,7 +608,7 @@ describe("KittenSim promotion", () => {
   it("refuses everything under anarchy", () => {
     const game = fakeGame();
     game.challenges.isActive = () => true;
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     const k = plainKitten({ rank: 0, exp: 9999 });
 
     expect(s.promote(k)).toBe(0);
@@ -649,7 +649,7 @@ describe("KittenSim promotion", () => {
 describe("KittenSim register/leader optimization paths", () => {
   it("assignJob with register prefers the most skilled free kitten, leader first on ties", () => {
     const game = optimizedGame();
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     const rookie = plainKitten({ skills: { woodcutter: 5 } });
     const veteran = plainKitten({ skills: { woodcutter: 50 } });
     const leader = plainKitten({
@@ -667,7 +667,7 @@ describe("KittenSim register/leader optimization paths", () => {
 
   it("removeJob with register removes the least skilled worker first, leader last", () => {
     const game = optimizedGame();
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     const rookie = plainKitten({
       job: "woodcutter",
       skills: { woodcutter: 5 },
@@ -687,7 +687,7 @@ describe("KittenSim register/leader optimization paths", () => {
 
   it("assignCraftJob with register prefers the highest-skill, highest-rank engineer", () => {
     const game = optimizedGame();
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     const rookie = plainKitten({
       job: "engineer",
       skills: { engineer: 5 },
@@ -707,7 +707,7 @@ describe("KittenSim register/leader optimization paths", () => {
 
   it("unassignCraftJob with register drops the lowest-rank crafter", () => {
     const game = optimizedGame();
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     const veteran = plainKitten({
       job: "engineer",
       engineerSpeciality: "wood",
@@ -732,7 +732,7 @@ describe("KittenSim register/leader optimization paths", () => {
 describe("KittenSim update edge arms", () => {
   it("rankless and traitless kittens are patched in the update pass", () => {
     const game = fakeGame();
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     s.maxKittens = 0;
     const k = plainKitten({ job: null });
     delete k.rank;
@@ -756,7 +756,7 @@ describe("KittenSim update edge arms", () => {
     const game = fakeGame();
     const submit = jest.fn();
     game.kongregate = { stats: { submit } };
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     s.maxKittens = 1;
 
     s.update(1, 1);
@@ -793,7 +793,7 @@ describe("KittenSim update edge arms", () => {
   it("overcrowding disables the internet skill modifier", () => {
     const game = fakeGame();
     game.workshop.get = (id) => ({ researched: id === "internet" });
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     // maxKittens below population → overcrowded
     s.maxKittens = 0;
     const learner = plainKitten({ job: "woodcutter" });
@@ -819,7 +819,7 @@ describe("KittenSim remaining arms", () => {
     const game = fakeGame();
     game.workshop.get = (id) => ({ researched: id === "neuralNetworks" });
     game.village.jobs[0].value = 1;
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     s.maxKittens = 0;
     // a kitten with NO woodcutter skill yet, working as woodcutter
     const k = plainKitten({ job: "woodcutter" });
@@ -845,7 +845,7 @@ describe("KittenSim remaining arms", () => {
 
   it("assignJob optimize comparator falls back to leader flag on skill ties", () => {
     const game = optimizedGame();
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     const commoner = plainKitten({
       skills: { woodcutter: 50 },
       isLeader: false,
@@ -898,7 +898,7 @@ describe("KittenSim remaining arms", () => {
   it("canPromote returns false in anarchy", () => {
     const game = fakeGame();
     game.challenges.isActive = () => true;
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     const k = plainKitten({ rank: 0, exp: 9999 });
 
     expect(s.canPromote(k)).toBe(false);
@@ -908,7 +908,7 @@ describe("KittenSim remaining arms", () => {
     const game = fakeGame();
     const addResEvent = jest.fn();
     game.resPool.addResEvent = addResEvent;
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     const k = plainKitten({ rank: 0, exp: 600 });
 
     s.promote(k);
@@ -923,7 +923,7 @@ describe("KittenSim last arms", () => {
     game.workshop.get = (id) => ({ researched: id === "neuralNetworks" });
     // hunter is locked in the fake — skip it; farmer is unlocked with workers
     game.village.jobs[1].value = 3;
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
     s.maxKittens = 0;
     const k = plainKitten({ job: "woodcutter" });
     s.kittens.push(k);
@@ -1007,15 +1007,13 @@ describe("KittenSim helpers", () => {
     const seed = s.generateKittenSeed();
 
     expect(seed).toBeGreaterThanOrEqual(0);
-    expect(seed).toBeLessThanOrEqual(
-      com.nuclearunicorn.game.village.Kitten.SEED_MAX,
-    );
+    expect(seed).toBeLessThanOrEqual(Kitten.SEED_MAX);
   });
 
   it("addKitten registers the trait with the village", () => {
     const game = fakeGame();
     game.stats.getStat = jest.fn(() => ({ val: 0 }));
-    const s = new classes.village.KittenSim(game);
+    const s = new KittenSim(game);
 
     s.addKitten();
 

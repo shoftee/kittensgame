@@ -280,6 +280,4 @@ declare global {
   }
 }
 
-window.WResourceRow = WResourceRow;
-
 export default WResourceRow;

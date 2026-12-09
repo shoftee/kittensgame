@@ -32,6 +32,4 @@ const WFastHunt: React.FC = () => {
   );
 };
 
-window.WFastHunt = WFastHunt;
-
 export default WFastHunt;

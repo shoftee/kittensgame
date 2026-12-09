@@ -1,16 +1,16 @@
-// Unit tests for classes.managers.PrestigeManager. Runs the real manager
+// Unit tests for PrestigeManager. Runs the real manager
 // against the shared fake game, wiring it in as game.prestige exactly like
 // the booted game does.
-import { classes, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
+import { PrestigeManager } from "@/src/managers/PrestigeManager";
 
-describe("classes.managers.PrestigeManager", () => {
+describe("PrestigeManager", () => {
   let game;
   let sut;
 
   beforeEach(() => {
     game = createFakeGame();
-    sut = new classes.managers.PrestigeManager(game);
+    sut = new PrestigeManager(game);
     game.prestige = sut;
     sut.resetState();
   });
@@ -19,13 +19,9 @@ describe("classes.managers.PrestigeManager", () => {
     jest.restoreAllMocks();
   });
 
-  test("is registered under its dotted path", () => {
-    expectRegistered("classes.managers.PrestigeManager");
-  });
-
   test("constructor stores the game reference and registers the research meta", () => {
     const freshGame = createFakeGame();
-    const manager = new classes.managers.PrestigeManager(freshGame);
+    const manager = new PrestigeManager(freshGame);
 
     expect(manager.game).toBe(freshGame);
     expect(manager.meta.length).toBe(1);

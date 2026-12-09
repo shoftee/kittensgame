@@ -7,8 +7,9 @@
  * distribution with a tolerance. log1p is deterministic and is checked
  * directly against Math.log.
  */
+import { GameMath } from "@/src/math";
 
-const math = new com.nuclearunicorn.game.Math();
+const math = new GameMath();
 
 // Sample statistics over N real draws.
 function sampleMean(fn, n) {

@@ -9,6 +9,7 @@ import WButton, { withFeedbackAll } from "../WButton";
 import WPanel from "../WPanel";
 import { JobButtonController } from "./JobButtonController";
 import { LoadoutButtonController } from "./LoadoutButtonController";
+import { Loadout } from "../../village/Loadout";
 
 const WJobButton: React.FC<{
   job: Job;
@@ -75,7 +76,7 @@ const WJobsPanel: React.FC = () => {
   const defaultOn = loadouts.some((loadout) => loadout.isDefault);
 
   const createLoadout = () => {
-    loadouts.push(new com.nuclearunicorn.game.village.Loadout(game));
+    loadouts.push(new Loadout(game));
     forceUpdate();
   };
 

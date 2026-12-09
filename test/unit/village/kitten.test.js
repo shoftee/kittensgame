@@ -1,17 +1,11 @@
-// Unit tests for com.nuclearunicorn.game.village.Kitten — the kitten model:
+// Unit tests for Kitten — the kitten model:
 // seeded attribute generation, the three save/load shapes (seeded,
 // compressed ssn, uncompressed), and the skill cap.
-import { com, expectRegistered } from "@/test/helpers/namespaces";
-
-const Kitten = com.nuclearunicorn.game.village.Kitten;
+import { Kitten } from "@/src/village/Kitten";
 
 const JOB_NAMES = ["woodcutter", "farmer", "hunter"];
 
-describe("com.nuclearunicorn.game.village.Kitten", () => {
-  it("is registered under its dotted path", () => {
-    expectRegistered("com.nuclearunicorn.game.village.Kitten");
-  });
-
+describe("Kitten", () => {
   it("statics expose the save format constants", () => {
     expect(Kitten.SAVE_PACKET_OFFSET).toBe(100);
     expect(Kitten.SEED_MAX).toBe(999999);

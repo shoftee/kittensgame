@@ -1288,5 +1288,3 @@ export class ResourceManager extends TabManager {
     return Boolean(res.craftable) && res.name != "wood";
   }
 }
-
-registerClass("classes.managers.ResourceManager", ResourceManager);

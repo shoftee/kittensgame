@@ -1,7 +1,7 @@
-// Unit tests for classes.managers.StatsManager.
-import { classes, expectRegistered } from "@/test/helpers/namespaces";
+// Unit tests for StatsManager.
+import { StatsManager } from "@/src/managers/StatsManager";
 
-describe("classes.managers.StatsManager", () => {
+describe("StatsManager", () => {
   const newGame = () => ({
     id: "fake-game",
     calendar: {
@@ -22,13 +22,9 @@ describe("classes.managers.StatsManager", () => {
     stats: null, // Will be set after construction
   });
 
-  test("is registered under its dotted path", () => {
-    expectRegistered("classes.managers.StatsManager");
-  });
-
   test("constructor stores the game reference and initializes statGroups", () => {
     const game = newGame();
-    const manager = new classes.managers.StatsManager(game);
+    const manager = new StatsManager(game);
 
     expect(manager.game).toBe(game);
     expect(manager.statGroups).toBeDefined();
@@ -39,7 +35,7 @@ describe("classes.managers.StatsManager", () => {
 
   test("stats array has expected entries", () => {
     const game = newGame();
-    const manager = new classes.managers.StatsManager(game);
+    const manager = new StatsManager(game);
 
     expect(manager.stats.length).toBeGreaterThan(0);
     const totalKittens = manager.stats.find((s) => s.name === "totalKittens");
@@ -52,7 +48,7 @@ describe("classes.managers.StatsManager", () => {
 
   test("statsCurrent array has expected entries", () => {
     const game = newGame();
-    const manager = new classes.managers.StatsManager(game);
+    const manager = new StatsManager(game);
 
     expect(manager.statsCurrent.length).toBeGreaterThan(0);
     const totalTrades = manager.statsCurrent.find(
@@ -65,7 +61,7 @@ describe("classes.managers.StatsManager", () => {
 
   test("resetState resets stats values and unlocked state", () => {
     const game = newGame();
-    const manager = new classes.managers.StatsManager(game);
+    const manager = new StatsManager(game);
 
     // Modify some stats
     manager.stats[0].val = 100;
@@ -83,7 +79,7 @@ describe("classes.managers.StatsManager", () => {
 
   test("save includes stats and statsCurrent with filtered metadata", () => {
     const game = newGame();
-    const manager = new classes.managers.StatsManager(game);
+    const manager = new StatsManager(game);
     manager.stats[0].val = 42;
     manager.statsCurrent[0].val = 24;
 
@@ -100,7 +96,7 @@ describe("classes.managers.StatsManager", () => {
 
   test("load restores stats from save data", () => {
     const game = newGame();
-    const manager = new classes.managers.StatsManager(game);
+    const manager = new StatsManager(game);
 
     manager.load({
       stats: [{ name: "totalKittens", val: 100 }],
@@ -113,7 +109,7 @@ describe("classes.managers.StatsManager", () => {
 
   test("getStat returns stat by name", () => {
     const game = newGame();
-    const manager = new classes.managers.StatsManager(game);
+    const manager = new StatsManager(game);
 
     const stat = manager.getStat("totalKittens");
     expect(stat).toBeDefined();
@@ -122,7 +118,7 @@ describe("classes.managers.StatsManager", () => {
 
   test("getStat returns undefined for unknown stat", () => {
     const game = newGame();
-    const manager = new classes.managers.StatsManager(game);
+    const manager = new StatsManager(game);
     const consoleError = jest
       .spyOn(console, "error")
       .mockImplementation(() => {});
@@ -134,7 +130,7 @@ describe("classes.managers.StatsManager", () => {
 
   test("getStatCurrent calls calculate function if present", () => {
     const game = newGame();
-    const manager = new classes.managers.StatsManager(game);
+    const manager = new StatsManager(game);
 
     // averageKittens has a calculate function
     const stat = manager.getStatCurrent("averageKittens");
@@ -145,7 +141,7 @@ describe("classes.managers.StatsManager", () => {
 
   test("resetStatsCurrent resets all current stats to 0", () => {
     const game = newGame();
-    const manager = new classes.managers.StatsManager(game);
+    const manager = new StatsManager(game);
 
     manager.statsCurrent[0].val = 100;
     manager.statsCurrent[1].val = 200;
@@ -158,7 +154,7 @@ describe("classes.managers.StatsManager", () => {
 
   test("unlockAll unlocks all stats", () => {
     const game = newGame();
-    const manager = new classes.managers.StatsManager(game);
+    const manager = new StatsManager(game);
 
     // Lock some stats first
     manager.stats[0].unlocked = false;
@@ -172,7 +168,7 @@ describe("classes.managers.StatsManager", () => {
 
   it("update recalculates calculated stats and unlocks nonzero values", () => {
     const game = newGame();
-    const sut = new classes.managers.StatsManager(game);
+    const sut = new StatsManager(game);
     game.stats = sut;
 
     game.religion.transcendenceTier = 3;
@@ -192,7 +188,7 @@ describe("classes.managers.StatsManager", () => {
 
   it("update keeps zero-valued and plain stats locked", () => {
     const game = newGame();
-    const sut = new classes.managers.StatsManager(game);
+    const sut = new StatsManager(game);
     game.stats = sut;
 
     sut.update();
@@ -205,7 +201,7 @@ describe("classes.managers.StatsManager", () => {
 
   it("update stores the formatted display string for timePlayed", () => {
     const game = newGame();
-    const sut = new classes.managers.StatsManager(game);
+    const sut = new StatsManager(game);
     game.stats = sut;
 
     sut.update();

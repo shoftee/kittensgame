@@ -243,7 +243,5 @@ function withFeedbackAll(
   );
 }
 
-window.WButton = WButton;
-
 export { withFeedbackAll };
 export default WButton;

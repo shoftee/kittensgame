@@ -1,11 +1,11 @@
 import clsx from "clsx";
 import * as React from "react";
+import { Kitten } from "../../village/Kitten";
 
 function furClasses(
   colorIndex: number | undefined,
   varietyIndex: number | undefined,
 ): string {
-  const Kitten = com.nuclearunicorn.game.village.Kitten;
   const color =
     colorIndex && Kitten.colors[colorIndex + 1]
       ? Kitten.colors[colorIndex + 1].color

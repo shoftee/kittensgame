@@ -1,5 +1,8 @@
 import { TabManager } from "./TabManager";
 import type { RowState } from "../data/row-state";
+import { StagingBldBtnController } from "../components/buildings/StagingBldBtnController";
+import { BuildingBtnModernController } from "../components/buildings/BuildingBtnModernController";
+import BuildingData from "../data/building-data";
 
 type MetaRecord = Building & Record<string, unknown>;
 type StageRecord = BuildingStage & Record<string, unknown>;
@@ -29,8 +32,6 @@ export class Metadata {
     this.meta[attr] = val;
   }
 }
-
-registerClass("classes.Metadata", Metadata);
 
 /**
  * On a second thought, using meta wrappers/adapters does not seems like a such good idea.
@@ -129,8 +130,6 @@ export class BuildingMeta extends Metadata {
     }
   }
 }
-
-registerClass("classes.BuildingMeta", BuildingMeta);
 
 const policySensitiveBuildings: Record<string, BuildingName[]> = {
   monarchy: ["factory"],
@@ -1325,8 +1324,8 @@ export class BuildingsManager extends TabManager {
         building: bld.name,
         controller:
           typeof bld.stages == "object"
-            ? new classes.ui.btn.StagingBldBtnController(this.game)
-            : new classes.ui.btn.BuildingBtnModernController(this.game),
+            ? new StagingBldBtnController(this.game)
+            : new BuildingBtnModernController(this.game),
       };
       const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
@@ -1334,7 +1333,7 @@ export class BuildingsManager extends TabManager {
       //Whoever came with reverse amt notation was probably high. (Was it me?)
       props.controller.sellInternal(
         model,
-        model.metadata.val - amt,
+        (model.metadata.val as number) - amt,
         false /*requireSellLink*/,
       );
     } else if (data.action == "sell") {
@@ -1347,8 +1346,8 @@ export class BuildingsManager extends TabManager {
         //Be sure to get the proper type of controller for the building we're working with
         controller:
           typeof bld.stages == "object"
-            ? new classes.ui.btn.StagingBldBtnController(this.game)
-            : new classes.ui.btn.BuildingBtnModernController(this.game),
+            ? new StagingBldBtnController(this.game)
+            : new BuildingBtnModernController(this.game),
       };
       const model = props.controller.fetchModel(props); //We need the model to actually change the data of the building
 
@@ -1373,5 +1372,3 @@ export class BuildingsManager extends TabManager {
     this.game.render();
   }
 }
-
-registerClass("classes.managers.BuildingsManager", BuildingsManager);

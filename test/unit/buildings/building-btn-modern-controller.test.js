@@ -1,5 +1,4 @@
 // Unit tests for BuildingBtnModernController.
-import { classes, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { BuildingBtnModernController } from "@/src/components/buildings/BuildingBtnModernController";
 import { BuildingBtnController } from "@/src/components/BuildingBtnController";
@@ -17,16 +16,6 @@ describe("BuildingBtnModernController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.btn.BuildingBtnModernController");
-  });
-
-  it("registers the same class the classic tree constructs", () => {
-    expect(classes.ui.btn.BuildingBtnModernController).toBe(
-      BuildingBtnModernController,
-    );
   });
 
   it("inherits from BuildingStackableBtnController", () => {

@@ -1,20 +1,16 @@
-// Unit tests for classes.managers.VoidManager — the manager backing the
+// Unit tests for VoidManager — the manager backing the
 // faction dashboard's void upgrades.
-import { classes, expectRegistered } from "@/test/helpers/namespaces";
+import { VoidManager } from "@/src/managers/VoidManager";
 
-describe("classes.managers.VoidManager", () => {
+describe("VoidManager", () => {
   const newGame = () => ({
     id: "fake-game",
     calendar: { day: 0 },
   });
 
-  test("is registered under its dotted path", () => {
-    expectRegistered("classes.managers.VoidManager");
-  });
-
   test("constructor stores the game reference", () => {
     const game = newGame();
-    const manager = new classes.managers.VoidManager(game);
+    const manager = new VoidManager(game);
 
     expect(manager.game).toBe(game);
     expect(manager.faction).toBeNull();
@@ -22,7 +18,7 @@ describe("classes.managers.VoidManager", () => {
 
   test("voidUpgrades metadata is registered", () => {
     const game = newGame();
-    const manager = new classes.managers.VoidManager(game);
+    const manager = new VoidManager(game);
 
     const vu = manager.getVU("spaceCathedral");
     expect(vu).toBeDefined();
@@ -35,7 +31,7 @@ describe("classes.managers.VoidManager", () => {
 
   test("save includes void upgrades and faction", () => {
     const game = newGame();
-    const manager = new classes.managers.VoidManager(game);
+    const manager = new VoidManager(game);
     manager.faction = "testFaction";
 
     const saveData = {};
@@ -49,7 +45,7 @@ describe("classes.managers.VoidManager", () => {
 
   test("load restores faction from save data", () => {
     const game = newGame();
-    const manager = new classes.managers.VoidManager(game);
+    const manager = new VoidManager(game);
 
     manager.load({ void: { faction: "loadedFaction" } });
 
@@ -58,7 +54,7 @@ describe("classes.managers.VoidManager", () => {
 
   test("load throws on null/undefined saveData (current implementation)", () => {
     const game = newGame();
-    const manager = new classes.managers.VoidManager(game);
+    const manager = new VoidManager(game);
     manager.faction = "original";
 
     // Current implementation doesn't guard against null/undefined saveData
@@ -71,7 +67,7 @@ describe("classes.managers.VoidManager", () => {
 
   test("update and resetState are safe no-ops", () => {
     const game = newGame();
-    const manager = new classes.managers.VoidManager(game);
+    const manager = new VoidManager(game);
 
     expect(() => manager.update()).not.toThrow();
     expect(() => manager.resetState()).not.toThrow();
@@ -79,7 +75,7 @@ describe("classes.managers.VoidManager", () => {
 
   test("getVU returns undefined for unknown upgrade", () => {
     const game = newGame();
-    const manager = new classes.managers.VoidManager(game);
+    const manager = new VoidManager(game);
     const consoleError = jest
       .spyOn(console, "error")
       .mockImplementation(() => {});

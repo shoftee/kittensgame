@@ -21,8 +21,3 @@ export class OrderOfTheSunBtnController extends ReligionBtnController {
     }
   }
 }
-
-registerClass(
-  "com.nuclearunicorn.game.ui.OrderOfTheSunBtnController",
-  OrderOfTheSunBtnController,
-);

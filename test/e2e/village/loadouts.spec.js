@@ -1,4 +1,4 @@
-// E2E: the loadout buttons (com.nuclearunicorn.game.ui.LoadoutButton) in the
+// E2E: the loadout buttons (LoadoutButton) in the
 // village tab's Management panel. The engineering perk gates the whole panel;
 // each button renders the loadout title plus a pin link and an edit-links
 // dropdown (save / rename / delete).
@@ -130,10 +130,9 @@ test.describe("Loadout buttons e2e", () => {
 
     // Make a fresh non-default loadout so deleting it doesn't fight the
     // defaults' reset logic:
-    await page.evaluate(() => {
-      game.village.loadoutController.loadouts.push(
-        new com.nuclearunicorn.game.village.Loadout(game),
-      );
+    await page.evaluate(async () => {
+      const { Loadout } = await import("/src/village/Loadout.ts");
+      game.village.loadoutController.loadouts.push(new Loadout(game));
       game.render();
     });
     const titles = await loadoutTitles(page);
@@ -149,11 +148,10 @@ test.describe("Loadout buttons e2e", () => {
     page,
   }) => {
     await setupLoadouts(page);
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
+      const { Loadout } = await import("/src/village/Loadout.ts");
       game.opts.noConfirm = false;
-      game.village.loadoutController.loadouts.push(
-        new com.nuclearunicorn.game.village.Loadout(game),
-      );
+      game.village.loadoutController.loadouts.push(new Loadout(game));
       game.render();
     });
     const titles = await loadoutTitles(page);

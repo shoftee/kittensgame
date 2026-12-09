@@ -1,5 +1,7 @@
 import { TabManager } from "./TabManager";
 import type { RowState } from "../data/row-state";
+import { EmbassyButtonController } from "../components/trade/EmbassyButtonController";
+import DiplomacyData from "../data/diplomacy-data";
 
 /**
  * Diplomacy
@@ -492,7 +494,7 @@ export class DiplomacyManager extends TabManager {
     if (data.action == "buildEmbassy") {
       const props = {
         race: data.race,
-        controller: new classes.diplomacy.ui.EmbassyButtonController(this.game),
+        controller: new EmbassyButtonController(this.game),
       };
       const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
@@ -1217,5 +1219,3 @@ export class DiplomacyManager extends TabManager {
       : 0;
   }
 }
-
-registerClass("classes.managers.DiplomacyManager", DiplomacyManager);

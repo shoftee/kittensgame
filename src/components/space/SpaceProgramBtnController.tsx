@@ -117,8 +117,3 @@ export class SpaceProgramBtnController extends BuildingStackableBtnController<
     return counter;
   }
 }
-
-registerClass(
-  "com.nuclearunicorn.game.ui.SpaceProgramBtnController",
-  SpaceProgramBtnController,
-);

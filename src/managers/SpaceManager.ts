@@ -1,5 +1,7 @@
 import { TabManager } from "./TabManager";
 import type { RowState } from "../data/row-state";
+import { PlanetBuildingBtnController } from "../components/space/PlanetBuildingBtnController";
+import SpaceData from "../data/space-data";
 
 /**
  * Behold the bringer of light!
@@ -579,13 +581,13 @@ export class SpaceManager extends TabManager {
         name: bld.label,
         description: bld.description,
         building: bld.name,
-        controller: new classes.ui.space.PlanetBuildingBtnController(this.game),
+        controller: new PlanetBuildingBtnController(this.game),
       };
       const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
         model,
-        model.metadata.val - data.val,
+        (model.metadata.val as number) - data.val,
         false /*requireSellLink*/,
       );
     } else if (data.action === "sell") {
@@ -595,7 +597,7 @@ export class SpaceManager extends TabManager {
         name: bld.label,
         description: bld.description,
         building: bld.name,
-        controller: new classes.ui.space.PlanetBuildingBtnController(this.game),
+        controller: new PlanetBuildingBtnController(this.game),
       };
       const model = props.controller.fetchModel(props);
 
@@ -609,5 +611,3 @@ export class SpaceManager extends TabManager {
     }
   }
 }
-
-registerClass("classes.managers.SpaceManager", SpaceManager);

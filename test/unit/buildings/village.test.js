@@ -6,6 +6,7 @@
  * mocks so the survival decision is what's under test, and we assert both
  * the outcome and that the mock methods were called.
  */
+import { VillageManager } from "@/src/managers/VillageManager";
 
 function fakeGame(overrides) {
   const game = {
@@ -43,7 +44,7 @@ function makeVillage(overrides) {
     killKittens: jest.fn((n) => n),
     update: jest.fn(),
   };
-  const village = Object.create(classes.managers.VillageManager.prototype);
+  const village = Object.create(VillageManager.prototype);
   village.game = game;
   village.sim = sim;
   village.maxKittens = 0;

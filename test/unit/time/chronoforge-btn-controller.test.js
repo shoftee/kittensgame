@@ -1,7 +1,6 @@
-// Unit tests for classes.ui.time.ChronoforgeBtnController — the controller
+// Unit tests for ChronoforgeBtnController — the controller
 // behind chronoforge-upgrade (CFU) buttons.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { classes, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents } from "@/test/helpers/undo";
 import { ChronoforgeBtnController } from "@/src/components/time/ChronoforgeBtnController";
@@ -36,16 +35,6 @@ describe("ChronoforgeBtnController", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  it("is registered under its dotted path", () => {
-    expectRegistered("classes.ui.time.ChronoforgeBtnController");
-  });
-
-  it("registers the same class the classic tree constructs", () => {
-    expect(classes.ui.time.ChronoforgeBtnController).toBe(
-      ChronoforgeBtnController,
-    );
   });
 
   it("inherits from BuildingStackableBtnController", () => {

@@ -1,5 +1,9 @@
 import { TabManager } from "./TabManager";
 import type { RowState } from "../data/row-state";
+import { ZigguratBtnController } from "../components/religion/ZigguratBtnController";
+import { OrderOfTheSunBtnController } from "../components/religion/OrderOfTheSunBtnController";
+import { PactsBtnController } from "../components/religion/PactsBtnController";
+import ReligionData from "../data/religion-data";
 
 /**
  * Behold the bringer of light!
@@ -1426,15 +1430,13 @@ export class ReligionManager extends TabManager {
         name: bld.label,
         description: bld.description,
         building: bld.name,
-        controller: new com.nuclearunicorn.game.ui.ZigguratBtnController(
-          this.game,
-        ),
+        controller: new ZigguratBtnController(this.game),
       };
       const model = props.controller.fetchModel(props); //We need the model to actually change the data of the building
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
         model,
-        model.metadata.val - data.val,
+        (model.metadata.val as number) - data.val,
         false /*requireSellLink*/,
       );
     } else if (data.action === "buildRU") {
@@ -1444,15 +1446,13 @@ export class ReligionManager extends TabManager {
         name: bld.label,
         description: bld.description,
         building: bld.name,
-        controller: new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(
-          this.game,
-        ),
+        controller: new OrderOfTheSunBtnController(this.game),
       };
       const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
         model,
-        model.metadata.val - data.val,
+        (model.metadata.val as number) - data.val,
         false /*requireSellLink*/,
       );
     } else if (data.action === "sellRU") {
@@ -1462,9 +1462,7 @@ export class ReligionManager extends TabManager {
         name: bld.label,
         description: bld.description,
         building: bld.name,
-        controller: new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(
-          this.game,
-        ),
+        controller: new OrderOfTheSunBtnController(this.game),
       };
       const model = props.controller.fetchModel(props);
 
@@ -1491,15 +1489,13 @@ export class ReligionManager extends TabManager {
           name: pact.label,
           description: pact.description,
           building: pact.name,
-          controller: new com.nuclearunicorn.game.ui.PactsBtnController(
-            this.game,
-          ),
+          controller: new PactsBtnController(this.game),
         };
         const model = props.controller.fetchModel(props);
         model.refundPercentage = 1.0; //full refund for undo
         props.controller.sellInternal(
           model,
-          model.metadata.val - data.val,
+          (model.metadata.val as number) - data.val,
           false /*requireSellLink*/,
         );
 
@@ -1529,8 +1525,6 @@ export class ReligionManager extends TabManager {
     this.game.render();
   }
 }
-
-registerClass("classes.managers.ReligionManager", ReligionManager);
 
 export class PactsManager {
   game: GamePage;
@@ -1899,5 +1893,3 @@ export class PactsManager {
     return sum;
   }
 }
-
-registerClass("classes.religion.PactsManager", PactsManager);

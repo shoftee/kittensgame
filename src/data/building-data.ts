@@ -2546,6 +2546,4 @@ class BuildingData {
   }
 }
 
-window.BuildingData = BuildingData;
-
 export default BuildingData;
