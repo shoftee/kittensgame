@@ -2341,7 +2341,7 @@ class GamePage {
         name: $I("res.stack.corruptionPerDay"),
         type: "perDay",
         value:
-          (corruptionModifiers.finalCorruptionPerTick || 0) *
+          (this.religion.corruptionCached?.finalCorruptionPerTick || 0) *
           this.calendar.ticksPerDay,
       };
       /** @type {ResStack} */

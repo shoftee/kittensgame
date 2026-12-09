@@ -942,23 +942,7 @@ interface Pact extends MetadataSource {
 }
 
 /** The pact-table holder on ReligionManager (js/religion.js PactsManager). */
-interface PactsManager {
-  getDebtPenaltyRatio(): number;
-  pacts: Pact[];
-  necrocornDeficit: number;
-  fractureNecrocornDeficit: number;
-  countActivePacts(): number;
-  getDebtPaymentPrice(): number;
-  canPayDebt(): boolean;
-  payDebt(): void;
-  getNecrocornDeficitConsumptionModifier(): number;
-  getPactsTextSum(): string;
-  getPactsTextDeficit(): string;
-  getPactsTextKarmaPunishment(): string;
-  necrocornConsumptionDays(days: number): void;
-  necrocornDeficitPunishment(): void;
-  pactsMilleniumKarmaKittens(millenia: number): void;
-}
+type PactsManager = import("../src/managers/ReligionManager").PactsManager;
 
 /**
  * filterMetadata's third parameter (core.js): a per-field serializer hook.
@@ -968,13 +952,13 @@ type MetadataReplacer = (key: string, value: unknown) => unknown;
 
 /** What a single batch of a conversion gains. */
 interface ResourceConversionGain {
-  gainResName: string;
+  gainResName: ResourceName;
   gainPerBatch: number;
 }
 
 /** What a conversion spends, and what a single batch of it gains. */
 interface ResourceConversionCost extends ResourceConversionGain {
-  spendResName: string;
+  spendResName: ResourceName;
   spendResVal: number;
 }
 
@@ -985,54 +969,8 @@ interface ResourceConversionLog {
   logfilterID: string;
 }
 
-interface ReligionManager extends TabManager {
-  fastforward(daysOffset: number): void;
-  triggerOrderOfTheVoid(numberOfTicks: number): void;
-  faith: number;
-  faithRatio: number;
-  activeHolyGenocide: number;
-  turnHGOff(): void;
-  getHasUnlockedUnicornSacrifice(): boolean;
-  sacrificeUnicornsToTarget(amount: number): void;
-  getPact(pactId: PactName): Pact;
-  getPact(pactId: string): Pact | undefined;
-  isTranscendenceUpgrade(name: ReligionUpgradeName): boolean;
-  praise(event?: Event): void;
-  update(): void;
-  resetFaith(bonusRatio: number, withConfirmation?: boolean): void;
-  transcend(): void;
-  _getTranscendNextPrice(): number;
-  /** The conversion engine the ziggurat transform buttons delegate to. */
-  _convert(
-    conversion: ResourceConversionCost,
-    amt: number,
-    log: ResourceConversionLog,
-  ): boolean;
-  getRU(id: ReligionUpgradeName): ReligionUpgradeMetadata;
-  getRU(id: string): ReligionUpgradeMetadata | undefined;
-  getApocryphaResetBonus(bonusRatio?: number): number;
-  getApocryphaBonus(): number;
-  getSolarRevolutionRatio(): number;
-  getHGScalingBonus(): number;
-  /** PactsManager back-reference (js/religion.js owns the pact tables). */
-  pactsManager: PactsManager;
-  corruption: number;
-  transcendenceTier: number;
-  transcendenceUpgrades: TranscendenceUpgradeMetadata[];
-  zigguratUpgrades: ZigguratUpgradeMetadata[];
-  religionUpgrades: ReligionUpgradeMetadata[];
-  getZU(
-    id: "marker" | "blackPyramid",
-  ): ZigguratUpgradeMetadata & { getEffectiveValue(game: GamePage): number };
-  getZU(id: ZigguratUpgradeName): ZigguratUpgradeMetadata;
-  getZU(id: string): ZigguratUpgradeMetadata | undefined;
-  getTU(
-    id: TranscendenceUpgradeName,
-  ): import("../src/data/row-state").RowState<TranscendenceUpgradeMetadata>;
-  getTU(id: string): TranscendenceUpgradeMetadata | undefined;
-  getCorruptionPerTick(pretendExistNecrocorn?: boolean): number;
-  corruptionCached: CorruptionCache | null;
-}
+type ReligionManager =
+  import("../src/managers/ReligionManager").ReligionManager;
 
 /** One row of the js/village.js Kitten.traits table. */
 interface Trait {
@@ -1432,15 +1370,17 @@ interface FilteredMetadata {
  * carries summary fields (finalCorruptionPerTick etc.); null when uncached.
  */
 type CorruptionCache = CorruptionModifier[] & {
-  finalCorruptionPerTick?: number;
+  finalCorruptionPerTick: number;
+  corruptionProdPerTick: number;
+  deficitPerTick: number;
 };
 
 /** One additive/multiplicative corruption effect row. */
 type CorruptionModifier = {
   behavior: string;
-  label?: string;
-  value?: number;
-} & Record<string, unknown>;
+  label: string;
+  value: number;
+};
 
 interface Stat {
   name: string;
@@ -1963,6 +1903,7 @@ interface GamePage {
   workshopTab: TabView;
   scienceTab: TabView;
   diplomacyTab: TabView;
+  religionTab: TabView;
   achievementTab: TabView;
   isLocalhost: boolean;
   /** Touch/mobile layout flag (game.js user-agent check). */
@@ -2051,6 +1992,8 @@ interface GamePage {
   village: VillageManager;
   calendar: CalendarManager;
   timeAccelerationRatio(): number;
+  calcResourcePerTick(resName: ResourceName): number;
+  _getKarmaKittens(kittens: number): number;
   tabs: TabView[];
   ui: UIManager;
   resPool: ResourceManager;

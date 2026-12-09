@@ -176,7 +176,7 @@ try {
   require("../src/managers/ScienceManager.ts");
   require("../src/managers/WorkshopManager.ts");
   require("../src/managers/DiplomacyManager.ts");
-  require("../js/religion");
+  require("../src/managers/ReligionManager.ts");
   require("../src/managers/AchievementsManager.ts");
   require("../src/managers/SettingsManager.ts");
 

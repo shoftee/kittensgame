@@ -1,8 +1,13 @@
-// @ts-check
+import { TabManager } from "./TabManager";
+import type { RowState } from "../data/row-state";
+
 /**
  * Behold the bringer of light!
  */
-const religionUpgradeSensitiveReligionUpgrades = {
+const religionUpgradeSensitiveReligionUpgrades: Record<
+  string,
+  ReligionUpgradeName[]
+> = {
   transcendence: [
     "solarchant",
     "scholasticism",
@@ -15,16 +20,32 @@ const religionUpgradeSensitiveReligionUpgrades = {
   ],
 };
 
-const transcendenceUpgradeSensitivePacts = {
+const transcendenceUpgradeSensitivePacts: Record<string, PactName[]> = {
   mausoleum: ["fractured"],
 };
 
-const challengeSensitiveZigguratUpgrades = {
+const challengeSensitiveZigguratUpgrades: Record<
+  string,
+  ZigguratUpgradeName[]
+> = {
   blackSky: ["marker"],
 };
 
-class ReligionManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
+export class ReligionManager extends TabManager {
+  game: GamePage;
+  transcendenceTier: number;
+  faith: number;
+  faithRatio: number;
+  corruption: number;
+  corruptionCached: CorruptionCache | null;
+  alicornCounter: number;
+  activeHolyGenocide: number;
+  zigguratUpgrades: ZigguratUpgradeMetadata[];
+  religionUpgrades: ReligionUpgradeMetadata[];
+  transcendenceUpgrades: TranscendenceUpgradeMetadata[];
+  pactsManager: PactsManager;
+
+  constructor(game: GamePage) {
     super();
 
     this.game = game;
@@ -78,16 +99,17 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       getEffect: function (bld, effect) {
         if (bld.name == "blackPyramid") {
           return bld.effects
-            ? bld.effects[effect] * bld.getEffectiveValue(game)
+            ? bld.effects[effect] * (bld.getEffectiveValue?.(game) ?? 0)
             : 0;
         }
-        return bld.effects ? bld.effects[effect] * bld.on : 0;
+        return bld.effects ? bld.effects[effect] * (bld.on as number) : 0;
       },
     });
     this.registerMeta("stackable", this.religionUpgrades, null);
     this.registerMeta(/*"stackable"*/ false, this.transcendenceUpgrades, {
       getEffect: function (bld, effectName) {
-        const effectValue = bld.effects[effectName] || 0;
+        const effectValue =
+          (bld.effects as Record<string, number>)[effectName] || 0;
         if (bld.name == "holyGenocide") {
           if (effectName == "activeHG") {
             //This one doesn't stack at all.
@@ -95,19 +117,19 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           }
           return effectValue * game.religion.activeHolyGenocide;
         }
-        return effectValue * bld.on;
+        return effectValue * (bld.on as number);
       },
     });
-    this.pactsManager = new classes.religion.PactsManager(game);
+    this.pactsManager = new PactsManager(game);
     this.registerMeta("stackable", this.pactsManager.pacts, null);
     this.setEffectsCachedExisting();
   }
 
-  onPolicyResearched(name) {
+  onPolicyResearched(name: string) {
     if (name === "radicalXenophobia") {
       this.game.updateCaches();
       const mausoleum = this.getTU("mausoleum");
-      mausoleum.calculateEffects(mausoleum, this.game);
+      mausoleum.calculateEffects?.(mausoleum, this.game);
       this.game.updateCaches();
     } else if (name === "upfrontPayment") {
       this.game.updateCaches();
@@ -129,7 +151,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  onReligionUpgradeChanged(name) {
+  onReligionUpgradeChanged(name: string) {
     const upgrades = religionUpgradeSensitiveReligionUpgrades[name];
     if (!upgrades) {
       return;
@@ -137,12 +159,12 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const upgradeName of upgrades) {
       const upgrade = this.getRU(upgradeName);
-      upgrade.calculateEffects(upgrade, this.game);
+      upgrade.calculateEffects?.(upgrade, this.game);
     }
     this.game.updateCaches();
   }
 
-  onTranscendenceUpgradeChanged(name) {
+  onTranscendenceUpgradeChanged(name: string) {
     const pacts = transcendenceUpgradeSensitivePacts[name];
     if (!pacts) {
       return;
@@ -155,7 +177,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
   }
 
-  onChallengeChanged(name) {
+  onChallengeChanged(name: string) {
     const upgrades = challengeSensitiveZigguratUpgrades[name];
     if (!upgrades) {
       return;
@@ -163,14 +185,14 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     this.game.updateCaches();
     for (const upgradeName of upgrades) {
       const upgrade = this.getZU(upgradeName);
-      upgrade.calculateEffects(upgrade, this.game);
+      upgrade.calculateEffects?.(upgrade, this.game);
     }
     this.game.updateCaches();
   }
 
-  isTranscendenceUpgrade(name) {
+  isTranscendenceUpgrade(name: string) {
     return religionUpgradeSensitiveReligionUpgrades.transcendence.includes(
-      name,
+      name as ReligionUpgradeName,
     );
   }
 
@@ -200,7 +222,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     this.pactsManager.resetState();
   }
 
-  save(saveData) {
+  save(saveData: SaveData) {
     saveData.religion = {
       faith: this.faith,
       corruption: this.corruption,
@@ -233,7 +255,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     };
   }
 
-  load(saveData) {
+  load(saveData: SaveData) {
     if (!saveData.religion) {
       return;
     }
@@ -293,7 +315,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       ) {
         tu.unlocked = true;
       }
-      if (tu.val > 0 && tu.unlocks) {
+      if ((tu.val as number) > 0 && tu.unlocks) {
         this.game.unlock(tu.unlocks);
       }
     }
@@ -302,14 +324,14 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     for (let i = 0; i < pacts.length; i++) {
       pacts[i].calculateEffects(pacts[i], this.game);
     }
-    this.getZU("blackPyramid").updateEffects(
+    this.getZU("blackPyramid").updateEffects?.(
       this.getZU("blackPyramid"),
       this.game,
     );
     console.log("pactsAdjustment");
     if (
       !this.getPact("fractured").researched &&
-      this.getZU("blackPyramid").val > 0 &&
+      (this.getZU("blackPyramid").val as number) > 0 &&
       (this.game.religion.getTU("mausoleum").val > 0 ||
         this.game.science.getPolicy("radicalXenophobia").researched)
     ) {
@@ -370,14 +392,13 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    *	finalCorruptionPerTick: number.  The TOTAL necrocorn production per tick, after applying ALL modifiers.
    */
 
-  getCorruptionEffects(pretendExistNecrocorn) {
+  getCorruptionEffects(pretendExistNecrocorn?: boolean) {
     const existNecrocorn =
       pretendExistNecrocorn === undefined
         ? this.game.resPool.get("necrocorn").value >
           this.getExistNecrocornThreshold()
         : pretendExistNecrocorn;
-    /** @type {any} */
-    const effectsList = [];
+    const effectsList = [] as unknown as CorruptionCache;
     effectsList.finalCorruptionPerTick = 0;
     effectsList.corruptionProdPerTick = 0;
     effectsList.deficitPerTick = 0;
@@ -470,7 +491,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    * @param pretendExistNecrocorn boolean (optional) --If omitted, checks the game-state we're actually in right now.
    */
 
-  getCorruptionPerTick(pretendExistNecrocorn) {
+  getCorruptionPerTick(pretendExistNecrocorn?: boolean) {
     //Recalculate if needed, grab cached value if we can
     if (typeof pretendExistNecrocorn === "boolean" || !this.corruptionCached) {
       return this.getCorruptionEffects(pretendExistNecrocorn)
@@ -501,7 +522,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
 
     if (!this.game.challenges.isActive("atheism")) {
       const solarRevolution = this.getRU("solarRevolution");
-      solarRevolution.calculateEffects(solarRevolution, this.game);
+      solarRevolution.calculateEffects?.(solarRevolution, this.game);
     }
 
     //Update cached corruption-related values (only once per tick!)
@@ -530,7 +551,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  fastforward(daysOffset) {
+  fastforward(daysOffset: number) {
     const times = daysOffset * this.game.calendar.ticksPerDay;
     //safe switch for a certain type of pesky bugs with conversion
     if (isNaN(this.faith)) {
@@ -610,7 +631,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    * It might be theoretically possible to complete this by simulating a max of 3 points, rather than looping.
    */
 
-  _necrocornsNaiveFastForward_withSiphoning(daysOffset, times) {
+  _necrocornsNaiveFastForward_withSiphoning(daysOffset: number, times: number) {
     //Normally, the number of ticks per day is a well-defined constant
     // (but could change in the future due if redshift paradox handling gets changed)
     const TICKS_PER_DAY = times / daysOffset;
@@ -746,7 +767,10 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    * TODO: Write a test suite to ensure it works
    */
 
-  _necrocornsNaiveFastForward_withoutSiphoning(daysOffset, times) {
+  _necrocornsNaiveFastForward_withoutSiphoning(
+    daysOffset: number,
+    times: number,
+  ) {
     const _corruptionBefore = this.corruption;
     const threshold = this.getExistNecrocornThreshold();
     //Number of necrocorns we had at the start:
@@ -806,7 +830,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    * @param times number The number of ticks that elapse (used to calculate corruption)
    */
 
-  necrocornsNaiveFastForward(daysOffset, times) {
+  necrocornsNaiveFastForward(daysOffset: number, times: number) {
     const alicorns = this.game.resPool.get("alicorn");
     if (alicorns.value > 0) {
       //We can corrupt necrocorns
@@ -829,7 +853,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    * @param times number The number of ticks that elapse (used to calculate corruption)
    */
 
-  necrocornFastForward(days, times) {
+  necrocornFastForward(days: number, times: number) {
     //The idea is that necrocornsNaiveFastForward is accurate unless one of the following occurs:
     // (1) We continuously consume necrocorns & it causes us to transition from *above* to *below* the "exist-necrocorn threshold."
     //So, the plan is that we'll use the naive solution until we hit one of the above edge cases, fix the edge case, then continue onwards.
@@ -896,7 +920,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
 
   // Converts the equivalent of 10 % (improved by Void Resonators) of produced faith, but with only a quarter of apocrypha bonus
 
-  triggerOrderOfTheVoid(numberOfTicks) {
+  triggerOrderOfTheVoid(numberOfTicks: number) {
     if (this.game.prestige.getPerk("voidOrder").researched) {
       const convertedFaith =
         numberOfTicks *
@@ -907,52 +931,30 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  necrocornDeficitPunishment() {
-    for (const kitten in this.game.village.sim.kittens) {
-      const skills = this.game.village.sim.kittens[kitten].skills;
-      for (const job in skills) {
-        skills[job] = 0;
-      }
-    }
-    this.game.religion.getPact("fractured").on = 1;
-    this.game.religion.getPact("fractured").val = 1;
-    this.game.upgrade({
-      transcendenceUpgrades: ["mausoleum"],
-      policies: ["radicalXenophobia", "feedingFrenzy"],
-      pacts: ["fractured"],
-    });
-    //this.game.religion.getPact("fractured").calculateEffects(this.game.religion.getPact("fractured"), this.game);
-    this.game.religion.necrocornDeficit = 0;
-    this.game.msg(
-      $I("msg.pacts.fractured", [
-        Math.round(100 * this.game.resPool.get("alicorn").value) / 100,
-      ]),
-      "alert",
-      "ai",
-    );
-    this.game.resPool.get("alicorn").value = 0;
-    const blackPyramid = this.game.religion.getZU("blackPyramid");
-    for (const i in blackPyramid.effectsPreDeficit) {
-      blackPyramid.effectsPreDeficit[i] = 0;
-    }
-    this.game.religion
-      .getZU("blackPyramid")
-      .updateEffects(this.game.religion.getZU("blackPyramid"), this.game);
-  }
-
-  getZU(name) {
+  getZU(
+    name: "marker" | "blackPyramid",
+  ): ZigguratUpgradeMetadata & { getEffectiveValue(game: GamePage): number };
+  getZU(name: ZigguratUpgradeName): ZigguratUpgradeMetadata;
+  getZU(name: string): ZigguratUpgradeMetadata | undefined;
+  getZU(name: string) {
     return this.getMeta(name, this.zigguratUpgrades);
   }
 
-  getRU(name) {
+  getRU(name: ReligionUpgradeName): ReligionUpgradeMetadata;
+  getRU(name: string): ReligionUpgradeMetadata | undefined;
+  getRU(name: string) {
     return this.getMeta(name, this.religionUpgrades);
   }
 
-  getTU(name) {
+  getTU(name: TranscendenceUpgradeName): RowState<TranscendenceUpgradeMetadata>;
+  getTU(name: string): TranscendenceUpgradeMetadata | undefined;
+  getTU(name: string) {
     return this.getMeta(name, this.transcendenceUpgrades);
   }
 
-  getPact(name) {
+  getPact(name: PactName): Pact;
+  getPact(name: string): Pact | undefined;
+  getPact(name: string) {
     return this.getMeta(name, this.pactsManager.pacts);
   }
 
@@ -982,7 +984,11 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    * @param amt number	How many batches to convert
    */
 
-  _convert(cost, amt, log) {
+  _convert(
+    cost: ResourceConversionCost,
+    amt: number,
+    log: ResourceConversionLog,
+  ): boolean {
     // Save references to values we'll use a lot:
     // "res from" refers to the resource consumed by the transform action
     // "res to" refers to the resource produced by the transform action
@@ -1118,9 +1124,9 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
    * @param tearsToGenerate number
    */
 
-  sacrificeUnicornsToTarget(tearsToGenerate) {
+  sacrificeUnicornsToTarget(tearsToGenerate: number) {
     // 2500 unicorns buy one tear per ziggurat level
-    const cost = {
+    const cost: ResourceConversionCost = {
       spendResName: "unicorns",
       spendResVal: 2500,
       gainResName: "tears",
@@ -1136,7 +1142,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       logfilterID: "unicornSacrifice",
     });
     if (didWeSacrifice) {
-      this.game.stats.getStat("unicornsSacrificed").val +=
+      (this.game.stats.getStat("unicornsSacrificed") as Stat).val +=
         cost.spendResVal * numSacrifices;
     }
   }
@@ -1177,7 +1183,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     faith.value = 0.0001; //have a nice autoclicking
   }
 
-  getApocryphaResetBonus(bonusRatio) {
+  getApocryphaResetBonus(bonusRatio: number) {
     //100% Bonus per Transcendence Level
     if (this.getRU("transcendence").on) {
       bonusRatio *= Math.pow(1 + this.transcendenceTier, 2);
@@ -1185,7 +1191,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     return (this.faith / 100000) * 0.1 * bonusRatio;
   }
 
-  resetFaith(bonusRatio, withConfirmation) {
+  resetFaith(bonusRatio: number, withConfirmation?: boolean) {
     const worshipBefore = this.faith;
     const epiphanyBefore = this.faithRatio;
     if (withConfirmation && !this.game.opts.noConfirm) {
@@ -1216,7 +1222,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     );
   }
 
-  _resetFaithInternal(bonusRatio) {
+  _resetFaithInternal(bonusRatio: number) {
     const ttPlus1 =
       (this.game.religion.getRU("transcendence").on
         ? this.game.religion.transcendenceTier
@@ -1242,7 +1248,6 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
 
         if (religion.faithRatio > needNextLevel) {
           religion.faithRatio -= needNextLevel;
-          religion.tcratio += needNextLevel;
           religion.transcendenceTier += 1;
 
           //In the future, we might add more things that care about Transcendence Tier.
@@ -1252,7 +1257,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
             game.religion.getTU("mausoleum").val
           ) {
             const blackPyramid = game.religion.getZU("blackPyramid");
-            blackPyramid.cashPreDeficitEffects(game);
+            blackPyramid.cashPreDeficitEffects?.(game);
           }
           game.msg(
             $I("religion.transcend.msg.success", [religion.transcendenceTier]),
@@ -1272,7 +1277,7 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     );
   }
 
-  _getTranscendTotalPrice(tier) {
+  _getTranscendTotalPrice(tier: number) {
     return this.game.getInverseUnlimitedDR(Math.exp(tier) / 10, 0.1);
   }
 
@@ -1307,7 +1312,19 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
     this.game.msg("All religion upgrades are unlocked!");
   }
 
-  undo(data) {
+  undo(data: {
+    action: string;
+    metaId: string;
+    val: number;
+    resFrom: ResourceName;
+    resTo: ResourceName;
+    valFrom: number;
+    valTo: number;
+    worshipGained: number;
+    faithSpent: number;
+    worshipBefore: number;
+    epiphanyGained: number;
+  }): void {
     const resPool = this.game.resPool;
     if (data.action == "refine") {
       /*
@@ -1402,17 +1419,17 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
       }
     } else if (data.action === "buildZU") {
       //This process requires 2 things: the controller & the model.
-      const bld = this.getZU(data.metaId);
+      const bld = this.getZU(data.metaId as ZigguratUpgradeName);
       const props = {
         //Essential for obtaining the model correctly.
         id: bld.name,
         name: bld.label,
         description: bld.description,
         building: bld.name,
+        controller: new com.nuclearunicorn.game.ui.ZigguratBtnController(
+          this.game,
+        ),
       };
-      props.controller = new com.nuclearunicorn.game.ui.ZigguratBtnController(
-        this.game,
-      );
       const model = props.controller.fetchModel(props); //We need the model to actually change the data of the building
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
@@ -1421,15 +1438,16 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         false /*requireSellLink*/,
       );
     } else if (data.action === "buildRU") {
-      const bld = this.getRU(data.metaId);
+      const bld = this.getRU(data.metaId as ReligionUpgradeName);
       const props = {
         id: bld.name,
         name: bld.label,
         description: bld.description,
         building: bld.name,
+        controller: new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(
+          this.game,
+        ),
       };
-      props.controller =
-        new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(this.game);
       const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
@@ -1438,15 +1456,16 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
         false /*requireSellLink*/,
       );
     } else if (data.action === "sellRU") {
-      const bld = this.getRU(data.metaId);
+      const bld = this.getRU(data.metaId as ReligionUpgradeName);
       const props = {
         id: bld.name,
         name: bld.label,
         description: bld.description,
         building: bld.name,
+        controller: new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(
+          this.game,
+        ),
       };
-      props.controller =
-        new com.nuclearunicorn.game.ui.OrderOfTheSunBtnController(this.game);
       const model = props.controller.fetchModel(props);
 
       //The meat of the function: un-sell the buildings.
@@ -1466,16 +1485,16 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
           true /*noBullet*/,
         );
       } else {
-        const pact = this.getPact(data.metaId);
+        const pact = this.getPact(data.metaId as PactName);
         const props = {
           id: pact.name,
           name: pact.label,
           description: pact.description,
           building: pact.name,
+          controller: new com.nuclearunicorn.game.ui.PactsBtnController(
+            this.game,
+          ),
         };
-        props.controller = new com.nuclearunicorn.game.ui.PactsBtnController(
-          this.game,
-        );
         const model = props.controller.fetchModel(props);
         model.refundPercentage = 1.0; //full refund for undo
         props.controller.sellInternal(
@@ -1513,9 +1532,13 @@ class ReligionManager extends com.nuclearunicorn.core.TabManager {
 
 registerClass("classes.managers.ReligionManager", ReligionManager);
 
-class PactsManager {
-  constructor(game) {
-    /** @type {GamePage} */
+export class PactsManager {
+  game: GamePage;
+  necrocornDeficit: number;
+  fractureNecrocornDeficit: number;
+  pacts: Pact[];
+
+  constructor(game: GamePage) {
     this.game = game;
     this.necrocornDeficit = 0;
     this.fractureNecrocornDeficit = 50;
@@ -1557,7 +1580,7 @@ class PactsManager {
     }
     this.game.religion
       .getZU("blackPyramid")
-      .updateEffects(this.game.religion.getZU("blackPyramid"), this.game);
+      .updateEffects?.(this.game.religion.getZU("blackPyramid"), this.game);
   }
 
   resetState() {
@@ -1740,7 +1763,7 @@ class PactsManager {
     return necrocornDeficitRepaymentModifier;
   }
 
-  necrocornConsumptionDays(days) {
+  necrocornConsumptionDays(days: number) {
     //------------------------- necrocorns pacts -------------------------
     // deficit changing
     let necrocornDeficitRepaymentModifier = 1;
@@ -1782,7 +1805,7 @@ class PactsManager {
     );
   }
 
-  pactsMilleniumKarmaKittens(millenium) {
+  pactsMilleniumKarmaKittens(millenium: number) {
     // pacts karma effect
     /*
 		unspent pacts generate karma each 1000 years based on kitten numbers
