@@ -1,12 +1,22 @@
-// @ts-check
+import { TabManager } from "./TabManager";
+import type { RowState } from "../data/row-state";
+
 /**
  * Diplomacy
  */
-class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
+export class DiplomacyManager extends TabManager {
+  defaultGoldCost: number;
+  defaultManpowerCost: number;
+  baseGoldCost: number;
+  baseManpowerCost: number;
+  cachedAmbassadorEffects: Record<string, number>;
+  nonRandomTrades: number;
+  nonRandomResetDays: number;
+  races: Race[];
+
+  constructor(game: GamePage) {
     super();
 
-    /** @type {GamePage} */
     this.game = game;
 
     this.defaultGoldCost = 15;
@@ -26,7 +36,10 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     this.races = DiplomacyData.createRaces();
   }
 
-  get(raceName) {
+  get(raceName: "leviathans"): RowState<Race, "energy">;
+  get(raceName: DiplomacyRaceId): Race;
+  get(raceName: string): Race | undefined;
+  get(raceName: string): Race | undefined {
     for (let i = 0; i < this.races.length; i++) {
       if (this.races[i].name == raceName) {
         return this.races[i];
@@ -40,11 +53,11 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
    * If no race is unlocked, returns null.
    * @return {DiplomacyRaceId | null}	The internal name of the race chosen
    */
-  getCheapestEmbassy() {
+  getCheapestEmbassy(): DiplomacyRaceId | null {
     const priceCoeficient = 1 - this.game.getEffect("embassyCostReduction");
     const fakeEmbassies = this.game.getEffect("embassyFakeBought");
 
-    const raceArr = [];
+    const raceArr: { name: DiplomacyRaceId; price: number }[] = [];
     this.races.forEach(function (race) {
       if (race.unlocked && race.embassyPrices) {
         //Duplicate of EmbassyButtonController#getPrices logic
@@ -67,18 +80,18 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     return raceArr[0].name;
   }
 
-  getTradeRatio() {
+  getTradeRatio(): number {
     return (
       this.game.getEffect("tradeRatio") +
       this.game.village.getEffectLeader("merchant", 0)
     );
   }
 
-  getDisplayTradeValue(value) {
+  getDisplayTradeValue(value: number): string {
     return this.game.getDisplayValueExt(value, false, false, 0);
   }
 
-  resetState() {
+  resetState(): void {
     for (let i = 0; i < this.races.length; i++) {
       const race = this.races[i];
       race.embassyLevel = 0;
@@ -93,7 +106,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     this.setAmbassadorEffects({});
   }
 
-  save(saveData) {
+  save(saveData: SaveData): void {
     saveData.diplomacy = {
       races: this.filterMetadata(this.races, [
         "name",
@@ -110,7 +123,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  load(saveData) {
+  load(saveData: SaveData): void {
     if (saveData.diplomacy) {
       this.loadMetadata(this.races, saveData.diplomacy.races, "races");
       this.get("leviathans").autoPinned =
@@ -121,7 +134,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     this.setAmbassadorEffects({});
   }
 
-  hasUnlockedRaces() {
+  hasUnlockedRaces(): boolean {
     for (let i = 0; i < this.races.length; i++) {
       if (this.races[i].unlocked) {
         return true;
@@ -134,7 +147,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
    * Counts the TOTAL number of embassies built across all races in the current run.
    * @return A nonnegative integer
    */
-  getSumEmbassyLevels() {
+  getSumEmbassyLevels(): number {
     let retVal = 0;
     this.races.forEach(function (race) {
       retVal += race.embassyLevel;
@@ -145,7 +158,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
   /**
    * Returns true if particular resource can be traded to you by a race
    */
-  isValidTrade(sell, race) {
+  isValidTrade(sell: SellOptions, race: Race): boolean {
     const resName = sell.name;
     const hasHighEnoughEmbassyLevel =
       !sell.minLevel || race.embassyLevel >= sell.minLevel;
@@ -159,15 +172,15 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     return hasHighEnoughEmbassyLevel && isResourceTradeable && positiveChance;
   }
 
-  setAmbassadorEffects(effects) {
+  setAmbassadorEffects(effects: Record<string, number>): void {
     this.cachedAmbassadorEffects = effects;
   }
 
-  getAmbassadorEffect(effectName) {
+  getAmbassadorEffect(effectName: string): number {
     return this.cachedAmbassadorEffects[effectName] || 0; //+ this.game.getEffect("zebra" + effectName);
   }
 
-  unlockRandomRace() {
+  unlockRandomRace(): Race | null {
     const unmetRaces = [];
     let hasLockedHiddenRaces = false;
 
@@ -231,7 +244,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
   }
 
   //Update chance & amount for certain writing-themed resources based on time elapsed in current run.
-  updateSharkScribes() {
+  updateSharkScribes(): void {
     const hasPolicy = this.game.science.getPolicy(
       "sharkRelationsScribes",
     ).researched;
@@ -295,7 +308,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     buyIronParams.val = Math.max(125, rawValue); //Minimum iron cost of 125
   }
 
-  update() {
+  update(): void {
     if (!this.hasUnlockedRaces()) {
       const unlockYear =
         this.game.prestige.getPerk("navigationDiplomacy").researched &&
@@ -316,7 +329,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
       this.game.diplomacyTab.visible = true;
       this.game.render();
 
-      this.game.msg($I("trade.msg.emissary", [race.title]), "notice");
+      this.game.msg($I("trade.msg.emissary", [(race as Race).title]), "notice");
     }
     this.checkQueueEmbassyUnlockCondition();
 
@@ -376,7 +389,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
    * Calls the unlockQueueSource function if the player has met the requirements.
    * Has no return value.
    */
-  checkQueueEmbassyUnlockCondition() {
+  checkQueueEmbassyUnlockCondition(): void {
     const queueManager = this.game.time.queue;
     if (queueManager.queueSources["embassies"] === true) {
       //Queuing embassies is already unlocked!
@@ -403,7 +416,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  onLeavingIW() {
+  onLeavingIW(): void {
     const sharks = this.get("sharks");
     const griffins = this.get("griffins");
     for (let i = 0; i < griffins.buys.length; i++) {
@@ -428,7 +441,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     }
   }
   //------------ IDK, silly gimmickish stuff -----------
-  unlockElders() {
+  unlockElders(): void {
     const elders = this.get("leviathans");
     if (elders.duration || !this.hasUnlockedRaces()) {
       //elder visits do not stack, and elders do not like being first
@@ -449,7 +462,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     this.game.msg($I("trade.msg.elders"), "urgent", "elders");
   }
 
-  onNewDay() {
+  onNewDay(): void {
     //nonRandomTrades is an anti-exploit mechanism
     //But if enough time elapses, it's safe to assume the player is not trying to exploit it.
     if (this.nonRandomResetDays > 0) {
@@ -475,15 +488,12 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  /** @param {DiplomacyUndoData} data */
-  undo(data) {
+  undo(data: DiplomacyUndoData): void {
     if (data.action == "buildEmbassy") {
       const props = {
         race: data.race,
+        controller: new classes.diplomacy.ui.EmbassyButtonController(this.game),
       };
-      props.controller = new classes.diplomacy.ui.EmbassyButtonController(
-        this.game,
-      );
       const model = props.controller.fetchModel(props);
       model.refundPercentage = 1.0; //full refund for undo
       props.controller.sellInternal(
@@ -498,11 +508,13 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
       //If they cannot return the merchandise, they cannot get a refund.
       let canUndo = true;
       for (const resName in data.resGained) {
-        const required = data.resGained[resName];
-        const have = this.game.resPool.get(resName).value;
+        const required = data.resGained[resName as ResourceName] as number;
+        const have = this.game.resPool.get(resName as ResourceName).value;
         if (have < required) {
           this.game.msg(
-            $I("trade.undo.missing", [this.game.resPool.get(resName).title]),
+            $I("trade.undo.missing", [
+              this.game.resPool.get(resName as ResourceName).title,
+            ]),
             "alert",
             "undo",
             true /*noBullet*/,
@@ -517,15 +529,15 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
       for (const resName in data.resGained) {
         //Un-gain trade resources
         this.game.resPool.addResEvent(
-          /** @type {ResourceName} */ (resName),
-          -data.resGained[resName],
+          resName as ResourceName,
+          -(data.resGained[resName as ResourceName] as number),
         );
       }
       for (const resName in data.resSpent) {
         //Un-spend the requirements
         this.game.resPool.addResEvent(
-          /** @type {ResourceName} */ (resName),
-          data.resSpent[resName],
+          resName as ResourceName,
+          data.resSpent[resName as ResourceName] as number,
         );
       }
       this.nonRandomTrades += data.val; //Prevent exploiting RNG
@@ -536,7 +548,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
   //Some unlocks require embassies.
   //Some upgrades care about the number of embassies there are.
   //Call this function to recalculate this, as needed:
-  triggerOnEmbassyCountChanged() {
+  triggerOnEmbassyCountChanged(): void {
     this.game.upgrade({
       jobs: ["ambassador"],
       policies: [
@@ -565,7 +577,11 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
    *                        	These ones ignore randomness & always pick the worst option when given a choice.
    * @return an object with 3 numeric fields: failed, normal, bonus
    */
-  calculateFailedNormalBonusTrades(standing, numTrades, nonRandom) {
+  calculateFailedNormalBonusTrades(
+    standing: number,
+    numTrades: number,
+    nonRandom: number,
+  ): { failed: number; normal: number; bonus: number } {
     const tradeResults = { failed: 0, normal: 0, bonus: 0 };
     //Validate inputs
     if (
@@ -626,7 +642,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     return tradeResults;
   }
 
-  tradeImpl(race, totalTradeAmount) {
+  tradeImpl(race: Race, totalTradeAmount: number) {
     // BSK early unlocks!
     if (this.game.ironWill && this.game.challenges.isActive("blackSky")) {
       if (race.name == "griffins") {
@@ -672,7 +688,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     race.duration = Math.min(
       race.duration,
       this.game.calendar.daysPerSeason *
-        (this.game.calendar.seasonsPerYear + Math.floor(race.energy)),
+        (this.game.calendar.seasonsPerYear + Math.floor(race.energy as number)),
     );
 
     if (bonusTradeAmount > 0) {
@@ -685,8 +701,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
       }
     }
 
-    /** @type {ResourceAmounts} */
-    const boughtResources = {};
+    const boughtResources: ResourceAmounts = {};
     const tradeVolume = this.getTradeVolume();
     const tradeRatio =
       1 +
@@ -696,7 +711,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
         this.game,
       ) +
       this.calculateTradeBonusFromChallenges(this.game);
-    const raceRatio = 1 + race.energy * 0.02;
+    const raceRatio = 1 + (race.energy as number) * 0.02;
     const currentSeason = this.game.calendar.getCurSeason().name;
 
     for (let i = 0; i < race.sells.length; i++) {
@@ -804,7 +819,12 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
       const shipAmount = this.game.resPool.get("ship").value;
       const zebraRelationModifierTitanium =
         this.game.getEffect("zebraRelationModifier") *
-        this.game.bld.getBuildingExt("tradepost").meta.effects["tradeRatio"];
+        (
+          this.game.bld.getBuildingExt("tradepost").meta.effects as Record<
+            string,
+            number
+          >
+        )["tradeRatio"];
       const titaniumTradeChance = 0.15 + shipAmount * 0.0035;
       let eligibleForTitanium = successfullTradeAmount;
       if (titaniumTradeChance < 1 && this.nonRandomTrades) {
@@ -825,8 +845,9 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     }
 
     //Update Trade Stats
-    this.game.stats.getStat("totalTrades").val = Math.min(
-      this.game.stats.getStat("totalTrades").val + successfullTradeAmount,
+    (this.game.stats.getStat("totalTrades") as Stat).val = Math.min(
+      (this.game.stats.getStat("totalTrades") as Stat).val +
+        successfullTradeAmount,
       Number.MAX_VALUE,
     );
     this.game.stats.getStatCurrent("totalTrades").val += successfullTradeAmount;
@@ -838,8 +859,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     );
 
     const undo = this.game.registerUndoChange();
-    /** @type {ResourceAmounts} */
-    const resSpent = {
+    const resSpent: ResourceAmounts = {
       manpower: this.getManpowerCost() * totalTradeAmount,
       gold: this.getGoldCost() * totalTradeAmount,
     };
@@ -862,13 +882,13 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     return boughtResources;
   }
 
-  _fuzzGainedAmount(amount, width) {
+  _fuzzGainedAmount(amount: number, width: number): number {
     return (
       amount + width * (this.game.math.irwinHallRandom(amount) - amount / 2)
     );
   }
 
-  getManpowerCost() {
+  getManpowerCost(): number {
     let manpowerCost =
       this.baseManpowerCost - this.game.getEffect("tradeCatpowerDiscount");
     if (this.game.challenges.isActive("postApocalypse")) {
@@ -877,7 +897,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     return manpowerCost < 0 ? 0 : manpowerCost;
   }
 
-  getGoldCost() {
+  getGoldCost(): number {
     let goldCost = this.baseGoldCost - this.game.getEffect("tradeGoldDiscount");
     if (this.game.challenges.isActive("postApocalypse")) {
       goldCost *= 1 + this.game.bld.getPollutionLevel();
@@ -889,18 +909,18 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
   //It also affects titanium gained from trading with Zebras.
   //Does not affect special rare resources gained (blueprint, spice).
   //Note that this function returns 1 by default (with no modifiers active), unlike other ratio calculations that return 0 by default.
-  getTradeVolume() {
+  getTradeVolume(): number {
     return (
       (1 + this.game.getEffect("tradeVolume")) *
       (1 + this.getAmbassadorEffect("tradeVolume"))
     );
   }
 
-  trade(race) {
+  trade(race: Race): void {
     this.gainTradeRes(this.tradeImpl(race, 1), 1);
   }
 
-  tradeMultiple(race, amt) {
+  tradeMultiple(race: Race, amt: number): void {
     //------------ safety measure ----------------
     if (!this.hasMultipleResources(race, amt)) {
       return;
@@ -920,7 +940,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     this.gainTradeRes(this.tradeImpl(race, amt), amt);
   }
 
-  hasMultipleResources(race, amt) {
+  hasMultipleResources(race: Race, amt: number): boolean {
     return (
       this.game.resPool.get("gold").value >= this.getGoldCost() * amt &&
       this.game.resPool.get("manpower").value >= this.getManpowerCost() * amt &&
@@ -929,24 +949,23 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     );
   }
 
-  tradeAll(race) {
-    this.tradeMultiple(race, this.getMaxTradeAmt(race));
+  tradeAll(race: Race): void {
+    this.tradeMultiple(race, this.getMaxTradeAmt(race) as number);
   }
 
   /**
    * Prints a formatted output of a trade results based on a resource map
-   * @param {ResourceAmounts} yieldResTotal
    */
-  gainTradeRes(yieldResTotal, amtTrade) {
+  gainTradeRes(yieldResTotal: ResourceAmounts | undefined, amtTrade: number) {
     if (yieldResTotal) {
       let output = false;
       for (const res in yieldResTotal) {
         const amt = this.game.resPool.addResEvent(
-          /** @type {ResourceName} */ (res),
-          yieldResTotal[res],
+          res as ResourceName,
+          yieldResTotal[res as ResourceName] as number,
         );
         if (amt > 0) {
-          const resPool = this.game.resPool.get(res);
+          const resPool = this.game.resPool.get(res as ResourceName);
           const name = resPool.title || res;
           let msg = $I("trade.msg.resources", [
             this.game.getDisplayValueExt(amt),
@@ -973,7 +992,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  getMaxTradeAmt(race) {
+  getMaxTradeAmt(race: Race): number | undefined {
     const manpowerCost = this.getManpowerCost();
     const goldCost = this.getGoldCost();
 
@@ -1005,7 +1024,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
   }
   //Returns a number representing that race's attitude towards the player,
   // taking into account all policies, effects, etc.
-  getFinalStanding(race) {
+  getFinalStanding(race: Race): number {
     let bonusStanding =
       this.game.getEffect("standingRatio") +
       this.calculateStandingFromPolicies(race.name, this.game);
@@ -1026,7 +1045,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
       return race.standing + bonusStanding / 2;
     }
   }
-  getBlueprintTradeChance(race) {
+  getBlueprintTradeChance(race: Race): number {
     let retVal = 0.1 + this.getAmbassadorEffect("tradeBlueprintChance");
     if (race.name == "nagas") {
       retVal += this.game.getEffect("nagaBlueprintTradeChance");
@@ -1035,7 +1054,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
   }
   //Spice is a unique resource in that if the chance exceeds 100%, it'll act as a multiplier to spice gain amounts.
   //No other resource acts in this way.
-  getSpiceTradeChance(race) {
+  getSpiceTradeChance(race: Race): number {
     const embassyEffect = this.game.ironWill ? 0.0025 : 0.01;
     const baseChance = 0.35 + this.getAmbassadorEffect("tradeSpiceChance");
     return (
@@ -1043,7 +1062,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
       (1 + (race.embassyPrices ? race.embassyLevel * embassyEffect : 0))
     );
   }
-  getResourceTradeChance(sellResourceOpts, race) {
+  getResourceTradeChance(sellResourceOpts: SellOptions, race: Race): number {
     const embassyEffect = this.game.ironWill ? 0.0025 : 0.01;
     //you must be this tall to trade this rare resource
     if (!this.game.diplomacy.isValidTrade(sellResourceOpts, race)) {
@@ -1068,14 +1087,14 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
           : 0))
     );
   }
-  getMarkerCap() {
+  getMarkerCap(): number {
     return Math.floor(
       (this.game.religion.getZU("marker").getEffectiveValue(this.game) * 5 +
         5) *
         (1 + this.game.getEffect("leviathansEnergyModifier")),
     );
   }
-  feedElders(amtRequested) {
+  feedElders(amtRequested: number): void {
     const ncorns = this.game.resPool.get("necrocorn");
     const elders = this.game.diplomacy.get("leviathans");
     const cleanRequest = Math.max(amtRequested, 1) || 1;
@@ -1106,7 +1125,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  buyBcoin() {
+  buyBcoin(): void {
     let amt =
       this.game.resPool.get("relic").value /
       this.game.calendar.getCryptoPrice();
@@ -1120,7 +1139,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
   }
 
   //isHodl settles the sale at the pre-switch price, see getCryptoPrice
-  sellBcoin(isHodl) {
+  sellBcoin(isHodl?: boolean): void {
     const bcoinValue =
       this.game.resPool.get("blackcoin").value *
       this.game.calendar.getCryptoPrice(isHodl);
@@ -1133,14 +1152,14 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     );
   }
 
-  unlockAll() {
+  unlockAll(): void {
     for (const i in this.races) {
       this.races[i].unlocked = true;
     }
     this.get("leviathans").duration = 10000;
     this.game.msg("All trade partners are unlocked");
   }
-  calculatePhantomTradeposts(raceName, game) {
+  calculatePhantomTradeposts(raceName: string, game: GamePage): number {
     let phantomTradeposts = 0;
     phantomTradeposts += game.getEffect("globalRelationsBonus");
     if (raceName == "zebras") {
@@ -1150,18 +1169,26 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
     }
     return phantomTradeposts;
   }
-  calculateStandingFromPolicies(raceName, game) {
-    const tradepostStandingRatio =
-      game.bld.getBuildingExt("tradepost").meta.effects["standingRatio"];
+  calculateStandingFromPolicies(raceName: string, game: GamePage): number {
+    const tradepostStandingRatio = (
+      game.bld.getBuildingExt("tradepost").meta.effects as Record<
+        string,
+        number
+      >
+    )["standingRatio"];
     const phantomTradeposts = game.diplomacy.calculatePhantomTradeposts(
       raceName,
       game,
     );
     return phantomTradeposts * tradepostStandingRatio;
   }
-  calculateTradeBonusFromPolicies(raceName, game) {
-    const tradepostsTradeRatio =
-      game.bld.getBuildingExt("tradepost").meta.effects["tradeRatio"];
+  calculateTradeBonusFromPolicies(raceName: string, game: GamePage): number {
+    const tradepostsTradeRatio = (
+      game.bld.getBuildingExt("tradepost").meta.effects as Record<
+        string,
+        number
+      >
+    )["tradeRatio"];
     const phantomTradeposts = game.diplomacy.calculatePhantomTradeposts(
       raceName,
       game,
@@ -1183,7 +1210,7 @@ class DiplomacyManager extends com.nuclearunicorn.core.TabManager {
       sharkRelationsMerchantsBonus + phantomTradeposts * tradepostsTradeRatio
     );
   }
-  calculateTradeBonusFromChallenges(game) {
+  calculateTradeBonusFromChallenges(game: GamePage): number {
     const pacifism = game.challenges.getChallenge("pacifism");
     return pacifism.getTradeBonusEffect
       ? pacifism.getTradeBonusEffect(game)

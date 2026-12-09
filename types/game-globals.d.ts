@@ -492,7 +492,7 @@ interface SellOptions {
   value: number;
   /** Base trade chance before ambassadors/embassies; season-shifted. */
   chance: number;
-  width?: number;
+  width: number;
   minLevel?: number;
   seasons?: Record<string, number>;
 }
@@ -883,6 +883,7 @@ interface Challenge {
 }
 
 interface UnicornTearsChallenge extends Challenge {
+  leviEnergyToUnlock: number;
   sumPricesWeighted(prices: ResourcePrice[]): number;
 }
 
@@ -1031,6 +1032,9 @@ interface ReligionManager extends TabManager {
   transcendenceUpgrades: TranscendenceUpgradeMetadata[];
   zigguratUpgrades: ZigguratUpgradeMetadata[];
   religionUpgrades: ReligionUpgradeMetadata[];
+  getZU(
+    id: "marker",
+  ): ZigguratUpgradeMetadata & { getEffectiveValue(game: GamePage): number };
   getZU(id: ZigguratUpgradeName): ZigguratUpgradeMetadata;
   getZU(id: string): ZigguratUpgradeMetadata | undefined;
   getTU(
@@ -1539,48 +1543,8 @@ interface GameOptions {
 type WorkshopManager =
   import("../src/managers/WorkshopManager").WorkshopManager;
 
-interface DiplomacyManager extends TabManager {
-  races: Race[];
-  baseManpowerCost: number;
-  onNewDay(): void;
-  tradeAll(race: Race): void;
-  hasUnlockedRaces(): boolean;
-  unlockElders(): void;
-  update(): void;
-  /** Stores the per-tick ambassador effects computed by VillageManager#actionAmbassadors. */
-  setAmbassadorEffects(effects: Record<string, number>): void;
-  getAmbassadorEffect(effectName: string): number;
-  /** The seeded races are always present; an unknown id is a bug (it logs and returns undefined). */
-  get(name: DiplomacyRaceId): Race;
-  get(name: string): Race | undefined;
-  getCheapestEmbassy(): DiplomacyRaceId | null;
-  getMarkerCap(): number;
-  onLeavingIW(): void;
-  getResourceTradeChance(sellOptions: SellOptions, race: Race): number;
-  getSpiceTradeChance(race: Race): number;
-  /** Tradepost/merchant-leader trade ratio (without the +1 base). */
-  getTradeRatio(): number;
-  getDisplayTradeValue(value: number): string;
-  getTradeVolume(): number;
-  getManpowerCost(): number;
-  getGoldCost(): number;
-  /** Largest caravan count the stock affords; undefined when it cannot trade. */
-  getMaxTradeAmt(race: Race): number | undefined;
-  hasMultipleResources(race: Race, amt: number): boolean;
-  isValidTrade(sell: SellOptions, race: Race): boolean;
-  getFinalStanding(race: Race): number;
-  calculateTradeBonusFromPolicies(raceName: string, game: GamePage): number;
-  calculateTradeBonusFromChallenges(game: GamePage): number;
-  trade(race: Race): void;
-  tradeMultiple(race: Race, amt: number): void;
-  feedElders(amtRequested: number): void;
-  buyBcoin(): void;
-  sellBcoin(isHodl?: boolean): void;
-  /** Unlocks one race (deterministic gates first, then random); null on failure. */
-  unlockRandomRace(): Race | null;
-  /** Recalculates upgrades and policies gated on the number of embassies. */
-  triggerOnEmbassyCountChanged(): void;
-}
+type DiplomacyManager =
+  import("../src/managers/DiplomacyManager").DiplomacyManager;
 
 /**
  * The undo payloads js/diplomacy.js records: the embassy build it forwards to
@@ -2108,6 +2072,7 @@ interface ResetPrestige {
 interface GamePage {
   pauseTimestamp: number;
   queueTab: { update(): void } | null;
+  math: import("../src/math").GameMath;
   updateResources(): void;
   devMode: boolean;
   /** Set when a run began with no chronospheres; gates two achievements. */
@@ -2132,6 +2097,7 @@ interface GamePage {
   villageTab: VillageTab;
   workshopTab: TabView;
   scienceTab: TabView;
+  diplomacyTab: TabView;
   achievementTab: TabView;
   isLocalhost: boolean;
   /** Touch/mobile layout flag (game.js user-agent check). */
