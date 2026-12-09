@@ -1551,13 +1551,6 @@ interface BuildingGroup {
   buildings: string[];
 }
 
-/**
- * The core.js Tab view chain: com.nuclearunicorn.game.ui.tab. The `this` type
- * for any tab view class (js/<x>.js
- * classes ending in ...Modern / tab); checked files annotate callbacks with
- * `@this {XxxTab}` where the checker cannot infer it (jsconfig runs without
- * noImplicitThis).
- */
 type TabView = import("../src/components/Tab").Tab;
 
 type SpaceManager = import("../src/managers/SpaceManager").SpaceManager;
