@@ -386,6 +386,4 @@ class TimeData {
   }
 }
 
-window.TimeData = TimeData;
-
 export default TimeData;

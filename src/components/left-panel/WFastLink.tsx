@@ -53,6 +53,4 @@ const WFastLink: React.FC<WFastLinkProps> = ({
   );
 };
 
-window.WFastLink = WFastLink;
-
 export default WFastLink;

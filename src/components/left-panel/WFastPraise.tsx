@@ -19,6 +19,4 @@ const WFastPraise: React.FC = () => (
   />
 );
 
-window.WFastPraise = WFastPraise;
-
 export default WFastPraise;

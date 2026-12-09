@@ -2,6 +2,7 @@ import { TabManager } from "./TabManager";
 import type { RowState } from "../data/row-state";
 import { StagingBldBtnController } from "../components/buildings/StagingBldBtnController";
 import { BuildingBtnModernController } from "../components/buildings/BuildingBtnModernController";
+import BuildingData from "../data/building-data";
 
 type MetaRecord = Building & Record<string, unknown>;
 type StageRecord = BuildingStage & Record<string, unknown>;

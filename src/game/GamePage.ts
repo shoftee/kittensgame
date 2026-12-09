@@ -40,6 +40,7 @@ import { PrestigeManager } from "../managers/PrestigeManager";
 import { StatsManager } from "../managers/StatsManager";
 import { VoidManager } from "../managers/VoidManager";
 import { SettingsManager } from "../managers/SettingsManager";
+import TechData from "../data/tech-data";
 
 interface UnlockTarget {
   name: string;

@@ -156,6 +156,4 @@ const WCraftShortcut: React.FC<WCraftShortcutProps> = ({
   }
 };
 
-window.WCraftShortcut = WCraftShortcut;
-
 export default WCraftShortcut;

@@ -1,3 +1,4 @@
+import VillageData from "../data/village-data";
 export class LoadoutController {
   game: GamePage;
   loadouts: Loadout[];

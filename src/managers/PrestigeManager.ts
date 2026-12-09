@@ -1,4 +1,5 @@
 import { TabManager } from "./TabManager";
+import PrestigeData from "../data/prestige-data";
 
 export class PrestigeManager extends TabManager {
   hideResearched = false;

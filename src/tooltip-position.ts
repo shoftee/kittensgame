@@ -34,6 +34,4 @@ class TooltipPosition {
   }
 }
 
-window.TooltipPosition = TooltipPosition;
-
 export default TooltipPosition;

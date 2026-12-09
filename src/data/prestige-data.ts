@@ -522,6 +522,4 @@ class PrestigeData {
   }
 }
 
-window.PrestigeData = PrestigeData;
-
 export default PrestigeData;

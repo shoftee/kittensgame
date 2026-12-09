@@ -4,6 +4,8 @@ import { KittenSim } from "../village/KittenSim";
 import { Loadout, LoadoutController } from "../village/Loadout";
 import { VillageMap } from "../village/VillageMap";
 import { clone } from "../clone";
+import PolicyData from "../data/policy-data";
+import VillageData from "../data/village-data";
 
 const transcendenceUpgradeSensitiveJobs: Record<string, JobName[]> = {
   holyGenocide: ["ambassador"],

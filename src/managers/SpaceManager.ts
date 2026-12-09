@@ -1,6 +1,7 @@
 import { TabManager } from "./TabManager";
 import type { RowState } from "../data/row-state";
 import { PlanetBuildingBtnController } from "../components/space/PlanetBuildingBtnController";
+import SpaceData from "../data/space-data";
 
 /**
  * Behold the bringer of light!

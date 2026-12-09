@@ -1044,6 +1044,4 @@ class SpaceData {
   }
 }
 
-window.SpaceData = SpaceData;
-
 export default SpaceData;

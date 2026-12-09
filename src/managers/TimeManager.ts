@@ -4,6 +4,7 @@ import type { RowState } from "../data/row-state";
 import { ChronoforgeBtnController } from "../components/time/ChronoforgeBtnController";
 import { VoidSpaceBtnController } from "../components/time/VoidSpaceBtnController";
 import { FixCryochamberBtnController } from "../components/time/FixCryochamberBtnController";
+import TimeData from "../data/time-data";
 
 const buildingSensitiveVoidUpgrades: Record<string, VoidSpaceUpgradeName[]> = {
   chronosphere: ["cryochambers"],

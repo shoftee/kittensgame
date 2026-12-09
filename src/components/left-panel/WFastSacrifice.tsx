@@ -34,6 +34,4 @@ const WFastSacrifice: React.FC = () => {
   );
 };
 
-window.WFastSacrifice = WFastSacrifice;
-
 export default WFastSacrifice;

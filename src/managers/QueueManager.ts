@@ -17,6 +17,9 @@ import { StagingBldBtnController } from "../components/buildings/StagingBldBtnCo
 import { BuildingBtnModernController } from "../components/buildings/BuildingBtnModernController";
 import { EmbassyButtonController } from "../components/trade/EmbassyButtonController";
 import { FixCryochamberBtnController } from "../components/time/FixCryochamberBtnController";
+import BuildingData from "../data/building-data";
+import PolicyData from "../data/policy-data";
+import TechData from "../data/tech-data";
 
 export class QueueManager {
   game: GamePage;

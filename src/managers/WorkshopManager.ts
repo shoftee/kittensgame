@@ -1,5 +1,6 @@
 import { TabManager } from "./TabManager";
 import { clone } from "../clone";
+import WorkshopData from "../data/workshop-data";
 
 const challengeSensitiveUpgrades: Record<string, WorkshopUpgradeName[]> = {
   pacifism: ["compositeBow", "crossbow", "railgun"],

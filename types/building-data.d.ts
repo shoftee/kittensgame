@@ -14,20 +14,3 @@ type BuildingFilterName =
   "all" | "available" | "allEnabled" | "togglable" | "iw";
 
 // eslint-disable-next-line no-var
-declare var BuildingData: {
-  getLabel(name: BuildingName, stage?: number): string | undefined;
-  getDescription(
-    name: BuildingName,
-    stage: number | undefined,
-    game: GamePage,
-  ): string | undefined;
-  getFlavor(
-    name: BuildingName,
-    stage: number | undefined,
-    game: GamePage,
-  ): string | undefined;
-  getGroups(game: GamePage): BuildingGroup[];
-  buildingsOrder: BuildingName[];
-  getFilterTitle(name: BuildingFilterName): string;
-  createBuildings(): Building[];
-};

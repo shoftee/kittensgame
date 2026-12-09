@@ -3,6 +3,7 @@ import type { RowState } from "../data/row-state";
 import { ZigguratBtnController } from "../components/religion/ZigguratBtnController";
 import { OrderOfTheSunBtnController } from "../components/religion/OrderOfTheSunBtnController";
 import { PactsBtnController } from "../components/religion/PactsBtnController";
+import ReligionData from "../data/religion-data";
 
 /**
  * Behold the bringer of light!

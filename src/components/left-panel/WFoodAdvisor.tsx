@@ -32,6 +32,4 @@ const WFoodAdvisor: React.FC = () => {
   );
 };
 
-window.WFoodAdvisor = WFoodAdvisor;
-
 export default WFoodAdvisor;

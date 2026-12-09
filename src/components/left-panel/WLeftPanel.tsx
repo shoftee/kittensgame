@@ -35,6 +35,4 @@ const WLeftPanel: React.FC = () => {
   );
 };
 
-window.WLeftPanel = WLeftPanel;
-
 export default WLeftPanel;

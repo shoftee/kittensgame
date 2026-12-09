@@ -1,4 +1,5 @@
 import { TabManager } from "./TabManager";
+import AchievementData from "../data/achievement-data";
 
 export class AchievementsManager extends TabManager {
   badgesUnlocked = false;

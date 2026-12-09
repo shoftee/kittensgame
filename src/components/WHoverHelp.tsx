@@ -43,6 +43,4 @@ declare global {
   }
 }
 
-window.WHoverHelp = WHoverHelp;
-
 export default WHoverHelp;

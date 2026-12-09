@@ -115,6 +115,4 @@ const WResourceTable: React.FC = () => {
   );
 };
 
-window.WResourceTable = WResourceTable;
-
 export default WResourceTable;

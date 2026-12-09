@@ -501,6 +501,4 @@ class ChallengeData {
   }
 }
 
-window.ChallengeData = ChallengeData;
-
 export default ChallengeData;

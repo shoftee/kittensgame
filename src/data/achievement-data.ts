@@ -564,6 +564,4 @@ class AchievementData {
   }
 }
 
-window.AchievementData = AchievementData;
-
 export default AchievementData;

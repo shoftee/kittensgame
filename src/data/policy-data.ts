@@ -504,6 +504,4 @@ class PolicyData {
   }
 }
 
-window.PolicyData = PolicyData;
-
 export default PolicyData;

@@ -1,6 +1,7 @@
 import { TabManager } from "./TabManager";
 import type { RowState } from "../data/row-state";
 import { Kitten } from "../village/Kitten";
+import ChallengeData from "../data/challenge-data";
 
 const buildingSensitiveChallenges: Record<string, string[]> = {
   tradepost: ["pacifism"],

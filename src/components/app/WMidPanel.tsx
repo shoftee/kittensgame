@@ -14,6 +14,4 @@ const WMidPanel: React.FC = () => (
   </WHoverHelp>
 );
 
-window.WMidPanel = WMidPanel;
-
 export default WMidPanel;

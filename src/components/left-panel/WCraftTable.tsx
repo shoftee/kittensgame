@@ -80,6 +80,4 @@ const WCraftTable: React.FC = () => {
   );
 };
 
-window.WCraftTable = WCraftTable;
-
 export default WCraftTable;

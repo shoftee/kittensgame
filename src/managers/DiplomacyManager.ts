@@ -1,6 +1,7 @@
 import { TabManager } from "./TabManager";
 import type { RowState } from "../data/row-state";
 import { EmbassyButtonController } from "../components/trade/EmbassyButtonController";
+import DiplomacyData from "../data/diplomacy-data";
 
 /**
  * Diplomacy
