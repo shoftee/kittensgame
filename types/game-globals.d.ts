@@ -104,8 +104,8 @@ interface GameResource {
   visible: boolean;
   unlocked: boolean;
   maxValue: number;
-  calculatePerDay: number;
-  calculateOnYear: number;
+  calculatePerDay?: boolean;
+  calculateOnYear?: boolean;
   /** One row of the resources.js resource table. */
   type: "common" | "uncommon" | "rare" | "exotic";
   color: string;
@@ -126,11 +126,8 @@ interface GameResource {
   perTickCached?: number;
   /** Survives a hard reset (false for run-scoped resources). */
   persists?: boolean;
-  calculatePerTick?(
-    game: GamePage,
-    res: GameResource,
-    withConversion: boolean,
-  ): number;
+  calculatePerTick?: boolean;
+  description?: string;
   isRefundable(game: GamePage): boolean;
   isNotRefundable?: boolean;
 }
@@ -1819,60 +1816,8 @@ interface UIManager {
   zoomDown(): void;
 }
 
-interface ResourceManager extends TabManager {
-  updateMaxValueByName(resName: ResourceName): void;
-  fastforward(daysOffset: number): Partial<Record<ResourceName, number>>;
-  enforceLimits(limits: Partial<Record<ResourceName, number>>): void;
-  getAmtDependsOnStock(
-    from: { res: ResourceName; amt: number }[],
-    amt: number,
-  ): number;
-  energyProd: number;
-  energyCons: number;
-  energyWinterProd: number;
-  getEnergyDelta(): number;
-  showHiddenResources: boolean;
-  resources: GameResource[];
-  getPseudoResources(): PseudoResource[];
-  get(name: ResourceName): GameResource;
-  get(name: string): GameResource | undefined;
-  /** True when the stock covers `amount` batches of every price. */
-  isNormalCraftableResource(resource: GameResource | PseudoResource): boolean;
-  setResourceIsHidden(
-    resName: ResourceName | PseudoResourceName,
-    hide: boolean,
-  ): void;
-  isStorageLimited(prices: ResourcePrice[]): boolean;
-  payPrices(prices: ResourcePrice[]): void;
-  addRes(
-    res: GameResource,
-    amount: number,
-    allowDuringParadoxes: boolean,
-    preventLimitCheck?: boolean,
-  ): number;
-  addResPerTick(
-    resName: ResourceName,
-    amount: number,
-    deprecated?: boolean,
-  ): number;
-  addResEvent(resName: ResourceName, amount: number): number;
-  addResMaxRatios(res: GameResource, effectValue: number): number;
-  /** Scales *Max effects by barn/warehouse ratios; returns a new record. */
-  addBarnWarehouseRatio(
-    effects: Record<string, number>,
-  ): Record<string, number>;
-  /** Stores the VillageManager back-reference (js/resources.js only keeps it). */
-  setVillage(villageManager: VillageManager): void;
-  resetState(): void;
-  update(): void;
-  updateMaxValueAll(): void;
-  resConsHackForResTable(): void;
-  getEnergyProductionRatio(): number;
-  getVoidQuantity(): number;
-  getVoidQuantityStatistically(): number;
-  getEnergyConsumptionRatio(): number;
-  createResource(name: string): GameResource;
-}
+type ResourceManager =
+  import("../src/managers/ResourceManager").ResourceManager;
 
 interface BuildingsManager extends TabManager {
   fastforward(daysOffset: number): void;
@@ -2072,6 +2017,9 @@ interface ResetPrestige {
 interface GamePage {
   pauseTimestamp: number;
   queueTab: { update(): void } | null;
+  colorScheme: string | null;
+  karmaZebras: number;
+  getCMBRBonus(): number;
   math: import("../src/math").GameMath;
   updateResources(): void;
   devMode: boolean;

@@ -169,7 +169,7 @@ try {
   require("../src/components/workshop/UpgradeButtonController.ts");
   require("../src/components/workshop/ZebraUpgradeButtonController.ts");
 
-  require("../js/resources");
+  require("../src/managers/ResourceManager.ts");
   require("../js/calendar");
   require("../js/buildings");
   require("../js/village");

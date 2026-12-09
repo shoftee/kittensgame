@@ -1,6 +1,18 @@
-// @ts-check
-class ResourceManager extends com.nuclearunicorn.core.TabManager {
-  constructor(game) {
+import { TabManager } from "./TabManager";
+
+export class ResourceManager extends TabManager {
+  village: VillageManager | null;
+  energyProd: number;
+  energyWinterProd: number;
+  energyCons: number;
+  isLocked: boolean;
+  showHiddenResources: boolean;
+  hiddenPseudoResources: string[];
+  resourceData: Partial<GameResource>[];
+  resources: GameResource[];
+  resourceMap: Record<string, GameResource>;
+
+  constructor(game: GamePage) {
     super();
 
     this.game = game;
@@ -118,7 +130,6 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
         title: $I("resources.unobtainium.title"),
         type: "common",
         visible: true,
-        display: true,
         color: "#A00000",
         calculatePerTick: true,
         aiCanDestroy: true,
@@ -278,7 +289,6 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
         persists: false,
         calculatePerTick: true,
         aiCanDestroy: true,
-        calculatePerTickAndDay: true,
       },
       {
         name: "necrocorn",
@@ -607,9 +617,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
     this.resourceMap = {};
 
     for (let i = 0; i < this.resourceData.length; i++) {
-      const res = /** @type {GameResource} */ (
-        dojo.clone(this.resourceData[i])
-      );
+      const res = dojo.clone(this.resourceData[i]) as GameResource;
       res.value = 0;
       res.unlocked = false;
       if (!res.isRefundable) {
@@ -622,7 +630,9 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  get(name) {
+  get(name: ResourceName): GameResource;
+  get(name: string): GameResource | undefined;
+  get(name: string): GameResource | undefined {
     const res = this.resourceMap[name];
     // for (var i = 0; i < this.resources.length; i++){
     // 	var res = this.resources[i];
@@ -635,9 +645,10 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
   }
 
   //put your custom fake resources there
-  getPseudoResources() {
+  getPseudoResources(): PseudoResource[] {
     const pactsManager = this.game.religion.pactsManager;
-    const pseudoResArr = [
+    const pseudoResArr: (Pick<PseudoResource, "name"> &
+      Partial<PseudoResource>)[] = [
       {
         name: "worship",
         title: $I("resources.worship.title"),
@@ -676,11 +687,11 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
         pseudoResArr[i].name,
       );
     }
-    return pseudoResArr;
+    return pseudoResArr as PseudoResource[];
   }
 
-  createResource(name) {
-    const res = {
+  createResource(name: ResourceName): GameResource {
+    const res: Partial<GameResource> = {
       name: name,
       value: 0,
 
@@ -693,10 +704,15 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
       //Wood is displayed as both a normal & a crafted resource.
       res.isHiddenFromCrafting = false;
     }
-    return res;
+    return res as GameResource;
   }
 
-  addRes(res, addedValue, allowDuringParadoxes, preventLimitCheck) {
+  addRes(
+    res: GameResource,
+    addedValue: number,
+    allowDuringParadoxes: boolean,
+    preventLimitCheck?: boolean,
+  ): number {
     if (
       (this.game.calendar.day < 0 && !allowDuringParadoxes) ||
       addedValue == 0
@@ -741,11 +757,11 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  addResPerTick(name, value) {
+  addResPerTick(name: ResourceName, value: number): number {
     return this.addRes(this.get(name), value, false);
   }
 
-  addResEvent(name, value) {
+  addResEvent(name: ResourceName, value: number): number {
     return this.addRes(this.get(name), value, true);
   }
 
@@ -755,7 +771,10 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
    * amt in the from array sets ratios between resources
    * The second amt parameter is the maximum number of times to convert
    */
-  getAmtDependsOnStock(from, amt) {
+  getAmtDependsOnStock(
+    from: { res: ResourceName; amt: number }[],
+    amt: number,
+  ): number {
     if (amt == 0) {
       return 0;
     }
@@ -787,7 +806,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
   /**
    * Iterates resources and updates their values with per tick increment
    */
-  update() {
+  update(): void {
     const game = this.game;
 
     for (const i in this.resources) {
@@ -853,7 +872,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
    * Updates the storage limit for a given resource.
    * @param res The resource object to be updated.
    */
-  updateMaxValue(res) {
+  updateMaxValue(res: GameResource): void {
     const game = this.game;
     if (res.name == "sorrow") {
       res.maxValue = 17 + (game.getEffect("blsLimit") || 0);
@@ -886,14 +905,14 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
    * Updates the storage limit for a given resource.
    * @param resName The name of the resource to be updated.
    */
-  updateMaxValueByName(resName) {
+  updateMaxValueByName(resName: ResourceName): void {
     this.updateMaxValue(this.get(resName));
   }
 
   /**
    * Updates the storage limits for ALL resources.
    */
-  updateMaxValueAll() {
+  updateMaxValueAll(): void {
     for (const i in this.resources) {
       const res = this.resources[i];
       this.updateMaxValue(res);
@@ -901,13 +920,13 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
   }
 
   //All energy production amounts are multiplied by this number.
-  getEnergyProductionRatio() {
+  getEnergyProductionRatio(): number {
     const game = this.game;
     return 1 + game.getEffect("energyProductionRatio");
   }
 
   //All energy consumption amounts are multiplied by this number.
-  getEnergyConsumptionRatio() {
+  getEnergyConsumptionRatio(): number {
     const game = this.game;
     //LDR for the effect named "energyConsumptionRatio" is specified in challenges.js
     return (
@@ -919,10 +938,10 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
   }
 
   //NB: don't forget to update resources before calling in redshift
-  fastforward(daysOffset) {
+  fastforward(daysOffset: number): Record<string, number> {
     // Since workshop requires some resource and we don't want exhaust all resources during workshop so we need a way to consume them.
     // Idea: relax resource limits temporarily, load the resource and do workshop, after that enforce limits again.
-    const limits = {};
+    const limits: Record<string, number> = {};
     for (const i in this.resources) {
       const res = this.resources[i];
       if (
@@ -946,7 +965,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
     return limits;
   }
 
-  enforceLimits(limits) {
+  enforceLimits(limits: Record<string, number>): void {
     for (const i in this.resources) {
       const res = this.resources[i];
       if (res.maxValue) {
@@ -960,7 +979,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
 
   //Hack to reach the maxValue in resTable
   //AB: Questionable
-  resConsHackForResTable() {
+  resConsHackForResTable(): void {
     if (this.game.calendar.day >= 0) {
       for (const i in this.resources) {
         const res = this.resources[i];
@@ -985,8 +1004,10 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
    * Multiplies applicable resMax effects by barnRatio and warehouseRatio
    * (is there a better name for it?)
    */
-  addBarnWarehouseRatio(effects) {
-    const newEffects = /** @type {Record<string, number>} */ ({});
+  addBarnWarehouseRatio(
+    effects: Record<string, number>,
+  ): Record<string, number> {
+    const newEffects: Record<string, number> = {};
     const barnRatio = this.game.getEffect("barnRatio");
     const warehouseRatio = 1 + this.game.getEffect("warehouseRatio");
     for (const name in effects) {
@@ -1014,7 +1035,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
    * Multiplies maxValue by global ratios
    * Called in tooltips for more accurate per-building resMax increases
    */
-  addResMaxRatios(res, maxValue) {
+  addResMaxRatios(res: GameResource, maxValue: number): number {
     if (res.name == "temporalFlux" || res.name == "zebras") {
       return maxValue;
     }
@@ -1069,15 +1090,15 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
     return maxValue;
   }
 
-  setVillage(village) {
+  setVillage(village: VillageManager): void {
     this.village = village;
   }
 
-  reset() {
+  reset(): void {
     this.resources = [];
   }
 
-  resetState() {
+  resetState(): void {
     this.isLocked = false;
     this.showHiddenResources = false;
     this.hiddenPseudoResources = [];
@@ -1095,7 +1116,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  save(saveData) {
+  save(saveData: SaveData): void {
     saveData.resources = this.filterMetadata(this.resources, [
       "name",
       "value",
@@ -1122,7 +1143,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  load(saveData) {
+  load(saveData: SaveData): void {
     this.loadMetadata(this.resources, saveData.resources, "resources");
 
     if (saveData.res) {
@@ -1135,7 +1156,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
   /**
    * Returns true if any price is limited by maxValue
    */
-  isStorageLimited(prices) {
+  isStorageLimited(prices: ResourcePrice[]): boolean {
     if (prices && prices.length) {
       for (let i = 0; i < prices.length; i++) {
         const price = prices[i];
@@ -1151,7 +1172,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
         }
         if (res.craftable && price.val > res.value) {
           //account for chronosphere resets etc
-          const craft = this.game.workshop.getCraft(res.name);
+          const craft = this.game.workshop.getCraft(res.name as CraftName);
           if (craft.unlocked && craft.isLimited) {
             return true;
           }
@@ -1161,7 +1182,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
     return false;
   }
 
-  payPrices(prices) {
+  payPrices(prices: ResourcePrice[]): void {
     if (prices.length) {
       for (let i = 0; i < prices.length; i++) {
         const price = prices[i];
@@ -1170,7 +1191,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  maxAll() {
+  maxAll(): void {
     for (let i = 0; i < this.resources.length; i++) {
       const res = this.resources[i];
       if (res.maxValue && res.value < res.maxValue) {
@@ -1179,7 +1200,7 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  getEnergyDelta() {
+  getEnergyDelta(): number {
     if (this.energyCons == 0) {
       return 0;
     } else {
@@ -1197,18 +1218,18 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  getVoidQuantity() {
+  getVoidQuantity(): number {
     // -1, 0, 1, 2 at start, 0.5 on average
     return this.game.rand(this.game.getEffect("temporalParadoxVoid") + 4) - 1;
   }
 
   // getVoidQuantity is good for day -by day evaluation but it cannot be used for redshift which requires statistical distribution over large number of days
   // The values range of getVoidQuantity is: -1, 0, 1, 2 .. n, where n is (2 + temporalParadoxVoid) . The values are  equally distributed so we can get a median out of them. (-1 + n) /2
-  getVoidQuantityStatistically() {
+  getVoidQuantityStatistically(): number {
     return (this.game.getEffect("temporalParadoxVoid") + 1) / 2;
   }
 
-  setDisplayAll() {
+  setDisplayAll(): void {
     for (let i = 0; i < this.resources.length; i++) {
       const res = this.resources[i];
       res.isHidden = false;
@@ -1221,7 +1242,10 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
   //Sets the "isHidden" flag of a resource or a pseudo-resource.
   //This exists because the UI code can't know if a resource is real or pseudo.
   //Wood is a special case because it has 2 flags.  We don't handle that special case here.
-  setResourceIsHidden(resName, hide) {
+  setResourceIsHidden(
+    resName: ResourceName | PseudoResourceName,
+    hide: boolean,
+  ): void {
     if (typeof resName != "string") {
       console.error("Can't set res.isHidden; resource name must be a string.");
       return;
@@ -1255,12 +1279,12 @@ class ResourceManager extends com.nuclearunicorn.core.TabManager {
     }
   }
 
-  toggleLock() {
+  toggleLock(): void {
     this.isLocked = !this.isLocked;
   }
 
-  isNormalCraftableResource(res) {
-    return res.craftable && res.name != "wood";
+  isNormalCraftableResource(res: GameResource | PseudoResource): boolean {
+    return Boolean(res.craftable) && res.name != "wood";
   }
 }
 
