@@ -1,5 +1,5 @@
 // Unit tests for the workshop zebra-upgrade button controller.
-import { expectRegistered } from "@/test/helpers/dojo";
+import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ZebraUpgradeButtonController } from "@/src/components/workshop/ZebraUpgradeButtonController";
 

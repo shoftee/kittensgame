@@ -1,24 +1,19 @@
 // Unit tests for FeedEldersButtonController.
-import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ButtonController } from "@/src/components/ButtonController";
 import { FeedEldersButtonController } from "@/src/components/trade/FeedEldersButtonController";
 
 describe("FeedEldersButtonController", () => {
-  let restoreDojo;
   let game;
   let controller;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs("create", "classes");
-
     game = createFakeGame();
     controller = new FeedEldersButtonController(game);
     game.diplomacy.feedElders = jest.fn();
   });
 
   afterEach(() => {
-    restoreDojo();
     jest.restoreAllMocks();
   });
 

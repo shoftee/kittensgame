@@ -1,7 +1,6 @@
 // Unit tests for classes.managers.ChallengesManager. Runs the manager against
 // a fake game: no GamePage boot, no DOM, direct API calls only.
-import { classes, com } from "@/test/helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+import { classes, com, expectRegistered } from "@/test/helpers/namespaces";
 
 const getLimitedDR = (effect, limit) => {
   const absEffect = Math.abs(effect);
@@ -17,16 +16,6 @@ const getLimitedDR = (effect, limit) => {
 };
 
 describe("classes.managers.ChallengesManager", () => {
-  let restoreDojo;
-
-  beforeEach(() => {
-    restoreDojo = installDojoStubs();
-  });
-
-  afterEach(() => {
-    restoreDojo();
-  });
-
   const newGame = () => {
     const vsu = {};
     const policies = {};

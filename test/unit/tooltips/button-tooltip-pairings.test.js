@@ -1,5 +1,4 @@
 // Pins the tooltip controller each button class pairs with.
-import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ChallengeBtnController } from "@/src/components/challenges/ChallengeBtnController";
 import { PactsBtnController } from "@/src/components/religion/PactsBtnController";
@@ -18,17 +17,14 @@ import { UpgradeButtonController } from "@/src/components/workshop/UpgradeButton
 import { ZebraUpgradeButtonController } from "@/src/components/workshop/ZebraUpgradeButtonController";
 
 describe("button tooltip controller pairings", () => {
-  let restoreDojo;
   let game;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs("create", "classes");
     game = createFakeGame();
     global.game = game;
   });
 
   afterEach(() => {
-    restoreDojo();
     delete global.game;
   });
 

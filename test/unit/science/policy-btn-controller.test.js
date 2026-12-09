@@ -1,7 +1,7 @@
 // Unit tests for classes.ui.PolicyBtnController — the controller behind
 // policy buttons in the science tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { expectRegistered } from "@/test/helpers/dojo";
+import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { PolicyBtnController } from "@/src/components/science/PolicyBtnController";
 import { renderLabel } from "@/test/helpers/render-label";

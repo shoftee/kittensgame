@@ -1,8 +1,7 @@
 // Unit tests for classes.game.Preview — the read-only save-preview
 // controller: boots a KGNet-shared save into the detached storage shim,
 // locks the mutating chrome, renders the banner, and validates ?saveId=.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 
 afterEach(() => {
   document.body.replaceChildren();

@@ -2,25 +2,20 @@
 // Sending explorers either discovers a new race (notice message) or, when
 // every race has been found, refunds 950 manpower along with a failure
 // message that hints at what the next race would require.
-import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ButtonController } from "@/src/components/ButtonController";
 import { SendExplorersButtonController } from "@/src/components/trade/SendExplorersButtonController";
 
 describe("SendExplorersButtonController", () => {
-  let restoreDojo;
   let game;
   let controller;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs("create", "classes");
-
     game = createFakeGame();
     controller = new SendExplorersButtonController(game);
   });
 
   afterEach(() => {
-    restoreDojo();
     jest.restoreAllMocks();
   });
 

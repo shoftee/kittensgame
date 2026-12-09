@@ -1,7 +1,7 @@
 // Unit tests for com.nuclearunicorn.game.ui.UpgradeButtonController — the
 // controller behind workshop (regular) upgrade buttons.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { expectRegistered } from "@/test/helpers/dojo";
+import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { UpgradeButtonController } from "@/src/components/workshop/UpgradeButtonController";
 

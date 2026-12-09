@@ -1,18 +1,15 @@
 // Unit tests for EmbassyButtonController and EmbassyButton.
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { captureUndoEvents, undoHasLabel } from "@/test/helpers/undo";
 import { EmbassyButtonController } from "@/src/components/trade/EmbassyButtonController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";
 
 describe("EmbassyButtonController", () => {
-  let restoreDojo;
   let game;
   let controller;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs("create", "classes");
-
     game = createFakeGame();
     global.game = game;
     controller = new EmbassyButtonController(game);
@@ -20,7 +17,6 @@ describe("EmbassyButtonController", () => {
 
   afterEach(() => {
     delete global.game;
-    restoreDojo();
   });
 
   it("is registered under its dotted path", () => {

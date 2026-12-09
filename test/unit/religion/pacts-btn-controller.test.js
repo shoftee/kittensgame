@@ -1,7 +1,7 @@
 // Unit tests for com.nuclearunicorn.game.ui.PactsBtnController — the
 // controller behind pact buttons in the religion tab.
 // Written test-first to pin behavior before the ES2015 class conversion.
-import { expectRegistered } from "@/test/helpers/dojo";
+import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame, setStock } from "@/test/helpers/fake-game";
 import { PactsBtnController } from "@/src/components/religion/PactsBtnController";
 import { BuildingStackableBtnController } from "@/src/components/BuildingStackableBtnController";

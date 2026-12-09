@@ -1,6 +1,5 @@
 // Unit tests for BuildingBtnModernController.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { BuildingBtnModernController } from "@/src/components/buildings/BuildingBtnModernController";
 import { BuildingBtnController } from "@/src/components/BuildingBtnController";

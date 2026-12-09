@@ -1,18 +1,7 @@
 // Unit tests for classes.managers.StatsManager.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 
 describe("classes.managers.StatsManager", () => {
-  let restoreDojo;
-
-  beforeEach(() => {
-    restoreDojo = installDojoStubs("create");
-  });
-
-  afterEach(() => {
-    restoreDojo();
-  });
-
   const newGame = () => ({
     id: "fake-game",
     calendar: {

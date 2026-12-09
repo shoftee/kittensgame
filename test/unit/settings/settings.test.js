@@ -1,6 +1,5 @@
 // Unit tests for classes.managers.SettingsManager and com.nuclearunicorn.game.ui.tab.SettingsTab.
-import { classes, com } from "@/test/helpers/namespaces";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { classes, com, expectRegistered } from "@/test/helpers/namespaces";
 
 // Mock global $ for jQuery selector
 global.$ = (selector) => {

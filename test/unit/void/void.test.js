@@ -1,19 +1,8 @@
 // Unit tests for classes.managers.VoidManager — the manager backing the
 // faction dashboard's void upgrades.
-import { classes } from "@/test/helpers/namespaces";
-import { expectRegistered, installDojoStubs } from "@/test/helpers/dojo";
+import { classes, expectRegistered } from "@/test/helpers/namespaces";
 
 describe("classes.managers.VoidManager", () => {
-  let restoreDojo;
-
-  beforeEach(() => {
-    restoreDojo = installDojoStubs("create");
-  });
-
-  afterEach(() => {
-    restoreDojo();
-  });
-
   const newGame = () => ({
     id: "fake-game",
     calendar: { day: 0 },

@@ -1,5 +1,5 @@
 import { renderLabel } from "@/test/helpers/render-label";
-import { expectRegistered } from "@/test/helpers/dojo";
+import { expectRegistered } from "@/test/helpers/namespaces";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ZigguratBtnController } from "@/src/components/religion/ZigguratBtnController";
 

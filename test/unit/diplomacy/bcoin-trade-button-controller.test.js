@@ -1,17 +1,13 @@
 // Unit tests for BcoinTradeButtonController.
-import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { ButtonController } from "@/src/components/ButtonController";
 import { BcoinTradeButtonController } from "@/src/components/trade/BcoinTradeButtonController";
 
 describe("BcoinTradeButtonController", () => {
-  let restoreDojo;
   let game;
   let controller;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs("create", "classes");
-
     game = createFakeGame();
     controller = new BcoinTradeButtonController(game);
     game.diplomacy.buyBcoin = jest.fn();
@@ -19,7 +15,6 @@ describe("BcoinTradeButtonController", () => {
   });
 
   afterEach(() => {
-    restoreDojo();
     jest.restoreAllMocks();
   });
 

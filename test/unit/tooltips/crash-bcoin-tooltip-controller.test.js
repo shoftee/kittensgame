@@ -1,24 +1,19 @@
 // Unit tests for the CrashBcoin button's tooltip controller.
-import { installDojoStubs } from "@/test/helpers/dojo";
 import { createFakeGame } from "@/test/helpers/fake-game";
 import { installCryptoEconomy } from "@/test/helpers/crypto-economy";
 import { CrashBcoinButtonController } from "@/src/components/trade/CrashBcoinButtonController";
 
 describe("CrashBcoinTooltipController", () => {
-  let restoreDojo;
   let game;
   let controller;
 
   beforeEach(() => {
-    restoreDojo = installDojoStubs("create", "classes");
-
     game = createFakeGame();
     global.game = game;
     controller = new CrashBcoinButtonController(game);
   });
 
   afterEach(() => {
-    restoreDojo();
     delete global.game;
     jest.restoreAllMocks();
   });
