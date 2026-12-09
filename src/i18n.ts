@@ -1,24 +1,31 @@
-// @ts-check
-/**
- * FOR FULL I18N!
- */
+import { KGConfig } from "./config";
+
+type Messages = Record<string, string>;
+
+interface Globalization {
+  getPreferredLanguage(
+    onSuccess: (language: { value: string }) => void,
+    onError: (err: unknown) => void,
+  ): void;
+}
 
 //Localization support
-class Lang {
-  constructor() {
-    this.fallbackLocale = "en";
-    this.availableLocales = null;
-    this.availableLocaleLabels = null;
-    this.language = null;
-    this.messages = null;
-    this._deffered = null;
-    this.platformLocale = null;
+export class Lang {
+  fallbackLocale = "en";
+  availableLocales: string[];
+  availableLocaleLabels: Record<string, string>;
+  language: string | null = null;
+  messages: Messages | null = null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  _deferred: any = null;
+  platformLocale: string | null = null;
 
-    var config = new classes.KGConfig();
+  constructor() {
+    const config = new KGConfig();
     this.availableLocales = [this.fallbackLocale];
 
     //console.info("Available locales:", config.statics.locales);
-    for (var i in config.statics.locales) {
+    for (const i in config.statics.locales) {
       this.availableLocales.push(config.statics.locales[i]);
     }
 
@@ -49,49 +56,44 @@ class Lang {
     };
   }
 
-  init(timestamp) {
-    var self = this;
-    // @ts-expect-error globalization is not a proper browser thing, but we don't only run this in a browser.
-    var globalization = navigator.globalization;
+  init(timestamp: number) {
+    const globalization = (
+      navigator as Navigator & { globalization?: Globalization }
+    ).globalization;
     if (globalization !== undefined) {
-      var def = $.Deferred();
+      const def = $.Deferred();
 
       globalization.getPreferredLanguage(
-        function (language) {
+        (language) => {
           //console.log("platform locale:", language);
-          self.platformLocale = language.value;
+          this.platformLocale = language.value;
 
           def.resolve();
         },
-        function (err) {
+        (err) => {
           console.error("Unable to get platform locale", err);
           def.resolve();
         },
       );
-      return def.promise().then(function () {
-        return self._init(timestamp);
-      });
+      return def.promise().then(() => this._init(timestamp));
     } else {
       return this._init(timestamp);
     }
   }
 
-  _init(timestamp) {
-    if (this._deffered) {
-      return this._deffered.promise();
-    }
+  _init(timestamp: number) {
     // check if user already selected the locale
-    var lang = LCstorage["com.nuclearunicorn.kittengame.language"];
+    let lang: string = LCstorage["com.nuclearunicorn.kittengame.language"];
     this.fallbackLocale = "en";
 
     if (!lang || !this.isAvailable(lang)) {
       //console.log("navigator:", navigator, "platform:", this.platformLocale);
-      var defaultLocale = this.platformLocale || navigator.language;
+      const defaultLocale = this.platformLocale || navigator.language;
       // find closes match
-      var parts = defaultLocale.split(/[-_]/);
+      const parts = defaultLocale.split(/[-_]/);
       lang = this.fallbackLocale;
 
-      for (var j = 0; j < this.availableLocales.length; j++) {
+      for (let j = 0; j < this.availableLocales.length; j++) {
         if (this.availableLocales[j] == parts[0].toLowerCase()) {
           lang = this.availableLocales[j];
           break;
@@ -102,7 +104,6 @@ class Lang {
     }
     // at this point we always have correct lang selected
     this.language = lang;
-    var self = this;
     this._deferred = $.Deferred();
     // now we can try to load it
     // fallback
@@ -115,56 +116,60 @@ class Lang {
     );
     console.log("loading fallback messages");
 
-    $.getJSON("res/i18n/" + this.fallbackLocale + ".json?_=" + timestamp)
-      .done(function (fallbackLocaleMessages) {
-        self.messages = fallbackLocaleMessages;
+    $.getJSON<Messages>(
+      "res/i18n/" + this.fallbackLocale + ".json?_=" + timestamp,
+    )
+      .done((fallbackLocaleMessages) => {
+        this.messages = fallbackLocaleMessages;
 
-        if (self.language != self.fallbackLocale) {
+        if (this.language != this.fallbackLocale) {
           // legacy
           console.log("trying to load legacy locale system");
-          $.getJSON("res/i18n/" + lang + ".json?_=" + timestamp)
-            .then(function (legacyLocaleMessages) {
+          $.getJSON<Messages>("res/i18n/" + lang + ".json?_=" + timestamp)
+            .then((legacyLocaleMessages) => {
               console.log(
                 "loaded legacy locale for lang",
                 lang,
                 legacyLocaleMessages,
               );
-              $.extend(self.messages, legacyLocaleMessages);
+              $.extend(this.messages, legacyLocaleMessages);
             })
-            .fail(function () {
+            .fail(() => {
               console.warn(
                 "no legacy locale ",
                 "'" + lang + "'",
                 " found, skipping...",
               );
             })
-            .always(function () {
+            .always(() => {
               // crowdin
               console.log("trying to load crowdin locale system");
-              $.getJSON("res/i18n/crowdin/" + lang + ".json?_=" + timestamp)
-                .then(function (crowdinLocale) {
+              $.getJSON<Messages>(
+                "res/i18n/crowdin/" + lang + ".json?_=" + timestamp,
+              )
+                .then((crowdinLocale) => {
                   console.log(
                     "loaded crowdin locale for lang",
                     lang,
                     crowdinLocale,
                   );
-                  $.extend(self.messages, crowdinLocale);
-                  self._deferred.resolve();
+                  $.extend(this.messages, crowdinLocale);
+                  this._deferred.resolve();
                 })
-                .fail(function () {
+                .fail(() => {
                   console.warn(
                     "no crowdin locale ",
                     "'" + lang + "'",
                     " found, skipping...",
                   );
-                  self._deferred.resolve();
+                  this._deferred.resolve();
                 });
             });
         } else {
-          self._deferred.resolve();
+          this._deferred.resolve();
         }
       })
-      .fail(function (error) {
+      .fail((error) => {
         console.error(
           "Unable to load locale chain for  '" + lang + "', error:",
           error,
@@ -186,13 +191,13 @@ class Lang {
     return this.language;
   }
 
-  updateLanguage(lang) {
+  updateLanguage(lang: string) {
     this.language = lang;
     LCstorage["com.nuclearunicorn.kittengame.language"] = lang;
   }
 
-  isAvailable(lang) {
-    for (var i = 0; i < this.availableLocales.length; i++) {
+  isAvailable(lang: string) {
+    for (let i = 0; i < this.availableLocales.length; i++) {
       if (this.availableLocales[i] == lang) {
         return true;
       }
@@ -200,16 +205,16 @@ class Lang {
     return false;
   }
 
-  msg(key, args) {
-    var msg = this.messages[key];
+  msg(key: string, args?: unknown[]): string {
+    let msg = (this.messages as Messages)[key];
     if (!msg) {
       console.error("Key '" + key + "' wasn't found");
       return "$" + key;
     }
 
     if (args) {
-      for (var i = 0; i < args.length; i++) {
-        msg = msg.replace("{" + i + "}", args[i]);
+      for (let i = 0; i < args.length; i++) {
+        msg = msg.replace("{" + i + "}", args[i] as string);
       }
     }
     return msg;
@@ -218,12 +223,9 @@ class Lang {
 
 registerClass("com.nuclearunicorn.i18n.Lang", Lang);
 
-i18nLang = new com.nuclearunicorn.i18n.Lang();
+window.i18nLang = new Lang();
 // i18nLang.init();
 
-/** @returns {string} */
-function $I(key, args) {
-  return i18nLang.msg(key, args);
-}
-
-window.$I = $I;
+window.$I = function $I(key, args) {
+  return window.i18nLang.msg(key, args);
+};

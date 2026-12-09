@@ -245,10 +245,12 @@
             : Promise.resolve(),
         ]);
         const configStep = Promise.all([versionStep, stylesheetStep]).then(() =>
-          loadModuleScript("config", buildRevision),
+          loadModuleScript({ src: "src/config.ts", es: true }, buildRevision),
         );
         const localeStep = configStep
-          .then(() => loadModuleScript("i18n", buildRevision))
+          .then(() =>
+            loadModuleScript({ src: "src/i18n.ts", es: true }, buildRevision),
+          )
           .then(initLocale);
         const moduleStep = localeStep.then(() =>
           loadModuleChain(buildRevision),

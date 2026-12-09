@@ -108,8 +108,8 @@ try {
 
   global.mitt = require("../lib/mitt.js");
   require("../shims");
-  require("../config");
-  require("../i18n");
+  require("../src/config.ts");
+  require("../src/i18n.ts");
 
   //mock $I — returns "$key$"; with args, "$key$(a|b|...)" so tests can match
   // localized output without depending on any real locale file.

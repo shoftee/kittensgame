@@ -97,7 +97,7 @@ interface JQueryNode {
 
 /** i18n */
 declare function $I(key: string, args?: unknown[]): string;
-declare var i18nLang: any;
+declare var i18nLang: import("../src/i18n").Lang;
 
 /** localStorage wrapper (may be a stub object on old IE) */
 declare var LCstorage: { [key: string]: any };

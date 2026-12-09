@@ -18,9 +18,7 @@
     "js/*.js",
     "**/*.{ts,tsx}",
     "!**/*.d.ts",
-    "**/*.jsx.js",
-    "config.js",
-    "i18n.js"
+    "**/*.jsx.js"
   ],
   "coverageThreshold": {
     "global": {
@@ -35,10 +33,10 @@
       "statements": 68,
       "branches": 65
     },
-    "config.js": {
+    "src/config.ts": {
       "statements": 90
     },
-    "i18n.js": {
+    "src/i18n.ts": {
       "statements": 15
     }
   }
