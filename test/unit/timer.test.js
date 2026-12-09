@@ -1,7 +1,7 @@
 // Unit tests for classes.game.Timer.
 // The Timer is a plain ES2015 class (no dojo, no game dependencies), so these
 // exercise it directly.
-const Timer = classes.game.Timer;
+import { Timer } from "@/src/game/Timer";
 
 describe("classes.game.Timer", () => {
   describe("constructor", () => {
