@@ -103,7 +103,7 @@ export class BiomeBtnController extends ButtonController<
     // const biome = this._getBiome(model.options.id);
     // const toLevel = this.game.village.map.toLevel(biome);
     // return biome.desc + ", cp: " + biome.cp.toFixed(2) + " / " + toLevel.toFixed(2);
-    return this._getBiome(model.options.id).desc;
+    return this._getBiome(model.options.id).desc as string;
   }
 
   metadataHasChanged(_model: BiomeBtnModel): void {

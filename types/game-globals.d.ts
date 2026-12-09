@@ -368,7 +368,9 @@ interface Fauna {
   maxHp: number;
   prevHp?: number;
   title: string;
-  level: string;
+  level: number;
+  exp: number;
+  efficiency?: number;
   atk: number;
   def: number;
   agi: number;
@@ -380,18 +382,34 @@ interface Fauna {
 interface Biome {
   name: BiomeName;
   title: string;
-  desc: string;
+  desc?: string;
   /** Exploration progress points; set once the biome is first explored. */
   cp?: number;
   /** Total biome levels built, 0 while none bought. */
   val?: number;
   /** Levels currently active. */
   on?: number;
+  level?: number;
   unlocked: boolean;
   /** Lore lines keyed by the level that reveals them. */
   lore?: Record<number, string>;
   /** Active fauna spawns; empty until the map tick populates them. */
   fauna?: Fauna[];
+  terrainPenalty: number;
+  biomePenalty?: number;
+  mobLevel?: number;
+  faunaPenalty?: number;
+  faunaNames?: string[];
+  rewards?: {
+    name: ResourceName;
+    value: number;
+    chance: number;
+    width: number;
+    multiplier: number;
+  }[];
+  unlocks?: Record<string, MetaSignal[]>;
+  effects?: Record<string, number>;
+  evaluateLocks?(game: GamePage): boolean;
 }
 
 /** The expedition squad readout (js/village.js Map.squad). */
@@ -423,41 +441,7 @@ type BiomeName =
   | "cath"
   | "redmoon";
 
-/** The expedition map state (js/village.js Map). */
-interface VillageMap {
-  villageLevel: number;
-  /** Last explored biome; null before the first expedition. */
-  lastBiome: BiomeName | null;
-  /** Biome under exploration; null unless an expedition is underway. */
-  currentBiome: BiomeName | null;
-  squad: Squad;
-  /** Map aggregations (js/village.js Map.maps); biome id lists. */
-  maps: {
-    name: string;
-    title: string;
-    description: string;
-    biomes: string[];
-    unlocked?: boolean;
-    /** getBiomes row cache for this aggregation (any[]: evolving inference). */
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    biomeCached?: any[];
-  }[];
-  activeMapId: string;
-  /** Supply depot level; scales the Upgrade HQ price. */
-  hqLevel: number;
-  /** Current expedition stamina. */
-  energy: number;
-  getMap(name: string): VillageMap["maps"][number] | undefined;
-  setMap(mapId: string): void;
-  getBiomes(): Biome[];
-  toLevel(biome: Biome): number;
-  getCPPerTick(biome: Biome): number;
-  getHitRate(src: Squad | Fauna, tgt: Fauna | Squad): number;
-  updateSquadStats(): void;
-  getMaxHP(): number;
-  getMaxEnergy(): number;
-  updateEffectCached(): void;
-}
+type VillageMap = import("../src/village/VillageMap").VillageMap;
 
 /** One sell offer on a race (diplomacy.js race tables). */
 interface SellOptions {
@@ -1452,6 +1436,7 @@ interface VillageManager extends TabManager {
   getCombatExpProgress(combatExp: number): { current: number; total: number };
   getCombatLevel(combatExp: number): number;
   removeLeader(): void;
+  getBiomeLevel(id: BiomeName): number;
   updateTraits(): void;
   getKittens(): number;
   /** Kittens that can work (housing minus overpopulation). */
