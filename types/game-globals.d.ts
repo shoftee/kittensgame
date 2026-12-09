@@ -2258,6 +2258,9 @@ interface GamePage {
 
   /** True while a read-only save preview is on screen. */
   isReadOnly(): boolean;
+  previewMode: boolean;
+  updateKarma(): void;
+  start(): void;
   getFeatureFlag(flagId: string): boolean;
   science: ScienceManager;
   challenges: ChallengesManager;

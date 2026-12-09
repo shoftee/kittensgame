@@ -187,7 +187,7 @@ try {
   require("../src/managers/StatsManager.ts");
   require("../js/challenges");
   require("../src/managers/VoidManager.ts");
-  require("../js/preview");
+  require("../src/game/Preview.ts");
   require("../src/math.ts");
   require("../src/tooltip-position.ts");
   require("../src/game/Timer.ts");
